@@ -1,0 +1,70 @@
+name: Mini — аудит пакетов PostgreSQL
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/mini-offline-dtc-audit.yml'
+      - 'server/tools/auditMiniOfflineDtc.mjs'
+permissions:
+  contents: read
+jobs:
+  audit-postgres:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      NODE_ENV: test
+      MINI_DTC_AUDIT_DATABASE_URL: postgres://postgres@127.0.0.1:5432/traksos_mini_offline_audit_ci
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: bash scripts/ci-start-postgres.sh traksos_mini_offline_audit_ci
+      - run: npm install --include=dev --no-audit --no-fund
+      - name: Run real CLI against disposable synthetic data
+        working-directory: server
+        run: |
+          node --import tsx --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {execFileSync} from 'node:child_process';
+          import {createDb} from './src/db/index.ts';
+          import {migrate} from './src/db/migrate.ts';
+          import {dtcRevision} from './src/domain/sharedDtcCatalog.ts';
+          const url = process.env.MINI_DTC_AUDIT_DATABASE_URL;
+          assert.equal(url,'postgres://postgres@127.0.0.1:5432/traksos_mini_offline_audit_ci');
+          assert.equal(process.env.NODE_ENV,'test');
+          const db = await createDb(url);
+          const title = 'QA private output sentinel';
+          try {
+            assert.equal(db.driver,'pg');
+            await migrate(db);
+            for (const audience of ['driver','master']) {
+              const a = {id:'qa-audit-'+audience,vehicle_kind:'truck',vehicle_make:'Native QA',vehicle_model:'T1',
+                generation:'G1',year_from:2013,year_to:2013,component_variant:'V1',system_name:'QA System',
+                evidence_url:'https://example.invalid/synthetic'};
+              const d = {protocol:'UDS',make:'NATIVE-QA-'+audience.toUpperCase(),ecu:'QAECU',code:'0001AF',
+                title_en:title,title_ru:null,detail_en:null,detail_ru:null,
+                source_url:a.evidence_url,source_license:'Synthetic fixture',review_state:'approved',applicability:[a]};
+              const key = [d.protocol,d.make,d.ecu,d.code];
+              await db.query('insert into diagnostic_codes(protocol,make,ecu,code,title_en,source_url,source_license,review_state) values($1,$2,$3,$4,$5,$6,$7,$8)',
+                [...key,d.title_en,d.source_url,d.source_license,d.review_state]);
+              await db.query('insert into diagnostic_code_applicability(id,protocol,make,ecu,code,vehicle_kind,vehicle_make,vehicle_model,generation,year_from,year_to,component_variant,system_name,evidence_url) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)',
+                [a.id,...key,a.vehicle_kind,a.vehicle_make,a.vehicle_model,a.generation,a.year_from,a.year_to,a.component_variant,a.system_name,a.evidence_url]);
+              await db.query("insert into diagnostic_code_publication(protocol,make,ecu,code,content_sha256,audience,permission_basis) values($1,$2,$3,$4,$5,$6,'Synthetic fixture')",
+                [...key,dtcRevision(d),audience]);
+            }
+          } finally {
+            await db.close();
+          }
+          const prefix = 'kind=truck&make=Native+QA&model=T1&year=2013&variant=';
+          const out = execFileSync(process.execPath,['--import','tsx','tools/auditMiniOfflineDtc.mjs',prefix+'V1&generation=G1',prefix+'V2&generation=G1',prefix+'V1'],{encoding:'utf8'});
+          assert.ok(!out.includes(title)&&!out.includes('0001AF'),'CLI leaked record contents');
+          const rows = JSON.parse(out);
+          assert.deepEqual(rows.map(row=>row.status),['eligible','no_eligible_labels','no_eligible_labels']);
+          assert.deepEqual(rows.map(row=>[row.scope.variant,row.scope.generation]),[['V1','G1'],['V2','G1'],['V1','']]);
+          assert.equal(rows[0].records,1);
+          assert.ok(rows[0].bytes>0);
+          for (const row of rows.slice(1)) assert.deepEqual(Object.keys(row).sort(),['scope','status']);
+          console.log('Mini offline audit: 3 scopes passed; no record data emitted');
+          JS
