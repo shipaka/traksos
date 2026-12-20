@@ -15,12 +15,13 @@ internal enum class ExtraSnapshot(val title:String, val keys:List<Int>) {
     NOX("Выхлоп · датчики NOx",listOf(61454,61455)),
     POWER("Питание J1939 · АКБ и вход после замка",listOf(65271)),
     COMMON("Общий снимок J1939 · двигатель и питание",listOf(61444,65262,65263,65271)),
+    IDENTITY("Идентификация ЭБУ J1939 · эксперимент",listOf(64965,65259,65242)),
     FULL("Все стандартные группы J1939 · один проход",
         listOf(COMMON,GEAR,BRAKE,DRIVE,FUEL,INJECTION,INTAKE,SCR,NOX,STANDARD)
             .flatMap { it.keys }.distinct());
 
     val requiresEngineSource get()=this==SCANIA || this==ENGINE
-    val shortProfile get()=requiresEngineSource || this==POWER || this==COMMON || this==FULL
+    val shortProfile get()=requiresEngineSource || this==POWER || this==COMMON || this==FULL || this==IDENTITY
     fun request(pgn:Int):String {
         require(pgn in keys)
         return "*608V00_"+pgn.toString(16).uppercase().chunked(2).joinToString("_")
@@ -29,6 +30,7 @@ internal enum class ExtraSnapshot(val title:String, val keys:List<Int>) {
 
     fun decode(pgn:Int,raw:String,sources:Set<Int>, group:FullJ1939Snapshot.Group?=null):List<String>? {
         if(pgn !in keys || raw.length !in 1..16384 || raw.any{it.code !in 32..126}) return null
+        if(this==IDENTITY) return CdpJ1939Identity.decode(pgn,raw,sources)
         val parts=raw.split('&')
         if(parts.size>64) return null
         val rows=mutableListOf<String>()
