@@ -36,6 +36,25 @@ internal class HdSignalBindings private constructor(
     companion object {
         // Volvo FM Operator Manual, Information display, plus explicit Scan.mdb and Autocom help names.
         private val identifiedOnly = mapOf(
+            "8hdmb_ngt_1" to "Газовая система NGT · справка Autocom 5786–5788",
+            "8hdmb_cgw_1" to "Центральный шлюз CGW · справка Autocom CDS 3986",
+            "9hdmb_cgw_all" to "Центральный шлюз CGW · справка Autocom CDS 3986",
+            "9hdmb_srs_00000a" to "Система пассивной безопасности SRS",
+            "9hdvolvo_srs_1" to "Система пассивной безопасности SRS",
+            "9hdvolvo_audio_1" to "Аудиосистема",
+            "9hdvolvo_alarm_1" to "Сигнализация",
+            "9hdrenault_srs_1" to "Система пассивной безопасности SRS",
+            "9hdrenault_audio_1" to "Аудиосистема",
+            "9hdrenault_alarm_1" to "Сигнализация",
+            "9hdmanservicereset_1" to "Сброс сервисного интервала",
+            "8hdmanserviceresetptm_1" to "Сброс сервисного интервала",
+            "9hdmanserviceresetptm_1" to "Сброс сервисного интервала",
+            "9hdmanairtronicd2d4_eberspracher_1_tgx_1" to "Автономный отопитель Airtronic D2/D4",
+            "9hdmb_ngt_bus_1027" to "Газовая система NGT · справка Autocom 5786–5788",
+            "8hdmb_bus_cgw_1" to "Центральный шлюз CGW · справка Autocom CDS 3986",
+            "9hdmb_bus_cgw_020109" to "Центральный шлюз CGW · справка Autocom CDS 3986",
+            "9hdmb_cgw_citaro_e_020508" to "Центральный шлюз CGW · справка Autocom CDS 3986",
+            "9hdren_service_magnum_premium" to "Сервисное обслуживание Magnum / Premium",
             "9hdvolvo_mid184_fl_fe_1" to "Задняя управляемая ось",
             "9hdvolvomid184_pid" to "Задняя управляемая ось",
             "9hdvolvomid163_fe_fl" to "Иммобилайзер",
@@ -83,8 +102,8 @@ internal class HdSignalBindings private constructor(
             val kind = value("block")
             if ("pgn" in byKey && (pg == null || pg !in 0..262143)) return bad("Нужен десятичный PGN.")
             if ("spn" in byKey && (sp == null || sp !in 1..524287)) return bad("Нужен десятичный SPN.")
-            if (kind != null && Family.values().none { it.key == kind } && kind != "unknown")
-                return bad("block=motor, gear, shift, fms, brake, retarder, tacho, suspension, dash, intake, pto, steering, tire, radar, lane, light, climate, air, exhaust, vehicle или unknown")
+            if (kind != null && Family.values().none { it.key == kind } && kind !in setOf("unknown","related","identified"))
+                return bad("block=motor, gear, shift, fms, brake, retarder, tacho, suspension, dash, intake, pto, steering, tire, radar, lane, light, climate, air, exhaust, vehicle, related (похожие профили), identified (без формулы) или unknown")
             val frame = byKey["#"]?.single()
             val sa = value("sa")
             if (frame == null && sa == null) return HdSignalBindings(pg,sp,kind,null,null)
@@ -342,6 +361,9 @@ internal class HdSignalBindings private constructor(
         if (error != null) return false
         if (!detailed && requested == null) return true
         if (!hd) return false
+        val name = protocol.lowercase(Locale.ROOT)
+        if (requested == "related") return !detailed && HdProfileNeighbours.contains(name)
+        if (requested == "identified") return !detailed && name in identifiedOnly
         val family = classify(protocol)
         if (requested != null && (family?.key ?: "unknown") != requested) return false
         return !detailed || (family != null && selected.any { applies(family,it) })
@@ -351,11 +373,12 @@ internal class HdSignalBindings private constructor(
     fun describe(protocol: String): String {
         if ("dtc" in protocol.lowercase(Locale.ROOT).split('_')) return "\nПрофиль ошибок DTC · показания не привязаны."
         val name=protocol.lowercase(Locale.ROOT)
-        identifiedOnly[name]?.let { return "\n$it · справочно по профилю. Формула не установлена." }
-        val family = classify(protocol) ?: return "\nБлок не определён по профилю. Автопривязка отключена."
+        val related = HdProfileNeighbours.describe(name)
+        identifiedOnly[name]?.let { return "\n$it · справочно по профилю. Формула не установлена." + related }
+        val family = classify(protocol) ?: return "\nБлок не определён по профилю. Автопривязка отключена." + related
         val note=if(name=="9hdvolvomid219_pid")
             "\nВ таблицах Volvo FM есть расхождение для MID 219. Здесь показан вариант ACC. Сверьте идентификацию ЭБУ." else ""
-        return note + descriptions.getOrPut(family) {
+        return related + note + descriptions.getOrPut(family) {
             buildString {
                 append("\n${family.label} · block=${family.key}")
                 if (!detailed) {
