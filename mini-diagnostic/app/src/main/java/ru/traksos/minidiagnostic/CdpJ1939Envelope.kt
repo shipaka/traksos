@@ -145,6 +145,13 @@ internal object CdpJ1939ReferenceSession {
                     // A read already validated by the exchange survives later
                     // timeout/close failure. No callback on missing raw reply.
                     if(activeDm1Only && active()) try { onDtc(read,decoded) } catch (_: Exception) { }
+                    // Preserve partial evidence above, but never use it to start DM2,
+                    // parameter series or an extra snapshot on the vehicle.
+                    if(read == CdpEmissionRead.DM1 && decoded is CdpJ1939Reply.Data &&
+                        CdpFieldDiagnostic.dm1Issue(decoded) != null) {
+                        failure = "DM1_INCOMPLETE"
+                        break
+                    }
                     if(decoded == CdpJ1939Reply.Invalid || decoded == CdpJ1939Reply.AdapterError) {
                         failure = "READ_INVALID_OR_ADAPTER_ERROR"; break
                     }

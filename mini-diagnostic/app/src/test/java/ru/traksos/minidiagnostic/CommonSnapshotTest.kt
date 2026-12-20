@@ -55,4 +55,22 @@ class CommonSnapshotTest {
         val frame="21 00 00 00 00 00 00 00 00"
         check(profile.decode(65271,"$frame&$frame",setOf(33))==null)
     }
+
+    @Test fun incompleteDm1StopsBeforeCommonSnapshot(){
+        for(route in CdpJ1939Route.entries){
+            val sent=mutableListOf<String>()
+            val r=CdpJ1939ReferenceSession.run({b,_ ->
+                val cmd=String(b).trim()
+                sent.add(cmd)
+                when(cmd){
+                    "*607"->"1"
+                    route.initCommand->"2"
+                    "*608V00_FE_CA"->"21 00 FF"
+                    else->error(cmd)
+                }
+            },activeDm1Only=true,route=route,includeStored=true,includeParameters=true,extra=profile)
+            check(sent==listOf("*607",route.initCommand,"*608V00_FE_CA","*607"))
+            check(r.failure=="DM1_INCOMPLETE" && r.closeConfirmed && r.additional.isEmpty())
+        }
+    }
 }

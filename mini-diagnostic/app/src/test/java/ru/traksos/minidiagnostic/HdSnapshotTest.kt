@@ -34,7 +34,7 @@ class HdSnapshotTest {
             when(String(b).trim()){
                 "*607"->"1"
                 "*65B_6E_250"->"2"
-                "*608V00_FE_CA"->"00 00 00"
+                "*608V00_FE_CA"->"00 00 FF 00 00 00 00"
                 "*608V00_F0_04"->"00 FF FF FF 00 32 FF FF FF"
                 ExtraSnapshot.GEAR.request(61442)->"!"
                 else->"#"
