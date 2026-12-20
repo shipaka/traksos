@@ -11,7 +11,7 @@ data class TruckResearchEntry(val key:TruckEcuProfileKey,val reason:TruckResearc
 
 // Pure bounded queue of manually reported research gaps, never evidence of live diagnostics.
 object TruckResearchQueue {
-    const val LIMIT=50
+    const val LIMIT=100
     fun add(existing:List<TruckResearchEntry>,key:TruckEcuProfileKey,reason:TruckResearchReason,now:Long):List<TruckResearchEntry> {
         require(now>=0)
         val fields=listOf(key.configuration.maker,key.configuration.family,key.configuration.generation,key.ecuPart,

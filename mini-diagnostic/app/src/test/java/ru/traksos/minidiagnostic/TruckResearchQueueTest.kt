@@ -17,12 +17,21 @@ class TruckResearchQueueTest {
         val third=TruckResearchQueue.add(second,k.copy(ecuSoftware="v2"),TruckResearchReason.NO_PROFILE,3)
         assertEquals(3,TruckResearchQueue.add(third,k,TruckResearchReason.UNKNOWN_CODE,4).size)
     }
-    @Test fun boundedNewestFirst() {
+    @Test fun boundedNewestFirstAndDuplicateStillUpdatesAtCapacity() {
         var rows=emptyList<TruckResearchEntry>()
-        repeat(55){i->rows=TruckResearchQueue.add(rows,k.copy(ecuPart=i.toString()),TruckResearchReason.NO_PROFILE,i.toLong())}
-        assertEquals(50,rows.size)
-        assertEquals("54",rows.first().key.ecuPart)
+        repeat(TruckResearchQueue.LIMIT+5){i->
+            rows=TruckResearchQueue.add(rows,k.copy(ecuPart=i.toString()),TruckResearchReason.NO_PROFILE,i.toLong())
+        }
+        assertEquals(TruckResearchQueue.LIMIT,rows.size)
+        assertEquals((TruckResearchQueue.LIMIT+4).toString(),rows.first().key.ecuPart)
         assertEquals("5",rows.last().key.ecuPart)
+
+        val retained=rows.last()
+        rows=TruckResearchQueue.add(rows,retained.key,retained.reason,1_000)
+        assertEquals(TruckResearchQueue.LIMIT,rows.size)
+        assertEquals(retained.key,rows.first().key)
+        assertEquals(2,rows.first().occurrences)
+        assertEquals(1_000L,rows.first().lastSeenMs)
     }
     @Test(expected=IllegalArgumentException::class)
     fun rejectControlCharacters(){TruckResearchQueue.add(emptyList(),k.copy(ecuPart="a\nb"),TruckResearchReason.NO_PROFILE,0)}
