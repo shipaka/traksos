@@ -50,6 +50,8 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
     private val adapter = (appContext.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter
     private val handler = Handler(Looper.getMainLooper())
     private var active: BluetoothSocket? = null
+    private var lease: MiniSppTransportFence.Lease? = null
+    private val fence = MiniSppTransportFence.process
     private var retained = false
     private var journalSession: AutocomLocalJournal.Session? = null
     @Volatile private var epoch = 0L
@@ -57,16 +59,21 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
     fun enabled(): Boolean = adapter?.isEnabled == true
     fun paired(): List<BluetoothDevice> = if (adapter?.isEnabled == true)
         adapter.bondedDevices.orEmpty().sortedWith(compareBy<BluetoothDevice> { CdpAdapterDiscovery.priority(it.name) }.thenBy { it.name.orEmpty() }) else emptyList()
-    fun stop(reason: String = "CANCELLED", detail: String = ""): Boolean {
+    fun stop(reason: String = "CANCELLED", detail: String = "", terminal: String? = null): MiniSppCloseResult {
         epoch++
         handler.removeCallbacksAndMessages(null)
-        runCatching { active?.close() }
+        val oldLease = lease
+        val socket = active
+        lease = null
         active = null
+        val closed = if(oldLease!=null) fence.release(oldLease) { socket?.close(); Unit } else socket==null && !fence.closeUnconfirmed()
         val session = journalSession
         journalSession = null
-        val outcome = MiniSppJournalOutcome.stop(retained,reason)
+        val outcome = terminal ?: MiniSppJournalOutcome.stop(retained,reason)
         retained = false
-        return session?.let { journal.end(it,outcome,detail) } ?: true
+        val close = MiniSppCloseResult(socketClosed=closed)
+        val saved = session?.let { journal.end(it,close.terminal(outcome),close.detail(detail)) } ?: true
+        return close.copy(journalSaved=saved)
     }
     fun start(device: BluetoothDevice, listen: Boolean = false, metadata: Boolean = false, identityOnly: Boolean = false, j1939Bench: Boolean = false, j1939Pilot: Boolean = false, pilotRoutes: Set<CdpJ1939Route> = setOf(CdpJ1939Route.CAN_6_14_250), includeStored: Boolean = false, includeParameters: Boolean = false, seriesRead: CdpJ1939ParameterRead? = null, extra: ExtraSnapshot? = null, mp3: Mp3Operation? = null, onOpened: () -> Unit = {}, onLinkLost: (MiniBenchResult) -> Unit = {}, progress: (String) -> Unit = {}, onSnapshot: (J1939SnapshotPreview) -> Unit = {}, result: (MiniBenchResult) -> Unit) {
         require(listOf(listen,metadata,identityOnly,j1939Bench,j1939Pilot,mp3!=null).count { it } <= 1)
@@ -74,10 +81,17 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         require(!j1939Pilot || pilotRoutes.isNotEmpty())
         require(!(includeStored || includeParameters) || j1939Pilot)
         require(seriesRead == null || (includeParameters && pilotRoutes.size == 1))
-        if(!stop("REPLACED")) {
+        val previous = stop("REPLACED")
+        if(!previous.safeToContinue) {
             result(MiniBenchResult(MiniBenchOutcome.FAILED,
-                "Предыдущий Bluetooth-сеанс закрыт, но журнал не завершён. Новые команды не отправлялись. Проверьте локальные записи и повторите вручную.",
-                journalIssue=true))
+                previous.note()+"\nНовые команды не отправлялись.",
+                journalIssue=!previous.journalSaved,transportIssue=!previous.socketClosed))
+            return
+        }
+        lease = fence.acquire()
+        if(lease==null) {
+            result(MiniBenchResult(MiniBenchOutcome.FAILED,
+                fence.unavailableMessage()+"\nНовые команды не отправлялись.",transportIssue=true))
             return
         }
         val holdLink = mp3==null && !listen && !metadata && !identityOnly && !j1939Bench && !j1939Pilot
@@ -85,14 +99,15 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         val session = try {
             journal.begin(when { mp3!=null -> "mp3snapshot"; j1939Pilot -> "j1939pilot"; j1939Bench -> "j1939bench"; identityOnly -> "identity"; metadata -> "metadata"; listen -> "passive"; else -> "link" }, System.currentTimeMillis(), { SystemClock.elapsedRealtime() })
         } catch (_: Exception) {
+            stop("FAILED")
             result(MiniBenchResult(MiniBenchOutcome.FAILED,"Не удалось начать локальный журнал. Проверьте свободное место и лимит журнала (1000 сеансов или 64 МиБ). Экспортируйте записи и при необходимости очистите журнал. Команды не отправлялись.",journalIssue=true)); return
         }
         journalSession = session
         fun fail(reason: String) {
-            val saved = journal.end(session,"FAILED",reason)
-            journalSession = null
+            val close = stop("FAILED",reason,terminal="FAILED")
             result(MiniBenchResult(MiniBenchOutcome.FAILED,reason)
-                .journalFinalized(saved,"Журнал сохранён.","Ошибка записи журнала."))
+                .transportFinalized(close.socketClosed)
+                .journalFinalized(close.journalSaved,"Журнал сохранён.","Ошибка записи журнала."))
         }
         try {
             if (!supported()) { fail("Телефон не поддерживает Bluetooth Classic."); return }
@@ -117,15 +132,14 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         fun finish(message: MiniBenchResult) {
             if (token != epoch) return
             // Stop the socket before finalizing this session; stale workers cannot write to a closed journal.
-            journalSession = null
-            stop()
-            val saved=journal.end(session,message.outcome.name,message.message.takeLast(300))
-            result(message.journalFinalized(saved,"Журнал сохранён локально.",
-                "Ошибка завершения журнала: запись может быть неполной."))
+            val close=stop(terminal=message.outcome.name,detail=message.message.takeLast(300))
+            val finalized = if(close.socketClosed) message.copy(message=message.message+"\nBluetooth-сокет закрыт.") else message
+            result(finalized.transportFinalized(close.socketClosed).journalFinalized(close.journalSaved,
+                "Журнал сохранён локально.","Ошибка завершения журнала: запись может быть неполной."))
         }
         val timeout = Runnable {
             finish(MiniBenchResult(MiniBenchOutcome.FAILED,
-                listOf(latestProgress, "Истекло время проверки SPP. Сокет закрыт. Проверьте питание, сопряжение и отсутствие другого активного клиента.").filter { it.isNotBlank() }.joinToString("\n")))
+                listOf(latestProgress, "Истекло время проверки SPP. Проверьте питание, сопряжение и отсутствие другого активного клиента.").filter { it.isNotBlank() }.joinToString("\n")))
         }
         handler.postDelayed(timeout, 15000L)
         Thread {
@@ -181,9 +195,10 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                     }
                     handler.post {
                         if (token == epoch) {
-                            val saved = stop("LINK_LOST",detail)
+                            val close = stop("LINK_LOST",detail)
                             onLinkLost(MiniBenchResult(MiniBenchOutcome.FAILED,detail)
-                                .journalFinalized(saved,"Журнал сохранён локально.","Ошибка записи журнала."))
+                                .transportFinalized(close.socketClosed)
+                                .journalFinalized(close.journalSaved,"Журнал сохранён локально.","Ошибка записи журнала."))
                         }
                     }
                     return@Thread
@@ -204,9 +219,9 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                 else if (!listen) MiniBenchResult(MiniBenchOutcome.FAILED,"SPP не удалось удержать открытым.")
                 else MiniBenchResult(MiniBenchOutcome.SPP_PASSIVE,passiveReceive(socket,session))
             } catch (_: SecurityException) {
-                MiniBenchResult(MiniBenchOutcome.FAILED,"Разрешение Bluetooth отозвано. Сокет закрыт.")
+                MiniBenchResult(MiniBenchOutcome.FAILED,"Разрешение Bluetooth отозвано.")
             } catch (e: Exception) {
-                MiniBenchResult(MiniBenchOutcome.FAILED,(if(mp3!=null) "Опрос MP3 прерван. Завершение не подтверждено." else if (j1939Bench || j1939Pilot) "Ошибка J1939; команда могла быть отправлена. Завершение CAN-сеанса не подтверждено. Сокет закрыт. На неподвижном автомобиле отсоедините адаптер." else if (metadata || identityOnly) "Ошибка SPP; запрос метаданных мог быть отправлен. Сокет закрыт." else "Ошибка соединения или чтения SPP; команды не отправлялись") + " (" + e.javaClass.simpleName + ")")
+                MiniBenchResult(MiniBenchOutcome.FAILED,(if(mp3!=null) "Опрос MP3 прерван. Завершение не подтверждено." else if (j1939Bench || j1939Pilot) "Ошибка J1939; команда могла быть отправлена. Завершение CAN-сеанса не подтверждено. На неподвижном автомобиле отсоедините адаптер." else if (metadata || identityOnly) "Ошибка SPP; запрос метаданных мог быть отправлен." else "Ошибка соединения или чтения SPP; команды не отправлялись") + " (" + e.javaClass.simpleName + ")")
             }
             handler.post { finish(message) }
         }.start()
@@ -266,7 +281,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         val complete = result.failure == null && result.observations.size == (if(identityOnly) 2 else 4)
         return MiniBenchResult(if (complete) MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.FAILED,
             (if (identityOnly) PhoneAdapterCheck.from(result).summary + "\n" else "") + render(result) + "\n" + (if (complete) (if(identityOnly) "Модель и прошивка получены. " else "Все четыре ответа метаданных получены. ") else "Обмен не завершён. ") +
-                "Сокет закрыт. Это данные адаптера, не диагностика ЭБУ.")
+                "Это данные адаптера, не диагностика ЭБУ.")
     }
 
     // Separate exclusive socket; bench or explicitly confirmed documented vehicle route.
@@ -527,7 +542,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         return "Пассивный приём: ${s.bytes} байт, ${s.candidateFrames} ASCII-кадров-кандидатов." +
             (if (s.limitReached) " Достигнут лимит." else "") +
             (if (s.bytes == 0) " Отсутствие данных без запросов допустимо." else "") +
-            " Сокет закрыт; команды не отправлялись. Это не идентификация VCI и не чтение ЭБУ." +
+            " Команды не отправлялись. Это не идентификация VCI и не чтение ЭБУ." +
             (if (s.bytes > 0) "\nRX HEX (первые до ${AutocomPassiveRx.PREVIEW_BYTES} байт):\n${rx.hexPreview()}" +
                 (if (rx.previewTruncated()) "\nПредпросмотр ограничен." else "") else "")
     }
@@ -736,21 +751,24 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         snapshots = emptyList()
         val diagnostic=lastMode in listOf("j1939bench","j1939pilot","mp3snapshot")
         val detail=if(diagnostic)"Диагностическая проверка прервана; завершение сеанса ЭБУ не подтверждено. Автоматического повтора нет." else "Проверка прервана."
-        val saved=if(lastMode=="link")MiniSppSessionOwner.stop(context,reason) else probe.stop(reason,detail)
-        journalRevision++; journalMessage=if(saved) "Отменённый сеанс сохранён" else "Ошибка записи журнала"; benchState=benchState.cancel(); busy=false
-        lastReport = status + "\n"+detail+" Сокет закрыт."+(if(diagnostic)" На неподвижном автомобиле отсоедините адаптер." else "")
+        val close=if(lastMode=="link")MiniSppSessionOwner.stop(context,reason) else probe.stop(reason,detail)
+        journalRevision++; journalMessage=if(close.journalSaved) "Отменённый сеанс сохранён" else "Ошибка записи журнала"; benchState=benchState.cancel(); busy=false
+        lastReport = status + "\n"+detail+(if(close.socketClosed)" Сокет закрыт." else "")+
+            (if(diagnostic&&close.socketClosed)" На неподвижном автомобиле отсоедините адаптер." else "")+
+            (if(!close.safeToContinue)"\n"+close.note() else "")
         status = lastReport
     }
     fun disconnectLink(reason: String = "USER_DISCONNECTED"):Boolean {
         reconnect=MiniReconnectPolicy()
         sppOpened=false
-        val saved=MiniSppSessionOwner.stop(context,reason)
+        val close=MiniSppSessionOwner.stop(context,reason)
         journalRevision++
-        journalMessage=if(saved) "Сеанс сохранён" else "Ошибка записи журнала"
+        journalMessage=if(close.journalSaved) "Сеанс сохранён" else "Ошибка записи журнала"
         benchState=benchState.select(benchState.adapter)
-        status=if(saved) "Bluetooth отключён" else "Bluetooth отключён; журнал не завершён. Проверьте локальные записи."
+        status=(if(close.socketClosed) "Bluetooth отключён" else "Отключение Bluetooth не подтверждено.")+
+            (if(close.safeToContinue)"" else "\n"+close.note())
         lastReport=status
-        return saved
+        return close.safeToContinue
     }
     fun runProbe(mode: String, extra:ExtraSnapshot?=null, mp:Mp3Operation?=null, pilotRoutes: Set<CdpJ1939Route> = setOf(CdpJ1939Route.CAN_6_14_250), includeStored: Boolean = false, includeParameters: Boolean = false, seriesRead: CdpJ1939ParameterRead? = null) {
         if (busy || journalExporting || journalClearConfirm || manualPicker || adapterPicker || usbProbeOpen) return
@@ -796,7 +814,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     step=MiniMobileStep.VEHICLE
                 }
                 reconnect=if(mode=="link" && reply.outcome==MiniBenchOutcome.FAILED)
-                    reconnect.afterFailure(SystemClock.elapsedRealtime(),reply.journalIssue) else MiniReconnectPolicy()
+                    reconnect.afterFailure(SystemClock.elapsedRealtime(),reply.journalIssue||reply.transportIssue) else MiniReconnectPolicy()
             }
         }
     }
@@ -824,7 +842,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 selected=s.device;manualSelection=true;savedAddress=runCatching{s.device?.address}.getOrNull()
                 busy=false;sppOpened=false;status=s.message;lastReport=s.message
                 if(benchState.phase!=MiniBenchPhase.RUNNING)benchState=benchState.begin()
-                benchState=benchState.complete(benchState.epoch,MiniAdapterKind.AUTOCOM,MiniBenchResult(MiniBenchOutcome.FAILED,s.message))
+                benchState=benchState.complete(benchState.epoch,MiniAdapterKind.AUTOCOM,MiniBenchResult(MiniBenchOutcome.FAILED,s.message,s.journalIssue,s.transportIssue))
                 journalRevision++
                 reconnect=MiniReconnectPolicy()
             }
@@ -871,8 +889,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 foreground=false
                 if(lastMode!="link"&&busy){
                     cancelProbe("APP_BACKGROUND")
-                    status=if(lastMode in listOf("j1939bench","j1939pilot","mp3snapshot"))
-                        "Диагностический сеанс прерван при сворачивании. Сокет закрыт, завершение сеанса ЭБУ не подтверждено. На неподвижном автомобиле отсоедините адаптер; автоматического повтора не будет."
+                    status=lastReport+"\n"+if(lastMode in listOf("j1939bench","j1939pilot","mp3snapshot"))
+                        "Диагностический сеанс прерван при сворачивании. Завершение сеанса ЭБУ не подтверждено. На неподвижном автомобиле отсоедините адаптер; автоматического повтора не будет."
                     else "Проверка остановлена: приложение свёрнуто. Повторите вручную."
                     lastReport=status
                 }

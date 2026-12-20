@@ -13,7 +13,11 @@ enum class MiniBenchOutcome(val title:String) {
     CANCELLED("Проверка отменена")
 }
 data class MiniBenchResult(val outcome:MiniBenchOutcome,val message:String,
-    val journalIssue:Boolean=false) {
+    val journalIssue:Boolean=false,val transportIssue:Boolean=false) {
+    internal fun transportFinalized(closed:Boolean):MiniBenchResult =
+        if(closed)this else copy(outcome=MiniBenchOutcome.FAILED,
+            message=message+"\n"+MiniSppTransportFence.CLOSE_UNCONFIRMED,transportIssue=true)
+
     // Transport outcome and evidence persistence are distinct. Retry decisions
     // must not depend on localized human-readable descriptions.
     internal fun journalFinalized(saved:Boolean,successNote:String,failureNote:String):MiniBenchResult {
