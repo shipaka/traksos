@@ -36,6 +36,48 @@ class KwpSafeAutoScanTest {
             check(r.stop==KwpScanStop.NO_VERIFIED_VEHICLE_LINE && r.entries.isEmpty())
         }
     }
+    @Test fun explicitPartialModeReadsOnlyConfirmedTargetsAndDefersOthers(){
+        val a=target("a")
+        val b=target("b",2,13)
+        val c=target("c",3,7)
+        val opened=mutableListOf<String>()
+        val r=KwpSafeAutoScan.runConfirmedSubset(key,listOf(a,b,c),setOf(proof(a)),{true}){
+            opened.add(it.id);Port(it.profile)
+        }
+        check(r.scan.stop==KwpScanStop.COMPLETED)
+        check(opened==listOf("a","c") && r.deferred==listOf("b"))
+    }
+    @Test fun partialModeCannotAuthorizeAnyTargetWithoutMatchingProof(){
+        val a=target("a")
+        val r=KwpSafeAutoScan.runConfirmedSubset(key,listOf(a),
+            setOf(proof(a).copy(evidenceId="other")),{true}){error("must not open")}
+        check(r.scan.stop==KwpScanStop.NO_VERIFIED_VEHICLE_LINE && r.deferred==listOf("a"))
+    }
+    @Test fun partialModeNeverHidesGlobalCatalogConflict(){
+        val a=target("a")
+        val conflicting=target("b",2).copy(route=a.route.copy(vehiclePin=6))
+        val r=KwpSafeAutoScan.runConfirmedSubset(key,listOf(a,conflicting),setOf(proof(a)),{true}){
+            error("must not open")
+        }
+        check(r.scan.stop==KwpScanStop.INVALID_CATALOG && r.scan.entries.isEmpty())
+    }
+    @Test fun partialModeStopsOnUncertaintyAndDoesNotTryDeferredRoute(){
+        val a=target("a")
+        val b=target("b",2,13)
+        val c=target("c",3)
+        val opened=mutableListOf<String>()
+        val r=KwpSafeAutoScan.runConfirmedSubset(key,listOf(a,b,c),setOf(proof(a)),{true}){
+            opened.add(it.id);Port(it.profile,closeOk=false)
+        }
+        check(r.scan.stop==KwpScanStop.SESSION_UNCERTAIN)
+        check(opened==listOf("a") && r.deferred==listOf("b"))
+    }
+    @Test fun partialModeWithEmptyCompiledProfileListStillDoesNotTransmit(){
+        val r=KwpSafeAutoScan.runConfirmedSubset(key,CdpApprovedKwpProfiles.entries,emptySet(),{true}){
+            error("must not open")
+        }
+        check(r.scan.stop==KwpScanStop.NO_VERIFIED_PROFILE && r.deferred.isEmpty())
+    }
     @Test fun noProductionProfilesMeansNoPortOrTransmission() {
         val r=run(key,CdpApprovedKwpProfiles.entries,{true}){error("must not open")}
         check(r.stop==KwpScanStop.NO_VERIFIED_PROFILE && r.entries.isEmpty())
