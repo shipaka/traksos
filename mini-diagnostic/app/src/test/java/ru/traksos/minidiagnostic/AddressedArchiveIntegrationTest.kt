@@ -21,7 +21,7 @@ class AddressedArchiveIntegrationTest {
         AddressedFaultProfile.MR to ("*34 225 63 27 64 0 2 4 64 0 84 15 64 0 39 6 66 0 28 4 66 0 60 29 64 0 10 15 0 4 25 9 1 105" to "6327, 0204, 8415, 3906, 2804, 6029, 1015, 2509"),
         AddressedFaultProfile.BS to ("*2 225" to "пустой список")
     )
-    private fun capture(profile:AddressedFaultProfile,reply:String,close:String="*1"):String {
+    private fun capture(profile:AddressedFaultProfile,reply:String,close:String="*1",overrideReplies:Map<Int,String> = emptyMap()):String {
         val dir=folder.newFolder()
         val journal=AutocomLocalJournal(dir)
         var time=0L
@@ -37,7 +37,8 @@ class AddressedArchiveIntegrationTest {
             override fun send(bytes:ByteArray){
                 session.bytes("TX_ATTEMPT",bytes)
                 session.event("TX_OK")
-                pending=responses[next++]+"\r"
+                pending=(overrideReplies[next] ?: responses[next])+"\r"
+                next++
             }
             override fun receive(maxBytes:Int):ByteArray {
                 time++
@@ -49,7 +50,7 @@ class AddressedArchiveIntegrationTest {
         }
         val (ok,detail)=AddressedFaultRead.read(profile,port,{time},{time+=it},{true},{})
         check(journal.end(session,if(ok)"SPP_CONNECTED" else "FAILED",detail))
-        if(close=="*1" && reply==samples.getValue(profile).first) {
+        if(overrideReplies.isEmpty() && close=="*1" && reply==samples.getValue(profile).first) {
             check(ok)
             check(BluetoothReadingReview.rows(dir.listFiles()!!.single().readText()).any{samples.getValue(profile).second in it})
         }
@@ -86,6 +87,43 @@ class AddressedArchiveIntegrationTest {
         check("4340" in partial && "Закрытие не подтверждено" in partial)
         val refusal=read(capture(p,"*!")).faults.single()
         check("Отказ адаптера" in refusal && "пустой список" !in refusal)
+    }
+
+    @Test fun failuresBeforeTheListKeepTheirStageForEveryBlock(){
+        for((profile,sample) in samples){
+            val refusal=capture(profile,sample.first,overrideReplies=mapOf(3 to "*!"))
+            val row=read(refusal).faults.single()
+            check(profile.label in row && "Открытие блока" in row && "Отказ адаптера *!" in row){row}
+            check("до последнего RX 1 мс" in row && "пустой список" !in row && "0 кодов" !in row)
+        }
+    }
+
+    @Test fun adapterAndStatusFailuresAreNotAnEcuResult(){
+        val p=AddressedFaultProfile.INS
+        for((i,reply,expected)in listOf(Triple(0,"*OTHER","Модель адаптера"),Triple(1,"*3200","Версия прошивки"),
+            Triple(2,"*1 2445","Адаптер занят"),Triple(4,"*0 2445","Адаптер свободен"),
+            Triple(5,"*255","Итоговый ответ не подтверждён"))){
+            val row=read(capture(p,"*88 0",overrideReplies=mapOf(i to reply))).faults.single()
+            check(expected in row && "пустой список" !in row){row}
+        }
+    }
+
+    @Test fun selectedBlockMustMatchTheWholeSession(){
+        val text=capture(AddressedFaultProfile.INS,"*88 0")
+        val marker=text.lines().single{it.endsWith("MP3_FAULTS_INS")}
+        for(other in listOf(text.replace(marker,""),text.replace(marker,marker+"\n"+marker),
+            text.replace("MODE=mp3snapshot","MODE=identity"),text.replace("MP3_FAULTS_INS","MP3_FAULTS_UNKNOWN"))){
+            check(read(other).faults.isEmpty())
+        }
+        val mismatch=read(text.replace("MP3_FAULTS_INS","MP3_FAULTS_GM")).faults.single()
+        check("не соответствует" in mismatch && "пустой список" !in mismatch)
+    }
+
+    @Test fun earlyRefusalAndSuccessStaySeparateEvenWithRepeatedExports(){
+        val a=capture(AddressedFaultProfile.MR,"*!",overrideReplies=mapOf(3 to "*!"))
+        val b=capture(AddressedFaultProfile.INS,"*88 0")
+        val rows=read(a+"\n"+a+"\n"+b).faults
+        check(rows.size==2 && "Открытие блока" in rows.first() && "пустой список" in rows.last())
     }
 
     @Test fun usbA1UsesProfileAndDoesNotInventHex(){

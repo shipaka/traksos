@@ -45,57 +45,97 @@ internal class UsbFaultHistory {
         addressed.add("$source · $mode · TX $frame\n$body$suffix")
     }
 
-    // Only the seven exchanges of a one-block Mini read. Keep at most one
-    // session, and defer decisions until all RX fragments (including extras)
-    // and the recorded closing reply have been seen.
-    private class Exchange(val command:String,val frame:Int){
+    // Only the confirmed TX records of a selected one-block read. The mode and
+    // profile come from the same complete, deduplicated local session.
+    private class Exchange(val command:String,val frame:Int,val startUs:Long){
         private val rx=CdpJ1939RawReply()
         private var size=0
-        fun append(bytes:ByteArray){
+        private var lastUs=startUs
+        fun append(bytes:ByteArray,us:Long){
             size+=bytes.size
+            lastUs=us
             if(size<=256)rx.feed(bytes)
         }
         fun reply():String?=if(size>256)null else rx.logical()?.let{"*$it"}
+        fun timing()=if(size==0)"" else " · до последнего RX "+((lastUs-startUs)/1000)+" мс"
+        fun reason()=when {
+            size==0 -> "Ответ не записан"
+            reply()==null -> "Неполный или повреждённый ответ"
+            reply()=="*!" -> "Отказ адаптера *! · причина неизвестна"
+            reply()=="*255" -> "Итоговый ответ не подтверждён"
+            else -> "Неожиданный ответ"
+        }
     }
     private var source=""
+    private var selected:AddressedFaultProfile?=null
     private var invalid=false
     private val exchanges=mutableListOf<Exchange>()
-    fun sppChunk(name:String,tx:Boolean,line:Int,bytes:ByteArray){
+
+    fun beginAddressed(name:String,profile:AddressedFaultProfile){
+        finishSpp()
+        source=name
+        selected=profile
+    }
+    fun sppChunk(name:String,tx:Boolean,line:Int,bytes:ByteArray,us:Long){
         if(name!=source){
             finishSpp()
-            source=name
+            return
         }
         if(tx){
             if(exchanges.size==7){invalid=true;return}
-            exchanges.add(Exchange(String(bytes,Charsets.US_ASCII).removeSuffix("\r"),line))
+            exchanges.add(Exchange(String(bytes,Charsets.US_ASCII).removeSuffix("\r"),line,us))
         }else if(exchanges.isEmpty())invalid=true
-        else if(!invalid)exchanges.last().append(bytes)
+        else if(!invalid)exchanges.last().append(bytes,us)
     }
     fun finishSpp(){
-        val q=exchanges
-        val list=q.getOrNull(5)
-        val profile=list?.let{byCommand[it.command]}
-        if(profile!=null && list!=null){
-            fun matches(i:Int,cmd:String,reply:String)=q[i].command==cmd && q[i].reply()==reply
-            fun status(i:Int,busy:Boolean):Boolean{
-                if(q[i].command!="*203")return false
-                val raw=q[i].reply()?:return false
-                val state=Mp3AdapterStatus.parse(raw+"\r")?:return false
-                return state.busy==busy && state.centivolts>0
-            }
-            val valid=!invalid && matches(0,"*20A","*CDP+") && matches(1,"*201","*3201") &&
-                status(2,false) && matches(3,profile.opening,"*2") && status(4,true)
-            val closing=q.getOrNull(6)
-            val observed=list.reply()
-            val accepted=valid && (closing?.command==profile.closing ||
-                (closing==null && observed in listOf("*!","*255")))
-            val closed=valid && closing!=null && matches(6,profile.closing,"*1")
-            record(source,profile,list.frame,if(accepted)observed else null,
-                if(closed)"\nЗакрытие подтверждено" else "\nЗакрытие не подтверждено")
-        }
+        selected?.let { summarize(it) }
         exchanges.clear()
+        selected=null
         invalid=false
         source=""
+    }
+
+    private fun summarize(profile:AddressedFaultProfile){
+        val q=exchanges
+        if(q.isEmpty())return
+        val commands=listOf("*20A","*201","*203",profile.opening,"*203",profile.request,profile.closing)
+        val stages=listOf("Модель адаптера","Версия прошивки","Статус до открытия","Открытие блока",
+            "Статус после открытия","Список ошибок","Закрытие")
+        fun stop(i:Int,why:String){
+            if(count>=256){skipped++;return}
+            count++
+            val step=q[i]
+            addressed.add("$source · TX "+step.frame+"\n"+profile.label+"\n"+stages[i]+" · "+why+
+                step.timing()+"\nСписок ошибок не подтверждён")
+        }
+        if(invalid)return stop(q.lastIndex,"Нарушена последовательность обмена")
+        val mismatch=q.indices.firstOrNull { q[it].command!=commands[it] }
+        if(mismatch!=null)return stop(mismatch,"Команда не соответствует выбранному профилю")
+        for(i in 0..4){
+            val step=q[i]
+            val raw=step.reply() ?: return stop(i,step.reason())
+            if(i==2 || i==4){
+                val state=Mp3AdapterStatus.parse(raw+"\r") ?: return stop(i,step.reason())
+                if(state.centivolts<=0)return stop(i,"Напряжение не подтверждено")
+                if(state.busy!=(i==4))return stop(i,if(state.busy)"Адаптер занят" else "Адаптер свободен")
+            }else{
+                val expected=when(i){0->"*CDP+";1->"*3201";else->"*2"}
+                if(raw!=expected)return stop(i,step.reason())
+            }
+            if(i==q.lastIndex)return stop(i,"Следующая отправка не подтверждена")
+        }
+        val list=q[5]
+        val observed=list.reply() ?: return stop(5,list.reason())
+        val closing=q.getOrNull(6)
+        if(closing==null && observed!="*!" && observed!="*255")
+            return stop(5,if(profile.summary(observed)==null)"Формат списка не подтверждён"
+                else "Нет записи об отправке закрытия")
+        val end=when{
+            closing==null -> "Закрытие не подтверждено"
+            closing.reply()=="*1" -> "Закрытие подтверждено"+closing.timing()
+            else -> "Закрытие не подтверждено · "+closing.reason()+closing.timing()
+        }
+        record(source,profile,list.frame,observed,"\nСписок ошибок"+list.timing()+"\n"+end)
     }
 
     fun boundary(usb:String) { current.remove(usb) }
