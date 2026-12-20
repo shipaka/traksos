@@ -333,15 +333,21 @@ test('Офлайн-индекс справочных артикулов: тол�
 
 test('guest browse is opt-in and does not create an order or reserve goods', async () => {
   const prior = process.env.TRAKSOS_PUBLIC_SHOP_BROWSE;
+  const priorProducts = process.env.TRAKSOS_PUBLIC_SHOP_PRODUCTS;
   try {
     delete process.env.TRAKSOS_PUBLIC_SHOP_BROWSE;
     const endpoint = '/api/public/shop?q=PUBLIC-ONLY-TEST';
     assert.deepEqual(ok(await t.api('GET', endpoint)), { available: false, items: [] });
     const data = { category: 'socket', name: 'Проверочная розетка', brand: 'Fixture', price: 123450, stock: 7 };
     const product = ok(await t.api('POST', '/api/admin/shop/products', { ...data, article: 'PUBLIC-ONLY-TEST' }, admin.token));
-    ok(await t.api('POST', '/api/admin/shop/products', { ...data, article: 'PUBLIC-ONLY-TEST-HIDDEN', active: false }, admin.token));
+    const inactive = ok(await t.api('POST', '/api/admin/shop/products', { ...data, article: 'PUBLIC-ONLY-TEST-HIDDEN', active: false }, admin.token));
+    ok(await t.api('POST', '/api/admin/shop/products', { ...data, article: 'PUBLIC-ONLY-TEST-UNAPPROVED-FIXTURE' }, admin.token));
+    const reprice = ok(await t.api('POST', '/api/admin/shop/products', { ...data, article: 'PUBLIC-ONLY-TEST-REPRICE' }, admin.token));
     ok(await t.api('PUT', '/api/admin/settings/shop', { enabled: true }, admin.token));
     process.env.TRAKSOS_PUBLIC_SHOP_BROWSE = '1';
+    delete process.env.TRAKSOS_PUBLIC_SHOP_PRODUCTS;
+    assert.deepEqual(ok(await t.api('GET', endpoint)), { available: true, items: [] });
+    process.env.TRAKSOS_PUBLIC_SHOP_PRODUCTS = [`${product.id}:123450`, `${inactive.id}:123450`, `${reprice.id}:123449`].join(',');
     const result = ok(await t.api('GET', endpoint));
     assert.deepEqual(result, { available: true, items: [{name: data.name,brand: 'Fixture',article: 'PUBLIC-ONLY-TEST',category: 'Розетки',retailPrice: 123450}] });
     const existing = ok(await t.api('GET', '/api/shop/orders', undefined, client.token));
@@ -355,5 +361,7 @@ test('guest browse is opt-in and does not create an order or reserve goods', asy
   } finally {
     if (prior === undefined) delete process.env.TRAKSOS_PUBLIC_SHOP_BROWSE;
     else process.env.TRAKSOS_PUBLIC_SHOP_BROWSE = prior;
+    if (priorProducts === undefined) delete process.env.TRAKSOS_PUBLIC_SHOP_PRODUCTS;
+    else process.env.TRAKSOS_PUBLIC_SHOP_PRODUCTS = priorProducts;
   }
 });
