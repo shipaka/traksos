@@ -20,32 +20,39 @@ internal fun MiniScanPanel(rows:List<MiniScanBlock>,profiles:List<AddressedFault
         if(row!=null)Text(row.summary,fontWeight=FontWeight.Bold)
     }
     if(busy){
+        if(focus==null && profiles.size>1){
+            Text("Проверено ${rows.size} из ${profiles.size}")
+        }
         LinearProgressIndicator(Modifier.fillMaxWidth())
         Text(notice)
         OutlinedButton(onClick=cancel,modifier=Modifier.fillMaxWidth()){Text("Остановить чтение")}
     } else {
-        if(focus==null || target!=null){
-            Button(onClick={read(target)},enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=54.dp)){
-                Text(when{target==null -> "Читать машину"
-                    target.canReadList -> "Читать блок"
-                    else -> "Проверить связь"})
+        if(focus==null && !started){
+            Button(onClick={read(null)},enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=54.dp)){
+                Text("Читать машину")
             }
-            if(target!=null && !target.canReadList)Text("Чтение ошибок пока недоступно.")
-        }else Text("Этот блок читается только вместе с машиной.")
+        }
         if(notice.isNotBlank())Text(notice,color=MaterialTheme.colorScheme.error)
     }
     if(focus!=null){
         row?.codes?.forEach{code->
             OutlinedCard(Modifier.fillMaxWidth()){Text(code,Modifier.padding(16.dp))}
         }
+        if(!busy && target!=null){
+            OutlinedButton(onClick={read(target)},enabled=enabled,modifier=Modifier.fillMaxWidth()){
+                Text("Читать блок")
+            }
+        }
         return
     }
-    @Composable fun item(id:String,title:String,subtitle:String,warning:Boolean=false){
+    @Composable fun item(id:String,title:String,subtitle:String,codes:List<String> = emptyList(),warning:Boolean=false){
         OutlinedCard(onClick={select(id)},enabled=!busy,modifier=Modifier.fillMaxWidth()){
             Row(Modifier.fillMaxWidth().padding(16.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)){
                 Column(Modifier.weight(1f)){
                     Text(title,style=MaterialTheme.typography.titleMedium)
                     Text(subtitle,color=if(warning)MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
+                    codes.take(3).forEach{code->Text(code.lineSequence().take(2).joinToString(" · "),style=MaterialTheme.typography.bodyMedium)}
+                    if(codes.size>3)Text("Все ошибки (${codes.size})",color=MaterialTheme.colorScheme.primary)
                 }
                 Text("›",style=MaterialTheme.typography.titleLarge)
             }
@@ -53,21 +60,24 @@ internal fun MiniScanPanel(rows:List<MiniScanBlock>,profiles:List<AddressedFault
     }
     val answered=rows.filter{it.responded}.sortedByDescending{it.codes.size}
     if(answered.isNotEmpty()){
-        Text("Ответили · ${answered.size}",style=MaterialTheme.typography.titleMedium)
+        Text("Ответили блоки · ${answered.size}",style=MaterialTheme.typography.titleMedium)
+        if(answered.any{it.codes.isNotEmpty()})Text("Нажмите на блок, чтобы посмотреть ошибки.")
         answered.forEachIndexed{index,block->
             val title=if(answered.count{it.title==block.title}>1)block.title+" · №"+(index+1) else block.title
-            item(block.id,title,block.summary,block.codes.isNotEmpty())
+            item(block.id,title,block.summary,block.codes,block.codes.isNotEmpty())
         }
     }
     val failed=rows.filterNot{it.responded}
     if(failed.isNotEmpty()){
         Text("Не удалось прочитать",style=MaterialTheme.typography.titleMedium)
-        failed.forEach{item(it.id,it.title,it.summary,true)}
+        failed.forEach{item(it.id,it.title,it.summary,warning=true)}
     }
-    val pending=profiles.filter{profile->profile.canReadList && rows.none{it.id==profile.name}}
-    if(pending.isNotEmpty()){
-        Text(if(started)"Ещё не проверены" else "Выберите отдельный блок",style=MaterialTheme.typography.titleMedium)
-        pending.forEach{item(it.name,it.screenName,if(it.canReadList)"Читать блок" else "Только проверка связи")}
+    if(started && !busy){
+        val pending=profiles.filter{profile->rows.none{it.id==profile.name}}
+        if(pending.isNotEmpty())Text("Не проверены · "+pending.joinToString{it.screenName})
+        OutlinedButton(onClick={read(null)},enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){
+            Text("Повторить чтение машины")
+        }
     }
 }
 
@@ -112,7 +122,9 @@ internal fun MiniScanConfirm(truck:MiniSelectedRead,scan:MiniScanState,start:()-
     if(network && scan.routes.isEmpty()){
         LaunchedEffect(scan){
             scan.confirm=false
-            scan.notice="Для этой машины подключение пока не подтверждено. Чтение не началось."
+            scan.notice=if(truck.make=="Mercedes-Benz" && truck.model in listOf("Actros","Actros 3") && truck.year==2013)
+                "Уточните модель. Если у вас Actros MP3, выберите его в списке машин."
+            else "Для этой машины подключение пока не подтверждено. Чтение не началось."
         }
         return
     }

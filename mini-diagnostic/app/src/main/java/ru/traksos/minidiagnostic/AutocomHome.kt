@@ -1463,7 +1463,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             if(step==MiniMobileStep.ADAPTER) MiniStepHeader(step) else
                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
                     TextButton(onClick={previousStep()},enabled=!busy && !parameterRecording && !journalExporting,modifier=Modifier.heightIn(min=48.dp)){Text("‹ Назад")}
-                    Box(Modifier.weight(1f)){if(kind==VehicleKind.TRUCK && !advanced && step==MiniMobileStep.SYSTEM)Text(if(scan.focus==null)"Чтение" else "Ошибки блока") else MiniStepHeader(step)}
+                    Box(Modifier.weight(1f)){
+                        if(kind==VehicleKind.TRUCK && !advanced){
+                            if(step==MiniMobileStep.SYSTEM)Text(if(scan.focus!=null)"Ошибки блока" else if(busy || !scan.started)"Чтение" else "Результаты")
+                        }else MiniStepHeader(step)
+                    }
                 }
         }
         if(tab==MiniMobileTab.DIAGNOSTICS && step==MiniMobileStep.ADAPTER){
@@ -1954,8 +1958,6 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         if(kind==VehicleKind.TRUCK){
             Button(onClick={openMachine(true)},enabled=truck!=null&&!busy&&!lastVehicleSaving&&!journalExporting,
                 modifier=Modifier.fillMaxWidth().heightIn(min=54.dp)){Text(if(advanced)"Инструменты диагностики" else "Читать машину")}
-            if(!advanced && truck?.addressedProfiles()?.any{it.canReadList}==true)
-                OutlinedButton(onClick={openMachine(false)},enabled=!busy&&!lastVehicleSaving,modifier=Modifier.fillMaxWidth()){Text("Выбрать блок")}
         }else Button(onClick={openMachine(false)},enabled=!busy&&!lastVehicleSaving&&MiniMobileFlow.canSelectSystem(kind,maker,family),
             modifier=Modifier.fillMaxWidth()){Text("Выбрать блок")}
             if(advanced){
@@ -2092,9 +2094,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }
         }
         if(tab==MiniMobileTab.DIAGNOSTICS && step==MiniMobileStep.SYSTEM){
-            Text(if(kind==VehicleKind.TRUCK) listOfNotNull(maker?.maker,family).joinToString(" · ") else kind.title,style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
+            Text(if(kind==VehicleKind.TRUCK) listOfNotNull(maker?.maker,family,readYear?.toString()).joinToString(" · ") else kind.title,style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
             if(kind==VehicleKind.TRUCK && truck!=null && !advanced){
-                Text(truck.year.toString())
                 if(!scanReady && !busy){
                     Button(onClick={step=MiniMobileStep.ADAPTER},modifier=Modifier.fillMaxWidth()){Text("Подключить Autocom")}
                 }
