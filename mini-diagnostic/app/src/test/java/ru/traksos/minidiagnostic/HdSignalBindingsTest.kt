@@ -111,4 +111,13 @@ class HdSignalBindingsTest {
         assertTrue(query("spn=1721").accepts("9hdscasmselc3helluft_1",true))
         assertTrue(query("spn=918").accepts("9hdscaicl3_1",true))
     }
+
+    @Test fun shiftAndGatewayScopes() {
+        val shift = "9hdvolvobus_mid223_gearchanging_1"
+        assertTrue(query("block=shift","spn=524").accepts(shift,true))
+        assertFalse(query("spn=526").accepts(shift,true))
+        assertFalse(query("spn=523").accepts(shift+"_dtc",true))
+        assertTrue(query("block=fms","spn=190").accepts("9hdrenaultmid179",true))
+        assertFalse(query("spn=513").accepts("9hdrenaultmid179",true))
+    }
 }

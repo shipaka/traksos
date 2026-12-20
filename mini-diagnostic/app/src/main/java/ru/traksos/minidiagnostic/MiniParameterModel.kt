@@ -105,6 +105,7 @@ internal object MiniParameterCatalog {
         graph("clutch","Положение сцепления","%","clutch_target" to "Заданное","clutch_actual" to "Фактическое"),
         graph("gearbox_temp","Температура масла КПП","°C","gearbox_temp" to "Масло"),
         graph("clutch_slip","Проскальзывание сцепления / гидротрансформатора","%","clutch_slip" to "Проскальзывание"),
+        graph("gear_position","Передача · 0 нейтраль, минус задний ход","№","gear_selected" to "Выбранная","gear_current" to "Фактическая"),
         graph("gearbox_ratio","Передаточное отношение КПП","1","gearbox_ratio" to "Фактическое"),
         graph("gearbox_oil_pressure","Давление масла КПП","бар","gearbox_oil_pressure" to "Давление"),
         graph("gearbox_oil_level","Уровень масла КПП","%","gearbox_oil_level" to "Уровень"),
@@ -215,6 +216,7 @@ internal object MiniParameterDemo {
                 "intake_temp" -> 25+wave
                 "charge_temp" -> 40+6*wave
                 "retarder_torque" -> -30.0+15.0*wave
+                "gear_selected", "gear_current" -> 5.0
                 "gearbox_ratio" -> 3.2+0.1*wave
                 "manifold_abs" -> 160+40*wave
                 "def_temp" -> 20+2*wave

@@ -13,6 +13,8 @@ internal class HdSignalBindings private constructor(
         BRAKE("brake", "Тормоза", setOf(61441,65265)),
         RETARDER("retarder", "Тормоз-замедлитель", setOf(61440)),
         TACHO("tacho", "Тахограф", setOf(65132)),
+        SHIFT("shift","Управление переключением передач",setOf(61445)),
+        FMS("fms","Шлюз FMS",setOf(61444,65217,65265,65253)),
         DASH("dash","Панель приборов",setOf(65217,65248,65265,65276)),
         CLIMATE("climate","Климатическая установка",setOf(65269)),
         SUSPENSION("suspension","Пневмоподвеска",setOf(65112,65113,65114)),
@@ -54,7 +56,7 @@ internal class HdSignalBindings private constructor(
             if ("pgn" in byKey && (pg == null || pg !in 0..262143)) return bad("Нужен десятичный PGN.")
             if ("spn" in byKey && (sp == null || sp !in 1..524287)) return bad("Нужен десятичный SPN.")
             if (kind != null && Family.values().none { it.key == kind } && kind != "unknown")
-                return bad("block=motor, gear, brake, retarder, tacho, suspension, dash, climate, air, exhaust, vehicle или unknown")
+                return bad("block=motor, gear, shift, fms, brake, retarder, tacho, suspension, dash, climate, air, exhaust, vehicle или unknown")
             val frame = byKey["#"]?.single()
             val sa = value("sa")
             if (frame == null && sa == null) return HdSignalBindings(pg,sp,kind,null,null)
@@ -237,6 +239,10 @@ internal class HdSignalBindings private constructor(
         "8hdmb_tco_1", "9hdmb_tco_000206", "9hdmb_tco_all", "9hdrenault_tacho_1",
         "9hdrenaultmid220", "9hdvolvo_tacho_1", "9hdvolvobus_mid220_tachograph_1",
         "9hdvolvomid220_fe_fl", "9hdvolvomid220_pid" -> Family.TACHO
+        "9hdrenaultmid223", "9hdvolvobus_mid223_gearchanging_1",
+        "9hdvolvomid223_obd_1", "9hdvolvomid223_pid" -> Family.SHIFT
+        "9hdrenaultmid179", "9hdvolvobus_mid179_fmsgateway_1",
+        "9hdvolvomid179_fe_fl", "9hdvolvomid179_pid" -> Family.FMS
         "9hdmanintarder", "9hdmanpritarder_1", "9hdscagmsret_1", "9hdscagmsret_opc5_1",
         "9hdvolvobus_mid222_retarder_1", "9hdvolvobus_retarder_at2412c_1", "9hdvolvomid222_pid" -> Family.RETARDER
         "9hdvolvomid144_fe_fl", "9hdvolvomid144_nr2", "9hdrenaultmid144" -> Family.VEHICLE
@@ -250,6 +256,8 @@ internal class HdSignalBindings private constructor(
     private fun applies(family: Family, field: MiniJ1939Signal): Boolean {
         if (field.pgn !in family.groups) return false
         return when {
+            family == Family.FMS -> field.spn in setOf(190,917,84,247)
+            family == Family.SHIFT -> field.spn == 523 || field.spn == 524
             family == Family.DASH -> field.spn in setOf(917,918,244,245,84,96,38)
             family == Family.CLIMATE -> field.spn == 170 || field.spn == 171
             family == Family.SINGLE_REAR -> field.spn == 1754 || field.spn == 1736

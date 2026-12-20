@@ -38,7 +38,7 @@ class MiniJ1939ParametersTest {
         val ids=TruckSystem.values().flatMap{MiniParameterCatalog.graphs(it)}.flatMap{it.channels}.map{it.id}
         assertEquals(ids.size,ids.distinct().size)
         assertTrue(ids.containsAll(MiniJ1939Parameters.signals.map{it.channel}))
-        assertEquals(88,MiniJ1939Parameters.signals.size)
+        assertEquals(90,MiniJ1939Parameters.signals.size)
     }
     @Test fun importIsScopedAndAtomic(){
         val line="0 0CF00400 FF FF FF 00 32 FF FF FF"
@@ -142,5 +142,13 @@ class MiniJ1939ParametersTest {
         assertEquals(1.0,d["vdhr_total"]!!,0.0)
         assertEquals(0.005,d["vdhr_trip"]!!,0.0)
         assertEquals(20.0,sample(65269,255,0xa0,0x24,0,0,0,0,0)["cab_temperature"]!!,0.0)
+    }
+
+    @Test fun etc2Numbers() {
+        fun gears(a:Int,b:Int)=MiniJ1939Parameters.decode(0x0cf00503,true,bytes(a,255,255,b,255,255,255,255),3)!!.values
+        assertEquals(-1.0,gears(124,125)["gear_selected"]!!,0.0)
+        assertEquals(0.0,gears(124,125)["gear_current"]!!,0.0)
+        assertEquals(8.0,gears(255,133)["gear_current"]!!,0.0)
+        for (code in 251..255) assertNull(gears(code,125)["gear_selected"])
     }
 }
