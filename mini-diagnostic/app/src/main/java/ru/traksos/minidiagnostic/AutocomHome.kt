@@ -331,6 +331,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         if(pilot) {
             session.event(if(includeStored) "J1939_DM2_OPT_IN" else "J1939_DM1_ONLY")
             if(includeParameters) session.event("J1939_PARAMETER_SNAPSHOT_OPT_IN")
+            if (extra==ExtraSnapshot.FULL) session.event("J1939_FULL_STANDARD")
             if (groupOnly) session.event("J1939_GROUP_ONLY_"+checkNotNull(extra).name)
             if (seriesRead != null) session.event("J1939_SERIES_" + seriesRead.name)
             val sampleTimes = mutableListOf<Long>()
@@ -353,7 +354,10 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                         }
                         preview(J1939SnapshotPreview(route, read, reply, time, sampleTimes.size))
                     }) { command ->
-                    report("J1939 · " + route.label + " · " + command)
+                    val index=if(extra==ExtraSnapshot.FULL) extra.keys.indexOfFirst { extra.request(it)==command } else -1
+                    if(index>=0 && extra!=null)
+                        report(route.label+" · группа "+(index+1)+" из "+extra.keys.size+" · PGN "+extra.keys[index])
+                    else report("J1939 · " + route.label + " · " + command)
                 }
             }
             val shortSnapshot = groupOnly || extra?.shortProfile==true
@@ -380,6 +384,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                     lines.add(extra.title+" · экспериментальный опрос. PGN взят из запроса.")
                     val extraRows=ref?.additional.orEmpty()
                     if(extraRows.isEmpty()) lines.add("Дополнительные данные не получены. Проверьте ответ DM1 и журнал.")
+                    else if(extra==ExtraSnapshot.FULL) lines.addAll(ref?.fullSummary.orEmpty())
                     else lines.addAll(extraRows)
                 }
                 r.identity.failure?.let{lines.add("Идентификация: " + it)}
@@ -406,6 +411,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                             "Не запрашивались: нет подтверждённых данных DM1." else "Чтение не подтверждено.")
                     }
                 }
+                if(extra==ExtraSnapshot.FULL) lines.addAll(ref?.additional.orEmpty())
                 if(includeParameters && !shortSnapshot) {
                     if (seriesRead != null) {
                         lines.add("Серия · ${seriesRead.title} · ответов ${ref?.series?.size ?: 0} из 5")
@@ -483,6 +489,8 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                     }
                     val rejected = ref?.rejectedSources.orEmpty().sorted().joinToString(",").ifEmpty { "-" }
                     session.completeSeries("SERIES_END COUNT=${replies.size} PGN=${seriesRead.pgn} STATUS=$status VALID=$useful REJECTED_SA=$rejected")
+                } else if(extra==ExtraSnapshot.FULL) {
+                    FullJ1939Snapshot.save(session,scan.entries.single())
                 } else if(shortSnapshot && extra!=null) {
                     session.snapshot(scan.entries.flatMap { entry ->
                         val ref=entry.report.reference
@@ -1147,12 +1155,16 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 }
                 Row(verticalAlignment=Alignment.CenterVertically) {
                     Checkbox(checked=includeParameterPilot,onCheckedChange={includeParameterPilot=it; seriesChoice=null;extraMode=null})
-                    Text("Показывать параметры по мере получения (эксперимент)")
+                    Text("Читать параметры J1939 (эксперимент)")
                 }
                 if (includeParameterPilot) {
-                    Text("Общий снимок, питание J1939, EMS S8 и двигатель J1939 опрашиваются отдельно. Для остальных групп можно отключить основной снимок двигателя. Нужен один подтверждённый маршрут. Совместимость с конкретной машиной не установлена.")
+                    Text("Полный проход, общий снимок, питание J1939, EMS S8 и двигатель J1939 опрашиваются отдельно. Для остальных групп можно отключить основной снимок двигателя. Нужен один подтверждённый маршрут. Совместимость с конкретной машиной не установлена.")
                     if(extraMode==null) Text("Дополнительная группа не выбрана")
-                    for (profile in ExtraSnapshot.values()){
+                    if(extraMode==ExtraSnapshot.FULL) {
+                        Text("Один подтверждённый маршрут. После DM1 и выбранного чтения DM2 — 27 стандартных групп по одному разу, до 105 параметров. До 6 минут. При отказе или обрыве опрос остановится.")
+                        Text("Двигатель, питание, КПП, тормоза, движение, топливо, впуск, SCR и NOx. Для параметров используются только адреса из DM1. Фирменные запросы EMS S8 сюда не входят.")
+                    }
+                    for (profile in ExtraSnapshot.entries.sortedBy { if(it==ExtraSnapshot.FULL) 0 else 1 }){
                         Row(verticalAlignment=Alignment.CenterVertically){
                             Checkbox(checked=extraMode==profile,onCheckedChange={groupOnly=false;extraMode=if(it) profile else null;seriesChoice=null})
                             Text(profile.title)
@@ -1794,7 +1806,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                         manualRead?.let { choice ->
                             readChoice=choice
                             confirmedRoutes=emptyList()
-                            includeStoredPilot=false
+                            includeStoredPilot=profile==ExtraSnapshot.FULL
                             seriesChoice=null
                             groupOnly=profile!=null && !profile.shortProfile
                             includeParameterPilot=profile!=null

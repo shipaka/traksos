@@ -106,7 +106,8 @@ internal data class CdpJ1939ReferenceReport(val steps: List<CdpJ1939ReferenceSte
     val results: Map<CdpEmissionRead,CdpJ1939Reply>, val failure: String?, val closeConfirmed: Boolean,
     val parameters: Map<CdpJ1939ParameterRead,CdpJ1939ParameterReply> = emptyMap(),
     val series: List<CdpJ1939ParameterReply> = emptyList(),
-    val rejectedSources: Set<Int> = emptySet(), val additional:List<String> = emptyList())
+    val rejectedSources: Set<Int> = emptySet(), val additional:List<String> = emptyList(),
+    val fullSummary:List<String> = emptyList())
 internal object CdpJ1939ReferenceSession {
     // 3200/3201 firmware dispatcher and reply literals establish ACKs 1/2.
     // This is static evidence, not a physical validation of a truck or cable.
@@ -115,12 +116,14 @@ internal object CdpJ1939ReferenceSession {
         includeStored: Boolean = false, includeParameters: Boolean = false,
         seriesRead: CdpJ1939ParameterRead? = null, nextSample: () -> Boolean = { false },
         extra:ExtraSnapshot?=null, groupOnly:Boolean=false,
+        roomForFullRead: () -> Boolean = { true },
         onDtc: (CdpEmissionRead, CdpJ1939Reply) -> Unit = { _, _ -> },
         onParameter: (CdpJ1939ParameterRead, CdpJ1939ParameterReply) -> Unit = { _, _ -> }): CdpJ1939ReferenceReport {
         require(!(includeStored || includeParameters) || activeDm1Only)
         require(seriesRead == null || includeParameters)
         require(extra==null || (includeParameters && seriesRead==null))
         require(!groupOnly || extra?.shortProfile==false)
+        var full:FullJ1939Snapshot?=null
         val additional=mutableListOf<String>()
         val series = mutableListOf<CdpJ1939ParameterReply>()
         var rejectedSources: Set<Int> = emptySet()
@@ -209,15 +212,24 @@ internal object CdpJ1939ReferenceSession {
                         }
                     }
                     if(extra!=null && failure==null){
+                        if(extra==ExtraSnapshot.FULL) full=FullJ1939Snapshot(sources)
                         if(extra.requiresEngineSource && 0 !in sources){
                             additional.add("Нет SA 00 в DM1. Опрос двигателя пропущен.")
                         }else for(pgn in extra.keys){
                             if(!active()){failure="CANCELLED";break}
-                            val label="PGN "+pgn.toString(16).uppercase()
+                            if(full!=null && !roomForFullRead()){
+                                failure="FULL_JOURNAL_LIMIT"
+                                additional.add("Опрос остановлен, чтобы оставить место для завершения сеанса и сводки.")
+                                break
+                            }
+                            val label=if(full!=null) "PGN $pgn" else "PGN "+pgn.toString(16).uppercase()
+                            full?.start(pgn)
                             val raw=step(extra.request(pgn),10000)
                             if(raw==null){additional.add("$label · ответ не получен, опрос остановлен");failure="EXTRA_NO_RESPONSE";break}
-                            val values=extra.decode(pgn,raw,sources)
+                            val group=full?.let { FullJ1939Snapshot.Group() }
+                            val values=extra.decode(pgn,raw,sources,group)
                             if(values==null){additional.add("$label · отказ или неверный формат, опрос остановлен");failure="EXTRA_INVALID";break}
+                            if(group!=null) full?.accept(pgn,group)
                             additional.addAll(values)
                         }
                     }
@@ -227,6 +239,6 @@ internal object CdpJ1939ReferenceSession {
             if(initAttempted) closed = step(CdpJ1939Envelope.RESET_OR_CLOSE,2200) == "1"
         }
         if(initAttempted && !closed && failure == null) failure = "CLOSE_UNCONFIRMED"
-        return CdpJ1939ReferenceReport(steps.toList(),results.toMap(),failure,closed,parameters.toMap(),series.toList(),rejectedSources,additional.toList())
+        return CdpJ1939ReferenceReport(steps.toList(),results.toMap(),failure,closed,parameters.toMap(),series.toList(),rejectedSources,additional.toList(),full?.summary().orEmpty())
     }
 }
