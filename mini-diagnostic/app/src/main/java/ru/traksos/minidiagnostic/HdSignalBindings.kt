@@ -5,7 +5,7 @@ import java.util.Locale
 /** Offline cross-reference by system function. No OEM addresses are used as CAN sources. */
 internal class HdSignalBindings private constructor(
     private val pgn: Int?, private val spn: Int?, private val requested: String?,
-    private val observed: MiniJ1939Observation?, val error: String?, private val partInfo:String?=null
+    private val observed: MiniJ1939Observation?, val error: String?, private val partInfo:String?=null, private val fit:HdMeasuredScale?=null
 ) {
     private enum class Family(val key: String, val label: String, val groups: Set<Int>) {
         ENGINE("motor", "Двигатель", setOf(61443,61444,65243,65253,65257,65262,65263,65266,65270,65276,64976,65130)),
@@ -167,7 +167,7 @@ internal class HdSignalBindings private constructor(
         }
 
         @JvmStatic fun special(term: String) = term.startsWith("pgn=") || term.startsWith("spn=") ||
-            term.startsWith("part=") || term.startsWith("block=") || term.startsWith("sa=") || '#' in term
+            term.startsWith("fit=") || term.startsWith("part=") || term.startsWith("block=") || term.startsWith("sa=") || '#' in term
 
         @JvmStatic fun prepare(terms: Array<String>): HdSignalBindings {
             fun bad(reason: String) = HdSignalBindings(null,null,null,null,reason)
@@ -175,6 +175,12 @@ internal class HdSignalBindings private constructor(
             val byKey = keys.groupBy { if ('#' in it) "#" else it.substringBefore('=') }
             if (byKey.values.any { it.size != 1 }) return bad("Укажите каждый фильтр один раз.")
             fun value(key: String) = byKey[key]?.single()?.substringAfter('=')
+            if ("fit" in byKey) {
+                if(terms.size!=1) return bad("Расчёт выполняется отдельно.")
+                val scale=HdMeasuredScale.parse(value("fit").orEmpty())
+                    ?: return bad("Нужен точный профиль и минимум три разных согласованных значения. Формат fit=протокол:Sim:ID:канал:ед:байт:тип:HEX/значение:HEX/значение:HEX/значение")
+                return HdSignalBindings(null,null,null,null,null,fit=scale)
+            }
             if ("part" in byKey) {
                 if(keys.size!=1)return bad("Ищите номер детали отдельно.")
                 val info=HdAutocomReference.door(value("part").orEmpty()) ?: return bad("Исходный номер не найден в таблицах MAN 3596 и 3600.")
@@ -548,6 +554,7 @@ internal class HdSignalBindings private constructor(
 
     fun accepts(protocol: String, hd: Boolean): Boolean {
         if (error != null) return false
+        if (fit!=null) return hd && protocol.equals(fit.protocol,true)
         if (partInfo!=null) return hd && protocol.equals("9hdmantuer_trw_tgx_1",true)
         if (!detailed && requested == null) return true
         if (!hd) return false
@@ -565,7 +572,8 @@ internal class HdSignalBindings private constructor(
     fun describe(protocol: String): String {
         if ("dtc" in protocol.lowercase(Locale.ROOT).split('_')) return "\nПрофиль ошибок DTC · показания не привязаны."
         val name=protocol.lowercase(Locale.ROOT)
-        val related = HdProfileNeighbours.describe(name) + HdAutocomReference.describe(name) +
+        if(fit!=null) return if(name==fit.protocol) "\n"+fit.report else ""
+        val related = HdProfileNeighbours.describe(name) + HdAutocomReference.describe(name) + HdMeasuredScale.source(name) +
             (if(name=="9hdmantuer_trw_tgx_1" && partInfo!=null) "\n$partInfo" else "")
         identifiedOnly[name]?.let { return "\n$it · справочно по профилю. Формула не установлена." + related }
         if (name == "8hdman_mms_1") return "\nMMS · ID 4C. Для расшифровки нужны модель блока и идентификатор ПО."
