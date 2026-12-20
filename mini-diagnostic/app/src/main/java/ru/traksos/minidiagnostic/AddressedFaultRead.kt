@@ -31,8 +31,11 @@ internal enum class AddressedFaultProfile(
     fun summary(raw:String,complete:Boolean=true):String? {
         // *88 0 is a complete five-character empty reply only for a matching profile.
         val minLength=if(format.width==3)5 else 6
-        if(raw.length !in minLength..255 || !raw.matches(Regex("""\*(0|[1-9][0-9]{0,2})( (0|[1-9][0-9]{0,2}))+""")))return null
-        val parsed=CdpActrosMp3RecordedReply.parseReply(format,raw)?:return null
+        if(raw.length !in minLength until CdpActrosMp3RecordedReply.LIST_BYTES || !raw.startsWith('*'))return null
+        // Avoid recursive regex matching on long decimal lists.
+        if(raw.drop(1).split(' ').any{word->word.length !in 1..3 ||
+                (word.length>1 && word[0]=='0') || word.any{it !in '0'..'9'}})return null
+        val parsed=CdpActrosMp3RecordedReply.parseAddressed(format,raw)?:return null
         if(!complete && parsed.codes.isEmpty())
             return label+"\nСеанс прерван. Отсутствие ошибок не подтверждено."
         val prefix=if(complete)"" else "Частичный результат. Сеанс не завершён.\n"
@@ -106,7 +109,7 @@ internal object AddressedFaultRead {
             if(cmd==profile.opening)attempted=true
             port.send((cmd+"\r").toByteArray(Charsets.US_ASCII))
             val collector=CdpJ1939RawReply()
-            var room=256
+            var room=if(cmd==profile.request)CdpActrosMp3RecordedReply.LIST_BYTES else 256
             var idle=0
             while(ready() && now()-start<limit){
                 val n=port.available()

@@ -50,12 +50,14 @@ internal class UsbFaultHistory {
     // profile come from the same complete, deduplicated local session.
     private class Exchange(val command:String,val frame:Int,val startUs:Long){
         private val rx=CdpJ1939RawReply()
+        private val maxBytes=if(AddressedFaultProfile.entries.any{it.request==command})
+            CdpActrosMp3RecordedReply.LIST_BYTES else 256
         private var size=0
         private var lastUs=startUs
         fun append(bytes:ByteArray,us:Long){
             size+=bytes.size
             lastUs=us
-            if(size<=256)rx.feed(bytes)
+            if(size<=maxBytes)rx.feed(bytes)
         }
         // Use the last fragment and the attempt time, not TX_OK. A complete
         // response at the driver's deadline is already outside the exchange.
@@ -68,7 +70,7 @@ internal class UsbFaultHistory {
             }
             return size>0 && lastUs-startUs>=limitMs*1000L
         }
-        fun reply():String?=if(size>256 || late())null else rx.logical()?.let{"*$it"}
+        fun reply():String?=if(size>maxBytes || late())null else rx.logical()?.let{"*$it"}
         fun timing()=if(size==0)"" else " · до последнего RX "+((lastUs-startUs)/1000)+" мс"
         fun reason()=when {
             size==0 -> "Ответ не записан"
