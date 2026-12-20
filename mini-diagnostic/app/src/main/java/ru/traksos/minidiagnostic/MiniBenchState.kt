@@ -12,7 +12,16 @@ enum class MiniBenchOutcome(val title:String) {
     FAILED("Проверка не выполнена"),
     CANCELLED("Проверка отменена")
 }
-data class MiniBenchResult(val outcome:MiniBenchOutcome,val message:String)
+data class MiniBenchResult(val outcome:MiniBenchOutcome,val message:String,
+    val journalIssue:Boolean=false) {
+    // Transport outcome and evidence persistence are distinct. Retry decisions
+    // must not depend on localized human-readable descriptions.
+    internal fun journalFinalized(saved:Boolean,successNote:String,failureNote:String):MiniBenchResult {
+        val note=if(saved)successNote else failureNote
+        return copy(message=message+if(note.isNotEmpty()) "\n"+note else "",
+            journalIssue=journalIssue||!saved)
+    }
+}
 enum class MiniBenchPhase { NOT_SELECTED, READY, RUNNING, FINISHED }
 data class MiniBenchState(val adapter:MiniAdapterKind?=null,val epoch:Long=0,
     val phase:MiniBenchPhase=MiniBenchPhase.NOT_SELECTED,val result:MiniBenchResult?=null) {

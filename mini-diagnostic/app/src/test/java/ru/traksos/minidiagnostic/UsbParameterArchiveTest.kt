@@ -7,22 +7,29 @@ import org.junit.Test
 class UsbParameterArchiveTest {
     private val tx="*608_87_A8_F2_21_03_FF_FF_FF_FF_FF\r"
     private val rx="*97 3 57 50 13 245 1\r"
-    private fun capture(vararg records:Pair<Int,String>):ByteArray {
+    private data class Record(val device:Int,val line:String,val irp:Int=1,
+        val completion:Boolean=device<0,val status:Int=0,val function:Int=9,
+        val ftdi:Boolean=device<0)
+    private fun captureRecords(vararg records:Record):ByteArray {
         val out=ByteArrayOutputStream()
         fun le(n:Int,size:Int=4) { repeat(size) { out.write(n ushr (8*it)) } }
         le(0xa1b2c3d4.toInt());le(2,2);le(4,2);le(0);le(0);le(65535);le(249)
-        for ((device,line) in records) {
-            val reply=device<0
-            val data=if (reply) line.chunked(62).joinToString("") { "\u0011\u0060"+it } else line
+        for (r in records) {
+            val reply=r.device<0
+            val data=if (r.ftdi) r.line.chunked(62).joinToString("") { "\u0011\u0060"+it } else r.line
             val n=27+data.length
             le(1);le(0);le(n);le(n)
-            le(27,2);repeat(15){out.write(0)}
-            le(1,2);le(kotlin.math.abs(device),2);le(if(reply)129 else 2,1);le(3,1)
+            le(27,2);le(r.irp);le(0);le(r.status)
+            le(r.function,2);le(if(r.completion)1 else 0,1)
+            le(1,2);le(kotlin.math.abs(r.device),2);le(if(reply)129 else 2,1);le(3,1)
             le(data.length);out.write(data.toByteArray())
         }
         return out.toByteArray()
     }
+    private fun capture(vararg records:Pair<Int,String>):ByteArray =
+        captureRecords(*records.mapIndexed { i,r -> Record(r.first,r.second,irp=i+1) }.toTypedArray())
     private fun read(vararg lines:Pair<Int,String>)=UsbParameterArchive.parse(capture(*lines).inputStream())
+    private fun readRecords(vararg records:Record)=UsbParameterArchive.parse(captureRecords(*records).inputStream())
 
     @Test fun splitAndInterleaved() {
         val r=read(5 to tx,6 to tx,-5 to rx.take(3),-6 to rx,-5 to rx.drop(3))
@@ -89,5 +96,63 @@ class UsbParameterArchiveTest {
         assertEquals(2,result.rejected)
         assertTrue(result.statuses.any { "25,41 В" in it })
         assertFalse(result.statuses.any { "26,00 В" in it })
+    }
+
+    @Test fun completionStatusNotSubmissionStatusDeterminesConfirmation() {
+        val r=readRecords(Record(5,tx,irp=12,status=0x10010),
+            Record(5,"",irp=12,completion=true),Record(-5,rx),
+            Record(6,tx,irp=12),Record(-6,rx))
+        assertEquals(2,r.answers)
+        assertTrue("отправок 2 · успешных завершений 1 · без пары завершения 1" in r.source)
+        assertTrue("только наблюдение" in r.source)
+    }
+    @Test fun irpReuseAndOtherDevicesDoNotInventConfirmedTransfers() {
+        val r=readRecords(Record(5,tx,irp=7),Record(-5,rx),
+            Record(5,tx,irp=7),Record(6,"",irp=7,completion=true),
+            Record(5,"",irp=7,completion=true),Record(-5,rx))
+        assertEquals(2,r.answers)
+        assertTrue("отправок 2 · успешных завершений 1 · без пары завершения 1" in r.source)
+        assertTrue("завершений без запроса 1" in r.source)
+    }
+    @Test(expected=IllegalArgumentException::class) fun failedCompletionRejectsEvenAnAlreadyAggregatedPair() {
+        readRecords(Record(5,tx,irp=7),Record(-5,rx),
+            Record(5,"",irp=7,completion=true,status=0xc0000004.toInt()))
+    }
+    @Test(expected=IllegalArgumentException::class) fun inboundSubmitCannotContainReceivedBytes() {
+        readRecords(Record(5,tx),Record(-5,rx,completion=false))
+    }
+    @Test(expected=IllegalArgumentException::class) fun outboundCompletionCannotContainTransmittedBytes() {
+        readRecords(Record(5,tx,completion=true),Record(-5,rx))
+    }
+    @Test(expected=IllegalArgumentException::class) fun bulkFunctionMustMatch() {
+        readRecords(Record(5,tx,function=0),Record(-5,rx))
+    }
+    @Test(expected=IllegalArgumentException::class) fun truncatedFtdiStatusCannotBridgeLines() {
+        readRecords(Record(5,tx),Record(-5,"X",ftdi=false))
+    }
+    @Test fun failedInboundBreaksStateUntilExactIdentityOnlyForAffectedDevice() {
+        val r=readRecords(Record(5,tx),Record(-5,rx.take(3)),
+            Record(-5,rx.drop(3),status=0xc0000004.toInt()),
+            Record(5,tx),Record(-5,rx),Record(6,tx),Record(-6,rx),
+            Record(5,"*20A\r"),Record(-6,"*CDP+\r"),
+            Record(5,tx),Record(-5,rx),
+            Record(5,"*20A\r"),Record(-5,"*CDP+\r"),
+            Record(5,tx),Record(-5,rx))
+        assertEquals(2,r.answers)
+        assertEquals(1,r.rejected)
+        assertTrue("Ошибок IN · 1" in r.source)
+        assertTrue(r.rows.any { "USB 1/5" in it })
+        assertTrue(r.rows.any { "USB 1/6" in it })
+    }
+
+    @Test fun unmatchedFailedOutBlocksOnlyItsDeviceEvenAtStartOfCapture() {
+        val r=readRecords(Record(5,"",irp=11,completion=true,status=0xc0000004.toInt()),
+            Record(5,tx),Record(-5,rx),
+            Record(6,tx),Record(-6,rx),
+            Record(5,"*20A\r"),Record(-5,"*CDP+\r"),
+            Record(5,tx),Record(-5,rx))
+        assertEquals(2,r.answers)
+        assertTrue("завершений без запроса 1" in r.source)
+        assertTrue("OUT без запроса · 1" in r.source)
     }
 }

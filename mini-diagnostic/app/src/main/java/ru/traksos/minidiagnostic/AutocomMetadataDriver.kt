@@ -48,7 +48,10 @@ internal object AutocomMetadataDriver {
         return try {
             for (key in if (identityOnly) identitySequence else fullSequence) {
                 if (!usable()) return report("DISCONNECTED_OR_CANCELLED")
-                if (port.available() != 0) return report("UNEXPECTED_INPUT")
+                val pending = port.available()
+                if (!usable()) return report("DISCONNECTED_OR_CANCELLED")
+                if (pending < 0) return report("INVALID_AVAILABLE")
+                if (pending != 0) return report("UNEXPECTED_INPUT")
                 val exchange = AutocomMetadataExchange(TIMEOUT_MS)
                 val request = (key.command + "\r").toByteArray(Charsets.US_ASCII)
                 val sentAt = now()
@@ -64,6 +67,8 @@ internal object AutocomMetadataDriver {
                     if (++polls > 512) return report("POLL_LIMIT")
                     if (exchange.tick(now()).state != ExchangeState.WAITING) break
                     val count = port.available()
+                    if (!usable()) return report("DISCONNECTED_OR_CANCELLED")
+                    if (exchange.tick(now()).state != ExchangeState.WAITING) break
                     if (count < 0) return report("INVALID_AVAILABLE")
                     if (count == 0) { pause(20); continue }
                     val max = minOf(count, 65 - received)
@@ -75,6 +80,7 @@ internal object AutocomMetadataDriver {
                     received += chunk.size
                     val at = now()
                     record(at, false, chunk)
+                    if (!usable()) return report("DISCONNECTED_OR_CANCELLED")
                     exchange.feed(chunk, at)
                     if (received >= 65 && exchange.snapshot().state == ExchangeState.WAITING)
                         return report("REPLY_LIMIT")
@@ -87,7 +93,10 @@ internal object AutocomMetadataDriver {
                 pause(100)
                 now()
                 if (!usable()) return report("DISCONNECTED_OR_CANCELLED")
-                if (port.available() != 0) return report("EXTRA_DATA")
+                val extra = port.available()
+                if (!usable()) return report("DISCONNECTED_OR_CANCELLED")
+                if (extra < 0) return report("INVALID_AVAILABLE")
+                if (extra != 0) return report("EXTRA_DATA")
                 observations.add(observation)
                 progress(report())
             }

@@ -95,4 +95,82 @@ class AutocomMetadataDriverTest {
         assertNotNull(r.failure)
         assertEquals(listOf("*20A\r"),p.sent)
     }
+    private class InterruptiblePort(
+        private val availableHook: (Int) -> Int,
+        private val receiveHook: () -> Unit = {}
+    ) : AutocomMetadataPort {
+        var availabilityCalls = 0
+        var sends = 0
+        var reads = 0
+        override fun connected() = true
+        override fun available() = availableHook(++availabilityCalls)
+        override fun send(bytes: ByteArray) { sends++ }
+        override fun receive(maxBytes: Int): ByteArray {
+            reads++
+            receiveHook()
+            return "*CDP+\r".toByteArray(Charsets.US_ASCII)
+        }
+    }
+
+    @Test fun cancelDuringAvailableDoesNotReadOrContinue() {
+        var active = true
+        var time = 0L
+        val p = InterruptiblePort({ n -> if (n == 1) 0 else { active = false; 6 } })
+        val r = AutocomMetadataDriver.run(p, { time }, { time += it }, { active })
+        assertEquals("DISCONNECTED_OR_CANCELLED", r.failure)
+        assertEquals(1, p.sends)
+        assertEquals(0, p.reads)
+        assertTrue(r.observations.isEmpty())
+    }
+
+    @Test fun deadlineDuringAvailableDoesNotRead() {
+        var time = 0L
+        val p = InterruptiblePort({ n ->
+            if (n == 1) 0 else { time += AutocomMetadataDriver.TIMEOUT_MS; 6 }
+        })
+        val r = AutocomMetadataDriver.run(p, { time }, { time += it }, { true })
+        assertEquals("TIMEOUT", r.failure)
+        assertEquals(1, p.sends)
+        assertEquals(0, p.reads)
+        assertTrue(r.observations.isEmpty())
+    }
+
+    @Test fun cancelDuringReceivePreservesBytesButRejectsObservation() {
+        var active = true
+        var time = 0L
+        val p = InterruptiblePort({ n -> if (n == 1) 0 else 6 }, { active = false })
+        val r = AutocomMetadataDriver.run(p, { time }, { time += it }, { active })
+        assertEquals("DISCONNECTED_OR_CANCELLED", r.failure)
+        assertEquals(1, p.sends)
+        assertEquals(1, p.reads)
+        assertTrue(r.observations.isEmpty())
+        assertArrayEquals(bytes("*CDP+\r"), r.frames.last().bytes)
+        assertFalse(r.frames.last().tx)
+    }
+
+    @Test fun cancelDuringTailCheckRejectsObservation() {
+        var active = true
+        var time = 0L
+        val p = InterruptiblePort({ n ->
+            when (n) { 1 -> 0; 2 -> 6; else -> { active = false; 0 } }
+        })
+        val r = AutocomMetadataDriver.run(p, { time }, { time += it }, { active })
+        assertEquals("DISCONNECTED_OR_CANCELLED", r.failure)
+        assertEquals(1, p.sends)
+        assertTrue(r.observations.isEmpty())
+        assertEquals(2, r.frames.size)
+    }
+
+    @Test fun invalidPreflightAndTailAvailabilityNeverAdoptsData() {
+        var time = 0L
+        val p = InterruptiblePort({ -1 })
+        val r = AutocomMetadataDriver.run(p, { time }, { time += it }, { true })
+        assertEquals("INVALID_AVAILABLE", r.failure)
+        assertEquals(0, p.sends)
+        val q = InterruptiblePort({ n -> when (n) { 1 -> 0; 2 -> 6; else -> -1 } })
+        val s = AutocomMetadataDriver.run(q, { time }, { time += it }, { true })
+        assertEquals("INVALID_AVAILABLE", s.failure)
+        assertEquals(1, q.sends)
+        assertTrue(s.observations.isEmpty())
+    }
 }

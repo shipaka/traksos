@@ -108,8 +108,16 @@ class AutocomLocalJournalTest {
         val j=AutocomLocalJournal(folder.newFolder())
         val s=j.begin("passive",0){0L}
         assertTrue(runCatching{repeat(30){s.bytes("RX",ByteArray(4096))}}.isFailure)
-        assertFalse(j.end(s,"FAILED","limit"))
-        assertTrue(export(j).contains("END FAILED limit"))
+        assertTrue(runCatching{s.event("TX_OK")}.isFailure)
+        assertFalse(s.roomForSample())
+        // Even a caller claiming success cannot convert a quota failure into a
+        // normal terminal record. The reserved terminal reports the actual limit.
+        assertFalse(j.end(s,"SPP_CONNECTED","limit"))
+        val text=export(j)
+        assertTrue(text.contains("END FAILED JOURNAL_LIMIT limit"))
+        assertFalse(text.contains("END SPP_CONNECTED"))
+        assertFalse(text.contains("EVENT TX_OK"))
+        assertEquals("FAILED",j.statistics().rows.single().outcome)
     }
 
     @Test fun pilotSnapshotSurvivesReopenWithoutChangingRawOrStats() {
@@ -189,5 +197,64 @@ class AutocomLocalJournalTest {
         val text = export(journal)
         assertEquals(1, text.lines().count { "SAMPLE=1 " in it })
         assertFalse(text.contains("INTERRUPTED"))
+    }
+
+    @Test fun failedStorageWriteCannotBeResumedEvenIfFileIsRestored() {
+        val dir=folder.newFolder()
+        val j=AutocomLocalJournal(dir)
+        val s=j.begin("identity",12L){0L}
+        s.event("SPP_CONNECTED")
+        s.bytes("TX_ATTEMPT","*20A\r".toByteArray())
+        s.event("TX_OK")
+        s.bytes("RX","*CDP+\r".toByteArray())
+        val file=File(dir,s.fileName)
+        val original=file.readBytes()
+        // Simulate unavailable storage, then restore the exact prefix.
+        assertTrue(file.delete())
+        assertTrue(file.mkdir())
+        assertTrue(runCatching{s.event("TX_OK")}.isFailure)
+        assertTrue(file.delete())
+        file.writeBytes(original)
+        assertTrue(runCatching{s.bytes("RX",byteArrayOf(13))}.isFailure)
+        assertFalse(s.roomForSample())
+        assertFalse(j.end(s,"SPP_CONNECTED"))
+        assertArrayEquals(original,file.readBytes())
+        val reopened=AutocomLocalJournal(dir)
+        val text=export(reopened)
+        assertFalse(text.contains(" END "))
+        assertNull(reopened.statistics().rows.single().outcome)
+        // The persisted complete-looking identity bytes are not a completed export session.
+        val imported=UsbParameterArchive.parse(text.byteInputStream())
+        assertEquals(0,imported.answers)
+        assertTrue("пропущено 1" in imported.source)
+        assertTrue("Подключение SPP · 0" in imported.source)
+        assertTrue(j.end(j.begin("link",13L){0L},"FAILED"))
+    }
+
+    @Test fun changedFileCannotReceiveTerminalRecord() {
+        val dir=folder.newFolder()
+        val j=AutocomLocalJournal(dir)
+        val s=j.begin("link",1L){0L}
+        s.event("SPP_CONNECTED")
+        val file=File(dir,s.fileName)
+        val prefix=file.readBytes().dropLast(2).toByteArray()
+        file.writeBytes(prefix)
+        assertFalse(j.end(s,"SPP_CONNECTED"))
+        assertArrayEquals(prefix,file.readBytes())
+        assertFalse(export(j).contains(" END "))
+        assertEquals(1,j.count())
+    }
+
+    @Test fun missingFileIsNotSilentlyRecreatedWithoutStartRecord() {
+        val dir=folder.newFolder()
+        val j=AutocomLocalJournal(dir)
+        val s=j.begin("link",1L){0L}
+        val file=File(dir,s.fileName)
+        assertTrue(file.delete())
+        assertTrue(runCatching{s.event("SPP_CONNECTED")}.isFailure)
+        assertFalse(j.end(s,"SPP_CONNECTED"))
+        assertFalse(file.exists())
+        assertTrue(j.end(j.begin("link",2L){0L},"FAILED"))
+        assertEquals(1,j.count())
     }
 }

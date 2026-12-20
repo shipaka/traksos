@@ -36,4 +36,21 @@ class MiniBenchStateTest {
         assertTrue(b.epoch>a.epoch)
         assertEquals(MiniBenchPhase.RUNNING,b.phase)
     }
+
+    @Test fun journalFailureDoesNotRewriteObservedTransportOutcome() {
+        val result=spp.journalFinalized(false,"saved","not saved")
+        assertEquals(MiniBenchOutcome.SPP_CONNECTED,result.outcome)
+        assertTrue(result.journalIssue)
+        assertTrue(result.message.endsWith("not saved"))
+        val finished=MiniBenchState().select(MiniAdapterKind.AUTOCOM).begin().let {
+            it.complete(it.epoch,MiniAdapterKind.AUTOCOM,result)
+        }
+        assertTrue(finished.result!!.journalIssue)
+        assertFalse(finished.liveEcuAllowed())
+    }
+    @Test fun journalIssueIsStickyEvenIfTerminalWriteSucceeds() {
+        val prior=MiniBenchResult(MiniBenchOutcome.FAILED,"storage",journalIssue=true)
+        assertTrue(prior.journalFinalized(true,"terminal written","failed").journalIssue)
+        assertFalse(spp.journalFinalized(true,"saved","failed").journalIssue)
+    }
 }

@@ -3,8 +3,8 @@ package ru.traksos.minidiagnostic
 // Bounded retries for the no-command SPP probe only. No ECU session or
 // metadata, clearing, calibration or actuator command is replayed.
 internal data class MiniReconnectPolicy(val attempt:Int=0,val dueMs:Long?=null) {
-    fun afterFailure(nowMs:Long):MiniReconnectPolicy =
-        if(attempt>=DELAYS.size)copy(dueMs=null)
+    fun afterFailure(nowMs:Long,journalIssue:Boolean=false):MiniReconnectPolicy =
+        if(journalIssue || attempt>=DELAYS.size)copy(dueMs=null)
         else copy(dueMs=nowMs+DELAYS[attempt])
     fun ready(nowMs:Long,health:MiniBluetoothHealth,foreground:Boolean,busy:Boolean,selected:Boolean):Boolean =
         dueMs?.let{nowMs>=it}==true && health==MiniBluetoothHealth.READY && foreground && !busy && selected
