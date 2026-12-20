@@ -111,7 +111,7 @@ internal class HdMeasuredScale private constructor(val protocol:String,val repor
             if(p.size !in 10..23) return null
             val v=HdAutocomReference.exact(p[0],p[1],p[2])?.takeIf { it.pending } ?: return null
             rows[v.protocol]?.singleOrNull { it[1]==v.sim && it[2]==v.id } ?: return null
-            if(!p.slice(3..4).all { it.matches(Regex("[\\p{L}0-9_%°.-]{1,32}")) }) return null
+            if(!p.slice(3..4).all { it.matches(Regex("[\\p{L}0-9_%°./-]{1,32}")) }) return null
             val pos=p[5].toIntOrNull()?.takeIf { it in 1..128 } ?: return null
             val type=p[6]
             if(type !in setOf("u8","s8","u16le","s16le","u16be","s16be")) return null

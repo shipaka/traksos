@@ -23,6 +23,9 @@ class HdMeasuredScaleTest {
         assertNotNull(HdScanScope.exact("8hdallison_gen5_styr","2","18DAF9031"))
         assertTrue(HdSignalBindings.prepare(arrayOf("block=bus")).accepts("8hdvolvobus_tecu_1",true))
     }
+    @Test fun rateUnitsAreAccepted() {
+        assertNotNull(HdMeasuredScale.parse(key.replace(":v:",":км/ч:")+samples))
+    }
     @Test fun rejectsAmbiguity() {
         for(s in listOf(key.replace(":1:",":9:")+samples,key+samples+":000200/1",
             key+samples.dropLast(1)+"2",key+"00ff/0:0000/1:0001/2",key+samples.substringBeforeLast(':')))
