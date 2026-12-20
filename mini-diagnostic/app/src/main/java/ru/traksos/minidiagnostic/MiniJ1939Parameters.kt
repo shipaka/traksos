@@ -98,6 +98,9 @@ internal object MiniJ1939Parameters {
         MiniJ1939Signal(61442,191,"output_speed",1,2,0.125),
         MiniJ1939Signal(61442,522,"clutch_slip",3,1,0.4),
         MiniJ1939Signal(65272,177,"gearbox_temp",4,2,0.03125,-273.0),
+        // ETC2, Eaton TRIG0930. Keep non-numeric modes (including raw 251) off the graph.
+        MiniJ1939Signal(61445,524,"gear_selected",0,1,1.0,-125.0),
+        MiniJ1939Signal(61445,523,"gear_current",3,1,1.0,-125.0),
         MiniJ1939Signal(61445,526,"gearbox_ratio",1,2,0.001),
         MiniJ1939Signal(65110,1761,"def_level",0,1,0.4),
         MiniJ1939Signal(65110,3031,"def_temp",1,1,1.0,-40.0),

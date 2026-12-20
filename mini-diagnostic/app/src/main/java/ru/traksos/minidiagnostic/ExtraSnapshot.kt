@@ -90,6 +90,8 @@ internal enum class ExtraSnapshot(val title:String, val keys:List<Int>) {
                         "output_speed"->"Скорости валов · Выходной" to "об/мин"
                         "clutch_slip"->"Проскальзывание сцепления / гидротрансформатора · Проскальзывание" to "%"
                         "gearbox_temp"->"Температура масла КПП · Масло" to "°C"
+                        "gear_selected"->"Выбранная передача" to "№"
+                        "gear_current"->"Фактическая передача" to "№"
                         "gearbox_ratio"->"Передаточное отношение КПП · Фактическое" to "1"
                         "def_level"->"Уровень AdBlue · Уровень" to "%"
                         "def_temp"->"Температура AdBlue · В баке" to "°C"
