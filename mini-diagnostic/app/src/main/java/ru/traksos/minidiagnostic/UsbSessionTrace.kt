@@ -3,7 +3,7 @@ package ru.traksos.minidiagnostic
 /** Passive USB timeline. Keep transport stages separate; never retain response text. */
 internal class UsbSessionTrace {
     val faults=UsbFaultHistory()
-    private data class Tx(val label:String,val frame:Int,val us:Long,val opening:Boolean,val faultRequest:String?=null,val route:CdpJ1939Route?=null)
+    private data class Tx(val label:String,val frame:Int,val us:Long,val opening:Boolean,val faultRequest:String?=null,val route:CdpJ1939Route?=null,val legacyTarget:String?=null)
     private class RouteStats {
         var sent=0
         var opened=0
@@ -50,7 +50,7 @@ internal class UsbSessionTrace {
     }
     private fun describe(text:String,frame:Int,us:Long):Tx? {
         val old=legacy.matchEntire(text)
-        if (old!=null) return Tx("*"+old.groupValues[1]+" · ЭБУ "+old.groupValues[2],frame,us,true)
+        if (old!=null) return Tx("*"+old.groupValues[1]+" · ЭБУ "+old.groupValues[2],frame,us,true,legacyTarget=old.groupValues[2])
         val route=CdpJ1939Route.entries.firstOrNull { it.initCommand==text }
         if (route!=null) return Tx("J1939 "+route.routeCode+" · "+route.kbps+" кбит/с",frame,us,true,route=route)
         val m=addressed.matchEntire(text) ?: return null
@@ -80,9 +80,10 @@ internal class UsbSessionTrace {
             return
         }
         if (tx) {
-            val clearing=faults.intervals.sent(usb,text,frame)
-            if(clearing) faults.boundary(usb)
             if (state.waiting>0) {
+                faults.intervals.reset(usb)
+                faults.intervals.sent(usb,text,frame)
+                faults.intervals.reset(usb)
                 faults.boundary(usb)
                 if (state.pending!=null) overlap++
                 state.pending=null
@@ -90,10 +91,17 @@ internal class UsbSessionTrace {
                 state.waiting++
                 return
             }
-            if (text=="*607" || text.startsWith("*607_") || text.startsWith("*64") || text.startsWith("*65")) {
+            if (text in setOf("*200","*201","*20A","*607") || text.startsWith("*607_") || text.startsWith("*64") || text.startsWith("*65")) {
                 state.channel=null
+                faults.intervals.reset(usb)
                 faults.boundary(usb)
             }
+            val target=addressed.matchEntire(text)?.groupValues?.get(3)
+                ?: if(text=="*608_08_80_40_F2_03_17_03_0D") "40" else null
+            if(target!=null)faults.intervals.observeTarget(usb,target)
+            else if(text.startsWith("*608_") || text.startsWith("*609_"))faults.intervals.reset(usb)
+            val clearing=faults.intervals.sent(usb,text,frame)
+            if(clearing) faults.boundary(usb)
             val q=if (text=="*608_08_80_40_F2_03_17_03_0D")
                 Tx("ЭБУ 40 · 17 030D",frame,us,false)
             else describe(text,frame,us) ?: return
@@ -110,6 +118,7 @@ internal class UsbSessionTrace {
         val dt=us-q.us
         val prefix="USB $usb · TX "+q.frame+" → RX $frame"
         if (frame<=q.frame || dt<0) {
+            faults.intervals.reset(usb)
             faults.boundary(usb)
             add("$prefix · порядок не подтверждён")
             state.channel=null
@@ -120,7 +129,7 @@ internal class UsbSessionTrace {
         if (q.opening) {
             q.route?.let { routes.getValue(it).reply(text,dt) }
             val result=when(text) {
-                "*2" -> { accepted++; state.channel=q.label; "подтверждение *2" }
+                "*2" -> { accepted++; state.channel=q.label; q.legacyTarget?.let { faults.intervals.opened(usb,it) }; "подтверждение *2" }
                 "*!" -> { initRefusals++; "отказ *!" }
                 else -> "неизвестный ответ"
             }
