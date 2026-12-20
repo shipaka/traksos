@@ -255,4 +255,64 @@ class AddressedArchiveIntegrationTest {
         check(runCatching{read(text+"\n"+changed)}.exceptionOrNull() is IllegalArgumentException)
         check(read(text.replace("MODE=mp3snapshot","MODE=mp3snapshotx")).faults.isEmpty())
     }
+
+    // Shift the last RX fragment and all following records together. This keeps
+    // the timeline monotonic so that only the exchange deadline is exercised.
+    private fun delayLastChunk(log:String,step:Int,elapsed:Long):String {
+        val lines=log.split('\n')
+        val tx=lines.indices.filter{" TX_ATTEMPT " in lines[it]}[step]
+        val end=(tx+1 until lines.size).first{" TX_ATTEMPT " in lines[it] || " END " in lines[it]}
+        val rx=(tx+1 until end).last{" RX " in lines[it]}
+        val delta=elapsed+lines[tx].substringBefore(' ').toLong()-lines[rx].substringBefore(' ').toLong()
+        check(delta>=0)
+        return lines.mapIndexed { i,line->
+            if(i<rx || line.isBlank())line
+            else (line.substringBefore(' ').toLong()+delta).toString()+" "+line.substringAfter(' ')
+        }.joinToString("\n")
+    }
+
+    @Test fun delayedFramesCannotConfirmAnEmptyList(){
+        val log=capture(AddressedFaultProfile.INS,"*88 0",checked=true)
+        val limits=listOf(2200L,2200L,2200L,5000L,3500L,3500L,2200L,2200L,5000L,2200L,3500L,3500L)
+        for((i,limit) in limits.withIndex()){
+            val ok=delayLastChunk(log,i,limit-1)
+            check("пустой список" in local(ok))
+            check("пустой список" in read(ok).faults.single())
+            val late=delayLastChunk(log,i,limit)
+            for(view in listOf(local(late),read(late).faults.single())){
+                check("пустой список" !in view && "Истекло время ожидания ответа" in view){"$i $view"}
+            }
+        }
+    }
+
+    @Test fun lateClosingKeepsOnlyPartialCodesAndLateRepeatStopsTheProbe(){
+        val p=AddressedFaultProfile.MR
+        val log=capture(p,samples.getValue(p).first,checked=true)
+        val close=delayLastChunk(log,12,3501L)
+        for(view in listOf(local(close),read(close).faults.single())){
+            check("Частичный результат" in view && "6327" in view && "Истекло время" in view){view}
+        }
+        val repeat=delayLastChunk(log,5,3500L)
+        for(view in listOf(local(repeat),read(repeat).faults.single())){
+            check("Опрос блока 2" in view && "6327" !in view && "Истекло время" in view){view}
+        }
+    }
+
+    @Test fun eventsCannotBridgeLinksOrFailedAttempts(){
+        val good=capture(AddressedFaultProfile.INS,"*88 0")
+        val next=capture(AddressedFaultProfile.BS,samples.getValue(AddressedFaultProfile.BS).first)
+        val lines=good.split('\n')
+        val listTx=lines.indices.filter{" TX_ATTEMPT " in lines[it]}[5]
+        for(event in listOf("SPP_DISCONNECTED","TX_FAILED")){
+            for(idx in listOf(listTx+1,listTx+2,listTx+3)){
+                val bad=lines.toMutableList().apply {
+                    add(idx,get(idx).substringBefore(' ')+" EVENT "+event)
+                }.joinToString("\n")
+                check("пустой список" !in local(bad))
+                check(read(bad).faults.isEmpty())
+                val row=read(bad+next).faults.single()
+                check("4340" in row && "пустой список" !in row)
+            }
+        }
+    }
 }

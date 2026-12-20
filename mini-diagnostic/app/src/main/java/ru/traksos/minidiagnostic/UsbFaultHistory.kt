@@ -57,10 +57,22 @@ internal class UsbFaultHistory {
             lastUs=us
             if(size<=256)rx.feed(bytes)
         }
-        fun reply():String?=if(size>256)null else rx.logical()?.let{"*$it"}
+        // Use the last fragment and the attempt time, not TX_OK. A complete
+        // response at the driver's deadline is already outside the exchange.
+        fun late():Boolean {
+            val limitMs=when {
+                command=="*20A" || command=="*201" -> AutocomMetadataDriver.TIMEOUT_MS
+                command=="*203" -> 2200L
+                command.startsWith("*644_") || command.startsWith("*64B_") -> 5000L
+                else -> 3500L
+            }
+            return size>0 && lastUs-startUs>=limitMs*1000L
+        }
+        fun reply():String?=if(size>256 || late())null else rx.logical()?.let{"*$it"}
         fun timing()=if(size==0)"" else " · до последнего RX "+((lastUs-startUs)/1000)+" мс"
         fun reason()=when {
             size==0 -> "Ответ не записан"
+            late() -> "Истекло время ожидания ответа"
             reply()==null -> "Неполный или повреждённый ответ"
             reply()=="*!" -> "Отказ адаптера *! · причина неизвестна"
             reply()=="*255" -> "Итоговый ответ не подтверждён"
