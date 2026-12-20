@@ -14,7 +14,7 @@ enum class MiniBenchOutcome(val title:String) {
 }
 data class MiniBenchResult(val outcome:MiniBenchOutcome,val message:String,
     val journalIssue:Boolean=false,val transportIssue:Boolean=false,
-    val addressedCleanRefusal:Boolean=false) {
+    val addressedCleanRefusal:Boolean=false,val blocks:List<MiniScanBlock> = emptyList()) {
     internal fun transportFinalized(closed:Boolean):MiniBenchResult =
         if(closed)this else copy(outcome=MiniBenchOutcome.FAILED,
             message=message+"\n"+MiniSppTransportFence.CLOSE_UNCONFIRMED,transportIssue=true)
