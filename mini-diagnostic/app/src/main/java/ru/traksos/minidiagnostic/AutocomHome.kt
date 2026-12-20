@@ -1604,6 +1604,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 Text(if(choice.references.isEmpty()) "Для этой модели нет точного совпадения в справочнике K-Line."
                     else "Справочные разъёмы K-Line · применимость нужно сверить\n"+choice.references.joinToString("\n"),
                     style=MaterialTheme.typography.bodySmall)
+                choice.limitation?.let { Text(it,style=MaterialTheme.typography.bodySmall) }
                 Text("Опрос J1939 собирает ответы всей сети. Марка и год не определяют контакты и скорость.",style=MaterialTheme.typography.bodySmall)
                 val ready=adapterKind==MiniAdapterKind.AUTOCOM && allowed() && bluetoothHealth==MiniBluetoothHealth.READY &&
                     selected?.let{CdpAdapterDiscovery.hint(runCatching{it.name}.getOrNull())!=CdpFamilyHint.UNKNOWN}==true

@@ -18,4 +18,22 @@ class TruckReadChoiceTest {
             assertTrue(choice.label.endsWith("${truck.maker} · $model · 2013"))
         }
     }
+
+    @Test fun catalogueAliasesAreDisplayOnly() {
+        fun choice(make:String, model:String, year:Int = 2008) = requireNotNull(
+            TruckReadChoice.manual(TruckCatalog.candidates.single { it.maker == make }, model, year))
+        assertEquals(2,choice("IVECO","Trakker").references.size)
+        assertTrue(choice("IVECO","Trakker Euro 6").references.isEmpty())
+        for (model in listOf("Magnum","Premium","Midlum","Kerax")) {
+            val item = choice("Renault Trucks",model)
+            assertTrue(item.label.contains("Renault Trucks"))
+            assertTrue(item.references.single().contains("не подтверждён"))
+        }
+        assertTrue(choice("Haller Benelux","Magnum").references.isEmpty())
+        val partial = choice("IVECO","Eurocargo")
+        assertTrue(partial.references.isEmpty())
+        assertTrue(partial.limitation.orEmpty().contains("12–18 т"))
+        assertNull(choice("IVECO","Eurocargo",2009).limitation)
+        assertNull(choice("IVECO","Eurocargo CNG Euro 6").limitation)
+    }
 }
