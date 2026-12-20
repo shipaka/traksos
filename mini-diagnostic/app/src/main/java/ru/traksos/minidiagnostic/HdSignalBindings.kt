@@ -649,6 +649,7 @@ internal class HdSignalBindings private constructor(
                         append(" · raw ≤ ${field.maxRaw} · raw × ${field.scale}")
                         if (field.bias != 0.0) append(" + (${field.bias})")
                         append(" $unit")
+                        if(spn!=null || pgn!=null) append(HdAutocomSlots.describe(field.spn))
                         if(field.spn==1675) append(" · 0 нет запроса, 1–2 пуск, 3 завершён, 4–8 запрет, 7 иммобилайзер, 12 неизвестная причина. 9–11 исключены.")
                         if(field.spn==927) append(" · старшая тетрада — позиция спереди, младшая — слева, отсчёт с 0. F исключено.")
                         if(field.spn==2928) append(" · ось = (B3 >> 4) + 1, позиция = (B3 & 15) + 1, F исключено")
