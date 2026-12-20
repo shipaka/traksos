@@ -23,4 +23,29 @@ class LinkStagesTest {
         assertTrue(LinkStages.rows(pending).last().contains("итог не подтверждён"))
         assertTrue(LinkStages.rows(pending+"\n9000 RX "+hex("*!\r")).last().contains("получен отказ"))
     }
+    @Test fun sixPrechecks(){
+        for(p in AddressedFaultProfile.entries){
+            val plan=AddressedPrecheck.forProfile(p)
+            val long=p==AddressedFaultProfile.GM || p==AddressedFaultProfile.INS
+            val data=if(long)"98 241 134"+" 0".repeat(16) else "97 3 10 3 14 255 255"
+            val log="START MODE=mp3snapshot\n1 EVENT MP3_PRECHECK\n"+exchange(plan.query,data)
+            val expected=if(long)"эхо 62 F1 86" else "эхо 61 03"
+            assertTrue(LinkStages.rows(log).single().contains(expected))
+            assertTrue(BluetoothReadingReview.rows(log).any{it.contains(expected)})
+            assertFalse(LinkStages.rows(log.replace("7974 RX","10 RX")).single().contains(expected))
+            for(bad in listOf(data.substringBeforeLast(" ")+" 256",data+"\r*2",data.substringBeforeLast(" ")))
+                assertFalse(LinkStages.rows("START MODE=mp3snapshot\n"+exchange(plan.query,bad)).single().contains(expected))
+            for(cmd in listOf(plan.opening,p.opening))
+                assertTrue(LinkStages.rows("START MODE=mp3snapshot\n"+exchange(cmd,"2")).single().contains("подтвердил открытие"))
+        }
+    }
+    @Test fun noCrossing(){
+        val log="START MODE=j1939pilot\n"+exchange("*607","1")
+        assertTrue(LinkStages.rows(log).single().contains("адаптер вернул 1"))
+        for(marker in listOf("13 EVENT SPP_DISCONNECTED","13 EVENT TX_OK","13 END FAILED"))
+            assertFalse(LinkStages.rows(log.replace("7974 RX","$marker\n7974 RX")).single().contains("адаптер вернул"))
+        assertTrue(LinkStages.rows(log+log).isEmpty())
+        val mp="START MODE=mp3snapshot\n1 EVENT MP3_CHECK_ONLY\n"+exchange("*203","0 2472")
+        assertTrue(BluetoothReadingReview.rows(mp).any{it.contains("24.72 В") && it.contains("свободен")})
+    }
 }
