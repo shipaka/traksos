@@ -14,6 +14,20 @@ internal data class MiniJ1939Observation(val source:Int,val pgn:Int,val values:M
     val tireLabel:String get()=if(pgn!=65268) "" else tireLocation?.let {
         " · ось ${(it ushr 4)+1}, позиция ${(it and 15)+1}"
     } ?: " · позиция неизвестна"
+    val axleLocation:Int? get()=if(pgn==61451) values["axle_location"]?.toInt() else null
+    val axleLabel:String get()=if(pgn!=61451) "" else axleLocation?.let {
+        " · ось ${(it ushr 4)+1}, позиция ${(it and 15)+1}"
+    } ?: " · положение оси неизвестно"
+    fun serviceComponent(spn:Int):Int? {
+        if(pgn!=65216) return null
+        val key=when(spn) {
+            911,914 -> "service_km_id"
+            912,915 -> "service_week_id"
+            913,916 -> "service_hour_id"
+            else -> return null
+        }
+        return values[key]?.toInt()
+    }
     val preciseTorque: Double? get() = torqueFraction?.let { fraction ->
         values["engine_torque_percent"]?.plus(fraction)
     }

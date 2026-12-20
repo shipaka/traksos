@@ -43,6 +43,7 @@ internal class HdSignalBindings private constructor(
     companion object {
         // Volvo FM Operator Manual, Information display, plus explicit Scan.mdb and Autocom help names.
         private val identifiedOnly = mapOf(
+            "9hdvolvo_mid247_1" to "SAE MID 247 · тормоза прицепа №5 по справочнику MID, применение Volvo не подтверждено",
             "9hdmb_unimog_stcu_0001" to "Спецтехника Unimog · физический блок STCU",
             "9hdmb_sch_000354" to "Модуль ввода и вывода рамы SCH",
             "9hdmb_bus_smux_000000" to "Автономный мультиплексор SMUX",
@@ -291,6 +292,9 @@ internal class HdSignalBindings private constructor(
         "9hdmanserviceresetptm_1" -> Family.SERVICE
         "9hdmb_tp_all",
         "9hdmb_tp_000002" -> Family.NAV
+        "8hdman_rom2_1" -> Family.RADAR
+        "9hdscaa5_1" -> Family.GEAR
+        "8hdmbskrzhe" -> Family.HEAT
         "9hdscatcosc_500k_1" -> Family.TACHO
         // FM7, FE, FL and Scania ELC/ICL. A single level sensor cannot locate left vs right.
         "9hdscaicl2_1",
@@ -541,11 +545,17 @@ internal class HdSignalBindings private constructor(
         val name=protocol.lowercase(Locale.ROOT)
         val related = HdProfileNeighbours.describe(name)
         identifiedOnly[name]?.let { return "\n$it · справочно по профилю. Формула не установлена." + related }
+        if (name == "9hdman_rom_1") return "\nROM · совпадает с ROM2 по ID 2A и шаблону запуска. Назначение отдельно не подтверждено."
+        if (name == "8hdman_mms_1") return "\nMMS · ID 4C. Для расшифровки нужны модель блока и идентификатор ПО."
         if (name == "9hdmb_icm_0003") return "\nICM · у Unimog это виртуальный модуль на STCU. Для этого профиля модель не подтверждена."
         val family = classify(protocol) ?: return "\nБлок не определён по профилю. Автопривязка отключена." + related
         val note=if(name=="9hdvolvomid219_pid" || name=="9hdrenaultmid219")
             "\nВ таблицах Volvo FM есть расхождение для MID 219. Здесь показан вариант ACC. Сверьте идентификацию ЭБУ." else ""
         val scope = when (name) {
+            "8hdman_rom2_1" -> "\nMAN ROM2 · только справка по переднему радару."
+            "9hdscaa5_1" -> "\nScania A5 · справочно по автоматической коробке Allison."
+            "8hdmbskrzhe" -> "\nZHE · справочно для жидкостного отопителя, без подтверждения формата K-line."
+            "9hdmb_tp_all", "9hdmb_tp_000002" -> "\nTP · телематическая платформа Mercedes."
             "9hdrenaultmid146", "9hdrenaultmid166", "9hdrenaultmid219" ->
                 "\nСправочные сигналы J1939 по назначению MID. Формат ответа Renault не подтверждён."
             else -> ""
@@ -565,7 +575,7 @@ internal class HdSignalBindings private constructor(
                     }
                 } else {
                     append("\nСправочные формулы J1939. Совместимость с ЭБУ не подтверждена.")
-                    observed?.let { append("\nКадр · SA 0x" + it.source.toString(16).uppercase().padStart(2,'0') + it.tireLabel) }
+                    observed?.let { append("\nКадр · SA 0x" + it.source.toString(16).uppercase().padStart(2,'0') + it.tireLabel + it.axleLabel) }
                     for (field in selected.filter { applies(family,it) }) {
                         val meta = metadata[field.channel]
                         val unit = meta?.third.orEmpty()
