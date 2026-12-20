@@ -8,7 +8,10 @@ class ExtendedReadingTest {
     @Test fun sourceAndScale(){
         val raw="00 00 00 00 00 64 00 00 00&03 00 00 00 00 FF 00 00 00#"
         val data=ArchiveSignals.segments(raw)
-        val fields=listOf(field,field.copy(spn=521),field.copy(pgn=61442))
+        // SPN 973 and 521 are now both native. Use a synthetic archive-only ID for scaling.
+        val native=listOf(field,field.copy(spn=521))
+        assertTrue(ExtendedReading.rows(native,61441,data.getValue(0)).isEmpty())
+        val fields=native+listOf(field.copy(spn=500001),field.copy(pgn=61442))
         assertTrue(ExtendedReading.rows(fields,61441,data.getValue(0)).single().contains("40 %"))
         assertTrue(ExtendedReading.rows(fields,61441,data.getValue(3)).single().contains("недоступно"))
         assertNull(data[4])

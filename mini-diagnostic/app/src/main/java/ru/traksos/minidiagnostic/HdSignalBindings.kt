@@ -277,9 +277,9 @@ internal class HdSignalBindings private constructor(
         "9hdmb_ibh_000401",
         "9hdmand5w_sc_tgx_1",
         "9hdscaahswta1_1",
+        "9hdscaahswta2_1" -> Family.HEAT
         "9hdmb_atc_00000b" -> Family.JOINT
         "9hdscaahscts_1" -> Family.TIMER
-        "9hdscaahswta2_1" -> Family.HEAT
         "9hdmanairtronicd2d4_eberspracher_1_tgx_1",
         "9hdscaahsata_1" -> Family.AIR_HEAT
         "8hdmb_ms_1",
