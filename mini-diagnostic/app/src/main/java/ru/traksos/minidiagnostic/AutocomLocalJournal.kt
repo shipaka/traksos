@@ -95,14 +95,32 @@ internal class AutocomLocalJournal(private val directory:File) {
         private val start=monotonic()
         private var closed=false
         private var size=0
-        private var writeFailed=false
+        private enum class Fault { LIMIT, STORAGE }
+        private var fault:Fault?=null
         private fun append(line:String,terminal:Boolean=false) {
+            // LIMIT is a preflight refusal, so the existing tail is intact and a
+            // reserved FAILED terminal is possible. An I/O failure may have left
+            // a torn record; do not extend it or invent a complete session.
+            check(fault==null || (terminal && fault==Fault.LIMIT)){"JOURNAL_WRITE_FAILED"}
             val b=(line+"\n").toByteArray(Charsets.UTF_8)
             try {
-                check(size+b.size<=MAX_BYTES-(if(terminal)0 else 2048)){"JOURNAL_LIMIT"}
+                check(file.isFile && file.length()==size.toLong()){"JOURNAL_FILE_CHANGED"}
+            } catch(e:Exception) {
+                fault=Fault.STORAGE
+                throw e
+            }
+            if(size+b.size>MAX_BYTES-(if(terminal)0 else 2048)) {
+                if(fault==null)fault=Fault.LIMIT
+                error("JOURNAL_LIMIT")
+            }
+            try {
                 FileOutputStream(file,true).use{it.write(b);it.fd.sync()}
+                check(file.isFile && file.length()==(size+b.size).toLong()){"JOURNAL_FILE_CHANGED"}
                 size+=b.size
-            } catch(e:Exception) { writeFailed=true;throw e }
+            } catch(e:Exception) {
+                fault=Fault.STORAGE
+                throw e
+            }
         }
         @Synchronized fun start(mode:String,wall:Long) {
             append("START UTC_EPOCH_MS=$wall MODE=$mode")
@@ -123,7 +141,7 @@ internal class AutocomLocalJournal(private val directory:File) {
         private var stagedCount = 0
         @Synchronized fun stageSample(offset: Long, route: CdpJ1939Route,
             read: CdpJ1939ParameterRead, reply: CdpJ1939ParameterReply) {
-            if (closed || stagedCount >= 5) return
+            if (closed || fault!=null || stagedCount >= 5) return
             val rows = J1939SnapshotLog.rows(route, read, reply)
             stagedCount++
             staged.addAll(rows.map { "SAMPLE=$stagedCount OFFSET_MS=$offset $it" })
@@ -136,10 +154,11 @@ internal class AutocomLocalJournal(private val directory:File) {
             return saved
         }
         @Synchronized fun roomForSample(): Boolean =
-            !closed && !writeFailed && MAX_BYTES - size >= 96 * 1024
+            !closed && fault==null && MAX_BYTES - size >= 96 * 1024
 
         @Synchronized fun snapshot(rows: List<String>): Boolean {
             check(!closed) { "SESSION_CLOSED" }
+            check(fault==null) { "JOURNAL_WRITE_FAILED" }
             if (rows.isEmpty()) return false
             val elapsed = (monotonic() - start).coerceAtLeast(0)
             val prefix = "$elapsed EVENT J1939_SNAPSHOT_V1 "
@@ -163,15 +182,18 @@ internal class AutocomLocalJournal(private val directory:File) {
         }
         @Synchronized fun finish(outcome:String,detail:String):Boolean {
             if(closed)return false
-            if (stagedCount != 0) {
+            if (fault==null && stagedCount != 0) {
                 try { completeSeries("SERIES_END COUNT=$stagedCount STATUS=INTERRUPTED") }
-                catch (_: Exception) { writeFailed = true }
+                catch (_: Exception) { if(fault==null)fault=Fault.STORAGE }
             }
             closed=true
-            val safe=outcome.takeIf{it.matches(Regex("[A-Z0-9_]{1,64}"))}?:"UNKNOWN"
-            val clean=detail.take(300).map{if(it.isISOControl()) ' ' else it}.joinToString("")
+            if (fault==Fault.STORAGE)return false
+            val limited=fault==Fault.LIMIT
+            val safe=if(limited) "FAILED" else outcome.takeIf{it.matches(Regex("[A-Z0-9_]{1,64}"))}?:"UNKNOWN"
+            val reason=if(limited) "JOURNAL_LIMIT $detail" else detail
+            val clean=reason.take(300).map{if(it.isISOControl()) ' ' else it}.joinToString("")
             append("${(monotonic()-start).coerceAtLeast(0)} END $safe"+(if(clean.isNotBlank())" $clean" else ""),true)
-            return !writeFailed
+            return fault==null
         }
     }
 }
