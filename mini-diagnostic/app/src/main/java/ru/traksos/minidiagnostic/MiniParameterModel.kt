@@ -124,6 +124,11 @@ internal object MiniParameterCatalog {
             "tacho_reverse" to "Обратное направление","tacho_overspeed" to "Превышение скорости"),
         graph("tacho_cards","Тахограф · наличие карт","0/1","tacho_card1" to "Водитель 1","tacho_card2" to "Водитель 2"),
         graph("tacho_analysis","Тахограф · режим анализа","0/1","tacho_analysis" to "Анализ активен")
+    )), MiniParameterGroup("Освещение · 0 выкл., 1 вкл., 2 неисправность",listOf(
+        graph("lighting_0","Фары и ходовые огни","код","lamp_running" to "Ходовые огни","lamp_low" to "Ближний","lamp_high" to "Дальний"),
+        graph("lighting_3","Противотуманные огни","код","lamp_fog_front" to "Передние","lamp_fog_rear" to "Задние"),
+        graph("lighting_5","Указатели поворота","код","lamp_right" to "Правый","lamp_left" to "Левый"),
+        graph("lighting_7","Стоп-сигналы","код","lamp_stop_center" to "Центральный","lamp_stop_right" to "Правый","lamp_stop_left" to "Левый")
     )))
     fun groups(system:TruckSystem):List<MiniParameterGroup> = when(system){
         TruckSystem.ENGINE -> engine
@@ -225,6 +230,7 @@ internal object MiniParameterDemo {
                 "dpf_ash" -> 15+wave
                 else -> when {
                     c.id.startsWith("injector_") -> 0.6*sin(t/4+c.id.last().digitToInt())
+                    c.id.startsWith("lamp_") -> if(wave>0)1.0 else 0.0
                     c.unit=="0/1" -> if(sin(t/5+c.id.length)>0)1.0 else 0.0
                     c.unit=="%" -> 45+20*sin(t/5+c.id.length)
                     c.unit=="°C" -> 75+3*wave

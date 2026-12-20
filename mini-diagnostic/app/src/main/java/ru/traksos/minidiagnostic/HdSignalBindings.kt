@@ -16,6 +16,7 @@ internal class HdSignalBindings private constructor(
         SHIFT("shift","Управление переключением передач",setOf(61445)),
         FMS("fms","Шлюз FMS",setOf(61444,65217,65265,65253)),
         DASH("dash","Панель приборов",setOf(65217,65248,65265,65276)),
+        LIGHT("light","Управление освещением",setOf(65088)),
         CLIMATE("climate","Климатическая установка",setOf(65269)),
         SUSPENSION("suspension","Пневмоподвеска",setOf(65112,65113,65114)),
         REAR("suspension","Задняя пневмоподвеска",setOf(65112,65113,65114)),
@@ -56,7 +57,7 @@ internal class HdSignalBindings private constructor(
             if ("pgn" in byKey && (pg == null || pg !in 0..262143)) return bad("Нужен десятичный PGN.")
             if ("spn" in byKey && (sp == null || sp !in 1..524287)) return bad("Нужен десятичный SPN.")
             if (kind != null && Family.values().none { it.key == kind } && kind != "unknown")
-                return bad("block=motor, gear, shift, fms, brake, retarder, tacho, suspension, dash, climate, air, exhaust, vehicle или unknown")
+                return bad("block=motor, gear, shift, fms, brake, retarder, tacho, suspension, dash, light, climate, air, exhaust, vehicle или unknown")
             val frame = byKey["#"]?.single()
             val sa = value("sa")
             if (frame == null && sa == null) return HdSignalBindings(pg,sp,kind,null,null)
@@ -243,12 +244,16 @@ internal class HdSignalBindings private constructor(
         "9hdvolvomid223_obd_1", "9hdvolvomid223_pid" -> Family.SHIFT
         "9hdrenaultmid179", "9hdvolvobus_mid179_fmsgateway_1",
         "9hdvolvomid179_fe_fl", "9hdvolvomid179_pid" -> Family.FMS
+        "9hdvolvomid146_pid" -> Family.CLIMATE
+        "8hdscavis_1",
+        "9hdvolvomid216_fe_fl","9hdvolvomid216_pid","9hdvolvobus_mid216_lightning_1",
+        "9hdrenaultmid216" -> Family.LIGHT
         "9hdmanintarder", "9hdmanpritarder_1", "9hdscagmsret_1", "9hdscagmsret_opc5_1",
         "9hdvolvobus_mid222_retarder_1", "9hdvolvobus_retarder_at2412c_1", "9hdvolvomid222_pid" -> Family.RETARDER
         "9hdvolvomid144_fe_fl", "9hdvolvomid144_nr2", "9hdrenaultmid144" -> Family.VEHICLE
         "9hdren_mid185_1" -> Family.AIR
         "9hdscaoc9_euro6_1", "9hdscaoc9_euro6_2" -> Family.ENGINE
-        else -> rules.firstOrNull { it.second.containsMatchIn(name) }?.first
+        else -> if ("dtc" in name.split('_')) null else rules.firstOrNull { it.second.containsMatchIn(name) }?.first
     }
 
 
@@ -279,6 +284,7 @@ internal class HdSignalBindings private constructor(
 
     private val descriptions = mutableMapOf<Family, String>()
     fun describe(protocol: String): String {
+        if ("dtc" in protocol.lowercase(Locale.ROOT).split('_')) return "\nПрофиль ошибок DTC · показания не привязаны."
         val family = classify(protocol) ?: return "\nБлок не определён по профилю. Автопривязка отключена."
         return descriptions.getOrPut(family) {
             buildString {
@@ -301,6 +307,7 @@ internal class HdSignalBindings private constructor(
                         append(" · raw ≤ ${field.maxRaw} · raw × ${field.scale}")
                         if (field.bias != 0.0) append(" + (${field.bias})")
                         append(" $unit")
+                        if (field.pgn==65088) append(" · 0 выкл., 1 вкл., 2 неисправность, 3 нет данных")
                         if (field.noxReady) append(" · требуется готовность NOx")
                         observed?.let { append("\nВ кадре · " + (it.values[field.channel]?.let { n -> "$n $unit" } ?: "недоступно")) }
                         if (field.spn == 513) {

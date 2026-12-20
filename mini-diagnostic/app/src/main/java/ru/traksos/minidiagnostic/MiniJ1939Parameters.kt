@@ -15,6 +15,17 @@ internal data class MiniJ1939Observation(val source:Int,val pgn:Int,val values:M
 }
 internal object MiniJ1939Parameters {
     val signals=listOf(
+        // J1939-71 MAR2011 LD (65088). Never use LC commands (65089) as lamp feedback.
+        MiniJ1939Signal(65088,2404,"lamp_running",0,1,1.0,maxRaw=2,bitShift=0,bitMask=3),
+        MiniJ1939Signal(65088,2350,"lamp_low",0,1,1.0,maxRaw=2,bitShift=4,bitMask=3),
+        MiniJ1939Signal(65088,2348,"lamp_high",0,1,1.0,maxRaw=2,bitShift=6,bitMask=3),
+        MiniJ1939Signal(65088,2388,"lamp_fog_front",1,1,1.0,maxRaw=2,bitShift=0,bitMask=3),
+        MiniJ1939Signal(65088,2390,"lamp_fog_rear",4,1,1.0,maxRaw=2,bitShift=0,bitMask=3),
+        MiniJ1939Signal(65088,2370,"lamp_right",1,1,1.0,maxRaw=2,bitShift=4,bitMask=3),
+        MiniJ1939Signal(65088,2368,"lamp_left",1,1,1.0,maxRaw=2,bitShift=6,bitMask=3),
+        MiniJ1939Signal(65088,2376,"lamp_stop_center",2,1,1.0,maxRaw=2,bitShift=2,bitMask=3),
+        MiniJ1939Signal(65088,2374,"lamp_stop_right",2,1,1.0,maxRaw=2,bitShift=4,bitMask=3),
+        MiniJ1939Signal(65088,2372,"lamp_stop_left",2,1,1.0,maxRaw=2,bitShift=6,bitMask=3),
         // SAE J1939-71 MAR2011 ASC1/3/4. ASC3 has rear left 1724 BEFORE rear right 1723.
         MiniJ1939Signal(65112,1725,"asc_pressure_fl",0,2,0.001),
         MiniJ1939Signal(65112,1726,"asc_pressure_fr",2,2,0.001),
