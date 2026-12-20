@@ -24,7 +24,9 @@ internal class HdSignalBindings private constructor(
         FMS("fms","Шлюз FMS",setOf(61444,65217,65265,65253)),
         DASH("dash","Панель приборов",setOf(65217,65248,65265,65276)),
         INTAKE("intake","Давление во впуске",setOf(64976,65270)),
-        PTO("pto","Кузовное оборудование · отбор мощности",setOf(65264)),
+        PTO("pto","Кузовное оборудование · отбор мощности",setOf(65264,65265)),
+        KEYS("keys","Рулевое колесо · кнопки круиз-контроля",setOf(65265)),
+        PPC("ppc","Прогнозирующее управление · контекст круиз-контроля",setOf(65265)),
         STEERING("steering","Угол рулевого колеса",setOf(61449)),
         AXLE("axle","Управляемая ось · ESC1",setOf(61451)),
         HEAT("heater","Жидкостный отопитель",setOf(65133)),
@@ -63,7 +65,6 @@ internal class HdSignalBindings private constructor(
             "9hdscabcs_1" to "Интерфейс кузова и шасси BCS",
             // Mercedes bus and truck systems, Scania, MAN and Volvo. BM numbers are not CAN sources.
             "8hdmb_com_1" to "Интерфейс связи",
-            "8hdmb_ppc_1" to "Прогнозирующее управление движением PPC",
             "8hdmb_tcc_1" to "Мультимедийный центр TCC",
             "9hdmb_api1_000201" to "Инвертор тягового привода API1",
             "9hdmb_api2_000201" to "Инвертор тягового привода API2",
@@ -157,8 +158,6 @@ internal class HdSignalBindings private constructor(
             "9hdvolvomid214_pid" to "Сигнализация",
             "9hdvolvomid232_pid" to "Подушки безопасности",
             "9hdvolvomid231_pid" to "Телефон",
-            "9hdvolvobus_mid250_steeringwheel_1" to "Рулевое колесо",
-            "9hdvolvomid250_pid" to "Рулевое колесо",
             "9hdvolvobus_mid206_radio_1" to "Радио",
             "9hdvolvobus_iocontrolunit_mid187_1" to "Модуль ввода и вывода",
             "8hdmb_cds_1" to "Центральная память данных",
@@ -204,7 +203,7 @@ internal class HdSignalBindings private constructor(
             if ("pgn" in byKey && (pg == null || pg !in 0..262143)) return bad("Нужен десятичный PGN.")
             if ("spn" in byKey && (sp == null || sp !in 1..524287)) return bad("Нужен десятичный SPN.")
             if (kind != null && Family.values().none { it.key == kind } && kind !in setOf("unknown","related","identified"))
-                return bad("block=motor, gear, shift, fms, brake, retarder, tacho, suspension, dash, intake, pto, steering, tire, radar, adas, lane, light, climate, air, exhaust, vehicle, navigation, doors, energy, pack, assist, axle, heater, service, gas, parking, locks, start, ignition, power, related (похожие профили), identified (без формулы) или unknown")
+                return bad("block=motor, gear, shift, fms, brake, retarder, tacho, suspension, dash, intake, pto, keys, ppc, steering, tire, radar, adas, lane, light, climate, air, exhaust, vehicle, navigation, doors, energy, pack, assist, axle, heater, service, gas, parking, locks, start, ignition, power, related (похожие профили), identified (без формулы) или unknown")
             val frame = byKey["#"]?.single()
             val sa = value("sa")
             if (frame == null && sa == null) return HdSignalBindings(pg,sp,kind,null,null)
@@ -295,6 +294,8 @@ internal class HdSignalBindings private constructor(
         "8hdmb_ngt_1",
         "9hdmb_ngt_bus_1027",
         "9hdscagsc_1" -> Family.GAS
+        "9hdvolvomid250_pid","9hdvolvobus_mid250_steeringwheel_1" -> Family.KEYS
+        "8hdmb_ppc_1" -> Family.PPC
         "9hdsca_epb1_1" -> Family.PARK
         "9hdscaawd_1" -> Family.AWD
         "9hdvolvomid163_fe_fl",
@@ -509,7 +510,10 @@ internal class HdSignalBindings private constructor(
         return when {
             family == Family.STEERING || family == Family.ASSIST -> field.spn in setOf(1807,1811,1812)
             family == Family.ADAS && field.pgn==61449 -> field.spn in setOf(1808,1809,1810)
-            family == Family.PARK -> field.spn == 70 || field.spn == 619
+            family == Family.KEYS -> field.spn in setOf(596,599,600,601,602,1633)
+            family == Family.PPC -> field.spn in setOf(84,86,527,595)
+            family == Family.PTO && field.pgn==65265 -> field.spn==976
+            family == Family.PARK -> field.spn in setOf(70,619,3807)
             family == Family.START -> field.spn == 1675
             family == Family.IGNITION -> field.spn in setOf(158,168,1675)
             family == Family.AIR_HEAT -> field.spn in setOf(1688,1689,1677,1678,1680)
@@ -521,7 +525,7 @@ internal class HdSignalBindings private constructor(
             family == Family.SINGLE_REAR -> field.spn == 1754 || field.spn == 1736
             family == Family.REAR -> field.spn in setOf(1727,1728,1724,1723,1754,1736)
             field.pgn == 65276 -> (field.spn == 95) == (family == Family.ENGINE)
-            family == Family.BRAKE && field.pgn == 65265 -> field.spn in setOf(597,70,84)
+            family == Family.BRAKE && field.pgn == 65265 -> field.spn in setOf(597,70,84,3807)
             else -> true
         }
     }
@@ -593,6 +597,8 @@ internal class HdSignalBindings private constructor(
                 if (family == Family.START) append("\nКосвенный признак от двигателя. Только код 7 указывает на запрет запуска иммобилайзером. Остальные коды не определяют его состояние.")
                 if (family == Family.IGNITION || family == Family.POWER) append("\nКосвенные данные бортовой сети. Напряжение не определяет положение ключа или выключателя АКБ.")
                 if (family == Family.GAS) append("\nДавление у дозирующего клапана не равно давлению в баллоне. Не применять пороги T140.")
+                if (family == Family.KEYS) append("\nКосвенные данные сети. Расположение кнопок на руле и формат ответа MID 250 не подтверждены.")
+                if (family == Family.PPC) append("\nКосвенные данные обычного круиз-контроля. Активность прогнозирующего режима не определяется.")
                 if (family == Family.PARK) append("\nВыключатель и исполнительный механизм передают отдельные состояния.")
                 if (family == Family.AWD) append("\nБлокировка дифференциала сама по себе не подтверждает включение полного привода.")
                 if (family == Family.AXLE) append("\nУгол внутреннего колеса. Сверьте позицию оси по SPN 2928, ось не определяется по имени ЭБУ.")
@@ -632,6 +638,9 @@ internal class HdSignalBindings private constructor(
                         if(field.spn==5464) append(if(field.pgn==64695) " · Bus FMS 05, только 0–100 %" else " · SAE J1939-71 2011, только 0–100 %")
                         if(field.spn==1811) append(" · рабочий интервал от −10 до +10, начало отсчёта зависит от SPN 1812")
                         if(field.spn==1812) append(" · 0 относительный, 1 абсолютный")
+                        if(field.spn==527) append(" · 0 выкл., 1 удержание, 2 ускорение, 3 замедление, 4 возобновление, 5 установка, 6 управление педалью")
+                        if(field.spn==976) append(" · 0 выкл., 1–2 удержание, 3–4 ожидание, 5 установка, 6 замедление, 7 возврат, 8 ускорение, 9 педаль, 10–17 программы 1–8, 18–19 память 1–2")
+                        if(field.spn==3807) append(" · только запрос, положение тормоза неизвестно")
                         if(field.spn==1589) append(" · 1 самая большая дистанция, 5 самая малая. Это ступень настройки, не метры.")
                         if(field.spn==1590) append(" · 0 выключен, 1 скорость, 2 дистанция, 3 обгон, 4 удержание, 5 завершение, 6 отключён или ошибка")
                         if(field.spn==1587) append(" · при B1=FF цель не обнаружена")
