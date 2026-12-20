@@ -987,7 +987,8 @@ def offline_item(label, *, edit=False, alternatives=()):
              "Записи параметров","Дополнительные технические данные","Скрыть технические данные",
              "Разобрать сохранённый файл","Разбор записанных ответов грузовика",
              "Журнал неизвестных ответов","Разбор записи по маршруту",
-             "Демонстрационные данные","Формат готовой записи","Карточка ТехБазы")
+             "Демонстрационные данные","Формат готовой записи","Карточка ТехБазы",
+             "Запись","Полный ответ UDS","✓ Полный ответ UDS","Разобрать")
     for attempt in range(24):
         tree,_=hierarchy()
         owned=[n for n in tree.iter("node") if n.get("package")==PACKAGE]
@@ -995,7 +996,11 @@ def offline_item(label, *, edit=False, alternatives=()):
                      m in (n.get("text"),n.get("content-desc"))] for m in markers}
         trace.append({"step":attempt,"miniNodes":len(owned),
                       "markers":{m:p for m,p in visible.items() if p},
-                      "scrollPorts":[bounds(n) for n in owned if n.get("scrollable")=="true"]})
+                      "scrollPorts":[bounds(n) for n in owned if n.get("scrollable")=="true"],
+                      "editors":[{"bounds":bounds(n),"focused":n.get("focused")=="true",
+                                  "focusable":n.get("focusable")=="true","enabled":n.get("enabled")=="true",
+                                  "matchesStaticLabel":any(label==n.get(k) for k in ("text","content-desc","resource-id","hint"))}
+                                 for n in owned if n.get("class")=="android.widget.EditText" and n.get("password")!="true"]})
         candidates=[]
         for node in tree.iter("node"):
             if node.get("package")!=PACKAGE or not point(node):
