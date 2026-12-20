@@ -1,0 +1,67 @@
+package ru.traksos.minidiagnostic
+
+import java.nio.ByteBuffer
+import java.nio.charset.CodingErrorAction
+
+/** Human-readable operator selection from bounded journal tags, not an ECU identification. */
+internal object MiniSelectedJournalContext {
+    private val timed=Regex("[0-9]{1,19} EVENT ([A-Z0-9_]{1,64})")
+    private val blockedHead=Regex("START UTC_EPOCH_MS=[0-9]{1,19} MODE=addressedblocked")
+    private val blockedEnd=Regex("[0-9]{1,19} END NOT_ATTEMPTED NO_CONFIRMED_ADDRESSED_PROFILE (.{1,256})")
+    data class Selection(val make:String,val model:String,val year:Int,val system:String,val mode:String,val ecu:String?) {
+        val label:String get()=listOfNotNull(make,model,year.toString(),
+            TruckSystem.entries.firstOrNull{it.name==system}?.title,ecu).joinToString(" · ")
+    }
+    fun blocked(lines:List<String>):String? {
+        if(lines.size!=2||!blockedHead.matches(lines[0]))return null
+        return blockedEnd.matchEntire(lines[1])?.groupValues?.get(1)?.takeIf{it.none(Char::isISOControl)}
+    }
+    fun selected(lines:List<String>):Selection? {
+        val header=lines.firstOrNull()?:return null
+        val transport=header.substringAfter(" MODE=","")
+        if(transport !in setOf("j1939pilot","mp3snapshot"))return null
+        val events=lines.drop(1).takeWhile{timed.matches(it)}.map { timed.matchEntire(it)!!.groupValues[1] }
+        val start=events.indexOf("SELECTED_READ_V1")
+        val end=events.indexOf("SELECTED_READ_COMPLETE")
+        if(start !in 0..1||end<=start|| events.count{it=="SELECTED_READ_V1"}!=1||
+            events.count{it=="SELECTED_READ_COMPLETE"}!=1)return null
+        // At most the earlier MP3 selection event can precede the tagged selection.
+        if(start==1&&!events[0].startsWith("SELECTED_MP3_"))return null
+        val tags=events.subList(start+1,end)
+        val remaining=tags.toMutableList()
+        fun field(key:String):String? {
+            val prefix="SEL_${key}_"
+            val rows=remaining.filter{it.startsWith(prefix)}
+            if(rows.isEmpty()||rows.size>16)return null
+            val bytes=mutableListOf<Byte>()
+            for((i,row) in rows.withIndex()){
+                val expected=prefix+i.toString().padStart(3,'0')+"_"
+                if(!row.startsWith(expected))return null
+                val hex=row.removePrefix(expected)
+                if(hex.length !in 2..40||hex.length%2!=0||hex.any{it !in "0123456789ABCDEF"}||
+                    (i<rows.lastIndex&&hex.length!=40))return null
+                bytes+=hex.chunked(2).map{it.toInt(16).toByte()}
+            }
+            remaining.removeAll(rows.toSet())
+            return runCatching { Charsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT)
+                .onUnmappableCharacter(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(bytes.toByteArray())).toString() }
+                .getOrNull()?.takeIf{it.isNotBlank()&&it.length<=256&&it.none(Char::isISOControl)}
+        }
+        fun one(prefix:String):String? {
+            val row=remaining.singleOrNull{it.startsWith(prefix)} ?: return null
+            remaining.remove(row)
+            return row.removePrefix(prefix)
+        }
+        val make=field("MAKE")?:return null
+        val model=field("MODEL")?:return null
+        val year=one("SEL_YEAR_")?.toIntOrNull()?.takeIf{it in 1990..2026}?:return null
+        val system=one("SEL_SYSTEM_")?.takeIf{it=="NETWORK"||TruckSystem.entries.any{s->s.name==it}}?:return null
+        val mode=one("SEL_MODE_")?:return null
+        val ecu=one("SEL_ECU_")
+        if(remaining.isNotEmpty())return null
+        if(transport=="j1939pilot" && (mode!="J1939_NETWORK"||ecu!=null))return null
+        if(transport=="mp3snapshot" && (mode !in setOf("ADDRESSED_LINK","ADDRESSED_LIST") ||
+                ecu==null || AddressedFaultProfile.entries.none{it.name==ecu}))return null
+        return Selection(make,model,year,system,mode,ecu)
+    }
+}
