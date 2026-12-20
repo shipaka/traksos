@@ -1,6 +1,6 @@
 package ru.traksos.minidiagnostic
 
-/** Observed MP3 18/58 lists and 17/57 details only. No outbound commands. */
+/** Observed MP3 A1/E1 and 18/58 lists with 17/57 details. No outbound commands. */
 internal class UsbFaultHistory {
     private val lists=mapOf(
         "*608_84_15_F2_18_02_FF_FF" to "15",
@@ -27,9 +27,90 @@ internal class UsbFaultHistory {
         }
     }
 
+    private val byCommand=AddressedFaultProfile.entries.associateBy { it.request }
+    private val addressed=mutableListOf<String>()
+
+    private fun record(source:String,profile:AddressedFaultProfile,frame:Int,reply:String?,suffix:String="") {
+        if(count>=256){skipped++;return}
+        count++
+        val text=when(reply){
+            null->"Обмен не подтверждён"
+            "*!"->"Отказ адаптера"
+            "*255"->"Итоговый ответ не подтверждён"
+            else->profile.summary(reply)
+        }
+        val mode=if(profile.request.startsWith("*609_"))"A1/E1" else "18/58"
+        val body=if(text!=null && text.startsWith(profile.label)) text
+            else profile.label+"\n"+(text?:"Формат списка не подтверждён")
+        addressed.add("$source · $mode · TX $frame\n$body$suffix")
+    }
+
+    // Only the seven exchanges of a one-block Mini read. Keep at most one
+    // session, and defer decisions until all RX fragments (including extras)
+    // and the recorded closing reply have been seen.
+    private class Exchange(val command:String,val frame:Int){
+        private val rx=CdpJ1939RawReply()
+        private var size=0
+        fun append(bytes:ByteArray){
+            size+=bytes.size
+            if(size<=256)rx.feed(bytes)
+        }
+        fun reply():String?=if(size>256)null else rx.logical()?.let{"*$it"}
+    }
+    private var source=""
+    private var invalid=false
+    private val exchanges=mutableListOf<Exchange>()
+    fun sppChunk(name:String,tx:Boolean,line:Int,bytes:ByteArray){
+        if(name!=source){
+            finishSpp()
+            source=name
+        }
+        if(tx){
+            if(exchanges.size==7){invalid=true;return}
+            exchanges.add(Exchange(String(bytes,Charsets.US_ASCII).removeSuffix("\r"),line))
+        }else if(exchanges.isEmpty())invalid=true
+        else if(!invalid)exchanges.last().append(bytes)
+    }
+    fun finishSpp(){
+        val q=exchanges
+        val list=q.getOrNull(5)
+        val profile=list?.let{byCommand[it.command]}
+        if(profile!=null && list!=null){
+            fun matches(i:Int,cmd:String,reply:String)=q[i].command==cmd && q[i].reply()==reply
+            fun status(i:Int,busy:Boolean):Boolean{
+                if(q[i].command!="*203")return false
+                val raw=q[i].reply()?:return false
+                val state=Mp3AdapterStatus.parse(raw+"\r")?:return false
+                return state.busy==busy && state.centivolts>0
+            }
+            val valid=!invalid && matches(0,"*20A","*CDP+") && matches(1,"*201","*3201") &&
+                status(2,false) && matches(3,profile.opening,"*2") && status(4,true)
+            val closing=q.getOrNull(6)
+            val observed=list.reply()
+            val accepted=valid && (closing?.command==profile.closing ||
+                (closing==null && observed in listOf("*!","*255")))
+            val closed=valid && closing!=null && matches(6,profile.closing,"*1")
+            record(source,profile,list.frame,if(accepted)observed else null,
+                if(closed)"\nЗакрытие подтверждено" else "\nЗакрытие не подтверждено")
+        }
+        exchanges.clear()
+        invalid=false
+        source=""
+    }
+
     fun boundary(usb:String) { current.remove(usb) }
-    fun relevant(command:String)=command in lists || prefixes.keys.any { command.startsWith(it) }
+    fun relevant(command:String)=command in byCommand || command in lists || prefixes.keys.any { command.startsWith(it) }
     fun pair(usb:String,command:String,reply:String,frame:Int) {
+        val selected=byCommand[command]
+        if(selected!=null){
+            boundary(usb)
+            // SPP is assembled separately from raw chunks, not individual lines.
+            if(usb.startsWith("SPP №"))return
+            if(command !in lists){
+                record("USB $usb",selected,frame,reply)
+                return
+            }
+        }
         val ecu=lists[command]
         if (ecu!=null) {
             boundary(usb)
@@ -69,6 +150,7 @@ internal class UsbFaultHistory {
         }
     }
     fun rows():List<String> = buildList {
+        addAll(addressed)
         for ((key,reads) in history) {
             for ((i,s) in reads.withIndex()) add(buildString {
                 append("USB $key · список "+(i+1)+" · TX "+s.frame)

@@ -18,6 +18,7 @@ internal object CdpJ1939BenchDriver {
         seriesRead: CdpJ1939ParameterRead? = null,
         roomForSample: () -> Boolean = { true },
         onParameter: (CdpJ1939ParameterRead, CdpJ1939ParameterReply) -> Unit = { _, _ -> },
+        extra:ExtraSnapshot?=null,
         stage: (String) -> Unit = {}): CdpJ1939BenchReport {
         require(activeDm1Only || route == CdpJ1939Route.CAN_6_14_250)
         require(!(includeStored || includeParameters) || activeDm1Only)
@@ -49,7 +50,7 @@ internal object CdpJ1939BenchDriver {
                 else if(port.available() != 0) fail("UNEXPECTED_INPUT")
                 else {
                     val command = frame.toString(Charsets.US_ASCII).removeSuffix("\r")
-                    val exact = CdpJ1939Envelope.wire(command,route,includeStored,includeParameters)
+                    val exact = CdpJ1939Envelope.wire(command,route,includeStored,includeParameters,extra)
                     if(exact == null || !frame.contentEquals(exact)) fail("TX_NOT_ALLOWED")
                     else {
                         stage(command)
@@ -120,7 +121,7 @@ internal object CdpJ1939BenchDriver {
                     }
                 }
             } catch(_: Exception) { fail("IO_CLOCK_OR_JOURNAL") }
-        }, { transportFailure == null && active() },activeDm1Only=activeDm1Only,route=route,includeStored=includeStored,includeParameters=includeParameters,onParameter=onParameter,
+        }, { transportFailure == null && active() },activeDm1Only=activeDm1Only,route=route,includeStored=includeStored,includeParameters=includeParameters,onParameter=onParameter,extra=extra,
             seriesRead=seriesRead, nextSample={
                 // Keep cancellation responsive during the inter-sample pause.
                 var remaining = 20

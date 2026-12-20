@@ -18,6 +18,10 @@ internal class AutocomLocalJournal(private val directory:File) {
     private var active:Session?=null
     private fun files()=directory.listFiles()?.filter { it.isFile && NAME.matches(it.name) }
         ?.sortedWith(compareBy<File>{it.lastModified()}.thenBy{it.name}).orEmpty()
+    internal fun readingFiles():List<File> {
+        val (list,current)=synchronized(this){files() to active?.fileName}
+        return list.asReversed().filter{it.name!=current}
+    }
     @Synchronized fun count()=files().size
     private data class CachedRow(val length:Long,val modified:Long,val row:AutocomJournalRow?)
     private val statisticsLock=Any()
@@ -53,7 +57,7 @@ internal class AutocomLocalJournal(private val directory:File) {
         AutocomJournalStats(rows.sortedBy{it.startedAt},snapshot.first.size,bytes,snapshot.first.size-rows.size)
     }
     @Synchronized fun begin(mode:String,wallTime:Long,monotonic:()->Long):Session {
-        require(mode in setOf("link","identity","metadata","passive","j1939bench","j1939pilot"))
+        require(mode in setOf("link","identity","metadata","passive","j1939bench","j1939pilot","mp3snapshot"))
         check(active==null){"SESSION_ACTIVE"}
         check(directory.isDirectory || directory.mkdirs()){"JOURNAL_DIRECTORY"}
         val existing=files()
