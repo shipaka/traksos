@@ -101,4 +101,14 @@ class HdSignalBindingsTest {
         assertFalse(levels.describe(rear).contains("SPN 1721"))
         assertTrue(levels.describe(full).contains("SPN 1721"))
     }
+
+    @Test fun oneSensorDoesNotImplyTwoSides() {
+        val single = "9hdvolvo_fe_rear_air_1sensor"
+        assertTrue(query("spn=1754").accepts(single,true))
+        for (spn in listOf(1723,1724,1727,1738)) assertFalse(query("spn="+spn).accepts(single,true))
+        assertTrue(query("spn=1724").accepts("9hdvolvo_fe_rear_air_2sensor",true))
+        assertFalse(query("spn=1721").accepts("9hdscasmselc3halvluft_1",true))
+        assertTrue(query("spn=1721").accepts("9hdscasmselc3helluft_1",true))
+        assertTrue(query("spn=918").accepts("9hdscaicl3_1",true))
+    }
 }

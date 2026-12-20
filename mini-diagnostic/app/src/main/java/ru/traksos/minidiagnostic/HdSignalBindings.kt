@@ -17,6 +17,7 @@ internal class HdSignalBindings private constructor(
         CLIMATE("climate","Климатическая установка",setOf(65269)),
         SUSPENSION("suspension","Пневмоподвеска",setOf(65112,65113,65114)),
         REAR("suspension","Задняя пневмоподвеска",setOf(65112,65113,65114)),
+        SINGLE_REAR("suspension","Задняя подвеска с одним датчиком",setOf(65114)),
         NO_PRESSURE("suspension","Подвеска без датчиков давления",setOf(65113,65114)),
         AIR("air", "Пневмосистема", setOf(65198)),
         EXHAUST("exhaust", "Очистка выхлопа", setOf(65110,64891,64946,64830,61454,61455)),
@@ -78,6 +79,39 @@ internal class HdSignalBindings private constructor(
     }
     // Exact names from Scan.mdb sections 050/051/053/069/111. Do not infer by ID alone.
     private fun classify(protocol: String) = when (val name = protocol.lowercase(Locale.ROOT)) {
+        // FM7, FE, FL and Scania ELC/ICL. A single level sensor cannot locate left vs right.
+        "9hdscaicl2_1",
+        "9hdscaicl2_2",
+        "9hdscaicl3_1",
+        "9hdscaicld1_1" -> Family.DASH
+        "9hdscabussmselc3_1",
+        "9hdscasms_elc4fulluft_1",
+        "9hdscasms_elc4fulluft_500k_1",
+        "9hdscasmselc3helluft_1",
+        "9hdscasmselc3helluft_2",
+        "9hdscasms_elc4fulluft_2",
+        "9hdvolvo_air_fm7_full_air_4x2",
+        "9hdvolvo_air_fm7_full_air_6x2",
+        "9hdvolvo_air_fm7_full_air_6x4",
+        "9hdvolvo_fe_full_air",
+        "9hdvolvo_fe_full_air_crossover",
+        "9hdvolvo_fe_full_bogie_air",
+        "9hdvolvo_fe_full_bogie_air_crossover",
+        "9hdvolvo_fl_full_air" -> Family.SUSPENSION
+        "9hdscasms_elc4halvluft_1",
+        "9hdscasmselc3halvluft_1",
+        "9hdvolvo_air_fm7_rear_4x2_tractor",
+        "9hdvolvo_air_fm7_rear_air_4x2_rigid",
+        "9hdvolvo_air_fm7_rear_air_6x2",
+        "9hdvolvo_air_fm7_rear_air_6x4",
+        "9hdvolvo_fe_rear_air_2sensor",
+        "9hdvolvo_fe_rear_air_2sensor_crossover",
+        "9hdvolvo_fe_rear_bogie_air",
+        "9hdvolvo_fe_rear_bogie_air_crossover",
+        "9hdvolvo_fl_rear_air_2sensor" -> Family.REAR
+        "9hdvolvo_fe_rear_air_1sensor",
+        "9hdvolvo_fe_rear_air_1sensor_crossover",
+        "9hdvolvo_fl_rear_air_1sensor" -> Family.SINGLE_REAR
         // Exact Scan.mdb profile names. Rear-only and sensorless builds have narrower scopes.
         "8hdmb_bus_clcs_city",
         "8hdmb_clcs_1",
@@ -218,6 +252,7 @@ internal class HdSignalBindings private constructor(
         return when {
             family == Family.DASH -> field.spn in setOf(917,918,244,245,84,96,38)
             family == Family.CLIMATE -> field.spn == 170 || field.spn == 171
+            family == Family.SINGLE_REAR -> field.spn == 1754 || field.spn == 1736
             family == Family.REAR -> field.spn in setOf(1727,1728,1724,1723,1754,1736)
             field.pgn == 65276 -> (field.spn == 95) == (family == Family.ENGINE)
             family == Family.BRAKE && field.pgn == 65265 -> field.spn in setOf(597,70,84)
