@@ -142,22 +142,44 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
                 if(fileBusy)Text("Чтение файла…")
                 if(fileMessage.isNotEmpty())Text(fileMessage)
             }
+            if(route==AutocomRecordedRoute.TRUCK_PORT && format in listOf(AutocomRecordedFormat.UNKNOWN,
+                AutocomRecordedFormat.J1939_CAPTURE,AutocomRecordedFormat.UDS_ISOTP)){
+                Text("Для поиска протокола загрузите запись одной шины в формате candump или строки «мс CAN_ID байты».")
+                key(route,format,input,fileBusy){
+                    MiniTextImportButton("Загрузить запись CAN",TruckOfflineReview.MAX_INPUT,!fileBusy){loaded->
+                        input=loaded;source="";result=null;fileMessage="";saved=false;saveMessage="";autoMessage="";autoKeys=emptyList()
+                    }
+                }
+            }
             OutlinedTextField(input,{if(it.length<=TruckOfflineReview.MAX_INPUT){input=it;result=null;fileMessage="";saved=false;saveMessage="";autoMessage="";autoKeys=emptyList()}},
                 label={Text("Запись")},enabled=!fileBusy,minLines=2,maxLines=5,modifier=Modifier.fillMaxWidth())
             if(format==AutocomRecordedFormat.CDP_ACTROS_MP3_ASCII){
                 Text("Для TXT нажмите «Разобрать». Для сравнения используйте только пары чтения из одного сеанса. Подробные ответы размещайте сразу после своего списка.")
             }else{
                 var inspected by remember(kind,route,format,input){mutableStateOf<MiniCaptureInspectionResult?>(null)}
-                OutlinedButton(onClick={inspected=MiniCaptureInspection.inspect(kind,route,input)},
-                    enabled=input.isNotBlank()&&!fileBusy,modifier=Modifier.fillMaxWidth()){Text("Проверить контейнер и адреса")}
+                OutlinedButton(onClick={
+                    val selected=route
+                    val raw=input
+                    fileBusy=true
+                    scope.launch {
+                        try {
+                            inspected=withContext(Dispatchers.Default){MiniCaptureInspection.inspect(kind,selected,raw)}
+                        }finally{fileBusy=false}
+                    }
+                },enabled=input.isNotBlank()&&!fileBusy,modifier=Modifier.fillMaxWidth()){Text("Проверить протокол и адреса")}
                 inspected?.let{check->
-                    Text(if(check.valid)"Контейнер проверен" else "Контейнер не принят")
+                    Text(if(check.valid)"Структура записи проверена" else "Запись не принята")
                     check.details.forEach{Text(it)}
                     if(check.candidates.isNotEmpty()){
                         Text("Возможные форматы — подтвердите по источнику записи:")
                         check.candidates.forEach{candidate->
-                            TextButton(enabled=!fileBusy,onClick={format=candidate;source="";result=null;fileMessage="";saved=false;privateSaved=false}){
-                                Text(candidate.title)
+                            val iso=candidate==AutocomRecordedFormat.UDS_ISOTP || candidate==AutocomRecordedFormat.CAN_WINDOW_UDS
+                            val options=if(iso && check.responseIds.isNotEmpty())check.responseIds else listOf("")
+                            options.forEach{id->
+                                TextButton(enabled=!fileBusy,onClick={
+                                    format=candidate;source=id;result=null;fileMessage="";saved=false;privateSaved=false
+                                    saveMessage="";autoMessage="";autoKeys=emptyList()
+                                }){Text(candidate.title+if(id.isEmpty())"" else " · CAN $id")}
                             }
                         }
                     }
@@ -168,7 +190,12 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
                 fileBusy=true;result=null;autoMessage="";autoKeys=emptyList();autoSaved=false
                 scope.launch{
                     try{
-                        val review=withContext(Dispatchers.Default){AutocomRecordedRouter.review(kind,selectedRoute,selectedFormat,raw,sa)}
+                        val review=withContext(Dispatchers.Default){
+                            if(selectedRoute==AutocomRecordedRoute.TRUCK_PORT &&
+                                selectedFormat in listOf(AutocomRecordedFormat.J1939_CAPTURE,AutocomRecordedFormat.UDS_ISOTP)){
+                                TruckProtocolEvidence.reviewText(selectedFormat,raw,sa)
+                            }else AutocomRecordedRouter.review(kind,selectedRoute,selectedFormat,raw,sa)
+                        }
                         val keys=MiniAutomaticGapJournal.keys(kind,selectedRoute,selectedFormat,selectedOrigin,review.outcome,review.researchHints)
                         val ok=withContext(Dispatchers.IO){keys.isEmpty()||MiniGapStore(context).saveBatch(keys)}
                         val observedAt=System.currentTimeMillis()

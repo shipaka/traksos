@@ -160,6 +160,10 @@ fun AutocomBenchDialog(onClose: () -> Unit) {
                             psaAcks.forEach{(kind,count)->Text(kind.label+" · "+count)}
                             Text("Совпадение отдельного ответа не подтверждает маршрут, прошивку или завершение сеанса. Другие ревизии могут отвечать иначе.")
                         }
+                        if(summary.protocolNotes.isNotEmpty()) {
+                            Text("Выбор грузового протокола по записи")
+                            summary.protocolNotes.forEach{Text(it)}
+                        }
                         for(c in summary.canConfigurations) {
                             Text("Наблюдаемая настройка: "+(if(c.extendedCandidate) "29 бит" else "11 бит")+
                                 " / "+c.bitrateKbps+" кбит/с")

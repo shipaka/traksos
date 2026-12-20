@@ -8,7 +8,9 @@ import java.util.Locale
 object TruckCandumpImport {
     data class Result(val normalized: String?, val skippedStandard: Int, val issue: String?)
     private val row = Regex("""^\(([0-9]{1,12}(?:\.[0-9]{1,9})?)\)\s+([A-Za-z0-9_.:-]{1,32})\s+([0-9A-Fa-f]{3}|[0-9A-Fa-f]{8})#([0-9A-Fa-f]{2,16})$""")
-    fun normalize(input: String): Result {
+    fun normalize(input: String): Result = parse(input,false)
+    internal fun allFrames(input:String):Result = parse(input,true)
+    private fun parse(input:String,keepStandard:Boolean):Result {
         fun fail(reason: String) = Result(null, 0, reason)
         if (input.length > TruckOfflineReview.MAX_INPUT) return fail("Слишком длинная запись candump")
         val lines = input.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.toList()
@@ -32,8 +34,7 @@ object TruckCandumpImport {
             val numeric = id.toLong(16)
             if (id.length == 3) {
                 if (numeric > 0x7ff) return fail(invalid)
-                skipped++
-                continue
+                if(!keepStandard){skipped++;continue}
             }
             if (numeric > 0x1fffffff) return fail(invalid)
             val elapsedMs = now.subtract(first).movePointRight(3).toLong()
