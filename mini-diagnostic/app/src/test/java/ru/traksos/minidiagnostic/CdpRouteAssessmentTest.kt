@@ -70,4 +70,25 @@ class CdpRouteAssessmentTest {
         check(cdpNetworkNote("Volvo","FH",2025)==null)
         check(cdpNetworkNote(null,null,null)==null)
     }
+
+    @Test fun workshopNotesStayWithinTheSelectedFamily() {
+        for (model in listOf("NTG","R","S500","R Super Euro 6 2024+","G450 Euro 6 2017–2024")) {
+            val note = checkNotNull(cdpNetworkNote("Scania",model,2024))
+            check("9742A" in note && "9742B" in note && "VCI4" in note)
+        }
+        check(cdpNetworkNote("Scania","4 series",2024)==null)
+        check(cdpNetworkNote("Scania","R",2012)==null)
+        for (model in listOf("Daily","Daily 50C","Daily (2021–2024)","Daily (2024+)"))
+            check("ST15" in checkNotNull(cdpNetworkNote("IVECO",model,2024)))
+        check("ST15" in checkNotNull(cdpNetworkNote("IVECO","Daily (2019–2021)",2019)))
+        check(cdpNetworkNote("IVECO","Daily (2016–2019)",2019)==null)
+        check(cdpNetworkNote("IVECO","Daily (2024+)",2023)==null)
+        check(cdpNetworkNote("IVECO","Daily",2018)==null)
+        check(cdpNetworkNote("IVECO","eDaily",2025)==null)
+        for (model in listOf("HD65","HD78"))
+            check("D4GA" in checkNotNull(cdpNetworkNote("Hyundai",model,2014)))
+        check("D4CB" in checkNotNull(cdpNetworkNote("Hyundai","Porter II",2018)))
+        check(cdpNetworkNote("Hyundai","Porter",2018)==null)
+        check(cdpNetworkNote("Hyundai","HD72",2018)==null)
+    }
 }
