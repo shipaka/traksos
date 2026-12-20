@@ -980,6 +980,27 @@ def offline_swipe(tree, down):
         adb("shell","input","swipe",str(x),str(start),str(x),str(end),"550")
     time.sleep(.35)
 
+def offline_editor(tree,label):
+    owned=[n for n in tree.iter("node") if n.get("package")==PACKAGE]
+    labels=[point(n) for n in owned if point(n) and
+            label in (n.get("text"),n.get("content-desc"),n.get("hint"))]
+    ports=[bounds(n) for n in owned if n.get("scrollable")=="true" and bounds(n)]
+    matches=[]
+    for n in owned:
+        if n.get("class")!="android.widget.EditText" or n.get("password")=="true" or n.get("enabled")!="true" or n.get("focusable")!="true":
+            continue
+        rect=bounds(n)
+        pos=point(n)
+        if not rect or not pos:
+            continue
+        x,y=pos
+        if not any(l+4<=x<=r-4 and t+8<=y<=b-8 for l,t,r,b in ports):
+            continue
+        l,t,r,b=rect
+        if label in (n.get("text"),n.get("content-desc"),n.get("hint"),n.get("resource-id")) or any(l<=lx<=r and t<=ly<=b for lx,ly in labels):
+            matches.append(n)
+    return matches[0] if len(matches)==1 else None
+
 def offline_item(label, *, edit=False, alternatives=()):
     """Find an exact, visible Mini control, using fresh trees after scrolling."""
     trace=[]
@@ -1001,15 +1022,16 @@ def offline_item(label, *, edit=False, alternatives=()):
                                   "focusable":n.get("focusable")=="true","enabled":n.get("enabled")=="true",
                                   "matchesStaticLabel":any(label==n.get(k) for k in ("text","content-desc","resource-id","hint"))}
                                  for n in owned if n.get("class")=="android.widget.EditText" and n.get("password")!="true"]})
+        editor=offline_editor(tree,label) if edit else None
+        if editor is not None:
+            return point(editor)
         candidates=[]
-        for node in tree.iter("node"):
+        for node in (() if edit else owned):
             if node.get("package")!=PACKAGE or not point(node):
                 continue
             values=(node.get("text"),node.get("content-desc"),node.get("resource-id"),node.get("hint"))
             matched=next((choice for choice in (label,*alternatives) if choice in values),None)
             if matched is None:
-                continue
-            if edit and node.get("class")!="android.widget.EditText":
                 continue
             x,y=point(node)
             if 150<y<2150:
@@ -1028,9 +1050,8 @@ def offline_tap(label):
 def offline_type(label,value):
     adb("shell","input","tap",*map(str,offline_item(label,edit=True)))
     tree,_=hierarchy()
-    editors=[n for n in tree.iter("node") if n.get("package")==PACKAGE and
-             n.get("class")=="android.widget.EditText" and n.get("focused")=="true"]
-    if len(editors)!=1 or label not in tuple(editors[0].get(k) for k in ("text","content-desc","resource-id","hint")):
+    editor=offline_editor(tree,label)
+    if editor is None or editor.get("focused")!="true":
         raise RuntimeError("Mini offline acceptance: requested editor not focused")
     adb("shell","input","text",value.replace(" ","%s"))
     tree,_=hierarchy()
