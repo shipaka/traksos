@@ -98,7 +98,7 @@ internal class AutocomLocalJournal(private val directory:File) {
         AutocomJournalStats(rows.sortedBy{it.startedAt},snapshot.first.size,bytes,snapshot.first.size-rows.size)
     }
     @Synchronized fun begin(mode:String,wallTime:Long,monotonic:()->Long):Session {
-        require(mode in setOf("link","identity","metadata","passive","j1939bench","j1939pilot","mp3snapshot"))
+        require(mode in setOf("link","identity","metadata","passive","j1939bench","j1939pilot","mp3snapshot","addressedblocked"))
         check(active==null){"SESSION_ACTIVE"}
         check(directory.isDirectory || directory.mkdirs()){"JOURNAL_DIRECTORY"}
         val existing=files()
@@ -111,6 +111,15 @@ internal class AutocomLocalJournal(private val directory:File) {
         active=session
         return session
     }
+    /** Records a selection that was not sent to the adapter. No local vehicle alias is needed. */
+    @Synchronized fun recordUnsupportedSelection(
+        make: String, family: String, year: Int, system: String, wallTime: Long, monotonic: () -> Long
+    ): Boolean {
+        val session = begin("addressedblocked", wallTime, monotonic)
+        val context = "${make.take(64)} / ${family.take(96)} / $year / ${system.take(48)}"
+        return end(session, "NOT_ATTEMPTED", "NO_CONFIRMED_ADDRESSED_PROFILE $context")
+    }
+
     @Synchronized fun end(session:Session,outcome:String,detail:String=""):Boolean {
         if(active!==session)return false
         return try { session.finish(outcome,detail) } catch(_:Exception){false}
