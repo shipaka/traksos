@@ -372,6 +372,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                 val r = entry.report
                 val ref = r.reference
                 lines.add(entry.route.label)
+                if(ref!=null) lines.addAll(networkSourceRows(ref,includeStored,r.transportFailure==null))
                 if(extra!=null){
                     if(groupOnly) {
                         val sent=ref?.steps.orEmpty().count { extra.permits(it.command) }
@@ -489,7 +490,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                         val sent=ref?.steps.orEmpty().count { extra.permits(it.command) }
                         listOf("EXTRA "+(if(groupOnly) "Только выбранная группа · " else "")+extra.title+" · "+entry.route.label+" · попыток "+sent+" из "+extra.keys.size)+
                             ref?.additional.orEmpty().map{"EXTRA "+it}
-                    },commonSnapshot=extra==ExtraSnapshot.COMMON)
+                    },commonSnapshot=extra==ExtraSnapshot.COMMON || extra.catalogFields)
                 } else session.snapshot(scan.entries.flatMap { entry ->
                     CdpJ1939ParameterRead.entries.flatMap { read ->
                         J1939SnapshotLog.rows(entry.route, read, entry.report.reference?.parameters?.get(read))
@@ -1152,9 +1153,9 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 if (includeParameterPilot) {
                     Text("Общий снимок, питание J1939, EMS S8 и двигатель J1939 опрашиваются отдельно. Для остальных групп можно отключить основной снимок двигателя. Нужен один подтверждённый маршрут. Совместимость с конкретной машиной не установлена.")
                     if(extraMode==null) Text("Дополнительная группа не выбрана")
-                    for (profile in ExtraSnapshot.values()){
+                    for (profile in ExtraSnapshot.values().sortedByDescending { it==extraMode }){
                         Row(verticalAlignment=Alignment.CenterVertically){
-                            Checkbox(checked=extraMode==profile,onCheckedChange={groupOnly=false;extraMode=if(it) profile else null;seriesChoice=null})
+                            Checkbox(checked=extraMode==profile,onCheckedChange={groupOnly=it && profile.catalogFields;extraMode=if(it) profile else null;seriesChoice=null})
                             Text(profile.title)
                         }
                         if(extraMode==profile && !profile.shortProfile) {

@@ -1,7 +1,7 @@
 package ru.traksos.minidiagnostic
 
 // Fixed opt-in J1939 PGNs. Contextual replies do not contain a full CAN identifier.
-internal enum class ExtraSnapshot(val title:String, val keys:List<Int>) {
+internal enum class ExtraSnapshot(val title:String, val keys:List<Int>, val catalogFields:Boolean=false) {
     SCANIA("Scania EMS S8 · эксперимент",listOf(0xFF86,0xFF87,0xFF81)),
     ENGINE("Mercedes / Scania · двигатель J1939",listOf(61444,65262,65263,65270,65271)),
     STANDARD("Mercedes · стандарт J1939",listOf(65271,65253,65269)),
@@ -14,6 +14,28 @@ internal enum class ExtraSnapshot(val title:String, val keys:List<Int>) {
     SCR("Выхлоп · AdBlue, DPF и SCR",listOf(65110,64891,64946,64830)),
     NOX("Выхлоп · датчики NOx",listOf(61454,61455)),
     POWER("Питание J1939 · АКБ и вход после замка",listOf(65271)),
+    SUSPENSION("Пневмоподвеска · давление и уровень",listOf(65112,65113,65114),true),
+    WHEELS("Скорости колёс и осей",listOf(65215),true),
+    LININGS("Тормоза · накладки и ход штоков",listOf(65196,64881,65274),true),
+    TIRES("Шины · давление и температура",listOf(65268),true),
+    RETARDER("Ретардер · момент и масло",listOf(61440,65275),true),
+    STEER("Рулевое управление и оси",listOf(61449,61451),true),
+    LOCKS("Блокировки трансмиссии",listOf(61446),true),
+    PTO("Отбор мощности",listOf(65264),true),
+    TACHO("Тахограф и точный пробег",listOf(65132,65217),true),
+    SERVICE("Сервисные интервалы",listOf(65216),true),
+    HEATER("Отопитель",listOf(65133),true),
+    LIGHTS("Наружное освещение",listOf(65088),true),
+    DOORS("Двери и замки",listOf(64933),true),
+    BODY("Кузовное оборудование",listOf(64972,64973,65241),true),
+    ASSIST("Дистанция и полоса движения",listOf(65135,61447),true),
+    PASSIVE("Пассивная безопасность · состояния",listOf(64790,64791),true),
+    GAS("Газовая система",listOf(65163),true),
+    TRACTION("Электротяга · заряд и запас хода",listOf(64617,64695,64746),true),
+    DOSING1("Дозирование SCR · контур 1",listOf(61475,61476,64833),true),
+    DOSING2("Дозирование SCR · контур 2",listOf(61478,61479,64827),true),
+    JOINT("Угол сочленения автобуса",listOf(65192),true),
+    COURSE("Курс и скорость навигации",listOf(65256),true),
     COMMON("Общий снимок J1939 · двигатель и питание",listOf(61444,65262,65263,65271));
 
     val requiresEngineSource get()=this==SCANIA || this==ENGINE
@@ -51,7 +73,15 @@ internal enum class ExtraSnapshot(val title:String, val keys:List<Int>) {
             }else{
                 val bytes=f.drop(1).map{it.toInt(16).toByte()}.toByteArray()
                 val obs=MiniJ1939Parameters.decode((pgn shl 8) or source,true,bytes,source) ?: return null
-                for((id,value) in obs.values){
+                if(catalogFields) {
+                    val formatter=java.text.DecimalFormat("0.#######")
+                    for(field in MiniJ1939Parameters.signals.filter { it.pgn==pgn }) {
+                        val meta=HdSignalBindings.metadata[field.channel]
+                        val title=meta?.let { it.first+" · "+it.second } ?: field.channel
+                        val value=obs.values[field.channel]?.let { formatter.format(it)+" "+meta?.third.orEmpty() } ?: "недоступно"
+                        rows.add(label+"SPN "+field.spn+" · "+title+" · "+value)
+                    }
+                } else for((id,value) in obs.values){
                     val field=when(id){
                         "rpm"->"Обороты двигателя" to "об/мин"
                         "engine_torque_percent"->"Фактический момент" to "%"

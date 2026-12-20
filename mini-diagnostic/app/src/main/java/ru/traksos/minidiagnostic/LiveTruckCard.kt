@@ -12,6 +12,15 @@ internal fun suggestedNetworkGroup(system:String)=when {
     system.contains("GEAR") || system.contains("TRANSMISSION") -> ExtraSnapshot.GEAR
     system.contains("SCR") || system.contains("AFTERTREATMENT") -> ExtraSnapshot.SCR
     system.contains("FUEL") -> ExtraSnapshot.FUEL
+    system.contains("SUSPENSION") || system=="ECAS" -> ExtraSnapshot.SUSPENSION
+    system.contains("RETARD") -> ExtraSnapshot.RETARDER
+    system.contains("TIRE") || system=="TPMS" -> ExtraSnapshot.TIRES
+    system.contains("STEER") -> ExtraSnapshot.STEER
+    system.contains("TACHO") -> ExtraSnapshot.TACHO
+    system.contains("HEATER") -> ExtraSnapshot.HEATER
+    system.contains("LIGHT") -> ExtraSnapshot.LIGHTS
+    system.contains("DOOR") -> ExtraSnapshot.DOORS
+    system=="PTO" -> ExtraSnapshot.PTO
     else -> ExtraSnapshot.POWER
 }
 
