@@ -56,6 +56,24 @@ internal object MiniJ1939Parameters {
     private val relative = (905..910).map { sp ->
         MiniJ1939Signal(65215,sp,"wheel_delta_$sp",sp-903,1,1.0/16,-7.8125)
     }
+    // SAE J1939-71 MAR2011. Both SCR banks are independent. Request PGNs are observed only.
+    private val scrDosing=(0..1).flatMap { bank ->
+        val info=61475+bank*3
+        val aux=if(bank==0) 64833 else 64827
+        fun field(pg:Int,id:Int,offset:Int,size:Int=1,k:Double=1.0,bias:Double=0.0,
+                  max:Long=if(size==1) 250L else 64255L,shift:Int=0,mask:Long=65535L):MiniJ1939Signal {
+            val spn=id+53*bank
+            return MiniJ1939Signal(pg,spn,"scr_spn_$spn",offset,size,k,bias,max,shift,mask)
+        }
+        listOf(
+            field(info,4331,0,2,0.3),field(info,4332,2,max=14,mask=15),
+            field(info,4333,3,2,0.1),field(info,4334,5,k=8.0),
+            field(info+1,4348,0,2,0.3),field(info+1,4349,2,max=14,mask=15),
+            field(info+1,4350,3,2,0.1),
+            field(aux,4335,0,k=8.0),field(aux,4336,1,k=0.4),field(aux,4337,2,bias=-40.0),
+            field(aux,4338,3,max=2,mask=7),field(aux,4339,3,max=1,shift=3,mask=7)
+        ) + (0..3).map { field(aux,4340+it*2,4+it,max=2,mask=3) }
+    }
     val signals=listOf(
         MiniJ1939Signal(65215,904,"front_axle_speed",0,2,1.0/256),
         // J1939-71 GFP, B, RF, VEP1, EEC1, EAC1. Pressure displayed in bar or kPa by channel.
@@ -270,7 +288,7 @@ internal object MiniJ1939Parameters {
         MiniJ1939Signal(64830,4363,"scr_out_temp",3,2,0.03125,-273.0),
         MiniJ1939Signal(61454,3216,"at1_nox_in",0,2,0.05,-200.0,noxReady=true),
         MiniJ1939Signal(61455,3226,"at1_nox_out",0,2,0.05,-200.0,noxReady=true)
-    ) + doors + stroke + lining + relative
+    ) + doors + stroke + lining + relative + scrDosing
     private val byPgn=signals.groupBy{it.pgn}
     // Caller must establish the correct physical bus and ECU source first.
     // No implicit assumption that SA 0 identifies the selected engine.
@@ -297,7 +315,11 @@ internal object MiniJ1939Parameters {
                 585 -> raw >= 300000000L
                 else -> true
             }
-            val validMode=(f.spn!=1675 || raw !in 9L..11L) && (pgn!=64881 || raw !in 4L..5L)
+            val validScr=when(f.spn){
+                4332,4349,4385,4402 -> raw!=4L && raw !in 11L..13L
+                else -> true
+            }
+            val validMode=validScr && (f.spn!=1675 || raw !in 9L..11L) && (pgn!=64881 || raw !in 4L..5L)
             f.channel to if(validMode && validCoordinate && raw<=f.maxRaw && ready && validPosition && target)raw*f.scale+f.bias else null
         }
         // SAE J1939-71 (MAR2011), EEC1, SPN 4154. Keep SPN 513 independent.

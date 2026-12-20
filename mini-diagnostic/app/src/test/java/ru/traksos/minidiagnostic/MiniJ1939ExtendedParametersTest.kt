@@ -57,8 +57,8 @@ class MiniJ1939ExtendedParametersTest {
         assertEquals(catalog.size,catalog.map{it.id}.distinct().size)
         val ids=catalog.map{it.id}.toSet()
         assertTrue(ids.containsAll(MiniJ1939Parameters.signals.map{it.channel}))
-        assertEquals(262,MiniJ1939Parameters.signals.size)
-        assertEquals(262,MiniJ1939Parameters.signals.map{it.channel}.distinct().size)
+        assertEquals(294,MiniJ1939Parameters.signals.size)
+        assertEquals(294,MiniJ1939Parameters.signals.map{it.channel}.distinct().size)
         for(pgn in MiniJ1939Parameters.signals.map{it.pgn}.distinct())
             assertTrue(read(pgn,255,255,255,255,255,255,255,255).values.all{it==null})
     }
@@ -169,5 +169,21 @@ class MiniJ1939ExtendedParametersTest {
         val wheels=HdDerivedFields.all.filter{it.pgn==65215}
         assertEquals(79.0,wheels.first().value(obs)!!,0.0)
         assertNull(wheels.last().value(obs))
+    }
+
+    @Test fun independentScrDosing(){
+        for(bank in 0..1){
+            val p=61475+bank*3
+            fun key(id:Int)="scr_spn_${id+53*bank}"
+            val v=read(p,232,3,242,250,0,50,255,255)
+            check(v,key(4331),300.0);check(v,key(4332),2.0)
+            check(v,key(4333),25.0);check(v,key(4334),400.0)
+            val r=read(p+1,100,0,4,0,0,255,255,255)
+            check(r,key(4348),30.0);assertNull(r[key(4349)])
+            assertFalse(r.containsKey(key(4331)))
+            val h=read(if(bank==0) 64833 else 64827,25,125,70,10,0,1,2,255)
+            check(h,key(4337),30.0);check(h,key(4339),1.0)
+            check(h,key(4344),2.0);assertNull(h[key(4346)])
+        }
     }
 }
