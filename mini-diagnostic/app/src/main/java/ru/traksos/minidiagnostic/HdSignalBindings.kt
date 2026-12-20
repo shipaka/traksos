@@ -36,6 +36,134 @@ internal class HdSignalBindings private constructor(
     companion object {
         // Volvo FM Operator Manual, Information display, plus explicit Scan.mdb and Autocom help names.
         private val identifiedOnly = mapOf(
+            // Mercedes bus and truck systems, Scania, MAN and Volvo. BM numbers are not CAN sources.
+            "8hdmb_com_1" to "Интерфейс связи",
+            "8hdmb_ith_1" to "Автономный отопитель",
+            "8hdmb_ms_1" to "Техническое обслуживание",
+            "8hdmb_ppc_1" to "Прогнозирующее управление движением PPC",
+            "8hdmb_tcc_1" to "Мультимедийный центр TCC",
+            "9hdman_tbm2_1" to "Бортовой телематический модуль TBM2",
+            "9hdmand5w_sc_tgx_1" to "Жидкостный отопитель D5W SC",
+            "9hdmb_api1_000201" to "Инвертор тягового привода API1",
+            "9hdmb_api2_000201" to "Инвертор тягового привода API2",
+            "9hdmb_ata_all" to "Противоугонная сигнализация",
+            "9hdmb_atc_00000b" to "Узел сочленения автобуса",
+            "9hdmb_bm01_000500" to "Управление тяговой батареей · BM01",
+            "9hdmb_bm02_000500" to "Управление тяговой батареей · BM02",
+            "9hdmb_bm03_000500" to "Управление тяговой батареей · BM03",
+            "9hdmb_bm04_000500" to "Управление тяговой батареей · BM04",
+            "9hdmb_bm05_000500" to "Управление тяговой батареей · BM05",
+            "9hdmb_bm06_000500" to "Управление тяговой батареей · BM06",
+            "9hdmb_bm07_000500" to "Управление тяговой батареей · BM07",
+            "9hdmb_bm08_000500" to "Управление тяговой батареей · BM08",
+            "9hdmb_bm13_000500" to "Управление тяговой батареей · BM13",
+            "9hdmb_bm14_000500" to "Управление тяговой батареей · BM14",
+            "9hdmb_bm15_000500" to "Управление тяговой батареей · BM15",
+            "9hdmb_bm16_000500" to "Управление тяговой батареей · BM16",
+            "9hdmb_bms_000503" to "Система управления тяговой батареей",
+            "9hdmb_ccu_000002" to "Холодильная установка",
+            "9hdmb_com_000004" to "Интерфейс связи",
+            "9hdmb_com_all" to "Интерфейс связи",
+            "9hdmb_ctp_000002" to "Телематика",
+            "9hdmb_dcl1_000002" to "Преобразователь постоянного напряжения DC/DC",
+            "9hdmb_edcu_000504" to "Управление электроприводом",
+            "9hdmb_ehps_000008" to "Электрогидравлическое рулевое управление",
+            "9hdmb_ibh_000401" to "Дополнительный жидкостный отопитель",
+            "9hdmb_mdd_000003" to "Дисплей MirrorCam водителя",
+            "9hdmb_mdp_000003" to "Дисплей MirrorCam пассажира",
+            "9hdmb_srrr_000008" to "Радар ближнего действия · помощь при повороте",
+            "9hdmb_tcc_all" to "Мультимедийный центр TCC",
+            "9hdmb_vccu_000008" to "Управление зарядкой",
+            "9hdmbbus_enm_1" to "Управление электроэнергией",
+            "9hdmbbus_ms_all" to "Техническое обслуживание",
+            "9hdsca_dcs1_1" to "Дверь водителя",
+            "9hdsca_epb1_1" to "Стояночный тормоз",
+            "9hdsca_pds1_1" to "Дверь пассажира",
+            "9hdscaawd_1" to "Полный привод",
+            "9hdvolvobus_mid164_cecm-c_chassi_1" to "Блок шасси CECM-C",
+            "9hdvolvomid142_pid" to "Телематика Volvo Link",
+            // Exact Scan names. Function only, never infer a decoder from a shared ID.
+            "8hdmb_bus_mux1_1" to "Мультиплексный модуль · MUX 1",
+            "8hdmb_bus_mux2_1" to "Мультиплексный модуль · MUX 2",
+            "8hdmb_bus_mux3_1" to "Мультиплексный модуль · MUX 3",
+            "8hdmb_bus_mux4_1" to "Мультиплексный модуль · MUX 4",
+            "8hdmb_bus_mux5_1" to "Мультиплексный модуль · MUX 5",
+            "8hdmb_bus_vrdu_1" to "Системы помощи водителю",
+            "8hdmb_dcm1_city" to "Управление дверью · DCM 1",
+            "8hdmb_dcm2_city" to "Управление дверью · DCM 2",
+            "8hdmb_dcm3_city" to "Управление дверью · DCM 3",
+            "8hdmb_msf_1" to "Модульная панель переключателей",
+            "8hdmb_mux1_2_3_1" to "Мультиплексный модуль · MUX 1–3",
+            "8hdmb_mux1_2_3_2" to "Мультиплексный модуль · MUX 1–3",
+            "8hdmb_ssam_sca_1" to "Сбор сигналов и управление исполнительными устройствами",
+            "8hdmb_vrdu_1" to "Системы помощи водителю",
+            "8hdrenault_fas_1" to "Управление передней осью",
+            "8hdvolvo_fas_1" to "Управление передней осью",
+            "8hdvolvo_hmiiom_1" to "Интерфейс водителя · ввод и вывод",
+            "8hdvolvo_rciom_1" to "Задний модуль ввода и вывода шасси",
+            "9hdmanhydrodrive_1" to "Гидростатический привод передней оси",
+            "9hdmantuer_trw_tgx_1" to "Управление дверью TRW",
+            "9hdmanzbr2_tgx_1" to "Центральный бортовой компьютер ZBR2",
+            "9hdmb_bus_dcm1_000200" to "Управление дверью · DCM 1",
+            "9hdmb_bus_mux1_000401" to "Мультиплексный модуль · MUX 1",
+            "9hdmb_bus_mux2_000401" to "Мультиплексный модуль · MUX 2",
+            "9hdmb_bus_mux3_000001" to "Мультиплексный модуль · MUX 3",
+            "9hdmb_bus_mux4_000001" to "Мультиплексный модуль · MUX 4",
+            "9hdmb_bus_mux5_000001" to "Мультиплексный модуль · MUX 5",
+            "9hdmb_dcmd_000005" to "Модуль двери водителя",
+            "9hdmb_dcmp_000005" to "Модуль двери пассажира",
+            "9hdmb_eis_000007" to "Электронный замок зажигания",
+            "9hdmb_msf_00010a" to "Модульная панель переключателей",
+            "9hdmb_mux6_000002" to "Мультиплексный модуль · MUX 6",
+            "9hdmb_unimog_mux1_000401" to "Мультиплексный модуль · MUX 1",
+            "9hdmb_unimog_mux2_200" to "Мультиплексный модуль · MUX 2",
+            "9hdmb_unimog_mux3_000001" to "Мультиплексный модуль · MUX 3",
+            "9hdrenault_cciom_1" to "Центральный модуль ввода и вывода шасси",
+            "9hdrenault_ciom_1" to "Модуль ввода и вывода кабины",
+            "9hdrenault_dacu_1" to "Системы помощи водителю",
+            "9hdrenault_ddm_1" to "Дверь водителя",
+            "9hdrenault_fciom_1" to "Передний модуль ввода и вывода шасси",
+            "9hdrenault_hmiiom_1" to "Интерфейс водителя · ввод и вывод",
+            "9hdrenault_lecm_1" to "Управление жилой зоной кабины",
+            "9hdrenault_pdm_1" to "Дверь пассажира",
+            "9hdrenault_rciom_1" to "Задний модуль ввода и вывода шасси",
+            "9hdrenault_sid_1" to "Дополнительный дисплей",
+            "9hdrenault_tgw_1" to "Телематический шлюз",
+            "9hdrenault_vs_1" to "Видеосистема",
+            "9hdrenault_wrg_1" to "Шлюз беспроводного пульта",
+            "9hdrenaultmid141" to "Интерфейс бортовой системы G018",
+            "9hdrenaultmid163" to "Иммобилайзер G025",
+            "9hdrenaultmid184" to "Управление второй управляемой осью G027",
+            "9hdrenaultmid214" to "Сигнализация G026",
+            "9hdsca_aus4_1" to "Аудиосистема",
+            "9hdsca_bmu5_1" to "Управление тяговой батареей · справка 5903–5906",
+            "9hdsca_css2_1" to "Система пассивной безопасности",
+            "9hdsca_inl2_1" to "Внутреннее освещение",
+            "9hdscaahsata_1" to "Автономный воздушный отопитель",
+            "9hdscaahscts_1" to "Таймер автономного отопителя",
+            "9hdscaahswta1_1" to "Автономный жидкостный отопитель",
+            "9hdscaahswta2_1" to "Автономный жидкостный отопитель",
+            "9hdscaaus3_1" to "Аудиосистема",
+            "9hdscaausm1_1" to "Аудиосистема",
+            "9hdscacss_1" to "Система пассивной безопасности",
+            "9hdscalas2_1" to "Замки и сигнализация",
+            "9hdscalas_1" to "Замки и сигнализация",
+            "9hdscarti_1" to "Бортовая информационная система",
+            "9hdvolvo_cciom_1" to "Центральный модуль ввода и вывода шасси",
+            "9hdvolvo_ciom_1" to "Модуль ввода и вывода кабины",
+            "9hdvolvo_dacu_1" to "Системы помощи водителю",
+            "9hdvolvo_ddm_1" to "Дверь водителя",
+            "9hdvolvo_fciom_1" to "Передний модуль ввода и вывода шасси",
+            "9hdvolvo_lecm_1" to "Управление жилой зоной кабины",
+            "9hdvolvo_pdm_1" to "Дверь пассажира",
+            "9hdvolvo_sem_1" to "Информационно-развлекательная система",
+            "9hdvolvo_sid_1" to "Дополнительный дисплей",
+            "9hdvolvo_tgw_1" to "Телематический шлюз",
+            "9hdvolvo_vs_1" to "Видеосистема",
+            "9hdvolvo_wrg_1" to "Шлюз беспроводного пульта",
+            "9hdvolvobus_cciom_1" to "Центральный модуль ввода и вывода шасси",
+            "9hdvolvobus_tgw_1" to "Телематический шлюз",
+            "9hdvolvomid141_pid" to "Интерфейс телематики MID 141",
             "8hdmb_ngt_1" to "Газовая система NGT · справка Autocom 5786–5788",
             "8hdmb_cgw_1" to "Центральный шлюз CGW · справка Autocom CDS 3986",
             "9hdmb_cgw_all" to "Центральный шлюз CGW · справка Autocom CDS 3986",
@@ -157,7 +285,7 @@ internal class HdSignalBindings private constructor(
         "9hdvolvo_fe_rear_air_2sensor_crossover",
         "9hdvolvo_fe_rear_bogie_air",
         "9hdvolvo_fe_rear_bogie_air_crossover",
-        "9hdvolvo_fl_rear_air_2sensor" -> Family.REAR
+        "9hdmb_clcr_000107", "9hdvolvo_fl_rear_air_2sensor" -> Family.REAR
         "9hdvolvo_fe_rear_air_1sensor",
         "9hdvolvo_fe_rear_air_1sensor_crossover",
         "9hdvolvo_fl_rear_air_1sensor" -> Family.SINGLE_REAR
@@ -290,7 +418,7 @@ internal class HdSignalBindings private constructor(
         "9hdvolvomid223_obd_1", "9hdvolvomid223_pid" -> Family.SHIFT
         "9hdrenaultmid179", "9hdvolvobus_mid179_fmsgateway_1",
         "9hdvolvomid179_fe_fl", "9hdvolvomid179_pid" -> Family.FMS
-        "9hdvolvomid146_pid" -> Family.CLIMATE
+        "9hdrenaultmid146", "9hdvolvomid146_pid" -> Family.CLIMATE
         // Autocom 5849 (OCS manifold) and 5168 (RDF radar). Topic links only.
         "8hdscaocs_euro6_500k_1","9hdscaocs_euro6_1" -> Family.INTAKE
         "8hdmb_rdf_1" -> Family.RADAR
@@ -308,16 +436,17 @@ internal class HdSignalBindings private constructor(
         "9hdvolvobus_mid249_bodymodule_1",
         "9hdvolvomid249_fe_fl",
         "9hdvolvomid249_pid" -> Family.PTO
-        "9hdvolvomid166_pid" -> Family.TIRE
-        "9hdvolvomid219_pid" -> Family.RADAR
+        "9hdrenaultmid166", "9hdvolvomid166_pid" -> Family.TIRE
+        "9hdrenaultmid219", "9hdvolvomid219_pid" -> Family.RADAR
         "8hdmb_tpm_1","9hdmantpm_1","9hdvolvo_tpm_1" -> Family.TIRE
         "8hdvolvo_fls_1","8hdrenault_fls_1","9hdscadis2_1","9hdscadis2_2","9hdscadis2_500k_1" -> Family.RADAR
         "8hdvolvo_lpos_1","8hdvolvo_lpos_bus","8hdrenault_lpos_1",
         "9hdscaflc1_1","9hdscaflc1_500k_1","8hdmb_mpc_1" -> Family.LANE
         "8hdscavis_1",
         "9hdvolvomid216_fe_fl","9hdvolvomid216_pid","9hdvolvobus_mid216_lightning_1",
-        "9hdrenaultmid216" -> Family.LIGHT
+        "9hdsca_cuv3_1", "9hdrenaultmid216" -> Family.LIGHT
         "9hdmanintarder", "9hdmanpritarder_1", "9hdscagmsret_1", "9hdscagmsret_opc5_1",
+        "9hdmb_rcm_00000e", "9hdmb_rcm_000014", "9hdman_it3_1",
         "9hdvolvobus_mid222_retarder_1", "9hdvolvobus_retarder_at2412c_1", "9hdvolvomid222_pid" -> Family.RETARDER
         "9hdvolvomid144_fe_fl", "9hdvolvomid144_nr2", "9hdrenaultmid144" -> Family.VEHICLE
         "9hdren_mid185_1" -> Family.AIR
@@ -376,9 +505,14 @@ internal class HdSignalBindings private constructor(
         val related = HdProfileNeighbours.describe(name)
         identifiedOnly[name]?.let { return "\n$it · справочно по профилю. Формула не установлена." + related }
         val family = classify(protocol) ?: return "\nБлок не определён по профилю. Автопривязка отключена." + related
-        val note=if(name=="9hdvolvomid219_pid")
+        val note=if(name=="9hdvolvomid219_pid" || name=="9hdrenaultmid219")
             "\nВ таблицах Volvo FM есть расхождение для MID 219. Здесь показан вариант ACC. Сверьте идентификацию ЭБУ." else ""
-        return related + note + descriptions.getOrPut(family) {
+        val scope = when (name) {
+            "9hdrenaultmid146", "9hdrenaultmid166", "9hdrenaultmid219" ->
+                "\nСправочные сигналы J1939 по назначению MID. Формат ответа Renault не подтверждён."
+            else -> ""
+        }
+        return related + scope + note + descriptions.getOrPut(family) {
             buildString {
                 append("\n${family.label} · block=${family.key}")
                 if (!detailed) {
