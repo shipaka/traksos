@@ -330,3 +330,30 @@ test('Офлайн-индекс справочных артикулов: тол�
   ok(await t.api('PUT', '/api/admin/settings/shop', { enabled: false }, admin.token));
   assert.equal(ok(await t.api('GET', prefix + '/manifest', undefined, client.token)).enabled, false);
 });
+
+test('guest browse is opt-in and does not create an order or reserve goods', async () => {
+  const prior = process.env.TRAKSOS_PUBLIC_SHOP_BROWSE;
+  try {
+    delete process.env.TRAKSOS_PUBLIC_SHOP_BROWSE;
+    const endpoint = '/api/public/shop?q=PUBLIC-ONLY-TEST';
+    assert.deepEqual(ok(await t.api('GET', endpoint)), { available: false, items: [] });
+    const data = { category: 'socket', name: 'Проверочная розетка', brand: 'Fixture', price: 123450, stock: 7 };
+    const product = ok(await t.api('POST', '/api/admin/shop/products', { ...data, article: 'PUBLIC-ONLY-TEST' }, admin.token));
+    ok(await t.api('POST', '/api/admin/shop/products', { ...data, article: 'PUBLIC-ONLY-TEST-HIDDEN', active: false }, admin.token));
+    ok(await t.api('PUT', '/api/admin/settings/shop', { enabled: true }, admin.token));
+    process.env.TRAKSOS_PUBLIC_SHOP_BROWSE = '1';
+    const result = ok(await t.api('GET', endpoint));
+    assert.deepEqual(result, { available: true, items: [{name: data.name,brand: 'Fixture',article: 'PUBLIC-ONLY-TEST',category: 'Розетки',retailPrice: 123450}] });
+    const existing = ok(await t.api('GET', '/api/shop/orders', undefined, client.token));
+    for (const payment of ['invoice', 'on_receipt']) {
+      const r = await t.api('POST', '/api/shop/orders', { items: [{ productId: product.id, qty: 1 }], delivery: 'pickup', payment }, client.token);
+      assert.equal(r.status, 409);
+    }
+    assert.deepEqual(ok(await t.api('GET', '/api/shop/orders', undefined, client.token)), existing);
+    const products = ok(await t.api('GET', '/api/admin/shop/products', undefined, admin.token));
+    assert.equal(products.find((x: any) => x.id === product.id).stock, 7);
+  } finally {
+    if (prior === undefined) delete process.env.TRAKSOS_PUBLIC_SHOP_BROWSE;
+    else process.env.TRAKSOS_PUBLIC_SHOP_BROWSE = prior;
+  }
+});
