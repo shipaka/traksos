@@ -85,7 +85,7 @@ internal object UsbParameterArchive {
         var low=Int.MAX_VALUE
         var high=Int.MIN_VALUE
     }
-    private class Line {
+    private class Line(private val incoming:Boolean=false) {
         val text=StringBuilder()
         var start=0
         var firstUs=0L
@@ -97,7 +97,9 @@ internal object UsbParameterArchive {
                 text.setLength(0)
             } else if (!overflow && !(b==10 && text.isEmpty())) {
                 if (text.isEmpty()) { start=frame; firstUs=time }
-                if (b !in 32..126 || text.length>=2048) overflow=true else text.append(b.toChar())
+                val limit=if(incoming && text.length>=2048 && text.startsWith("*88 "))
+                    RecordedDtcListComparison.MAX_LIST_CHARS else 2048
+                if (b !in 32..126 || text.length>=limit) overflow=true else text.append(b.toChar())
             }
         }
     }
@@ -105,7 +107,7 @@ internal object UsbParameterArchive {
     private class Device {
         var transportBlocked=false
         val tx=Line()
-        val rx=Line()
+        val rx=Line(true)
         var pending:Request?=null
         // Replies contain no ECU address. Quarantine the whole overlapping burst.
         var outstanding=0

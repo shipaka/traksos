@@ -9,6 +9,9 @@ import java.util.Map;
 
 /** Observed MP3 list layouts only. No outgoing or ECU inference. */
 final class RecordedDtcListComparison {
+    // "*88 255" followed by up to 255 triples of decimal bytes, without CR.
+    static final int MAX_LIST_CHARS = 7 + 255 * 12;
+
     static final class Snapshot {
         final String mode;
         final Map<String,List<Integer>> records;
@@ -27,7 +30,7 @@ final class RecordedDtcListComparison {
     private static String decimalPart(int n) { return String.format(Locale.ROOT,"%02d",n); }
 
     static Snapshot parse(String mode,String reply) {
-        if (reply==null || reply.length()>800 || !reply.startsWith("*")) return null;
+        if (reply==null || reply.length()>MAX_LIST_CHARS || !reply.startsWith("*")) return null;
         final boolean counted="18".equals(mode);
         final int width=counted ? 3 : "114".equals(mode) ? 4 : "115".equals(mode) ? 5 : 0;
         if(width==0) return null;
@@ -36,7 +39,7 @@ final class RecordedDtcListComparison {
         int[] b=new int[parts.length];
         for(int i=0;i<parts.length;i++) {
             String s=parts[i];
-            if(s.length()<1 || s.length()>3) return null;
+            if(s.length()<1 || s.length()>3 || (s.length()>1 && s.charAt(0)=='0')) return null;
             int v=0;
             for(int j=0;j<s.length();j++) {
                 char c=s.charAt(j);
@@ -48,7 +51,7 @@ final class RecordedDtcListComparison {
         }
         int count;
         if(counted) {
-            if(b[0]!=88 || b[1]>64 || b.length!=2+3*b[1]) return null;
+            if(b[0]!=88 || b.length!=2+3*b[1]) return null;
             count=b[1];
         } else {
             if(b[0]!=b.length || b[1]!=225 || (b.length-2)%width!=0) return null;
