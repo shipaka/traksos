@@ -34,6 +34,7 @@ internal class UsbSessionTrace {
         var channel:String?=null
     }
     private val devices=mutableMapOf<String,State>()
+    private val prechecks=mutableListOf<String>()
     private val events=mutableListOf<String>()
     private val legacy=Regex("""\*(644|64B)_07_(?:80|81|87)_([0-9A-F]{2})_F2_(?:0[12]_)?3E(?:_[0-9A-F]{2})*""")
     private val addressed=Regex("""\*(608|609)_(?:[0-9]+_[0-9]+_)?(8[0-7])_([0-9A-F]{2})_F2_([0-9A-F]{2}(?:_[0-9A-F]{2})*)""")
@@ -64,7 +65,9 @@ internal class UsbSessionTrace {
     }
     fun line(usb:String,tx:Boolean,text:String,frame:Int,us:Long) {
         val state=devices.getOrPut(usb) { State() }
-        state.precheck.line(tx,text,frame,us)?.let { add("USB $usb · $it") }
+        state.precheck.line(tx,text,frame,us)?.let {
+            if(prechecks.size<128)prechecks.add("USB $usb · $it") else omitted++
+        }
         val prior=state.pending255
         state.pending255=null
         if (!tx && prior!=null && text=="*!" && frame>state.frame255 && us>=prior.us) {
@@ -139,6 +142,7 @@ internal class UsbSessionTrace {
         for ((usb,state) in devices) state.pending?.takeIf { it.opening }?.let {
             out.add("USB $usb · TX "+it.frame+" · "+it.label+" · запись закончилась без ответа")
         }
+        out.addAll(prechecks)
         if (omitted>0) out.add("Событий сверх лимита списка · $omitted")
         routes.forEach { (route,stats) -> out.add(stats.summary(route)) }
         return out
