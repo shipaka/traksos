@@ -2,7 +2,8 @@ package ru.traksos.minidiagnostic
 
 // Bounded sequential scan. No guessed routes, writes, silent-mode claim or retries.
 internal data class CdpJ1939ScanEntry(val route: CdpJ1939Route, val report: CdpJ1939BenchReport)
-internal data class CdpJ1939ScanReport(val entries: List<CdpJ1939ScanEntry>, val complete: Boolean) {
+internal data class CdpJ1939ScanReport(val entries: List<CdpJ1939ScanEntry>, val complete: Boolean,
+    val skipped: List<CdpJ1939Route> = emptyList()) {
     // All selected routes attempted is not a successful diagnostic read.
     val hasEcuData: Boolean get() = entries.any {
         it.report.reference?.results?.get(CdpEmissionRead.DM1) is CdpJ1939Reply.Data
@@ -11,10 +12,28 @@ internal data class CdpJ1939ScanReport(val entries: List<CdpJ1939ScanEntry>, val
 internal object CdpJ1939AutoScan {
     fun run(confirmedRoutes: Set<CdpJ1939Route>, active: () -> Boolean,
         exchange: (CdpJ1939Route) -> CdpJ1939BenchReport): CdpJ1939ScanReport {
+        return scan(confirmedRoutes,active,false,exchange)
+    }
+
+    // On the vehicle keep the operator's selection order and stop testing a
+    // pair once DM1 is complete. Never add a route to the confirmed set.
+    fun adaptive(confirmedRoutes:Set<CdpJ1939Route>, active:()->Boolean,
+        exchange:(CdpJ1939Route)->CdpJ1939BenchReport) = scan(confirmedRoutes,active,true,exchange)
+
+    private fun scan(confirmedRoutes:Set<CdpJ1939Route>, active:()->Boolean, adaptive:Boolean,
+        exchange:(CdpJ1939Route)->CdpJ1939BenchReport):CdpJ1939ScanReport {
         require(confirmedRoutes.isNotEmpty())
+        val skipped=mutableListOf<CdpJ1939Route>()
+        val answered=mutableSetOf<String>()
         val entries = mutableListOf<CdpJ1939ScanEntry>()
-        for (route in CdpJ1939Route.entries.filter { it in confirmedRoutes }) {
-            if (!active()) return CdpJ1939ScanReport(entries.toList(),false)
+        val order=if(adaptive) confirmedRoutes.toList() else CdpJ1939Route.entries.filter { it in confirmedRoutes }
+        fun finish(ok:Boolean)=CdpJ1939ScanReport(entries.toList(),ok,skipped.toList())
+        for (route in order) {
+            if (!active()) return finish(false)
+            if(route.pins in answered) {
+                skipped.add(route)
+                continue
+            }
             val report = exchange(route)
             entries.add(CdpJ1939ScanEntry(route,report))
             val ref = report.reference
@@ -23,7 +42,7 @@ internal object CdpJ1939AutoScan {
             // and close ACKs can advance to another independently confirmed
             // route. No additional read after rejection, no retry of this route.
             if (report.transportFailure != null || ref == null || !ref.closeConfirmed || !active())
-                return CdpJ1939ScanReport(entries.toList(),false)
+                return finish(false)
             val rejectedCleanly = ref.failure == "INIT_UNCONFIRMED" &&
                 ref.results.isEmpty() && ref.parameters.isEmpty() &&
                 ref.steps == listOf(
@@ -32,9 +51,14 @@ internal object CdpJ1939AutoScan {
                     CdpJ1939ReferenceStep(CdpJ1939Envelope.RESET_OR_CLOSE,"1"))
             if (rejectedCleanly) continue
             if (ref.failure != null || (reply !is CdpJ1939Reply.Data && reply != CdpJ1939Reply.NoData))
-                return CdpJ1939ScanReport(entries.toList(),false)
+                return finish(false)
+            if(adaptive) when(CdpFieldDiagnostic.classify(report,route).stage) {
+                CdpFieldStage.DM1_CODES, CdpFieldStage.DM1_ZERO_RECORD -> answered.add(route.pins)
+                CdpFieldStage.READ_NO_DATA -> if(reply != CdpJ1939Reply.NoData) return finish(false)
+                else -> return finish(false)
+            }
         }
-        return CdpJ1939ScanReport(entries.toList(),active())
+        return finish(active())
     }
 }
 

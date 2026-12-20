@@ -20,4 +20,12 @@ class BluetoothReadingReviewTest {
         assertTrue(rows[1].contains("SA 0B"))
         assertTrue(rows.last().contains("50%"))
     }
+    @Test fun onlyKnownPilotEventsAppearInHistory(){
+        val log="START UTC_EPOCH_MS=1 MODE=j1939pilot\n1 EVENT J1939_CANDIDATE_CAN_6_14_500\n2 EVENT J1939_SKIPPED_CAN_6_14_250\n3 EVENT J1939_CANDIDATE_CAN_6_14_125\n4 END SPP_CONNECTED"
+        val rows=BluetoothReadingReview.rows(log)
+        assertTrue(rows.any{it.contains("Кандидат по DM1 · 6/14 · 500")})
+        assertTrue(rows.any{it.contains("Пропущена вторая скорость · 6/14 · 250")})
+        assertFalse(rows.any{it.contains("125")})
+        assertFalse(BluetoothReadingReview.rows(log.replace("j1939pilot","passive")).any{it.contains("Кандидат")})
+    }
 }
