@@ -1008,7 +1008,9 @@ def offline_type(label,value):
 
 def prove_offline_package(evidence):
     # Synthetic response entered only in the saved-record reader, not the adapter.
-    offline_tap("Диагностика")
+    # The default Diagnostics step is adapter setup; the record reader is
+    # available directly from History, without selecting or opening a VCI.
+    tap("История")
     offline_tap("Разбор записи по маршруту")
     offline_tap("Штатный диагностический порт грузовика")
     offline_tap("Полный ответ UDS")
