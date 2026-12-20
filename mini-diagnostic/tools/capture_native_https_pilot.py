@@ -965,6 +965,93 @@ def prove_offline(evidence):
     # The separate driver scenario must not be satisfied by a broken network.
     wait_default_network("online")
 
+
+def offline_item(label, *, edit=False):
+    """Find an exact, visible Mini control, using fresh trees after scrolling."""
+    for attempt in range(24):
+        tree,_=hierarchy()
+        candidates=[]
+        for node in tree.iter("node"):
+            if node.get("package")!=PACKAGE or not point(node):
+                continue
+            if label not in (node.get("text"),node.get("content-desc"),node.get("resource-id"),node.get("hint")):
+                continue
+            if edit and node.get("class")!="android.widget.EditText":
+                continue
+            x,y=point(node)
+            if 150<y<2150:
+                candidates.append((x,y))
+        if candidates:
+            return candidates[0]
+        if attempt in (0,1,2,3,4,5,6,7,8,9,10,11):
+            adb("shell","input","swipe","500","1730","500","690","300")
+        else:
+            adb("shell","input","swipe","500","690","500","1730","300")
+    raise RuntimeError("Mini offline acceptance: control not visible: "+label)
+
+def offline_tap(label):
+    adb("shell","input","tap",*map(str,offline_item(label)))
+
+def offline_type(label,value):
+    adb("shell","input","tap",*map(str,offline_item(label,edit=True)))
+    tree,_=hierarchy()
+    editors=[n for n in tree.iter("node") if n.get("package")==PACKAGE and
+             n.get("class")=="android.widget.EditText" and n.get("focused")=="true"]
+    if len(editors)!=1 or label not in tuple(editors[0].get(k) for k in ("text","content-desc","resource-id","hint")):
+        raise RuntimeError("Mini offline acceptance: requested editor not focused")
+    adb("shell","input","text",value.replace(" ","%s"))
+    tree,_=hierarchy()
+    if not any(n.get("package")==PACKAGE and n.get("focused")=="true" and n.get("text")==value
+               for n in tree.iter("node")):
+        raise RuntimeError("Mini offline acceptance: editor did not retain fixture value")
+    back()
+
+def prove_offline_package(evidence):
+    # Synthetic response entered only in the saved-record reader, not the adapter.
+    offline_tap("Диагностика")
+    offline_tap("Разбор записи по маршруту")
+    offline_tap("Штатный диагностический порт грузовика")
+    offline_tap("Полный ответ UDS")
+    offline_type("Запись","5902080001AF08")
+    offline_tap("Разобрать")
+    history="Общая история импорта (1)"
+    offline_item(history)
+    offline_tap("Точная карточка ТехБазы")
+    for label,value in (
+        ("Марка","Native QA"),("Точная модель","T1"),("Год · обязательно","2013"),
+        ("ЭБУ · точное обозначение","QAECU"),("Поколение, если известно","G1"),("Вариант ЭБУ, если известен","V1"),
+    ):
+        offline_type(label,value)
+    short="Стендовая краткая подпись"
+    rich="Стендовая подробная карточка"
+    offline_tap("Скачать пакет для выбранной модели")
+    offline_item(short)
+    offline_tap("Открыть карточку")
+    offline_item(rich)
+    try:
+        adb("shell","cmd","connectivity","airplane-mode","enable")
+        wait_default_network("offline")
+        offline_item(short)
+        offline_item("Подробная карточка открывается с интернетом. Запрос повторится при подключении.")
+        save(evidence,"package-offline","Подробная карточка открывается с интернетом. Запрос повторится при подключении.",forbidden=(rich,))
+        offline_tap("Очистить кэш подписей")
+        note="Очистка не затрагивает журналы диагностики и настройки."
+        offline_item(note)
+        save(evidence,"package-cleared",note,forbidden=(short,rich))
+        back()
+        offline_tap(history)
+        # Verify the same journal includes the actual saved source format.
+        tree,_=hierarchy()
+        if not any((n.get("text") or "").endswith(" · Полный ответ UDS · DECODED")
+                   for n in tree.iter("node") if n.get("package")==PACKAGE):
+            adb("shell","input","swipe","500","1730","500","960","300")
+            tree,_=hierarchy()
+        assert any((n.get("text") or "").endswith(" · Полный ответ UDS · DECODED")
+                   for n in tree.iter("node") if n.get("package")==PACKAGE), "Imported fixture row missing after package clear"
+    finally:
+        adb("shell","cmd","connectivity","airplane-mode","disable")
+    wait_default_network("online")
+
 def main():
     devices=[s.split() for s in adb("devices").decode().splitlines()[1:] if s.strip()]
     if len(devices)!=1 or len(devices[0])<2 or devices[0][1]!="device" or not devices[0][0].startswith("emulator-"):
@@ -978,6 +1065,9 @@ def main():
         adb("shell","wm","size","1080x2340")
         adb("shell","wm","density","480")
         adb("shell","settings","put","system","font_scale","1.0")
+        account(keys["master"],evidence)
+        prove_offline_package(evidence)
+        adb("shell","pm","clear",PACKAGE)
         account(keys["master"],evidence)
         catalog_master(evidence,scene["doorTitle"])
         reader()
