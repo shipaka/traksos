@@ -133,7 +133,7 @@ internal object CdpJ1939BenchDriver {
                 }
             } catch(_: Exception) { fail("IO_CLOCK_OR_JOURNAL") }
         }, { transportFailure == null && active() },activeDm1Only=activeDm1Only,route=route,includeStored=includeStored,includeParameters=includeParameters,onParameter=onParameter,extra=extra,groupOnly=groupOnly,onDtc=onDtc,
-            seriesRead=seriesRead, nextSample={
+            seriesRead=seriesRead, roomForFullRead=roomForSample, nextSample={
                 // Keep cancellation responsive during the inter-sample pause.
                 var remaining = 20
                 while (remaining > 0 && usable()) {
