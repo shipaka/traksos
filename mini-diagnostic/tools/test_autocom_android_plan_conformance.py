@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from autocom_android_plan_conformance import audit, extract_plans, SOURCE_NAMES
+from autocom_android_plan_conformance import audit, component_matches, extract_plans, SOURCE_NAMES
 
 SRC=Path(__file__).resolve().parents[1]/"app/src/main/java/ru/traksos/minidiagnostic"
 OPEN="*644_07_81_AA_F2_3E"
@@ -38,9 +38,13 @@ class PlanConformanceTest(unittest.TestCase):
     def examine(self,items,copies=1):
         return audit(observations(items),plan(copies))
 
-    def test_six_source_bindings(self):
+    def test_nine_source_bindings(self):
         actual=extract_plans(SRC)
-        self.assertEqual(set(actual),{"MR","GS","BS","GM","FR","INS"})
+        self.assertEqual(set(actual),{"MR","GS","BS","GM","FR","INS","EAPU","SUSPENSION","FM"})
+        for name in ("SUSPENSION","FM"):
+            self.assertTrue(actual[name]["f186"])
+        self.assertTrue(actual["EAPU"]["f186"])
+        self.assertEqual(actual["EAPU"]["request"],"*608_80_40_F2_04_18_02_FF_FF")
         self.assertEqual(actual["MR"]["copies"],2)
         self.assertNotEqual(actual["BS"]["preopen"],actual["BS"]["opening"])
         self.assertNotEqual(actual["FR"]["preopen"],actual["FR"]["opening"])
@@ -61,6 +65,24 @@ class PlanConformanceTest(unittest.TestCase):
             p=directory/"AddressedFaultRead.kt"
             p.write_text(p.read_text().replace("Mp3Snapshot.MR.init","Mp3Snapshot.BS.init"))
             with self.assertRaises(ValueError): extract_plans(directory)
+
+    def test_components_never_grant_a_list_to_link_only_profiles(self):
+        for name in ("SUSPENSION","FM"):
+            plans={name:plan()["FIXTURE"]}
+            items=observations(sequence())
+            parts=component_matches(items,plans)
+            self.assertEqual([x["part"] for x in parts],["probe_closed_two_idle"])
+            self.assertNotIn(PROBE,str(parts))
+            self.assertEqual(audit(items,plans),([],[]))
+            for i in range(5):
+                self.assertFalse(component_matches(items[:i]+items[i+1:],plans))
+
+    def test_direct_is_not_a_complete_preliminary_session(self):
+        partial=observations([OPENED,BUSY,READ])
+        self.assertEqual(component_matches(partial,plan())[0]["part"],"direct_through_list")
+        self.assertEqual(audit(partial,plan()),([],[]))
+        for bad in ([OPENED,IDLE,READ],[OPENED,BUSY,(LIST,"*255")],[OPENED,BUSY,(None,"*!"),READ]):
+            self.assertFalse(component_matches(observations(bad),plan()))
 
     def test_exact_immediate_and_no_payload(self):
         r,rejected=self.examine(sequence())

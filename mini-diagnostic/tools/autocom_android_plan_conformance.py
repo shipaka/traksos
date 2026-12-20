@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline cross-check of six checked-in Android plans against original USB pairs.
+"""Offline cross-check of seven list plans and two probe-only plans against original USB pairs.
 
 Reports frame positions and counts, never commands, identity payloads, ignition
 state, vehicle authorization or new candidate routes. No adapter I/O.
@@ -17,7 +17,8 @@ from compare_cdp_sessions import frames, payload
 
 SOURCE_NAMES = ("AddressedFaultRead.kt", "AddressedPrecheck.kt", "Mp3Snapshot.kt",
                 "CdpActrosMp3RecordedReply.java")
-PROFILE_NAMES = frozenset(("MR", "BS", "GS", "FR", "GM", "INS"))
+PROFILE_NAMES = frozenset(("MR", "BS", "GS", "FR", "GM", "INS", "EAPU", "SUSPENSION", "FM"))
+PROBE_ONLY = frozenset(("SUSPENSION","FM"))
 CMD = r'"(\*[^"]+)"'
 
 
@@ -170,6 +171,35 @@ def exact_close_after(pairs, start, plan):
     return {"position":"unconfirmed"}
 
 
+def component_matches(observations, plans):
+    """Report contiguous partial evidence separately. Never join separate sessions."""
+    devices=defaultdict(list)
+    for dev,tx,rx,cmd,reply in observations:
+        if devices[dev] and rx<=devices[dev][-1]["rx"]:
+            raise ValueError("Nonmonotonic response frames")
+        devices[dev].append(make_pair(tx,rx,cmd,reply))
+    result=[]
+    for dev,pairs in devices.items():
+        for name,p in plans.items():
+            n=p["copies"]
+            for i,first in enumerate(pairs):
+                if first["reply"]!="*2":
+                    continue
+                q=pairs[i:i+n+4]
+                if (len(q)==n+4 and first["cmd"]==p["preopen"] and
+                    all(x["cmd"]==p["query"] and echo(x,p["f186"]) for x in q[1:n+1]) and
+                    len({x["reply"] for x in q[1:n+1]})==1 and
+                    q[n+1]["cmd"]==p["preclose"] and q[n+1]["reply"]=="*1" and
+                    status(q[n+2],0) and status(q[n+3],0)):
+                    result.append({"profile":name,"device":dev,"part":"probe_closed_two_idle",
+                                   "start":ref(first),"end":ref(q[-1])})
+                if (name not in PROBE_ONLY and len(q)>=3 and first["cmd"]==p["opening"] and
+                    status(q[1],1) and q[2]["cmd"]==p["request"] and check_list(q[2],p)):
+                    result.append({"profile":name,"device":dev,"part":"direct_through_list",
+                                   "start":ref(first),"end":ref(q[2])})
+    return result
+
+
 def audit(observations, plans):
     devices=defaultdict(list)
     for dev,tx,rx,cmd,reply in observations:
@@ -180,6 +210,8 @@ def audit(observations, plans):
     rejects=[]
     for dev,pairs in devices.items():
         for name,plan in plans.items():
+            if name in PROBE_ONLY:
+                continue  # Never attribute a list read to a link-only choice.
             n=plan["copies"]
             prefix=[plan["preopen"]]+[plan["query"]]*n
             commands=prefix+[plan["preclose"],"*203","*203",plan["opening"],"*203",plan["request"]]
@@ -221,9 +253,11 @@ def capture(path, devices, plans):
         if len(rows)>=100000:
             raise ValueError("Too many lines")
         rows.append(row)
-    result,rejects=audit(trace_pairs(rows),plans)
+    observations=list(trace_pairs(rows))
+    result,rejects=audit(observations,plans)
+    components=component_matches(observations,plans)
     digest=hashlib.sha256(path.read_bytes()).hexdigest()
-    return tuple([{"capture":path.name,"capture_sha256":digest,**x} for x in seq] for seq in (result,rejects))
+    return tuple([{"capture":path.name,"capture_sha256":digest,**x} for x in seq] for seq in (result,rejects,components))
 
 
 def main():
@@ -233,11 +267,12 @@ def main():
     parser.add_argument("--source-dir",type=Path,required=True)
     a=parser.parse_args()
     plans=extract_plans(a.source_dir)
-    x,y=capture(a.capture_a,{9,14},plans)
-    u,v=capture(a.capture_b,{5},plans)
+    x,y,parts_a=capture(a.capture_a,{9,14},plans)
+    u,v,parts_b=capture(a.capture_b,{5},plans)
     result,rejects=x+u,y+v
     print(json.dumps({"source_sha256":{n:hashlib.sha256((a.source_dir/n).read_bytes()).hexdigest() for n in SOURCE_NAMES},
                       "plans":len(plans),"observed_matches":len(result),
+                      "probe_only":sorted(PROBE_ONLY),"components":parts_a+parts_b,
                       "by_profile":dict(Counter(r["profile"] for r in result)),
                       "closure":dict(Counter(r["list_close"]["position"] for r in result)),
                       "rejections":len(rejects),"matches":result,"rejected":rejects,

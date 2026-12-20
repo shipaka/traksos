@@ -1048,10 +1048,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     if (kwpVehicleSearchOpen) KwpVehicleSearchDialog { kwpVehicleSearchOpen=false }
     if (phoneCatalogOpen) PhoneDtcCatalog { phoneCatalogOpen=false }
     faultVehicle?.let { vehicle ->
+        val linkOnly=faultChoice?.canReadList==false
         val canStart=faultChoice?.vehicle==vehicle && faultConfirmed && !busy && !sppOpened && !parameterRecording && !journalExporting
         fun startAddressed(checkOnly:Boolean){
             val profile=faultChoice?.takeIf{it.vehicle==vehicle} ?: return
-            if(!canStart)return
+            if(!canStart || (!checkOnly && !profile.canReadList))return
             faultVehicle=null
             faultConfirmed=false
             step=MiniMobileStep.ADAPTER
@@ -1064,12 +1065,16 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             for(profile in AddressedVehicle.profiles(vehicle.make,vehicle.model,vehicle.year)) TextButton(onClick={faultChoice=profile;faultConfirmed=false}){
                 Text((if(faultChoice==profile)"✓ " else "")+profile.label)
             }
-            Row(verticalAlignment=Alignment.CenterVertically){
-                Checkbox(checked=faultPrecheck,onCheckedChange={faultPrecheck=it;faultConfirmed=false})
-                Text("Проверить связь перед чтением списка")
+            if(linkOnly){
+                Text("Для чтения ошибок этого блока требуется отдельный сеанс. Доступна проверка связи.")
+            }else{
+                Row(verticalAlignment=Alignment.CenterVertically){
+                    Checkbox(checked=faultPrecheck,onCheckedChange={faultPrecheck=it;faultConfirmed=false})
+                    Text("Проверить связь перед чтением списка")
+                }
+                Text(if(faultPrecheck)"Сначала проверка ответа блока, для MR дважды. После закрытия и двух проверок статуса — чтение списка. При отказе опрос остановится."
+                    else "Кнопка «Прочитать список» запускает прямое чтение.")
             }
-            Text(if(faultPrecheck)"Сначала проверка ответа блока, для MR дважды. После закрытия и двух проверок статуса — чтение списка. При отказе опрос остановится."
-                else "Кнопка «Прочитать список» запускает прямое чтение.")
             Text("«Только связь» проверяет ответ выбранного блока и закрывает сеанс без чтения ошибок.")
             Row(verticalAlignment=Alignment.CenterVertically){
                 Checkbox(checked=faultConfirmed,enabled=faultChoice!=null,onCheckedChange={faultConfirmed=it})
@@ -1079,7 +1084,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         confirmButton={
             Column {
                 OutlinedButton(enabled=canStart,onClick={startAddressed(true)},modifier=Modifier.fillMaxWidth()){Text("Только связь")}
-                Button(enabled=canStart,onClick={startAddressed(false)},modifier=Modifier.fillMaxWidth()){Text("Прочитать список")}
+                if(!linkOnly)Button(enabled=canStart,onClick={startAddressed(false)},modifier=Modifier.fillMaxWidth()){Text("Прочитать список")}
             }
         },
         dismissButton={TextButton(onClick={faultVehicle=null}){Text("Отмена")}}) }
@@ -1615,7 +1620,10 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                         faultVehicle=profiles.first().vehicle
                     },enabled=ready&&!busy&&!lastVehicleSaving&&!journalExporting&&!parameterRecording&&ownedLink.phase!=MiniSppPhase.CONNECTING,
                         modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
-                        Text("Адресное чтение ошибок · блоков "+profiles.size)
+                        val readable=profiles.count{it.canReadList}
+                        val checks=profiles.size-readable
+                        Text("Адресное чтение ошибок · блоков "+readable+
+                            (if(checks>0)"\nТолько связь · блоков "+checks else ""))
                     }
                 }
                 Button(onClick={

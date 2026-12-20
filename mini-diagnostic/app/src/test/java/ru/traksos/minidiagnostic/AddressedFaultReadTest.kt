@@ -106,12 +106,61 @@ class AddressedFaultReadTest {
         for(truck in TruckCatalog.candidates)for(model in truck.families)for(year in TruckReadChoice.years){
             val profiles=AddressedVehicle.profiles(truck.maker,model,year)
             if(truck.maker=="Mercedes-Benz" && model=="Actros MP3" && year==2013){
-                check(profiles.map{it.name}==listOf("MR","BS","GS","FR","GM","INS"))
+                check(profiles.filter{it.canReadList}.map{it.name}==listOf("MR","BS","GS","FR","GM","INS","EAPU"))
+                check(profiles.filterNot{it.canReadList}.map{it.name}==listOf("SUSPENSION","FM"))
                 matched++
             }else check(profiles.isEmpty())
         }
         check(matched==1 && AddressedVehicle.profiles(null,null,null).isEmpty())
     }
+    @Test fun probeOnlyProfilesCannotStartListEvenWithoutUi(){
+        for((p,addr) in listOf(AddressedFaultProfile.SUSPENSION to "91",AddressedFaultProfile.FM to "3D")){
+            for(pre in listOf(false,true)){
+                val port=Port(base)
+                val result=AddressedFaultRead.read(p,port,{port.time},{port.time+=it},{true},{},pre,false)
+                check(!result.first && port.tx.isEmpty())
+            }
+            val probe=AddressedPrecheck.forProfile(p)
+            check(probe.commands==listOf("*644_07_81_${addr}_F2_3E","*608_83_${addr}_F2_22_F1_86",
+                "*607_81_${addr}_F2_82","*203","*203"))
+            val port=Port(base.take(3)+listOf("*2","*255"))
+            val result=AddressedFaultRead.read(p,port,{port.time},{port.time+=it},{true},{},true,true)
+            check(!result.first && port.tx==listOf("*20A","*201","*203")+probe.commands.take(2))
+        }
+    }
+
+    @Test fun eapuOnlySendsSelectedReadAndCloses(){
+        val p=AddressedFaultProfile.EAPU
+        val open="*644_07_80_40_F2_01_3E"
+        val close="*607_80_40_F2_01_82"
+        val read="*608_80_40_F2_04_18_02_FF_FF"
+        val probe="*608_80_40_F2_03_22_F1_86"
+        val prefix=listOf("*20A","*201","*203")
+        val list="*88 1 3 13 229"
+        val echo="*98 241 134 0 4 70 22 100 3 20 80 18 15 1 2 1 20 1 23"
+        for(size in listOf(1,2,7,256)){
+            val direct=Port(base+list+"*1",size,listOf(0L,0L,0L,866L,17L,179L,18L))
+            val result=direct.run(p)
+            check(result.first && "030D" in result.second)
+            check(direct.tx==prefix+listOf(open,"*203",read,close))
+            for(only in listOf(true,false)){
+                val port=Port(base.take(3)+listOf("*2",echo,"*1","*0 2540","*0 2539")+base.drop(3)+list+"*1",size)
+                val response=AddressedFaultRead.read(p,port,{port.time},{port.time+=it},{true},{},true,only)
+                val pre=prefix+listOf(open,probe,close,"*203","*203")
+                check(response.first && ("030D" in response.second)==!only)
+                check(port.tx==if(only)pre else pre+listOf(open,"*203",read,close))
+            }
+        }
+        for(bad in listOf("*88 0","*88 1 3 13","*88 2 3 13 229 4 14 55","*88 1 0 0 229","*255","*2 225")){
+            val port=Port(base+bad)
+            val (ok,detail)=port.run(p)
+            check(!ok && "пустой список" !in detail && "030D" !in detail && port.tx.last()==read)
+        }
+        val mismatch=Port(base.take(3)+listOf("*2",echo.replace("241 134","241 225")))
+        check(!AddressedFaultRead.read(p,mismatch,{mismatch.time},{mismatch.time+=it},{true},{},true).first)
+        check(mismatch.tx==prefix+listOf(open,probe))
+    }
+
     @Test fun stopBeforeRequests(){
         for((index,bad)in listOf(1 to "*3200",2 to "*1 2445",2 to "*0 6001",2 to "*0 0",4 to "*1 0",3 to "*!",3 to "*2 ",4 to "*0 2445",4 to "*255")){
             val p=Port(base.take(index)+bad)
