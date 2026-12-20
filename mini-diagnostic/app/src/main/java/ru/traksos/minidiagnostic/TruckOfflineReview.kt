@@ -31,6 +31,19 @@ object TruckOfflineReview {
         val data=raw.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
         fun result(outcome:TruckReviewOutcome,source:String?,details:List<String>,unknown:Int=0,hints:List<MiniGapHint> = emptyList())=
             TruckReview(protocol,outcome,source,raw,details,unknown,researchHints=hints)
+        if(protocol==TruckOfflineProtocol.UDS && raw.startsWith("5942")) {
+            val report=WwhTruckReport.decode(data)
+                ?: return invalid("WWH-OBD 59 42 — проверьте длину, формат DTC (02/04) и повторы кодов",raw)
+            fun byte(n:Int)=hex(listOf(n))
+            val header="WWH-OBD · группа "+byte(report.group)+" · формат "+byte(report.format)+
+                " · маска статуса "+byte(report.statusMask)+" · маска серьёзности "+byte(report.severityMask)
+            if(report.entries.isEmpty()) return result(TruckReviewOutcome.EMPTY_OBSERVATION,null,
+                listOf(header,"В ответе по этому фильтру нет записей. Другие системы не проверены."))
+            return result(TruckReviewOutcome.RECORDS,null,listOf(header)+report.entries.map { row ->
+                "DTC "+row.dtc.code+" · серьёзность "+byte(row.severity)+" · статус "+byte(row.dtc.statusByte)+
+                    "\n"+TruckStatusEvidence.udsLines(row.dtc).joinToString("; ")
+            },report.entries.size)
+        }
         return when(protocol) {
             TruckOfflineProtocol.CAN_CAPTURE -> error("Capture handled before HEX decoding")
             TruckOfflineProtocol.DM1,TruckOfflineProtocol.DM2 -> {

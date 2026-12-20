@@ -33,7 +33,21 @@ internal fun <T> miniSelectionResults(entries:List<MiniSelectionEntry<T>>,query:
         val current=entries.indexOfFirst{selected!=null && it.item==selected}
         return if(current<=0)entries else listOf(entries[current])+entries.take(current)+entries.drop(current+1)
     }
-    val filtered=entries.filter{entry->tokens.all{entry.title.contains(it,ignoreCase=true)}}
+    val filtered=entries.filter { entry ->
+        val search = if(entry.item is TruckCandidate) when(entry.title) {
+            "Sinotruk" -> "Sinotruk Синотрак Синотрук"
+            "SITRAK" -> "SITRAK Ситрак SINOTRUK Синотрак Синотрук"
+            "HOWO" -> "HOWO Хово SINOTRUK Синотрак Синотрук"
+            "Hyundai" -> "Hyundai Хендай Хёндай Хундай"
+            "IVECO" -> "IVECO Ивеко Ивейко"
+            "Isuzu" -> "Isuzu Исузу Исудзу"
+            "Hino" -> "Hino Хино"
+            "Mitsubishi Fuso" -> "Mitsubishi Fuso Митсубиси Фусо"
+            "Scania" -> "Scania Скания"
+            else -> entry.title
+        } else entry.title
+        tokens.all { search.contains(it,ignoreCase=true) }
+    }
     val (exact,other)=filtered.partition{it.title.equals(query.trim(),ignoreCase=true)}
     return exact+other
 }
