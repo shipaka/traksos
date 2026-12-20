@@ -2,6 +2,7 @@ package ru.traksos.minidiagnostic
 
 /** Observed MP3 A1/E1 and 18/58 lists with 17/57 details. No outbound commands. */
 internal class UsbFaultHistory {
+    val intervals=RecordedClearIntervals()
     private val lists=mapOf(
         "*608_84_15_F2_18_02_FF_FF" to "15",
         "*608_80_91_F2_04_18_02_FF_FF" to "91",
@@ -229,6 +230,7 @@ internal class UsbFaultHistory {
         }
     }
     fun rows():List<String> = buildList {
+        addAll(intervals.rows())
         addAll(addressed)
         for ((key,reads) in history) {
             for ((i,s) in reads.withIndex()) add(buildString {
