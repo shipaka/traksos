@@ -7,8 +7,8 @@ class MiniConnectionStatusTest {
     private val adapter=MiniAdapterKind.AUTOCOM
     private val ready=MiniBenchState().select(adapter)
     private fun ui(bench:MiniBenchState=ready,health:MiniBluetoothHealth=MiniBluetoothHealth.READY,
-        probing:Boolean=false,opened:Boolean=false,selected:Boolean=true,demo:Boolean=false,journal:String="",retained:Boolean=false)=
-        MiniConnectionStatus.derive(adapter,health,selected,bench,probing,opened,"details",journal,demo,retainedLink=retained)
+        probing:Boolean=false,opened:Boolean=false,selected:Boolean=true,demo:Boolean=false,journal:String="",retained:Boolean=false,blocked:Boolean=false)=
+        MiniConnectionStatus.derive(adapter,health,selected,bench,probing,opened,"details",journal,demo,retainedLink=retained,transportBlocked=blocked)
     @Test fun retainedBluetoothDoesNotClaimEcuConnection(){
         val running=ready.begin()
         val completed=running.complete(running.epoch,adapter,MiniBenchResult(MiniBenchOutcome.SPP_CONNECTED,"OK"))
@@ -129,5 +129,25 @@ class MiniConnectionStatusTest {
         assertEquals(MiniConnectionTone.ERROR,status.tone)
         assertTrue(status.hint.contains("журнал"))
         assertEquals("Не подключён",status.link)
+    }
+    @Test fun failedTeardownWarningSurvivesCustomerAndNarrowViews(){
+        for(h in MiniBluetoothHealth.entries){
+            val status=ui(health=h,blocked=true).clientView()
+            assertTrue(status.transportBlocked)
+            assertFalse(status.retainedLink)
+            assertEquals(MiniConnectionTone.ERROR,status.tone)
+            assertEquals("Отключение не подтверждено",status.link)
+            assertEquals("Bluetooth · отключение не подтверждено",status.narrowHeadline())
+            assertEquals("Подключения заблокированы",status.compactLabels().adapter)
+            assertEquals(MiniSppTransportFence.CLOSE_UNCONFIRMED,status.hint)
+        }
+    }
+    @Test fun blockedTransportOverridesStaleConnectedState(){
+        val running=ready.begin()
+        val done=running.complete(running.epoch,adapter,MiniBenchResult(MiniBenchOutcome.SPP_CONNECTED,"OK"))
+        val status=ui(done,opened=true,retained=true,blocked=true).clientView()
+        assertFalse(status.retainedLink)
+        assertEquals(MiniConnectionTone.ERROR,status.tone)
+        assertEquals(MiniSppTransportFence.CLOSE_UNCONFIRMED,status.hint)
     }
 }

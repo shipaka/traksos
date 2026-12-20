@@ -23,7 +23,7 @@ import kotlinx.coroutines.flow.asStateFlow
 internal enum class MiniSppPhase { IDLE, CONNECTING, CONNECTED, FAILED }
 internal data class MiniSppSession(val generation:Long=0,val phase:MiniSppPhase=MiniSppPhase.IDLE,
     val device:BluetoothDevice?=null,val message:String="",val retryAttempt:Int=0,val openedAtMs:Long?=null,
-    val retryDueMs:Long?=null,val journalIssue:Boolean=false)
+    val retryDueMs:Long?=null,val journalIssue:Boolean=false,val transportIssue:Boolean=false)
     
 // Single process owner; all mutations occur on Android main thread. The screen
 // observes state rather than owning the connection. No ECU writes in this service.
@@ -46,28 +46,29 @@ internal object MiniSppSessionOwner {
     }
     fun begin(c:Context,id:Long,onClosed:()->Unit){
         val s=state.value
-        if(s.generation!=id||s.phase!=MiniSppPhase.CONNECTING||s.retryDueMs!=null||s.journalIssue)return
+        if(s.generation!=id||s.phase!=MiniSppPhase.CONNECTING||s.retryDueMs!=null||s.journalIssue||s.transportIssue||probe!=null)return
         val device=s.device?:return
         val p=SppProbe(c.applicationContext,journal(c));probe=p
-        p.start(device,onLinkLost={r->if(fail(id,r.message,r.journalIssue))onClosed()},progress={m->
+        p.start(device,onLinkLost={r->if(fail(id,r.message,r.journalIssue,r.transportIssue))onClosed()},progress={m->
             if(state.value.generation==id&&state.value.phase==MiniSppPhase.CONNECTING)mutable.value=state.value.copy(message=m)
         }){r->
             if(state.value.generation==id&&state.value.phase==MiniSppPhase.CONNECTING){
-                if(r.outcome==MiniBenchOutcome.SPP_CONNECTED&&!r.journalIssue)mutable.value=state.value.copy(phase=MiniSppPhase.CONNECTED,message=r.message,openedAtMs=SystemClock.elapsedRealtime())
-                else if(fail(id,r.message,r.journalIssue))onClosed()
+                if(r.outcome==MiniBenchOutcome.SPP_CONNECTED&&!r.journalIssue&&!r.transportIssue)mutable.value=state.value.copy(phase=MiniSppPhase.CONNECTED,message=r.message,openedAtMs=SystemClock.elapsedRealtime())
+                else if(fail(id,r.message,r.journalIssue,r.transportIssue))onClosed()
             }
         }
     }
-    fun fail(id:Long,message:String,journalIssue:Boolean=false):Boolean{
+    fun fail(id:Long,message:String,journalIssue:Boolean=false,transportIssue:Boolean=false):Boolean{
         val s=state.value
         if(s.generation!=id||s.phase !in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED))return false
-        val saved=probe?.stop("LINK_LOST",message)?:true;probe=null
-        val blocked=s.journalIssue||journalIssue||!saved
+        val close=probe?.stop("LINK_LOST",message)?:MiniSppCloseResult();probe=null
+        val journalBlocked=s.journalIssue||journalIssue||!close.journalSaved
+        val transportBlocked=s.transportIssue||transportIssue||!close.socketClosed
         mutable.value=s.copy(phase=MiniSppPhase.FAILED,message=message+
-            (if(saved)"" else "\nОшибка завершения журнала.")+
-            (if(blocked) "\nАвтоматическое переподключение остановлено: проверьте локальные записи." else ""),
+            (if(close.safeToContinue)"" else "\n"+close.note())+
+            (if(journalBlocked||transportBlocked) "\nАвтоматическое переподключение остановлено." else ""),
             retryAttempt=MiniReconnectPolicy.attemptAfterLinkLoss(s.retryAttempt,s.openedAtMs,SystemClock.elapsedRealtime()),
-            openedAtMs=null,retryDueMs=null,journalIssue=blocked)
+            openedAtMs=null,retryDueMs=null,journalIssue=journalBlocked,transportIssue=transportBlocked)
         return true
     }
     // A retry is still exclusively a no-command SPP connection. The old probe
@@ -75,7 +76,7 @@ internal object MiniSppSessionOwner {
     fun waitForRetry(id:Long,now:Long):Boolean{
         val s=state.value
         if(s.generation!=id||s.phase!=MiniSppPhase.FAILED||s.device==null)return false
-        val due=MiniReconnectPolicy(attempt=s.retryAttempt).afterFailure(now,s.journalIssue).dueMs?:return false
+        val due=MiniReconnectPolicy(attempt=s.retryAttempt).afterFailure(now,s.journalIssue||s.transportIssue).dueMs?:return false
         mutable.value=s.copy(phase=MiniSppPhase.CONNECTING,retryDueMs=due,
             message=s.message+"\nОжидание повторного Bluetooth-подключения.")
         return true
@@ -83,32 +84,35 @@ internal object MiniSppSessionOwner {
     fun beginRetry(id:Long,now:Long):Long?{
         val s=state.value
         val due=s.retryDueMs?:return null
-        if(s.generation!=id||s.phase!=MiniSppPhase.CONNECTING||s.journalIssue||now<due)return null
+        if(s.generation!=id||s.phase!=MiniSppPhase.CONNECTING||s.journalIssue||s.transportIssue||now<due)return null
         val next=MiniReconnectPolicy(attempt=s.retryAttempt,dueMs=due).begin()
         val newId=id+1
         mutable.value=s.copy(generation=newId,retryAttempt=next.attempt,retryDueMs=null,
             message="Повторное подключение Bluetooth "+next.attempt+"/"+MiniReconnectPolicy.DELAYS.size+"…")
         return newId
     }
-    fun stop(c:Context,reason:String="USER_DISCONNECTED"):Boolean{
-        val saved=probe?.stop(reason)?:true;probe=null
-        val blocked=state.value.journalIssue||!saved
-        mutable.value=MiniSppSession(state.value.generation+1,
-            message="Bluetooth отключён"+if(blocked) "; журнал не завершён. Проверьте локальные записи." else "",
-            journalIssue=blocked)
+    fun stop(c:Context,reason:String="USER_DISCONNECTED"):MiniSppCloseResult{
+        val close=probe?.stop(reason)?:MiniSppCloseResult();probe=null
+        val s=state.value
+        val result=MiniSppCloseResult(close.socketClosed&&!MiniSppTransportFence.process.closeUnconfirmed(),close.journalSaved&&!s.journalIssue)
+        mutable.value=MiniSppSession(s.generation+1,
+            message=(if(result.socketClosed)"Bluetooth отключён" else "Отключение Bluetooth не подтверждено.")+
+                (if(result.safeToContinue)"" else "\n"+result.note()),
+            journalIssue=!result.journalSaved,transportIssue=!result.socketClosed)
         runCatching{c.stopService(Intent(c,MiniSppForegroundService::class.java))}
-        return !blocked
+        return result
     }
     fun serviceEnded(id:Long){
         val s=state.value
         if(s.generation==id&&s.phase in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED)){
-            val saved=probe?.stop("SERVICE_STOPPED")?:true;probe=null
-            val blocked=s.journalIssue||!saved
+            val close=probe?.stop("SERVICE_STOPPED")?:MiniSppCloseResult();probe=null
+            val result=MiniSppCloseResult(close.socketClosed&&!MiniSppTransportFence.process.closeUnconfirmed(),close.journalSaved&&!s.journalIssue)
             mutable.value=MiniSppSession(id+1,
-                message="Bluetooth-служба остановлена"+if(blocked) "; журнал не завершён. Проверьте локальные записи." else "",
-                journalIssue=blocked)
+                message="Bluetooth-служба остановлена"+(if(result.safeToContinue)"" else "\n"+result.note()),
+                journalIssue=!result.journalSaved,transportIssue=!result.socketClosed)
         }
     }
+
 }
 
 @SuppressLint("MissingPermission")
