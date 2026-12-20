@@ -21,14 +21,16 @@ internal enum class MiniConnectionTone { NEUTRAL, WORKING, OPEN, ERROR }
 internal data class MiniConnectionUi(
     val adapter:String,val link:String,val ecu:String,val hint:String,
     val tone:MiniConnectionTone,val details:String="",val historical:Boolean=false,val retainedLink:Boolean=false,
-    val bluetoothHealth:MiniBluetoothHealth=MiniBluetoothHealth.UNKNOWN
+    val bluetoothHealth:MiniBluetoothHealth=MiniBluetoothHealth.UNKNOWN,
+    val transportBlocked:Boolean=false
 )
 internal object MiniConnectionStatus {
     // A previous bench result is evidence, never an open connection.
     // No persistent real ECU session exists in this build.
     fun derive(adapter:MiniAdapterKind?, health:MiniBluetoothHealth, selected:Boolean,
         bench:MiniBenchState, probing:Boolean, sppOpened:Boolean,
-        detail:String, journalWarning:String, demo:Boolean=false, retainedLink:Boolean=false):MiniConnectionUi {
+        detail:String, journalWarning:String, demo:Boolean=false, retainedLink:Boolean=false,
+        transportBlocked:Boolean=false):MiniConnectionUi {
         val name=adapter?.title ?: "Адаптер не выбран"
         val ecu=if(demo)"ЭБУ: нет связи · ДЕМО" else "ЭБУ: не подключён"
         val failure=when(health){
@@ -40,6 +42,8 @@ internal object MiniConnectionStatus {
         }
         fun ui(link:String,hint:String,tone:MiniConnectionTone,historical:Boolean=false)=
             MiniConnectionUi(name,link,ecu,hint,tone,detail,historical,bluetoothHealth=health)
+        if(transportBlocked)return ui("Отключение не подтверждено",MiniSppTransportFence.CLOSE_UNCONFIRMED,
+            MiniConnectionTone.ERROR).copy(transportBlocked=true)
         if(failure!=null)return ui("Не подключён",failure,MiniConnectionTone.ERROR)
         if(health==MiniBluetoothHealth.UNKNOWN)return ui("Не подтверждён","Проверяем состояние Bluetooth",MiniConnectionTone.NEUTRAL)
         if(retainedLink && !probing && sppOpened && selected && adapter==MiniAdapterKind.AUTOCOM && bench.result?.outcome==MiniBenchOutcome.SPP_CONNECTED)
@@ -67,12 +71,14 @@ internal object MiniConnectionStatus {
 // in the explicitly opened research section, not in every screen header.
 internal fun MiniConnectionUi.clientView():MiniConnectionUi {
     val shortLink=when{
+        transportBlocked -> link
         retainedLink -> "Bluetooth подключён"
         tone==MiniConnectionTone.OPEN || tone==MiniConnectionTone.WORKING -> "Проверка связи"
         link=="Не подтверждён" -> "Не подтверждён"
         else -> "Не подключён"
     }
     val shortHint=when{
+        transportBlocked -> hint
         retainedLink -> hint
         tone==MiniConnectionTone.ERROR && hint.contains("журнал",ignoreCase=true) -> "Не удалось сохранить журнал. Откройте историю."
         tone==MiniConnectionTone.ERROR && hint in listOf("Bluetooth выключен","Нет разрешения Bluetooth","Bluetooth недоступен","Сопряжение потеряно") -> hint
@@ -91,7 +97,7 @@ internal fun MiniConnectionUi.clientView():MiniConnectionUi {
 // probe or historical result never becomes an established ECU session.
 internal data class MiniCompactConnectionLabels(val adapter:String,val ecu:String)
 internal fun MiniConnectionUi.compactLabels():MiniCompactConnectionLabels {
-    val adapterState=if(retainedLink) "Подключён" else when(tone){
+    val adapterState=if(transportBlocked) "Подключения заблокированы" else if(retainedLink) "Подключён" else when(tone){
         MiniConnectionTone.WORKING,MiniConnectionTone.OPEN -> "Проверка связи"
         MiniConnectionTone.ERROR -> "Нет связи"
         MiniConnectionTone.NEUTRAL -> if(link=="Не подтверждён")"Не подтверждён" else "Не подключён"
@@ -123,7 +129,7 @@ internal fun MiniConnectionUi.stages():MiniConnectionStages {
 }
 internal fun miniConnectionShowIcons(widthDp:Float,fontScale:Float):Boolean =
     widthDp/fontScale.coerceAtLeast(1f)>=300f
-internal fun MiniConnectionUi.narrowHeadline():String = when(bluetoothHealth){
+internal fun MiniConnectionUi.narrowHeadline():String = if(transportBlocked) "Bluetooth · отключение не подтверждено" else when(bluetoothHealth){
     MiniBluetoothHealth.PERMISSION_REQUIRED -> "Bluetooth · нужно разрешение"
     MiniBluetoothHealth.OFF -> "Bluetooth выключен"
     MiniBluetoothHealth.UNSUPPORTED -> "Bluetooth недоступен"
@@ -167,7 +173,7 @@ internal fun MiniConnectionBanner(ui:MiniConnectionUi,onDetails:(()->Unit)?=null
                     }
                     val journalNotice=ui.hint.contains("журнал",ignoreCase=true)&&
                         (ui.tone==MiniConnectionTone.ERROR||ui.retainedLink)
-                    if(journalNotice||wide&&(ui.tone==MiniConnectionTone.ERROR || ui.hint.startsWith("Выберите") ||
+                    if(ui.transportBlocked||journalNotice||wide&&(ui.tone==MiniConnectionTone.ERROR || ui.hint.startsWith("Выберите") ||
                         ui.link=="Не подтверждён"))Text(ui.hint,
                         modifier=Modifier.fillMaxWidth().padding(start=16.dp,end=16.dp,bottom=8.dp),
                         color=if(ui.tone==MiniConnectionTone.ERROR||ui.hint.contains("журнал",ignoreCase=true))MaterialTheme.colorScheme.error
