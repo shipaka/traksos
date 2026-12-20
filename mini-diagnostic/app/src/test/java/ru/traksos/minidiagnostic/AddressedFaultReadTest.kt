@@ -356,4 +356,27 @@ class AddressedFaultReadTest {
             check("отказ адаптера на опросе 1" in end && end.endsWith("зажигание неизвестно"))
         } finally { file.delete() }
     }
+
+    @Test fun nonemptyCountComesFromTheSelectedFrame(){
+        val mrLong="*254 225"+(1..63).joinToString(""){" 1 $it 255 255"}
+        val gmLong="*88 255"+(1..255).joinToString(""){" 255 $it 255"}
+        for((profile,reply,expected) in listOf(
+            Triple(AddressedFaultProfile.MR,"*6 225 1 2 3 4","0102"),
+            Triple(AddressedFaultProfile.MR,mrLong,"0163"),
+            Triple(AddressedFaultProfile.BS,"*10 225 1 2 0 0 3 4 0 0","0102, 0304"),
+            Triple(AddressedFaultProfile.FR,"*7 225 1 2 0 0 255","0102"),
+            Triple(AddressedFaultProfile.GM,gmLong,"FFFF")
+        ))for(chunk in listOf(1,17,256)){
+            val port=Port(base+reply+"*1",size=chunk)
+            val (ok,text)=port.run(profile)
+            check(ok && expected in text && port.tx==listOf("*20A","*201","*203",profile.opening,"*203",profile.request,profile.closing))
+        }
+        check(AddressedFaultProfile.GS.summary("*6 225 1 2 0 0")==null)
+        check(AddressedFaultProfile.INS.summary("*88 1 1 2 3")==null)
+        for(bad in listOf(mrLong.replace("*254","*258")+" 1 64 0 0",mrLong+" 0",
+            "*6 225 01 2 3 4","*6 225 100 2 3 4","*10 225 1 2 0 0 1 2 2 1","*6 225 0 0 2 3")){
+            check(AddressedFaultProfile.MR.summary(bad)==null)
+        }
+        check(AddressedFaultProfile.GM.summary(gmLong.replace("*88 255","*88 256")+" 1 2 3")==null)
+    }
 }

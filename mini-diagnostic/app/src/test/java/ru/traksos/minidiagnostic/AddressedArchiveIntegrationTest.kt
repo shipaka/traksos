@@ -315,4 +315,15 @@ class AddressedArchiveIntegrationTest {
             }
         }
     }
+
+    @Test fun variableCountSurvivesFragmentedJournalAndExport(){
+        val reply="*88 32"+(1..32).joinToString(""){" 16 $it 255"}
+        check(reply.length>256)
+        for(checked in listOf(true,false)){
+            val log=capture(AddressedFaultProfile.GM,reply,checked=checked)
+            for(view in listOf(local(log),read(log).faults.single())){
+                check("1001, 1002" in view && "101F, 1020" in view){view}
+            }
+        }
+    }
 }

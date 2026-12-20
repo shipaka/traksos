@@ -132,6 +132,20 @@ public final class CdpActrosMp3RecordedReply {
     }
 
     static Result parseReply(Profile profile, String input) {
+        return parseReply(profile, input, false);
+    }
+
+    // Only for the selected request in a verified addressed session. The standalone
+    // two-line importer lacks session context and keeps the original sample checks.
+    static Result parseAddressed(Profile profile, String input) {
+        if (input == null || input.length() >= LIST_BYTES) return null;
+        return parseReply(profile, input, true);
+    }
+
+    // "*88 255" + 255 records of three decimal bytes (" 255") + CR.
+    static final int LIST_BYTES = 8 + 255 * 12;
+
+    private static Result parseReply(Profile profile, String input, boolean addressed) {
         final String[] words = input.trim().split("[ \\t]+");
         if (words.length < 2) return null;
         final boolean countedHex = profile.width == 3;
@@ -142,12 +156,16 @@ public final class CdpActrosMp3RecordedReply {
             count = decimal(words[1], 255);
         } else {
             // The first token represents the total size, including itself and the positive reply tag.
-            if (!"225".equals(words[1]) || (words.length - 2) % profile.width != 0
+            if (words.length > 255 || !"225".equals(words[1]) || (words.length - 2) % profile.width != 0
                     || !("*" + words.length).equals(words[0])) return null;
             count = (words.length - 2) / profile.width;
         }
-        // Fail closed on layouts outside the observed profile, rather than inventing records.
-        if (!profile.observed(count) || words.length != 2 + count * profile.width) return null;
+        if (count < 0 || words.length != 2 + count * profile.width) return null;
+        // Variable non-empty lists only where a complete record has been captured.
+        // GS and INS have only empty examples. Never infer a new empty layout.
+        boolean variable = addressed && count > 0 &&
+            (profile == Profile.MR || profile == Profile.BS || profile == Profile.FR || profile == Profile.GM);
+        if (!variable && !profile.observed(count)) return null;
 
         final List<String> codes = new ArrayList<>();
         final HashSet<String> seen = new HashSet<>();
