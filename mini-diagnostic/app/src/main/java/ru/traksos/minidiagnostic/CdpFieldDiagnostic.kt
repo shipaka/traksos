@@ -9,10 +9,10 @@ internal enum class CdpFieldStage {
 }
 internal data class CdpFieldOutcome(val stage: CdpFieldStage, val closeAcknowledged: Boolean,
     val transportFailure: String?, val ecuCount: Int, val codeCount: Int = 0,
-    val initReplyMs: Long? = null, val dm1ReplyMs: Long? = null) {
+    val initReplyMs: Long? = null, val dm1ReplyMs: Long? = null, val detail: String? = null) {
     val event: String get() = "J1939_STAGE_" + stage.name
     fun message(): String = listOfNotNull(
-        description(),
+        description(), detail,
         initReplyMs?.let { "Ответ на инициализацию за $it мс." },
         dm1ReplyMs?.let { "Ответ на DM1 за $it мс." }
     ).joinToString(" ")
@@ -37,8 +37,8 @@ internal data class CdpFieldOutcome(val stage: CdpFieldStage, val closeAcknowled
 internal object CdpFieldDiagnostic {
     fun classify(r: CdpJ1939BenchReport, route: CdpJ1939Route): CdpFieldOutcome {
         val ref = r.reference
-        fun outcome(stage: CdpFieldStage, count: Int = 0, codes: Int = 0) =
-            CdpFieldOutcome(stage, ref?.closeConfirmed == true, r.transportFailure, count, codes, r.initReplyMs, r.dm1ReplyMs)
+        fun outcome(stage: CdpFieldStage, count: Int = 0, codes: Int = 0, detail: String? = null) =
+            CdpFieldOutcome(stage, ref?.closeConfirmed == true, r.transportFailure, count, codes, r.initReplyMs, r.dm1ReplyMs, detail)
         if (ref == null) return outcome(CdpFieldStage.IDENTITY_FAILED)
         if (ref.failure == "RESET_UNCONFIRMED") return outcome(CdpFieldStage.RESET_UNCONFIRMED)
         val init = ref.steps.singleOrNull { it.command == route.initCommand }
@@ -52,17 +52,21 @@ internal object CdpFieldDiagnostic {
         return when(val reply = ref.results[CdpEmissionRead.DM1]) {
             is CdpJ1939Reply.Data -> {
                 val codes = reply.ecus.sumOf { it.codes.size }
-                val incomplete = !ref.closeConfirmed || ref.failure != null || r.transportFailure != null ||
-                    reply.noDataSegments != 0 || reply.ecus.any { ecu ->
-                        ecu.unresolvedRecords != 0 || !completeRecords(ecu)
-                    }
+                val issue = dm1Issue(reply)
+                val incomplete = !ref.closeConfirmed || ref.failure != null || r.transportFailure != null || issue != null
                 val stage = when {
                     reply.ecus.isEmpty() -> CdpFieldStage.READ_NO_DATA
                     incomplete -> CdpFieldStage.DM1_PARTIAL
                     codes > 0 -> CdpFieldStage.DM1_CODES
                     else -> CdpFieldStage.DM1_ZERO_RECORD
                 }
-                outcome(stage, reply.ecus.size, codes)
+                outcome(stage, reply.ecus.size, codes, when {
+                    ref.failure == "DM1_INCOMPLETE" -> "$issue Дальнейший опрос остановлен."
+                    issue != null -> issue
+                    !ref.closeConfirmed -> "Закрытие сеанса не подтверждено."
+                    ref.failure != null -> "Список DM1 получен. Последующий опрос не завершён."
+                    else -> null
+                })
             }
             CdpJ1939Reply.NoData -> outcome(CdpFieldStage.READ_NO_DATA)
             CdpJ1939Reply.AdapterError -> outcome(CdpFieldStage.READ_ADAPTER_ERROR)
@@ -71,6 +75,25 @@ internal object CdpFieldDiagnostic {
                 CdpFieldStage.READ_NO_REPLY else CdpFieldStage.READ_NOT_ATTEMPTED)
         }
     }
+    // Use the same evidence before follow-up requests and when reviewing a session.
+    fun dm1Issue(reply: CdpJ1939Reply.Data): String? {
+        if (reply.ecus.isEmpty()) return "Нет адресов источников."
+        if (reply.noDataSegments != 0) return "Пропущено частей ответа DM1 · ${reply.noDataSegments}."
+        for (ecu in reply.ecus) {
+            val reason = when {
+                ecu.bytes.size == 2 -> "получено только состояние ламп"
+                ecu.unresolvedRecords != 0 -> "есть нераспознанные записи"
+                completeRecords(ecu) -> continue
+                ecu.bytes.size >= 6 && ecu.bytes.drop(2).take(4).all { it == 0 } &&
+                    (0..6 step 2).any { ((ecu.bytes[0] shr it) and 3) == 1 } ->
+                    "нулевая запись при включённой лампе"
+                else -> "неоднозначное заполнение списка кодов"
+            }
+            return "SA ${ecu.source} · $reason."
+        }
+        return null
+    }
+
     // A lamp-only reply, FF placeholder, or mixed padding must never turn
     // into an all-clear. Only one explicit zero record per source qualifies.
     fun completeRecords(ecu: CdpJ1939EcuReply): Boolean {

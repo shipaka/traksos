@@ -26,7 +26,7 @@ class ExtraSnapshotTest {
             when(cmd){
                 "*607"->"1"
                 "*65B_6E_250"->"2"
-                "*608V00_FE_CA"->"00 00 00"
+                "*608V00_FE_CA"->"00 00 FF 00 00 00 00"
                 "*608V00_FF_86"->"00 56 FF FF FF FF FF FF FF"
                 "*608V00_FF_87"->"00 7D FF FF FF FF FF FF FF"
                 "*608V00_FF_81"->"00 A1 20 10 01 01 FF FF FF"
@@ -50,7 +50,7 @@ class ExtraSnapshotTest {
                 when(cmd){
                     "*607"->"1"
                     "*65B_6E_250"->"2"
-                    "*608V00_FE_CA"->source+" 00 00"
+                    "*608V00_FE_CA"->source+" 00 FF 00 00 00 00"
                     "*608V00_FF_86"->"00 56"
                     else->error("Unexpected request $cmd")
                 }
@@ -79,7 +79,7 @@ class ExtraSnapshotTest {
             when(cmd){
                 "*607"->"1"
                 "*65B_6E_250"->"2"
-                "*608V00_FE_CA"->"21 00 00&22 00 00"
+                "*608V00_FE_CA"->"21 00 FF 00 00 00 00&22 00 FF 00 00 00 00"
                 "*608V00_FE_F7"->"21 FF FF FF FF F4 01 E0 01&22 FF FF FF FF E0 01 FF FF&00 FF FF FF FF 00 00 00 00"
                 else->error(cmd)
             }
@@ -107,7 +107,7 @@ class ExtraSnapshotTest {
                     blocked->"!"
                     "*607"->"1"
                     "*65B_6E_250"->"2"
-                    "*608V00_FE_CA"->"21 00 00"
+                    "*608V00_FE_CA"->"21 00 FF 00 00 00 00"
                     else->error(cmd)
                 }
             },activeDm1Only=true,includeParameters=true,extra=ExtraSnapshot.POWER)
