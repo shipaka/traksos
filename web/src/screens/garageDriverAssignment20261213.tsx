@@ -43,8 +43,11 @@ export function useGarageDriverAssignment(reloadGarage:()=>Promise<unknown>){
     return ()=>alive.current&&token===getToken()&&epoch===getSessionEpoch();
   }
   const locked=!!draft&&draft.phase!=='edit';
-  function collapseEditor(){
-    if(draft?.phase==='edit'){setDraft(null);focusPlan.current=null;}
+  function toggleVehicleDetails(id:string,collapsed:boolean,origin:HTMLElement){
+    if(draft?.phase!=='edit')return;
+    if(draft.id!==id){setDraft(null);focusPlan.current=null;return;}
+    if(collapsed){focusPlan.current=null;return;}
+    plan('field',id,origin);setDraft({...draft});
   }
   async function submit(id:string,origin:HTMLElement){
     if(work.current||draft?.id!==id||draft.phase!=='edit')return;
@@ -96,7 +99,7 @@ export function useGarageDriverAssignment(reloadGarage:()=>Promise<unknown>){
   }
   function entry(id:string,change:boolean,otherBusy:boolean){
     return <button type="button" className="btn ghost small" aria-disabled={locked||otherBusy} ref={node=>{if(node)entries.current.set(id,node);else entries.current.delete(id);}}
-      onClick={e=>{if(locked||work.current||otherBusy)return;plan('field',id,e.currentTarget);if(draft?.id===id){setDraft({...draft});return;}setReceipt('');setDraft({id,phone:'+7 ',phase:'edit',message:''});}}>
+      onClick={e=>{if(locked||work.current||otherBusy)return;plan('field',id,e.currentTarget);setReceipt('');setDraft({id,phone:'+7 ',phase:'edit',message:''});}}>
       {change?'Сменить водителя':'Назначить водителя'}
     </button>;
   }
@@ -126,5 +129,5 @@ export function useGarageDriverAssignment(reloadGarage:()=>Promise<unknown>){
       <span className="note">Водитель видит только эту машину и свои заявки. SOS ему доступен всегда.</span>
     </form>;
   }
-  return {draft,locked,receipt,receiptRef,entry,editor,collapseEditor};
+  return {draft,locked,receipt,receiptRef,entry,editor,toggleVehicleDetails};
 }

@@ -1985,7 +1985,7 @@ function GarageForAccount({focusVehicleId,userId}:{
         return <div key={v.id} id={`garage-vehicle-${v.id}`} className="card">
           {list.loading&&expanded&&<p className="note" role="status">Сверяем актуальный список машин…</p>}
           {collapsible && <button type="button" className="linkrow" aria-expanded={expanded}
-            onClick={()=>{if(detailsExitGuard.current?.()===false)return;setExpandedVehicleId(expanded?null:v.id);driverAssignment.collapseEditor();}}>
+            onClick={e=>{if(detailsExitGuard.current?.()===false)return;setExpandedVehicleId(expanded?null:v.id);driverAssignment.toggleVehicleDetails(v.id,expanded,e.currentTarget);}}>
             <span><b>{v.brand} {v.model ?? ''}{v.year ? `, ${v.year}` : ''}</b><small>{v.plate || 'без номера'}{v.trailer_plate ? ` · Прицеп ${v.trailer_plate}` : ''} · Машина {trucks.findIndex(t=>t.id===v.id)+1} в списке</small></span>
             <span>{expanded?'Свернуть':'Открыть'}</span>
           </button>}
