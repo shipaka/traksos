@@ -38,7 +38,7 @@ class MiniJ1939ParametersTest {
         val ids=TruckSystem.values().flatMap{MiniParameterCatalog.graphs(it)}.flatMap{it.channels}.map{it.id}
         assertEquals(ids.size,ids.distinct().size)
         assertTrue(ids.containsAll(MiniJ1939Parameters.signals.map{it.channel}))
-        assertEquals(65,MiniJ1939Parameters.signals.size)
+        assertEquals(73,MiniJ1939Parameters.signals.size)
     }
     @Test fun importIsScopedAndAtomic(){
         val line="0 0CF00400 FF FF FF 00 32 FF FF FF"
@@ -106,5 +106,22 @@ class MiniJ1939ParametersTest {
         }
         for (bad in 251..255) assertTrue(MiniJ1939Parameters.decode(0x0CF0000F,true,
             bytes(255,bad,0,0,0,0,bad,0),15)!!.values.values.all { it == null })
+    }
+
+    @Test fun tco1IndependentFlagsAndScales() {
+        fun read(b:Int,c:Int) = MiniJ1939Parameters.decode(0x0CFE6C22,true,
+            bytes(0x40,b,c,0x10,0x40,0x1f,0x80,80),34)!!.values
+        val v=read(0x4f,0xdf)
+        assertEquals(80.5,v["tacho_speed"]!!,0.0)
+        assertEquals(1000.0,v["tacho_shaft"]!!,0.0)
+        for (name in listOf("motion","overspeed","card2","analysis"))
+            assertEquals(1.0,v["tacho_"+name]!!,0.0)
+        for (name in listOf("card1","reverse")) assertEquals(0.0,v["tacho_"+name]!!,0.0)
+        for (flag in 2..3) {
+            val invalid=read(flag shl 6,flag shl 4)
+            assertNull(invalid["tacho_overspeed"])
+            assertNull(invalid["tacho_card2"])
+            assertEquals(0.0,invalid["tacho_card1"]!!,0.0)
+        }
     }
 }
