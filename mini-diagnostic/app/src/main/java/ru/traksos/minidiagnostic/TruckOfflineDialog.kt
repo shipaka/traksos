@@ -80,6 +80,9 @@ fun TruckOfflineDialog(vehicleLabel:String,system:TruckSystem=TruckSystem.UNKNOW
                     OutlinedTextField(source,{ if(it.length<=3){source=it;result=null;saveStatus=""} },
                         label={Text("Адрес источника SA (0–253)")},singleLine=true,enabled=!processing)
                 }
+                if(protocol==TruckOfflineProtocol.J1587) {
+                    Text("Один кадр PID 194 с контрольной суммой. Для полного списка из секций: первая строка PID192:, затем по одному кадру с контрольной суммой в строке.")
+                }
                 if(protocol==TruckOfflineProtocol.CAN_CAPTURE) {
                     Text("Нормализованная запись одной шины: время в мс, 8 HEX-цифр CAN ID (29 бит), затем байты. Не исходный формат Autocom.")
                     Text("Пример: 0 18FECA03 00 FF 9D 00 03 01 FF FF")
@@ -165,7 +168,7 @@ fun TruckOfflineDialog(vehicleLabel:String,system:TruckSystem=TruckSystem.UNKNOW
                         if(expanded) {
                             Text("Ручной импорт · "+java.text.DateFormat.getDateTimeInstance().format(java.util.Date(row.optLong("time"))))
                             Text("Источник: "+row.optString("source"))
-                            if(!row.isNull("rawCapture")) Text("CAN:\n"+row.optString("rawCapture"))
+                            if(!row.isNull("rawCapture")) Text((if(row.optString("protocol")==TruckOfflineProtocol.J1587.name) "J1587" else "CAN")+":\n"+row.optString("rawCapture"))
                             else if(!row.isNull("rawHex")) Text("HEX: "+row.optString("rawHex"))
                             Text("Без подтверждённой расшифровки: "+row.optInt("unknownCount"))
                         }

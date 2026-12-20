@@ -22,9 +22,50 @@ object TruckJ1587 {
         val count = b[2]
         if (count > b.size-4) return LegacyTruckCapture.Invalid("TRUNCATED_TABLE")
         if (count < b.size-4) return LegacyTruckCapture.Unsupported("MULTIPLE_PARAMETERS")
-        val end = 3+count
+        return decodeTable(mid,b.subList(3,3+count))
+    }
+
+    // One externally associated, ordered PID192 transfer of PID194 only.
+    // No timestamps or bus acquisition here; never infer a transfer from a
+    // partial stream or create a synthetic J1708 message/checksum.
+    fun decodeSections(frames: List<ByteArray>): LegacyTruckCapture {
+        if (frames.size !in 2..16) return LegacyTruckCapture.Invalid("SECTION_COUNT")
+        var mid = -1
+        var total = -1
+        val data = mutableListOf<Int>()
+        val last = frames.size-1
+        for ((i,frame) in frames.withIndex()) {
+            if (frame.size !in 7..21) return LegacyTruckCapture.Invalid("SECTION_LENGTH")
+            val b = frame.map { it.toInt() and 255 }
+            if ((b.sum() and 255) != 0) return LegacyTruckCapture.Invalid("CHECKSUM")
+            if (b[0] < 128) return LegacyTruckCapture.Unsupported("NOT_J1587")
+            if (i == 0) mid = b[0]
+            if (mid != b[0]) return LegacyTruckCapture.Invalid("SECTION_MID_MISMATCH")
+            if (b[1] != 192 || b[3] != 194)
+                return LegacyTruckCapture.Unsupported("NOT_PID192_OF_PID194")
+            if (b[2] != b.size-4) return LegacyTruckCapture.Invalid("SECTION_BYTE_COUNT")
+            if ((b[4] ushr 4) != last || (b[4] and 15) != i)
+                return LegacyTruckCapture.Invalid("SECTION_ORDER_OR_TOTAL")
+            val start = if (i == 0) 6 else 5
+            if (i == 0) {
+                total = b[5]
+                if (total !in 18..239) return LegacyTruckCapture.Invalid("SECTION_TOTAL_LENGTH")
+            }
+            val count = b.size-1-start
+            if (count !in 1..(if (i == 0) 14 else 15))
+                return LegacyTruckCapture.Invalid("SECTION_DATA_LENGTH")
+            data.addAll(b.subList(start,b.size-1))
+            if (data.size > total || (i != last && data.size >= total))
+                return LegacyTruckCapture.Invalid("SECTION_OVERFLOW")
+        }
+        if (data.size != total) return LegacyTruckCapture.Invalid("SECTION_INCOMPLETE")
+        return decodeTable(mid,data)
+    }
+
+    private fun decodeTable(mid:Int,b:List<Int>):LegacyTruckCapture {
+        val end = b.size
         val codes = mutableListOf<LegacyTruckDtc>()
-        var i = 3
+        var i = 0
         while (i < end) {
             if (end-i < 2) return LegacyTruckCapture.Invalid("TRUNCATED_CODE")
             val start = i
