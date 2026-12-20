@@ -77,10 +77,19 @@ export class ShopService {
   async publicCatalogue(query: string) {
     if (process.env.TRAKSOS_PUBLIC_SHOP_BROWSE !== '1') return { available: false, items: [] };
     const q = query.trim().slice(0, 100);
+    // Each entry is explicitly reviewed local product UUID:retail amount in kopecks.
+    // A changed price, invalid configuration, or empty list cannot publish a card.
+    const approved = (process.env.TRAKSOS_PUBLIC_SHOP_PRODUCTS ?? '').trim().split(',');
+    if (approved.length > 200 || approved.some(entry =>
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:[1-9][0-9]{0,8}$/.test(entry.trim())
+    )) return { available: true, items: [] };
+    const exact = [...new Set(approved.map(entry => entry.trim()))];
+    const productIds = exact.map(entry => entry.slice(0, 36));
     const rows = await this.db.query<{name:string; brand:string|null; article:string|null; category:string; price:number}>(
       `select name, brand, article, category, price from shop_products
-       where active and ($1 = '' or strpos(lower(concat_ws(' ', name, brand, article)), lower($1)) > 0)
-       order by sort, name, id limit 48`, [q]);
+       where active and id = any($2::uuid[]) and (id::text || ':' || price::text) = any($3::text[])
+       and ($1 = '' or strpos(lower(concat_ws(' ', name, brand, article)), lower($1)) > 0)
+       order by sort, name, id limit 48`, [q, productIds, exact]);
     return { available: true, items: rows.map(p => ({
       name: p.name, brand: p.brand, article: p.article,
       category: SHOP_CATEGORIES[p.category] ?? 'Запчасти',
