@@ -58,7 +58,7 @@ internal fun MiniJournalStatistics(journal:AutocomLocalJournal,count:Int,generat
                     else "Журнал почти заполнен. Сохраните архив перед очисткой.",
                     color=MaterialTheme.colorScheme.error)
                 HorizontalDivider()
-                val metrics=listOf("Попытки" to s.attempts.size,"Открыт SPP" to s.connected,"Не удалось" to s.failed)
+                val metrics=listOf("Попытки" to s.attempts.size,"Открытие SPP" to s.connected,"Не открыто" to s.failed)
                 val columns=if(miniAdaptiveColumns()==1)1 else 3
                 metrics.chunked(columns).forEach{row->
                     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp)){
@@ -66,8 +66,8 @@ internal fun MiniJournalStatistics(journal:AutocomLocalJournal,count:Int,generat
                             Column(Modifier.weight(1f)){
                                 Text(value.toString(),style=MaterialTheme.typography.headlineSmall,
                                     color=when(label){
-                                        "Открыт SPP"->MaterialTheme.colorScheme.primary
-                                        "Не удалось"->MaterialTheme.colorScheme.error
+                                        "Открытие SPP"->MaterialTheme.colorScheme.primary
+                                        "Не открыто"->MaterialTheme.colorScheme.error
                                         else->MaterialTheme.colorScheme.onSurface
                                     })
                                 Text(label,style=MaterialTheme.typography.labelMedium)
@@ -76,7 +76,11 @@ internal fun MiniJournalStatistics(journal:AutocomLocalJournal,count:Int,generat
                     }
                 }
                 Text("Обрывы после открытия: ${s.drops} · отменено до открытия: ${s.cancelled}",style=MaterialTheme.typography.bodySmall)
-                if(s.other>0)Text("Незавершённые / прочие: ${s.other}",style=MaterialTheme.typography.bodySmall)
+                if(s.failedAfterOpening>0)Text("Ошибок после открытия SPP: ${s.failedAfterOpening}",color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall)
+                if(s.unconfirmedCloses>0)Text("Сеансы без подтверждения закрытия сокета: ${s.unconfirmedCloses}",color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall)
+                if(s.interrupted>0)Text("Записи без окончания (неактивные): ${s.interrupted}",color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall)
+                if(s.activeSessions>0)Text("Сеансы в процессе: ${s.activeSessions}",style=MaterialTheme.typography.bodySmall)
+                if(s.other>0)Text("Прочие попытки без открытия: ${s.other}",style=MaterialTheme.typography.bodySmall)
                 if(s.unreadable>0)Text("Не удалось разобрать записей: ${s.unreadable}",color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall)
                 TextButton(onClick={expanded=!expanded},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
                     Text(if(expanded)"Скрыть график подключения" else "График подключения")
@@ -107,9 +111,9 @@ internal fun MiniJournalStatistics(journal:AutocomLocalJournal,count:Int,generat
                         Text("Раньше",style=MaterialTheme.typography.labelSmall)
                         Text("Последнее: "+times.last()+" мс",style=MaterialTheme.typography.labelSmall)
                     }
-                    s.medianConnectMs?.let{Text("Медиана всех успешных попыток: $it мс",style=MaterialTheme.typography.bodySmall)}
+                    s.medianConnectMs?.let{Text("Медиана времени открытия SPP: $it мс",style=MaterialTheme.typography.bodySmall)}
                     s.attempts.lastOrNull{it.durationMs!=null}?.durationMs?.let{
-                        Text("Последний завершённый канал: "+it+" мс",style=MaterialTheme.typography.bodySmall)
+                        Text("Последний интервал до записи окончания: "+it+" мс",style=MaterialTheme.typography.bodySmall)
                     }
                 }
                 }

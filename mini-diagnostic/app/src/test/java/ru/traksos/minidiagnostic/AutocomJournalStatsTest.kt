@@ -66,4 +66,35 @@ class AutocomJournalStatsTest {
             assertTrue(journal.statistics().rows.isEmpty())
         }finally{dir.deleteRecursively()}
     }
+    @Test fun openDoesNotHideMissingEndOrFailedClose(){
+        val openedInterrupted=row(1,"10 EVENT SPP_CONNECTED")
+        val active=row(2,"15 EVENT SPP_CONNECTED",true)
+        val failedClose=row(3,"20 EVENT SPP_CONNECTED\n70 END FAILED SPP_CLOSE_UNCONFIRMED evidence")
+        val failedAfterOpen=row(4,"30 EVENT SPP_CONNECTED\n80 END FAILED RX_IO")
+        val withoutOpen=row(5,"90 END FAILED SPP_CLOSE_UNCONFIRMED")
+        val otherMode=row(6,"5 EVENT SPP_CONNECTED\n60 END FAILED JOURNAL_LIMIT SPP_CLOSE_UNCONFIRMED",mode="mp3snapshot")
+        val stats=AutocomJournalStats(listOf(openedInterrupted,active,failedClose,failedAfterOpen,withoutOpen,otherMode),6,0,0)
+        assertEquals(4,stats.connected)
+        assertEquals(1,stats.failed)
+        assertEquals(1,stats.activeSessions)
+        assertEquals(1,stats.interrupted)
+        assertEquals(3,stats.unconfirmedCloses)
+        assertEquals(2,stats.failedAfterOpening)
+        assertNull(failedClose.durationMs)
+        assertNull(otherMode.durationMs)
+        assertEquals(50L,failedAfterOpen.durationMs)
+        assertTrue(stats.csv().startsWith("start_utc_ms,mode,connect_ms,connected_duration_ms,outcome,active,close_unconfirmed"))
+        assertTrue(stats.csv().contains("3,link,20,,FAILED,false,true"))
+        assertFalse(stats.csv().contains("evidence"))
+    }
+
+    @Test fun terminalMarkerMustBeExactAndFailed(){
+        val ordinary=row(1,"10 EVENT SPP_CONNECTED\n20 END FAILED text SPP_CLOSE_UNCONFIRMED")
+        val prefix=row(2,"10 EVENT SPP_CONNECTED\n20 END FAILED SPP_CLOSE_UNCONFIRMED_OTHER")
+        val success=row(3,"10 EVENT SPP_CONNECTED\n20 END USER_DISCONNECTED SPP_CLOSE_UNCONFIRMED")
+        assertFalse(ordinary.closeUnconfirmed)
+        assertFalse(prefix.closeUnconfirmed)
+        assertFalse(success.closeUnconfirmed)
+        assertEquals(10L,success.durationMs)
+    }
 }
