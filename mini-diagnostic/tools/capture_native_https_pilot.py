@@ -980,11 +980,11 @@ def offline_swipe(tree, down):
         adb("shell","input","swipe",str(x),str(start),str(x),str(end),"550")
     time.sleep(.35)
 
-def offline_item(label, *, edit=False):
+def offline_item(label, *, edit=False, alternatives=()):
     """Find an exact, visible Mini control, using fresh trees after scrolling."""
     trace=[]
     markers=("История","Диагностика","Войти","Журнал диагностики",
-             "Записи параметров","Дополнительные технические данные",
+             "Записи параметров","Дополнительные технические данные","Скрыть технические данные",
              "Разобрать сохранённый файл","Разбор записанных ответов грузовика",
              "Журнал неизвестных ответов","Разбор записи по маршруту",
              "Демонстрационные данные","Формат готовой записи","Карточка ТехБазы")
@@ -1000,15 +1000,17 @@ def offline_item(label, *, edit=False):
         for node in tree.iter("node"):
             if node.get("package")!=PACKAGE or not point(node):
                 continue
-            if label not in (node.get("text"),node.get("content-desc"),node.get("resource-id"),node.get("hint")):
+            values=(node.get("text"),node.get("content-desc"),node.get("resource-id"),node.get("hint"))
+            matched=next((choice for choice in (label,*alternatives) if choice in values),None)
+            if matched is None:
                 continue
             if edit and node.get("class")!="android.widget.EditText":
                 continue
             x,y=point(node)
             if 150<y<2150:
-                candidates.append((x,y))
+                candidates.append((matched,(x,y)))
         if candidates:
-            return candidates[0]
+            return candidates[0] if alternatives else candidates[0][1]
         offline_swipe(tree,down=attempt<12)
     # Only known static labels, coordinates and counts; never dump UI XML here.
     (Path(os.environ["QA_MINI_NATIVE_DIR"])/"evidence"/"package-ui-navigation.json").write_text(
@@ -1037,6 +1039,12 @@ def prove_offline_package(evidence):
     # The default Diagnostics step is adapter setup; the record reader is
     # available directly from History, without selecting or opening a VCI.
     tap("История")
+    closed="Дополнительные технические данные"
+    opened="Скрыть технические данные"
+    visible,pos=offline_item(opened,alternatives=(closed,))
+    if visible==closed:
+        adb("shell","input","tap",*map(str,pos))
+    offline_item(opened)
     offline_tap("Разбор записи по маршруту")
     offline_tap("Штатный диагностический порт грузовика")
     offline_tap("Полный ответ UDS")
