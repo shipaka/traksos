@@ -73,7 +73,7 @@ internal object CdpFieldDiagnostic {
     }
     // A lamp-only reply, FF placeholder, or mixed padding must never turn
     // into an all-clear. Only one explicit zero record per source qualifies.
-    private fun completeRecords(ecu: CdpJ1939EcuReply): Boolean {
+    fun completeRecords(ecu: CdpJ1939EcuReply): Boolean {
         val bytes = ecu.bytes
         val body = if (bytes.size == 8 && bytes.takeLast(2) == listOf(255,255))
             bytes.dropLast(2) else bytes

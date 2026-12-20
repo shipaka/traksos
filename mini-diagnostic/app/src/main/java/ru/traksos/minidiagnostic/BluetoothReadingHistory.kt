@@ -14,7 +14,7 @@ import java.io.File
 internal fun BluetoothReadingHistory(journal:AutocomLocalJournal,revision:Long,enabled:Boolean){
     var open by remember{mutableStateOf(false)}
     OutlinedButton(onClick={open=true},enabled=enabled,modifier=Modifier.fillMaxWidth()){
-        Text("Сеансы Bluetooth · параметры и пропуски")
+        Text("Сеансы Bluetooth · ошибки и параметры")
     }
     var expanded by remember { mutableStateOf(false) }
     OutlinedButton(onClick={expanded=true},enabled=enabled,modifier=Modifier.fillMaxWidth()){Text("J1939 · справочник 1 384 полей")}
@@ -104,7 +104,7 @@ internal fun BluetoothReadingHistory(journal:AutocomLocalJournal,revision:Long,e
                 if(data==null)Text("Обработка…") else {
                     if(data.first().startsWith("J1939")) TextButton(onClick={detail=true}){Text("Пересчитать по расширенной таблице")}
                     val filtered=remember(data,query){data.drop(1).filter{it.contains(query.trim(),ignoreCase=true)}}
-                    OutlinedTextField(query,{query=it.take(60)},singleLine=true,label={Text("Параметр, PGN или SA")})
+                    OutlinedTextField(query,{query=it.take(60)},singleLine=true,label={Text("Код, параметр, PGN или SA")})
                     key(query){
                         LazyColumn(verticalArrangement=Arrangement.spacedBy(8.dp)){
                             item{Text(data.first());Text("Архив · источник не подтверждает модель блока",style=MaterialTheme.typography.bodySmall)}

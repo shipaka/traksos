@@ -105,6 +105,7 @@ internal object CdpJ1939ReferenceSession {
         includeStored: Boolean = false, includeParameters: Boolean = false,
         seriesRead: CdpJ1939ParameterRead? = null, nextSample: () -> Boolean = { false },
         extra:ExtraSnapshot?=null,
+        onDtc: (CdpEmissionRead, CdpJ1939Reply) -> Unit = { _, _ -> },
         onParameter: (CdpJ1939ParameterRead, CdpJ1939ParameterReply) -> Unit = { _, _ -> }): CdpJ1939ReferenceReport {
         require(!(includeStored || includeParameters) || activeDm1Only)
         require(seriesRead == null || includeParameters)
@@ -141,6 +142,9 @@ internal object CdpJ1939ReferenceSession {
                     if(raw == null) { failure = "READ_NO_RESPONSE"; break }
                     val decoded = CdpJ1939Envelope.parseLogical(raw)
                     results[read] = decoded
+                    // A read already validated by the exchange survives later
+                    // timeout/close failure. No callback on missing raw reply.
+                    if(activeDm1Only && active()) try { onDtc(read,decoded) } catch (_: Exception) { }
                     if(decoded == CdpJ1939Reply.Invalid || decoded == CdpJ1939Reply.AdapterError) {
                         failure = "READ_INVALID_OR_ADAPTER_ERROR"; break
                     }

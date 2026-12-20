@@ -12,7 +12,9 @@ internal object BluetoothReadingReview {
     }
     fun rows(log:String):List<String>{
         val out=mutableListOf<String>()
-        val mp=log.lineSequence().firstOrNull()?.endsWith(" MODE=mp3snapshot")==true
+        val header=log.lineSequence().firstOrNull().orEmpty()
+        val mp=header.endsWith(" MODE=mp3snapshot")
+        val pilot=header.endsWith(" MODE=j1939pilot")
         if(mp && log.lineSequence().any{it.contains(" EVENT MP3_FAULTS_") || it.endsWith(" EVENT MP3_PRECHECK") || it.endsWith(" EVENT MP3_CHECK_ONLY")}){
             // Apply the same full-session checks as the export. Never publish
             // an isolated list from a log without the selected ECU and full wire sequence.
@@ -73,6 +75,10 @@ internal object BluetoothReadingReview {
                     data.startsWith("J1939_ROUTE_")->out.add("Маршрут "+data.removePrefix("J1939_ROUTE_"))
                     data.startsWith("J1939_SNAPSHOT_V1 ")->{
                         val row=data.substringAfter(' ')
+                        if(row.startsWith("DTC ")){
+                            if(pilot)out.add(J1939DtcSnapshotLog.render(row)?:"Некорректная запись расшифровки DTC; см. RX журнала")
+                            continue
+                        }
                         if(row.startsWith("EXTRA ")){out.add(row.drop(6));continue}
                         val fields=row.split(' ').associate{it.substringBefore('=') to it.substringAfter('=')}
                         val state=fields["STATUS"]

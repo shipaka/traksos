@@ -429,4 +429,31 @@ class CdpJ1939BenchDriverTest {
         check(r.reference?.results?.isEmpty()==true)
         check(dm1Command !in p.reads && p.sent.last()==dm1Command)
     }
+    @Test fun validatedDtcCallbackRunsBeforeNextRequestAndSurvivesLaterTimeout(){
+        val p=Fake(replies=listOf("*1\r","*2\r","*00 00 FF 6E 00 03 02\r",null))
+        val seen=mutableListOf<Pair<CdpEmissionRead,CdpJ1939Reply>>()
+        val report=CdpJ1939BenchDriver.run(p,{p.time},{p.time+=it},{p.enabled},
+            activeDm1Only=true,includeStored=true,onDtc={read,reply->
+                // The next command must not be sent before the accepted read
+                // has been handed to persistence.
+                check(p.sent.last()==CdpJ1939Envelope.request(read)+"\r")
+                seen.add(read to reply)
+            })
+        check(seen.map{it.first}==listOf(CdpEmissionRead.DM1))
+        check((seen.single().second as CdpJ1939Reply.Data).ecus.single().codes.single().spn==110)
+        check(report.transportFailure!=null && report.reference?.closeConfirmed==false)
+        check(report.reference?.results?.get(CdpEmissionRead.DM1)==seen.single().second)
+        check(p.sent.last()==CdpJ1939Envelope.request(CdpEmissionRead.DM2)+"\r")
+    }
+
+    @Test fun noDtcCallbackOnIncompleteOrExtraInput(){
+        for(raw in listOf("*00 00 FF 6E 00 03 02","*00 00 FF 6E 00 03 02\r*2\r")){
+            val p=Fake(replies=listOf("*1\r","*2\r",raw))
+            val observed=mutableListOf<CdpEmissionRead>()
+            val report=CdpJ1939BenchDriver.run(p,{p.time},{p.time+=it},{p.enabled},
+                activeDm1Only=true,onDtc={read,_->observed.add(read)})
+            check(observed.isEmpty())
+            check(report.transportFailure!=null && report.reference?.closeConfirmed==false)
+        }
+    }
 }
