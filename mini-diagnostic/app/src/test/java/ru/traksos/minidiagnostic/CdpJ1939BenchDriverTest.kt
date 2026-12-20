@@ -12,10 +12,13 @@ class CdpJ1939BenchDriverTest {
         private var readyAt=0L
         var enabled=true
         val sent=mutableListOf<String>()
+        val reads=mutableListOf<String>()
+        var availabilityHook:(Int)->Int={it}
+        var readHook:()->Unit={}
         private val rx=ArrayDeque<Byte>()
         private var next=0
         override fun connected()=enabled
-        override fun available()=if(time>=readyAt) rx.size else 0
+        override fun available()=availabilityHook(if(time>=readyAt) rx.size else 0)
         override fun send(bytes:ByteArray) {
             val s=bytes.toString(Charsets.US_ASCII)
             sent.add(s)
@@ -28,7 +31,9 @@ class CdpJ1939BenchDriverTest {
             reply?.toByteArray(Charsets.US_ASCII)?.forEach{rx.add(it)}
         }
         override fun receive(maxBytes:Int)=ByteArray(minOf(maxBytes,rx.size,chunkSize)){rx.removeFirst()}.also {
+            reads.add(sent.last())
             if(sent.last().startsWith("*65B_")) time += initReadMs
+            readHook()
         }
         fun run(pilot:Boolean=false,route:CdpJ1939Route=CdpJ1939Route.CAN_6_14_250,stored:Boolean=false,parameters:Boolean=false)=CdpJ1939BenchDriver.run(this,{time},{time+=it},{enabled},activeDm1Only=pilot,route=route,includeStored=stored,includeParameters=parameters)
     }
@@ -355,5 +360,73 @@ class CdpJ1939BenchDriverTest {
             if(p.sent.lastOrNull()?.startsWith("*65B_") != true) p.time += it
         },{true},activeDm1Only=true)
         check(report.transportFailure == "RESPONSE_TIMEOUT" && p.sent.size == 4)
+    }
+    private val dm1Command=CdpJ1939Envelope.request(CdpEmissionRead.DM1)+"\r"
+    private val dm2Command=CdpJ1939Envelope.request(CdpEmissionRead.DM2)+"\r"
+    private fun dm1Port()=Fake(replies=listOf("*1\r","*2\r","*00 00 FF 6E 00 03 02 FF FF\r","*1\r"))
+
+    @Test fun cancelInsideAvailableDoesNotReadOrSendCleanup(){
+        val p=dm1Port()
+        p.availabilityHook={n->if(p.sent.lastOrNull()==dm1Command&&n>0)p.enabled=false;n}
+        val r=p.run(pilot=true)
+        check(r.transportFailure=="CANCELLED_OR_DISCONNECTED")
+        check(r.reference?.results?.isEmpty()==true)
+        check(r.reference?.closeConfirmed==false)
+        check(dm1Command !in p.reads && p.sent.last()==dm1Command)
+    }
+
+    @Test fun deadlineDuringAvailabilityDoesNotStartRead(){
+        val p=dm1Port()
+        p.availabilityHook={n->if(p.sent.lastOrNull()==dm1Command&&n>0)p.time+=10000;n}
+        val r=p.run(pilot=true)
+        check(r.transportFailure=="RESPONSE_TIMEOUT")
+        check(r.reference?.results?.isEmpty()==true)
+        check(dm1Command !in p.reads && p.sent.last()==dm1Command)
+        check(r.dm1ReplyMs==null)
+    }
+
+    @Test fun deadlineDuringPartialReceiveDoesNotReadAgain(){
+        val p=dm1Port()
+        p.chunkSize=1
+        p.readHook={if(p.sent.lastOrNull()==dm1Command)p.time+=10000}
+        val r=p.run(pilot=true)
+        check(r.transportFailure=="RESPONSE_TIMEOUT")
+        check(p.reads.count{it==dm1Command}==1)
+        check(r.reference?.results?.isEmpty()==true && r.dm1ReplyMs==null)
+        check(p.sent.last()==dm1Command)
+    }
+
+    @Test fun cancelledReceiveCannotAdoptEvenCompleteReply(){
+        val p=dm1Port()
+        p.chunkSize=256
+        p.readHook={if(p.sent.lastOrNull()==dm1Command)p.enabled=false}
+        val r=p.run(pilot=true)
+        check(r.transportFailure=="CANCELLED_OR_DISCONNECTED")
+        check(p.reads.count{it==dm1Command}==1)
+        check(r.reference?.results?.isEmpty()==true && r.dm1ReplyMs==null)
+        check(p.sent.last()==dm1Command)
+    }
+
+    @Test fun cancelledQuietTailRetainsPriorDm1ButRejectsDm2(){
+        val p=Fake(replies=listOf("*1\r","*2\r","*00 00 FF 6E 00 03 02 FF FF\r","*03 00 FF BE 00 00 01\r","*1\r"))
+        p.chunkSize=256
+        p.availabilityHook={n->
+            if(p.sent.lastOrNull()==dm2Command&&n==0&&p.reads.lastOrNull()==dm2Command)p.enabled=false
+            n
+        }
+        val r=p.run(pilot=true,stored=true)
+        check(r.transportFailure=="CANCELLED_OR_DISCONNECTED")
+        check(r.reference?.results?.get(CdpEmissionRead.DM1) is CdpJ1939Reply.Data)
+        check(r.reference?.results?.containsKey(CdpEmissionRead.DM2)==false)
+        check(r.reference?.closeConfirmed==false && p.sent.last()==dm2Command)
+    }
+
+    @Test fun negativeAvailabilityNeverBecomesNoData(){
+        val p=dm1Port()
+        p.availabilityHook={n->if(p.sent.lastOrNull()==dm1Command&&n>0)-1 else n}
+        val r=p.run(pilot=true)
+        check(r.transportFailure=="INVALID_AVAILABLE")
+        check(r.reference?.results?.isEmpty()==true)
+        check(dm1Command !in p.reads && p.sent.last()==dm1Command)
     }
 }
