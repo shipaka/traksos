@@ -63,4 +63,12 @@ class J1939FaultRowsTest {
             check(j1939SourceCoverage(none,none).isEmpty())
         }
     }
+    @Test fun codeCountSurvivesUnconfirmedClosureButIsMarked(){
+        val reply=data("0A 00 FF 6E 00 03 02")
+        for(read in listOf(CdpEmissionRead.DM1,CdpEmissionRead.DM2)){
+            val lines=j1939FaultRows(read,reply,false)
+            check(lines.first().contains("распознано кодов 1 · сеанс не подтверждён"))
+            check(lines.any{it.startsWith("SPN 110 FMI 3 OC 2")})
+        }
+    }
 }
