@@ -28,6 +28,7 @@ internal fun MiniScanPanel(rows:List<MiniScanBlock>,profiles:List<AddressedFault
         OutlinedButton(onClick=cancel,modifier=Modifier.fillMaxWidth()){Text("Остановить чтение")}
     } else {
         if(focus==null && !started){
+            if(enabled)Text(miniReadSafety,style=MaterialTheme.typography.bodySmall)
             Button(onClick={read(null)},enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=54.dp)){
                 Text("Читать машину")
             }
@@ -39,6 +40,7 @@ internal fun MiniScanPanel(rows:List<MiniScanBlock>,profiles:List<AddressedFault
             OutlinedCard(Modifier.fillMaxWidth()){Text(code,Modifier.padding(16.dp))}
         }
         if(!busy && target!=null){
+            Text(miniReadSafety,style=MaterialTheme.typography.bodySmall)
             OutlinedButton(onClick={read(target)},enabled=enabled,modifier=Modifier.fillMaxWidth()){
                 Text("Читать блок")
             }
@@ -75,6 +77,7 @@ internal fun MiniScanPanel(rows:List<MiniScanBlock>,profiles:List<AddressedFault
     if(started && !busy){
         val pending=profiles.filter{profile->rows.none{it.id==profile.name}}
         if(pending.isNotEmpty())Text("Не проверены · "+pending.joinToString{it.screenName})
+        Text(miniReadSafety,style=MaterialTheme.typography.bodySmall)
         OutlinedButton(onClick={read(null)},enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){
             Text("Повторить чтение машины")
         }
@@ -87,8 +90,7 @@ internal class MiniScanState {
     var running by mutableStateOf(false)
     var started by mutableStateOf(false)
     var notice by mutableStateOf("")
-    var confirm by mutableStateOf(false)
-    var target by mutableStateOf<AddressedFaultProfile?>(null)
+    var preferred by mutableStateOf<CdpJ1939Route?>(null)
     var routes by mutableStateOf(emptyList<CdpJ1939Route>())
     fun begin(first:AddressedFaultProfile?,all:Boolean){
         rows=if(all)emptyList() else rows.filterNot{it.id==first?.name}
@@ -97,6 +99,7 @@ internal class MiniScanState {
         notice=first?.let{"Читаем · "+it.screenName} ?: "Ищем блоки…"
     }
     fun accept(reply:MiniBenchResult,profile:AddressedFaultProfile?){
+        if(profile==null)observeRoute(reply)
         val incoming=reply.blocks.ifEmpty{
             if(profile==null)emptyList() else listOf(MiniScanBlock(profile.name,profile.screenName,emptyList(),false))
         }
@@ -114,37 +117,6 @@ internal class MiniScanState {
 }
 
 @Composable
-internal fun MiniScanConfirm(truck:MiniSelectedRead,scan:MiniScanState,start:()->Unit){
-    val target=scan.target
-    val count=truck.addressedProfiles().count{it.canReadList}
-    val network=target==null && count==0
-    var checked by remember{mutableStateOf(false)}
-    if(network && scan.routes.isEmpty()){
-        LaunchedEffect(scan){
-            scan.confirm=false
-            scan.notice=if(truck.make=="Mercedes-Benz" && truck.model in listOf("Actros","Actros 3") && truck.year==2013)
-                "Уточните модель. Если у вас Actros MP3, выберите его в списке машин."
-            else "Для этой машины подключение пока не подтверждено. Чтение не началось."
-        }
-        return
-    }
-    val title=when{
-        target==null -> "Читать машину"
-        target.canReadList -> "Читать блок"
-        else -> "Проверить связь"
-    }
-    AlertDialog(onDismissRequest={scan.confirm=false},title={Text(title)},text={
-        Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
-            Text(truck.label,fontWeight=FontWeight.Bold)
-            Text(target?.screenName ?: if(network)"Покажем блоки, которые ответят." else "Доступно блоков для чтения · $count")
-            Text("Ошибки не стираются. Машина неподвижна, стояночный тормоз включён, двигатель выключен. Зажигание по инструкции. Другие сканеры отключены.")
-            WorkshopCheck("Машина и подключение проверены",checked){checked=it}
-        }
-    },confirmButton={Button(onClick=start,enabled=checked && (!network || scan.routes.isNotEmpty())){Text("Начать")}},
-        dismissButton={TextButton(onClick={scan.confirm=false}){Text("Отмена")}})
-}
-
-@Composable
 internal fun MiniCableSettings(truck:MiniSelectedRead,scan:MiniScanState,close:()->Unit){
     var choices by remember(truck,scan){mutableStateOf(scan.routes)}
     AlertDialog(onDismissRequest=close,title={Text("Подключение автомобиля")},text={
@@ -159,6 +131,7 @@ internal fun MiniCableSettings(truck:MiniSelectedRead,scan:MiniScanState,close:(
             }
         }
     },confirmButton={Button(onClick={
+        scan.preferred=null
         scan.routes=choices
         scan.notice=""
         scan.rows=emptyList()
