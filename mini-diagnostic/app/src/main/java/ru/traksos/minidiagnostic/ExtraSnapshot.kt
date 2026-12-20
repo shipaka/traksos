@@ -53,6 +53,7 @@ internal enum class ExtraSnapshot(val title:String, val keys:List<Int>) {
                         "battery_potential"->"Напряжение АКБ" to "В"
                         "ecu_voltage"->"Питание ЭБУ" to "В"
                         "engine_total_hours"->"Наработка" to "ч"
+                        "cab_temperature"->"Воздух в кабине" to "°C"
                         "ambient_air_temp"->"Наружный воздух" to "°C"
                         "barometric"->"Атмосферное давление" to "кПа"
                         "fuel_level_1"->"Уровни топлива · Бак 1" to "%"
