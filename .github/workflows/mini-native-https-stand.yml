@@ -22,6 +22,7 @@ jobs:
       MINI_SUBSCRIPTIONS_ENABLED: 'true'
       MINI_TECHBASE_MATERIAL_PILOT_ENABLED: 'true'
       MINI_TECHBASE_SHARED_ENABLED: 'true'
+      MINI_TECHBASE_OFFLINE_DTC_ENABLED: 'true'
     steps:
       - uses: actions/checkout@v4
         with:

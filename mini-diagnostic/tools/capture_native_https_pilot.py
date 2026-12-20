@@ -965,6 +965,196 @@ def prove_offline(evidence):
     # The separate driver scenario must not be satisfied by a broken network.
     wait_default_network("online")
 
+
+def offline_swipe(tree, down):
+    # The History viewport excludes the bottom navigation and may be much
+    # shorter than wm size. Start and end inside the live Compose scroll port.
+    ports=[bounds(n) for n in tree.iter("node") if n.get("package")==PACKAGE and
+           n.get("scrollable")=="true"]
+    ports=[b for b in ports if b and b[3]-b[1]>=120]
+    if ports:
+        left,top,right,bottom=max(ports,key=lambda b:(b[2]-b[0])*(b[3]-b[1]))
+        x=(left+right)//2
+        upper,lower=top+(bottom-top)*3//10,top+(bottom-top)*7//10
+        start,end=(lower,upper) if down else (upper,lower)
+        adb("shell","input","swipe",str(x),str(start),str(x),str(end),"550")
+    time.sleep(.35)
+
+def offline_editor(tree,label):
+    owned=[n for n in tree.iter("node") if n.get("package")==PACKAGE]
+    labels=[point(n) for n in owned if point(n) and
+            label in (n.get("text"),n.get("content-desc"),n.get("hint"))]
+    ports=[bounds(n) for n in owned if n.get("scrollable")=="true" and bounds(n)]
+    matches=[]
+    for n in owned:
+        if n.get("class")!="android.widget.EditText" or n.get("password")=="true" or n.get("enabled")!="true" or n.get("focusable")!="true":
+            continue
+        rect=bounds(n)
+        pos=point(n)
+        if not rect or not pos:
+            continue
+        x,y=pos
+        if not any(l+4<=x<=r-4 and t+8<=y<=b-8 for l,t,r,b in ports):
+            continue
+        l,t,r,b=rect
+        if label in (n.get("text"),n.get("content-desc"),n.get("hint"),n.get("resource-id")) or any(l<=lx<=r and t<=ly<=b for lx,ly in labels):
+            matches.append(n)
+    return matches[0] if len(matches)==1 else None
+
+def offline_item(label, *, edit=False, alternatives=()):
+    """Find an exact, visible Mini control, using fresh trees after scrolling."""
+    trace=[]
+    markers=("История","Диагностика","Войти","Журнал диагностики",
+             "Записи параметров","Дополнительные технические данные","Скрыть технические данные",
+             "Разобрать сохранённый файл","Разбор записанных ответов грузовика",
+             "Журнал неизвестных ответов","Разбор записи по маршруту",
+             "Демонстрационные данные","Формат готовой записи","Карточка ТехБазы",
+             "Запись","Полный ответ UDS","✓ Полный ответ UDS","Разобрать")
+    for attempt in range(24):
+        tree,_=hierarchy()
+        owned=[n for n in tree.iter("node") if n.get("package")==PACKAGE]
+        visible={m: [point(n) for n in owned if point(n) and
+                     m in (n.get("text"),n.get("content-desc"))] for m in markers}
+        trace.append({"step":attempt,"miniNodes":len(owned),
+                      "markers":{m:p for m,p in visible.items() if p},
+                      "scrollPorts":[bounds(n) for n in owned if n.get("scrollable")=="true"],
+                      "editors":[{"bounds":bounds(n),"focused":n.get("focused")=="true",
+                                  "focusable":n.get("focusable")=="true","enabled":n.get("enabled")=="true",
+                                  "matchesStaticLabel":any(label==n.get(k) for k in ("text","content-desc","resource-id","hint"))}
+                                 for n in owned if n.get("class")=="android.widget.EditText" and n.get("password")!="true"]})
+        editor=offline_editor(tree,label) if edit else None
+        if editor is not None:
+            return point(editor)
+        candidates=[]
+        for node in (() if edit else owned):
+            if node.get("package")!=PACKAGE or not point(node):
+                continue
+            values=(node.get("text"),node.get("content-desc"),node.get("resource-id"),node.get("hint"))
+            matched=next((choice for choice in (label,*alternatives) if choice in values),None)
+            if matched is None:
+                continue
+            x,y=point(node)
+            if 150<y<2150:
+                candidates.append((matched,(x,y)))
+        if candidates:
+            return candidates[0] if alternatives else candidates[0][1]
+        offline_swipe(tree,down=attempt<12)
+    # Only known static labels, coordinates and counts; never dump UI XML here.
+    (Path(os.environ["QA_MINI_NATIVE_DIR"])/"evidence"/"package-ui-navigation.json").write_text(
+        json.dumps(trace,ensure_ascii=False))
+    raise RuntimeError("Mini offline acceptance: control not visible: "+label)
+
+def offline_tap(label):
+    adb("shell","input","tap",*map(str,offline_item(label)))
+
+def offline_type(label,value):
+    adb("shell","input","tap",*map(str,offline_item(label,edit=True)))
+    tree,_=hierarchy()
+    editor=offline_editor(tree,label)
+    if editor is None or editor.get("focused")!="true":
+        raise RuntimeError("Mini offline acceptance: requested editor not focused")
+    adb("shell","input","text",value.replace(" ","%s"))
+    tree,_=hierarchy()
+    if not any(n.get("package")==PACKAGE and n.get("focused")=="true" and n.get("text")==value
+               for n in tree.iter("node")):
+        raise RuntimeError("Mini offline acceptance: editor did not retain fixture value")
+    back()
+
+def open_offline_import_route():
+    # Synthetic response entered only in the saved-record reader, not the adapter.
+    # The default Diagnostics step is adapter setup; the record reader is
+    # available directly from History, without selecting or opening a VCI.
+    tap("История")
+    closed="Дополнительные технические данные"
+    opened="Скрыть технические данные"
+    visible,pos=offline_item(opened,alternatives=(closed,))
+    if visible==closed:
+        adb("shell","input","tap",*map(str,pos))
+    offline_item(opened)
+    offline_tap("Разбор записи по маршруту")
+    offline_tap("Штатный диагностический порт грузовика")
+
+def open_synthetic_fault(history):
+    offline_tap("Полный ответ UDS")
+    offline_type("Запись","5902080001AF08")
+    offline_tap("Разобрать")
+    offline_item(history)
+    # The exact lookup lives inside the result card, not the import list.
+    offline_tap("0001AF")
+    offline_item("Неисправность")
+    offline_tap("Точная карточка ТехБазы")
+    for label,value in (
+        ("Марка","Native QA"),("Точная модель","T1"),("Год · обязательно","2013"),
+        ("ЭБУ · точное обозначение","QAECU"),("Поколение, если известно","G1"),("Вариант ЭБУ, если известен","V1"),
+    ):
+        offline_type(label,value)
+def assert_import_journal(history):
+    offline_tap(history)
+    tree,_=hierarchy()
+    if not any((n.get("text") or "").endswith(" · Полный ответ UDS · DECODED")
+               for n in tree.iter("node") if n.get("package")==PACKAGE):
+        offline_swipe(tree,down=True)
+        tree,_=hierarchy()
+    assert any((n.get("text") or "").endswith(" · Полный ответ UDS · DECODED")
+               for n in tree.iter("node") if n.get("package")==PACKAGE), "Original import journal row missing"
+
+def prove_offline_package(evidence,restart=False):
+    open_offline_import_route()
+    history="Общая история импорта (1)"
+    open_synthetic_fault(history)
+    short="Стендовая краткая подпись"
+    rich="Стендовая подробная карточка"
+    offline_tap("Скачать пакет для выбранной модели")
+    offline_item(short)
+    offline_tap("Открыть карточку")
+    offline_item(rich)
+    try:
+        adb("shell","cmd","connectivity","airplane-mode","enable")
+        wait_default_network("offline")
+        offline_item(short)
+        if restart:
+            adb("shell","am","force-stop",PACKAGE)
+            launch=adb("shell","am","start","-W","-n",COMPONENT,timeout=45).decode(errors="replace")
+            assert "Status: ok" in launch, "Mini did not restart offline"
+            wait_default_network("offline")
+            open_offline_import_route()
+            assert_import_journal(history)
+            # Stored journal is summary-only. Re-import the same test response
+            # to reopen its detail UI after checking the original row.
+            offline_tap(history)
+            history="Общая история импорта (2)"
+            open_synthetic_fault(history)
+            offline_item(short)
+        offline_item("Подробная карточка открывается с интернетом. Запрос повторится при подключении.")
+        save(evidence,"package-offline","Подробная карточка открывается с интернетом. Запрос повторится при подключении.",forbidden=(rich,))
+        if restart:
+            prefs=("shell","run-as",PACKAGE,"cat","shared_prefs/mini_driver_offline_dtc_v1.xml")
+            assert any(n.tag=="string" for n in ET.fromstring(adb(*prefs))), "No cached package before revocation"
+            with (evidence.parent/"revoke-offline-qa.once").open("x") as request:
+                request.write("expire-synthetic-master")
+            adb("shell","cmd","connectivity","airplane-mode","disable")
+            wait_default_network("online")
+            offline_item("Доступ к пакету не подтверждён.")
+            requests=json.loads((evidence.parent/"requests.json").read_text())
+            assert any(r.get("syntheticRevocation") is True and r["status"]==403
+                       for r in requests), "Missing real TLS denial after synthetic expiration"
+            adb("shell","cmd","connectivity","airplane-mode","enable")
+            wait_default_network("offline")
+            offline_item("Подробная карточка открывается с интернетом. Запрос повторится при подключении.")
+            assert not any(n.tag=="string" for n in ET.fromstring(adb(*prefs))), "Cached package remains after denial"
+            save(evidence,"package-revoked-offline","Подробная карточка открывается с интернетом. Запрос повторится при подключении.",forbidden=(short,rich))
+        offline_tap("Очистить кэш подписей")
+        note="Очистка не затрагивает журналы диагностики и настройки."
+        offline_item(note)
+        save(evidence,"package-cleared",note,forbidden=(short,rich))
+        back()
+        offline_item("Неисправность")
+        back()
+        assert_import_journal(history)
+    finally:
+        adb("shell","cmd","connectivity","airplane-mode","disable")
+    wait_default_network("online")
+
 def main():
     devices=[s.split() for s in adb("devices").decode().splitlines()[1:] if s.strip()]
     if len(devices)!=1 or len(devices[0])<2 or devices[0][1]!="device" or not devices[0][0].startswith("emulator-"):
@@ -974,10 +1164,22 @@ def main():
     evidence=root/"evidence"
     keys=json.loads((root/"keys.json").read_text())
     scene=json.loads((root/"scene.json").read_text())
+    # The focused draft reuses this exact signed fixture and emulator job.
+    # Other PRs still get the full existing HTTPS sweep by default.
+    restart=os.environ.get("GITHUB_HEAD_REF")=="dot/mini-offline-lifecycle-acceptance"
+    package_only=(restart or os.environ.get("GITHUB_HEAD_REF")=="dot/mini-offline-package-focused" or
+                  os.environ.get("QA_MINI_NATIVE_PACKAGE_ONLY")=="1")
+    package_verified=False
     try:
         adb("shell","wm","size","1080x2340")
         adb("shell","wm","density","480")
         adb("shell","settings","put","system","font_scale","1.0")
+        account(keys["master"],evidence)
+        prove_offline_package(evidence,restart=restart)
+        package_verified=True
+        if package_only:
+            return
+        adb("shell","pm","clear",PACKAGE)
         account(keys["master"],evidence)
         catalog_master(evidence,scene["doorTitle"])
         reader()
@@ -1107,7 +1309,18 @@ def main():
             adb("reverse","--remove","tcp:18443")
         except subprocess.SubprocessError:
             pass
-        adb("shell","pm","clear",PACKAGE)
+        cleared=adb("shell","pm","clear",PACKAGE)
+        if package_only and package_verified:
+            if cleared.strip()!=b"Success":
+                raise RuntimeError("Could not clear the disposable Mini app after acceptance")
+            # This function returned only after checking the original journal
+            # row and restoring the default network; cleanup succeeded above.
+            (evidence/"offline-package-verified.json").write_text(json.dumps({
+                "syntheticFixture":True,"offlineLabel":True,"richCardHiddenOffline":True,
+                "cacheCleared":True,"originalJournalRowPreserved":True,
+                "defaultNetworkRestored":True,"testAppCleared":True,
+                **({"offlineProcessRestart":True,"originalJournalBeforeReimport":True,"persistedLabelAfterRestart":True,"synthetic403AfterReconnect":True,"cachePurgedBeforeManualClear":True} if restart else {})
+            }))
 
 if __name__=="__main__":
     main()
