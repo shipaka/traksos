@@ -13,8 +13,14 @@ internal object CdpJ1939WireNumbers {
     // Use this same boundary for recorded replay and the live driver.
     // Handshakes are exact text; ambiguous data is a framed, invalid reply,
     // not a transport timeout. Never normalize the journal's original bytes.
-    fun forCommand(command:String,logical:String):String =
-        if(command.startsWith("*608V")) canonical(logical) ?: "" else logical
+    fun forCommand(command:String,logical:String):String {
+        if(!command.startsWith("*608V"))return logical
+        // Preserve the exact framed negative response for continuation
+        // decisions. A padded or detailed refusal must never become "!".
+        if(logical.length in 1..16384 && logical.all{it.code in 32..126} && logical.trim().startsWith("!"))
+            return logical
+        return canonical(logical) ?: ""
+    }
 
     fun canonical(reply:String):String? {
         if (reply.length !in 1..16384 || reply.any { it.code !in 32..126 }) return null
