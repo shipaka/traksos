@@ -31,14 +31,19 @@ internal fun BluetoothReadingHistory(journal:AutocomLocalJournal,revision:Long,e
             if(target==null) sessions=withContext(Dispatchers.IO){
                 val fmt=java.text.SimpleDateFormat("dd.MM.yyyy HH:mm:ss",java.util.Locale.ROOT)
                 journal.readingFiles().mapNotNull{f->
-                    val head=runCatching{f.bufferedReader().use{it.readLine()}}.getOrNull()?:return@mapNotNull null
+                    val prefix=runCatching{f.bufferedReader().use{it.lineSequence().take(64).toList()}}.getOrNull()?:return@mapNotNull null
+                    val head=prefix.firstOrNull()?:return@mapNotNull null
                     val label=when(head.substringAfter(" MODE=")){
                         "j1939pilot"->"J1939"
                         "mp3snapshot"->"Actros MP3"
+                        "addressedblocked"->"Не опрашивался"
                         else->return@mapNotNull null
                     }
                     val date=head.substringAfter("UTC_EPOCH_MS=").substringBefore(' ').toLongOrNull()?:f.lastModified()
-                    f to (label+" · "+fmt.format(java.util.Date(date)))
+                    val context=MiniSelectedJournalContext.selected(prefix)?.label
+                        ?: MiniSelectedJournalContext.blocked(prefix)
+                    f to (label+" · "+fmt.format(java.util.Date(date))+
+                        (context?.let{"\nВыбор: $it"}.orEmpty()))
                 }
             }else rows=withContext(Dispatchers.IO){
                 require(target.length() in 1L..AutocomLocalJournal.MAX_BYTES.toLong())
@@ -96,7 +101,7 @@ internal fun BluetoothReadingHistory(journal:AutocomLocalJournal,revision:Long,e
             else if(file==null){
                 val list=sessions
                 if(list==null)Text("Читаю журнал…")
-                else if(list.isEmpty())Text("Нет сохранённых сеансов MP3 или J1939")
+                else if(list.isEmpty())Text("Нет сохранённых попыток диагностики")
                 else LazyColumn{items(list){(f,label)->TextButton(onClick={file=f}){Text(label)}}}
             }else{
                 Text(sessions?.firstOrNull{it.first==file}?.second.orEmpty())

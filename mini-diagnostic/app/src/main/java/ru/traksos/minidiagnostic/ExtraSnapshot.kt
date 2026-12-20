@@ -36,17 +36,20 @@ internal enum class ExtraSnapshot(val title:String, val keys:List<Int>, val cata
     DOSING2("Дозирование SCR · контур 2",listOf(61478,61479,64827),true),
     JOINT("Угол сочленения автобуса",listOf(65192),true),
     COURSE("Курс и скорость навигации",listOf(65256),true),
-    COMMON("Общий снимок J1939 · двигатель и питание",listOf(61444,65262,65263,65271));
+    COMMON("Общий снимок J1939 · двигатель и питание",listOf(61444,65262,65263,65271)),
+    FULL("Все стандартные группы J1939 · один проход",
+        listOf(COMMON,GEAR,BRAKE,DRIVE,FUEL,INJECTION,INTAKE,SCR,NOX,STANDARD)
+            .flatMap { it.keys }.distinct());
 
     val requiresEngineSource get()=this==SCANIA || this==ENGINE
-    val shortProfile get()=requiresEngineSource || this==POWER || this==COMMON
+    val shortProfile get()=requiresEngineSource || this==POWER || this==COMMON || this==FULL
     fun request(pgn:Int):String {
         require(pgn in keys)
         return "*608V00_"+pgn.toString(16).uppercase().chunked(2).joinToString("_")
     }
     fun permits(cmd:String)=keys.any{request(it)==cmd}
 
-    fun decode(pgn:Int,raw:String,sources:Set<Int>):List<String>? {
+    fun decode(pgn:Int,raw:String,sources:Set<Int>, group:FullJ1939Snapshot.Group?=null):List<String>? {
         if(pgn !in keys || raw.length !in 1..16384 || raw.any{it.code !in 32..126}) return null
         val parts=raw.split('&')
         if(parts.size>64) return null
@@ -73,6 +76,7 @@ internal enum class ExtraSnapshot(val title:String, val keys:List<Int>, val cata
             }else{
                 val bytes=f.drop(1).map{it.toInt(16).toByte()}.toByteArray()
                 val obs=MiniJ1939Parameters.decode((pgn shl 8) or source,true,bytes,source) ?: return null
+                var available=0
                 if(catalogFields) {
                     val formatter=java.text.DecimalFormat("0.#######")
                     for(field in MiniJ1939Parameters.signals.filter { it.pgn==pgn }) {
@@ -189,21 +193,24 @@ internal enum class ExtraSnapshot(val title:String, val keys:List<Int>, val cata
                         "at1_nox_out"->"NOx · вход и выход системы нейтрализации · Выход · SPN 3226" to "ppm"
                         else->continue
                     }
+                    if(value!=null) available++
                     val v=if(value==null) "недоступно" else java.text.DecimalFormat("0.###").format(value)+" "+field.second
                     val spn=MiniJ1939Parameters.signals.first{it.pgn==pgn && it.channel==id}.spn
                     rows.add(label+"SPN "+spn+" · "+field.first+" · "+v)
                 }
-                if(this==COMMON && pgn==61444){
+                if((this==COMMON || this==FULL) && pgn==61444){
+                    if(obs.torqueFraction!=null) available++
                     val fraction=obs.torqueFraction?.let{java.text.DecimalFormat("0.###").format(it)+" %"} ?: "недоступно"
                     rows.add(label+"SPN 4154 · Дробная часть момента · "+fraction)
                 }
+                group?.valuesBySource?.put(source,available)
             }
         }
         val hasReadings=rows.isNotEmpty()
         val tag="PGN "+pgn
         if(ignored.isNotEmpty()) rows.add(tag+ (if(rows.isEmpty()) " · нет данных от ожидаемого источника" else "")+" · пропущены SA "+ignored.joinToString(", "))
         if(missing>0) rows.add(tag+" · без ответа × "+missing)
-        if((this==POWER || this==COMMON) && pgn==65271 && hasReadings){
+        if((this==POWER || this==COMMON || this==FULL) && pgn==65271 && hasReadings){
             rows.add("Напряжение на входе ЭБУ не определяет положение ключа.")
         }
         return rows.ifEmpty{listOf("PGN "+pgn.toString(16).uppercase()+" · нет данных от ожидаемого источника")}

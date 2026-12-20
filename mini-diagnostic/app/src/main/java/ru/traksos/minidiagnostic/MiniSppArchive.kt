@@ -10,7 +10,7 @@ internal object MiniSppArchive {
     private const val HEADER="TRAKSOS AUTOCOM JOURNAL v1"
     private val marker=Regex("""--- SESSION ([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.log ---""")
     private const val DESCRIPTION="Raw adapter observations; not verified ECU diagnostics."
-    private val start=Regex("""START UTC_EPOCH_MS=([0-9]+) MODE=(link|identity|metadata|passive|j1939bench|j1939pilot|mp3snapshot)""")
+    private val start=Regex("""START UTC_EPOCH_MS=([0-9]+) MODE=(link|identity|metadata|passive|j1939bench|j1939pilot|mp3snapshot|addressedblocked)""")
     private val end=Regex("""[A-Z0-9_]{1,64}(?: .*)?""")
     private val event=Regex("""[A-Z0-9_]{1,64}""")
     private fun hex(c:Char):Int = when(c) {
@@ -42,6 +42,7 @@ internal object MiniSppArchive {
         var number=0
         var position=0
         var mp3=false
+        var blocked=false
         var selected:AddressedFaultProfile?=null
         var precheck=false
         var checkOnly=false
@@ -121,6 +122,7 @@ internal object MiniSppArchive {
             }
             currentId=null
             mp3=false
+            blocked=false
             selected=null
             precheck=false
             checkOnly=false
@@ -185,6 +187,7 @@ internal object MiniSppArchive {
                 val match=start.matchEntire(line)
                 started=match?.groupValues?.get(1)?.toLongOrNull()?.let { it>=0 }==true
                 mp3=match?.groupValues?.get(2)=="mp3snapshot"
+                blocked=match?.groupValues?.get(2)=="addressedblocked"
                 bad=!started
                 return
             }
@@ -193,6 +196,11 @@ internal object MiniSppArchive {
             if (parts.size!=3 || ms==null || ms !in 0L..(Long.MAX_VALUE/1000)) { bad=true; return }
             val kind=parts[1]
             val value=parts[2]
+            // An unsupported selection has no wire evidence, even if a forged
+            // archive appends a connected event or complete TX/RX pair.
+            if(blocked && (kind!="END" || !value.startsWith("NOT_ATTEMPTED NO_CONFIRMED_ADDRESSED_PROFILE "))){
+                bad=true;return
+            }
             // Snapshot and graph events may carry an earlier sample time.
             if (kind=="EVENT" && value!="TX_OK" && value!="SPP_CONNECTED") {
                 // A failed send or a lost link ends attribution. Never let a

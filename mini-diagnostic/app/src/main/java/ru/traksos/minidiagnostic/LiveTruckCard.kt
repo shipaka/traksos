@@ -42,12 +42,16 @@ internal fun LiveTruckCard(system:String,maker:String?,year:Int?,ready:Boolean,a
         Text("Группа параметров · "+profile.title)
     }
     if(expanded) for(item in ExtraSnapshot.values()){
+        if(item==ExtraSnapshot.FULL) continue
         if(item==ExtraSnapshot.SCANIA && !maker.equals("Scania",true)) continue
         TextButton(onClick={profile=item;expanded=false},enabled=available){Text(item.title)}
     }
     Text("PGN "+profile.keys.joinToString()+" · после чтения ошибок, один маршрут")
     Button(onClick={start(profile)},enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=50.dp)){
         Text("Прочитать ошибки и параметры")
+    }
+    OutlinedButton(onClick={start(ExtraSnapshot.FULL)},enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=50.dp)){
+        Text("Ошибки и параметры J1939 · 27 групп")
     }
     if(addressed>0){
         if(!linkFree) Text("Для адресного опроса освободите соединение на шаге подключения.")
