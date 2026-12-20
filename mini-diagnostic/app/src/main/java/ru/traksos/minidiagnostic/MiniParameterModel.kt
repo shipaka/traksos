@@ -182,6 +182,8 @@ internal object MiniParameterCatalog {
             graph("nav_speed","Скорость по навигации","км/ч","nav_speed" to "Скорость по навигации"),
             graph("nav_pitch","Продольный наклон","°","nav_pitch" to "Продольный наклон"),
             graph("nav_altitude","Высота","м","nav_altitude" to "Высота"),
+            graph("hv_soc_sae","Заряд тяговой батареи · SAE 2011","%","hv_soc_sae" to "Заряд тяговой батареи · SAE 2011"),
+            graph("hv_soc_bus","Заряд тяговой батареи · Bus FMS 05","%","hv_soc_bus" to "Заряд тяговой батареи · Bus FMS 05"),
             graph("hv_range","Расчётный запас хода","км","hv_range" to "Запас хода HVESS")
         )),
         MiniParameterGroup("Автобус · состояние дверей DC2",(1..10).map { n ->
@@ -229,7 +231,12 @@ internal object MiniParameterCatalog {
         graph("pto_oil","Масло коробки отбора мощности","°C","pto_oil" to "Температура масла КОМ"),
         graph("pto_governor","Переключатели регулятора КОМ","0/1","pto_enable" to "Разрешение","pto_preset" to "Предустановка","pto_variable" to "Плавная регулировка"),
         graph("pto_switches","Кнопки регулятора КОМ","0/1","pto_set" to "Установка","pto_coast" to "Снижение","pto_resume" to "Возобновление","pto_accelerate" to "Увеличение"),
-        graph("steering_wheel_angle","Рулевое колесо","рад","steering_wheel_angle" to "Угол рулевого колеса")
+        graph("steering_turns","Счётчик оборотов руля","об","steering_turns" to "Счётчик оборотов руля"),
+            graph("steering_absolute","Тип датчика руля · 0 относительный, 1 абсолютный","код","steering_absolute" to "Тип датчика руля · 0 относительный, 1 абсолютный"),
+            graph("yaw_rate","Угловая скорость рыскания","рад/с","yaw_rate" to "Угловая скорость рыскания"),
+            graph("lat_acceleration","Поперечное ускорение","м/с²","lat_acceleration" to "Поперечное ускорение"),
+            graph("long_acceleration","Продольное ускорение","м/с²","long_acceleration" to "Продольное ускорение"),
+            graph("steering_wheel_angle","Рулевое колесо","рад","steering_wheel_angle" to "Угол рулевого колеса")
     )))
     fun groups(system:TruckSystem):List<MiniParameterGroup> = when(system){
         TruckSystem.ENGINE -> engine

@@ -57,8 +57,8 @@ class MiniJ1939ExtendedParametersTest {
         assertEquals(catalog.size,catalog.map{it.id}.distinct().size)
         val ids=catalog.map{it.id}.toSet()
         assertTrue(ids.containsAll(MiniJ1939Parameters.signals.map{it.channel}))
-        assertEquals(205,MiniJ1939Parameters.signals.size)
-        assertEquals(205,MiniJ1939Parameters.signals.map{it.channel}.distinct().size)
+        assertEquals(212,MiniJ1939Parameters.signals.size)
+        assertEquals(212,MiniJ1939Parameters.signals.map{it.channel}.distinct().size)
         for(pgn in MiniJ1939Parameters.signals.map{it.pgn}.distinct())
             assertTrue(read(pgn,255,255,255,255,255,255,255,255).values.all{it==null})
     }
@@ -120,5 +120,16 @@ class MiniJ1939ExtendedParametersTest {
         check(v,"acc_shutdown",0.0);check(v,"acc_alert",1.0);check(v,"fcw",1.0)
         val missing=read(65135,255,255,251,47,0,251,170,255)
         assertTrue(missing.values.all{it==null})
+    }
+
+    @Test fun vep4ProfilesAndDynamics(){
+        for ((p,k) in listOf(64746 to "hv_soc_sae",64695 to "hv_soc_bus")){
+            check(read(p,32,78,255,255,255,255,255,255),k,50.0)
+            check(read(p,64,156,0,0,0,0,0,0),k,100.0)
+            assertNull(read(p,65,156,0,0,0,0,0,0)[k])
+        }
+        val v=read(61449,0,0,95,0,128,0,128,125)
+        check(v,"steering_turns",-1.0);check(v,"steering_absolute",1.0)
+        check(v,"yaw_rate",0.08);check(v,"lat_acceleration",0.313);check(v,"long_acceleration",0.0)
     }
 }

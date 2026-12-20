@@ -90,6 +90,15 @@ internal object MiniJ1939Parameters {
         MiniJ1939Signal(65256,517,"nav_speed",2,2,1.0/256),
         MiniJ1939Signal(65256,583,"nav_pitch",4,2,1.0/128,-200.0),
         MiniJ1939Signal(65256,580,"nav_altitude",6,2,0.125,-2500.0),
+        // VEP4 differs in SAE J1939-71 MAR2011 and Bus FMS v05 p.58.
+        // Display only physical SOC, never saturate values above 100%.
+        MiniJ1939Signal(64746,5464,"hv_soc_sae",0,2,0.0025,maxRaw=40000),
+        MiniJ1939Signal(64695,5464,"hv_soc_bus",0,2,0.0025,maxRaw=40000),
+        MiniJ1939Signal(61449,1811,"steering_turns",2,1,1.0,-32.0,maxRaw=61,bitMask=63),
+        MiniJ1939Signal(61449,1812,"steering_absolute",2,1,1.0,maxRaw=1,bitShift=6,bitMask=3),
+        MiniJ1939Signal(61449,1808,"yaw_rate",3,2,1.0/8192,-3.92),
+        MiniJ1939Signal(61449,1809,"lat_acceleration",5,2,1.0/2048,-15.687),
+        MiniJ1939Signal(61449,1810,"long_acceleration",7,1,0.1,-12.5),
         MiniJ1939Signal(64617,15268,"hv_range",0,2,0.25),
         // SAE J1939-71 MAR2011 PTO and VDC2. Report switch states only.
         MiniJ1939Signal(61449,1807,"steering_wheel_angle",0,2,1.0/1024,-31.374),

@@ -9,7 +9,7 @@ class HdSignalBindingsTest {
 
     @Test fun auxiliaryDisplaysAndSteeredAxlesAreNotSignalSources() {
         for (profile in listOf("9hdmb_ics_000003", "9hdmb_hus_000007", "9hdmb_asa_000005",
-            "9hdsca_est1_1", "8hdmanrasec_1", "8hdvolvobus_hpcu_1")) {
+            "9hdsca_est1_1", "8hdmanrasec_1")) {
             assertTrue(query(if (profile in setOf("9hdmb_asa_000005","9hdsca_est1_1","8hdmanrasec_1")) "block=axle" else "block=identified").accepts(profile, true))
             assertFalse(query("block=steering").accepts(profile, true))
             assertFalse(query("block=dash").accepts(profile, true))
@@ -204,7 +204,7 @@ class HdSignalBindingsTest {
             assertFalse(query("block=identified").accepts(p,true))
         }
         assertFalse(query("block=light").accepts("9hdsca_inl2_1", true))
-        assertTrue(query("block=identified").accepts("9hdsca_bmu5_1", true))
+        assertTrue(query("block=pack").accepts("9hdsca_bmu5_1", true))
         assertTrue(query("block=identified").accepts("9hdmb_bus_mux3_000001", true))
         assertFalse(query("block=identified").accepts("9hdmb_bus_mux3_000001_extra", true))
         assertFalse(peers.accepts("9hdvolvo_dacu_1", true))
@@ -220,7 +220,7 @@ class HdSignalBindingsTest {
         assertTrue(query("block=light").accepts("9hdsca_cuv3_1", true))
         assertFalse(query("block=radar").accepts("9hdmb_srrr_000008", true))
         assertFalse(query("block=identified").accepts("9hdmb_bm09_000500", true))
-        assertTrue(query("block=identified").accepts("9hdmb_bm16_000500", true))
+        assertTrue(query("block=pack").accepts("9hdmb_bm16_000500", true))
         assertFalse(query("spn=1727").accepts("9hdmb_clcr_000107_dtc", true))
     }
 
@@ -259,5 +259,15 @@ class HdSignalBindingsTest {
         assertTrue(query("spn=1390").accepts("9hdscagsc_1",true))
         assertFalse(query("spn=120").accepts("9hdmanpritarder_1",true))
         assertTrue(query("spn=120").accepts("9hdman_it3_1",true))
+    }
+
+    @Test fun packIsSystemContextOnly(){
+        val q=query("block=pack","spn=5464")
+        assertTrue(q.accepts("8hdvolvobus_hpcu_1",true))
+        assertFalse(q.accepts("9hdmb_bm09_000500",true))
+        assertTrue(q.describe("9hdmb_bm01_000500").contains("BM01"))
+        assertTrue(q.describe("9hdmb_bm16_000500").contains("BM16"))
+        assertFalse(query("spn=1809").accepts("9hdmanehla_can_1",true))
+        assertTrue(query("spn=1811").accepts("9hdmanehla_can_1",true))
     }
 }
