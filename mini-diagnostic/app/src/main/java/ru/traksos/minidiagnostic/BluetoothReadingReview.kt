@@ -32,7 +32,9 @@ internal object BluetoothReadingReview {
             val verified=rows.ifEmpty{listOf("Адресный опрос · обмен не подтверждён")}
             val stages=LinkStages.rows(log,includeStatus=true)
             if(stages.isEmpty())return verified
-            return verified + "Этапы обмена · отдельные пары из журнала. Зажигание не определено." + stages
+            val details="Этапы обмена · отдельные пары из журнала. Зажигание не определено.\n"+stages.joinToString("\n")
+            // Keep each addressed session together in the local history.
+            return verified.dropLast(1) + (verified.last()+"\n"+details)
         }
         var block:Mp3Snapshot?=null
         var tx=""

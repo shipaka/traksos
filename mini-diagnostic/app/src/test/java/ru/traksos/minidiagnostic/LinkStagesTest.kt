@@ -33,7 +33,7 @@ class LinkStagesTest {
             assertTrue(LinkStages.rows(log).single().contains(expected))
             assertTrue(BluetoothReadingReview.rows(log).any{it.contains(expected)})
             assertFalse(LinkStages.rows(log.replace("7974 RX","10 RX")).single().contains(expected))
-            for(bad in listOf(data.substringBeforeLast(" ")+" 256",data+"\r*2",data.dropLast(2)))
+            for(bad in listOf(data.substringBeforeLast(" ")+" 256",data+"\r*2",data.substringBeforeLast(" ")))
                 assertFalse(LinkStages.rows("START MODE=mp3snapshot\n"+exchange(plan.query,bad)).single().contains(expected))
             for(cmd in listOf(plan.opening,p.opening))
                 assertTrue(LinkStages.rows("START MODE=mp3snapshot\n"+exchange(cmd,"2")).single().contains("подтвердил открытие"))
