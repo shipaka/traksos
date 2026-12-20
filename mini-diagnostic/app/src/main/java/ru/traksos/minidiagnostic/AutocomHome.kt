@@ -2068,6 +2068,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         if(tab==MiniMobileTab.DIAGNOSTICS && step in listOf(MiniMobileStep.FUNCTIONS,MiniMobileStep.DETAIL)){
             val canSwitch=!busy&&!parameterRecording&&!journalExporting&&!lastVehicleSaving&&!journalClearConfirm
             Text(if(kind==VehicleKind.TRUCK) listOfNotNull(maker?.maker,family,readYear?.toString()).joinToString(" · ") else kind.title)
+            val showBlockReader=kind==VehicleKind.TRUCK && selectedTruckPanel(step,feature)
             if(kind==VehicleKind.TRUCK){
                 MiniEcuHeader(kind,maker?.maker,system,canSwitch,if(step==MiniMobileStep.DETAIL)feature else null,
                     changeBlock={next->system=next
@@ -2076,24 +2077,26 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                         if(next==null)step=MiniMobileStep.FUNCTIONS
                         else {feature=next;step=MiniMobileStep.DETAIL}
                     })
-                if(selectedTruckPanel(step,feature))selectedReadPanel()
             }else{
                 Text(system.title,style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
                 Text(if(busy) "Диагностическая попытка выполняется" else "ЭБУ не подключён",color=MaterialTheme.colorScheme.primary)
             }
             if(step==MiniMobileStep.FUNCTIONS){
+                if(showBlockReader)selectedReadPanel()
                 MiniFunctionTiles(truck=kind==VehicleKind.TRUCK) { feature=it;step=MiniMobileStep.DETAIL }
             } else {
                 if(feature!=MiniDiagnosticFunction.PARAMETERS && feature!=MiniDiagnosticFunction.ERRORS) MiniFunctionStatus(feature)
                 when(feature){
                     MiniDiagnosticFunction.PARAMETERS -> {
-                        if(kind==VehicleKind.TRUCK)Text("Снимок всей сети J1939 доступен выше. Графики ниже работают в деморежиме.",style=MaterialTheme.typography.bodySmall)
+                        if(kind==VehicleKind.TRUCK)Text("Снимок J1939 доступен для всей сети. Графики ниже работают в деморежиме.",style=MaterialTheme.typography.bodySmall)
                         OutlinedButton(onClick={modelWorkshopOpen=true},enabled=!parameterRecording,modifier=Modifier.fillMaxWidth()){Text("Техническая база и параметры")}
+                        if(showBlockReader)selectedReadPanel()
                         MiniParameterWorkspace(system,onDemoChange={parameterDemo=it},onStreamQualityChange={parameterQuality=it}){parameterRecording=it}
                     }
                     MiniDiagnosticFunction.ERRORS -> {
                         if(kind==VehicleKind.TRAILER)selectedReadPanel()
                         OutlinedButton(onClick={modelWorkshopOpen=true},modifier=Modifier.fillMaxWidth()){Text("Справочники блока и коды")}
+                        if(showBlockReader)selectedReadPanel()
                         if(kind==VehicleKind.TRUCK){
                             MiniFaultOverview(faultVehicleKey,maker?.maker,faultRevision,system=system)
                             OutlinedButton(onClick={offlineOpen=true},modifier=Modifier.fillMaxWidth()){Text("Разобрать записанные ошибки")}
