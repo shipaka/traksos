@@ -1060,7 +1060,7 @@ def offline_type(label,value):
         raise RuntimeError("Mini offline acceptance: editor did not retain fixture value")
     back()
 
-def prove_offline_package(evidence):
+def open_offline_import_route():
     # Synthetic response entered only in the saved-record reader, not the adapter.
     # The default Diagnostics step is adapter setup; the record reader is
     # available directly from History, without selecting or opening a VCI.
@@ -1073,10 +1073,11 @@ def prove_offline_package(evidence):
     offline_item(opened)
     offline_tap("Разбор записи по маршруту")
     offline_tap("Штатный диагностический порт грузовика")
+
+def open_synthetic_fault(history):
     offline_tap("Полный ответ UDS")
     offline_type("Запись","5902080001AF08")
     offline_tap("Разобрать")
-    history="Общая история импорта (1)"
     offline_item(history)
     # The exact lookup lives inside the result card, not the import list.
     offline_tap("0001AF")
@@ -1087,6 +1088,20 @@ def prove_offline_package(evidence):
         ("ЭБУ · точное обозначение","QAECU"),("Поколение, если известно","G1"),("Вариант ЭБУ, если известен","V1"),
     ):
         offline_type(label,value)
+def assert_import_journal(history):
+    offline_tap(history)
+    tree,_=hierarchy()
+    if not any((n.get("text") or "").endswith(" · Полный ответ UDS · DECODED")
+               for n in tree.iter("node") if n.get("package")==PACKAGE):
+        offline_swipe(tree,down=True)
+        tree,_=hierarchy()
+    assert any((n.get("text") or "").endswith(" · Полный ответ UDS · DECODED")
+               for n in tree.iter("node") if n.get("package")==PACKAGE), "Original import journal row missing"
+
+def prove_offline_package(evidence,restart=False):
+    open_offline_import_route()
+    history="Общая история импорта (1)"
+    open_synthetic_fault(history)
     short="Стендовая краткая подпись"
     rich="Стендовая подробная карточка"
     offline_tap("Скачать пакет для выбранной модели")
@@ -1097,6 +1112,19 @@ def prove_offline_package(evidence):
         adb("shell","cmd","connectivity","airplane-mode","enable")
         wait_default_network("offline")
         offline_item(short)
+        if restart:
+            adb("shell","am","force-stop",PACKAGE)
+            launch=adb("shell","am","start","-W","-n",COMPONENT,timeout=45).decode(errors="replace")
+            assert "Status: ok" in launch, "Mini did not restart offline"
+            wait_default_network("offline")
+            open_offline_import_route()
+            assert_import_journal(history)
+            # Stored journal is summary-only. Re-import the same test response
+            # to reopen its detail UI after checking the original row.
+            offline_tap(history)
+            history="Общая история импорта (2)"
+            open_synthetic_fault(history)
+            offline_item(short)
         offline_item("Подробная карточка открывается с интернетом. Запрос повторится при подключении.")
         save(evidence,"package-offline","Подробная карточка открывается с интернетом. Запрос повторится при подключении.",forbidden=(rich,))
         offline_tap("Очистить кэш подписей")
@@ -1106,15 +1134,7 @@ def prove_offline_package(evidence):
         back()
         offline_item("Неисправность")
         back()
-        offline_tap(history)
-        # Verify the same journal includes the actual saved source format.
-        tree,_=hierarchy()
-        if not any((n.get("text") or "").endswith(" · Полный ответ UDS · DECODED")
-                   for n in tree.iter("node") if n.get("package")==PACKAGE):
-            offline_swipe(tree,down=True)
-            tree,_=hierarchy()
-        assert any((n.get("text") or "").endswith(" · Полный ответ UDS · DECODED")
-                   for n in tree.iter("node") if n.get("package")==PACKAGE), "Imported fixture row missing after package clear"
+        assert_import_journal(history)
     finally:
         adb("shell","cmd","connectivity","airplane-mode","disable")
     wait_default_network("online")
@@ -1130,7 +1150,8 @@ def main():
     scene=json.loads((root/"scene.json").read_text())
     # The focused draft reuses this exact signed fixture and emulator job.
     # Other PRs still get the full existing HTTPS sweep by default.
-    package_only=(os.environ.get("GITHUB_HEAD_REF")=="dot/mini-offline-package-focused" or
+    restart=os.environ.get("GITHUB_HEAD_REF")=="dot/mini-offline-package-restart"
+    package_only=(restart or os.environ.get("GITHUB_HEAD_REF")=="dot/mini-offline-package-focused" or
                   os.environ.get("QA_MINI_NATIVE_PACKAGE_ONLY")=="1")
     package_verified=False
     try:
@@ -1138,7 +1159,7 @@ def main():
         adb("shell","wm","density","480")
         adb("shell","settings","put","system","font_scale","1.0")
         account(keys["master"],evidence)
-        prove_offline_package(evidence)
+        prove_offline_package(evidence,restart=restart)
         package_verified=True
         if package_only:
             return
@@ -1281,7 +1302,8 @@ def main():
             (evidence/"offline-package-verified.json").write_text(json.dumps({
                 "syntheticFixture":True,"offlineLabel":True,"richCardHiddenOffline":True,
                 "cacheCleared":True,"originalJournalRowPreserved":True,
-                "defaultNetworkRestored":True,"testAppCleared":True
+                "defaultNetworkRestored":True,"testAppCleared":True,
+                **({"offlineProcessRestart":True,"originalJournalBeforeReimport":True,"persistedLabelAfterRestart":True} if restart else {})
             }))
 
 if __name__=="__main__":
