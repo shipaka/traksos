@@ -54,6 +54,11 @@ try {
    assert.equal(await main.getByRole('button',{name:/корзин|оформ|купить/i}).count(),0);
    await main.getByText('Пока только просмотр. Заказы и оплата недоступны.',{exact:true}).waitFor();
    assert.ok(await card.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().right<=document.documentElement.clientWidth+1));
+   const photo=await card.getByText('Фото пока нет',{exact:true}).boundingBox();
+   const cardBox=await card.boundingBox();
+   assert.ok(photo && photo.height>=112 && photo.height<=170,JSON.stringify(photo));
+   assert.ok(cardBox && cardBox.width<=420 && cardBox.height<=440,JSON.stringify(cardBox));
+   assert.equal(await page.getByRole('button',{name:/Наш ИИ-помощник/i}).count(),0);
    await mkdir('e2e/shots',{recursive:true});
    await page.screenshot({path:`e2e/shots/shop-preview-synthetic-${width}.png`,fullPage:true,animations:'disabled'});
    for(const [query,message] of [['нет детали','Ничего не найдено.'],['закрыто','Витрина пока закрыта.']]){

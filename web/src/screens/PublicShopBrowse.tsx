@@ -28,7 +28,7 @@ export function PublicShopBrowse() {
     return () => controller.abort();
   }, [query, retry]);
 
-  return <main className="track-shop-home stack" style={{ overflowWrap: 'anywhere' }}>
+  return <main className="track-shop-home stack" style={{ overflowWrap: 'anywhere', paddingBottom: 24 }}>
     <h1>Магазин запчастей TrakSOS</h1>
     <p>Пока только просмотр. Заказы и оплата недоступны.</p>
     {error ? <div role="status">Не удалось загрузить каталог. <button className="btn small" onClick={() => setRetry(n => n + 1)}>Повторить</button></div>
@@ -37,13 +37,13 @@ export function PublicShopBrowse() {
         <form className="stack" onSubmit={event => {event.preventDefault(); setQuery(term.trim());}}>
           <label htmlFor="public-shop-query">Название, марка детали или артикул</label>
           <input className="field" id="public-shop-query" value={term} maxLength={100} onChange={event => setTerm(event.target.value)} />
-          <button type="submit" className="btn small" style={{alignSelf:'flex-start'}}>Найти</button>
+          <button type="submit" className="btn small" style={{alignSelf:'flex-start', background:'#ffaf37', color:'#19130a', borderColor:'#ffaf37'}}>Найти</button>
         </form>
         {!result ? <p role="status">Загружаем каталог…</p> : result.items.length === 0 ?
           <p role="status">Ничего не найдено.</p> :
-          <section aria-label="Запчасти" style={{ display:'grid', gap:12, gridTemplateColumns:'repeat(auto-fit, minmax(min(100%, 220px), 1fr))' }}>
+          <section aria-label="Запчасти" style={{ display:'grid', gap:12, maxWidth:1080, gridTemplateColumns:'repeat(auto-fill, minmax(min(100%, 260px), 1fr))' }}>
             {result.items.map((p, index) => <article key={index} className="card stack" style={{minWidth:0}}>
-              <div className="note" style={{ aspectRatio: "16 / 9", display: "grid", placeItems: "center", border: "1px solid currentColor", borderRadius: 8 }}>
+              <div className="note" style={{ height: "clamp(112px, 30vw, 168px)", display: "grid", placeItems: "center", border: "1px solid currentColor", borderRadius: 8 }}>
                 Фото пока нет
               </div>
               <span className="note">{p.category}</span>
