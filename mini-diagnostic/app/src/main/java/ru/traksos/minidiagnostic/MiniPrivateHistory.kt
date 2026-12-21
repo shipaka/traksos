@@ -125,8 +125,8 @@ object MiniPrivateHistory {
         sharedTechBaseRead(c,MiniSharedPowerShiftNode.MAKE,MiniSharedPowerShiftNode.MODEL,
             "/api/mini/techbase/materials/"+node.materialId+"/r1",node.materialId)
 
-    private fun sharedReaderCredential(c:Context):Pair<String,String>{
-        require(BuildConfig.MINI_PILOT_BUILD && BuildConfig.MINI_API_URL.startsWith("https://"))
+    private fun sharedReaderCredential(c:Context,requirePilot:Boolean=true):Pair<String,String>{
+        require((!requirePilot||BuildConfig.MINI_PILOT_BUILD)&&BuildConfig.MINI_API_URL.startsWith("https://"))
         return synchronized(lock){
             require(expiry(c)>System.currentTimeMillis())
             val key=prefs(c).getString("key","").orEmpty()
@@ -159,9 +159,12 @@ object MiniPrivateHistory {
         sharedTechBaseRead(c,maker,model,"/api/mini/techbase/materials/"+choice.id+"/"+choice.version,choice.id)
             .also{require(it.svg.isNotEmpty())}
 
-    internal fun sharedTechBaseCodes(c:Context,query:MiniDtcQuery,page:Int):MiniDtcResults {
+    internal fun sharedTechBaseCodes(c:Context,query:MiniDtcQuery,page:Int):MiniDtcResults =
+        sharedTechBaseCodes(c,query,page,sharedReaderCredential(c))
+
+    private fun sharedTechBaseCodes(c:Context,query:MiniDtcQuery,page:Int,credential:Pair<String,String>):MiniDtcResults {
         require(page in 1..10000&&query.valid())
-        val credential=sharedReaderCredential(c)
+        requireSharedReaderCredential(c,credential)
         val params=android.net.Uri.Builder().apply {
             query.fields().forEach{(field,value)->appendQueryParameter(field,value)}
             appendQueryParameter("page",page.toString())
@@ -169,6 +172,48 @@ object MiniPrivateHistory {
         val response=request("/api/mini/techbase/dtc?"+params,credential.first,maxResponse=256_000)
         require(response.getString("accountId")==credential.second&&response.getInt("page")==page)
         return readMiniDtcResults(response).also{requireSharedReaderCredential(c,credential)}
+    }
+
+    internal fun exactTechBaseFault(c:Context,scope:MiniExactFaultScope):MiniSharedTechBaseMaterial? {
+        require(scope.valid())
+        val credential=sharedReaderCredential(c)
+        val link=scope.select(sharedTechBaseCodes(c,scope.vehicle,1,credential))?:return null
+        return sharedTechBaseRead(c,scope.vehicle.make.trim(),scope.vehicle.model.trim(),
+            "/api/mini/techbase/materials/"+link.id+"/"+link.version,link.id,credential)
+    }
+
+    internal fun offlineTechBaseDtcPack(c:Context,scope:MiniOfflineDtcScope,online:Boolean,download:Boolean):MiniOfflineDtcPack? {
+        val credential=sharedReaderCredential(c,requirePilot=false)
+        val expiryAtRequest=expiry(c)
+        val epoch=MiniOfflineDtcStore.epoch()
+        val key=MiniOfflineDtcStore.key(scope,BuildConfig.MINI_API_URL,credential.second)
+        val saved=MiniOfflineDtcStore.read(c,key,scope,credential.second,expiryAtRequest,System.currentTimeMillis())
+        if(!online||(!download&&saved==null)){
+            requireSharedReaderCredential(c,credential)
+            return saved.takeIf{epoch==MiniOfflineDtcStore.epoch()}
+        }
+        try {
+            val query=android.net.Uri.Builder().apply {
+                scope.fields().forEach{(field,value)->appendQueryParameter(field,value)}
+            }.build().encodedQuery
+            val response=request("/api/mini/techbase/offline-dtc?"+query,credential.first,maxResponse=MINI_OFFLINE_DTC_BYTES)
+            val pack=readMiniOfflineDtcPack(response,scope,credential.second,expiryAtRequest,System.currentTimeMillis())
+            return synchronized(lock){
+                requireSharedReaderCredential(c,credential)
+                if(epoch!=MiniOfflineDtcStore.epoch())return@synchronized null
+                check(MiniOfflineDtcStore.store(c,key,epoch,pack))
+                pack
+            }
+        }catch(e:MiniHttpFailure){
+            synchronized(lock){
+                requireSharedReaderCredential(c,credential)
+                if(epoch==MiniOfflineDtcStore.epoch()){
+                    if(e.status in setOf(401,403))MiniOfflineDtcStore.clear(c)
+                    else if(e.status in setOf(404,409))MiniOfflineDtcStore.store(c,key,epoch,null)
+                }
+            }
+            throw e
+        }
     }
 
     internal fun sharedTechBaseCodeMaterial(c:Context,id:String,version:String):MiniSharedTechBaseMaterial {
@@ -187,8 +232,9 @@ object MiniPrivateHistory {
         return sharedTechBaseCodeMaterial(c,choice.id,choice.version)
     }
 
-    private fun sharedTechBaseRead(c:Context,maker:String?,model:String?,resource:String,expectedId:String?=null):MiniSharedTechBaseMaterial{
-        val credential=sharedReaderCredential(c)
+    private fun sharedTechBaseRead(c:Context,maker:String?,model:String?,resource:String,expectedId:String?=null,
+        credential:Pair<String,String> = sharedReaderCredential(c)):MiniSharedTechBaseMaterial{
+        requireSharedReaderCredential(c,credential)
         fun current()=requireSharedReaderCredential(c,credential)
         val response=request(resource,credential.first,maxResponse=16384)
         require(response.getString("accountId")==credential.second)
@@ -232,13 +278,15 @@ object MiniPrivateHistory {
             val p=prefs(c);val previous=p.getString("account","").orEmpty()
             if(previous.isNotEmpty()&&previous!=account&&outbox(c).length()>0)return false
             if(!p.edit().putString("account",account).putString("key",key).putLong("expiry",expiry).commit())return false
+            MiniExactFaultCache.clear(c)
+            MiniOfflineDtcStore.clear(c)
         }
         schedule(c);return true
     }
     // Never transfer unsent history to a different account.
     fun unlink(c:Context):Boolean=synchronized(lock){
         if(outbox(c).length()>0)return@synchronized false
-        prefs(c).edit().remove("account").remove("key").remove("expiry").commit()
+        prefs(c).edit().remove("account").remove("key").remove("expiry").commit().also{if(it){MiniExactFaultCache.clear(c);MiniOfflineDtcStore.clear(c)}}
     }
     enum class Saved { QUEUED, NOT_LINKED, EXPIRED, FULL_OR_INVALID }
     fun save(c:Context,id:String,observedAt:Long,kind:VehicleKind,route:AutocomRecordedRoute,format:AutocomRecordedFormat,

@@ -3,6 +3,8 @@ import { z } from 'zod';
 import type { Db, Queryable } from '../db/index.ts';
 import { bad, conflict, forbidden, notFound, parse, HttpError, type Router, type Ctx, type AuthedCtx } from '../http/router.ts';
 import { config } from '../config.ts';
+import {parseMiniOfflineDtcScope,buildMiniOfflineDtcPack} from '../domain/miniOfflineDtcPack.ts';
+import {readPublishedDtc, OfflineDtcSourceOverflow} from '../domain/sharedDtcCatalog.ts';
 import { searchTechBaseDtc } from '../http/techBaseDtcRoutes.ts';
 import { registerMiniSharing } from './miniSharing.ts';
 import { makeTechFolderDirectory } from '../domain/techBaseFolderRegistry.ts';
@@ -205,6 +207,24 @@ export function registerMiniSubscriptions(r:Router,db:Db){
       return read(user.roles,sub,q);
     });
   };
+  r.get('/api/mini/techbase/offline-dtc',false,async(c:Ctx)=>{
+    requireEnabled();
+    if(process.env.MINI_TECHBASE_OFFLINE_DTC_ENABLED!=='true')throw notFound('Офлайн-пакеты ещё недоступны');
+    return db.tx(async(q)=>{
+      const sub=await credential(q,c);
+      if(!active(sub))throw forbidden('Нет действующей подписки');
+      const user=await q.one<{roles:string[]}>("select roles from users where id::text=$1 and status='active' and deleted_at is null",[sub.owner_id]);
+      if(!user||!Array.isArray(user.roles)||!techBaseAudience(user.roles).includes('driver'))throw forbidden();
+      const scope=parseMiniOfflineDtcScope(c.query);
+      try{
+        const rows=await readPublishedDtc(q,user.roles,{audience:'driver',vehicle:scope,exactOfflineVehicle:true});
+        return buildMiniOfflineDtcPack(rows,scope,sub.account_id,new Date(sub.expires_at).getTime());
+      }catch(e){
+        if(e instanceof OfflineDtcSourceOverflow)throw conflict('mini_offline_pack_size','Пакет превышает размер для офлайн-загрузки');
+        throw e;
+      }
+    });
+  });
   r.get('/api/mini/techbase/structure',false,async(c:Ctx)=>withTechBaseMaster(c,(roles,sub)=>{
     if(!miniSharedTechBaseEnabled())throw notFound('Структура ТехБазы ещё недоступна');
     if([...c.query.keys()].length)throw bad('Структура не принимает параметры');
