@@ -33,6 +33,8 @@ try {
      const query=url.searchParams.get('q');
      return json(query==='закрыто'?{available:false,items:[]}:{available:true,items:query==='нет детали'?[]:[item]});
     }
+    // The shared layout loads public legal copy independently of the storefront.
+    if(path==='/api/legal')return json({});
     if(path==='/api/health')return json({ok:true,sandbox:true});
     if(path.startsWith('/api/'))return r.abort();
     const file=resolve(root,path==='/'?'index.html':'.'+path);
@@ -59,7 +61,7 @@ try {
    assert.deepEqual(publicReads.map(x=>x.query),['','нет детали','закрыто']);
    assert.ok(publicReads.every(x=>!x.headers.cookie&&!x.headers.authorization));
    assert.deepEqual(await page.evaluate(()=>window.previewReads),['omit','omit','omit']);
-   assert.ok(api.every(x=>x.method==='GET'&&x.origin===origin&&['/api/public/shop','/api/health'].includes(x.path)),JSON.stringify(api.map(x=>[x.origin,x.path,x.method])));
+   assert.ok(api.every(x=>x.method==='GET'&&x.origin===origin&&['/api/public/shop','/api/health','/api/legal'].includes(x.path)),JSON.stringify(api.map(x=>[x.origin,x.path,x.method])));
    assert.deepEqual(errors,[]);
    console.log('PASS isolated anonymous shop preview',width,height);
   }finally{await ctx.close();}
