@@ -3,12 +3,18 @@ package ru.traksos.minidiagnostic
 data class MiniScanBlock(
     val id:String, val title:String, val codes:List<String>, val complete:Boolean,
     val refused:Boolean=false, val linkOnly:Boolean=false, val responded:Boolean=complete || codes.isNotEmpty(),
-    val networkSystem:TruckSystem?=null, val faultSpns:Set<Int> = emptySet()
+    val networkSystem:TruckSystem?=null, val faultSpns:Set<Int> = emptySet(),
+    val activeResult:String?=null, val storedResult:String?=null
 ) {
     val summary get()=when {
         refused -> "Отказ в чтении"
         !responded -> "Ответ не подтверждён"
         linkOnly -> "Есть связь · ошибки не читались"
+        activeResult!=null -> buildList {
+            if(!complete)add("Чтение не завершено")
+            add("Активные · $activeResult")
+            if(storedResult!=null)add("Сохранённые · $storedResult")
+        }.joinToString("\n")
         !complete && codes.isEmpty() -> "Ошибки не прочитаны"
         !complete -> "Неполный ответ · кодов ${codes.size}"
         codes.isEmpty() -> "Ошибок нет"
@@ -29,18 +35,49 @@ internal val AddressedFaultProfile.screenName get()=when(this){
     AddressedFaultProfile.EAPU -> "Подготовка сжатого воздуха"
 }
 
-internal fun miniScanSystem(source:Int)=when(source){
-    0 -> TruckSystem.ENGINE
-    3 -> TruckSystem.TRANSMISSION
-    11 -> TruckSystem.BRAKES
-    23 -> TruckSystem.INSTRUMENTS
-    else -> TruckSystem.UNKNOWN
+// Allison 6th Generation Controls Datalink Communications, 2022-04-14,
+// J1939 Source Address Listing, p.40. Decimal preferred addresses only.
+// These labels describe a likely role, never establish ECU identity or a route.
+private data class MiniSourceRole(val title:String,val system:TruckSystem=TruckSystem.UNKNOWN)
+private val miniSourceRoles=mapOf(
+    0 to MiniSourceRole(TruckSystem.ENGINE.title,TruckSystem.ENGINE),
+    3 to MiniSourceRole(TruckSystem.TRANSMISSION.title,TruckSystem.TRANSMISSION),
+    4 to MiniSourceRole("Вторая коробка передач",TruckSystem.TRANSMISSION),
+    5 to MiniSourceRole("Селектор передач"),
+    6 to MiniSourceRole("Дополнительный селектор передач"),
+    7 to MiniSourceRole("Отбор мощности",TruckSystem.BODY),
+    11 to MiniSourceRole(TruckSystem.BRAKES.title,TruckSystem.BRAKES),
+    15 to MiniSourceRole("Моторный тормоз",TruckSystem.RETARDER),
+    16 to MiniSourceRole("Замедлитель трансмиссии",TruckSystem.RETARDER),
+    17 to MiniSourceRole("Круиз-контроль"),
+    23 to MiniSourceRole(TruckSystem.INSTRUMENTS.title,TruckSystem.INSTRUMENTS),
+    24 to MiniSourceRole("Регистратор поездок"),
+    33 to MiniSourceRole("Управление кузовом",TruckSystem.BODY),
+    39 to MiniSourceRole("Бортовой компьютер"),
+    40 to MiniSourceRole("Дисплей кабины"),
+    41 to MiniSourceRole("Выпускной тормоз",TruckSystem.RETARDER),
+    42 to MiniSourceRole("Контроль дистанции"),
+    43 to MiniSourceRole("Бортовая диагностика"),
+    45 to MiniSourceRole("Система длительного торможения",TruckSystem.RETARDER),
+    49 to MiniSourceRole("Управление кабиной"),
+    50 to MiniSourceRole("Дополнительный блок кабины"),
+    61 to MiniSourceRole("Очистка выхлопных газов",TruckSystem.AFTERTREATMENT),
+    90 to MiniSourceRole("Управление силовым агрегатом"),
+    232 to MiniSourceRole("Обработка изображения передней камеры")
+)
+internal fun miniScanSystem(source:Int)=miniSourceRoles[source]?.system ?: TruckSystem.UNKNOWN
+
+private fun List<CdpJ1939EcuReply>.readStatus():String {
+    val reply=singleOrNull() ?: return if(isEmpty())"нет ответа" else "неоднозначный ответ"
+    if(reply.unresolvedRecords!=0 || !CdpFieldDiagnostic.completeRecords(reply))
+        return if(reply.codes.isEmpty())"не расшифрованы" else "неполный ответ, кодов ${reply.codes.size}"
+    return if(reply.codes.isEmpty())"нет" else reply.codes.size.toString()
 }
 
 internal fun miniScanRows(route:CdpJ1939Route,active:CdpJ1939Reply?,stored:CdpJ1939Reply?,
                          includeStored:Boolean,closed:Boolean):List<MiniScanBlock>{
     val now=(active as? CdpJ1939Reply.Data)?.ecus.orEmpty()
-    val past=(stored as? CdpJ1939Reply.Data)?.ecus.orEmpty()
+    val past=(stored.takeIf{includeStored} as? CdpJ1939Reply.Data)?.ecus.orEmpty()
     return (now+past).map{it.source}.distinct().map { source ->
         val system=miniScanSystem(source)
         val a=now.filter{it.source==source}
@@ -53,9 +90,10 @@ internal fun miniScanRows(route:CdpJ1939Route,active:CdpJ1939Reply?,stored:CdpJ1
                 "$state · ${help.code}\n${help.title}\n${help.meaning}"
             }}
         }
-        MiniScanBlock("${route.name}/$source",if(system==TruckSystem.UNKNOWN)"Блок №$source" else system.title,
+        MiniScanBlock("${route.name}/$source",miniSourceRoles[source]?.title ?: "Блок №$source",
             codes,complete,responded=true,networkSystem=system,
-            faultSpns=(a+b).flatMap{ecu->ecu.codes.map{it.spn}}.toSet())
+            faultSpns=(a+b).flatMap{ecu->ecu.codes.map{it.spn}}.toSet(),
+            activeResult=a.readStatus(),storedResult=if(includeStored)b.readStatus() else null)
     }
 }
 
@@ -72,6 +110,7 @@ internal fun miniScanSummary(rows:List<MiniScanBlock>,profiles:List<AddressedFau
         if(faults>0)add("Найдено ошибок · $faults")
         if(checked.size>read)add("Не удалось прочитать полностью · "+(checked.size-read))
         if(missing>0)add("Не проверено · $missing")
+        if(rows.any{it.activeResult!=null})add("Названия блоков определены по адресу и могут отличаться.")
     }.joinToString("\n")
 }
 
