@@ -2,6 +2,7 @@ import http from 'node:http';
 import { config } from './config.ts';
 import { createDb } from './db/index.ts';
 import { migrate } from './db/migrate.ts';
+import { prepareSandboxShop } from './services/sandboxShop.ts';
 import { createApp } from './app.ts';
 import { createSms } from './providers/sms.ts';
 import { sendInsuranceReminders } from './services/insuranceReminders.ts';
@@ -26,7 +27,10 @@ if (applied.length) console.log('Миграции:', applied.join(', '));
 // Real acquiring/payouts are deliberately disconnected: TrakSOS chose Tochka.
 // The sandbox uses the same payment interface, but persists fake state in its
 // own PostgreSQL database so a restart cannot erase holds or duplicate payouts.
-if (config.sandboxInstance) await prepareSandboxMockDb(db);
+if (config.sandboxInstance) {
+  await prepareSandboxMockDb(db);
+  await prepareSandboxShop(db);
+}
 const payments = config.sandboxInstance
   ? new PersistentSandboxMockProvider(db, config.publicUrl)
   : new MockProvider(config.publicUrl);

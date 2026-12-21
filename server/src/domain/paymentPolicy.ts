@@ -5,11 +5,15 @@ export function legacyCashFixtureEnabled(env: NodeJS.ProcessEnv = process.env): 
   return env.NODE_ENV !== 'production' && env.TRAKSOS_LEGACY_CASH_FIXTURES === '1';
 }
 
-/** Shop remains closed on production and real sandbox until a separately approved release.
- * Old SQL settings cannot re-open it. Only disposable, non-production tests opt in.
+/** The hosted test shop requires the independent sandbox AND mock providers.
+ * Neither a restored setting nor a development fixture opens the public shop.
  */
+export function sandboxShopEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env.TRAKSOS_SANDBOX_SHOP === 'true' && isolatedSandboxMockEnabled(env);
+}
+
 export function shopFixtureEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
-  return env.NODE_ENV !== 'production' && env.TRAKSOS_SHOP_FIXTURES === '1';
+  return sandboxShopEnabled(env) || (env.NODE_ENV !== 'production' && env.TRAKSOS_SHOP_FIXTURES === '1');
 }
 
 /** Legacy non-production E2E only: no live bank has been connected.
