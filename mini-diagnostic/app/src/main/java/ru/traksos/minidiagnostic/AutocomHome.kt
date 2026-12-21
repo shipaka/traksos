@@ -706,6 +706,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     val scan=remember(kind,makerName,family,readYear,vehicleAlias,selected,adapterKind){
         MiniScanState().apply { routes=MiniReadModels.routes(truck) }
     }
+    // The intent lives only until the explicit year selection is recomposed.
+    // In particular, do not persist a pending operation with the saved vehicle.
+    var yearStart by remember(tab,step,kind,makerName,family,vehicleAlias,selected,adapterKind,advanced,foreground){
+        mutableStateOf<MiniManualChoice?>(null)
+    }
     var system by rememberSaveable { mutableStateOf(TruckSystem.UNKNOWN) }
     var ecuGroup by remember(kind,makerName,family,readYear,system,vehicleAlias){mutableStateOf(suggestedNetworkGroup(system.name))}
     var feature by rememberSaveable { mutableStateOf(MiniDiagnosticFunction.ERRORS) }
@@ -1029,6 +1034,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             if(event==Lifecycle.Event.ON_START){foreground=true;bluetoothHealth=currentHealth()}
             if(event==Lifecycle.Event.ON_STOP){
                 foreground=false
+                yearStart=null
                 if(lastMode!="link"&&busy){
                     cancelProbe("APP_BACKGROUND")
                     status=lastReport+"\n"+if(lastMode in listOf("j1939bench","j1939pilot","mp3snapshot"))
@@ -1604,12 +1610,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                          }else if(selected!=null && bluetoothHealth==MiniBluetoothHealth.READY && allowed()){
                             if(selected?.let{CdpAdapterDiscovery.hint(runCatching{it.name}.getOrNull())!=CdpFamilyHint.UNKNOWN}==true){
             if(advanced){
-                                Button(onClick={groupOnly=false;selectedRead=null;readChoice=TruckReadChoice.automatic;confirmedRoutes=emptyList();includeStoredPilot=false;seriesChoice=null; includeParameterPilot=false;extraMode=null;j1939PilotConfirm=true},enabled=!journalExporting&&!parameterRecording&&ownedLink.phase !in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED),modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Автоматический поиск J1939")}
                                 OutlinedButton(onClick={kind=VehicleKind.TRUCK;step=MiniMobileStep.VEHICLE},enabled=!busy&&!journalExporting&&!parameterRecording,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Вручную · марка, модель и год")}
-                                OutlinedButton(onClick={faultSelection=null;faultChoice=null;faultConfirmed=false;faultBatch=false;faultVehicle=AddressedVehicle.ACTROS_MP3_2013},enabled=!busy&&!journalExporting&&!parameterRecording,modifier=Modifier.fillMaxWidth()){Text("Actros MP3 · ошибки одного блока")}
-                                OutlinedButton(onClick={mpChoice=null;mpCheckOnly=false;mpPicker=true},enabled=!journalExporting&&!parameterRecording,modifier=Modifier.fillMaxWidth()){Text("Actros MP3 · параметры Bluetooth")}
-                                OutlinedButton(onClick={groupOnly=false;selectedRead=null;readChoice=TruckReadChoice.automatic;confirmedRoutes=emptyList();includeStoredPilot=false;seriesChoice=null;includeParameterPilot=true;extraMode=ExtraSnapshot.SCANIA;j1939PilotConfirm=true},enabled=!journalExporting&&!parameterRecording,modifier=Modifier.fillMaxWidth()){Text("Scania EMS S8 · параметры Bluetooth")}
-                                Text("Только J1939, не универсальная диагностика. Для Actros MP2/MP3, старых Iveco и других OEM-систем сначала уточните диагностическую линию и профиль.",style=MaterialTheme.typography.bodySmall)
                                 OutlinedButton(onClick={kwpVehicleSearchOpen=true},enabled=!journalExporting&&!parameterRecording,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Подбор протокола по марке · K-Line / KWP (справочно)")}
             }
                             }
@@ -1820,18 +1821,6 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     OutlinedButton(onClick={cancelProbe()},modifier=Modifier.fillMaxWidth()){Text("Отменить чтение")}
                     J1939SnapshotPanel(snapshots)
                 } else {
-                    if(selected?.let{CdpAdapterDiscovery.hint(runCatching{it.name}.getOrNull())!=CdpFamilyHint.UNKNOWN}==true &&
-                        bluetoothHealth==MiniBluetoothHealth.READY && allowed()){
-                        Button(onClick={
-                            groupOnly=false;selectedRead=null;readChoice=TruckReadChoice.automatic
-                            confirmedRoutes=emptyList()
-                            includeStoredPilot=false
-                            seriesChoice=null; includeParameterPilot=false;extraMode=null
-                            j1939PilotConfirm=true
-                        },enabled=!busy&&!journalExporting&&!parameterRecording&&ownedLink.phase!=MiniSppPhase.CONNECTING,
-                            modifier=Modifier.fillMaxWidth()){Text("Автопоиск J1939 без выбора модели")}
-                        Text("Экспериментальный опрос сети. Выбранный блок не ограничивает список ответов.",style=MaterialTheme.typography.bodySmall)
-                    }
                     if(lastMode=="j1939pilot" && lastReport.isNotBlank()){
                         Text("Последний сеанс J1939",fontWeight=FontWeight.Bold)
                         DiagnosticReportText(lastReport)
@@ -1925,14 +1914,34 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     }
                 }
             }
+            val canStartFromYear=scanReady && selected!=null && !advanced && foreground &&
+                !busy && !lastVehicleSaving && !journalExporting && !parameterRecording && !journalClearConfirm
             Text("3. Год выпуска",fontWeight=FontWeight.Bold)
+            if(canStartFromYear && family!=null){
+                Text("Выберите год, чтобы начать чтение машины.",fontWeight=FontWeight.Medium)
+                Text(miniReadSafety,style=MaterialTheme.typography.bodySmall)
+            }
             OutlinedButton(onClick={yearPicker=true},enabled=!busy&&!lastVehicleSaving&&family!=null,
                 modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
                 Text(readYear?.toString() ?: "Выбрать год")
             }
-            if(yearPicker) MiniSelectionDialog("Год выпуска",MiniReadModels.years(makerName,family),readYear,{it.toString()},
-                onSelect={readYear=it;yearPicker=false},onClose={yearPicker=false})
+            if(yearPicker) MiniSelectionDialog(if(canStartFromYear)"Год выпуска · выбор запустит чтение" else "Год выпуска",
+                MiniReadModels.years(makerName,family),readYear,{it.toString()},
+                onSelect={year->
+                    yearPicker=false
+                    readYear=year
+                    yearStart=if(canStartFromYear)MiniSelectedRead.truck(kind,maker,family,year,null)?.let{MiniManualChoice(it)} else null
+                },onClose={yearPicker=false})
             if(advanced){
+            if(truck?.addressedProfiles()?.isNotEmpty()==true){
+                OutlinedButton(onClick={mpChoice=null;mpCheckOnly=false;mpPicker=true},enabled=!journalExporting&&!parameterRecording,modifier=Modifier.fillMaxWidth()){Text("Actros MP3 · параметры Bluetooth")}
+            }
+            if(truck!=null && truck.make=="Scania" && manualRead!=null){
+                OutlinedButton(onClick={openSelectedNetwork(truck,manualRead,ExtraSnapshot.SCANIA)},
+                    enabled=scanReady&&!busy&&!journalExporting&&!parameterRecording,modifier=Modifier.fillMaxWidth()){
+                    Text("Scania EMS S8 · параметры Bluetooth")
+                }
+            }
             if(manualRead!=null){
                 WorkshopDisclosure("Прямое чтение и разъёмы",showVehicleReads,!busy&&!lastVehicleSaving&&!journalExporting){showVehicleReads=!showVehicleReads}
             }
@@ -2052,10 +2061,20 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }
         }
         if(kind==VehicleKind.TRUCK){
-            if(truck!=null && !advanced && scanReady)Text(miniReadSafety,style=MaterialTheme.typography.bodySmall)
-            Button(onClick={openMachine(true)},enabled=truck!=null&&!busy&&!lastVehicleSaving&&!journalExporting,
+            val request=yearStart
+            LaunchedEffect(request){
+                if(request!=null){
+                    yearStart=null
+                    if(request.consume(truck,scanReady && selected!=null && foreground && !advanced &&
+                        !busy && !lastVehicleSaving && !journalExporting && !parameterRecording && !journalClearConfirm &&
+                        tab==MiniMobileTab.DIAGNOSTICS && step==MiniMobileStep.VEHICLE)){
+                        openMachine(true)
+                    }
+                }
+            }
+            Button(onClick={openMachine(true)},enabled=request==null&&truck!=null&&!busy&&!lastVehicleSaving&&!journalExporting,
                 modifier=Modifier.fillMaxWidth().heightIn(min=54.dp)){Text(if(advanced)"Инструменты диагностики" else "Читать машину")}
-            if(truck!=null && !advanced){
+            if(request==null && truck!=null && !advanced && !scanReady){
                 MiniMachineOptions(truck,scan,!busy&&!lastVehicleSaving&&!journalExporting&&!parameterRecording&&!journalClearConfirm,scanReady){
                     openMachine(false)
                     startBlock(truck,it)
@@ -2244,9 +2263,18 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                         }
                     }
                 }
-                if(!busy && scan.focus==null){
+                if(!busy && scan.focus==null && scan.started && scan.parameterReport.isBlank()){
+                    var pickBlock by remember(scan){mutableStateOf(false)}
+                    val canPick=!lastVehicleSaving&&!journalExporting&&!parameterRecording&&!journalClearConfirm
+                    TextButton(onClick={pickBlock=true},enabled=canPick,modifier=Modifier.fillMaxWidth()){Text("Выбрать блок")}
+                    if(pickBlock)MiniBlockPicker(truck,canPick,{pickBlock=false},{pickBlock=false;scan.networkChoice=it}){
+                        pickBlock=false
+                        startBlock(truck,it)
+                    }
+                }
+                if(!busy && scan.focus==null && (!scan.started || scan.parameterReport.isNotBlank())){
                     if(scan.parameterReport.isNotBlank()){
-                        Text("Последний опрос сети J1939",fontWeight=FontWeight.Bold)
+                        Text("Последний опрос",fontWeight=FontWeight.Bold)
                         DiagnosticReportText(scan.parameterReport)
                     }
                     MiniMachineOptions(truck,scan,!lastVehicleSaving&&!journalExporting&&!parameterRecording&&!journalClearConfirm,scanReady){
