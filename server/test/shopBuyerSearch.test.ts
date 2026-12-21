@@ -31,5 +31,21 @@ test('shop ranks full articles before text matches and filters stock before pagi
     const search=async(q:string)=>ok(await t.api('GET','/api/shop/search?includeKits=1&q='+encodeURIComponent(q),undefined,client.token));
     assert.ok((await search('фонари')).items.some((item:any)=>item.article==='ZX.78123'));
     assert.ok((await search('набор дорожный')).items.some((item:any)=>item.isKit));
+    const vehicle=ok(await t.api('POST','/api/vehicles',{brand:'КамАЗ',model:'54901',year:2022},client.token));
+    const scope='vehicleId='+vehicle.id;
+    assert.equal((await find(scope)).total,0);
+    const body={target:{kind:'vehicle',id:vehicle.id},productIds:[first.items[0].id]};
+    const review=(action:string,revision?:string)=>t.api('POST','/api/admin/shop/fitments',
+      {...body,action,revision,evidence:'Учебный каталог'},admin.token);
+    const preview=ok(await review('preview'));
+    ok(await review('confirm',preview.revision));
+    assert.equal((await review('confirm',preview.revision)).status,409);
+    const scoped=await find(scope+'&category=light');
+    assert.equal(scoped.total,1);
+    assert.equal(scoped.items[0].fitConfirmed,true);
+    assert.equal(scoped.items[0].id,first.items[0].id);
+    assert.equal((await find('')).total,3);
+    ok(await review('remove',ok(await review('preview')).revision));
+    assert.equal((await find(scope)).total,0);
   }finally{await t.close();}
 });

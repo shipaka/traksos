@@ -178,3 +178,8 @@ main.shop-buyer {
   .shop-portal:is(:hover,:focus-visible) span b {transform:translateX(4px)}
   .shop-buyer .shop-quick button:active {transform:scale(.97)}
 }
+.shop-buyer .shop-scope {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; background:#0c1c30; padding:4px; border-radius:15px}
+.shop-buyer .shop-scope button {min-height:44px; padding:6px; border:0; border-radius:12px; font-size:14px; font-weight:700; color:#d5e7f8; background:none}
+.shop-buyer .shop-scope button[aria-pressed=true] {color:#052d32; background:#7ce6ce; opacity:1}
+.shop-buyer .shop-fit-ok {display:inline-block; background:#d5f8ec; color:#0a5641; padding:4px 8px; border-radius:9px; font-size:12px; font-weight:700; margin:4px 0}
+.shop-cover {display:grid;place-items:center;overflow:hidden;border-radius:12px;width:56px;height:56px}

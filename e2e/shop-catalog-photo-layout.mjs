@@ -46,6 +46,7 @@ try {
     return r.fulfill({path:file,contentType:mime[extname(file)]}).catch(()=>r.fulfill({status:404}));
    });
    await page.goto(origin+'/#/shop');
+   await page.locator('a[href="#/shop/parts"]').click();
    const find=page.getByRole('searchbox',{name:'Поиск запчастей по названию или артикулу'});
    await find.fill('деталь');
    for(const [key,width,height] of cases){
@@ -59,7 +60,7 @@ try {
     },'Добавить: '+product.name);
     const card=page.locator('.card').filter({has:add});
     await card.getByText(product.article,{exact:false}).waitFor();
-    await card.getByText('под заказ · от 999 дн.',{exact:true}).waitFor();
+    await card.getByText('Под заказ · от 999 дн.',{exact:true}).waitFor();
     if(width){
      const img=card.locator('img');
      await page.waitForFunction(({id,width,height})=>{
@@ -70,7 +71,7 @@ try {
      },{id:product.id,width,height});
      assert.equal(await img.evaluate(x=>getComputedStyle(x).objectFit),'contain');
     }else{
-     await card.getByText('🔧',{exact:true}).waitFor();
+     await card.locator('.shop-thumb svg').waitFor();
      assert.equal(await card.locator('img').count(),0);
     }
     const bounds=await card.evaluate(el=>{

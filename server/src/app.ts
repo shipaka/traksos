@@ -83,6 +83,7 @@ import { PartnerFinance } from './services/partnerFinance.ts';
 import { InsuranceQuoteFlow } from './services/insuranceQuoteFlow.ts';
 import { PrivacyService } from './services/privacy.ts';
 import { StandingService } from './services/standing.ts';
+import {reviewShopFitment,resolveShopTarget} from './services/shopFitment.ts';
 import { ShopService } from './services/shop.ts';
 import { ShopCourierDeliveries } from './services/shopCourierDeliveries.ts';
 import { ShopCatalogService } from './services/shopCatalog.ts';
@@ -1167,7 +1168,13 @@ export function createApp(d: Deps) {
   // The legacy full catalog endpoint remains for older APK versions. New clients
   // request light configuration then load only one page of products at a time.
   r.get('/api/shop', true, (c: AuthedCtx) => shop.catalog(c.query.get('light') === '1'));
-  r.get('/api/shop/search', true, (c: AuthedCtx) => {
+  const shopTarget=(c:AuthedCtx)=>resolveShopTarget(d.db,c.user,c.query,id=>centers.booking(c.user,id));
+  r.post('/api/admin/shop/fitments',['admin'],(c:AuthedCtx)=>reviewShopFitment(d.db,c.user,c.body));
+  r.get('/api/shop/availability',true,async(c:AuthedCtx)=>{
+    const ids=parse(z.array(z.string().uuid()).min(1).max(24),(c.query.get('ids')??'').split(','));
+    return shop.availability(ids,await shopTarget(c));
+  });
+  r.get('/api/shop/search', true, async (c: AuthedCtx) => {
     const optionalNumber=(key:string)=>c.query.has(key)?Number(c.query.get(key)):undefined;
     const technical=parse(shopTechnicalFilter,{
       voltage:optionalNumber('voltage'),contactCount:optionalNumber('contactCount'),
@@ -1175,13 +1182,13 @@ export function createApp(d: Deps) {
     });
     return shop.search(c.query.get('q')??'',c.query.get('category')??'',
       Number(c.query.get('page')??'0'),Number(c.query.get('limit')??'24'),technical,
-      c.query.get('inStock')==='1',c.query.get('includeKits')==='1');
+      c.query.get('inStock')==='1',c.query.get('includeKits')==='1',await shopTarget(c));
   });
-  r.get('/api/shop/selection', true, (c: AuthedCtx) => {
+  r.get('/api/shop/selection', true, async (c: AuthedCtx) => {
     const raw = c.query.get('ids') ?? '';
     const ids = raw.split(',').filter(Boolean).slice(0, 50);
     if (ids.some((id) => !z.string().uuid().safeParse(id).success)) throw bad('bad_ids', 'Неверный артикул товара');
-    return shop.selection(ids);
+    return shop.selection(ids,await shopTarget(c));
   });
   r.get('/api/shop/index/manifest', true, () => shop.indexManifest());
   r.get('/api/shop/index/page', true, (c: AuthedCtx) => {
@@ -1259,6 +1266,7 @@ export function createApp(d: Deps) {
   });
   r.get('/api/shop/products/:id/photo', false, async (c: Ctx) => { const f = await shop.photo(c.params.id); return new Raw(f.mime, f.body, { 'cache-control': 'public, max-age=86400' }); });
   r.post('/api/shop/orders', true, (c: AuthedCtx) => shop.order(c.user, parse(z.object({
+    requireFitment:z.boolean().optional(),
     items: z.array(z.object({ productId: z.string().uuid(), qty: z.number().int().min(1).max(99) })).min(1).max(50),
     delivery: z.enum(['pickup', 'delivery', 'master']), address: z.string().max(300).nullable().optional(), orderId: z.string().uuid().nullable().optional(),
     payment: z.enum(['on_receipt', 'invoice']).optional(), comment: z.string().max(500).nullable().optional(),

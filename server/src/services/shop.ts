@@ -1,5 +1,7 @@
 // Магазин: товары добавляет админ вручную; клиент — корзина и заказ; админ ведёт заказы и может закрыть магазин одной кнопкой.
 
+import {fitColumn,matchedIds,type ShopTarget} from './shopFitment.ts';
+import {shopOffers} from './shopOffers.ts';
 import { createHash } from 'node:crypto';
 import { shopSearchPlan } from '../domain/shopSearchTerms.ts';
 import type { Db } from '../db/index.ts';
@@ -239,13 +241,17 @@ export class ShopService {
   }
 
   /** Paginated live stock/price results. Never download the entire shop for a search. */
-  async search(q = '', category = '', page = 0, limit = 24, technical:ShopTechnicalFilter={}, inStock=false, includeKits=false) {
+  async search(q = '', category = '', page = 0, limit = 24, technical:ShopTechnicalFilter={}, inStock=false, includeKits=false,target?:ShopTarget) {
     const setting = await this.settings.get('shop');
     if (!setting.enabled) return { items: [], total: 0, page: 0, limit: 24, technicalFilterVersion:1 };
     const safePage = Number.isFinite(page) ? Math.max(0, Math.min(1000, Math.floor(page))) : 0;
     const take = Number.isFinite(limit) ? Math.max(1, Math.min(48, Math.floor(limit))) : 24;
     const params: unknown[] = [];
     const filters = ['active=true'];
+    if(target){
+      params.push(target.id);
+      filters.push(`exists(select 1 from shop_fitments f where f.${fitColumn(target)}=$1 and f.product_id=shop_products.id)`);
+    }
     if(!includeKits)filters.push('is_kit=false');
     if(category!=='traksos')filters.push("category<>'traksos'");
     if(inStock)filters.push('stock>0');
@@ -302,17 +308,31 @@ export class ShopService {
     if(technicalPredicate)filters.push(technicalPredicate);
     const where = filters.join(' and ');
     const total = await this.db.one<{ n: number }>(`select count(*)::int as n from shop_products where ${where}`, params);
-    const rows = await this.db.query(`select ${this.cols} from shop_products where ${where}
+    const rows = await this.db.query(`select ${this.cols},
+      (select g.id from shop_product_gallery g where g.product_id=shop_products.id and g.state='published'
+       order by case g.angle when 'front' then 0 else 1 end,g.created_at,g.id limit 1) gallery_id
+      from shop_products where ${where}
       order by ${priority}sort, name, id limit $${params.length + 1} offset $${params.length + 2}`, [...params, take, safePage * take]);
-    return { items: rows.map(view), total: total?.n ?? 0, page: safePage, limit: take, technicalFilterVersion:1, inStockOnly:inStock };
+    return {items:rows.map(p=>({...view(p),galleryId:p.gallery_id??null,fitConfirmed:!!target})),
+      total:total?.n??0,page:safePage,limit:take,technicalFilterVersion:1,inStockOnly:inStock,
+      fitmentVersion:1,offersEnabled:!!shopOffers};
+  }
+
+  async availability(ids:string[],target?:ShopTarget){
+    if(!shopOffers||!(await this.settings.get('shop')).enabled)return {offers:[]};
+    const allowed=target?await matchedIds(this.db,target,ids):null;
+    const offers=await shopOffers(this.db,ids.filter(id=>!allowed||allowed.has(id)));
+    return {offers};
+
   }
 
   /** A small selection lookup keeps checkout lightweight and refreshes live prices. */
-  async selection(ids: string[]) {
+  async selection(ids: string[],target?:ShopTarget) {
     const setting = await this.settings.get('shop');
     if (!setting.enabled) return { products: [] };
     const rows = await this.db.query(`select ${this.cols} from shop_products where active=true and id=any($1::uuid[])`, [ids.slice(0, 50)]);
-    return { products: rows.map(view) };
+    const allowed=target?await matchedIds(this.db,target,ids):null;
+    return {products:rows.map(p=>({...view(p),fitConfirmed:allowed?.has(p.id)??false})),fitmentVersion:1};
   }
 
   /** Compact article/name index, without prices, private data or stock levels.
@@ -458,7 +478,7 @@ export class ShopService {
   }
 
   // ——— Клиент: заказ ———
-  async order(user: AuthUser, p: { items: { productId: string; qty: number }[]; delivery: 'pickup' | 'delivery' | 'master'; address?: string | null; orderId?: string | null; payment?: 'on_receipt' | 'invoice'; comment?: string | null; vehicleId?: string | null; garageTrailerId?: string | null }, idempotencyKey?: string) {
+  async order(user: AuthUser, p: { requireFitment?:boolean; items: { productId: string; qty: number }[]; delivery: 'pickup' | 'delivery' | 'master'; address?: string | null; orderId?: string | null; payment?: 'on_receipt' | 'invoice'; comment?: string | null; vehicleId?: string | null; garageTrailerId?: string | null }, idempotencyKey?: string) {
     if (!user.roles.some(r=>['client','driver','master','tow','service'].includes(r)))
       throw forbidden('Покупки доступны только в кабинете клиента или исполнителя ремонта');
     const requestKey=idempotencyKey?.trim()||null;
@@ -473,6 +493,7 @@ export class ShopService {
     if([...want.values()].some(qty=>!Number.isInteger(qty)||qty<1||qty>99))
       throw bad('bad_qty','Количество от 1 до 99');
     const requestHash=requestKey?createHash('sha256').update(JSON.stringify({
+      ...(p.requireFitment?{requireFitment:true}:{}),
       items:[...want.entries()].sort(([a],[b])=>a<b?-1:a>b?1:0),
       delivery:p.delivery,address:p.address?.trim()||null,
       orderId:p.delivery==='master'?p.orderId?.toLowerCase()||null:null,
@@ -549,6 +570,12 @@ export class ShopService {
       }
       const rows = await q.query<any>(`select id, name, brand, article, price, stock, active, lead_days from shop_products where id = any($1::uuid[]) for update`, [[...want.keys()]]);
       if (rows.length !== want.size || rows.some((r) => !r.active)) throw conflict('gone', 'Часть товаров уже недоступна — обновите корзину');
+      if(p.requireFitment){
+        const target:ShopTarget|undefined=p.vehicleId?{kind:'vehicle',id:p.vehicleId}:
+          p.garageTrailerId?{kind:'trailer',id:p.garageTrailerId}:undefined;
+        if(!target||(await matchedIds(q,target,[...want.keys()],true)).size!==want.size)
+          throw conflict('fitment_changed','Совместимость изменилась. Проверьте технику и состав корзины.');
+      }
       const items = rows.map((r) => {
         const qty = want.get(r.id)!;
         if (qty < 1 || qty > 99) throw bad('bad_qty', 'Количество от 1 до 99');

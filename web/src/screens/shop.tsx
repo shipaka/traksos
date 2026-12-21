@@ -231,6 +231,27 @@ function matchSection(key:string,title:string,input:string){
   return cleanSection(input).split(/\s+/).every(word=>text.includes(word));
 }
 
+function OfferHint({state,failed,loading}:{state?:string;failed:boolean;loading:boolean}){
+  if(!state&&!failed&&!loading)return null;
+  return <span className="note" role="status">{loading?'Проверяем склад поставщика…':
+    state==='available'?'Поставщик подтвердил остаток. Срок уточняется.':
+    state==='unavailable'?'У поставщика сейчас нет остатка.':'Остаток поставщика пока не подтверждён.'}</span>;
+}
+
+function GalleryCover({id,imageId,category}:{id:string;imageId:string;category:string}){
+  const node=useRef<HTMLSpanElement>(null);
+  const [visible,setVisible]=useState(false);
+  useEffect(()=>{
+    if(!node.current||!window.IntersectionObserver){setVisible(true);return;}
+    const watcher=new IntersectionObserver(rows=>{
+      if(rows.some(row=>row.isIntersecting)){setVisible(true);watcher.disconnect();}
+    });
+    watcher.observe(node.current);
+    return ()=>watcher.disconnect();
+  },[]);
+  return <span ref={node} className="shop-cover">{visible?<GalleryPhoto productId={id}
+    image={{id:imageId,angle:'other',width:56,height:56}} compact/>:<PartIcon kind={category}/>}</span>;
+}
 function CatalogThumb({ product }: { product: any }) {
   const src = product.hasPhoto ? photoUrl(product) : '';
   const [failedSrc, setFailedSrc] = useState('');
@@ -239,11 +260,12 @@ function CatalogThumb({ product }: { product: any }) {
     {src && failedSrc !== src
       ? <img src={src} alt="" loading="lazy" decoding="async" width={56} height={56}
           onError={() => setFailedSrc(src)} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+      : product.galleryId?<GalleryCover key={product.galleryId} id={product.id} imageId={product.galleryId} category={product.category}/>
       : <PartIcon kind={product.category}/>}
   </div>;
 }
 
-function GalleryPhoto({productId,image,admin=false,onReady,sourcePath}:{productId:string;image:GalleryImage;admin?:boolean;onReady?:()=>void;sourcePath?:string}){
+function GalleryPhoto({productId,image,admin=false,onReady,sourcePath,compact=false}:{compact?:boolean;productId:string;image:GalleryImage;admin?:boolean;onReady?:()=>void;sourcePath?:string}){
   const [url,setUrl]=useState<string|null>(null),[error,setError]=useState(''),[retry,setRetry]=useState(0);
   const token=getToken(),epoch=getSessionEpoch();
   useEffect(()=>{
@@ -257,6 +279,7 @@ function GalleryPhoto({productId,image,admin=false,onReady,sourcePath}:{productI
     window.addEventListener('traksos-auth-session-change',invalidate);
     return ()=>{alive=false;controller.abort();if(objectUrl)URL.revokeObjectURL(objectUrl);window.removeEventListener('traksos-auth-session-change',invalidate);};
   },[productId,image.id,admin,token,epoch,retry,sourcePath]);
+  if(compact)return url?<img src={url} alt="Фото детали" width={56} height={56} style={{objectFit:'contain'}}/>:<PartIcon kind="part"/>;
   return url?<img src={url} alt={galleryAngles[image.angle]} onLoad={onReady} style={{width:'100%',maxHeight:340,objectFit:'contain',borderRadius:8}}/>
     :<div className="stack"><Loading error={error||null}/>{error&&<button type="button" className="btn ghost small" onClick={()=>setRetry(x=>x+1)}>Повторить загрузку фото</button>}</div>;
 }
@@ -387,7 +410,7 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
   const contextSuffix = partsContextSuffix(params);
   useEffect(()=>setChoosing(false),[contextSuffix]);
   const contextualVehicle = useShopPrivateLoad<{vehicle:any}>(async () => ({
-    vehicle: contextBookingId ? (await get('/api/bookings/' + encodeURIComponent(contextBookingId)))?.vehicle ?? null
+    vehicle: contextBookingId ? await get('/api/bookings/' + encodeURIComponent(contextBookingId)).then(b=>b?.trailer??b?.vehicle??null)
       : contextTrailerId ? (await get('/api/me/mini-trailers')).items?.find((t:any)=>t.id===contextTrailerId&&!t.archived_at)??null
       : contextVehicleId ? (await get<any[]>('/api/vehicles')).find((v:any) => v.id === contextVehicleId) ?? null
       : null,
@@ -408,7 +431,7 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
         : !vehicle ? contextTrailerId ? 'Прицеп недоступен. Выберите другой прицеп в гараже.' : 'Машина недоступна. Выберите другую машину в гараже.'
         : vehicleLabel || (contextTrailerId ? 'Прицеп из гаража' : 'Автомобиль из заявки')}</span>
       {contextualVehicle.error && <button type="button" className="btn ghost small" onClick={contextualVehicle.reload}>{contextTrailerId ? 'Повторить проверку прицепа' : 'Повторить проверку машины'}</button>}
-      {c.data?.enabled && vehicle && <span className="note">Проверьте совместимость по VIN и агрегату.{contextBookingId?' Детали не добавляются в ремонт автоматически.':''}</span>}
+      {c.data?.enabled && vehicle && <span className="note">Только детали с подтверждённой применяемостью.{contextBookingId?' Детали не добавляются в ремонт автоматически.':''}</span>}
       {contextBookingId ? <a className="note" href={'#/booking/'+encodeURIComponent(contextBookingId)}>К заявке СТО</a>
         : hasGarageContext
           ? <a className="note" href={'#/garage/'+garageKey}>{contextTrailerId ? 'К карточке прицепа' : 'К карточке машины'}</a>
@@ -427,7 +450,9 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
   const [expandedTechnical,setExpandedTechnical]=useState<string|null>(null);
   const technicalQuery=new URLSearchParams(Object.entries(technical).filter(([,v])=>v!=='')).toString();
   const technicalActive=!!technicalQuery;
-  const liveOnly=lab||technicalActive||inStock;
+  const scoped=!!contextSuffix;
+  const liveOnly=scoped||lab||technicalActive||inStock;
+  const targetQuery=scoped?'&'+contextSuffix.slice(1):'';
   const selectCategory=(key:string)=>{setCat(lab?'traksos':key);setSectionTerm('');setPage(0);setPanel(null);};
   const clearFilters=()=>{selectCategory('all');setTechnical(emptyTechnical());setInStock(false);};
   useEffect(()=>setExpandedTechnical(null),[cat,technicalQuery]);
@@ -442,8 +467,7 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
       make:textPart(vehicle.brand),model:textPart(vehicle.model),
       year:/^\d{4}$/.test(String(vehicle.year??''))?String(vehicle.year):'',
     }:undefined;
-  const assistant=!lab&&!params.has('article')&&renderPartsAssistant?.(
-    garagePartVehicle,JSON.stringify([contextVehicleId,contextTrailerId,contextBookingId,garagePartVehicle]));
+
   const searchField=useRef<HTMLInputElement>(null);
   const [term, setTerm] = useState(article);
   const [debouncedTerm, setDebouncedTerm] = useState(article);
@@ -454,6 +478,10 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
   const chooseJargon=(query:string)=>{setTerm(query);setDebouncedTerm(query);setPage(0);searchField.current?.focus({preventScroll:true});};
   useEffect(() => { setTerm(article);setDebouncedTerm(article);setPage(0); }, [article]);
   const [page, setPage] = useState(0);
+  const assistant=!lab&&!params.has('article')&&(!scoped||vehicle)&&renderPartsAssistant?.(
+    scoped?{...(garagePartVehicle??{make:'',model:'',year:''}),searchCatalog:(q:string)=>{
+      clearFilters();chooseJargon(q);searchField.current?.scrollIntoView({block:'center'});
+    }}:undefined,JSON.stringify([contextVehicleId,contextTrailerId,contextBookingId,garagePartVehicle]));
   const [offlineVersion, setOfflineVersion] = useState(0);
   const [offlineNote, setOfflineNote] = useState('');
   const { busy: syncing, run: runSync } = useAction();
@@ -461,23 +489,31 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
     const t = setTimeout(() => { setDebouncedTerm(term); setPage(0); }, 280);
     return () => clearTimeout(t);
   }, [term]);
-  const search = useShopPrivateLoad<any>(() => c.data?.enabled && !example && safeSearch
-    ? get<any>(`/api/shop/search?q=${encodeURIComponent(debouncedTerm)}&category=${encodeURIComponent(cat)}&page=${page}&includeKits=1&${technicalQuery}${inStock?'&inStock=1':''}`).then(result=>{
+  const readyForSearch=!scoped||!!vehicle;
+  const search = useShopPrivateLoad<any>(() => c.data?.enabled && !example && safeSearch && readyForSearch
+    ? get<any>(`/api/shop/search?q=${encodeURIComponent(debouncedTerm)}&category=${encodeURIComponent(cat)}&page=${page}&includeKits=1${targetQuery}&${technicalQuery}${inStock?'&inStock=1':''}`).then(result=>{
+        if(scoped&&(result.fitmentVersion!==1||!Array.isArray(result.items)||result.items.some((p:any)=>p.fitConfirmed!==true)))
+          throw new Error('Сервер не подтвердил применяемость. Список скрыт.');
         if(technicalActive&&result.technicalFilterVersion!==1)throw new Error('Сервер пока не поддерживает технические фильтры');
         if(inStock&&result.inStockOnly!==true)throw new Error('Не удалось проверить наличие. Снимите фильтр или повторите поиск.');
         return result;
       })
     : Promise.resolve({ items: [], total: 0, page: 0, limit: 24 }),
-    [c.data?.enabled, cat, debouncedTerm, page, example,technicalQuery,inStock,safeSearch], (e) => e.type === 'shop');
-  const local = useLoad(() => safeSearch?searchOfflineParts(debouncedTerm, cat):Promise.resolve([]), [debouncedTerm, cat, offlineVersion,safeSearch]);
-  const localRefs = useLoad(() => safeSearch?searchOfflineReferences(debouncedTerm, cat):Promise.resolve([]), [debouncedTerm, cat, offlineVersion,safeSearch]);
+    [c.data?.enabled, cat, debouncedTerm, page, example,technicalQuery,inStock,safeSearch,contextSuffix,readyForSearch], (e) => e.type === 'shop');
+  const offerIds=search.data?.offersEnabled&&safeSearch&&readyForSearch&&!lab&&(cat!=='all'||debouncedTerm.trim())
+    ?search.data.items.slice(0,24).map((p:any)=>p.id).join(','):'';
+  const supply=useShopPrivateLoad<{offers:Array<{id:string;stock:string}>}>(()=>offerIds
+    ?get('/api/shop/availability?ids='+encodeURIComponent(offerIds)+targetQuery)
+    :Promise.resolve({offers:[]}),[offerIds,contextSuffix]);
+  const local = useLoad(() => safeSearch&&!liveOnly?searchOfflineParts(debouncedTerm, cat):Promise.resolve([]), [debouncedTerm, cat, offlineVersion,safeSearch,liveOnly]);
+  const localRefs = useLoad(() => safeSearch&&!liveOnly?searchOfflineReferences(debouncedTerm, cat):Promise.resolve([]), [debouncedTerm, cat, offlineVersion,safeSearch,liveOnly]);
   // A separate small result set for reviewed reference entries without live pricing.
   // Do not fetch it before a search/category selection or while the shop is closed.
   const references = useShopPrivateLoad<any>(() =>
     c.data?.enabled && !example && safeSearch && !liveOnly && (debouncedTerm.trim() || cat !== 'all')
       ? get(`/api/shop/catalog/search?q=${encodeURIComponent(debouncedTerm)}&category=${encodeURIComponent(cat)}`)
       : Promise.resolve({ enabled: false, items: [], total: 0 }),
-    [c.data?.enabled, debouncedTerm, cat, example,liveOnly,safeSearch]);
+    [c.data?.enabled, debouncedTerm, cat, example,liveOnly,safeSearch,contextSuffix]);
   if(example) return <main className="track-shop-home"><section className="card hi" aria-label="Учебный переход в магазин"><h1>Проверка поиска по артикулу</h1><p>Учебный артикул: <code>{article}</code></p><p>Это пример. Наличие и цена не запрашиваются.</p><a className="btn ghost small" href="#/techbase/master">Назад в ТехБазу</a></section></main>;
   const d = c.data;
   if (!d) return <main><Loading error={c.error} />
@@ -550,6 +586,11 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
         {contextualBanner}
         {d.note&&<span className="note">{d.note}</span>}
       </section>
+      {!lab&&<div className="shop-scope" role="group" aria-label="Применяемость">
+        <button type="button" aria-pressed={!scoped} onClick={()=>{if(scoped)go('shop/parts');else setChoosing(false);}}>Все запчасти</button>
+        <button type="button" aria-pressed={scoped} disabled={mode!=='client'||!!contextBookingId}
+          onClick={()=>setChoosing(!choosing)}>{contextBookingId?'По заявке':scoped?'Только для техники':'Для моей техники'}</button>
+      </div>}
       {vinTyped&&<p className="note" role="status">Для поиска по машине <a href="#/garage">выберите её в гараже</a>. VIN не отправляется как название детали.</p>}
       {suggestions.length>0&&<div className="row shop-suggest" aria-label="Подходящие разделы">
         {suggestions.map(([key,title])=><button type="button" className="chip" key={key}
@@ -619,7 +660,7 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
           (lab?'Устройства':cat==='all'?'Товары':d.categories[cat])+' · '+search.data.total:'Подбор деталей'}</strong>
         {(term||filtered)&&<button className="btn ghost small" onClick={()=>{clearFilters();chooseJargon('');}}>Сбросить поиск</button>}
       </div>
-      {!safeSearch?null:!liveOnly && !search.data && search.error && ((local.data?.length ?? 0) + (localRefs.data?.length ?? 0)) > 0 ? (
+      {!readyForSearch?<p className="note" role="status">Общая выдача скрыта, пока не проверена карточка.</p>:!safeSearch?null:!liveOnly && !search.data && search.error && ((local.data?.length ?? 0) + (localRefs.data?.length ?? 0)) > 0 ? (
         <div className="stack">
           <span className="note">Нет связи с каталогом. Показываем сохранённые названия и артикулы без цен и наличия. Для заказа нужен интернет.</span>
           {(local.data ?? []).map((p) => <div key={p.id} className="card" style={{ padding: 12 }}>
@@ -634,7 +675,7 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
         </div>
       ) : !search.data ? <><Loading error={search.error} />
         {search.error&&<button className="btn ghost small" onClick={search.reload}>Повторить поиск</button>}</> : !items.length ? (
-        <div className="empty">{references.data?.items?.length ? 'Товаров с подтверждённой ценой не найдено — ниже есть справочные позиции' : filtered || term ? 'По вашему запросу пока ничего не найдено' : 'Товары скоро появятся'}
+        <div className="empty">{scoped?'Для этой техники пока нет подтверждённых совпадений по запросу.':references.data?.items?.length ? 'Товаров с подтверждённой ценой не найдено — ниже есть справочные позиции' : filtered || term ? 'По вашему запросу пока ничего не найдено' : 'Товары скоро появятся'}
           {filtered?<button className="btn small" onClick={clearFilters}>Искать без фильтров</button>
             :term&&<p>Попробуйте одно слово, например «фонарь», или введите номер детали.</p>}
         </div>
@@ -647,6 +688,7 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
                 <div>
                   {p.isKit&&<div className="note">Готовый набор</div>}
                   <b>{p.name}</b>
+                  {scoped&&<div className="shop-fit-ok">✓ Подходит выбранной технике</div>}
                   <div className="note">{[p.brand,p.article].filter(Boolean).join(' · ')}</div>
                   {(p.spec||p.isKit&&p.description)&&<div className="note">{p.spec||p.description}</div>}
                 </div>
@@ -657,8 +699,17 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
                 <button type="button" aria-label="Характеристики и комплектность" aria-expanded={expandedTechnical===p.id}
                   onClick={()=>setExpandedTechnical(x=>x===p.id?null:p.id)}>Характеристики</button>
               </div>
-              {galleryProduct===p.id&&<ProductGallery key={p.id} productId={p.id}/>}
+              {galleryProduct===p.id&&<>
+                <ProductGallery key={p.id} productId={p.id}/>
+                {!p.hasPhoto&&!p.galleryId&&p.article&&!shopSearchContainsVin(p.article)&&
+                  <div className="stack">
+                    <span className="note">Фото в интернете не проверены. Сверьте бренд, маркировку и крепления.</span>
+                    <a target="_blank" rel="noopener noreferrer" href={'https://yandex.ru/images/search?text='+encodeURIComponent([p.brand,p.article].filter(Boolean).join(' '))}>Искать по артикулу в Яндекс Картинках ↗</a>
+                    <a target="_blank" rel="noopener noreferrer" href={'https://yandex.ru/search/?text='+encodeURIComponent('site:euroauto.ru '+[p.brand,p.article].filter(Boolean).join(' '))}>Искать на ЕвроАвто через Яндекс ↗</a>
+                  </div>}
+              </>}
               {expandedTechnical===p.id&&<ProductTechnicalDetails id={p.id} open/>}
+              {offerIds&&!p.inStock&&<OfferHint state={supply.data?.offers.find(x=>x.id===p.id)?.stock} failed={!!supply.error} loading={!supply.data&&!supply.error}/>}
               <div className="shop-heading shop-buy">
                 <div>
                   <strong>{rub(p.price)}</strong>
@@ -1005,6 +1056,10 @@ function BuyerCheckout(){
   const live = useShopPrivateLoad<any[]>(() => get('/api/orders'), []);
   const [cart, setCart] = useCart();
   const selectedIds = Object.keys(cart).sort().join(',');
+  const [vehicleId, setVehicleId] = useState(selectedVehicleFromLink??'');
+  const [trailerId,setTrailerId]=useState(selectedTrailerFromLink??'');
+  const contextSuffix=fromServiceBooking?partsContextSuffix(contextParams)
+    :partsContextSuffix(new URLSearchParams({vehicleId,trailerId}));
   const selection = useShopPrivateLoad<{products:any[]}>(async(isCurrent)=>{
     if(!c.data?.enabled || !selectedIds) return {products:[]};
     // The API intentionally caps each read at 50 IDs. Never use its first
@@ -1015,21 +1070,18 @@ function BuyerCheckout(){
       // A previous page may resolve after account/token/query invalidation.
       // Never send the remaining IDs using another session's bearer.
       if(!isCurrent())throw new Error('Запрос больше не актуален');
-      const part=await get(`/api/shop/selection?ids=${encodeURIComponent(ids.slice(i,i+50).join(','))}`);
+      const part=await get(`/api/shop/selection?ids=${encodeURIComponent(ids.slice(i,i+50).join(','))}${contextSuffix?'&'+contextSuffix.slice(1):''}`);
+      if(contextSuffix&&part.fitmentVersion!==1)throw new Error('Сервер не подтвердил применяемость');
       if(!isCurrent())throw new Error('Запрос больше не актуален');
       pages.push(...(part.products??[]));
     }
     return {products:pages};
-  },[c.data?.enabled,selectedIds]);
+  },[c.data?.enabled,selectedIds,contextSuffix]);
   const hasSelection=!!selectedIds;
   const vehicles = useShopPrivateLoad<any[]>(() => c.data?.enabled && hasSelection
     ? get('/api/vehicles') : Promise.resolve([]), [c.data?.enabled, hasSelection]);
   // Keep the requested ID until verified or explicitly changed. A cart refresh
   // must never reapply the initial link over the buyer's manual selection.
-  const [vehicleId, setVehicleId] = useState(selectedVehicleFromLink??'');
-  const [trailerId,setTrailerId]=useState(selectedTrailerFromLink??'');
-  const contextSuffix=fromServiceBooking?partsContextSuffix(contextParams)
-    :partsContextSuffix(new URLSearchParams({vehicleId,trailerId}));
   const mayChooseTrailer=canChooseTrailer(me);
   const trailers=useShopPrivateLoad<{items:any[]}>(()=>mayChooseTrailer&&c.data?.enabled&&hasSelection?get('/api/me/mini-trailers'):Promise.resolve({items:[]}),[mayChooseTrailer,c.data?.enabled,hasSelection]);
   const activeTrailers=(trailers.data?.items??[]).filter(t=>!t.archived_at);
@@ -1083,7 +1135,7 @@ function BuyerCheckout(){
     .filter((entry):entry is {p:any;qty:number}=>!!entry.p);
   const missing=selection.data?allIds.filter(id=>!productsById.has(id)):[];
   const fullyVerified=!!selectedIds&&!!selection.data&&!selection.error&&
-    lines.length===allIds.length&&lines.length>0&&lines.length<=50;
+    (!contextSuffix||lines.every(({p})=>p.fitConfirmed===true))&&lines.length===allIds.length&&lines.length>0&&lines.length<=50;
   const goods=lines.reduce((sum,item)=>sum+item.p.price*item.qty,0);
   const dl=d.delivery;
   const open=(live.data??[]).filter((o:any)=>
@@ -1134,6 +1186,7 @@ function BuyerCheckout(){
     const actor=me.id,token=getToken(),epoch=getSessionEpoch();
     const current=()=>mounted.current&&latestOwner.current===actor&&getToken()===token&&getSessionEpoch()===epoch;
     const payload={
+      ...(vehicleId||trailerId?{requireFitment:true}:{}),
       items:lines.map((item)=>({productId:item.p.id,qty:item.qty})),
       delivery,address:delivery==='delivery'?address.trim():null,orderId:delivery==='master'?orderId:null,
       payment,comment:comment.trim()||null,vehicleId:vehicleId||null,garageTrailerId:trailerId||null,
@@ -1160,16 +1213,21 @@ function BuyerCheckout(){
       }
       setPending(saved);
       const key=saved.key;
-      let unavailableDelivery=false;
+      let unavailableDelivery=false,fitChanged=false;
       const created=await run(async()=>{
         try{return await post('/api/shop/orders',payload,{idempotencyKey:key});}
         catch(error){
+          if(!reused&&(error as any)?.status===409&&(error as any)?.code==='fitment_changed'){fitChanged=true;return null;}
           if(!mayCorrectNewCheckout(reused,error))throw error;
           unavailableDelivery=true;
           return null;
         }
       },null);
       if(!current())return;
+      if(fitChanged&&readPendingCheckout(sessionStorage,actor)?.key===key){
+        clearPendingCheckout(sessionStorage,actor,key);setPending(null);
+        setRecoveryError('Изменилась применяемость. Заказ не отправлен.');selection.reload();return;
+      }
       if(unavailableDelivery&&readPendingCheckout(sessionStorage,actor)?.key===key){
         clearPendingCheckout(sessionStorage,actor,key);
         setPending(null);
@@ -1201,6 +1259,7 @@ function BuyerCheckout(){
       {selection.error && <div className="banner warn" role="alert">
         Не удалось перепроверить цену и доступность выбранных деталей: {selection.error}
         <button className="btn ghost small" onClick={selection.reload}>Повторить проверку товаров</button>
+        {contextSuffix&&<a href="#/shop/cart">Открыть корзину без привязки</a>}
       </div>}
       {allIds.length>50 && <div className="banner warn" role="alert">
         В заказе допускается не более 50 разных позиций. Уберите лишние товары перед оформлением.
@@ -1229,6 +1288,8 @@ function BuyerCheckout(){
               <CatalogThumb product={p} />
               <div className="stack" style={{ gap: 2, flex: 1, minWidth: 0 }}><b>{p.name}</b>
                 <span className="note">{[p.brand,p.article].filter(Boolean).join(' · ')}</span>
+                {contextSuffix&&(p.fitConfirmed?<span className="shop-fit-ok">✓ Совместимость подтверждена</span>:
+                  <span className="banner warn">Нет подтверждения для этой техники. Уберите товар или измените выбор.</span>)}
                 <span className="note">{rub(p.price)} · {p.inStock ? 'в наличии' : `под заказ, от ${p.leadDays} дн.`}</span></div>
               <div className="shop-heading">
                 <strong>{rub(p.price*qty)}</strong>
@@ -1534,6 +1595,7 @@ function ProductForm({ p, products, categories, onDone }: { p: any; products: an
       </div>
       {p.id && <AdminProductGallery key={p.id} productId={p.id} identityDirty={['category','name','brand','article','isKit','spec','description'].some(k=>(f[k]??'')!==(p[k]??''))}/>}
       {p.id && <AdminTechnicalSpecs key={p.id} productId={p.id} identityDirty={['category','name','brand','article','isKit','spec','description'].some(k=>(f[k]??'')!==(p[k]??''))}/>}
+      {p.id&&<FitmentEditor key={p.id} productId={p.id}/>}
       {p.id && <SupplierMapping productId={p.id} />}
       {p.id && <div className="stack" style={{ gap: 8 }}>
         <b>Связать с аналогом из каталога</b>
@@ -1718,6 +1780,36 @@ function AdminTechnicalSpecs({productId,identityDirty}:{productId:string;identit
 }
 
 /** Internal procurement mapping: supplier SKUs never appear in public product cards. */
+function FitmentEditor({productId}:{productId:string}){
+  const [kind,setKind]=useState('vehicle'),[id,setId]=useState(''),[evidence,setEvidence]=useState('');
+  const [preview,setPreview]=useState<any>(null);
+  const {busy,run}=useAction();
+  async function submit(action:'preview'|'confirm'|'remove'){
+    const result=await run(()=>post('/api/admin/shop/fitments',{
+      action,target:{kind,id:id.trim()},productIds:[productId],
+      ...(action==='preview'?{}:{revision:preview.revision,evidence:evidence.trim()})
+    }),action==='preview'?null:'Применяемость обновлена');
+    setPreview(action==='preview'?result:null);
+    if(action!=='preview')setEvidence('');
+  }
+  return <details className="card">
+    <summary>Применяемость по карточке техники</summary>
+    <p className="note">Сначала сохраните товар. Сверяйте комплектацию и артикул по документации производителя.</p>
+    <select className="field" disabled={busy} value={kind} onChange={e=>{setKind(e.target.value);setPreview(null);}}>
+      <option value="vehicle">Автомобиль</option><option value="trailer">Прицеп</option>
+    </select>
+    <input className="field" disabled={busy} placeholder="ID карточки техники" value={id} onChange={e=>{setId(e.target.value);setPreview(null);}}/>
+    <button className="btn small ghost" type="button" disabled={busy||!id.trim()} onClick={()=>submit('preview')}>Сверить карточки</button>
+    {preview&&<>
+      <b>{preview.vehicle} · {preview.vinEnd?'VIN …'+preview.vinEnd:'VIN не указан'}</b>
+      <span>{preview.products[0].name} · {preview.products[0].brand} · {preview.products[0].article}</span>
+      <span>{preview.current.length?'Подтверждено · '+preview.current[0].evidence:'Ещё не подтверждено'}</span>
+      <input className="field" value={evidence} maxLength={400} placeholder="Источник сверки или причина отмены" onChange={e=>setEvidence(e.target.value)}/>
+      <button className="btn small" type="button" disabled={busy||evidence.trim().length<3} onClick={()=>submit('confirm')}>Подтверждаю точную совместимость</button>
+      {!!preview.current.length&&<button className="btn ghost small" type="button" disabled={busy||evidence.trim().length<3} onClick={()=>submit('remove')}>Снять подтверждение</button>}
+    </>}
+  </details>;
+}
 function SupplierMapping({ productId }: { productId: string }) {
   const ref = useShopPrivateLoad<any>(() => get(`/api/admin/shop/products/${productId}/supplier`), [productId]);
   const { busy, run } = useAction();

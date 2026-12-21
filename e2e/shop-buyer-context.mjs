@@ -31,8 +31,14 @@ try {
     if(path==='/api/me/mini-trailers')return json({items:[{id:'t1',brand:'Прицеп'},{id:'t2',archived_at:'2026'}]});
     if(path==='/api/shop')return json({enabled:true,checkoutIdempotencyVersion:1,delivery:{pickup:true},products:[],categoryGroups:[{id:'truck',title:'Грузовые автомобили',categories:['brakes','filtration','electric','light','air','trailer_lights']}],
       categories:{traksos:'Разработки TrakSOS',brakes:'Тормозная система',filtration:'Фильтры и расходники',electric:'Электрика',light:'Свет',air:'Пневматика',trailer_lights:'Фонари прицепов'}});
-    if(path==='/api/shop/selection')return json({products:[product,other].filter(x=>url.searchParams.get('ids').split(',').includes(x.id))});
+    if(path==='/api/shop/selection')return json({fitmentVersion:1,products:[product,other].filter(x=>url.searchParams.get('ids').split(',').includes(x.id))
+      .map(x=>({...x,fitConfirmed:url.searchParams.get('vehicleId')===available&&x.id===product.id}))});
     if(path==='/api/shop/search'){
+      if(url.searchParams.has('trailerId'))return json({fitmentVersion:1,items:[],total:0,limit:24});
+      if(url.searchParams.has('vehicleId')){
+        const items=url.searchParams.get('vehicleId')===available?[{...product,fitConfirmed:true}]:[];
+        return json({fitmentVersion:1,items,total:items.length,limit:24});
+      }
       const inStockOnly=url.searchParams.get('inStock')==='1';
       const items=['traksos','brakes'].includes(url.searchParams.get('category'))?[]:inStockOnly?[product]:[product,other];
       return json({items,total:items.length,page:0,limit:24,inStockOnly});
@@ -81,12 +87,15 @@ try {
    const garage=p.getByLabel('Техника из гаража',{exact:true});
    await garage.selectOption('trailerId=t1');
    await p.getByText('К карточке прицепа').waitFor();
+   await p.getByText(/Для этой техники пока нет подтверждённых/).waitFor();
+   assert.equal(await p.locator('.shop-result').count(),0);
    await p.getByRole('button',{name:'Сменить технику'}).click();
    await garage.selectOption('vehicleId='+available);
    await p.getByText('КамАЗ 54901 2022',{exact:true}).waitFor();
    assert.ok(!p.url().includes(vin));
-   await add.click();
-   await p.getByRole('button',{name:'Добавить: '+other.name}).click();
+   await p.getByText('✓ Подходит выбранной технике').waitFor();
+   assert.equal(await p.locator('.shop-result').count(),1);
+   await add.click();await add.click();
    await p.getByRole('button',{name:'Корзина, товаров: 2'}).click();
    const car=p.locator('main select').first();
    await car.locator('option[value="'+second+'"]').waitFor({state:'attached'});
@@ -94,6 +103,7 @@ try {
    await fits();
    if(process.env.SHOP_SHOTS)await p.screenshot({path:resolve(process.env.SHOP_SHOTS,'cart-'+w+'.png'),fullPage:true});
    await car.selectOption(second);
+   await p.getByText(/Нет подтверждения для этой техники/).waitFor();
    await p.getByRole('button',{name:'Меньше'}).last().click();
    await car.locator('option[value="'+second+'"]').waitFor({state:'attached'});
    assert.equal(await car.inputValue(),second);
@@ -105,6 +115,7 @@ try {
    const submit=p.getByRole('button',{name:'Оформить заказ'});
    assert.ok(await submit.isDisabled());
    await car.selectOption('');
+   await p.waitForFunction(()=>[...document.querySelectorAll('button')].some(b=>b.textContent==='Оформить заказ'&&!b.disabled));
    assert.ok(await submit.isEnabled());
    assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
    console.log('PASS buyer context',w,h);
