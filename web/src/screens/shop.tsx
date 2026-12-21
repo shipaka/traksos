@@ -744,7 +744,7 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
         </div>
       )}
       {count > 0 && <button className="btn" onClick={() => go('shop/cart' + cartSuffix)}>Корзина · {count} шт.</button>}
-      {!lab&&<div className="row" style={{ alignItems: 'center', gap: 8 }}>
+      {!lab&&!scoped&&<div className="row" style={{ alignItems: 'center', gap: 8 }}>
         <button className="btn ghost small" disabled={syncing} onClick={async () => {
           const result = await runSync(async () => {
             setOfflineNote('');
@@ -756,7 +756,7 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
           }
         }}>{syncing ? 'Сохраняем…' : 'Сохранить справочник для слабого интернета'}</button>
       </div>}
-      {offlineNote && <span className="note" role="status">{offlineNote}</span>}
+      {!scoped&&offlineNote && <span className="note" role="status">{offlineNote}</span>}
       <a className="linkrow" href="#/shop/history"><span><b>Мои покупки</b><small>Повторить заказ или подобрать аналоги</small></span><span aria-hidden="true">›</span></a>
     </main>
   );
