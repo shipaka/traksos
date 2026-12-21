@@ -101,6 +101,32 @@ internal class MiniScanState {
         running=true
         notice=first?.let{"Читаем · "+it.screenName} ?: "Ищем блоки…"
     }
+    fun parameterOrigin(system:TruckSystem?,route:CdpJ1939Route):String? {
+        val row=rows.singleOrNull{it.id==focus && it.networkSystem==system} ?: return null
+        if(row.parameterRoute(routes)!=route)return null
+        val source=row.id.substringAfter('/')
+        val address=source.toIntOrNull() ?: return null
+        if(address !in 0..253 || miniScanSystem(address)!=system)return null
+        return "HD_ORIGIN_"+route.name+"_SA_"+source
+    }
+
+    fun beginParameters(){
+        parameterReport=""
+        running=true
+        notice="Читаем параметры машины…"
+    }
+
+    // One network snapshot cannot replace a full vehicle scan.
+    fun acceptParameters(reply:MiniBenchResult,label:String){
+        parameterReport=label+reply.message
+        notice=when {
+            reply.transportIssue -> "Связь прервана. Проверьте адаптер."
+            reply.journalIssue -> "Не удалось сохранить журнал полностью."
+            reply.outcome!=MiniBenchOutcome.SPP_CONNECTED -> "Опрос параметров не завершён."
+            else -> ""
+        }
+    }
+
     fun accept(reply:MiniBenchResult,profile:AddressedFaultProfile?){
         if(profile==null)observeRoute(reply)
         val incoming=reply.blocks.ifEmpty{
@@ -223,7 +249,7 @@ internal fun MiniHdNetworkDialog(truck:MiniSelectedRead,scan:MiniScanState,ready
     AlertDialog(onDismissRequest=close,title={Text("Параметры машины")},
         text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
             Text(vehicle.label,fontWeight=FontWeight.Bold)
-            Text("Mini повторно прочитает машину и запросит выбранные параметры.")
+            Text("Mini запросит параметры по сети выбранного блока. Список ошибок останется от предыдущего чтения машины.")
             suggestions.forEach{item->
                 OutlinedButton(onClick={group=item.group},modifier=Modifier.fillMaxWidth()){
                     Column(Modifier.fillMaxWidth()){

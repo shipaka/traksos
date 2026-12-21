@@ -928,8 +928,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 snapshots = emptyList()
                 if(scan.running){
                     val target=(mp as? Mp3Operation.Faults)?.profile
-                    scan.accept(reply,target)
-                    if(extra!=null)scan.parameterReport=readLabel+reply.message
+                    if(extra!=null)scan.acceptParameters(reply,readLabel)
+                    else scan.accept(reply,target)
                 }
                 benchState = next; status = reply.message; lastReport = readLabel + reply.message; sppOpened=mode=="link" && reply.outcome==MiniBenchOutcome.SPP_CONNECTED; busy = false; journalRevision++
                 if(batch!=null){
@@ -1214,8 +1214,12 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }
             MiniAutoRead.Network(setOf(hd.route))
         }
+        val origin=hd?.let {
+            scan.parameterOrigin(it.vehicle.system,it.route)
+                ?: return logUnsent(vehicle,"HD_SOURCE_CHANGED","Выберите ответивший блок заново.")
+        }
         scan.parameterReport=""
-        if(target==null){
+        if(target==null && hd==null){
             system=hd?.vehicle?.system ?: TruckSystem.UNKNOWN
             scan.focus=null
             scan.rows=emptyList()
@@ -1251,11 +1255,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     selection=vehicle,selectionEvents=vehicle.journalEvents(profile),batch=batch)
             }
             is MiniAutoRead.Network -> {
-                scan.begin(null,true)
+                if(hd==null)scan.begin(null,true) else scan.beginParameters()
                 val profile=hd?.group
                 runProbe("j1939pilot",pilotRoutes=plan.routes,includeStored=true,selection=vehicle,
                     extra=profile,onlySelected=profile!=null && !profile.shortProfile,includeParameters=profile!=null,
-                    selectionEvents=hd?.events() ?: (vehicle.journalEvents()+listOf("AUTO_READ_V1","AUTO_ROUTES_"+plan.routes.size)+international?.events().orEmpty()))
+                    selectionEvents=hd?.events()?.plus(listOfNotNull(origin)) ?: (vehicle.journalEvents()+listOf("AUTO_READ_V1","AUTO_ROUTES_"+plan.routes.size)+international?.events().orEmpty()))
             }
             is MiniAutoRead.Blocked -> return
         }
@@ -2296,7 +2300,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 }
                 MiniScanPanel(scan.rows,truck.addressedProfiles(),scan.focus,scan.started,busy,
                     scanReady&&!lastVehicleSaving&&!journalExporting&&!parameterRecording,scan.notice,
-                    {scan.focus=it},{profile->
+                    {scan.parameterReport="";scan.focus=it},{profile->
                         if(profile==null)readOrSpecify()
                         else startBlock(truck,MiniBlockChoice(profile.catalogSystem,profile))
                     },{cancelProbe()})
@@ -2313,11 +2317,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                         }
                     }
                 }
+                if(!busy && scan.parameterReport.isNotBlank()){
+                    Text("Параметры машины · ошибки выше относятся к предыдущему чтению",fontWeight=FontWeight.Bold)
+                    DiagnosticReportText(scan.parameterReport)
+                }
                 if(!busy && scan.focus==null){
-                    if(scan.parameterReport.isNotBlank()){
-                        Text("Последний опрос",fontWeight=FontWeight.Bold)
-                        DiagnosticReportText(scan.parameterReport)
-                    }
                     if(scanReady)MiniMachineOptions(truck,!lastVehicleSaving&&!journalExporting&&!parameterRecording&&!journalClearConfirm){
                         startBlock(truck,it)
                     }
