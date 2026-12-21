@@ -1,5 +1,4 @@
 // Магазин: витрина, корзина, заказ; админ — выключатель, товары, заказы.
-import './shopBuyer.css';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { get, post, put, del, rub, fmtTime, API_URL, getToken, getSessionEpoch, authedImage, onEvent } from '../api.ts';
 import { useLoad, useAction, useMe, go, Loading, Field, Back, RubInput } from '../ui.tsx';

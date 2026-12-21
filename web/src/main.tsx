@@ -3,6 +3,7 @@ import { publicOperatorContacts } from './publicOperatorContacts.ts';
 import './publicOperatorContacts.css';
 import {GuestPartnerMapScope} from './screens/guestPartnerMapScope20261211.tsx';
 import './styles.css';
+import './screens/shopBuyer.css';
 import './screens/miniHistoryActions20261212.css';
 import './partnerQueue20261211.css';
 import './reducedMotion.css';
