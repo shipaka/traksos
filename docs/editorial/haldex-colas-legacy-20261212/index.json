@@ -1,0 +1,734 @@
+{
+  "status": "editorial_review_only",
+  "brand": "Haldex",
+  "variant": "EU COLAS, not COLAS+",
+  "source": {
+    "guide": "https://www.haldex.com/en/europe/trailer-application-guide/air-suspension/raise-lower-valves/colas/",
+    "dual": "https://www.haldex.com/en/europe/trailer-application-guide/air-suspension/raise-lower-valves/colas/dual-circuit/",
+    "single": "https://www.haldex.com/en/europe/trailer-application-guide/air-suspension/raise-lower-valves/colas/single-circuit/",
+    "old": "https://www.haldex.com/globalassets/europe/61.-documents/air-suspension--lift-axle/000700024_en.pdf#page=7",
+    "oldPorts": "https://www.haldex.com/globalassets/europe/61.-documents/air-suspension--lift-axle/000700024_en.pdf#page=5",
+    "supplement": "https://www.haldex.com/globalassets/europe/61.-documents/haldex/006700044_en.pdf#page=137"
+  },
+  "current": [
+    {
+      "code": "338051101",
+      "branched": "dual",
+      "nla": false,
+      "ports": [
+        "1",
+        "3",
+        "11",
+        "12",
+        "21",
+        "22"
+      ],
+      "catalogueMarksMissing": [],
+      "handlePosition": 1,
+      "source": "dual",
+      "vin": null
+    },
+    {
+      "code": "338051102",
+      "branched": "dual",
+      "nla": true,
+      "ports": [
+        "1",
+        "3",
+        "11",
+        "12",
+        "21",
+        "22"
+      ],
+      "catalogueMarksMissing": [],
+      "handlePosition": 2,
+      "source": "dual",
+      "vin": null
+    },
+    {
+      "code": "338051111",
+      "branched": "dual",
+      "nla": false,
+      "ports": [
+        "1",
+        "3",
+        "11",
+        "12",
+        "21",
+        "22",
+        "13-4"
+      ],
+      "catalogueMarksMissing": [],
+      "handlePosition": 1,
+      "source": "dual",
+      "vin": null
+    },
+    {
+      "code": "338051112",
+      "branched": "dual",
+      "nla": false,
+      "ports": [
+        "1",
+        "3",
+        "11",
+        "12",
+        "21",
+        "22",
+        "13-4"
+      ],
+      "catalogueMarksMissing": [],
+      "handlePosition": 2,
+      "source": "dual",
+      "vin": null
+    },
+    {
+      "code": "338051121",
+      "branched": "dual",
+      "nla": false,
+      "ports": [
+        "1",
+        "3",
+        "11",
+        "12",
+        "21",
+        "22"
+      ],
+      "catalogueMarksMissing": [],
+      "handlePosition": 1,
+      "source": "dual",
+      "vin": null
+    },
+    {
+      "code": "338051122",
+      "branched": "dual",
+      "nla": true,
+      "ports": [
+        "1",
+        "3",
+        "11",
+        "12",
+        "21",
+        "22"
+      ],
+      "catalogueMarksMissing": [],
+      "handlePosition": 2,
+      "source": "dual",
+      "vin": null
+    },
+    {
+      "code": "338051131",
+      "branched": "dual",
+      "nla": true,
+      "ports": [
+        "1",
+        "3",
+        "11",
+        "12",
+        "21",
+        "22",
+        "13-4"
+      ],
+      "catalogueMarksMissing": [],
+      "handlePosition": 1,
+      "source": "dual",
+      "vin": null
+    },
+    {
+      "code": "338051132",
+      "branched": "dual",
+      "nla": true,
+      "ports": [
+        "1",
+        "3",
+        "11",
+        "12",
+        "21",
+        "22",
+        "13-4"
+      ],
+      "catalogueMarksMissing": [],
+      "handlePosition": 2,
+      "source": "dual",
+      "vin": null
+    },
+    {
+      "code": "338051141",
+      "branched": "dual",
+      "nla": false,
+      "ports": [
+        "1",
+        "3",
+        "11",
+        "12",
+        "21",
+        "22"
+      ],
+      "catalogueMarksMissing": [],
+      "handlePosition": 1,
+      "source": "dual",
+      "vin": null
+    },
+    {
+      "code": "338052101",
+      "branched": "dual",
+      "nla": false,
+      "ports": [
+        "1",
+        "3",
+        "11",
+        "12",
+        "21",
+        "22"
+      ],
+      "catalogueMarksMissing": [],
+      "handlePosition": 1,
+      "source": "dual",
+      "vin": null
+    },
+    {
+      "code": "338052102",
+      "branched": "dual",
+      "nla": true,
+      "ports": [
+        "1",
+        "3",
+        "11",
+        "12",
+        "21",
+        "22"
+      ],
+      "catalogueMarksMissing": [],
+      "handlePosition": 2,
+      "source": "dual",
+      "vin": null
+    },
+    {
+      "code": "338053101",
+      "branched": "dual",
+      "nla": false,
+      "ports": [
+        "1",
+        "3",
+        "11",
+        "12",
+        "21",
+        "22"
+      ],
+      "catalogueMarksMissing": [],
+      "handlePosition": 1,
+      "source": "dual",
+      "vin": null
+    },
+    {
+      "code": "338053102",
+      "branched": "dual",
+      "nla": true,
+      "ports": [
+        "1",
+        "3",
+        "11",
+        "12",
+        "21",
+        "22"
+      ],
+      "catalogueMarksMissing": [],
+      "handlePosition": 2,
+      "source": "dual",
+      "vin": null
+    },
+    {
+      "code": "338053111",
+      "branched": "dual",
+      "nla": true,
+      "ports": [
+        "1",
+        "3",
+        "11",
+        "12",
+        "21",
+        "22"
+      ],
+      "catalogueMarksMissing": [],
+      "handlePosition": 1,
+      "source": "dual",
+      "vin": null
+    },
+    {
+      "code": "338054001",
+      "branched": "dual",
+      "nla": false,
+      "ports": [
+        "1",
+        "3",
+        "11",
+        "12",
+        "21",
+        "22"
+      ],
+      "catalogueMarksMissing": [],
+      "handlePosition": 1,
+      "source": "dual",
+      "vin": null
+    },
+    {
+      "code": "338054002",
+      "branched": "dual",
+      "nla": true,
+      "ports": [
+        "1",
+        "3",
+        "11",
+        "12",
+        "21",
+        "22"
+      ],
+      "catalogueMarksMissing": [],
+      "handlePosition": 2,
+      "source": "dual",
+      "vin": null
+    },
+    {
+      "code": "338054011",
+      "branched": "dual",
+      "nla": false,
+      "ports": [
+        "1",
+        "3",
+        "11",
+        "12",
+        "21",
+        "22"
+      ],
+      "catalogueMarksMissing": [],
+      "handlePosition": 1,
+      "source": "dual",
+      "vin": null
+    },
+    {
+      "code": "338054012",
+      "branched": "dual",
+      "nla": true,
+      "ports": [
+        "1",
+        "3",
+        "11",
+        "12",
+        "21",
+        "22"
+      ],
+      "catalogueMarksMissing": [],
+      "handlePosition": 2,
+      "source": "dual",
+      "vin": null
+    },
+    {
+      "code": "338055101",
+      "branched": "dual",
+      "nla": true,
+      "ports": [
+        "1",
+        "3",
+        "11",
+        "12",
+        "21",
+        "22",
+        "13-4"
+      ],
+      "catalogueMarksMissing": [],
+      "handlePosition": 1,
+      "source": "dual",
+      "vin": null
+    },
+    {
+      "code": "338055102",
+      "branched": "dual",
+      "nla": true,
+      "ports": [
+        "1",
+        "3",
+        "11",
+        "12",
+        "21",
+        "22",
+        "13-4"
+      ],
+      "catalogueMarksMissing": [],
+      "handlePosition": 2,
+      "source": "dual",
+      "vin": null
+    },
+    {
+      "code": "338056001",
+      "branched": "dual",
+      "nla": false,
+      "ports": [
+        "1",
+        "3",
+        "11",
+        "12",
+        "21",
+        "22"
+      ],
+      "catalogueMarksMissing": [],
+      "handlePosition": 1,
+      "source": "dual",
+      "vin": null
+    },
+    {
+      "code": "338056002",
+      "branched": "dual",
+      "nla": true,
+      "ports": [
+        "1",
+        "3",
+        "11",
+        "12",
+        "21",
+        "22"
+      ],
+      "catalogueMarksMissing": [],
+      "handlePosition": 2,
+      "source": "dual",
+      "vin": null
+    },
+    {
+      "code": "338057101",
+      "branched": "single",
+      "nla": false,
+      "ports": [
+        "1",
+        "3",
+        "12",
+        "22"
+      ],
+      "catalogueMarksMissing": [
+        "21"
+      ],
+      "handlePosition": 1,
+      "source": "single",
+      "vin": null
+    },
+    {
+      "code": "338057102",
+      "branched": "single",
+      "nla": true,
+      "ports": [
+        "1",
+        "3",
+        "12",
+        "22"
+      ],
+      "catalogueMarksMissing": [
+        "21"
+      ],
+      "handlePosition": 2,
+      "source": "single",
+      "vin": null
+    },
+    {
+      "code": "338057111",
+      "branched": "single",
+      "nla": true,
+      "ports": [
+        "1",
+        "3",
+        "12",
+        "22"
+      ],
+      "catalogueMarksMissing": [
+        "21"
+      ],
+      "handlePosition": 1,
+      "source": "single",
+      "vin": null
+    },
+    {
+      "code": "338057112",
+      "branched": "single",
+      "nla": true,
+      "ports": [
+        "1",
+        "3",
+        "12",
+        "22"
+      ],
+      "catalogueMarksMissing": [
+        "21"
+      ],
+      "handlePosition": 2,
+      "source": "single",
+      "vin": null
+    },
+    {
+      "code": "338057121",
+      "branched": "single",
+      "nla": true,
+      "ports": [
+        "1",
+        "3",
+        "12",
+        "22",
+        "13-4"
+      ],
+      "catalogueMarksMissing": [
+        "21"
+      ],
+      "handlePosition": 1,
+      "source": "single",
+      "vin": null
+    },
+    {
+      "code": "338057122",
+      "branched": "single",
+      "nla": true,
+      "ports": [
+        "1",
+        "3",
+        "12",
+        "22",
+        "13-4"
+      ],
+      "catalogueMarksMissing": [
+        "21"
+      ],
+      "handlePosition": 2,
+      "source": "single",
+      "vin": null
+    },
+    {
+      "code": "338057131",
+      "branched": "single",
+      "nla": true,
+      "ports": [
+        "1",
+        "3",
+        "12",
+        "22",
+        "13-4"
+      ],
+      "catalogueMarksMissing": [
+        "21"
+      ],
+      "handlePosition": 1,
+      "source": "single",
+      "vin": null
+    },
+    {
+      "code": "338057132",
+      "branched": "single",
+      "nla": true,
+      "ports": [
+        "1",
+        "3",
+        "12",
+        "22",
+        "13-4"
+      ],
+      "catalogueMarksMissing": [
+        "21"
+      ],
+      "handlePosition": 2,
+      "source": "single",
+      "vin": null
+    },
+    {
+      "code": "338058101",
+      "branched": "single",
+      "nla": false,
+      "ports": [
+        "1",
+        "3",
+        "12",
+        "22"
+      ],
+      "catalogueMarksMissing": [
+        "21"
+      ],
+      "handlePosition": 1,
+      "source": "single",
+      "vin": null
+    },
+    {
+      "code": "338058102",
+      "branched": "single",
+      "nla": true,
+      "ports": [
+        "1",
+        "3",
+        "12",
+        "22"
+      ],
+      "catalogueMarksMissing": [
+        "21"
+      ],
+      "handlePosition": 2,
+      "source": "single",
+      "vin": null
+    },
+    {
+      "code": "338058121",
+      "branched": "single",
+      "nla": true,
+      "ports": [
+        "1",
+        "3",
+        "12",
+        "22"
+      ],
+      "catalogueMarksMissing": [
+        "21"
+      ],
+      "handlePosition": 1,
+      "source": "single",
+      "vin": null
+    },
+    {
+      "code": "338058122",
+      "branched": "single",
+      "nla": true,
+      "ports": [
+        "1",
+        "3",
+        "12",
+        "22"
+      ],
+      "catalogueMarksMissing": [
+        "21"
+      ],
+      "handlePosition": 2,
+      "source": "single",
+      "vin": null
+    },
+    {
+      "code": "338059101",
+      "branched": "single",
+      "nla": false,
+      "ports": [
+        "1",
+        "3",
+        "12",
+        "22"
+      ],
+      "catalogueMarksMissing": [
+        "21"
+      ],
+      "handlePosition": 1,
+      "source": "single",
+      "vin": null
+    },
+    {
+      "code": "338059102",
+      "branched": "single",
+      "nla": true,
+      "ports": [
+        "1",
+        "3",
+        "12",
+        "22"
+      ],
+      "catalogueMarksMissing": [
+        "21"
+      ],
+      "handlePosition": 2,
+      "source": "single",
+      "vin": null
+    }
+  ],
+  "archiveOnly": [
+    {
+      "code": "338051001",
+      "source": "old",
+      "nla": null,
+      "vehicleApplication": null,
+      "matchPolicy": "exact_archival_not_replacement"
+    },
+    {
+      "code": "338051002",
+      "source": "old",
+      "nla": null,
+      "vehicleApplication": null,
+      "matchPolicy": "exact_archival_not_replacement"
+    },
+    {
+      "code": "338051011",
+      "source": "old",
+      "nla": null,
+      "vehicleApplication": null,
+      "matchPolicy": "exact_archival_not_replacement"
+    },
+    {
+      "code": "338051012",
+      "source": "old",
+      "nla": null,
+      "vehicleApplication": null,
+      "matchPolicy": "exact_archival_not_replacement"
+    },
+    {
+      "code": "338052001",
+      "source": "old",
+      "nla": null,
+      "vehicleApplication": null,
+      "matchPolicy": "exact_archival_not_replacement"
+    },
+    {
+      "code": "338052002",
+      "source": "old",
+      "nla": null,
+      "vehicleApplication": null,
+      "matchPolicy": "exact_archival_not_replacement"
+    },
+    {
+      "code": "338053001",
+      "source": "old",
+      "nla": null,
+      "vehicleApplication": null,
+      "matchPolicy": "exact_archival_not_replacement"
+    },
+    {
+      "code": "338053002",
+      "source": "old",
+      "nla": null,
+      "vehicleApplication": null,
+      "matchPolicy": "exact_archival_not_replacement"
+    },
+    {
+      "code": "338055001",
+      "source": "old",
+      "nla": null,
+      "vehicleApplication": null,
+      "matchPolicy": "exact_archival_not_replacement"
+    },
+    {
+      "code": "338055002",
+      "source": "old",
+      "nla": null,
+      "vehicleApplication": null,
+      "matchPolicy": "exact_archival_not_replacement"
+    }
+  ],
+  "identicalPartInArchive": [
+    "338054001",
+    "338054002",
+    "338056001",
+    "338056002"
+  ],
+  "hold": [
+    {
+      "code": "338051001",
+      "neighbor": "338051101",
+      "reason": "Архив и веб-каталог дают разные полные номера. Нет подтверждения заменяемости."
+    },
+    {
+      "code": "338055001",
+      "neighbor": "338055101",
+      "reason": "Архив указывает 001; веб-таблица — 101. Сохранять отдельные записи."
+    }
+  ],
+  "boundaries": {
+    "forcedReplacement": false,
+    "schematicOrProcedure": false,
+    "singlePort11": "non-column, not established by this table",
+    "singlePort21": "cross in all rows",
+    "port13_4": "presence only per exact row; no instructions"
+  }
+}
