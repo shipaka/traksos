@@ -51,14 +51,23 @@ try {
    for(const [key,width,height] of cases){
     const product=products.find(x=>x.key===key);
     const add=page.getByRole('button',{name:'Добавить: '+product.name,exact:true});
-    await add.scrollIntoViewIfNeeded();
+    await page.waitForFunction(label=>{
+     const button=[...document.querySelectorAll('button[aria-label]')].find(x=>x.getAttribute('aria-label')===label);
+     if(!button||!button.getClientRects().length)return false;
+     button.scrollIntoView({block:'center',behavior:'instant'});
+     return true;
+    },'Добавить: '+product.name);
     const card=page.locator('.card').filter({has:add});
     await card.getByText(product.article,{exact:false}).waitFor();
     await card.getByText('под заказ · от 999 дн.',{exact:true}).waitFor();
     if(width){
      const img=card.locator('img');
-     await img.scrollIntoViewIfNeeded();
-     await page.waitForFunction(({id,width,height})=>[...document.images].some(x=>x.src.includes(id)&&x.complete&&x.naturalWidth===width&&x.naturalHeight===height),{id:product.id,width,height});
+     await page.waitForFunction(({id,width,height})=>{
+      const image=[...document.images].find(x=>x.src.includes(id));
+      if(!image)return false;
+      image.scrollIntoView({block:'center',behavior:'instant'});
+      return image.complete&&image.naturalWidth===width&&image.naturalHeight===height;
+     },{id:product.id,width,height});
      assert.equal(await img.evaluate(x=>getComputedStyle(x).objectFit),'contain');
     }else{
      await card.getByText('🔧',{exact:true}).waitFor();
