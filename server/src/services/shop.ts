@@ -9,6 +9,7 @@ import type { SettingsService } from './settings.ts';
 import { bad, conflict, forbidden, notFound, type AuthUser } from '../http/router.ts';
 
 export const SHOP_CATEGORIES: Record<string, string> = {
+  traksos: 'Разработки TrakSOS',
   kit: 'Наборы', socket: 'Розетки', plug: 'Разъёмы', cable: 'Провода', light: 'Свет', fuse: 'Предохранители', air: 'Пневматика', other: 'Разное',
   engine: 'Двигатель', fuel: 'Топливная система', cooling: 'Охлаждение', filtration: 'Фильтры и расходники',
   transmission: 'КПП и сцепление', drivetrain: 'Кардан и редуктор', brakes: 'Тормозная система',
@@ -246,6 +247,7 @@ export class ShopService {
     const params: unknown[] = [];
     const filters = ['active=true'];
     if(!includeKits)filters.push('is_kit=false');
+    if(category!=='traksos')filters.push("category<>'traksos'");
     if(inStock)filters.push('stock>0');
     if (category && category !== 'all') {
       if (!SHOP_CATEGORIES[category]) throw bad('bad_category', 'Неизвестный раздел каталога');

@@ -30,11 +30,11 @@ try {
     if(path==='/api/vehicles')return json([{id:available,brand:'КамАЗ',model:'54901',year:2022,vin,plate:'У000ЧЕ00'},{id:second,brand:'МАЗ',model:'5440'}]);
     if(path==='/api/me/mini-trailers')return json({items:[{id:'t1',brand:'Прицеп'},{id:'t2',archived_at:'2026'}]});
     if(path==='/api/shop')return json({enabled:true,checkoutIdempotencyVersion:1,delivery:{pickup:true},products:[],categoryGroups:[{id:'truck',title:'Грузовые автомобили',categories:['brakes','filtration','electric','light','air','trailer_lights']}],
-      categories:{brakes:'Тормозная система',filtration:'Фильтры и расходники',electric:'Электрика',light:'Свет',air:'Пневматика',trailer_lights:'Фонари прицепов'}});
+      categories:{traksos:'Разработки TrakSOS',brakes:'Тормозная система',filtration:'Фильтры и расходники',electric:'Электрика',light:'Свет',air:'Пневматика',trailer_lights:'Фонари прицепов'}});
     if(path==='/api/shop/selection')return json({products:[product,other].filter(x=>url.searchParams.get('ids').split(',').includes(x.id))});
     if(path==='/api/shop/search'){
       const inStockOnly=url.searchParams.get('inStock')==='1';
-      const items=url.searchParams.get('category')==='brakes'?[]:inStockOnly?[product]:[product,other];
+      const items=['traksos','brakes'].includes(url.searchParams.get('category'))?[]:inStockOnly?[product]:[product,other];
       return json({items,total:items.length,page:0,limit:24,inStockOnly});
     }
     if(path==='/api/shop/catalog/search'){
@@ -47,12 +47,21 @@ try {
     return r.fulfill({path:file,contentType:mime[extname(file)]}).catch(()=>r.fulfill({status:404}));
    });
    await p.goto(origin+'/#/shop');
+   await p.locator('a[href="#/shop/traksos"]').click();
+   await p.getByText('Отключение массы с кнопки').waitFor();
+   await p.getByText('Устройства · 0').waitFor();
+   assert.equal(await p.locator('.shop-result').count(),0);
+   await p.getByText('← К разделам').click();
+   await p.locator('a[href="#/shop/parts"]').click();
    await p.locator('.shop-account').getByText('Учебный клиент').waitFor();
    const add=p.getByRole('button',{name:'Добавить: '+product.name});
    await add.waitFor();
    await fits();
    if(process.env.SHOP_SHOTS)await p.screenshot({path:resolve(process.env.SHOP_SHOTS,'catalog-'+w+'.png'),fullPage:true});
-   await p.getByRole('button',{name:'Тормоза',exact:true}).click();
+   await p.getByRole('button',{name:'Грузовик',exact:true}).click();
+   await p.getByLabel('Найти раздел').fill('суппорт');
+   await p.getByRole('button',{name:'Тормозная система',exact:true}).click();
+   await p.getByRole('button',{name:'Колодки',exact:true}).waitFor();
    await p.getByText('Искать без фильтров').click();
    await add.waitFor();
    const stock=p.getByRole('button',{name:'В наличии',exact:true});

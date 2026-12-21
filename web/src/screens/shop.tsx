@@ -157,6 +157,9 @@ function Thumb({ p, size = 56 }: { p: any; size?: number }) {
 }
 
 const partIcons={
+  truck:'M2 5h12v12H9m-4 0H2V5Zm12 4h4l4 5v3h-2m-4 0h-2m-5 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0m11 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
+  trailer:'M2 4h20v11H2ZM4 15v4m4-4v4m9-2a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
+  universal:'M3 8h18v12H3ZM8 8V5h8v3M3 13h18m-10-2v4h2v-4Z',
   brakes:'M19 11a8 8 0 1 1-6-7.75 M12 9a3 3 0 1 0 .1 0 M15 2l-1 5 3 3 5-1a10 10 0 0 0-7-7Z M6 13h.1 M11 18h.1',
   filtration:'M5 5h14v12l-3 4H8l-3-4V5ZM4 5h16M8 2h8M9 9v7m3-7v7m3-7v7',
   electric:'M14 2 4 14h7l-1 8 10-12h-7Z',
@@ -173,7 +176,60 @@ function PartIcon({kind}:{kind:string}){
     <path d={partIcons[kind as keyof typeof partIcons]??partIcons.part}/>
   </svg>;
 }
-const shortcuts=[['brakes','Тормоза'],['filtration','Фильтры'],['electric','Электрика'],['light','Свет'],['air','Пневматика'],['trailer_lights','Фонари прицепа']];
+const sectionLabels:Record<string,string>={truck:'Грузовик',trailer:'Прицеп',universal:'Универсальные'};
+const sectionHints:Record<string,string>={
+  engine:'мотор поршень гильза турбина',fuel:'тнвд насос форсунка бак',cooling:'радиатор помпа термостат',
+  filtration:'масло расходники фильтр',transmission:'коробка сцепление кпп',drivetrain:'кардан мост редуктор',
+  brakes:'колодки суппорт диск барабан тормоза abs ebs',steer:'тяга гур руль',suspension:'рессора амортизатор пневмоподушка',
+  electric:'стартер генератор аккумулятор электрика',sensors:'датчик',exhaust:'глушитель',hydraulic:'гидроцилиндр насос',
+  cabin:'зеркало дверь стекло',wheels:'ступица подшипник колесо шина',
+  trailer_axles:'ось',trailer_brakes:'колодки суппорт диск барабан тормоза',trailer_ebs:'абс ебс модулятор',
+  trailer_suspension:'рессора амортизатор пневмоподушка',trailer_coupling:'шкворень сцепка',
+  trailer_lights:'фонарь стоп габарит',trailer_air:'клапан шланг',trailer_body:'петля замок',
+  trailer_wheels:'ступица подшипник колесо шина',socket:'розетка',plug:'штекер фишка разъем',cable:'перекидка кабель провод',
+  light:'фонарь лампа фара',air:'клапан шланг воздух',seals:'кольцо сальник',tools:'ключ домкрат',
+};
+const sectionTypes:Record<string,string>={
+  engine:'Поршень|Гильза|Кольца|Вкладыши|Распредвал|Турбина|Ремень|Ролик|Опора двигателя|Масляный насос',
+  fuel:'Форсунка|ТНВД|Топливный насос|Топливная трубка|Сепаратор|Топливный бак|Крышка бака',
+  cooling:'Радиатор|Помпа охлаждения|Термостат|Патрубок|Вентилятор|Вискомуфта|Расширительный бачок',
+  filtration:'Масляный фильтр|Топливный фильтр|Воздушный фильтр|Салонный фильтр|Масло|Антифриз|Смазка',
+  transmission:'Диск сцепления|Корзина сцепления|Выжимной подшипник|ПГУ|Маховик|Синхронизатор|Кулиса',
+  drivetrain:'Кардан|Крестовина|Подвесной подшипник|Редуктор|Полуось|Фланец',
+  brakes:'Колодки|Диск|Барабан|Суппорт|Ремкомплект суппорта|Тормозная камера|Энергоаккумулятор|Датчик ABS',
+  steer:'Рулевая тяга|Наконечник|Рулевой редуктор|Насос ГУР|Шкворень|Бачок ГУР',
+  suspension:'Рессора|Стремянка|Амортизатор|Пневмоподушка подвески|Сайлентблок|Реактивная тяга|Стабилизатор',
+  electric:'Стартер|Генератор|Аккумулятор|Выключатель массы|Реле|Замок зажигания|Проводка',
+  sensors:'Датчик давления|Датчик температуры|Датчик скорости|Датчик уровня|Датчик износа|Блок управления',
+  exhaust:'Глушитель|Гофра|Хомут|Датчик NOx|Насос AdBlue|Форсунка AdBlue|Сажевый фильтр',
+  hydraulic:'Гидроцилиндр|Гидронасос|Рукав высокого давления|Распределитель|Гидробак|Быстросъём',
+  cabin:'Зеркало|Стекло|Ручка двери|Бампер|Крыло|Щётка стеклоочистителя|Пневмоподушка кабины|Отопитель',
+  wheels:'Ступица|Подшипник|Шпилька|Гайка|Колёсный диск|Шина|Вентиль',
+  trailer_axles:'Ось|Цапфа|Балка|Втулка|Кронштейн оси',
+  trailer_brakes:'Колодки|Суппорт|Диск|Барабан|Энергоаккумулятор|Тормозная камера|Регулировочный рычаг',
+  trailer_ebs:'Модулятор|Датчик ABS|Кабель EBS|Кольцо ABS|Датчик нагрузки|Датчик уровня пола',
+  trailer_suspension:'Рессора|Пневмоподушка подвески|Амортизатор|Сайлентблок|Кран уровня пола|Подъём оси',
+  trailer_coupling:'Шкворень|Сцепная петля|Дышло|Замок сцепки|Опорная стойка',
+  trailer_body:'Петля|Замок ворот|Ролик шторы|Тент|Стойка|Крыло|Брызговик|Отбойник',
+  trailer_lights:'Фонарь задний|Габарит|Подсветка номера|Указатель поворота|Фонарь контурный|Светоотражатель',
+  trailer_air:'Клапан|Шланг|Фитинг|Ресивер|Соединительная головка|Кран растормаживания',
+  trailer_wheels:'Ступица|Подшипник|Колпак|Шпилька|Гайка|Диск|Шина',
+  socket:'Розетка EBS|Розетка 7|Розетка 15|Крышка розетки',
+  plug:'Вилка|Штекер|Колодка|Контакт|Корпус разъёма|Переходник',
+  cable:'Перекидка|Кабель EBS|Силовой кабель|Провод|Жгут|Гофра',
+  light:'Фара|Лампа|Фонарь|Прожектор|Маяк|Подсветка',
+  fuse:'Предохранитель|Держатель|Блок предохранителей|Плавкая вставка',
+  air:'Компрессор|Осушитель пневматики в сборе|Картридж осушителя пневматики|Шланг|Фитинг|Клапан|Манометр',
+  seals:'Прокладка|Сальник|Манжета|Уплотнительное кольцо|Герметик',
+  tools:'Ключ|Домкрат|Головка|Съёмник|Трос|Упор|Мультиметр|Фонарь ручной',
+  kit:'Набор инструмента|Набор предохранителей|Набор ламп|Ремкомплект',
+  other:'Крепёж|Хомут|Стяжка|Изолента|Очиститель',
+};
+const cleanSection=(value:string)=>value.toLowerCase().replace(/ё/g,'е').trim();
+function matchSection(key:string,title:string,input:string){
+  const text=cleanSection(title+' '+(sectionHints[key]??'')+' '+(sectionTypes[key]??''));
+  return cleanSection(input).split(/\s+/).every(word=>text.includes(word));
+}
 
 function CatalogThumb({ product }: { product: any }) {
   const src = product.hasPhoto ? photoUrl(product) : '';
@@ -271,7 +327,7 @@ function GaragePicker({article,selected}:{article:string;selected:string}){
       onChange={e=>{
         const next=new URLSearchParams(e.target.value);
         if(article)next.set('article',article);
-        go('shop'+(next.toString()?'?'+next.toString():''));
+        go('shop/parts'+(next.toString()?'?'+next.toString():''));
       }}>
       <option value="">Без привязки к технике</option>
       {selected&&!known&&<option disabled value={selected.slice(1)}>Техника из ссылки</option>}
@@ -284,10 +340,47 @@ function GaragePicker({article,selected}:{article:string;selected:string}){
   </div>;
 }
 
-export function Shop({renderPartsAssistant}:{renderPartsAssistant?:(vehicle:PartVehicleContext|undefined,key:string)=>ReactNode}={}) {
+function ShopEntrance(){
+  const [cart]=useCart();
+  const count=Object.values(cart).reduce((a,b)=>a+b,0);
+  return <main className="shop-buyer shop-entrance">
+    <div className="shop-heading shop-title">
+      <a href="#/">← На рабочий стол</a>
+      <a href="#/shop/cart">Корзина · {count}</a>
+    </div>
+    <div className="shop-portals">
+      <a className="shop-portal" href="#/shop/parts">
+        <img alt="" src="feature-art/traksos-feature-parts-desktop-20261122.webp"/>
+        <div><h2>Магазин</h2>
+          <p>Запчасти для грузовиков и прицепов, расходники и инструменты</p>
+          <span>Открыть каталог <b aria-hidden="true">→</b></span>
+        </div>
+      </a>
+      <a className="shop-portal shop-lab" href="#/shop/traksos">
+        <img alt="" src="feature-art/traksos-feature-tech-desktop-20261122.webp"/>
+        <div><h2>Магазин и разработки TrakSOS</h2>
+          <p>Наши устройства и полезные решения для водителей и мастеров</p>
+          <span>Смотреть разработки <b aria-hidden="true">→</b></span>
+        </div>
+      </a>
+    </div>
+    <a className="shop-purchases" href="#/shop/history">Мои покупки <span aria-hidden="true">→</span></a>
+  </main>;
+}
+
+type ShopProps={renderPartsAssistant?:(vehicle:PartVehicleContext|undefined,key:string)=>ReactNode};
+export function Shop(props:ShopProps={}) {
+  const path=location.hash.split('?')[0];
+  const params=partsContext();
+  if((path==='#/shop'||path==='#/shop/')&&!partsContextSuffix(params)&&!params.has('article'))return <ShopEntrance/>;
+  const lab=path==='#/shop/traksos';
+  return <ShopCatalog key={lab?'lab':'parts'} {...props} lab={lab}/>;
+}
+
+function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
   const {me,mode}=useMe();
   const [choosing,setChoosing]=useState(false);
-  const params = partsContext();
+  const params = lab?new URLSearchParams():partsContext();
   const contextBookingId = params.get('bookingId');
   const contextTrailerId = contextBookingId ? null : params.get('trailerId');
   const contextVehicleId = contextBookingId || contextTrailerId ? null : params.get('vehicleId');
@@ -326,14 +419,16 @@ export function Shop({renderPartsAssistant}:{renderPartsAssistant?:(vehicle:Part
   const [inStock,setInStock]=useState(false);
   const [panel,setPanel]=useState<'filters'|'catalog'|null>(null);
   const results=useRef<HTMLDivElement>(null);
-  const [cat, setCat] = useState('all');
+  const [groupId,setGroupId]=useState('');
+  const [sectionTerm,setSectionTerm]=useState('');
+  const [cat, setCat] = useState(lab?'traksos':'all');
   const [galleryProduct,setGalleryProduct]=useState<string|null>(null);
   const [technical,setTechnical]=useState(emptyTechnical);
   const [expandedTechnical,setExpandedTechnical]=useState<string|null>(null);
   const technicalQuery=new URLSearchParams(Object.entries(technical).filter(([,v])=>v!=='')).toString();
   const technicalActive=!!technicalQuery;
-  const liveOnly=technicalActive||inStock;
-  const selectCategory=(key:string)=>{setCat(key);setPage(0);setPanel(null);};
+  const liveOnly=lab||technicalActive||inStock;
+  const selectCategory=(key:string)=>{setCat(lab?'traksos':key);setSectionTerm('');setPage(0);setPanel(null);};
   const clearFilters=()=>{selectCategory('all');setTechnical(emptyTechnical());setInStock(false);};
   useEffect(()=>setExpandedTechnical(null),[cat,technicalQuery]);
   const rawArticle = params.get('article') ?? '';
@@ -347,7 +442,7 @@ export function Shop({renderPartsAssistant}:{renderPartsAssistant?:(vehicle:Part
       make:textPart(vehicle.brand),model:textPart(vehicle.model),
       year:/^\d{4}$/.test(String(vehicle.year??''))?String(vehicle.year):'',
     }:undefined;
-  const assistant=!params.has('article')&&renderPartsAssistant?.(
+  const assistant=!lab&&!params.has('article')&&renderPartsAssistant?.(
     garagePartVehicle,JSON.stringify([contextVehicleId,contextTrailerId,contextBookingId,garagePartVehicle]));
   const searchField=useRef<HTMLInputElement>(null);
   const [term, setTerm] = useState(article);
@@ -392,6 +487,7 @@ export function Shop({renderPartsAssistant}:{renderPartsAssistant?:(vehicle:Part
   const add = (id: string) => setCart({ ...cart, [id]: Math.min(99, (cart[id] ?? 0) + 1) });
   if (!d.enabled) return (
     <main className="track-shop-home">
+      <a href="#/shop">← К разделам</a>
       <section className="card hi" aria-label="Статус магазина">
         <h1>{d.closedTitle || 'Каталог запчастей пока закрыт'}</h1>
         <span className="note">{d.closedText}</span>
@@ -404,18 +500,29 @@ export function Shop({renderPartsAssistant}:{renderPartsAssistant?:(vehicle:Part
   );
   const groups = (d.categoryGroups ?? []) as { id: string; title: string; categories: string[] }[];
   const query=term.trim().toLowerCase().replace(/ё/g,'е');
-  const suggestions=query.length>=3&&!vinTyped&&!clarification
+  const suggestions=!lab&&query.length>=3&&!vinTyped&&!clarification
     ? Object.entries(d.categories as Record<string,string>).filter(([key,title])=>
-        key!==cat&&title.toLowerCase().replace(/ё/g,'е').includes(query)).slice(0,4)
+        key!=='traksos'&&key!==cat&&matchSection(key,title,query)).slice(0,4)
     : [];
-  const filtered=liveOnly||cat!=='all';
+  const filtered=technicalActive||inStock||(!lab&&cat!=='all');
+  const sections=groups.filter(g=>!groupId||sectionTerm||g.id===groupId).map(g=>({
+    ...g,categories:g.categories.filter(k=>matchSection(k,d.categories[k]??k,sectionTerm))
+  })).filter(g=>g.categories.length);
+  const cartSuffix=lab?'?section=traksos':contextSuffix;
   const items: any[] = (safeSearch?search.data?.items:[]) ?? [];
   return (
     <main className="track-shop-home shop-buyer">
       <div className="shop-heading shop-title">
-        <h1>Запчасти</h1>
+        <a href="#/shop">← К разделам</a>
         <a href={historyHref}>{hasGarageContext?'Покупки по технике':'Мои покупки'}</a>
       </div>
+      {!lab&&<h1 className="shop-accessible-title">Магазин запчастей</h1>}
+      {lab&&<section className="shop-ideas">
+        <h1>Магазин и разработки TrakSOS</h1>
+        <span>Идея устройства</span>
+        <h2>Отключение массы с кнопки</h2>
+        <p>Управление из кабины. Пока не продаётся.</p>
+      </section>}
       <div className="shop-dock">
         <form className="shop-find" role="search" onSubmit={e=>{
           e.preventDefault();setDebouncedTerm(term);setPage(0);searchField.current?.blur();
@@ -425,7 +532,7 @@ export function Shop({renderPartsAssistant}:{renderPartsAssistant?:(vehicle:Part
           <input ref={searchField} type="search" aria-label="Поиск запчастей по названию или артикулу"
             placeholder="Название или артикул" enterKeyHint="search" value={term} onChange={e=>{setTerm(e.target.value);setPanel(null);}}/>
         </form>
-        <button type="button" className="shop-basket" aria-label={`Корзина, товаров: ${count}`} onClick={()=>go('shop/cart'+contextSuffix)}>
+        <button type="button" className="shop-basket" aria-label={`Корзина, товаров: ${count}`} onClick={()=>go('shop/cart'+cartSuffix)}>
           <PartIcon kind="cart"/><span>Корзина</span><b>{count}</b>
         </button>
       </div>
@@ -433,7 +540,7 @@ export function Shop({renderPartsAssistant}:{renderPartsAssistant?:(vehicle:Part
         <div className="shop-heading">
           <BuyerCard/>
           <div className="shop-links">
-            {!contextBookingId&&mode==='client'&&me&&<button className="btn ghost small" type="button"
+            {!lab&&!contextBookingId&&mode==='client'&&me&&<button className="btn ghost small" type="button"
               aria-expanded={choosing} onClick={()=>setChoosing(!choosing)}>
               {choosing?'Скрыть выбор':garageKey?'Сменить технику':'Выбрать технику'}
             </button>}
@@ -453,13 +560,20 @@ export function Shop({renderPartsAssistant}:{renderPartsAssistant?:(vehicle:Part
         <div className="row" style={{flexWrap:'wrap'}}>{clarification.choices.map(choice=>
           <button key={choice.query} type="button" className="btn ghost small" onClick={()=>chooseJargon(choice.query)}>{choice.label}</button>)}</div>
       </section>}
-      {!term&&!filtered&&groups.length>0&&<div className="shop-quick" aria-label="Быстрый выбор раздела">
-        {shortcuts.filter(([key])=>d.categories[key]).map(([key,title])=>
-          <button key={key} type="button" onClick={()=>selectCategory(key)}><PartIcon kind={key}/>{title}</button>)}
+      {!lab&&!term&&groups.length>0&&<div className="shop-quick" aria-label="Разделы каталога">
+        {groups.map(group=><button key={group.id} type="button" aria-expanded={panel==='catalog'&&groupId===group.id}
+          onClick={()=>{
+            setSectionTerm('');setGroupId(group.id);
+            setPanel(panel==='catalog'&&groupId===group.id?null:'catalog');
+          }}>
+          <PartIcon kind={group.id}/><span>{sectionLabels[group.id]??group.title}</span>
+        </button>)}
       </div>}
-      <div className="shop-tools">
-        <button type="button" aria-expanded={panel==='catalog'} onClick={()=>setPanel(panel==='catalog'?null:'catalog')}>Каталог</button>
-        <button type="button" aria-expanded={panel==='filters'} onClick={()=>setPanel(panel==='filters'?null:'filters')}>Фильтры{technicalActive?' •':''}</button>
+      <div className={lab?'shop-tools shop-tools-lab':'shop-tools'}>
+        {!lab&&<button type="button" aria-expanded={panel==='catalog'&&!groupId} onClick={()=>{
+          setGroupId('');setSectionTerm('');setPanel(panel==='catalog'&&!groupId?null:'catalog');
+        }}>Все разделы</button>}
+        {!lab&&<button type="button" aria-expanded={panel==='filters'} onClick={()=>setPanel(panel==='filters'?null:'filters')}>Фильтры{technicalActive?' •':''}</button>}
         <button type="button" aria-pressed={inStock} onClick={()=>{setInStock(!inStock);setPage(0);}}>В наличии</button>
       </div>
       {panel==='filters'&&<section className="card">
@@ -475,8 +589,11 @@ export function Shop({renderPartsAssistant}:{renderPartsAssistant?:(vehicle:Part
         <button className="btn small" onClick={()=>setPanel(null)}>Показать товары</button>
       </section>}
       {panel==='catalog'&&<section className="card shop-groups" aria-label="Каталог запчастей">
-        <button type="button" className="btn ghost small" onClick={()=>selectCategory('all')}>Все категории</button>
-        {groups.map((group) => (
+        <input aria-label="Найти раздел" className="field" placeholder="Например, ступица или ABS" type="search"
+          value={sectionTerm} onChange={e=>setSectionTerm(e.target.value)}/>
+        {cat!=='all'&&<button type="button" className="btn ghost small" onClick={()=>selectCategory('all')}>Все категории</button>}
+        {!sections.length&&<button className="btn small" onClick={()=>{selectCategory('all');chooseJargon(sectionTerm);}}>Искать среди товаров</button>}
+        {sections.map((group) => (
           <div key={group.id}>
             <b>{group.title}</b>
             <div className="row" style={{ gap: 8, paddingTop: 8 }}>
@@ -488,10 +605,18 @@ export function Shop({renderPartsAssistant}:{renderPartsAssistant?:(vehicle:Part
           </div>
         ))}
       </section>}
+      {cat!=='all'&&!lab&&<button className="shop-category-clear" onClick={()=>selectCategory('all')}>{d.categories[cat]} · Снять выбор ×</button>}
+      {!lab&&sectionTypes[cat]&&<div className="shop-topics" aria-label="Тип детали">
+        {sectionTypes[cat].split('|').map(type=><button type="button" key={type}
+          aria-pressed={term===type} onClick={()=>{
+            const next=term===type?'':type;
+            setTerm(next);setDebouncedTerm(next);setPage(0);
+          }}>{type}</button>)}
+      </div>}
       {assistant}
       <div className="shop-heading shop-results" ref={results}>
         <strong role="status">{term!==debouncedTerm?'Ищем…':safeSearch&&search.data?
-          (cat==='all'?'Товары':d.categories[cat])+' · '+search.data.total:'Подбор деталей'}</strong>
+          (lab?'Устройства':cat==='all'?'Товары':d.categories[cat])+' · '+search.data.total:'Подбор деталей'}</strong>
         {(term||filtered)&&<button className="btn ghost small" onClick={()=>{clearFilters();chooseJargon('');}}>Сбросить поиск</button>}
       </div>
       {!safeSearch?null:!liveOnly && !search.data && search.error && ((local.data?.length ?? 0) + (localRefs.data?.length ?? 0)) > 0 ? (
@@ -567,8 +692,8 @@ export function Shop({renderPartsAssistant}:{renderPartsAssistant?:(vehicle:Part
             onClick={()=>{setPage(n=>n+1);results.current?.scrollIntoView();}}>Дальше</button>
         </div>
       )}
-      {count > 0 && <button className="btn" onClick={() => go('shop/cart' + contextSuffix)}>Корзина · {count} шт.</button>}
-      <div className="row" style={{ alignItems: 'center', gap: 8 }}>
+      {count > 0 && <button className="btn" onClick={() => go('shop/cart' + cartSuffix)}>Корзина · {count} шт.</button>}
+      {!lab&&<div className="row" style={{ alignItems: 'center', gap: 8 }}>
         <button className="btn ghost small" disabled={syncing} onClick={async () => {
           const result = await runSync(async () => {
             setOfflineNote('');
@@ -579,7 +704,7 @@ export function Shop({renderPartsAssistant}:{renderPartsAssistant?:(vehicle:Part
             setOfflineNote(result);
           }
         }}>{syncing ? 'Сохраняем…' : 'Сохранить справочник для слабого интернета'}</button>
-      </div>
+      </div>}
       {offlineNote && <span className="note" role="status">{offlineNote}</span>}
       <a className="linkrow" href="#/shop/history"><span><b>Мои покупки</b><small>Повторить заказ или подобрать аналоги</small></span><span aria-hidden="true">›</span></a>
     </main>
@@ -1070,7 +1195,7 @@ function BuyerCheckout(){
   }
   return (
     <main className="shop-buyer">
-      <a className="note" href={'#/shop'+contextSuffix}>← Магазин</a>
+      <a className="note" href={contextSuffix?'#/shop'+contextSuffix:partsContext().get('section')==='traksos'?'#/shop/traksos':'#/shop/parts'}>← Магазин</a>
       <div className="shop-mast shop-heading"><h1>Корзина</h1><BuyerCard/></div>
       {fromServiceBooking && <div className="note">Подбор открыт из ремонта СТО. Заказ товаров не меняет стоимость ремонта и не добавляет детали в смету автоматически.</div>}
       {selection.error && <div className="banner warn" role="alert">
@@ -1318,6 +1443,17 @@ function AdminProducts() {
   if (edit) return <ProductForm p={edit} products={l.data} categories={cats.data.categories} onDone={() => { setEdit(null); l.reload(); }} />;
   return (
     <div className="stack">
+      <details className="card">
+        <summary>Наполнение разделов</summary>
+        <span className="note">Активные товары и позиции с положительным остатком в нашем каталоге</span>
+        {Object.keys(cats.data.categories).map(key=>{
+          const active=l.data!.filter((p:any)=>p.active&&p.category===key);
+          return <div key={key} className="between">
+            <span>{cats.data!.categories[key]} · {active.length?active.length+' активных, в наличии '+active.filter((p:any)=>p.inStock).length:'Нет товаров'}</span>
+            <button type="button" className="btn small ghost" onClick={()=>setEdit({...EMPTY,category:key,isKit:key==='kit'})}>Добавить</button>
+          </div>;
+        })}
+      </details>
       <button className="btn" onClick={() => setEdit({ ...EMPTY })}>+ Добавить товар</button>
       {!l.data.length && <div className="empty">Товаров пока нет. Добавьте то, что есть в наличии.</div>}
       {l.data.map((p: any) => (

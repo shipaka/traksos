@@ -17,6 +17,10 @@ test('shop ranks full articles before text matches and filters stock before pagi
     ok(await t.api('PUT','/api/admin/settings/shop',{enabled:true},admin.token));
     ok(await t.api('POST','/api/admin/shop/products',{name:'Набор дорожный',isKit:true,
       category:'other',price:30000,stock:1,active:true},admin.token));
+    ok(await t.api('POST','/api/admin/shop/products',{name:'Устройство Тест TS901',category:'traksos',price:10000,stock:1,active:true},admin.token));
+    const own=async(category:string)=>ok(await t.api('GET','/api/shop/search?q=TS901&category='+category,undefined,client.token));
+    assert.equal((await own('traksos')).total,1);
+    assert.equal((await own('all')).total,0);
     const find=async(params:string)=>ok(await t.api('GET','/api/shop/search?q=zx78123&limit=1&'+params,undefined,client.token));
     assert.equal((await find('')).total,3);
     const first=await find('inStock=1');
