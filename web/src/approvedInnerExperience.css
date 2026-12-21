@@ -340,3 +340,47 @@ html.traksos-browser .app[class*="role-"]
  > main > div:first-child:has(> h1) {
   display:none!important;
 }
+
+/* A single return link leaves space for the actual task on narrow browsers.
+   The native shell and the staff desks have their own navigation. */
+@media (max-width: 600px) {
+  html.traksos-browser .app:is(.role-client,.role-performer) .desktop-content > .tr-inner-hero {
+    padding: 4px 14px 12px;
+    border-radius: 16px;
+  }
+  html.traksos-browser .app:is(.role-client,.role-performer) .tr-inner-hero-copy .tr-inner-crumbs {
+    margin: 0;
+    font-size: 12px;
+  }
+  html.traksos-browser .app:is(.role-client,.role-performer) .tr-inner-crumbs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    gap: 7px;
+  }
+  html.traksos-browser .app:is(.role-client,.role-performer) .tr-inner-crumbs a::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border: solid currentColor;
+    border-width: 0 0 2px 2px;
+    transform: rotate(45deg);
+  }
+  html.traksos-browser .app:is(.role-client,.role-performer) .tr-inner-hero-copy:has(.tr-inner-crumbs a) .tr-inner-back {
+    display: none;
+  }
+  html.traksos-browser .app:is(.role-client,.role-performer) .tr-inner-hero-copy h1 {
+    font-size: 21px !important;
+    margin: 0 0 4px !important;
+    overflow-wrap: anywhere;
+  }
+  html.traksos-browser .app:is(.role-client,.role-performer) .tr-inner-hero-copy p {
+    line-height: 1.4;
+  }
+  html.traksos-browser .app:is(.role-client,.role-performer) .desktop-content > .tr-inner-rail {
+    padding-bottom: 0;
+  }
+  html.traksos-browser .app:is(.role-client,.role-performer) .tr-inner-rail .tr-inner-rail-tools nav a {
+    min-height: 44px;
+  }
+}
