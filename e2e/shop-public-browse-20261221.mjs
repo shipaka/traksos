@@ -54,26 +54,23 @@ try {
    assert.equal(await main.getByRole('button',{name:/корзин|оформ|купить/i}).count(),0);
    await main.getByText('Пока только просмотр. Заказы и оплата недоступны.',{exact:true}).waitFor();
    assert.ok(await card.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().right<=document.documentElement.clientWidth+1));
-   await page.screenshot({path:`e2e/shots/shop-preview-synthetic-${width}.png`,fullPage:true,animations:'disabled'});
-   for(const [query,message] of [['нет детали','Ничего не найдено.'],['закрыто','Витрина пока закрыта.']]){
-   const slot=card.locator('.public-shop-photo-placeholder');
-   assert.equal(await slot.textContent().then(x=>x.trim()),'Фото пока нет');
-   const photo=await slot.boundingBox();
-   const geometry=await slot.evaluate(el=>{
-    const nodes=[];
-    for(let n=el;n&&nodes.length<6;n=n.parentElement){
-     const c=getComputedStyle(n), r=n.getBoundingClientRect();
-     nodes.push({tag:n.tagName,cls:n.className,inline:n.getAttribute('style'),rect:r.toJSON(),
-      computed:Object.fromEntries(['height','minHeight','maxHeight','blockSize','aspectRatio','transform','zoom','display','writingMode'].map(k=>[k,c[k]]))});
-    }
-    return {nodes,viewport:[innerWidth,innerHeight,document.documentElement.clientWidth,window.visualViewport?.scale],
-     assets:[...document.querySelectorAll('script[src],link[rel="stylesheet"]')].map(n=>n.getAttribute('src')??n.getAttribute('href'))};
-   });
-   const cardBox=await card.boundingBox();
-   assert.ok(photo && photo.height>=112 && photo.height<=170,JSON.stringify({photo,geometry}));
-   assert.ok(cardBox && cardBox.width<=420 && cardBox.height<=440,JSON.stringify({cardBox,geometry}));
-   assert.equal(await page.getByRole('button',{name:/Наш ИИ-помощник/i}).count(),0);
    await mkdir('e2e/shots',{recursive:true});
+   await page.screenshot({path:`e2e/shots/shop-preview-synthetic-${width}.png`,fullPage:true,animations:'disabled'});
+   const geometry=await card.evaluate(el=>{
+    const slot=el.querySelector('.public-shop-photo-placeholder');
+    const cardBox=el.getBoundingClientRect().toJSON();
+    const assets=[...document.querySelectorAll('script[src],link[rel="stylesheet"]')].map(n=>n.getAttribute('src')??n.getAttribute('href'));
+    if(!slot)return {cardBox,assets,dom:el.innerHTML};
+    const c=getComputedStyle(slot);
+    return {cardBox,assets,photo:slot.getBoundingClientRect().toJSON(),height:slot.offsetHeight,caption:slot.textContent.trim(),
+     computed:{height:c.height,minHeight:c.minHeight,maxHeight:c.maxHeight,aspectRatio:c.aspectRatio,transform:c.transform}};
+   });
+   const {photo,height:photoHeight,cardBox}=geometry;
+   assert.equal(geometry.caption,'Фото пока нет',JSON.stringify(geometry));
+   assert.ok(photo && photoHeight>=112 && photoHeight<=170 && photo.height>=112 && photo.height<=170,JSON.stringify(geometry));
+   assert.ok(cardBox.width<=420 && cardBox.height<=440,JSON.stringify(geometry));
+   assert.equal(await page.getByRole('button',{name:/Наш ИИ-помощник/i}).count(),0);
+   for(const [query,message] of [['нет детали','Ничего не найдено.'],['закрыто','Витрина пока закрыта.']]){
     await main.getByLabel('Название, марка детали или артикул').fill(query);
     await main.getByRole('button',{name:'Найти',exact:true}).click();
     await main.getByRole('status').filter({hasText:message}).waitFor();
