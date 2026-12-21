@@ -91,9 +91,12 @@ internal class MiniScanState {
     var running by mutableStateOf(false)
     var started by mutableStateOf(false)
     var notice by mutableStateOf("")
+    var networkChoice by mutableStateOf<TruckSystem?>(null)
+    var parameterReport by mutableStateOf("")
     var preferred by mutableStateOf<CdpJ1939Route?>(null)
     var routes by mutableStateOf(emptyList<CdpJ1939Route>())
     fun begin(first:AddressedFaultProfile?,all:Boolean){
+        parameterReport=""
         rows=if(all)emptyList() else rows.filterNot{it.id==first?.name}
         started=true
         running=true
@@ -134,6 +137,7 @@ internal fun MiniCableSettings(truck:MiniSelectedRead,scan:MiniScanState,close:(
     },confirmButton={Button(onClick={
         scan.preferred=null
         scan.routes=choices
+        scan.parameterReport=""
         scan.notice=""
         scan.rows=emptyList()
         scan.focus=null
@@ -144,7 +148,7 @@ internal fun MiniCableSettings(truck:MiniSelectedRead,scan:MiniScanState,close:(
 
 @Composable
 internal fun MiniBlockPicker(vehicle:MiniSelectedRead,enabled:Boolean,close:()->Unit,
-                             submit:(MiniBlockChoice)->Unit) {
+                             network:(TruckSystem)->Unit,submit:(MiniBlockChoice)->Unit) {
     val choices=remember(vehicle){vehicle.blockChoices()}
     var selected by remember(vehicle){mutableStateOf<MiniBlockChoice?>(null)}
     val choice=selected
@@ -163,7 +167,8 @@ internal fun MiniBlockPicker(vehicle:MiniSelectedRead,enabled:Boolean,close:()->
                                     Text(it,style=MaterialTheme.typography.bodySmall)
                                 }
                                 Text(when {
-                                    profile==null -> "Нет адресного чтения"
+                                    profile==null -> if(vehicle.addressedProfiles().isEmpty() && MiniHdReadGuide.suggest(vehicle.forSystem(item.system)).isNotEmpty())
+                                        "Параметры по сети J1939" else "Нет адресного чтения"
                                     profile.canReadList -> "Чтение ошибок"
                                     else -> "Только проверка связи"
                                 },style=MaterialTheme.typography.bodySmall)
@@ -171,8 +176,11 @@ internal fun MiniBlockPicker(vehicle:MiniSelectedRead,enabled:Boolean,close:()->
                         }
                     }
                 }else if(choice.profile==null){
-                    Text("Для этой системы нет подтверждённого адресного профиля. Можно сохранить выбор в журнале. Запросы в машину не отправляются.")
-                    Text("Для общего опроса вернитесь к кнопке «Читать машину».")
+                    Text("Для этой системы нет подтверждённого адресного профиля.")
+                    if(vehicle.addressedProfiles().isEmpty() && MiniHdReadGuide.suggest(vehicle.forSystem(choice.system)).isNotEmpty()){
+                        Text("Можно опросить всю сеть J1939 и запросить параметры этой системы. Источник каждого ответа определяется отдельно.")
+                        Button(onClick={network(choice.system)},enabled=enabled){Text("Ошибки и параметры сети")}
+                    }else Text("Для общего опроса вернитесь к кнопке «Читать машину».")
                 }else{
                     Text(if(choice.profile.canReadList)"Будут запрошены ошибки только этого блока."
                         else "Проверим только связь. Список ошибок не запрашивается.")
@@ -206,9 +214,56 @@ internal fun MiniMachineOptions(vehicle:MiniSelectedRead,scan:MiniScanState,enab
     OutlinedButton(onClick={selecting=true},enabled=enabled,modifier=Modifier.fillMaxWidth()){
         Text("Выбрать блок")
     }
-    if(selecting)MiniBlockPicker(vehicle,enabled,{selecting=false}){choice->
+    if(selecting)MiniBlockPicker(vehicle,enabled,{selecting=false},{selecting=false;scan.networkChoice=it}){choice->
         selecting=false
         onBlock(choice)
     }
     if(connecting && adapterReady && enabled)MiniCableSettings(vehicle,scan){connecting=false}
+}
+
+@Composable
+internal fun MiniHdNetworkDialog(truck:MiniSelectedRead,scan:MiniScanState,ready:Boolean,
+                                submit:(MiniHdRequest)->Unit){
+    val scope=scan.networkChoice ?: return
+    val vehicle=truck.forSystem(scope)
+    val focus=scan.rows.singleOrNull{it.id==scan.focus && it.networkSystem==scope}
+    val suggestions=MiniHdReadGuide.suggest(vehicle,focus?.faultSpns.orEmpty())
+    if(suggestions.isEmpty())return
+    var group by remember(vehicle,focus){mutableStateOf(suggestions.first().group)}
+    var cable by remember(scan){mutableStateOf(false)}
+    var route by remember(scan.routes){mutableStateOf(scan.routes.singleOrNull())}
+    val close={scan.networkChoice=null}
+    if(cable){
+        MiniCableSettings(truck,scan){cable=false}
+        return
+    }
+    AlertDialog(onDismissRequest=close,title={Text("Ошибки и параметры сети")},
+        text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
+            Text(vehicle.label,fontWeight=FontWeight.Bold)
+            Text("Опрос всей сети J1939. Группы подобраны по данным Autocom для марки и системы. Поддержка зависит от комплектации.")
+            suggestions.forEach{item->
+                OutlinedButton(onClick={group=item.group},modifier=Modifier.fillMaxWidth()){
+                    Column(Modifier.fillMaxWidth()){
+                        Text((if(group==item.group)"✓ " else "")+item.group.title)
+                        if(item.matching.isNotEmpty())Text("Связано с ошибкой · SPN "+item.matching.sorted().joinToString())
+                    }
+                }
+            }
+            if(!ready)Text("Сначала подключите Autocom.")
+            else if(scan.routes.isEmpty()){
+                TextButton(onClick={cable=true}){Text("Настроить подключение машины")}
+            }else{
+                Text("Подтверждённая линия для этого опроса")
+                scan.routes.forEach{line->
+                    OutlinedButton(onClick={route=line}){Text((if(route==line)"✓ " else "")+line.label)}
+                }
+            }
+            Text(miniReadSafety,style=MaterialTheme.typography.bodySmall)
+        }},
+        confirmButton={Button(enabled=ready && route!=null,onClick={
+            val selected=route ?: return@Button
+            close()
+            submit(MiniHdRequest(vehicle,group,selected))
+        }){Text("Читать сеть J1939")}},
+        dismissButton={TextButton(onClick=close){Text("Отмена")}})
 }

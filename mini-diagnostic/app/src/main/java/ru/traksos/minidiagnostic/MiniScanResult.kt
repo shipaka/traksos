@@ -2,7 +2,8 @@ package ru.traksos.minidiagnostic
 
 data class MiniScanBlock(
     val id:String, val title:String, val codes:List<String>, val complete:Boolean,
-    val refused:Boolean=false, val linkOnly:Boolean=false, val responded:Boolean=complete || codes.isNotEmpty()
+    val refused:Boolean=false, val linkOnly:Boolean=false, val responded:Boolean=complete || codes.isNotEmpty(),
+    val networkSystem:TruckSystem?=null, val faultSpns:Set<Int> = emptySet()
 ) {
     val summary get()=when {
         refused -> "Отказ в чтении"
@@ -49,6 +50,7 @@ internal fun miniScanRows(route:CdpJ1939Route,active:CdpJ1939Reply?,stored:CdpJ1
             }}
         }
         MiniScanBlock("${route.name}/$source",if(system==TruckSystem.UNKNOWN)"Блок №$source" else system.title,
-            codes,complete,responded=true)
+            codes,complete,responded=true,networkSystem=system,
+            faultSpns=(a+b).flatMap{ecu->ecu.codes.map{it.spn}}.toSet())
     }
 }
