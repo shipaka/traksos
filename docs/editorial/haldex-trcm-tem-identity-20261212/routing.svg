@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="593" viewBox="0 0 360 593" role="img" aria-labelledby="t d">
+<title id="t">Как различить три семейства модулей Haldex</title><desc id="d">Выберите полный артикул. Одинаковая маркировка может означать разные функции. Это карта справочника.</desc>
+<rect width="360" height="593" rx="18" fill="#101e2d"/><g font-family="system-ui,sans-serif">
+<text x="20" y="34" fill="#8ce5e9" font-size="12" font-weight="700">ТЕХБАЗА / ТОРМОЗА ПРИЦЕПА</text>
+<text x="20" y="68" fill="#f3f8fd" font-size="22" font-weight="700">TrCM+, TEM или TEM+?</text>
+<rect x="20" y="88" width="320" height="60" rx="12" fill="#204457"/><text x="34" y="113" fill="#fff" font-size="16" font-weight="700">Начните с полного номера</text><text x="34" y="134" fill="#e1eff9" font-size="13">По надписи на модуле, не по похожему виду</text>
+<rect x="20" y="164" width="320" height="97" rx="12" fill="#1e3347"/><text x="34" y="192" fill="#fff" font-size="16" font-weight="700">TrCM+ · 352 067 …</text><text x="34" y="220" fill="#e1eff9" font-size="14">Маркировка 21: ветка EBS / ABS</text><text x="34" y="243" fill="#e1eff9" font-size="14">PPV — сверить по исполнению</text>
+<rect x="20" y="275" width="320" height="97" rx="12" fill="#1e3347"/><text x="34" y="303" fill="#fff" font-size="16" font-weight="700">TEM · 352 075 …</text><text x="34" y="331" fill="#e1eff9" font-size="14">Есть отдельные варианты с одной кнопкой</text><text x="34" y="354" fill="#ffd690" font-size="14">Роль маркировки 21 — не переносим</text>
+<rect x="20" y="386" width="320" height="97" rx="12" fill="#1e3347"/><text x="34" y="414" fill="#fff" font-size="16" font-weight="700">TEM+ · семейства 076–083</text><text x="34" y="442" fill="#e1eff9" font-size="14">Маркировка 21: пружинные камеры</text><text x="34" y="465" fill="#e1eff9" font-size="14">PPV / Safe Parking / FTV — по номеру</text>
+<text x="24" y="533" fill="#cfe2ef" font-size="13">Карта справочника, не схема подключения.</text>
+<text x="24" y="556" fill="#cfe2ef" font-size="13">Одинаковая цифра не означает ту же роль.</text>
+</g></svg>
