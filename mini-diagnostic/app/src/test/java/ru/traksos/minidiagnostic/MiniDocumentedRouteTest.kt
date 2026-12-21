@@ -47,7 +47,7 @@ class MiniDocumentedRouteTest {
         val models=TruckCatalog.candidates.flatMap { make ->
             make.families.filter{it.endsWith(" · OBD13 напрямую")}.map{make.maker to it}
         }
-        assertEquals(10,models.size)
+        assertEquals(13,models.size)
         for((make,model) in models){
             val years=MiniReadModels.years(make,model)
             assertTrue(years.isNotEmpty())
