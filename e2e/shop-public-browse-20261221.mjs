@@ -7,6 +7,9 @@ const root=resolve(process.env.QA_WEB_DIST??'web/dist');
 const origin='http://guest-shop-preview.invalid';
 const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml','.woff2':'font/woff2'};
 const item={name:'Учебный разъём',brand:'Учебная марка',article:'SYNTHETIC'+ 'LONG'.repeat(19),category:'Розетки',retailPrice:123456};
+const catalogue=[item,
+ {...item,name:'Учебный кабель',article:'DEMO-27',category:'Кабели',retailPrice:289000},
+ {...item,name:'Учебный комплект креплений',article:'DEMO-MOUNT-204',category:'Крепёж',retailPrice:64500}];
 const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,args:['--disable-dev-shm-usage']});
 try {
  for(const [width,height] of [[320,568],[390,844],[1440,900]]){
@@ -32,7 +35,7 @@ try {
     if(url.origin!==origin||req.method()!=='GET')return r.abort();
     if(path==='/api/public/shop'){
      const query=url.searchParams.get('q');
-     return json(query==='закрыто'?{available:false,items:[]}:{available:true,items:query===''||query===item.article?[item]:[]});
+     return json(query==='закрыто'?{available:false,items:[]}:{available:true,items:query===''?catalogue:catalogue.filter(row=>row.article===query)});
     }
     // The shared layout loads public legal copy independently of the storefront.
     if(path==='/api/legal')return json({});
@@ -49,11 +52,16 @@ try {
    await card.getByText("Фото пока нет",{exact:true}).waitFor();
    assert.equal(await card.locator("img").count(),0);
    assert.match(await card.innerText(),/Цена для клиента:\s*1[\s\u00a0\u202f]?234,56\s*₽/u);
-   await card.getByText(item.brand+' · '+item.article,{exact:true}).waitFor();
+   await card.getByText(item.article,{exact:true}).waitFor();
    assert.equal(await main.getByRole('link',{name:/корзин|оформ|купить/i}).count(),0);
    assert.equal(await main.getByRole('button',{name:/корзин|оформ|купить/i}).count(),0);
    await main.getByText('Пока только просмотр. Заказы и оплата недоступны.',{exact:true}).waitFor();
    assert.ok(await card.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().right<=document.documentElement.clientWidth+1));
+   assert.equal(await main.getByRole('article').count(),3);
+   const tiles=await main.getByRole('article').evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().toJSON()));
+   assert.ok(tiles.every(t=>t.right<=width+1));
+   if(width===1440) assert.ok(tiles.every(t=>Math.abs(t.top-tiles[0].top)<2));
+   else assert.ok(tiles[1].top>=tiles[0].bottom);
    await mkdir('e2e/shots',{recursive:true});
    await page.screenshot({path:`e2e/shots/shop-preview-synthetic-${width}.png`,fullPage:true,animations:'disabled'});
    const geometry=await card.evaluate(el=>{
@@ -80,7 +88,7 @@ try {
    await search(item.article);
    await card.getByText(item.name,{exact:true}).waitFor();
    assert.equal(await main.getByRole('article').count(),1);
-   await card.getByText(item.brand+' · '+item.article,{exact:true}).waitFor();
+   await card.getByText(item.article,{exact:true}).waitFor();
    assert.match(await card.innerText(),/Цена для клиента:\s*1[\s\u00a0\u202f]?234,56\s*₽/u);
    assert.equal(await main.getByRole('link',{name:/корзин|оформ|купить/i}).count(),0);
    assert.equal(await main.getByRole('button',{name:/корзин|оформ|купить/i}).count(),0);
