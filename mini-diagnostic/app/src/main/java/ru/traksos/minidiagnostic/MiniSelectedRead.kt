@@ -8,19 +8,11 @@ internal data class MiniSelectedRead private constructor(
 
     val journalSystem:String get() = system?.name ?: "NETWORK"
 
-    /** Existing exact address profiles only; no mapping from arbitrary catalogue IDs. */
+    /** Match the whole selected vehicle before looking at a system. */
     fun addressedProfiles():List<AddressedFaultProfile> =
-        AddressedVehicle.profiles(make,model,year).filter { profile ->
-            system==null || when(profile) {
-                AddressedFaultProfile.MR -> system==TruckSystem.ENGINE
-                AddressedFaultProfile.BS -> system==TruckSystem.BRAKES
-                AddressedFaultProfile.GS -> system==TruckSystem.TRANSMISSION
-                AddressedFaultProfile.INS -> system==TruckSystem.INSTRUMENTS
-                AddressedFaultProfile.SUSPENSION -> system==TruckSystem.SUSPENSION
-                // No category assignment inferred for these named modules.
-                else -> system==TruckSystem.UNKNOWN
-            }
-        }
+        AddressedVehicle.profiles(make,model,year).filter { system==null || it.catalogSystem==system }
+
+    fun forSystem(value:TruckSystem):MiniSelectedRead = copy(system=value)
 
     /** Reversible UTF-8 metadata in the existing bounded EVENT grammar.
      * Each field is numbered; the COMPLETE marker is emitted last. */
@@ -64,4 +56,13 @@ internal fun selectedTruckPanel(
     MiniMobileStep.FUNCTIONS -> true
     MiniMobileStep.DETAIL -> feature==MiniDiagnosticFunction.ERRORS || feature==MiniDiagnosticFunction.PARAMETERS
     else -> false
+}
+
+internal val AddressedFaultProfile.catalogSystem:TruckSystem get()=when(this){
+    AddressedFaultProfile.MR -> TruckSystem.ENGINE
+    AddressedFaultProfile.BS -> TruckSystem.BRAKES
+    AddressedFaultProfile.GS -> TruckSystem.TRANSMISSION
+    AddressedFaultProfile.INS -> TruckSystem.INSTRUMENTS
+    AddressedFaultProfile.SUSPENSION -> TruckSystem.SUSPENSION
+    else -> TruckSystem.UNKNOWN
 }

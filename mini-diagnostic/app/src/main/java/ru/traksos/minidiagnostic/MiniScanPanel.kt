@@ -10,11 +10,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 @Composable
-internal fun MiniScanPanel(rows:List<MiniScanBlock>,profiles:List<AddressedFaultProfile>,
+internal fun MiniScanPanel(rows:List<MiniScanBlock>,available:List<AddressedFaultProfile>,
     focus:String?,started:Boolean,busy:Boolean,enabled:Boolean,notice:String,
     select:(String?)->Unit,read:(AddressedFaultProfile?)->Unit,cancel:()->Unit){
+    val profiles=available.filter{it.canReadList}
     val row=rows.firstOrNull{it.id==focus}
-    val target=profiles.firstOrNull{it.name==focus}
+    val target=available.firstOrNull{it.name==focus}
     if(focus!=null) {
         Text(row?.title ?: target?.screenName.orEmpty(),style=MaterialTheme.typography.headlineSmall)
         if(row!=null)Text(row.summary,fontWeight=FontWeight.Bold)
@@ -42,7 +43,7 @@ internal fun MiniScanPanel(rows:List<MiniScanBlock>,profiles:List<AddressedFault
         if(!busy && target!=null){
             Text(miniReadSafety,style=MaterialTheme.typography.bodySmall)
             OutlinedButton(onClick={read(target)},enabled=enabled,modifier=Modifier.fillMaxWidth()){
-                Text("Читать блок")
+                Text(if(target.canReadList)"Читать блок" else "Проверить связь")
             }
         }
         return
@@ -139,4 +140,75 @@ internal fun MiniCableSettings(truck:MiniSelectedRead,scan:MiniScanState,close:(
         scan.started=false
         close()
     }){Text("Сохранить")}},dismissButton={TextButton(onClick=close){Text("Отмена")}})
+}
+
+@Composable
+internal fun MiniBlockPicker(vehicle:MiniSelectedRead,enabled:Boolean,close:()->Unit,
+                             submit:(MiniBlockChoice)->Unit) {
+    val choices=remember(vehicle){vehicle.blockChoices()}
+    var selected by remember(vehicle){mutableStateOf<MiniBlockChoice?>(null)}
+    val choice=selected
+    AlertDialog(onDismissRequest=close,title={Text(choice?.title ?: "Выберите блок")},
+        text={
+            Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
+                Text(vehicle.label,fontWeight=FontWeight.Bold)
+                if(choice==null){
+                    Text("Выберите систему. Состав машины уточняется при чтении.")
+                    choices.forEach { item->
+                        val profile=item.profile
+                        OutlinedButton(onClick={selected=item},modifier=Modifier.fillMaxWidth()){
+                            Column(Modifier.fillMaxWidth()){
+                                Text(item.title)
+                                if(profile==null)MiniOemBlockLabels.hint(vehicle.make,item.system)?.takeIf{it.isNotBlank()}?.let{
+                                    Text(it,style=MaterialTheme.typography.bodySmall)
+                                }
+                                Text(when {
+                                    profile==null -> "Нет адресного чтения"
+                                    profile.canReadList -> "Чтение ошибок"
+                                    else -> "Только проверка связи"
+                                },style=MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    }
+                }else if(choice.profile==null){
+                    Text("Для этой системы нет подтверждённого адресного профиля. Можно сохранить выбор в журнале. Запросы в машину не отправляются.")
+                    Text("Для общего опроса вернитесь к кнопке «Читать машину».")
+                }else{
+                    Text(if(choice.profile.canReadList)"Будут запрошены ошибки только этого блока."
+                        else "Проверим только связь. Список ошибок не запрашивается.")
+                    Text(miniReadSafety,style=MaterialTheme.typography.bodySmall)
+                }
+            }
+        },
+        confirmButton={
+            if(choice!=null)Button(enabled=enabled,onClick={submit(choice)}){Text(choice.action)}
+        },
+        dismissButton={TextButton(onClick={if(choice==null)close() else selected=null}){
+            Text(if(choice==null)"Закрыть" else "К списку")
+        }})
+}
+
+@Composable
+internal fun MiniMachineOptions(vehicle:MiniSelectedRead,scan:MiniScanState,enabled:Boolean,
+                               adapterReady:Boolean,onBlock:(MiniBlockChoice)->Unit){
+    var selecting by remember(vehicle,scan){mutableStateOf(false)}
+    var connecting by remember(vehicle,scan){mutableStateOf(false)}
+    val readable=vehicle.addressedProfiles().count{it.canReadList}
+    if(readable>0){
+        Text("Адресное чтение ошибок · блоков $readable")
+    }else{
+        Text(if(scan.routes.isEmpty())"Для общего опроса нужно подтвердить подключение машины."
+            else "Общий опрос сети · линий подтверждено "+scan.routes.size)
+        if(adapterReady)TextButton(onClick={connecting=true},enabled=enabled){
+            Text(if(scan.routes.isEmpty())"Настроить подключение машины" else "Изменить подключение машины")
+        }
+    }
+    OutlinedButton(onClick={selecting=true},enabled=enabled,modifier=Modifier.fillMaxWidth()){
+        Text("Выбрать блок")
+    }
+    if(selecting)MiniBlockPicker(vehicle,enabled,{selecting=false}){choice->
+        selecting=false
+        onBlock(choice)
+    }
+    if(connecting && adapterReady && enabled)MiniCableSettings(vehicle,scan){connecting=false}
 }

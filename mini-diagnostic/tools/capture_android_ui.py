@@ -329,6 +329,12 @@ def main():
         tap("Читать машину")
         completed.append(save(output, "11ca-reading", "Hyundai · HD78", "Читать машину", "Подключить Autocom",
                               forbidden=("J1939", "Прямое чтение", "По блокам", "Ошибок нет", "Справочники и поиск ЭБУ")))
+        tap("Выбрать блок")
+        wait_for("Выберите блок", "Двигатель", "Нет адресного чтения")
+        tap("Двигатель")
+        wait_for("Записать ограничение", "Двигатель")
+        tap("Записать ограничение")
+        wait_for("Причина сохранена в журнале", "Двигатель", "Hyundai · HD78 · 2023")
         # No hardware attached. Exercise the existing technical tools separately.
         tap("Настройки")
         reveal("Технический раздел")

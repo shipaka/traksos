@@ -638,7 +638,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var makerName by rememberSaveable { mutableStateOf<String?>(null) }
     val maker=TruckCatalog.candidates.firstOrNull{it.maker==makerName}
     var family by rememberSaveable { mutableStateOf<String?>(null) }
-    var readYear by rememberSaveable(kind,makerName,family) { mutableStateOf<Int?>(null) }
+    var readYear by rememberSaveable { mutableStateOf<Int?>(null) }
     var showVehicleReads by remember(kind,makerName,family,readYear) { mutableStateOf(false) }
     var yearPicker by remember(kind,makerName,family) { mutableStateOf(false) }
     val manualRead = remember(kind,maker,family,readYear) {
@@ -726,6 +726,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         if(maker==null)makerName=null
         val validFamily=MiniWorkspacePreferences.restoredLabel(family,maker?.families.orEmpty())
         if(validFamily!=family){family=validFamily;vehicleAlias=""}
+        if(kind!=VehicleKind.TRUCK || validFamily==null)readYear=null
         if(maker==null||family==null)vehicleAlias=""
         if(trailerMaker==null)trailerMakerName=null
         trailerModel=MiniWorkspacePreferences.restoredLabel(trailerModel,trailerMaker?.models.orEmpty())
@@ -832,7 +833,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         journalScope.launch {
             try{
                 val saved=withContext(Dispatchers.IO){
-                    runCatching { journal.autoReadBlocked(vehicle,reason,target?.name,System.currentTimeMillis()){
+                    runCatching { journal.autoReadBlocked(vehicle,reason,target?.name ?: vehicle.system?.name,System.currentTimeMillis()){
                         SystemClock.elapsedRealtime()
                     } }.getOrDefault(false)
                 }
@@ -1183,10 +1184,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     if (phoneCatalogOpen) PhoneDtcCatalog { phoneCatalogOpen=false }
     // A user click is consumed synchronously, never replayed on resume,
     // a permission grant, an adapter change or a Compose recomposition.
-    fun startMachine(vehicle:MiniSelectedRead,target:AddressedFaultProfile?=null){
+    fun startMachine(vehicle:MiniSelectedRead,target:AddressedFaultProfile?=null,checkOnly:Boolean=false){
         if(busy || journalExporting || parameterRecording || journalClearConfirm || advanced)return
-        val plan=MiniAutoRead.resolve(vehicle,target,scan.routes,scan.preferred)
+        val plan=MiniAutoRead.resolve(vehicle,target,scan.routes,scan.preferred,checkOnly)
         if(target==null){
+            system=TruckSystem.UNKNOWN
             scan.focus=null
             scan.rows=emptyList()
             scan.started=false
@@ -1206,6 +1208,12 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         if((sppOpened || ownedLink.phase==MiniSppPhase.CONNECTED) && !disconnectLink())
             return skip("LINK_CLOSE_FAILED","Не удалось завершить предыдущее подключение.")
         when(plan){
+            is MiniAutoRead.Link -> {
+                val link=plan.profile
+                scan.begin(link,false)
+                runProbe("mp3snapshot",mp=Mp3Operation.Faults(link,true,true),selection=vehicle,
+                    selectionEvents=vehicle.journalEvents(link,true))
+            }
             is MiniAutoRead.Direct -> {
                 val batch=if(plan.profiles.size>1)MiniAddressedBatch.start(vehicle,false) else null
                 if(batch==null && plan.profiles.size>1)return skip("BATCH_UNAVAILABLE","Не удалось начать опрос.")
@@ -1221,6 +1229,19 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }
             is MiniAutoRead.Blocked -> return
         }
+    }
+    fun startBlock(vehicle:MiniSelectedRead,choice:MiniBlockChoice){
+        system=choice.system
+        val scoped=vehicle.forSystem(choice.system)
+        val target=choice.exactFor(vehicle)
+        scan.focus=target?.name
+        if(target==null){
+            logUnsent(scoped,"NO_EXACT_BLOCK",choice.system.title+" · адресное чтение недоступно. Запрос не отправлен.")
+            return
+        }
+        // Do not show an old success as the result of a refused retry.
+        scan.rows=scan.rows.filterNot{it.id==target.name}
+        startMachine(scoped,target,checkOnly=!target.canReadList)
     }
     faultVehicle?.let { vehicle ->
         val selection=faultSelection ?: MiniSelectedRead.exact(vehicle)
@@ -1822,11 +1843,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             OutlinedCard(Modifier.fillMaxWidth()){
                 Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
                     Text("Последний выбор",style=MaterialTheme.typography.titleSmall,fontWeight=FontWeight.Bold)
-                    Text(previous.maker+" · "+previous.model+(if(previous.localAlias.isNotBlank())" · "+previous.localAlias else ""))
+                    Text(listOfNotNull(previous.maker,previous.model,previous.year?.toString()).joinToString(" · ")+(if(previous.localAlias.isNotBlank())" · "+previous.localAlias else ""))
                     Text("Проверьте, что сейчас подключена та же машина.",style=MaterialTheme.typography.bodySmall)
                     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
                         OutlinedButton(onClick={
-                            kind=previous.kind;system=TruckSystem.UNKNOWN
+                            kind=previous.kind;system=TruckSystem.UNKNOWN;readYear=previous.year
                             if(kind==VehicleKind.TRUCK){
                                 makerName=previous.maker;family=previous.model;vehicleAlias=previous.localAlias
                                 trailerMakerName=null;trailerModel=null
@@ -1849,7 +1870,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }
         if(lastVehicleMessage.isNotEmpty())Text(lastVehicleMessage,style=MaterialTheme.typography.bodySmall)
         MiniVehicleTiles(kind,!busy&&!lastVehicleSaving){option->
-            if(kind!=option){kind=option;makerName=null;family=null;system=TruckSystem.UNKNOWN;vehicleAlias=""}
+            if(kind!=option){kind=option;readYear=null;makerName=null;family=null;system=TruckSystem.UNKNOWN;vehicleAlias=""}
         }
         if (kind == VehicleKind.TRUCK) {
             OutlinedCard(Modifier.fillMaxWidth()){
@@ -1860,7 +1881,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     }
                     if(makerMenu)MiniSelectionDialog("Марка грузовика",TruckCatalog.candidates,maker,{it.maker},
                         onSelect={item->
-                            if(maker!=item){makerName=item.maker;family=null;system=TruckSystem.UNKNOWN;vehicleAlias=""}
+                            if(maker!=item){makerName=item.maker;readYear=null;family=null;system=TruckSystem.UNKNOWN;vehicleAlias=""}
                             makerMenu=false
                         },onClose={makerMenu=false})
                     Text("2. Модель / семейство",fontWeight=FontWeight.Bold)
@@ -1872,7 +1893,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     maker?.let{item->
                         if(familyMenu)MiniSelectionDialog("Модель / семейство",item.families,family,{it},
                             onSelect={model->
-                                if(family!=model){family=model;system=TruckSystem.UNKNOWN;vehicleAlias=""}
+                                if(family!=model){family=model;readYear=null;system=TruckSystem.UNKNOWN;vehicleAlias=""}
                                 familyMenu=false
                             },onClose={familyMenu=false})
                     }
@@ -1987,7 +2008,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             val selectedVehicle=if(kind==VehicleKind.TRUCK){
                 val selectedMaker=maker?.maker
                 val selectedModel=family
-                if(selectedMaker!=null&&selectedModel!=null)MiniLastVehicle(kind,selectedMaker,selectedModel,vehicleAlias.trim()) else null
+                if(selectedMaker!=null&&selectedModel!=null)MiniLastVehicle(kind,selectedMaker,selectedModel,vehicleAlias.trim(),readYear) else null
             }else{
                 val selectedMaker=trailerMaker?.maker
                 val selectedModel=trailerModel
@@ -2008,6 +2029,12 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             if(truck!=null && !advanced && scanReady)Text(miniReadSafety,style=MaterialTheme.typography.bodySmall)
             Button(onClick={openMachine(true)},enabled=truck!=null&&!busy&&!lastVehicleSaving&&!journalExporting,
                 modifier=Modifier.fillMaxWidth().heightIn(min=54.dp)){Text(if(advanced)"Инструменты диагностики" else "Читать машину")}
+            if(truck!=null && !advanced){
+                MiniMachineOptions(truck,scan,!busy&&!lastVehicleSaving&&!journalExporting&&!parameterRecording&&!journalClearConfirm,scanReady){
+                    openMachine(false)
+                    startBlock(truck,it)
+                }
+            }
         }else Button(onClick={openMachine(false)},enabled=!busy&&!lastVehicleSaving&&MiniMobileFlow.canSelectSystem(kind,maker,family),
             modifier=Modifier.fillMaxWidth()){Text("Выбрать блок")}
             if(advanced){
@@ -2172,9 +2199,17 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 if(!scanReady && !busy){
                     Button(onClick={step=MiniMobileStep.ADAPTER},modifier=Modifier.fillMaxWidth()){Text("Подключить Autocom")}
                 }
-                MiniScanPanel(scan.rows,truck.addressedProfiles().filter{it.canReadList},scan.focus,scan.started,busy,
+                MiniScanPanel(scan.rows,truck.addressedProfiles(),scan.focus,scan.started,busy,
                     scanReady&&!lastVehicleSaving&&!journalExporting&&!parameterRecording,scan.notice,
-                    {scan.focus=it},{startMachine(truck,it)},{cancelProbe()})
+                    {scan.focus=it},{profile->
+                        if(profile==null)startMachine(truck)
+                        else startBlock(truck,MiniBlockChoice(profile.catalogSystem,profile))
+                    },{cancelProbe()})
+                if(!busy && scan.focus==null){
+                    MiniMachineOptions(truck,scan,!lastVehicleSaving&&!journalExporting&&!parameterRecording&&!journalClearConfirm,scanReady){
+                        startBlock(truck,it)
+                    }
+                }
             }else if(kind==VehicleKind.TRUCK && !advanced){
                 TextButton(onClick={step=MiniMobileStep.VEHICLE}){Text("Укажите модель и год машины")}
             }
