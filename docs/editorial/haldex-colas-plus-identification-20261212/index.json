@@ -1,0 +1,978 @@
+{
+  "scope": "Haldex COLAS+ European single/dual air suspension height-control valve, editorial",
+  "urls": {
+    "single": "https://www.haldex.com/es/europe/trailer-application-guide/air-suspension/raise-lower-valves/colasplus/colas-single-circuit/",
+    "dual": "https://www.haldex.com/es/europe/trailer-application-guide/air-suspension/raise-lower-valves/colasplus/colas-dual-circuit/",
+    "manualSingle": "https://www.haldex.com/globalassets/europe/61.-documents/air-suspension--lift-axle/006100043_en.pdf#page=7",
+    "manualDual": "https://www.haldex.com/globalassets/europe/61.-documents/air-suspension--lift-axle/006100041_en.pdf#page=7",
+    "related": "https://www.haldex.com/en/europe/trailer-application-guide/air-suspension/raise-lower-valves/colasplus/related-parts/"
+  },
+  "ids": [
+    {
+      "part": "338061101",
+      "circuit": "single",
+      "generation": "early",
+      "nla": true,
+      "source": "single",
+      "roRo": "lowering"
+    },
+    {
+      "part": "338062101",
+      "circuit": "single",
+      "generation": "early",
+      "nla": true,
+      "source": "single",
+      "roRo": "raising-and-lowering"
+    },
+    {
+      "part": "338061201",
+      "circuit": "single",
+      "generation": "handle-Q4-2014",
+      "nla": false,
+      "source": "single",
+      "roRo": "lowering"
+    },
+    {
+      "part": "338062201",
+      "circuit": "single",
+      "generation": "handle-Q4-2014",
+      "nla": false,
+      "source": "single",
+      "roRo": "raising-and-lowering"
+    },
+    {
+      "part": "338071001",
+      "circuit": "dual",
+      "generation": "early",
+      "nla": true,
+      "source": "dual",
+      "roRo": "lowering",
+      "listedVoltage": 24
+    },
+    {
+      "part": "338071011",
+      "circuit": "dual",
+      "generation": "early",
+      "nla": false,
+      "source": "dual",
+      "roRo": "lowering",
+      "listedVoltage": null
+    },
+    {
+      "part": "338071021",
+      "circuit": "dual",
+      "generation": "early",
+      "nla": true,
+      "source": "dual",
+      "roRo": "lowering",
+      "listedVoltage": null
+    },
+    {
+      "part": "338071031",
+      "circuit": "dual",
+      "generation": "early",
+      "nla": true,
+      "source": "dual",
+      "roRo": "lowering",
+      "listedVoltage": null
+    },
+    {
+      "part": "338071041",
+      "circuit": "dual",
+      "generation": "early",
+      "nla": true,
+      "source": "dual",
+      "roRo": "lowering",
+      "listedVoltage": null
+    },
+    {
+      "part": "338071051",
+      "circuit": "dual",
+      "generation": "early",
+      "nla": true,
+      "source": "dual",
+      "roRo": "lowering",
+      "listedVoltage": null
+    },
+    {
+      "part": "338071061",
+      "circuit": "dual",
+      "generation": "early",
+      "nla": true,
+      "source": "dual",
+      "roRo": "lowering",
+      "listedVoltage": 12
+    },
+    {
+      "part": "338071101",
+      "circuit": "dual",
+      "generation": "handle-Q4-2014",
+      "nla": false,
+      "source": "dual",
+      "roRo": "lowering",
+      "listedVoltage": 24,
+      "rtr": "present-by-manual",
+      "rtrSource": "manualDual"
+    },
+    {
+      "part": "338071111",
+      "circuit": "dual",
+      "generation": "handle-Q4-2014",
+      "nla": true,
+      "source": "dual",
+      "roRo": "lowering",
+      "listedVoltage": null,
+      "rtr": "present-by-manual",
+      "rtrSource": "manualDual"
+    },
+    {
+      "part": "338071121",
+      "circuit": "dual",
+      "generation": "handle-Q4-2014",
+      "nla": true,
+      "source": "dual",
+      "roRo": "lowering",
+      "listedVoltage": null,
+      "rtr": "absent-by-manual",
+      "rtrSource": "manualDual"
+    },
+    {
+      "part": "338071131",
+      "circuit": "dual",
+      "generation": "handle-Q4-2014",
+      "nla": false,
+      "source": "dual",
+      "roRo": "lowering",
+      "listedVoltage": 24,
+      "rtr": "present-by-manual",
+      "rtrSource": "manualDual"
+    },
+    {
+      "part": "338071141",
+      "circuit": "dual",
+      "generation": "handle-Q4-2014",
+      "nla": true,
+      "source": "dual",
+      "roRo": "lowering",
+      "listedVoltage": null,
+      "rtr": "present-by-manual",
+      "rtrSource": "manualDual"
+    },
+    {
+      "part": "338071151",
+      "circuit": "dual",
+      "generation": "handle-Q4-2014",
+      "nla": true,
+      "source": "dual",
+      "roRo": null,
+      "listedVoltage": null,
+      "rtr": "absent-by-manual",
+      "rtrSource": "manualDual"
+    },
+    {
+      "part": "338071161",
+      "circuit": "dual",
+      "generation": "handle-Q4-2014",
+      "nla": false,
+      "source": "dual",
+      "roRo": "lowering",
+      "listedVoltage": 12
+    }
+  ],
+  "ports": [
+    {
+      "part": "338061101",
+      "mark": "1",
+      "role": "compressed-air-supply",
+      "roleSource": "manualSingle",
+      "catalogueTube": "8×1",
+      "tubeSizeForUser": "8×1",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338061101",
+      "mark": "11",
+      "role": "levelling-valve",
+      "roleSource": "manualSingle",
+      "catalogueTube": "8×1",
+      "tubeSizeForUser": "8×1",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338061101",
+      "mark": "21",
+      "role": "suspension-bellows",
+      "roleSource": "manualSingle",
+      "catalogueTube": "12×1.5",
+      "tubeSizeForUser": null,
+      "decision": "compare-specific-valve-guide-before-use"
+    },
+    {
+      "part": "338062101",
+      "mark": "1",
+      "role": "compressed-air-supply",
+      "roleSource": "manualSingle",
+      "catalogueTube": "8×1",
+      "tubeSizeForUser": "8×1",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338062101",
+      "mark": "11",
+      "role": "levelling-valve",
+      "roleSource": "manualSingle",
+      "catalogueTube": "8×1",
+      "tubeSizeForUser": "8×1",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338062101",
+      "mark": "21",
+      "role": "suspension-bellows",
+      "roleSource": "manualSingle",
+      "catalogueTube": "12×1.5",
+      "tubeSizeForUser": null,
+      "decision": "compare-specific-valve-guide-before-use"
+    },
+    {
+      "part": "338061201",
+      "mark": "1",
+      "role": "compressed-air-supply",
+      "roleSource": "manualSingle",
+      "catalogueTube": "8×1",
+      "tubeSizeForUser": "8×1",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338061201",
+      "mark": "11",
+      "role": "levelling-valve",
+      "roleSource": "manualSingle",
+      "catalogueTube": "8×1",
+      "tubeSizeForUser": "8×1",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338061201",
+      "mark": "21",
+      "role": "suspension-bellows",
+      "roleSource": "manualSingle",
+      "catalogueTube": "12×1.5",
+      "tubeSizeForUser": null,
+      "decision": "compare-specific-valve-guide-before-use"
+    },
+    {
+      "part": "338062201",
+      "mark": "1",
+      "role": "compressed-air-supply",
+      "roleSource": "manualSingle",
+      "catalogueTube": "8×1",
+      "tubeSizeForUser": "8×1",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338062201",
+      "mark": "11",
+      "role": "levelling-valve",
+      "roleSource": "manualSingle",
+      "catalogueTube": "8×1",
+      "tubeSizeForUser": "8×1",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338062201",
+      "mark": "21",
+      "role": "suspension-bellows",
+      "roleSource": "manualSingle",
+      "catalogueTube": "12×1.5",
+      "tubeSizeForUser": null,
+      "decision": "compare-specific-valve-guide-before-use"
+    },
+    {
+      "part": "338071001",
+      "mark": "1",
+      "role": "compressed-air-supply",
+      "roleSource": "manualDual",
+      "catalogueTube": "8×1",
+      "tubeSizeForUser": "8×1",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338071001",
+      "mark": "11",
+      "role": "levelling-valve",
+      "roleSource": "manualDual",
+      "catalogueTube": "8×1",
+      "tubeSizeForUser": "8×1",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338071001",
+      "mark": "12",
+      "role": "levelling-valve",
+      "roleSource": "manualDual",
+      "catalogueTube": "8×1",
+      "tubeSizeForUser": "8×1",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338071001",
+      "mark": "21",
+      "role": "suspension-bellows",
+      "roleSource": "manualDual",
+      "catalogueTube": "8×1",
+      "tubeSizeForUser": null,
+      "decision": "compare-specific-valve-guide-before-use"
+    },
+    {
+      "part": "338071001",
+      "mark": "22",
+      "role": "suspension-bellows",
+      "roleSource": "manualDual",
+      "catalogueTube": "8×1",
+      "tubeSizeForUser": null,
+      "decision": "compare-specific-valve-guide-before-use"
+    },
+    {
+      "part": "338071011",
+      "mark": "1",
+      "role": "compressed-air-supply",
+      "roleSource": "manualDual",
+      "catalogueTube": "8×1",
+      "tubeSizeForUser": "8×1",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338071011",
+      "mark": "11",
+      "role": "levelling-valve",
+      "roleSource": "manualDual",
+      "catalogueTube": "8×1",
+      "tubeSizeForUser": "8×1",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338071011",
+      "mark": "12",
+      "role": "levelling-valve",
+      "roleSource": "manualDual",
+      "catalogueTube": "8×1",
+      "tubeSizeForUser": "8×1",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338071011",
+      "mark": "21",
+      "role": "suspension-bellows",
+      "roleSource": "manualDual",
+      "catalogueTube": "8×1",
+      "tubeSizeForUser": null,
+      "decision": "compare-specific-valve-guide-before-use"
+    },
+    {
+      "part": "338071011",
+      "mark": "22",
+      "role": "suspension-bellows",
+      "roleSource": "manualDual",
+      "catalogueTube": "8×1",
+      "tubeSizeForUser": null,
+      "decision": "compare-specific-valve-guide-before-use"
+    },
+    {
+      "part": "338071021",
+      "mark": "1",
+      "role": "compressed-air-supply",
+      "roleSource": "manualDual",
+      "catalogueTube": "8×1",
+      "tubeSizeForUser": "8×1",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338071021",
+      "mark": "11",
+      "role": "levelling-valve",
+      "roleSource": "manualDual",
+      "catalogueTube": "8×1",
+      "tubeSizeForUser": "8×1",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338071021",
+      "mark": "12",
+      "role": "levelling-valve",
+      "roleSource": "manualDual",
+      "catalogueTube": "8×1",
+      "tubeSizeForUser": "8×1",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338071021",
+      "mark": "21",
+      "role": "suspension-bellows",
+      "roleSource": "manualDual",
+      "catalogueTube": "8×1",
+      "tubeSizeForUser": null,
+      "decision": "compare-specific-valve-guide-before-use"
+    },
+    {
+      "part": "338071021",
+      "mark": "22",
+      "role": "suspension-bellows",
+      "roleSource": "manualDual",
+      "catalogueTube": "8×1",
+      "tubeSizeForUser": null,
+      "decision": "compare-specific-valve-guide-before-use"
+    },
+    {
+      "part": "338071031",
+      "mark": "1",
+      "role": "compressed-air-supply",
+      "roleSource": "manualDual",
+      "catalogueTube": "10×1.25",
+      "tubeSizeForUser": "10×1.25",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338071031",
+      "mark": "11",
+      "role": "levelling-valve",
+      "roleSource": "manualDual",
+      "catalogueTube": "10×1.25",
+      "tubeSizeForUser": "10×1.25",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338071031",
+      "mark": "12",
+      "role": "levelling-valve",
+      "roleSource": "manualDual",
+      "catalogueTube": "10×1.25",
+      "tubeSizeForUser": "10×1.25",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338071031",
+      "mark": "21",
+      "role": "suspension-bellows",
+      "roleSource": "manualDual",
+      "catalogueTube": "10×1.25",
+      "tubeSizeForUser": null,
+      "decision": "compare-specific-valve-guide-before-use"
+    },
+    {
+      "part": "338071031",
+      "mark": "22",
+      "role": "suspension-bellows",
+      "roleSource": "manualDual",
+      "catalogueTube": "10×1.25",
+      "tubeSizeForUser": null,
+      "decision": "compare-specific-valve-guide-before-use"
+    },
+    {
+      "part": "338071041",
+      "mark": "1",
+      "role": "compressed-air-supply",
+      "roleSource": "manualDual",
+      "catalogueTube": "10×1.25",
+      "tubeSizeForUser": "10×1.25",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338071041",
+      "mark": "11",
+      "role": "levelling-valve",
+      "roleSource": "manualDual",
+      "catalogueTube": "10×1.25",
+      "tubeSizeForUser": "10×1.25",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338071041",
+      "mark": "12",
+      "role": "levelling-valve",
+      "roleSource": "manualDual",
+      "catalogueTube": "10×1.25",
+      "tubeSizeForUser": "10×1.25",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338071041",
+      "mark": "21",
+      "role": "suspension-bellows",
+      "roleSource": "manualDual",
+      "catalogueTube": "10×1.25",
+      "tubeSizeForUser": null,
+      "decision": "compare-specific-valve-guide-before-use"
+    },
+    {
+      "part": "338071041",
+      "mark": "22",
+      "role": "suspension-bellows",
+      "roleSource": "manualDual",
+      "catalogueTube": "10×1.25",
+      "tubeSizeForUser": null,
+      "decision": "compare-specific-valve-guide-before-use"
+    },
+    {
+      "part": "338071051",
+      "mark": "1",
+      "role": "compressed-air-supply",
+      "roleSource": "manualDual",
+      "catalogueTube": "10×1.25",
+      "tubeSizeForUser": "10×1.25",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338071051",
+      "mark": "11",
+      "role": "levelling-valve",
+      "roleSource": "manualDual",
+      "catalogueTube": "10×1.25",
+      "tubeSizeForUser": "10×1.25",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338071051",
+      "mark": "12",
+      "role": "levelling-valve",
+      "roleSource": "manualDual",
+      "catalogueTube": "10×1.25",
+      "tubeSizeForUser": "10×1.25",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338071051",
+      "mark": "21",
+      "role": "suspension-bellows",
+      "roleSource": "manualDual",
+      "catalogueTube": "10×1.25",
+      "tubeSizeForUser": null,
+      "decision": "compare-specific-valve-guide-before-use"
+    },
+    {
+      "part": "338071051",
+      "mark": "22",
+      "role": "suspension-bellows",
+      "roleSource": "manualDual",
+      "catalogueTube": "10×1.25",
+      "tubeSizeForUser": null,
+      "decision": "compare-specific-valve-guide-before-use"
+    },
+    {
+      "part": "338071061",
+      "mark": "1",
+      "role": "compressed-air-supply",
+      "roleSource": "manualDual",
+      "catalogueTube": "8×1",
+      "tubeSizeForUser": "8×1",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338071061",
+      "mark": "11",
+      "role": "levelling-valve",
+      "roleSource": "manualDual",
+      "catalogueTube": "8×1",
+      "tubeSizeForUser": "8×1",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338071061",
+      "mark": "12",
+      "role": "levelling-valve",
+      "roleSource": "manualDual",
+      "catalogueTube": "8×1",
+      "tubeSizeForUser": "8×1",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338071061",
+      "mark": "21",
+      "role": "suspension-bellows",
+      "roleSource": "manualDual",
+      "catalogueTube": "8×1",
+      "tubeSizeForUser": null,
+      "decision": "compare-specific-valve-guide-before-use"
+    },
+    {
+      "part": "338071061",
+      "mark": "22",
+      "role": "suspension-bellows",
+      "roleSource": "manualDual",
+      "catalogueTube": "8×1",
+      "tubeSizeForUser": null,
+      "decision": "compare-specific-valve-guide-before-use"
+    },
+    {
+      "part": "338071101",
+      "mark": "1",
+      "role": "compressed-air-supply",
+      "roleSource": "manualDual",
+      "catalogueTube": "8×1",
+      "tubeSizeForUser": "8×1",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338071101",
+      "mark": "11",
+      "role": "levelling-valve",
+      "roleSource": "manualDual",
+      "catalogueTube": "8×1",
+      "tubeSizeForUser": "8×1",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338071101",
+      "mark": "12",
+      "role": "levelling-valve",
+      "roleSource": "manualDual",
+      "catalogueTube": "8×1",
+      "tubeSizeForUser": "8×1",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338071101",
+      "mark": "21",
+      "role": "suspension-bellows",
+      "roleSource": "manualDual",
+      "catalogueTube": "8×1",
+      "tubeSizeForUser": null,
+      "decision": "compare-specific-valve-guide-before-use"
+    },
+    {
+      "part": "338071101",
+      "mark": "22",
+      "role": "suspension-bellows",
+      "roleSource": "manualDual",
+      "catalogueTube": "8×1",
+      "tubeSizeForUser": null,
+      "decision": "compare-specific-valve-guide-before-use"
+    },
+    {
+      "part": "338071111",
+      "mark": "1",
+      "role": "compressed-air-supply",
+      "roleSource": "manualDual",
+      "catalogueTube": "8×1",
+      "tubeSizeForUser": "8×1",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338071111",
+      "mark": "11",
+      "role": "levelling-valve",
+      "roleSource": "manualDual",
+      "catalogueTube": "8×1",
+      "tubeSizeForUser": "8×1",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338071111",
+      "mark": "12",
+      "role": "levelling-valve",
+      "roleSource": "manualDual",
+      "catalogueTube": "8×1",
+      "tubeSizeForUser": "8×1",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338071111",
+      "mark": "21",
+      "role": "suspension-bellows",
+      "roleSource": "manualDual",
+      "catalogueTube": "8×1",
+      "tubeSizeForUser": null,
+      "decision": "compare-specific-valve-guide-before-use"
+    },
+    {
+      "part": "338071111",
+      "mark": "22",
+      "role": "suspension-bellows",
+      "roleSource": "manualDual",
+      "catalogueTube": "8×1",
+      "tubeSizeForUser": null,
+      "decision": "compare-specific-valve-guide-before-use"
+    },
+    {
+      "part": "338071121",
+      "mark": "1",
+      "role": "compressed-air-supply",
+      "roleSource": "manualDual",
+      "catalogueTube": "8×1",
+      "tubeSizeForUser": "8×1",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338071121",
+      "mark": "11",
+      "role": "levelling-valve",
+      "roleSource": "manualDual",
+      "catalogueTube": "8×1",
+      "tubeSizeForUser": "8×1",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338071121",
+      "mark": "12",
+      "role": "levelling-valve",
+      "roleSource": "manualDual",
+      "catalogueTube": "8×1",
+      "tubeSizeForUser": "8×1",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338071121",
+      "mark": "21",
+      "role": "suspension-bellows",
+      "roleSource": "manualDual",
+      "catalogueTube": "8×1",
+      "tubeSizeForUser": null,
+      "decision": "compare-specific-valve-guide-before-use"
+    },
+    {
+      "part": "338071121",
+      "mark": "22",
+      "role": "suspension-bellows",
+      "roleSource": "manualDual",
+      "catalogueTube": "8×1",
+      "tubeSizeForUser": null,
+      "decision": "compare-specific-valve-guide-before-use"
+    },
+    {
+      "part": "338071131",
+      "mark": "1",
+      "role": "compressed-air-supply",
+      "roleSource": "manualDual",
+      "catalogueTube": "10×1.25",
+      "tubeSizeForUser": "10×1.25",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338071131",
+      "mark": "11",
+      "role": "levelling-valve",
+      "roleSource": "manualDual",
+      "catalogueTube": "10×1.25",
+      "tubeSizeForUser": "10×1.25",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338071131",
+      "mark": "12",
+      "role": "levelling-valve",
+      "roleSource": "manualDual",
+      "catalogueTube": "10×1.25",
+      "tubeSizeForUser": "10×1.25",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338071131",
+      "mark": "21",
+      "role": "suspension-bellows",
+      "roleSource": "manualDual",
+      "catalogueTube": "10×1.25",
+      "tubeSizeForUser": null,
+      "decision": "compare-specific-valve-guide-before-use"
+    },
+    {
+      "part": "338071131",
+      "mark": "22",
+      "role": "suspension-bellows",
+      "roleSource": "manualDual",
+      "catalogueTube": "10×1.25",
+      "tubeSizeForUser": null,
+      "decision": "compare-specific-valve-guide-before-use"
+    },
+    {
+      "part": "338071141",
+      "mark": "1",
+      "role": "compressed-air-supply",
+      "roleSource": "manualDual",
+      "catalogueTube": "10×1.25",
+      "tubeSizeForUser": "10×1.25",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338071141",
+      "mark": "11",
+      "role": "levelling-valve",
+      "roleSource": "manualDual",
+      "catalogueTube": "10×1.25",
+      "tubeSizeForUser": "10×1.25",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338071141",
+      "mark": "12",
+      "role": "levelling-valve",
+      "roleSource": "manualDual",
+      "catalogueTube": "10×1.25",
+      "tubeSizeForUser": "10×1.25",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338071141",
+      "mark": "21",
+      "role": "suspension-bellows",
+      "roleSource": "manualDual",
+      "catalogueTube": "10×1.25",
+      "tubeSizeForUser": null,
+      "decision": "compare-specific-valve-guide-before-use"
+    },
+    {
+      "part": "338071141",
+      "mark": "22",
+      "role": "suspension-bellows",
+      "roleSource": "manualDual",
+      "catalogueTube": "10×1.25",
+      "tubeSizeForUser": null,
+      "decision": "compare-specific-valve-guide-before-use"
+    },
+    {
+      "part": "338071151",
+      "mark": "1",
+      "role": "compressed-air-supply",
+      "roleSource": "manualDual",
+      "catalogueTube": "10×1.25",
+      "tubeSizeForUser": "10×1.25",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338071151",
+      "mark": "11",
+      "role": "levelling-valve",
+      "roleSource": "manualDual",
+      "catalogueTube": "10×1.25",
+      "tubeSizeForUser": "10×1.25",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338071151",
+      "mark": "12",
+      "role": "levelling-valve",
+      "roleSource": "manualDual",
+      "catalogueTube": "10×1.25",
+      "tubeSizeForUser": "10×1.25",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338071151",
+      "mark": "21",
+      "role": "suspension-bellows",
+      "roleSource": "manualDual",
+      "catalogueTube": "10×1.25",
+      "tubeSizeForUser": null,
+      "decision": "compare-specific-valve-guide-before-use"
+    },
+    {
+      "part": "338071151",
+      "mark": "22",
+      "role": "suspension-bellows",
+      "roleSource": "manualDual",
+      "catalogueTube": "10×1.25",
+      "tubeSizeForUser": null,
+      "decision": "compare-specific-valve-guide-before-use"
+    },
+    {
+      "part": "338071161",
+      "mark": "1",
+      "role": "compressed-air-supply",
+      "roleSource": "manualDual",
+      "catalogueTube": "8×1",
+      "tubeSizeForUser": "8×1",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338071161",
+      "mark": "11",
+      "role": "levelling-valve",
+      "roleSource": "manualDual",
+      "catalogueTube": "8×1",
+      "tubeSizeForUser": "8×1",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338071161",
+      "mark": "12",
+      "role": "levelling-valve",
+      "roleSource": "manualDual",
+      "catalogueTube": "8×1",
+      "tubeSizeForUser": "8×1",
+      "decision": "catalogue-only"
+    },
+    {
+      "part": "338071161",
+      "mark": "21",
+      "role": "suspension-bellows",
+      "roleSource": "manualDual",
+      "catalogueTube": "8×1",
+      "tubeSizeForUser": null,
+      "decision": "compare-specific-valve-guide-before-use"
+    },
+    {
+      "part": "338071161",
+      "mark": "22",
+      "role": "suspension-bellows",
+      "roleSource": "manualDual",
+      "catalogueTube": "8×1",
+      "tubeSizeForUser": null,
+      "decision": "compare-specific-valve-guide-before-use"
+    }
+  ],
+  "componentRefs": [
+    {
+      "sku": "950338036",
+      "series": "338061",
+      "style": "Bayonet",
+      "source": "related",
+      "scope": "catalogue-series-only"
+    },
+    {
+      "sku": "950338036",
+      "series": "338062",
+      "style": "Bayonet",
+      "source": "related",
+      "scope": "catalogue-series-only"
+    },
+    {
+      "sku": "950338037",
+      "series": "338071",
+      "style": "Socket",
+      "source": "related",
+      "scope": "catalogue-series-only"
+    },
+    {
+      "sku": "950338038",
+      "series": "338071",
+      "style": "Bayonet",
+      "source": "related",
+      "scope": "catalogue-series-only"
+    }
+  ],
+  "separateFittingRef": {
+    "old": "032072819",
+    "replacement": "032072829",
+    "source": "related",
+    "notAValve": true
+  },
+  "general": {
+    "exhaust": "3"
+  },
+  "held": [
+    {
+      "field": "tube at suspension-bellow ports",
+      "scope": "All ports 21/22 in this index",
+      "why": "Numeric variants are retained as catalogue evidence; general port descriptions are inconsistent. Compare exact OEM drawing and hardware before using any dimension."
+    },
+    {
+      "field": "electrical current, pins, wire colors",
+      "scope": "all",
+      "why": "No exact verified matching pinout provided by variants; generic figures not copied."
+    },
+    {
+      "field": "installed vehicle match and substitute COLAS or ILAS",
+      "scope": "all",
+      "why": "Related parts include other series, not equivalent whole valves or VIN fitment."
+    }
+  ]
+}
