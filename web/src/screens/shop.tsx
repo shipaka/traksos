@@ -156,15 +156,34 @@ function Thumb({ p, size = 56 }: { p: any; size?: number }) {
     : <div aria-hidden="true" style={{ width: size, height: size, borderRadius: 12, background: 'var(--bg-2)', display: 'grid', placeItems: 'center', flex: 'none', fontSize: 22 }}>🔧</div>;
 }
 
+const partIcons={
+  brakes:'M19 11a8 8 0 1 1-6-7.75 M12 9a3 3 0 1 0 .1 0 M15 2l-1 5 3 3 5-1a10 10 0 0 0-7-7Z M6 13h.1 M11 18h.1',
+  filtration:'M5 5h14v12l-3 4H8l-3-4V5ZM4 5h16M8 2h8M9 9v7m3-7v7m3-7v7',
+  electric:'M14 2 4 14h7l-1 8 10-12h-7Z',
+  light:'M14 5C2 4 2 20 14 19ZM18 7l4-2m-4 7h4m-4 5 4 2',
+  air:'M2 8h13a3 3 0 1 0-3-3M2 12h17a2 2 0 1 1-2 2M2 16h8a3 3 0 1 1-3 3',
+  trailer_lights:'M2 5h20v11H2ZM5 16v2a2 2 0 0 0 4 0v-2m2 0v2a2 2 0 0 0 4 0v-2m4-8v4',
+  search:'M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0ZM16 16l6 6',
+  cart:'M2 3h3l3 13h11l3-10H6M10 20a1 1 0 1 1-2 0 1 1 0 0 1 2 0m10 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0',
+  part:'M4 7l8-5 8 5v10l-8 5-8-5ZM4 7l8 5 8-5m-8 5v10M8 4.5l8 5',
+};
+function PartIcon({kind}:{kind:string}){
+  return <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
+    strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+    <path d={partIcons[kind as keyof typeof partIcons]??partIcons.part}/>
+  </svg>;
+}
+const shortcuts=[['brakes','Тормоза'],['filtration','Фильтры'],['electric','Электрика'],['light','Свет'],['air','Пневматика'],['trailer_lights','Фонари прицепа']];
+
 function CatalogThumb({ product }: { product: any }) {
   const src = product.hasPhoto ? photoUrl(product) : '';
   const [failedSrc, setFailedSrc] = useState('');
-  return <div style={{ width: 56, height: 56, borderRadius: 12, background: 'var(--bg-2)',
+  return <div className="shop-thumb" style={{ width: 56, height: 56, borderRadius: 12, background: 'var(--bg-2)',
     display: 'grid', placeItems: 'center', overflow: 'hidden', fontSize: 22 }}>
     {src && failedSrc !== src
       ? <img src={src} alt="" loading="lazy" decoding="async" width={56} height={56}
           onError={() => setFailedSrc(src)} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
-      : <span aria-hidden="true">🔧</span>}
+      : <PartIcon kind={product.category}/>}
   </div>;
 }
 
@@ -289,14 +308,14 @@ export function Shop({renderPartsAssistant}:{renderPartsAssistant?:(vehicle:Part
   const c = useShopPrivateLoad<any>(() => get('/api/shop?light=1'), []);
   const contextualBanner = (contextBookingId || contextVehicleId || contextTrailerId) && (
     <section className="card col" aria-label="Подбор запчастей для техники">
-      <b>{contextBookingId ? 'Запчасти для ремонтной заявки СТО' : contextTrailerId ? 'Запчасти для прицепа' : 'Запчасти для моей техники'}</b>
+      {(!c.data?.enabled||contextBookingId)&&<b>{contextBookingId ? 'Запчасти для ремонтной заявки СТО' : contextTrailerId ? 'Запчасти для прицепа' : 'Запчасти для моей техники'}</b>}
       <span className="note" role="status">{contextualVehicle.error
         ? contextTrailerId ? 'Не удалось проверить данные прицепа.' : 'Не удалось проверить данные машины.'
         : !contextualVehicle.data ? contextTrailerId ? 'Проверяем данные прицепа…' : 'Проверяем данные автомобиля…'
         : !vehicle ? contextTrailerId ? 'Прицеп недоступен. Выберите другой прицеп в гараже.' : 'Машина недоступна. Выберите другую машину в гараже.'
         : vehicleLabel || (contextTrailerId ? 'Прицеп из гаража' : 'Автомобиль из заявки')}</span>
       {contextualVehicle.error && <button type="button" className="btn ghost small" onClick={contextualVehicle.reload}>{contextTrailerId ? 'Повторить проверку прицепа' : 'Повторить проверку машины'}</button>}
-      {c.data?.enabled && vehicle && <span className="note">Поиск не подтверждает совместимость и не добавляет деталь автоматически в ремонт. Проверяйте применяемость по VIN и агрегату.</span>}
+      {c.data?.enabled && vehicle && <span className="note">Проверьте совместимость по VIN и агрегату.{contextBookingId?' Детали не добавляются в ремонт автоматически.':''}</span>}
       {contextBookingId ? <a className="note" href={'#/booking/'+encodeURIComponent(contextBookingId)}>К заявке СТО</a>
         : hasGarageContext
           ? <a className="note" href={'#/garage/'+garageKey}>{contextTrailerId ? 'К карточке прицепа' : 'К карточке машины'}</a>
@@ -304,12 +323,18 @@ export function Shop({renderPartsAssistant}:{renderPartsAssistant?:(vehicle:Part
     </section>
   );
   const [cart, setCart] = useCart();
+  const [inStock,setInStock]=useState(false);
+  const [panel,setPanel]=useState<'filters'|'catalog'|null>(null);
+  const results=useRef<HTMLDivElement>(null);
   const [cat, setCat] = useState('all');
   const [galleryProduct,setGalleryProduct]=useState<string|null>(null);
   const [technical,setTechnical]=useState(emptyTechnical);
   const [expandedTechnical,setExpandedTechnical]=useState<string|null>(null);
   const technicalQuery=new URLSearchParams(Object.entries(technical).filter(([,v])=>v!=='')).toString();
   const technicalActive=!!technicalQuery;
+  const liveOnly=technicalActive||inStock;
+  const selectCategory=(key:string)=>{setCat(key);setPage(0);setPanel(null);};
+  const clearFilters=()=>{selectCategory('all');setTechnical(emptyTechnical());setInStock(false);};
   useEffect(()=>setExpandedTechnical(null),[cat,technicalQuery]);
   const rawArticle = params.get('article') ?? '';
   const article = /^[A-Za-z0-9][A-Za-z0-9 ._/-]{1,39}$/.test(rawArticle) ? rawArticle : '';
@@ -342,18 +367,22 @@ export function Shop({renderPartsAssistant}:{renderPartsAssistant?:(vehicle:Part
     return () => clearTimeout(t);
   }, [term]);
   const search = useShopPrivateLoad<any>(() => c.data?.enabled && !example && safeSearch
-    ? get<any>(`/api/shop/search?q=${encodeURIComponent(debouncedTerm)}&category=${encodeURIComponent(cat)}&page=${page}&${technicalQuery}`).then(result=>{if(technicalActive&&result.technicalFilterVersion!==1)throw new Error('Сервер пока не поддерживает технические фильтры');return result;})
+    ? get<any>(`/api/shop/search?q=${encodeURIComponent(debouncedTerm)}&category=${encodeURIComponent(cat)}&page=${page}&includeKits=1&${technicalQuery}${inStock?'&inStock=1':''}`).then(result=>{
+        if(technicalActive&&result.technicalFilterVersion!==1)throw new Error('Сервер пока не поддерживает технические фильтры');
+        if(inStock&&result.inStockOnly!==true)throw new Error('Не удалось проверить наличие. Снимите фильтр или повторите поиск.');
+        return result;
+      })
     : Promise.resolve({ items: [], total: 0, page: 0, limit: 24 }),
-    [c.data?.enabled, cat, debouncedTerm, page, example,technicalQuery,safeSearch], (e) => e.type === 'shop');
+    [c.data?.enabled, cat, debouncedTerm, page, example,technicalQuery,inStock,safeSearch], (e) => e.type === 'shop');
   const local = useLoad(() => safeSearch?searchOfflineParts(debouncedTerm, cat):Promise.resolve([]), [debouncedTerm, cat, offlineVersion,safeSearch]);
   const localRefs = useLoad(() => safeSearch?searchOfflineReferences(debouncedTerm, cat):Promise.resolve([]), [debouncedTerm, cat, offlineVersion,safeSearch]);
   // A separate small result set for reviewed reference entries without live pricing.
   // Do not fetch it before a search/category selection or while the shop is closed.
   const references = useShopPrivateLoad<any>(() =>
-    c.data?.enabled && !example && safeSearch && !technicalActive && (debouncedTerm.trim() || cat !== 'all')
+    c.data?.enabled && !example && safeSearch && !liveOnly && (debouncedTerm.trim() || cat !== 'all')
       ? get(`/api/shop/catalog/search?q=${encodeURIComponent(debouncedTerm)}&category=${encodeURIComponent(cat)}`)
       : Promise.resolve({ enabled: false, items: [], total: 0 }),
-    [c.data?.enabled, debouncedTerm, cat, example,technicalActive,safeSearch]);
+    [c.data?.enabled, debouncedTerm, cat, example,liveOnly,safeSearch]);
   if(example) return <main className="track-shop-home"><section className="card hi" aria-label="Учебный переход в магазин"><h1>Проверка поиска по артикулу</h1><p>Учебный артикул: <code>{article}</code></p><p>Это пример. Наличие и цена не запрашиваются.</p><a className="btn ghost small" href="#/techbase/master">Назад в ТехБазу</a></section></main>;
   const d = c.data;
   if (!d) return <main><Loading error={c.error} />
@@ -373,21 +402,34 @@ export function Shop({renderPartsAssistant}:{renderPartsAssistant?:(vehicle:Part
       {assistant}
     </main>
   );
-  const kits = !safeSearch||technicalActive||cat!=='all'||!!term.trim()?[]:d.products.filter((p: any) => p.isKit);
   const groups = (d.categoryGroups ?? []) as { id: string; title: string; categories: string[] }[];
+  const query=term.trim().toLowerCase().replace(/ё/g,'е');
+  const suggestions=query.length>=3&&!vinTyped&&!clarification
+    ? Object.entries(d.categories as Record<string,string>).filter(([key,title])=>
+        key!==cat&&title.toLowerCase().replace(/ё/g,'е').includes(query)).slice(0,4)
+    : [];
+  const filtered=liveOnly||cat!=='all';
   const items: any[] = (safeSearch?search.data?.items:[]) ?? [];
   return (
     <main className="track-shop-home shop-buyer">
-      <section className="shop-mast" aria-label="Поиск и покупатель">
-        <div className="shop-heading">
-          <h1>Запчасти</h1>
-          <button type="button" className="btn small" aria-label={`Корзина, товаров: ${count}`} onClick={()=>go('shop/cart'+contextSuffix)}>
-            Корзина · {count}
-          </button>
-        </div>
-        {d.note&&<div className="note">{d.note}</div>}
-        <input ref={searchField} className="field" type="search" aria-label="Поиск запчастей по названию или артикулу"
-          placeholder="Название, артикул, бренд" enterKeyHint="search" value={term} onChange={(e) => setTerm(e.target.value)} />
+      <div className="shop-heading shop-title">
+        <h1>Запчасти</h1>
+        <a href={historyHref}>{hasGarageContext?'Покупки по технике':'Мои покупки'}</a>
+      </div>
+      <div className="shop-dock">
+        <form className="shop-find" role="search" onSubmit={e=>{
+          e.preventDefault();setDebouncedTerm(term);setPage(0);searchField.current?.blur();
+          if(!clarification&&!vinTyped)results.current?.scrollIntoView({block:'start'});
+        }}>
+          <button type="submit" aria-label="Показать результаты"><PartIcon kind="search"/></button>
+          <input ref={searchField} type="search" aria-label="Поиск запчастей по названию или артикулу"
+            placeholder="Название или артикул" enterKeyHint="search" value={term} onChange={e=>{setTerm(e.target.value);setPanel(null);}}/>
+        </form>
+        <button type="button" className="shop-basket" aria-label={`Корзина, товаров: ${count}`} onClick={()=>go('shop/cart'+contextSuffix)}>
+          <PartIcon kind="cart"/><span>Корзина</span><b>{count}</b>
+        </button>
+      </div>
+      <section className="shop-mast" aria-label="Покупатель и техника">
         <div className="shop-heading">
           <BuyerCard/>
           <div className="shop-links">
@@ -395,23 +437,33 @@ export function Shop({renderPartsAssistant}:{renderPartsAssistant?:(vehicle:Part
               aria-expanded={choosing} onClick={()=>setChoosing(!choosing)}>
               {choosing?'Скрыть выбор':garageKey?'Сменить технику':'Выбрать технику'}
             </button>}
-            <a href={historyHref}>{hasGarageContext?'Покупки по технике':'Мои покупки'}</a>
           </div>
         </div>
         {choosing&&!contextBookingId&&mode==='client'&&<GaragePicker article={article} selected={contextSuffix}/>}
         {contextualBanner}
+        {d.note&&<span className="note">{d.note}</span>}
       </section>
-      {vinTyped?<p className="note" role="status">Для поиска по машине <a href="#/garage">выберите её в гараже</a>. VIN не отправляется как название детали.</p>:
-      <span className="note">Ищите по названию и номеру детали. Например, «перекидка». Можно выбрать категорию без артикула.</span>}
+      {vinTyped&&<p className="note" role="status">Для поиска по машине <a href="#/garage">выберите её в гараже</a>. VIN не отправляется как название детали.</p>}
+      {suggestions.length>0&&<div className="row shop-suggest" aria-label="Подходящие разделы">
+        {suggestions.map(([key,title])=><button type="button" className="chip" key={key}
+          onClick={()=>{selectCategory(key);chooseJargon('');}}>В раздел «{title}» →</button>)}
+      </div>}
       {clarification&&!vinTyped&&<section className="card stack" aria-label="Уточнение названия детали">
         <p role="status">{clarification.message}</p>
         <div className="row" style={{flexWrap:'wrap'}}>{clarification.choices.map(choice=>
           <button key={choice.query} type="button" className="btn ghost small" onClick={()=>chooseJargon(choice.query)}>{choice.label}</button>)}</div>
       </section>}
-      {assistant}
+      {!term&&!filtered&&groups.length>0&&<div className="shop-quick" aria-label="Быстрый выбор раздела">
+        {shortcuts.filter(([key])=>d.categories[key]).map(([key,title])=>
+          <button key={key} type="button" onClick={()=>selectCategory(key)}><PartIcon kind={key}/>{title}</button>)}
+      </div>}
       <div className="shop-tools">
-      <details className="card">
-        <summary>Технические фильтры{technicalActive?' · включены':''}</summary>
+        <button type="button" aria-expanded={panel==='catalog'} onClick={()=>setPanel(panel==='catalog'?null:'catalog')}>Каталог</button>
+        <button type="button" aria-expanded={panel==='filters'} onClick={()=>setPanel(panel==='filters'?null:'filters')}>Фильтры{technicalActive?' •':''}</button>
+        <button type="button" aria-pressed={inStock} onClick={()=>{setInStock(!inStock);setPage(0);}}>В наличии</button>
+      </div>
+      {panel==='filters'&&<section className="card">
+        <b>Технические фильтры</b>
         <div className="grid2" style={{marginTop:8}}>
           <Field label="Напряжение"><select className="field" value={technical.voltage} onChange={e=>{setTechnical(x=>({...x,voltage:e.target.value}));setPage(0);}}><option value="">Любое</option>{[5,12,24,48].map(v=><option key={v} value={v}>{v} В</option>)}</select></Field>
           <Field label="Количество контактов"><select className="field" value={technical.contactCount} onChange={e=>{setTechnical(x=>({...x,contactCount:e.target.value}));setPage(0);}}><option value="">Любое</option>{[1,2,3,4,5,6,7,8,9,10,12,13,15,16,24,32].map(v=><option key={v} value={v}>{v}</option>)}</select></Field>
@@ -420,41 +472,29 @@ export function Shop({renderPartsAssistant}:{renderPartsAssistant?:(vehicle:Part
         </div>
         <span className="note">Показываются только детали с указанными параметрами. Неизвестные характеристики, справочные и сохранённые офлайн позиции не считаются совпадениями.</span>
         {technicalActive&&<button className="btn ghost small" onClick={()=>{setTechnical(emptyTechnical());setPage(0);}}>Сбросить технические фильтры</button>}
-      </details>
-      <details className="card stack">
-        <summary>Каталог запчастей{cat!=='all'?' · '+(d.categories[cat]??cat):''}</summary>
-        <button type="button" className="btn ghost small" onClick={() => { setCat('all'); setPage(0); }}>Все категории</button>
+        <button className="btn small" onClick={()=>setPanel(null)}>Показать товары</button>
+      </section>}
+      {panel==='catalog'&&<section className="card shop-groups" aria-label="Каталог запчастей">
+        <button type="button" className="btn ghost small" onClick={()=>selectCategory('all')}>Все категории</button>
         {groups.map((group) => (
-          <details key={group.id} className="stack" style={{ gap: 8 }}>
-            <summary style={{ cursor: 'pointer', fontWeight: 600 }}>{group.id === 'truck' ? '🚚 ' : group.id === 'trailer' ? '🚛 ' : '🔧 '}{group.title}</summary>
+          <div key={group.id}>
+            <b>{group.title}</b>
             <div className="row" style={{ gap: 8, paddingTop: 8 }}>
               {group.categories.map((key) => (
                 <button key={key} type="button" className="chip" aria-pressed={cat === key}
-                  onClick={() => { setCat(key); setPage(0); }}>{d.categories[key]}</button>
+                  onClick={()=>selectCategory(key)}>{d.categories[key]}</button>
               ))}
             </div>
-          </details>
-        ))}
-      </details>
-      </div>
-      <div className="shop-heading">
-        <strong role="status">{term!==debouncedTerm?'Ищем…':safeSearch&&search.data?'Найдено товаров: '+search.data.total:'Подбор деталей'}</strong>
-        {(term||technicalActive||cat!=='all')&&<button className="btn ghost small" onClick={()=>{
-          setCat('all');setTechnical(emptyTechnical());chooseJargon('');
-        }}>Сбросить поиск</button>}
-      </div>
-      {kits.map((p: any) => (
-        <div key={p.id} className="card hi">
-          <span className="label" style={{ color: 'var(--accent)' }}>Набор</span>
-          <div className="row" style={{ flexWrap: 'nowrap', alignItems: 'flex-start' }}>
-            {p.hasPhoto && <Thumb p={p} size={72} />}
-            <div className="stack" style={{ gap: 4 }}><b style={{ fontSize: 17 }}>{p.name}</b>{(p.description || p.spec) && <span className="note">{p.description || p.spec}</span>}</div>
           </div>
-          <div className="between"><b>{rub(p.price)}</b><button className="btn small" onClick={() => add(p.id)}>{cart[p.id] ? `В корзине · ${cart[p.id]}` : 'В корзину'}</button></div>
-          <span className={`pill ${p.inStock ? 'good' : ''}`} style={{ alignSelf: 'flex-start' }}>{p.inStock ? 'в наличии' : `под заказ · от ${p.leadDays} дн.`}</span>
-        </div>
-      ))}
-      {!safeSearch?null:!technicalActive && !search.data && search.error && ((local.data?.length ?? 0) + (localRefs.data?.length ?? 0)) > 0 ? (
+        ))}
+      </section>}
+      {assistant}
+      <div className="shop-heading shop-results" ref={results}>
+        <strong role="status">{term!==debouncedTerm?'Ищем…':safeSearch&&search.data?
+          (cat==='all'?'Товары':d.categories[cat])+' · '+search.data.total:'Подбор деталей'}</strong>
+        {(term||filtered)&&<button className="btn ghost small" onClick={()=>{clearFilters();chooseJargon('');}}>Сбросить поиск</button>}
+      </div>
+      {!safeSearch?null:!liveOnly && !search.data && search.error && ((local.data?.length ?? 0) + (localRefs.data?.length ?? 0)) > 0 ? (
         <div className="stack">
           <span className="note">Нет связи с каталогом. Показываем сохранённые названия и артикулы без цен и наличия. Для заказа нужен интернет.</span>
           {(local.data ?? []).map((p) => <div key={p.id} className="card" style={{ padding: 12 }}>
@@ -469,30 +509,48 @@ export function Shop({renderPartsAssistant}:{renderPartsAssistant?:(vehicle:Part
         </div>
       ) : !search.data ? <><Loading error={search.error} />
         {search.error&&<button className="btn ghost small" onClick={search.reload}>Повторить поиск</button>}</> : !items.length ? (
-        <div className="empty">{references.data?.items?.length ? 'Товаров с подтверждённой ценой не найдено — ниже есть справочные позиции' : term || cat !== 'all' ? 'По вашему запросу пока ничего не найдено' : 'Товары скоро появятся'}</div>
+        <div className="empty">{references.data?.items?.length ? 'Товаров с подтверждённой ценой не найдено — ниже есть справочные позиции' : filtered || term ? 'По вашему запросу пока ничего не найдено' : 'Товары скоро появятся'}
+          {filtered?<button className="btn small" onClick={clearFilters}>Искать без фильтров</button>
+            :term&&<p>Попробуйте одно слово, например «фонарь», или введите номер детали.</p>}
+        </div>
       ) : (
         <div className="shop-products">
           {items.map((p: any) => (
-            <div key={p.id} className="card shop-item">
-              <CatalogThumb key={p.id} product={p} />
-              <div className="stack" style={{ gap: 2, minWidth: 0, overflowWrap: 'anywhere' }}>
-                <b>{p.name}</b>
-                {(p.brand || p.article) && <span className="note">{[p.brand, p.article].filter(Boolean).join(' · ')}</span>}
-                {p.spec && <span className="note">{p.spec}</span>}
-                <button type="button" className="btn ghost small" aria-expanded={galleryProduct===p.id} onClick={()=>setGalleryProduct(x=>x===p.id?null:p.id)}>Фотографии детали</button>
-                {galleryProduct===p.id&&<ProductGallery key={p.id} productId={p.id}/>}
-                <button className="btn ghost small" aria-expanded={expandedTechnical===p.id} onClick={()=>setExpandedTechnical(x=>x===p.id?null:p.id)}>Характеристики и комплектность</button>
-                {expandedTechnical===p.id&&<ProductTechnicalDetails id={p.id} open/>}
-                <span className="row" style={{ gap: 8, flexWrap: 'wrap' }}><b>{rub(p.price)}</b><span style={{ whiteSpace: 'normal', maxWidth: '100%' }} className={`pill ${p.inStock ? 'good' : ''}`}>{p.inStock ? 'в наличии' : `под заказ · от ${p.leadDays} дн.`}</span></span>
+            <article key={p.id} className="card shop-result">
+              <div className="shop-identity">
+                <CatalogThumb product={p}/>
+                <div>
+                  {p.isKit&&<div className="note">Готовый набор</div>}
+                  <b>{p.name}</b>
+                  <div className="note">{[p.brand,p.article].filter(Boolean).join(' · ')}</div>
+                  {(p.spec||p.isKit&&p.description)&&<div className="note">{p.spec||p.description}</div>}
+                </div>
               </div>
-              <button className="btn small" aria-label={`Добавить: ${p.name}`} disabled={cart[p.id]>=99} onClick={() => add(p.id)}>
-                {cart[p.id] ? 'В корзине · '+cart[p.id]+(cart[p.id]<99?'   +1':'') : 'В корзину'}
-              </button>
-            </div>
+              <div className="shop-info">
+                <button type="button" aria-label="Фотографии детали" aria-expanded={galleryProduct===p.id}
+                  onClick={()=>setGalleryProduct(x=>x===p.id?null:p.id)}>Фото</button>
+                <button type="button" aria-label="Характеристики и комплектность" aria-expanded={expandedTechnical===p.id}
+                  onClick={()=>setExpandedTechnical(x=>x===p.id?null:p.id)}>Характеристики</button>
+              </div>
+              {galleryProduct===p.id&&<ProductGallery key={p.id} productId={p.id}/>}
+              {expandedTechnical===p.id&&<ProductTechnicalDetails id={p.id} open/>}
+              <div className="shop-heading shop-buy">
+                <div>
+                  <strong>{rub(p.price)}</strong>
+                  <div className={p.inStock?'shop-ready':'note'}>{p.inStock?'В наличии':p.leadDays?`Под заказ · от ${p.leadDays} дн.`:'Под заказ'}</div>
+                </div>
+                {!cart[p.id]?<button className="btn small" aria-label={`Добавить: ${p.name}`} onClick={()=>add(p.id)}>В корзину</button>:
+                  <div className="shop-step">
+                    <button aria-label={`Уменьшить: ${p.name}`} onClick={()=>setCart({...cart,[p.id]:cart[p.id]-1})}>−</button>
+                    <b aria-live="polite">{cart[p.id]}</b>
+                    <button aria-label={`Добавить: ${p.name}`} disabled={cart[p.id]>=99} onClick={()=>add(p.id)}>+</button>
+                  </div>}
+              </div>
+            </article>
           ))}
         </div>
       )}
-      {safeSearch && !technicalActive && (references.data?.items?.length ?? 0) > 0 && <div className="stack">
+      {safeSearch && !liveOnly && (references.data?.items?.length ?? 0) > 0 && <div className="stack">
         <b>Ещё детали из справочника</b>
         <span className="note">Найдены по номеру или названию, но цена и наличие пока не подтверждены. Эти позиции нельзя заказать без проверки поставщика.</span>
         {references.data.items.map((p: any) => <div key={p.id} className="card" style={{ padding: 12 }}>
@@ -503,10 +561,10 @@ export function Shop({renderPartsAssistant}:{renderPartsAssistant?:(vehicle:Part
       </div>}
       {safeSearch && search.data && search.data.total > search.data.limit && (
         <div className="between">
-          <button className="btn ghost small" disabled={page === 0} onClick={() => setPage((n) => Math.max(0, n - 1))}>Назад</button>
+          <button className="btn ghost small" disabled={page === 0} onClick={()=>{setPage(n=>Math.max(0,n-1));results.current?.scrollIntoView();}}>Назад</button>
           <span className="note">Страница {page + 1} из {Math.ceil(search.data.total / search.data.limit)}</span>
           <button className="btn ghost small" disabled={(page + 1) * search.data.limit >= search.data.total}
-            onClick={() => setPage((n) => n + 1)}>Дальше</button>
+            onClick={()=>{setPage(n=>n+1);results.current?.scrollIntoView();}}>Дальше</button>
         </div>
       )}
       {count > 0 && <button className="btn" onClick={() => go('shop/cart' + contextSuffix)}>Корзина · {count} шт.</button>}

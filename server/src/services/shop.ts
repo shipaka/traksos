@@ -238,16 +238,19 @@ export class ShopService {
   }
 
   /** Paginated live stock/price results. Never download the entire shop for a search. */
-  async search(q = '', category = '', page = 0, limit = 24, technical:ShopTechnicalFilter={}) {
+  async search(q = '', category = '', page = 0, limit = 24, technical:ShopTechnicalFilter={}, inStock=false, includeKits=false) {
     const setting = await this.settings.get('shop');
     if (!setting.enabled) return { items: [], total: 0, page: 0, limit: 24, technicalFilterVersion:1 };
     const safePage = Number.isFinite(page) ? Math.max(0, Math.min(1000, Math.floor(page))) : 0;
     const take = Number.isFinite(limit) ? Math.max(1, Math.min(48, Math.floor(limit))) : 24;
     const params: unknown[] = [];
-    const filters = ['active=true', 'is_kit=false'];
+    const filters = ['active=true'];
+    if(!includeKits)filters.push('is_kit=false');
+    if(inStock)filters.push('stock>0');
     if (category && category !== 'all') {
       if (!SHOP_CATEGORIES[category]) throw bad('bad_category', 'Неизвестный раздел каталога');
-      params.push(category); filters.push(`category=$${params.length}`);
+      if(includeKits&&category==='kit')filters.push('is_kit=true');
+      else {params.push(category); filters.push(`category=$${params.length}`);}
     }
     // Words can appear in any order across the part name, article, brand and synonyms.
     // Deliberately bound each term: no user supplied SQL wildcards or expressions.
@@ -258,22 +261,48 @@ export class ShopService {
     if(requiredCategory){params.push(requiredCategory);filters.push(`category=$${params.length}`);}
     if(anyNameTerms){params.push(anyNameTerms);filters.push(`exists (select 1 from unnest($${params.length}::text[]) as stem where position(stem in lower(name))>0)`);}
     for(const word of blockedNameTerms??[]){params.push(word);filters.push(`position($${params.length} in lower(name))=0`);}
+    const textStart=filters.length;
+    // Common singular/plural pairs only. Do not stem identifiers or brands.
+    const forms:Record<string,string>={
+      'фонарь':'фонари','фонари':'фонарь','колодка':'колодки','колодки':'колодка',
+      'фильтры':'фильтр','датчики':'датчик','розетка':'розетки','розетки':'розетка',
+      'фара':'фары','фары':'фара','разъёмы':'разъем','разъемы':'разъем',
+      'лампы':'лампа','лампа':'лампы','провода':'провод','ремень':'ремни','ремни':'ремень',
+    };
     for (const term of terms) {
       params.push(term);
       const p = '$' + params.length;
-      filters.push(`(position(lower(${p}) in lower(name))>0
+      const alternative=forms[term.toLowerCase()];
+      let nameMatch='';
+      if(typeof alternative==='string'){
+        params.push(alternative);
+        nameMatch=` or position($${params.length} in replace(lower(name),'ё','е'))>0`;
+      }
+      filters.push(`(position(lower(${p}) in lower(name))>0${nameMatch}
         or position(lower(${p}) in lower(coalesce(article,'')))>0
         or position(lower(${p}) in lower(coalesce(brand,'')))>0
         or position(lower(${p}) in lower(coalesce(search_terms,'')))>0
         or position(lower(${p}) in lower(coalesce(spec,'')))>0)`);
+    }
+    // Rank a complete part number ahead of incidental text hits. Keep all
+    // manufacturers and retain category, stock and technical constraints.
+    let priority='';
+    const number=q.trim().replace(/[ ._/-]/g,'');
+    if(!nameTerms&&!requiredCategory&&terms.length&&q.length<=100&&
+       /^[a-zа-яё0-9]{2,64}$/i.test(number)&&/[0-9]/.test(number)){
+      params.push(number);
+      const exact=`lower(translate(coalesce(article,''),' ._/-',''))=lower($${params.length}::text)`;
+      const text=filters.splice(textStart).join(' and ');
+      filters.push(`(${exact} or (${text}))`);
+      priority=`(${exact}) desc, `;
     }
     const technicalPredicate=technicalFilterPredicate(technical,params);
     if(technicalPredicate)filters.push(technicalPredicate);
     const where = filters.join(' and ');
     const total = await this.db.one<{ n: number }>(`select count(*)::int as n from shop_products where ${where}`, params);
     const rows = await this.db.query(`select ${this.cols} from shop_products where ${where}
-      order by sort, name, id limit $${params.length + 1} offset $${params.length + 2}`, [...params, take, safePage * take]);
-    return { items: rows.map(view), total: total?.n ?? 0, page: safePage, limit: take, technicalFilterVersion:1 };
+      order by ${priority}sort, name, id limit $${params.length + 1} offset $${params.length + 2}`, [...params, take, safePage * take]);
+    return { items: rows.map(view), total: total?.n ?? 0, page: safePage, limit: take, technicalFilterVersion:1, inStockOnly:inStock };
   }
 
   /** A small selection lookup keeps checkout lightweight and refreshes live prices. */

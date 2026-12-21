@@ -5,7 +5,7 @@ const root=resolve(process.env.QA_WEB_DIST??'web/dist');
 const origin='http://parts-shop-test.invalid';
 const available='11111111-2222-4333-8444-000000000001', missing='11111111-2222-4333-8444-000000000002';
 const second='11111111-2222-4333-8444-000000000003';
-const product={id:'p1',name:'Фонарь задний левый',brand:'Тест',article:'AB-123',price:312500,inStock:true};
+const product={id:'p1',category:'light',name:'Фонарь задний левый',brand:'Тест',article:'AB-123',price:312500,inStock:true};
 const other={...product,id:'p2',name:'Фонарь задний правый',article:'LONG'.repeat(18),inStock:false,leadDays:4,hasPhoto:true};
 const vin='XTC549010N0123456';
 const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml'};
@@ -29,10 +29,15 @@ try {
     if(path==='/api/health')return json({ok:true,sandbox:true});
     if(path==='/api/vehicles')return json([{id:available,brand:'КамАЗ',model:'54901',year:2022,vin,plate:'У000ЧЕ00'},{id:second,brand:'МАЗ',model:'5440'}]);
     if(path==='/api/me/mini-trailers')return json({items:[{id:'t1',brand:'Прицеп'},{id:'t2',archived_at:'2026'}]});
-    if(path==='/api/shop')return json({enabled:true,checkoutIdempotencyVersion:1,delivery:{pickup:true},products:[],categoryGroups:[],categories:{}});
+    if(path==='/api/shop')return json({enabled:true,checkoutIdempotencyVersion:1,delivery:{pickup:true},products:[],categoryGroups:[{id:'truck',title:'Грузовые автомобили',categories:['brakes','filtration','electric','light','air','trailer_lights']}],
+      categories:{brakes:'Тормозная система',filtration:'Фильтры и расходники',electric:'Электрика',light:'Свет',air:'Пневматика',trailer_lights:'Фонари прицепов'}});
     if(path==='/api/shop/selection')return json({products:[product,other].filter(x=>url.searchParams.get('ids').split(',').includes(x.id))});
-    if(path==='/api/shop/search')return json({items:[product,other],total:2,page:0,limit:24});
-    if(path==='/api/shop/search'||path==='/api/shop/catalog/search'){
+    if(path==='/api/shop/search'){
+      const inStockOnly=url.searchParams.get('inStock')==='1';
+      const items=url.searchParams.get('category')==='brakes'?[]:inStockOnly?[product]:[product,other];
+      return json({items,total:items.length,page:0,limit:24,inStockOnly});
+    }
+    if(path==='/api/shop/catalog/search'){
 
      return json({enabled:true,items:[],total:0,page:0,limit:24});
     }
@@ -47,6 +52,22 @@ try {
    await add.waitFor();
    await fits();
    if(process.env.SHOP_SHOTS)await p.screenshot({path:resolve(process.env.SHOP_SHOTS,'catalog-'+w+'.png'),fullPage:true});
+   await p.getByRole('button',{name:'Тормоза',exact:true}).click();
+   await p.getByText('Искать без фильтров').click();
+   await add.waitFor();
+   const stock=p.getByRole('button',{name:'В наличии',exact:true});
+   await stock.click();
+   await p.getByText('Товары · 1',{exact:true}).waitFor();
+   assert.equal(await p.locator('.shop-result').count(),1);
+   await stock.click();
+   const field=p.getByRole('searchbox',{name:'Поиск запчастей по названию или артикулу'});
+   await field.fill('фона');
+   await p.getByText('В раздел «Фонари прицепов» →').click();
+   await p.getByText('Фонари прицепов · 2').waitFor();
+   await p.getByText('Сбросить поиск').click();
+   await add.click();
+   await p.getByRole('button',{name:'Уменьшить: '+product.name}).click();
+   await p.getByRole('button',{name:'Корзина, товаров: 0'}).waitFor();
    await p.getByRole('button',{name:'Выбрать технику',exact:true}).click();
    const garage=p.getByLabel('Техника из гаража',{exact:true});
    await garage.selectOption('trailerId=t1');

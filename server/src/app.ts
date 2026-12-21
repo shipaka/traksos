@@ -1174,7 +1174,8 @@ export function createApp(d: Deps) {
       connection:c.query.get('connection')??undefined,side:c.query.get('side')??undefined,
     });
     return shop.search(c.query.get('q')??'',c.query.get('category')??'',
-      Number(c.query.get('page')??'0'),Number(c.query.get('limit')??'24'),technical);
+      Number(c.query.get('page')??'0'),Number(c.query.get('limit')??'24'),technical,
+      c.query.get('inStock')==='1',c.query.get('includeKits')==='1');
   });
   r.get('/api/shop/selection', true, (c: AuthedCtx) => {
     const raw = c.query.get('ids') ?? '';
