@@ -136,7 +136,7 @@ async function randomAction() {
     const o = pick(active);
     const u = byId(o.performer_id);
     const next: Record<string, () => Promise<unknown>> = {
-      accepted: () => call('POST', `/api/orders/${o.id}/step`, { action: chance(0.9) ? 'depart' : 'arrive' }, u.token),
+      accepted: () => call('POST', `/api/orders/${o.id}/step`, { action: 'depart' }, u.token),
       en_route: () => call('POST', `/api/orders/${o.id}/step`, { action: 'arrive' }, u.token),
       arrived: () => call('POST', `/api/orders/${o.id}/step`, { action: 'start_work' }, u.token),
       working: () => call('POST', `/api/orders/${o.id}/amount`, { extras: [{ name: 'Расходники', amount: pick([0, 150_000, 210_000]) }], result: 'solved' }, u.token),

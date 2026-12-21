@@ -25,6 +25,7 @@ async function fixture() {
     ok(await t.api('POST', `/api/orders/${created.order.id}/offers`, {}, master.token));
     const offers = ok(await t.api('GET', `/api/orders/${created.order.id}/offers`, undefined, client.token));
     ok(await t.api('POST', `/api/orders/${created.order.id}/offers/${offers.offers[0].id}/choose`, {}, client.token));
+    ok(await t.api('POST', `/api/orders/${created.order.id}/step`, { action: 'depart' }, master.token));
     ok(await t.api('POST', `/api/orders/${created.order.id}/step`, { action: 'arrive' }, master.token));
     await t.db.query("update orders set estimate=estimate - 'hour' where id=$1", [created.order.id]);
     ok(await t.api('POST', `/api/orders/${created.order.id}/amount`,

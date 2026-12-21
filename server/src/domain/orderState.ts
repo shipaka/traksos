@@ -20,7 +20,7 @@ export type Action =
 const table: Record<Action, { from: OrderStatus[]; to: OrderStatus; by: Actor[] }> = {
   accept: { from: ['searching'], to: 'accepted', by: ['performer'] },
   depart: { from: ['accepted'], to: 'en_route', by: ['performer'] },
-  arrive: { from: ['accepted', 'en_route'], to: 'arrived', by: ['performer'] },
+  arrive: { from: ['en_route'], to: 'arrived', by: ['performer'] },
   start_work: { from: ['arrived'], to: 'working', by: ['performer'] },
   propose_amount: { from: ['arrived', 'working', 'awaiting_confirmation'], to: 'awaiting_confirmation', by: ['performer'] },
   confirm_amount: { from: ['awaiting_confirmation'], to: 'completed', by: ['client'] },

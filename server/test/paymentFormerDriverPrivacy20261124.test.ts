@@ -97,6 +97,7 @@ test('work payment checkout link is visible to real owner, not former driver', {
     assert.equal((await t.api('GET',`/api/orders/${id}/payments`,
       undefined,master.token)).status,403,
       'a selected performer still has no access to client bank operations');
+    ok(await t.api('POST',`/api/orders/${id}/step`,{action:'depart'},master.token));
     ok(await t.api('POST',`/api/orders/${id}/step`,{action:'arrive'},master.token));
     await t.db.query("update orders set estimate=estimate - 'hour' where id=$1",[id]);
     ok(await t.api('POST',`/api/orders/${id}/amount`,{
@@ -173,6 +174,7 @@ test('delayed orphan work payment webhook after revocation never leaks recovered
     assert.equal((await t.api('GET',`/api/orders/${id}/payments`,
       undefined,master.token)).status,403,
       'a selected performer still has no access to client bank operations');
+    ok(await t.api('POST',`/api/orders/${id}/step`,{action:'depart'},master.token));
     ok(await t.api('POST',`/api/orders/${id}/step`,{action:'arrive'},master.token));
     await t.db.query("update orders set estimate=estimate - 'hour' where id=$1",[id]);
     ok(await t.api('POST',`/api/orders/${id}/amount`,{
