@@ -45,6 +45,8 @@ try {
    const main=page.getByRole('main').filter({has:page.getByRole('heading',{name:'Магазин запчастей TrakSOS',exact:true})});
    const card=main.getByRole('article').filter({hasText:item.name});
    await card.getByText(item.name,{exact:true}).waitFor();
+   await card.getByText("Фото пока нет",{exact:true}).waitFor();
+   assert.equal(await card.locator("img").count(),0);
    assert.match(await card.innerText(),/Цена для клиента:\s*1[\s\u00a0\u202f]?234,56\s*₽/u);
    await card.getByText(item.brand+' · '+item.article,{exact:true}).waitFor();
    assert.equal(await main.getByRole('link',{name:/корзин|оформ|купить/i}).count(),0);

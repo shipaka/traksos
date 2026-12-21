@@ -43,6 +43,9 @@ export function PublicShopBrowse() {
           <p role="status">Ничего не найдено.</p> :
           <section aria-label="Запчасти" style={{ display:'grid', gap:12, gridTemplateColumns:'repeat(auto-fit, minmax(min(100%, 220px), 1fr))' }}>
             {result.items.map((p, index) => <article key={index} className="card stack" style={{minWidth:0}}>
+              <div className="note" style={{ aspectRatio: "16 / 9", display: "grid", placeItems: "center", border: "1px solid currentColor", borderRadius: 8 }}>
+                Фото пока нет
+              </div>
               <span className="note">{p.category}</span>
               <b>{p.name}</b>
               <span>{[p.brand, p.article].filter(Boolean).join(' · ')}</span>
