@@ -204,6 +204,7 @@ internal fun MiniMachineOptions(vehicle:MiniSelectedRead,scan:MiniScanState,enab
     MiniConnectionYears.describe(vehicle)?.let {
         Text(it,style=MaterialTheme.typography.bodySmall)
     }
+    MiniCanGuideButton(vehicle,enabled)
     val readable=vehicle.addressedProfiles().count{it.canReadList}
     if(readable>0){
         Text("Адресное чтение ошибок · блоков $readable")
@@ -276,4 +277,47 @@ internal fun MiniHdNetworkDialog(truck:MiniSelectedRead,scan:MiniScanState,ready
             submit(MiniHdRequest(vehicle,group,selected))
         }){Text("Читать сеть J1939")}},
         dismissButton={TextButton(onClick=close){Text("Отмена")}})
+}
+
+@Composable
+private fun MiniCanGuideButton(vehicle:MiniSelectedRead,enabled:Boolean){
+    var open by remember(vehicle){mutableStateOf(false)}
+    TextButton(enabled=enabled,onClick={open=true}){Text("Справочник CAN по годам")}
+    if(!open)return
+    val context=androidx.compose.ui.platform.LocalContext.current.applicationContext
+    val rows by produceState<List<MiniCanGuide.Entry>?>(null,context){
+        value=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO){
+            try {
+                context.assets.open("mini-can-guide.tsv").bufferedReader().useLines{MiniCanGuide.parse(it)}
+            }catch(_:java.io.IOException){emptyList()}
+            catch(_:IllegalArgumentException){emptyList()}
+        }
+    }
+    val model=if(MiniReadModels.span(vehicle)!=null)vehicle.model.substringBefore(" · ") else vehicle.model
+    val groups=remember(rows,vehicle){MiniCanGuide.group(rows.orEmpty(),vehicle.make,model,vehicle.year)}
+    var more by remember(vehicle){mutableStateOf(false)}
+    val others=setOf(MiniCanGuide.Section.OTHER_YEAR,MiniCanGuide.Section.OTHER_MODEL)
+    AlertDialog(onDismissRequest={open=false},title={Text(vehicle.make+" "+model+" · "+vehicle.year)},
+        text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)){
+            Text("Сведения о разъёмах. Сверьте исполнение машины. Точки телематики и FMS не подтверждают чтение ошибок через OBD.")
+            when {
+                rows==null -> Text("Загрузка…")
+                rows.isNullOrEmpty() -> Text("Не удалось открыть справочник.")
+                groups.keys.all{it in others} -> Text("Для выбранной модели и года сведений нет.")
+            }
+            MiniCanGuide.Section.values().forEach { section ->
+                val entries=groups[section].orEmpty()
+                if(entries.isNotEmpty() && (more || section !in others)){
+                    Text(section.title,fontWeight=FontWeight.Bold)
+                    entries.forEach{item->
+                        Text(item.model+" · "+item.years, fontWeight=FontWeight.Medium)
+                        Text(item.description(),style=MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+            if(groups.keys.any{it in others}){
+                TextButton(onClick={more=!more}){Text(if(more)"Скрыть другие варианты" else "Другие годы и модели марки")}
+            }
+            Text("Выборка Mini · VehiclesDB 2026.11.11 · vehiclesdb.com · CC BY 4.0 · creativecommons.org/licenses/by/4.0/",style=MaterialTheme.typography.bodySmall)
+        }},confirmButton={TextButton(onClick={open=false}){Text("Закрыть")}})
 }
