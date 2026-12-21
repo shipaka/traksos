@@ -201,6 +201,9 @@ internal fun MiniMachineOptions(vehicle:MiniSelectedRead,scan:MiniScanState,enab
                                adapterReady:Boolean,onBlock:(MiniBlockChoice)->Unit){
     var selecting by remember(vehicle,scan){mutableStateOf(false)}
 
+    MiniConnectionYears.describe(vehicle)?.let {
+        Text(it,style=MaterialTheme.typography.bodySmall)
+    }
     val readable=vehicle.addressedProfiles().count{it.canReadList}
     if(readable>0){
         Text("Адресное чтение ошибок · блоков $readable")
