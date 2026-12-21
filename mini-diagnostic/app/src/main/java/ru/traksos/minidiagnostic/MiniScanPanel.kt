@@ -207,6 +207,15 @@ internal fun MiniMachineOptions(vehicle:MiniSelectedRead,scan:MiniScanState,enab
     }else{
         Text(if(scan.routes.isEmpty())"Для общего опроса нужно подтвердить подключение машины."
             else "Общий опрос сети · линий подтверждено "+scan.routes.size)
+        if(adapterReady && scan.routes.isEmpty()){
+            MiniDocumentedRoute.offer(vehicle)?.let { option ->
+                Text(option.variant,fontWeight=FontWeight.Bold)
+                Text("Только штатный OBD13 на 16 контактов, CDP+ напрямую без переходника. Общий опрос J1939 · "+option.line.label)
+                OutlinedButton(enabled=enabled,onClick={scan.useDocumentedRoute(vehicle,option)}){
+                    Text("У меня такая комплектация и подключение")
+                }
+            }
+        }
         if(adapterReady)TextButton(onClick={connecting=true},enabled=enabled){
             Text(if(scan.routes.isEmpty())"Настроить подключение машины" else "Изменить подключение машины")
         }
