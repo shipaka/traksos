@@ -94,4 +94,18 @@ class MiniCanGuideTest {
             }
         }
     }
+
+    @Test fun allIndividualTruckRecordsResolveInTheActualMenu(){
+        val seriesOnly=setOf("100 Series","200–500 Series","5500i–9900i","7300–9900")
+        val individual=rows.filter{it.scope=="model" && it.model !in seriesOnly}
+        assertEquals(244,individual.size)
+        for(r in individual){
+            val models=TruckCatalog.candidates.single{it.maker==r.make}.families
+            val year=r.start ?: r.end ?: 2020
+            assertTrue(r.make+" "+r.model,models.any{model->
+                MiniCanGuide.group(listOf(r),r.make,model,year).keys.single() in
+                    setOf(YEAR,UNDATED,CHECK,CHANGE)
+            })
+        }
+    }
 }

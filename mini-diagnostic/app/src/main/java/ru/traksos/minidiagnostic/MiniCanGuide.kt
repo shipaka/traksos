@@ -48,6 +48,9 @@ internal object MiniCanGuide {
             "Mercedes-Benz" to "Actros MP5", "Mercedes-Benz" to "Actros 5" -> "Actros V"
             "Isuzu" to "F series" -> "F-Series"
             "Isuzu" to "N series" -> "N-Series"
+            "Isuzu" to "Nqr" -> "NQR"
+            "Isuzu" to "Npr" -> "NPR"
+            "Mitsubishi Fuso" to "Ecanter" -> "eCanter"
             else -> model
         }
         return rows.filter{it.make==make}.groupBy {
