@@ -31,6 +31,21 @@ class MiniDocumentedRouteTest {
         }
     }
 
+    @Test fun vnlRequiresSpecificGenerationAndDoesNotBridgeGap(){
+        for(year in listOf(2021,2025,2026))assertNull(MiniReadModels.exactLabel(truck("VNL",year)))
+        for(year in 2022..2024){
+            val base=truck("VNL",year)
+            assertTrue(MiniReadModels.routes(base).isEmpty())
+            assertEquals(MiniDocumentedRoute.VN5,MiniDocumentedRoute.offer(base))
+            val model=requireNotNull(MiniReadModels.exactLabel(base))
+            assertEquals((2022..2024).toSet(),MiniReadModels.years("Volvo",model).toSet())
+            assertEquals(listOf(CdpJ1939Route.CAN_3_11_250),MiniReadModels.routes(truck(model,year)))
+            assertTrue(MiniReadModels.routes(truck(model,2020)).isEmpty())
+        }
+        assertNull(MiniReadModels.exactLabel(truck("VNX",2023)))
+        assertNull(MiniReadModels.exactLabel(truck("VNR",2023)))
+    }
+
     @Test fun neverOverrideManualOrBusy(){
         val v=truck("VHD",2018)
         val scan=MiniScanState()
@@ -47,7 +62,7 @@ class MiniDocumentedRouteTest {
         val models=TruckCatalog.candidates.flatMap { make ->
             make.families.filter{it.endsWith(" · OBD13 напрямую")}.map{make.maker to it}
         }
-        assertEquals(13,models.size)
+        assertEquals(14,models.size)
         for((make,model) in models){
             val years=MiniReadModels.years(make,model)
             assertTrue(years.isNotEmpty())

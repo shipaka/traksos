@@ -201,26 +201,15 @@ internal fun MiniMachineOptions(vehicle:MiniSelectedRead,scan:MiniScanState,enab
                                adapterReady:Boolean,onBlock:(MiniBlockChoice)->Unit){
     var selecting by remember(vehicle,scan){mutableStateOf(false)}
 
-    MiniConnectionYears.describe(vehicle)?.let {
-        Text(it,style=MaterialTheme.typography.bodySmall)
+    var info by remember(vehicle){mutableStateOf(false)}
+    val details=MiniConnectionYears.describe(vehicle)
+    if(details!=null){
+        TextButton(onClick={info=!info},enabled=enabled){Text(if(info)"Скрыть сведения" else "Сведения о подключении")}
+        if(info)Text(details,style=MaterialTheme.typography.bodySmall)
     }
     MiniCanGuideButton(vehicle,enabled)
-    val readable=vehicle.addressedProfiles().count{it.canReadList}
-    if(readable>0){
-        Text("Адресное чтение ошибок · блоков $readable")
-    }else{
-        Text(if(scan.routes.isEmpty())"Для этого варианта нет автоматической привязки CAN."
-            else "Чтение по J1939 · "+scan.routes.distinctBy{it.pins}.size+" лин.")
-        if(adapterReady && scan.routes.isEmpty()){
-            MiniDocumentedRoute.offer(vehicle)?.let { option ->
-                Text(option.variant,fontWeight=FontWeight.Bold)
-                Text("Только штатный OBD13 на 16 контактов, CDP+ напрямую без переходника. Общий опрос J1939 · "+option.line.label)
-                OutlinedButton(enabled=enabled,onClick={scan.useDocumentedRoute(vehicle,option)}){
-                    Text("У меня такая комплектация и подключение")
-                }
-            }
-        }
-
+    if(adapterReady && scan.routes.isEmpty() && MiniDocumentedRoute.offer(vehicle)!=null){
+        Text("При запуске чтения уточните комплектацию.")
     }
     OutlinedButton(onClick={selecting=true},enabled=enabled,modifier=Modifier.fillMaxWidth()){
         Text("Выбрать блок")
@@ -320,4 +309,16 @@ private fun MiniCanGuideButton(vehicle:MiniSelectedRead,enabled:Boolean){
             }
             Text("Выборка Mini · VehiclesDB 2026.11.11 · vehiclesdb.com · CC BY 4.0 · creativecommons.org/licenses/by/4.0/",style=MaterialTheme.typography.bodySmall)
         }},confirmButton={TextButton(onClick={open=false}){Text("Закрыть")}})
+}
+
+@Composable
+internal fun MiniVariantDialog(choice:MiniVariantChoice,enabled:Boolean,close:()->Unit,confirm:()->Unit){
+    AlertDialog(onDismissRequest=close,title={Text("Это ваша комплектация?")},text={
+        Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)){
+            Text(choice.description,fontWeight=FontWeight.Bold)
+            Text("Если комплектация отличается или вы не уверены, вернитесь к выбору машины.")
+            Text(miniReadSafety,style=MaterialTheme.typography.bodySmall)
+        }
+    },confirmButton={Button(onClick=confirm,enabled=enabled){Text("Да, читать машину")}},
+        dismissButton={TextButton(onClick=close){Text("Вернуться к выбору")}})
 }
