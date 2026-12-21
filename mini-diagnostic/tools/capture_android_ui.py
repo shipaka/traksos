@@ -311,7 +311,7 @@ def main():
         completed.append(save(output, "10b-home-connection", "Подключение", "Выбрать машину"))
         tap("Выбрать машину")
         completed.append(save(output, "11-vehicle", "Выберите технику"))
-        # Derived HD groups are available before pairing, but cannot start without a verified route.
+        # Plain vehicle selection must not offer technical actions before pairing.
         tap("Найти грузовик по модели")
         tap("Марка или модель")
         adb("shell", "input", "text", "TGX")
@@ -320,15 +320,10 @@ def main():
         wait_for("Выберите технику")
         tap("Выбрать год")
         tap("2023")
-        wait_for("MAN", "TGX", "2023", "Читать машину")
-        tap("Выбрать блок")
-        wait_for("Выберите блок", "Двигатель")
-        tap("Двигатель")
-        wait_for("Ошибки и параметры сети", "Записать ограничение")
-        tap("Ошибки и параметры сети")
-        completed.append(save(output, "11-network-man", "MAN · TGX · 2023", "Опрос всей сети J1939", "Читать сеть J1939"))
-        back()
-        wait_for("Выбрать блок")
+        hidden = ("Выбрать блок", "Записать ограничение", "J1939", "Справочник CAN",
+                  "Настроить подключение машины", "Ошибок нет", "Справочники и поиск ЭБУ")
+        completed.append(save(output, "11-network-man", "MAN", "TGX", "2023", "Читать машину",
+                              forbidden=hidden))
         back()
         wait_for("Выбрать машину")
         tap("Выбрать машину")
@@ -349,14 +344,10 @@ def main():
         reveal("Читать машину")
         completed.append(save(output, "11c-vehicle-actions", "Читать машину"))
         tap("Читать машину")
-        completed.append(save(output, "11ca-reading", "Hyundai · HD78", "Читать машину", "Подключить Autocom",
-                              forbidden=("J1939", "Прямое чтение", "По блокам", "Ошибок нет", "Справочники и поиск ЭБУ")))
-        tap("Выбрать блок")
-        wait_for("Выберите блок", "Двигатель", "Нет адресного чтения")
-        tap("Двигатель")
-        wait_for("Записать ограничение", "Двигатель")
-        tap("Записать ограничение")
-        wait_for("Причина сохранена в журнале", "Двигатель", "Hyundai · HD78 · 2023")
+        # A failed whole-vehicle read logs its reason without a second action.
+        completed.append(save(output, "11ca-reading", "Hyundai · HD78 · 2023", "Читать машину",
+                              "Подключить Autocom", "Причина сохранена в журнале",
+                              forbidden=hidden + ("Прямое чтение", "По блокам")))
         # No hardware attached. Exercise the existing technical tools separately.
         tap("Настройки")
         reveal("Технический раздел")
