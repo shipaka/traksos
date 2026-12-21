@@ -89,4 +89,23 @@ class MiniInternationalReadTest {
             }
         }
     }
+
+    @Test fun confirmedPaccarReadsOnlyTheDocumentedPair(){
+        for((model,year,rate) in listOf(Triple("579",2015,250),Triple("579",2017,500),
+            Triple("367",2019,250),Triple("567",2020,500))){
+            val v=requireNotNull(MiniSelectedRead.truck(VehicleKind.TRUCK,
+                TruckCatalog.candidates.single{it.maker=="Peterbilt"},model,year,null))
+            val plan=MiniNinePinRead.offer(v,false)!!.consume(v,true,true,true,false)!!
+            val p=Port(true)
+            val report=CdpJ1939AutoScan.adaptive(plan.routes,{true}){route->
+                CdpJ1939BenchDriver.run(p,{p.time},{p.time+=it},{true},activeDm1Only=true,
+                    route=route,includeStored=true)
+            }
+            assertTrue(report.complete)
+            assertEquals(1,report.entries.size)
+            assertEquals(listOf("*20A","*201","*607","*65B_6E_"+rate,
+                CdpJ1939Envelope.request(CdpEmissionRead.DM1),CdpJ1939Envelope.request(CdpEmissionRead.DM2),
+                "*607").map{it+"\r"},p.sent)
+        }
+    }
 }
