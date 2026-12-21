@@ -7,8 +7,8 @@ class MiniAllModelsCoverageTest {
     @Test fun registryPreservesEverySourceRowAndOriginalSelections(){
         assertEquals(1213,MiniTruckRegistry.observed.sumOf{it.families.size})
         assertEquals(111,MiniTruckRegistry.observed.size)
-        assertEquals(2024,TruckCatalog.sourceModels.sumOf{it.families.size})
-        assertEquals(2037,TruckCatalog.candidates.sumOf{it.families.size})
+        assertEquals(2061,TruckCatalog.sourceModels.sumOf{it.families.size})
+        assertEquals(2074,TruckCatalog.candidates.sumOf{it.families.size})
         assertEquals(TruckCatalog.sourceModels,TruckCatalog.candidates.map { row ->
             row.copy(families=row.families.filterNot{it.endsWith(" · OBD13 напрямую")})
         })

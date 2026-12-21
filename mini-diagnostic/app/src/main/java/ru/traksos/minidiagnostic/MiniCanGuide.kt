@@ -42,10 +42,10 @@ internal object MiniCanGuide {
     fun group(rows:List<Entry>,make:String,model:String,year:Int):Map<Section,List<Entry>> {
         val name=when(make to model){
             "ГАЗ" to "ГАЗель NN" -> "ГАЗель НН"
-            "Mercedes-Benz" to "Actros 2" -> "Actros II"
+            "Mercedes-Benz" to "Actros MP2", "Mercedes-Benz" to "Actros 2" -> "Actros II"
             "Mercedes-Benz" to "Actros MP3", "Mercedes-Benz" to "Actros 3" -> "Actros III"
-            "Mercedes-Benz" to "Actros 4" -> "Actros IV"
-            "Mercedes-Benz" to "Actros 5" -> "Actros V"
+            "Mercedes-Benz" to "Actros MP4", "Mercedes-Benz" to "Actros 4" -> "Actros IV"
+            "Mercedes-Benz" to "Actros MP5", "Mercedes-Benz" to "Actros 5" -> "Actros V"
             "Isuzu" to "F series" -> "F-Series"
             "Isuzu" to "N series" -> "N-Series"
             else -> model

@@ -80,4 +80,18 @@ class MiniCanGuideTest {
             }
         }
     }
+
+    @Test fun everyAdditionalChoiceHasEvidenceButDoesNotAuthorizeTransmission(){
+        for(group in TruckCatalog.guideModels){
+            val make=TruckCatalog.candidates.single{it.maker==group.maker}
+            for(model in group.families){
+                val row=rows.first{it.make==group.maker && it.model==model && it.scope=="model"}
+                val year=row.start ?: row.end ?: 2020
+                val v=requireNotNull(MiniSelectedRead.truck(VehicleKind.TRUCK,make,model,year,null))
+                assertNull(MiniDocumentedRoute.offer(v))
+                assertTrue(MiniReadModels.routes(v).isEmpty())
+                assertTrue(MiniAutoRead.resolve(v,null,emptyList()) is MiniAutoRead.Blocked)
+            }
+        }
+    }
 }
