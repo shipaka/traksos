@@ -60,6 +60,9 @@ internal object MiniReadModels {
     private val connections=listOf(
         Connection("Volvo",listOf("VN","VHD","VAH"),listOf(vn4,Generation(2021..2024,MiniDocumentedRoute.VN5))),
         Connection("Volvo",listOf("VNL","VNM","VNX","VNR"),listOf(vn4)),
+        // VTNA section 3 (VECU5) pp. 34, 42, 65. Separate range:
+        // no 2021 transition-year inference or VN(4) carryover.
+        Connection("Volvo",listOf("VNL"),listOf(Generation(2022..2024,MiniDocumentedRoute.VN5))),
         Connection("Volvo",listOf("VNR Electric"),listOf(Generation(2023..2023,MiniDocumentedRoute.ELECTRIC))),
         Connection("Mack",listOf("Anthem","Granite"),listOf(Generation(2021..2024,MiniDocumentedRoute.MACK5)))
     )
@@ -72,6 +75,7 @@ internal object MiniReadModels {
             v.model==(if(exact)it.label else it.model) }
     }
     fun offer(v:MiniSelectedRead)=match(v,false)?.variant
+    fun exactLabel(v:MiniSelectedRead)=match(v,false)?.label
     fun span(v:MiniSelectedRead):IntRange? {
         val p=match(v,true) ?: match(v,false) ?: return null
         return p.group.years.first()..p.group.years.last()

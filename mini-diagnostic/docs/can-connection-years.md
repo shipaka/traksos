@@ -9,7 +9,7 @@
 - [VECU4, 2013–2020](https://www.volvotrucks.us/media/vtna/files/shared/body-builder/manuals/2023/maint-1567837-volvo-section-3-vecu4-updates.pdf#page=42)
 - [VECU5, 2021–2024, см. также дату перехода на стр. 1](https://www.volvotrucks.us/media/vtna/files/shared/body-builder/manuals/2024/volvo-section3-vecu5-final.pdf#page=42)
 
-Границы по VNL, другим подсериям, VNR Electric и Mack остаются отдельными. Совпадение источников не подтверждает физический ответ на запросы Mini.
+Для VNL с двигателем Volvo, VECU5 и прямым подключением к OBD13 выделены модельные годы 2022–2024. [Руководство Volvo](https://www.volvotrucks.us/media/vtna/files/shared/body-builder/manuals/2024/volvo-section3-vecu5-final.pdf) упоминает VNL на стр. 34, указывает назначение контактов на стр. 42 и скорость на стр. 65. Нижняя граница взята из [указателя руководств по модельному году](https://www.volvotrucks.us/parts-and-services/services/body-builder-support/manuals/). Год перехода 2021 пропущен. Для VNL с Cummins, нового поколения VN(4), VNR и VNX этот вариант не предлагается. Совпадение источников не подтверждает физический ответ на запросы Mini.
 
 ## Справочные наблюдения
 
