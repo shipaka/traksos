@@ -46,3 +46,40 @@ internal fun MiniScanState.useDocumentedRoute(vehicle:MiniSelectedRead,option:Mi
     notice="Выбрана сеть J1939. Нажмите «Читать машину»."
     return true
 }
+
+/** A separate model choice includes both the hardware and the direct cable.
+ * Generic family names never imply either. Match the entire label, not a prefix. */
+internal object MiniReadModels {
+    private data class Profile(val make:String,val model:String,val years:IntRange,
+        val variant:MiniDocumentedRoute) {
+        val label="$model · "+variant.variant+" · OBD13 напрямую"
+    }
+    private val profiles=buildList {
+        for(model in listOf("VN","VNL","VNM","VHD","VAH","VNX","VNR"))
+            add(Profile("Volvo",model,2013..2020,MiniDocumentedRoute.VN4))
+        add(Profile("Volvo","VNR Electric",2023..2023,MiniDocumentedRoute.ELECTRIC))
+        for(model in listOf("Anthem","Granite"))
+            add(Profile("Mack",model,2021..2024,MiniDocumentedRoute.MACK5))
+    }
+    fun expand(truck:TruckCandidate):TruckCandidate {
+        val variants=profiles.filter{it.make==truck.maker}
+        if(variants.isEmpty())return truck
+        return truck.copy(families=truck.families.flatMap { model ->
+            listOf(model)+variants.filter{it.model==model}.map{it.label}
+        })
+    }
+    private fun profile(make:String?,model:String?)=profiles.singleOrNull{it.make==make && it.label==model}
+    fun years(make:String?,model:String?):List<Int>{
+        val allowed=profile(make,model)?.years ?: return TruckReadChoice.years
+        return TruckReadChoice.years.filter{it in allowed}
+    }
+    fun routes(v:MiniSelectedRead?):List<CdpJ1939Route>{
+        if(v==null || v.system!=null)return emptyList()
+        val p=profile(v.make,v.model) ?: return emptyList()
+        if(v.year !in p.years)return emptyList()
+        return listOf(p.variant.line)
+    }
+    fun planEvents(routes:Set<CdpJ1939Route>)=CdpJ1939Route.entries.map {
+        (if(it in routes)"CAN_PLANNED_" else "CAN_NOT_SELECTED_")+it.name
+    }
+}

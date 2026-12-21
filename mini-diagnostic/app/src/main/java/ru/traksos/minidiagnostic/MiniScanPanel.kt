@@ -128,16 +128,6 @@ internal fun MiniCableSettings(truck:MiniSelectedRead,scan:MiniScanState,close:(
             Text(truck.label,fontWeight=FontWeight.Bold)
             Text("Только для текущей машины и адаптера. Выберите варианты, подтверждённые документацией машины и кабеля. При сомнениях отмените настройку.")
             cdpNetworkNote(truck.make,truck.model,truck.year)?.let{Text(it)}
-            Text("Опрос всех линий CAN",fontWeight=FontWeight.Bold)
-            Text("Только если все три пары 6/14, 3/11 и 11/12 подключены к J1939 на одинаковой скорости. При разных скоростях отметьте варианты ниже вручную.")
-            Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
-                for(rate in listOf(250,500)){
-                    OutlinedButton(onClick={
-                        choices=CdpJ1939Route.entries.filter{it.kbps==rate}
-                    }){Text("Все 3 · $rate")}
-                }
-            }
-            Text("После сохранения «Читать машину» опросит выбранные линии по очереди. Активный опрос, без автоопределения скорости.")
             CdpJ1939Route.entries.forEach{route->
                 WorkshopCheck(route.label,route in choices){value->
                     choices=if(value)choices+route else choices-route
@@ -210,13 +200,13 @@ internal fun MiniBlockPicker(vehicle:MiniSelectedRead,enabled:Boolean,close:()->
 internal fun MiniMachineOptions(vehicle:MiniSelectedRead,scan:MiniScanState,enabled:Boolean,
                                adapterReady:Boolean,onBlock:(MiniBlockChoice)->Unit){
     var selecting by remember(vehicle,scan){mutableStateOf(false)}
-    var connecting by remember(vehicle,scan){mutableStateOf(false)}
+
     val readable=vehicle.addressedProfiles().count{it.canReadList}
     if(readable>0){
         Text("Адресное чтение ошибок · блоков $readable")
     }else{
-        Text(if(scan.routes.isEmpty())"Для общего опроса нужно подтвердить подключение машины."
-            else "Опрос CAN · линий "+scan.routes.distinctBy{it.pins}.size+" · "+scan.routes.joinToString(" → "){it.label})
+        Text(if(scan.routes.isEmpty())"Для этого варианта нет автоматической привязки CAN."
+            else "Чтение по J1939 · "+scan.routes.distinctBy{it.pins}.size+" лин.")
         if(adapterReady && scan.routes.isEmpty()){
             MiniDocumentedRoute.offer(vehicle)?.let { option ->
                 Text(option.variant,fontWeight=FontWeight.Bold)
@@ -226,9 +216,7 @@ internal fun MiniMachineOptions(vehicle:MiniSelectedRead,scan:MiniScanState,enab
                 }
             }
         }
-        if(adapterReady)TextButton(onClick={connecting=true},enabled=enabled){
-            Text(if(scan.routes.isEmpty())"Настроить подключение машины" else "Изменить подключение машины")
-        }
+
     }
     OutlinedButton(onClick={selecting=true},enabled=enabled,modifier=Modifier.fillMaxWidth()){
         Text("Выбрать блок")
@@ -237,7 +225,7 @@ internal fun MiniMachineOptions(vehicle:MiniSelectedRead,scan:MiniScanState,enab
         selecting=false
         onBlock(choice)
     }
-    if(connecting && adapterReady && enabled)MiniCableSettings(vehicle,scan){connecting=false}
+
 }
 
 @Composable

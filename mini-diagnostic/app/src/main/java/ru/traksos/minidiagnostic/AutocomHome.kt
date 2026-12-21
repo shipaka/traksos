@@ -349,6 +349,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             if (groupOnly) session.event("J1939_GROUP_ONLY_"+checkNotNull(extra).name)
             if (seriesRead != null) session.event("J1939_SERIES_" + seriesRead.name)
             val sampleTimes = mutableListOf<Long>()
+            MiniReadModels.planEvents(pilotRoutes).forEach { session.event(it) }
             val scan = CdpJ1939AutoScan.adaptive(pilotRoutes,current) { route ->
                 session.event("J1939_ROUTE_" + route.name)
                 report("Опрос J1939 · " + route.label)
@@ -373,6 +374,10 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                         report(route.label+" · группа "+(index+1)+" из "+extra.keys.size+" · PGN "+extra.keys[index])
                     else report("J1939 · " + route.label + " · " + command)
                 }
+            }
+            for(line in pilotRoutes) {
+                if(line !in scan.skipped && scan.entries.none{it.route==line})
+                    session.event("CAN_NOT_ATTEMPTED_"+line.name)
             }
             val shortSnapshot = groupOnly || extra?.shortProfile==true
             val extended = if(!shortSnapshot && includeParameters && seriesRead==null)
@@ -697,8 +702,10 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var faultRevision by remember { mutableIntStateOf(0) }
     var cloudHistoryOpen by remember { mutableStateOf(false) }
     var step by rememberSaveable { mutableStateOf(MiniMobileStep.ADAPTER) }
-    val scan=remember(kind,makerName,family,readYear,vehicleAlias,selected,adapterKind){MiniScanState()}
     val truck=MiniSelectedRead.truck(kind,maker,family,readYear,null)
+    val scan=remember(kind,makerName,family,readYear,vehicleAlias,selected,adapterKind){
+        MiniScanState().apply { routes=MiniReadModels.routes(truck) }
+    }
     var system by rememberSaveable { mutableStateOf(TruckSystem.UNKNOWN) }
     var ecuGroup by remember(kind,makerName,family,readYear,system,vehicleAlias){mutableStateOf(suggestedNetworkGroup(system.name))}
     var feature by rememberSaveable { mutableStateOf(MiniDiagnosticFunction.ERRORS) }
@@ -1923,7 +1930,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
                 Text(readYear?.toString() ?: "Выбрать год")
             }
-            if(yearPicker) MiniSelectionDialog("Год выпуска",TruckReadChoice.years,readYear,{it.toString()},
+            if(yearPicker) MiniSelectionDialog("Год выпуска",MiniReadModels.years(makerName,family),readYear,{it.toString()},
                 onSelect={readYear=it;yearPicker=false},onClose={yearPicker=false})
             if(advanced){
             if(manualRead!=null){

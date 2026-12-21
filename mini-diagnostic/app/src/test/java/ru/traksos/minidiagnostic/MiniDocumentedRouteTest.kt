@@ -42,4 +42,36 @@ class MiniDocumentedRouteTest {
         assertFalse(scan.useDocumentedRoute(v,MiniDocumentedRoute.VN4))
         assertEquals(listOf(CdpJ1939Route.CAN_6_14_250),scan.routes)
     }
+
+    @Test fun exactModelYearSelectsOnlyDocumentedLineWithoutCablePicker(){
+        val models=TruckCatalog.candidates.flatMap { make ->
+            make.families.filter{it.endsWith(" · OBD13 напрямую")}.map{make.maker to it}
+        }
+        assertEquals(10,models.size)
+        for((make,model) in models){
+            val years=MiniReadModels.years(make,model)
+            assertTrue(years.isNotEmpty())
+            for(year in years){
+                val v=truck(model,year,make)
+                val routes=MiniReadModels.routes(v)
+                val plan=MiniAutoRead.resolve(v,null,routes)
+                assertEquals(MiniAutoRead.Network(setOf(CdpJ1939Route.CAN_3_11_250)),plan)
+                assertTrue(MiniReadModels.routes(v.forSystem(TruckSystem.BRAKES)).isEmpty())
+                assertTrue(MiniReadModels.routes(truck(model.substringBefore(" ·"),year,make)).isEmpty())
+                assertTrue(v.journalEvents().contains("SELECTED_READ_COMPLETE"))
+            }
+            assertTrue(MiniReadModels.routes(truck(model,2026,make)).isEmpty())
+        }
+        assertTrue(MiniReadModels.routes(null).isEmpty())
+        assertTrue(MiniReadModels.routes(truck("FH",2018)).isEmpty())
+    }
+
+    @Test fun allSixCandidatesAccountedForWithoutCreatingExtraTransmissions(){
+        val line=CdpJ1939Route.CAN_3_11_250
+        val events=MiniReadModels.planEvents(setOf(line))
+        assertEquals(6,events.distinct().size)
+        assertEquals(listOf("CAN_PLANNED_CAN_3_11_250"),events.filter{it.startsWith("CAN_PLANNED_")})
+        assertEquals(5,events.count{it.startsWith("CAN_NOT_SELECTED_")})
+        assertTrue(MiniReadModels.planEvents(CdpJ1939Route.entries.toSet()).all{it.startsWith("CAN_PLANNED_")})
+    }
 }
