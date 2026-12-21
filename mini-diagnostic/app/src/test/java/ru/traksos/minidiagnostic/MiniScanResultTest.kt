@@ -74,4 +74,35 @@ class MiniScanResultTest {
         assertNull(row.parameterRoute(CdpJ1939Route.entries-line))
         assertNull(row.copy(responded=false).parameterRoute(listOf(line)))
     }
+
+    @Test fun parameterSnapshotCannotReplaceMachineFaults(){
+        val line=CdpJ1939Route.CAN_6_14_250
+        val engine=MiniScanBlock(line.name+"/0","Двигатель",listOf("SPN 1"),true,networkSystem=TruckSystem.ENGINE)
+        val other=engine.copy(id="other/3",networkSystem=TruckSystem.TRANSMISSION)
+        val initial=listOf(engine,other)
+        val scan=MiniScanState().apply {
+            rows=initial
+            focus=engine.id
+            started=true
+            routes=listOf(line)
+        }
+        assertEquals("HD_ORIGIN_"+line.name+"_SA_0",scan.parameterOrigin(TruckSystem.ENGINE,line))
+        assertNull(scan.parameterOrigin(TruckSystem.BRAKES,line))
+        scan.beginParameters()
+        assertEquals(initial,scan.rows)
+        scan.acceptParameters(MiniBenchResult(MiniBenchOutcome.SPP_CONNECTED,"OK",blocks=listOf(engine.copy(codes=emptyList()))),"A")
+        assertEquals("AOK",scan.parameterReport)
+        assertEquals(initial,scan.rows)
+        scan.beginParameters()
+        assertTrue(scan.parameterReport.isEmpty())
+        scan.acceptParameters(MiniBenchResult(MiniBenchOutcome.FAILED,"Interrupted",transportIssue=true),"B")
+        assertEquals(initial,scan.rows)
+        assertTrue(scan.notice.isNotBlank())
+        assertEquals(engine.id,scan.focus)
+        scan.routes=emptyList()
+        assertNull(scan.parameterOrigin(TruckSystem.ENGINE,line))
+        scan.begin(null,true)
+        assertTrue(scan.rows.isEmpty())
+        assertTrue(scan.parameterReport.isEmpty())
+    }
 }
