@@ -150,9 +150,11 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             // Stop the socket before finalizing this session; stale workers cannot write to a closed journal.
             val tail=if(mp3 is Mp3Operation.Faults) AddressedFaultRead.journalDetail(message.message)
                 else message.message.takeLast(300)
+            val roleEvent=if(j1939Pilot)message.blocks.networkInterestResult(selectionEvents) else null
+            val roleSaved=roleEvent==null || runCatching{session.event(roleEvent)}.isSuccess
             val close=stop(terminal=message.outcome.name,detail=tail)
             val finalized = if(close.socketClosed) message.copy(message=message.message+"\nBluetooth-сокет закрыт.") else message
-            result(finalized.transportFinalized(close.socketClosed).journalFinalized(close.journalSaved,
+            result(finalized.transportFinalized(close.socketClosed).journalFinalized(close.journalSaved && roleSaved,
                 "Журнал сохранён локально.","Ошибка завершения журнала: запись может быть неполной."))
         }
         val timeout = Runnable {
@@ -703,6 +705,10 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var cloudHistoryOpen by remember { mutableStateOf(false) }
     var step by rememberSaveable { mutableStateOf(MiniMobileStep.ADAPTER) }
     val truck=MiniSelectedRead.truck(kind,maker,family,readYear,null)
+    // Selecting a year may immediately start the scan. Carry the display choice across that step only.
+    var networkPriority by remember(kind,makerName,family,vehicleAlias,selected,adapterKind,advanced){
+        mutableStateOf<TruckSystem?>(null)
+    }
     val scan=remember(kind,makerName,family,readYear,vehicleAlias,selected,adapterKind){
         MiniScanState().apply { routes=MiniReadModels.routes(truck) }
     }
@@ -1225,7 +1231,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             scan.rows=emptyList()
             scan.started=false
         }
-        fun skip(reason:String,note:String)=logUnsent(vehicle,reason,note,target)
+        val interest=if(hd==null && target==null)vehicle.networkInterest(networkPriority) else null
+        fun skip(reason:String,note:String)=logUnsent(interest?.let{vehicle.forSystem(it)} ?: vehicle,reason,note,target)
         if(!foreground)return skip("NOT_FOREGROUND","Чтение прервано.")
         if(adapterKind!=MiniAdapterKind.AUTOCOM || !allowed() || currentHealth()!=MiniBluetoothHealth.READY ||
             selected?.let{CdpAdapterDiscovery.hint(runCatching{it.name}.getOrNull())!=CdpFamilyHint.UNKNOWN}!=true ||
@@ -1259,7 +1266,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 val profile=hd?.group
                 runProbe("j1939pilot",pilotRoutes=plan.routes,includeStored=true,selection=vehicle,
                     extra=profile,onlySelected=profile!=null && !profile.shortProfile,includeParameters=profile!=null,
-                    selectionEvents=hd?.events()?.plus(listOfNotNull(origin)) ?: (vehicle.journalEvents()+listOf("AUTO_READ_V1","AUTO_ROUTES_"+plan.routes.size)+ninePin?.events().orEmpty()))
+                    selectionEvents=hd?.events()?.plus(listOfNotNull(origin)) ?: (vehicle.networkEvents(interest)+listOf("AUTO_READ_V1","AUTO_ROUTES_"+plan.routes.size)+ninePin?.events().orEmpty()))
             }
             is MiniAutoRead.Blocked -> return
         }
@@ -2007,6 +2014,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     }
                 }
             }
+            if(!advanced && family!=null && truck?.addressedProfiles().isNullOrEmpty()){
+                MiniNetworkPreference(networkPriority,!busy&&!lastVehicleSaving&&!journalExporting&&yearStart==null){
+                    networkPriority=it
+                }
+            }
             val canStartFromYear=scanReady && selected!=null && !advanced && foreground &&
                 !busy && !lastVehicleSaving && !journalExporting && !parameterRecording && !journalClearConfirm
             Text("3. Год выпуска",fontWeight=FontWeight.Bold)
@@ -2298,12 +2310,17 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 if(!scanReady && !busy){
                     Button(onClick={step=MiniMobileStep.ADAPTER},modifier=Modifier.fillMaxWidth()){Text("Подключить Autocom")}
                 }
+                if(!busy && scan.focus==null && truck.addressedProfiles().isEmpty()){
+                    MiniNetworkPreference(networkPriority,!journalExporting&&!parameterRecording&&!journalClearConfirm){
+                        networkPriority=it
+                    }
+                }
                 MiniScanPanel(scan.rows,truck.addressedProfiles(),scan.focus,scan.started,busy,
                     scanReady&&!lastVehicleSaving&&!journalExporting&&!parameterRecording,scan.notice,
                     {scan.parameterReport="";scan.focus=it},{profile->
                         if(profile==null)readOrSpecify()
                         else startBlock(truck,MiniBlockChoice(profile.catalogSystem,profile))
-                    },{cancelProbe()})
+                    },{cancelProbe()},truck.networkInterest(networkPriority))
                 if(!busy && scan.focus!=null && truck.addressedProfiles().isEmpty()){
                     val source=scan.rows.singleOrNull{it.id==scan.focus}
                     source?.takeIf{it.parameterRoute(scan.routes)!=null}?.networkSystem?.let{scope->

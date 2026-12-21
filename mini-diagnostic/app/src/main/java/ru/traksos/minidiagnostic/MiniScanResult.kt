@@ -120,3 +120,27 @@ internal fun MiniScanBlock.parameterRoute(routes:List<CdpJ1939Route>):CdpJ1939Ro
     if(!responded || networkSystem==null || '/' !in id)return null
     return routes.singleOrNull{it.name==id.substringBefore('/')}
 }
+
+
+// A preference for displaying network results never selects a physical route or a target.
+internal val miniNetworkSystems=miniSourceRoles.values.map{it.system}
+    .filterNot{it==TruckSystem.UNKNOWN}.distinct()
+
+internal fun MiniSelectedRead.networkInterest(value:TruckSystem?):TruckSystem? =
+    value?.takeIf{it in miniNetworkSystems && system==null && addressedProfiles().isEmpty()}
+
+internal fun MiniSelectedRead.networkEvents(interest:TruckSystem?):List<String> =
+    journalEvents()+listOfNotNull(networkInterest(interest)?.let{"NETWORK_INTEREST_"+it.name})
+
+internal fun MiniScanBlock.matchesInterest(interest:TruckSystem?):Boolean =
+    responded && interest!=null && interest!=TruckSystem.UNKNOWN && networkSystem==interest
+
+internal fun List<MiniScanBlock>.orderedAnswers(interest:TruckSystem?) =
+    filter{it.responded}.sortedWith(compareByDescending<MiniScanBlock>{it.matchesInterest(interest)}
+        .thenByDescending{it.codes.size})
+
+internal fun List<MiniScanBlock>.networkInterestResult(events:List<String>):String? {
+    val event=events.singleOrNull{it.startsWith("NETWORK_INTEREST_")} ?: return null
+    val system=miniNetworkSystems.singleOrNull{event=="NETWORK_INTEREST_"+it.name} ?: return null
+    return "NETWORK_ROLE_MATCHES_"+count{it.matchesInterest(system)}
+}

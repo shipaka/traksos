@@ -12,7 +12,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 internal fun MiniScanPanel(rows:List<MiniScanBlock>,available:List<AddressedFaultProfile>,
     focus:String?,started:Boolean,busy:Boolean,enabled:Boolean,notice:String,
-    select:(String?)->Unit,read:(AddressedFaultProfile?)->Unit,cancel:()->Unit){
+    select:(String?)->Unit,read:(AddressedFaultProfile?)->Unit,cancel:()->Unit,interest:TruckSystem?=null){
     val profiles=available.filter{it.canReadList}
     val row=rows.firstOrNull{it.id==focus}
     val target=available.firstOrNull{it.name==focus}
@@ -62,13 +62,18 @@ internal fun MiniScanPanel(rows:List<MiniScanBlock>,available:List<AddressedFaul
         }
     }
     if(started && !busy && rows.isNotEmpty())Text(miniScanSummary(rows,profiles),fontWeight=FontWeight.Bold)
-    val answered=rows.filter{it.responded}.sortedByDescending{it.codes.size}
+    val answered=rows.orderedAnswers(interest)
+    if(interest!=null && started && !busy){
+        val count=answered.count{it.matchesInterest(interest)}
+        Text(if(count==0)interest.title+" · среди ответов система не определена. Состояние неизвестно."
+            else interest.title+" · возможных совпадений по адресу: "+count,fontWeight=FontWeight.Bold)
+    }
     if(answered.isNotEmpty()){
         Text("Ответили блоки · ${answered.size}",style=MaterialTheme.typography.titleMedium)
         if(answered.any{it.codes.isNotEmpty()})Text("Нажмите на блок, чтобы посмотреть ошибки.")
         answered.forEachIndexed{index,block->
             val title=if(answered.count{it.title==block.title}>1)block.title+" · №"+(index+1) else block.title
-            item(block.id,title,block.summary,block.codes,block.codes.isNotEmpty() || (!block.listRead && !block.linkOnly))
+            item(block.id,if(block.matchesInterest(interest))"По адресу · "+title else title,block.summary,block.codes,block.codes.isNotEmpty() || (!block.listRead && !block.linkOnly))
         }
     }
     val failed=rows.filterNot{it.responded}
@@ -328,4 +333,24 @@ internal fun MiniVariantDialog(choice:MiniVariantChoice,enabled:Boolean,close:()
         }
     },confirmButton={Button(onClick=confirm,enabled=enabled){Text("Да, читать машину")}},
         dismissButton={TextButton(onClick=close){Text("Вернуться к выбору")}})
+}
+
+
+@Composable
+internal fun MiniNetworkPreference(value:TruckSystem?,enabled:Boolean,choose:(TruckSystem?)->Unit){
+    var open by remember{mutableStateOf(false)}
+    TextButton(onClick={open=true},enabled=enabled,modifier=Modifier.fillMaxWidth()){
+        Text(value?.let{"Показать сначала · "+it.title} ?: "Какую систему показать первой?")
+    }
+    if(open)AlertDialog(onDismissRequest={open=false},title={Text("Общий опрос машины")},
+        text={Column(Modifier.verticalScroll(rememberScrollState())){
+            Text("Mini покажет выбранную систему первой, если узнает её по адресу. Отдельный запрос блоку не отправляется. Остальные ответы сохраняются.")
+            miniNetworkSystems.forEach{item->
+                TextButton(enabled=enabled,onClick={open=false;choose(item)},modifier=Modifier.fillMaxWidth()){
+                    Text(item.title)
+                }
+            }
+        }},
+        confirmButton={TextButton(enabled=enabled,onClick={open=false;choose(null)}){Text("Все системы")}},
+        dismissButton={TextButton(onClick={open=false}){Text("Закрыть")}})
 }
