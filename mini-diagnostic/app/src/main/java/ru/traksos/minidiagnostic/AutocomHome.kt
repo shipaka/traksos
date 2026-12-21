@@ -1199,12 +1199,12 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     // A user click is consumed synchronously, never replayed on resume,
     // a permission grant, an adapter change or a Compose recomposition.
     fun startMachine(vehicle:MiniSelectedRead,target:AddressedFaultProfile?=null,checkOnly:Boolean=false,hd:MiniHdRequest?=null,
-                     international:MiniInternationalRead?=null,vehicleVerified:Boolean=false,cableVerified:Boolean=false){
+                     ninePin:MiniNinePinRead?=null,vehicleVerified:Boolean=false,cableVerified:Boolean=false){
         if(busy || journalExporting || parameterRecording || journalClearConfirm || advanced)return
-        val plan=if(international!=null){
+        val plan=if(ninePin!=null){
             if(target!=null || checkOnly || hd!=null || vehicle!=truck)return
-            international.consume(truck,foreground,vehicleVerified,cableVerified,scan.routes.isNotEmpty())
-                ?: return logUnsent(vehicle,"INTL_NOT_CONFIRMED","Подключение не подтверждено. Запросы не отправлены.")
+            ninePin.consume(truck,foreground,vehicleVerified,cableVerified,scan.routes.isNotEmpty())
+                ?: return logUnsent(vehicle,ninePin.refusal,"Подключение не подтверждено. Запросы не отправлены.")
         }else if(hd==null)MiniAutoRead.resolve(vehicle,target,scan.routes,scan.preferred,checkOnly)
         else {
             val current=truck
@@ -1255,7 +1255,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 val profile=hd?.group
                 runProbe("j1939pilot",pilotRoutes=plan.routes,includeStored=true,selection=vehicle,
                     extra=profile,onlySelected=profile!=null && !profile.shortProfile,includeParameters=profile!=null,
-                    selectionEvents=hd?.events() ?: (vehicle.journalEvents()+listOf("AUTO_READ_V1","AUTO_ROUTES_"+plan.routes.size)+international?.events().orEmpty()))
+                    selectionEvents=hd?.events() ?: (vehicle.journalEvents()+listOf("AUTO_READ_V1","AUTO_ROUTES_"+plan.routes.size)+ninePin?.events().orEmpty()))
             }
             is MiniAutoRead.Blocked -> return
         }
@@ -1844,7 +1844,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 startMachine(request.vehicle,hd=request)
             }
         }
-        fun openMachine(start:Boolean,international:MiniInternationalRead?=null,
+        fun openMachine(start:Boolean,ninePin:MiniNinePinRead?=null,
                         vehicleVerified:Boolean=false,cableVerified:Boolean=false){
             scan.focus=null
             diagnosticArea=MiniDiagnosticArea.GENERAL
@@ -1858,7 +1858,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 if(selectedMaker!=null&&selectedModel!=null)MiniLastVehicle(kind,selectedMaker,selectedModel,"") else null
             }
             step=MiniMobileStep.SYSTEM
-            if(start && !advanced && truck!=null)startMachine(truck,international=international,
+            if(start && !advanced && truck!=null)startMachine(truck,ninePin=ninePin,
                 vehicleVerified=vehicleVerified,cableVerified=cableVerified)
             if(selectedVehicle!=null){
                 lastVehicleSaving=true
@@ -1870,32 +1870,32 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }
         }
         var variant by remember(tab,step,scan,truck,foreground,scanReady,advanced){mutableStateOf<MiniVariantChoice?>(null)}
-        var international by remember(tab,step,scan,truck,foreground,scanReady,advanced,busy,selected){
-            mutableStateOf<MiniInternationalRead?>(null)
+        var ninePin by remember(tab,step,scan,truck,foreground,scanReady,advanced,busy,selected){
+            mutableStateOf<MiniNinePinRead?>(null)
         }
-        international?.let{choice->
+        ninePin?.let{choice->
             val ready=scanReady && foreground && !advanced && !busy && !lastVehicleSaving &&
                 !journalExporting && !parameterRecording && !journalClearConfirm && choice.vehicle==truck
-            MiniInternationalDialog(choice,ready,close={
-                if(international===choice){
-                    international=null
+            MiniNinePinDialog(choice,ready,close={
+                if(ninePin===choice){
+                    ninePin=null
                     if(ready){
                         openMachine(false)
-                        logUnsent(choice.vehicle,"INTL_NOT_CONFIRMED","Подключение не подтверждено. Запросы не отправлены.")
+                        logUnsent(choice.vehicle,choice.refusal,"Подключение не подтверждено. Запросы не отправлены.")
                     }
                 }
             },confirm={verified,cable->
-                if(international===choice && ready){
-                    international=null
+                if(ninePin===choice && ready){
+                    ninePin=null
                     openMachine(true,choice,verified,cable)
                 }
             })
         }
         fun readOrSpecify(){
             if(truck!=null && scanReady && foreground && !advanced){
-                val offer=MiniInternationalRead.offer(truck,scan.routes.isNotEmpty())
+                val offer=MiniNinePinRead.offer(truck,scan.routes.isNotEmpty())
                 if(offer!=null){
-                    international=offer
+                    ninePin=offer
                     return
                 }
             }
