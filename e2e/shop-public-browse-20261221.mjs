@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
 import {resolve,extname} from 'node:path';
 import {chromium,devices} from 'playwright';
 
@@ -8,7 +9,7 @@ const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css'
 const item={name:'Учебный разъём',brand:'Учебная марка',article:'SYNTHETIC'+ 'LONG'.repeat(19),category:'Розетки',retailPrice:123456};
 const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,args:['--disable-dev-shm-usage']});
 try {
- for(const [width,height] of [[320,568],[1440,900]]){
+ for(const [width,height] of [[320,568],[390,844],[1440,900]]){
   const ctx=await browser.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',
    ...(width<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
   try {
@@ -53,6 +54,8 @@ try {
    assert.equal(await main.getByRole('button',{name:/корзин|оформ|купить/i}).count(),0);
    await main.getByText('Пока только просмотр. Заказы и оплата недоступны.',{exact:true}).waitFor();
    assert.ok(await card.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().right<=document.documentElement.clientWidth+1));
+   await mkdir('e2e/shots',{recursive:true});
+   await page.screenshot({path:`e2e/shots/shop-preview-synthetic-${width}.png`,fullPage:true,animations:'disabled'});
    for(const [query,message] of [['нет детали','Ничего не найдено.'],['закрыто','Витрина пока закрыта.']]){
     await main.getByLabel('Название, марка детали или артикул').fill(query);
     await main.getByRole('button',{name:'Найти',exact:true}).click();
