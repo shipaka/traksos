@@ -16,9 +16,15 @@ const t=await setup();let browser;
 try{
  const master=await t.login('+79995553530','master'),client=await t.login('+79995553531','client');
  assert.ok(cards.every(c=>c.illustratedMaterial.path.every(label=>label.length<=38)),'labels must fit the authored map');
- const ids=new Set(cards.map(c=>c.id));assert.equal(ids.size,6);
+ const ids=new Set(cards.map(c=>c.id));assert.equal(ids.size,8);
  const found=(await t.api('GET',dir+'?audience=master',undefined,master.token)).body.documents.filter(d=>ids.has(d.id));
- assert.equal(found.length,6);
+ assert.equal(found.length,8);
+ for (const id of ['mercedes-actros-mp3-ed9-cab-feed','mercedes-actros-mp3-frame-power-distributor']) {
+  const card=cards.find(c=>c.id===id);
+  assert.ok(card,'stable ID for each new material');
+  assert.equal(card.illustratedMaterial.relatedDtc,undefined,'model reference is not an exact DTC binding');
+  assert.equal((await t.api('GET',dir+'/materials/'+id+'/r1?audience=master',undefined,client.token)).status,403);
+ }
  for(const c of found){
   assert.equal(c.url,undefined);
   assert.equal(c.source,'Документация производителя');
@@ -67,7 +73,7 @@ try{
       const year=form.getByLabel('Год выпуска',{exact:true});
       await year.fill('2007');
       assert.equal(await p.getByRole('link',{name:/Открыть иллюстрацию: Actros MP3/}).count(),0,'2007 must not get this MP3 group');
-      await year.clear();
+      await year.fill('2013');
     }
 
     const group=p.locator('details.techbase-system').filter({has:p.locator('summary.techbase-system-title').filter({hasText:c.system})});
