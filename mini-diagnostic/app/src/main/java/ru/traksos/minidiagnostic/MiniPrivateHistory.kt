@@ -159,9 +159,12 @@ object MiniPrivateHistory {
         sharedTechBaseRead(c,maker,model,"/api/mini/techbase/materials/"+choice.id+"/"+choice.version,choice.id)
             .also{require(it.svg.isNotEmpty())}
 
-    internal fun sharedTechBaseCodes(c:Context,query:MiniDtcQuery,page:Int):MiniDtcResults {
+    internal fun sharedTechBaseCodes(c:Context,query:MiniDtcQuery,page:Int):MiniDtcResults =
+        sharedTechBaseCodes(c,query,page,sharedReaderCredential(c))
+
+    private fun sharedTechBaseCodes(c:Context,query:MiniDtcQuery,page:Int,credential:Pair<String,String>):MiniDtcResults {
         require(page in 1..10000&&query.valid())
-        val credential=sharedReaderCredential(c)
+        requireSharedReaderCredential(c,credential)
         val params=android.net.Uri.Builder().apply {
             query.fields().forEach{(field,value)->appendQueryParameter(field,value)}
             appendQueryParameter("page",page.toString())
@@ -169,6 +172,14 @@ object MiniPrivateHistory {
         val response=request("/api/mini/techbase/dtc?"+params,credential.first,maxResponse=256_000)
         require(response.getString("accountId")==credential.second&&response.getInt("page")==page)
         return readMiniDtcResults(response).also{requireSharedReaderCredential(c,credential)}
+    }
+
+    internal fun exactTechBaseFault(c:Context,scope:MiniExactFaultScope):MiniSharedTechBaseMaterial? {
+        require(scope.valid())
+        val credential=sharedReaderCredential(c)
+        val link=scope.select(sharedTechBaseCodes(c,scope.vehicle,1,credential))?:return null
+        return sharedTechBaseRead(c,scope.vehicle.make.trim(),scope.vehicle.model.trim(),
+            "/api/mini/techbase/materials/"+link.id+"/"+link.version,link.id,credential)
     }
 
     internal fun sharedTechBaseCodeMaterial(c:Context,id:String,version:String):MiniSharedTechBaseMaterial {
@@ -187,8 +198,9 @@ object MiniPrivateHistory {
         return sharedTechBaseCodeMaterial(c,choice.id,choice.version)
     }
 
-    private fun sharedTechBaseRead(c:Context,maker:String?,model:String?,resource:String,expectedId:String?=null):MiniSharedTechBaseMaterial{
-        val credential=sharedReaderCredential(c)
+    private fun sharedTechBaseRead(c:Context,maker:String?,model:String?,resource:String,expectedId:String?=null,
+        credential:Pair<String,String> = sharedReaderCredential(c)):MiniSharedTechBaseMaterial{
+        requireSharedReaderCredential(c,credential)
         fun current()=requireSharedReaderCredential(c,credential)
         val response=request(resource,credential.first,maxResponse=16384)
         require(response.getString("accountId")==credential.second)
@@ -232,13 +244,14 @@ object MiniPrivateHistory {
             val p=prefs(c);val previous=p.getString("account","").orEmpty()
             if(previous.isNotEmpty()&&previous!=account&&outbox(c).length()>0)return false
             if(!p.edit().putString("account",account).putString("key",key).putLong("expiry",expiry).commit())return false
+            MiniExactFaultCache.clear(c)
         }
         schedule(c);return true
     }
     // Never transfer unsent history to a different account.
     fun unlink(c:Context):Boolean=synchronized(lock){
         if(outbox(c).length()>0)return@synchronized false
-        prefs(c).edit().remove("account").remove("key").remove("expiry").commit()
+        prefs(c).edit().remove("account").remove("key").remove("expiry").commit().also{if(it)MiniExactFaultCache.clear(c)}
     }
     enum class Saved { QUEUED, NOT_LINKED, EXPIRED, FULL_OR_INVALID }
     fun save(c:Context,id:String,observedAt:Long,kind:VehicleKind,route:AutocomRecordedRoute,format:AutocomRecordedFormat,
