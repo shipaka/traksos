@@ -43,7 +43,7 @@ export function PublicShopBrowse() {
           <p role="status">Ничего не найдено.</p> :
           <section aria-label="Запчасти" style={{ display:'grid', gap:12, maxWidth:1080, gridTemplateColumns:'repeat(auto-fill, minmax(min(100%, 260px), 1fr))' }}>
             {result.items.map((p, index) => <article key={index} className="card stack" style={{minWidth:0}}>
-              <div className="note" style={{ height: "clamp(112px, 30vw, 168px)", display: "grid", placeItems: "center", border: "1px solid currentColor", borderRadius: 8 }}>
+              <div className="public-shop-photo-placeholder" style={{ boxSizing: 'border-box', height: 'clamp(112px, 30vw, 168px)', minHeight: 112, maxHeight: 168, aspectRatio: 'auto', flex: 'none', padding: 8, display: 'grid', placeItems: 'center', border: '1px solid currentColor', borderRadius: 8, fontSize: '0.875rem' }}>
                 Фото пока нет
               </div>
               <span className="note">{p.category}</span>
