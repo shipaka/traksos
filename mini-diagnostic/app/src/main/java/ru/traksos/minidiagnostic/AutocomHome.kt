@@ -2100,7 +2100,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 Button(onClick={
                     MiniSelectedRead.truck(kind,maker,family,readYear,null)?.let{openSelectedNetwork(it,choice)}
                 },enabled=ready&&!busy&&!lastVehicleSaving&&!journalExporting&&!parameterRecording&&ownedLink.phase!=MiniSppPhase.CONNECTING,
-                    modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Читать J1939 для выбранной машины")}
+                    modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Прочитать ошибки по общей сети")}
             }
             OutlinedTextField(vehicleAlias,{if(!lastVehicleSaving && it.length<=48 && it.none{c->c.isISOControl()||c=='|'})vehicleAlias=it},singleLine=true,label={Text("Локальный ID машины (не VIN)")},modifier=Modifier.fillMaxWidth())
             Text("Для истории укажите своё обозначение, например «Тягач 1». Не вводите VIN или госномер.",style=MaterialTheme.typography.bodySmall)

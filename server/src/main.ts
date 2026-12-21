@@ -144,7 +144,7 @@ periodic('[cancellation-reconciliation]', 30_000, () => app.payments.reconcileCa
 periodic('[creation-reconciliation]', 30_000, () => app.payments.reconcileWorkCreations(), true);
 periodic('[hold-reconciliation]', 30_000, () => app.payments.reconcileCancelledHolds(), true);
 
-server.listen(config.port, () => console.log(`TrakSOS API: http://localhost:${config.port} (БД: ${db.driver})`));
+server.listen(config.port, config.sandboxInstance && process.env.TRAKSOS_LOCAL_REVIEW === '1' ? '127.0.0.1' : undefined, () => console.log(`TrakSOS API: http://localhost:${config.port} (БД: ${db.driver})`));
 
 // Initial budget stays below Docker's usual 10s stop grace. Revisit after
 // measuring actual shutdown under load and configuring every deployment target.
