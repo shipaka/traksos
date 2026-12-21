@@ -515,7 +515,7 @@ class CdpJ1939BenchDriverTest {
             listOf("*1\r","*2\r","*00 00 FF\r",null),
             listOf("*1\r","*2\r","*00 00 FF\r","*1 \r"),
             listOf("*1\r","*2\r","*00 00 FF 6E\r","*1\r"),
-            listOf("*1\r","*2\r","*!\r","*1\r"))) {
+            listOf("*1\r","*2\r","*! 0\r","*1\r"))) {
             val p=Fake(replies=replies)
             val scan=CdpJ1939AutoScan.adaptive(routes,{p.enabled}){p.run(true,it,true)}
             check(!scan.complete && scan.entries.size==1)
@@ -575,5 +575,39 @@ class CdpJ1939BenchDriverTest {
         val scan=CdpJ1939AutoScan.adaptive(setOf(route),{p.enabled}){p.run(true,it,true)}
         check(scan.complete && scan.hasEcuData && !scan.hasCompleteEcuData)
         check(CdpRouteAssessment.from(scan).candidate==null)
+    }
+
+    @Test fun allThreePairsReceiveSplitFramesAndKeepDistinctSources() {
+        for(rate in listOf(250,500)) for(chunk in listOf(1,2,7,256)){
+            val routes=CdpJ1939Route.entries.filter{it.kbps==rate}
+            check(routes.map{it.pins}==listOf("6/14","3/11","11/12"))
+            val p=Fake(replies=listOf(
+                "*1\r","*2\r","*00 00 FF 6E 00 03 02&03 00 FF BE 00 00 01\r","*#\r","*1\r",
+                "*1\r","*2\r","*!\r","*1\r",
+                "*1\r","*2\r","*0 0 255 190 0 0 1\r","*#\r","*1\r"))
+            p.chunkSize=chunk
+            val scan=CdpJ1939AutoScan.adaptive(routes.toSet(),{p.enabled}){p.run(true,it,true)}
+            check(scan.complete && scan.entries.map{it.route}==routes)
+            val replies=scan.entries.map{checkNotNull(it.report.reference).results}
+            fun data(i:Int)=(replies[i][CdpEmissionRead.DM1] as CdpJ1939Reply.Data).ecus
+            check(data(0).map{it.source}==listOf(0,3))
+            check(data(0).first().codes.single().spn==110)
+            check(replies[1]==mapOf(CdpEmissionRead.DM1 to CdpJ1939Reply.AdapterError))
+            check(data(2).single().source==0 && data(2).single().codes.single().spn==190)
+            check(p.sent.count{it=="*608V00_FE_CB\r"}==2)
+        }
+    }
+
+    @Test fun exactDm1RefusalSkipsSamePairAndRequiresCleanClose(){
+        val routes=linkedSetOf(CdpJ1939Route.CAN_6_14_250,CdpJ1939Route.CAN_6_14_500,CdpJ1939Route.CAN_3_11_250)
+        for((reply,close) in listOf("*!\r" to "*1\r","*!\r" to null,"*!\r" to "*1 \r",
+            "*! \r" to "*1\r","*FF\r" to "*1\r","*!" to null,"*!\r*2\r" to "*1\r")){
+            val p=Fake(replies=listOf("*1\r","*2\r",reply,close,"*1\r","*!\r","*1\r"))
+            val scan=CdpJ1939AutoScan.adaptive(routes,{p.enabled}){p.run(true,it,true)}
+            val clean=reply=="*!\r" && close=="*1\r"
+            check(scan.complete==clean && !scan.hasEcuData)
+            check(scan.entries.map{it.route}==if(clean) listOf(routes.first(),routes.last()) else listOf(routes.first()))
+            check(p.sent.none{it=="*608V00_FE_CB\r"})
+        }
     }
 }

@@ -4,6 +4,7 @@ package ru.traksos.minidiagnostic
  * current setup may select transport. Scan.mdb system IDs are not CAN IDs. */
 internal sealed class MiniAutoRead {
     data class Direct(val profiles:List<AddressedFaultProfile>):MiniAutoRead()
+    data class Link(val profile:AddressedFaultProfile):MiniAutoRead()
     data class Network(val routes:Set<CdpJ1939Route>):MiniAutoRead()
     data class Blocked(val reason:String):MiniAutoRead()
 
@@ -21,7 +22,12 @@ internal sealed class MiniAutoRead {
         }
 
         fun resolve(vehicle:MiniSelectedRead,target:AddressedFaultProfile?,
-                    confirmed:List<CdpJ1939Route>,preferred:CdpJ1939Route?=null):MiniAutoRead {
+                    confirmed:List<CdpJ1939Route>,preferred:CdpJ1939Route?=null,
+                    checkOnly:Boolean=false):MiniAutoRead {
+            if(checkOnly){
+                return if(target!=null && !target.canReadList && target in vehicle.addressedProfiles())
+                    Link(target) else Blocked("NO_EXACT_BLOCK")
+            }
             val readable=vehicle.addressedProfiles().filter{it.canReadList}
             if(target!=null)return if(target in readable) Direct(listOf(target)) else Blocked("NO_EXACT_BLOCK")
             if(vehicle.system!=null)return Blocked("BLOCK_REQUIRED")
@@ -45,3 +51,25 @@ internal fun MiniScanState.observeRoute(reply:MiniBenchResult){
 }
 
 internal const val miniReadSafety="Перед чтением остановите машину, включите стояночный тормоз, выключите двигатель. Проверьте подключение и зажигание по инструкции. Отключите другие сканеры."
+
+/** A specific module is never resolved through a network scan, even if a cable is configured. */
+internal data class MiniBlockChoice(val system:TruckSystem,val profile:AddressedFaultProfile?) {
+    val title:String get() = profile?.let { it.screenName+" · "+it.name } ?: system.title
+    val action:String get()=when {
+        profile==null -> "Записать ограничение"
+        profile.canReadList -> "Читать блок"
+        else -> "Проверить связь"
+    }
+    fun exactFor(vehicle:MiniSelectedRead):AddressedFaultProfile? =
+        profile?.takeIf{it.catalogSystem==system && it in vehicle.addressedProfiles()}
+}
+
+internal fun MiniSelectedRead.blockChoices():List<MiniBlockChoice> {
+    val exact=addressedProfiles()
+    val supported=exact.map{MiniBlockChoice(it.catalogSystem,it)}
+    val references=TruckSystem.entries.filter{system->
+        system!=TruckSystem.UNKNOWN && (this.system==null || this.system==system) &&
+            exact.none{it.catalogSystem==system}
+    }.map{MiniBlockChoice(it,null)}
+    return supported+references
+}

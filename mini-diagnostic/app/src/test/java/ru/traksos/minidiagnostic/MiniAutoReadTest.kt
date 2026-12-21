@@ -66,4 +66,38 @@ class MiniAutoReadTest {
             assertEquals(2,journal.count())
         }finally{dir.deleteRecursively()}
     }
+
+    @Test fun exactVehicleListsBlocksBeforeFirstScanAndPreservesSystem(){
+        val choices=actros.blockChoices()
+        assertEquals(7,choices.count{it.profile?.canReadList==true})
+        assertEquals(2,choices.count{it.profile?.canReadList==false})
+        for(choice in choices){
+            val target=choice.exactFor(actros) ?: continue
+            val scoped=actros.forSystem(choice.system)
+            val plan=MiniAutoRead.resolve(scoped,target,listOf(first),checkOnly=!target.canReadList)
+            if(target.canReadList)assertEquals(MiniAutoRead.Direct(listOf(target)),plan)
+            else assertEquals(MiniAutoRead.Link(target),plan)
+            val events=scoped.journalEvents(target,!target.canReadList)
+            assertTrue("SEL_SYSTEM_"+choice.system.name in events)
+            assertTrue("SEL_ECU_"+target.name in events)
+            assertFalse("SEL_MODE_J1939_NETWORK" in events)
+        }
+        assertTrue(MiniAutoRead.resolve(actros,null,listOf(first),checkOnly=true) is MiniAutoRead.Blocked)
+        assertTrue(MiniAutoRead.resolve(actros,AddressedFaultProfile.MR,listOf(first),checkOnly=true) is MiniAutoRead.Blocked)
+    }
+
+    @Test fun changingTruckOrYearRejectsStaleBlockEvenWithNetworkConfigured(){
+        val engine=actros.blockChoices().single{it.profile==AddressedFaultProfile.MR}
+        for((make,model,year) in listOf(Triple("Mercedes-Benz","Actros MP3",2012),
+            Triple("Scania","R",2018),Triple("MAN","TGX",2018),Triple("Volvo","FH4",2018))){
+            val vehicle=MiniSelectedRead.truck(VehicleKind.TRUCK,TruckCandidate(make,listOf(model)),model,year,null)!!
+            assertNull(engine.exactFor(vehicle))
+            assertTrue(vehicle.blockChoices().all{it.profile==null})
+            val requested=vehicle.forSystem(TruckSystem.ENGINE)
+            assertTrue(MiniAutoRead.resolve(requested,null,listOf(first)) is MiniAutoRead.Blocked)
+            assertTrue(MiniAutoRead.resolve(requested,engine.profile,listOf(first)) is MiniAutoRead.Blocked)
+            assertTrue(MiniAutoRead.resolve(requested,AddressedFaultProfile.FM,listOf(first),checkOnly=true) is MiniAutoRead.Blocked)
+            assertTrue(MiniAutoRead.resolve(vehicle,null,listOf(first)) is MiniAutoRead.Network)
+        }
+    }
 }

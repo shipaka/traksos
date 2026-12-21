@@ -6,25 +6,20 @@ internal data class MiniSelectedRead private constructor(
 ) {
     val label:String get() = listOfNotNull(make,model,year.toString(),system?.title).joinToString(" · ")
 
-    /** Existing exact address profiles only; no mapping from arbitrary catalogue IDs. */
+    val journalSystem:String get() = system?.name ?: "NETWORK"
+
+    /** Match the whole selected vehicle before looking at a system. */
     fun addressedProfiles():List<AddressedFaultProfile> =
-        AddressedVehicle.profiles(make,model,year).filter { profile ->
-            system==null || when(profile) {
-                AddressedFaultProfile.MR -> system==TruckSystem.ENGINE
-                AddressedFaultProfile.BS -> system==TruckSystem.BRAKES
-                AddressedFaultProfile.GS -> system==TruckSystem.TRANSMISSION
-                AddressedFaultProfile.INS -> system==TruckSystem.INSTRUMENTS
-                AddressedFaultProfile.SUSPENSION -> system==TruckSystem.SUSPENSION
-                // No category assignment inferred for these named modules.
-                else -> system==TruckSystem.UNKNOWN
-            }
-        }
+        AddressedVehicle.profiles(make,model,year).filter { system==null || it.catalogSystem==system }
+
+    fun forSystem(value:TruckSystem):MiniSelectedRead = copy(system=value)
 
     /** Reversible UTF-8 metadata in the existing bounded EVENT grammar.
      * Each field is numbered; the COMPLETE marker is emitted last. */
     fun journalEvents(profile:AddressedFaultProfile?=null,checkOnly:Boolean=false):List<String> {
         require(profile==null || profile in addressedProfiles())
         require(!checkOnly || profile!=null)
+        require(profile==null || checkOnly || profile.canReadList)
         val fields=buildList {
             add("SELECTED_READ_V1")
             fun field(key:String,value:String) {
@@ -35,7 +30,7 @@ internal data class MiniSelectedRead private constructor(
             }
             field("MAKE",make);field("MODEL",model)
             add("SEL_YEAR_$year")
-            add("SEL_SYSTEM_${system?.name ?: "NETWORK"}")
+            add("SEL_SYSTEM_$journalSystem")
             add("SEL_MODE_${if(profile==null)"J1939_NETWORK" else if(checkOnly)"ADDRESSED_LINK" else "ADDRESSED_LIST"}")
             if(profile!=null)add("SEL_ECU_${profile.name}")
             add("SELECTED_READ_COMPLETE")
@@ -52,4 +47,22 @@ internal data class MiniSelectedRead private constructor(
         }
         fun exact(vehicle:AddressedVehicle)=MiniSelectedRead(vehicle.make,vehicle.model,vehicle.year,null)
     }
+}
+
+/** Only diagnostic tabs share the block reader. Reference tabs stay offline. */
+internal fun selectedTruckPanel(
+    step:MiniMobileStep, feature:MiniDiagnosticFunction
+):Boolean = when(step) {
+    MiniMobileStep.FUNCTIONS -> true
+    MiniMobileStep.DETAIL -> feature==MiniDiagnosticFunction.ERRORS || feature==MiniDiagnosticFunction.PARAMETERS
+    else -> false
+}
+
+internal val AddressedFaultProfile.catalogSystem:TruckSystem get()=when(this){
+    AddressedFaultProfile.MR -> TruckSystem.ENGINE
+    AddressedFaultProfile.BS -> TruckSystem.BRAKES
+    AddressedFaultProfile.GS -> TruckSystem.TRANSMISSION
+    AddressedFaultProfile.INS -> TruckSystem.INSTRUMENTS
+    AddressedFaultProfile.SUSPENSION -> TruckSystem.SUSPENSION
+    else -> TruckSystem.UNKNOWN
 }

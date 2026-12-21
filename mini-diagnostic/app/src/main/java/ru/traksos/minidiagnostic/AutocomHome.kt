@@ -349,6 +349,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             if (groupOnly) session.event("J1939_GROUP_ONLY_"+checkNotNull(extra).name)
             if (seriesRead != null) session.event("J1939_SERIES_" + seriesRead.name)
             val sampleTimes = mutableListOf<Long>()
+            MiniReadModels.planEvents(pilotRoutes).forEach { session.event(it) }
             val scan = CdpJ1939AutoScan.adaptive(pilotRoutes,current) { route ->
                 session.event("J1939_ROUTE_" + route.name)
                 report("Опрос J1939 · " + route.label)
@@ -373,6 +374,10 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                         report(route.label+" · группа "+(index+1)+" из "+extra.keys.size+" · PGN "+extra.keys[index])
                     else report("J1939 · " + route.label + " · " + command)
                 }
+            }
+            for(line in pilotRoutes) {
+                if(line !in scan.skipped && scan.entries.none{it.route==line})
+                    session.event("CAN_NOT_ATTEMPTED_"+line.name)
             }
             val shortSnapshot = groupOnly || extra?.shortProfile==true
             val extended = if(!shortSnapshot && includeParameters && seriesRead==null)
@@ -638,7 +643,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var makerName by rememberSaveable { mutableStateOf<String?>(null) }
     val maker=TruckCatalog.candidates.firstOrNull{it.maker==makerName}
     var family by rememberSaveable { mutableStateOf<String?>(null) }
-    var readYear by rememberSaveable(kind,makerName,family) { mutableStateOf<Int?>(null) }
+    var readYear by rememberSaveable { mutableStateOf<Int?>(null) }
     var showVehicleReads by remember(kind,makerName,family,readYear) { mutableStateOf(false) }
     var yearPicker by remember(kind,makerName,family) { mutableStateOf(false) }
     val manualRead = remember(kind,maker,family,readYear) {
@@ -649,6 +654,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var lastReadAlias by remember { mutableStateOf("") }
     var lastSelectedRead by remember { mutableStateOf<MiniSelectedRead?>(null) }
     var lastSelectedReport by remember { mutableStateOf("") }
+    var lastReadScope by remember { mutableStateOf("") }
     var faultSelection by remember { mutableStateOf<MiniSelectedRead?>(null) }
     var demo by remember { mutableStateOf(false) }
     var offlineOpen by remember { mutableStateOf(false) }
@@ -696,8 +702,10 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var faultRevision by remember { mutableIntStateOf(0) }
     var cloudHistoryOpen by remember { mutableStateOf(false) }
     var step by rememberSaveable { mutableStateOf(MiniMobileStep.ADAPTER) }
-    val scan=remember(kind,makerName,family,readYear,vehicleAlias,selected,adapterKind){MiniScanState()}
     val truck=MiniSelectedRead.truck(kind,maker,family,readYear,null)
+    val scan=remember(kind,makerName,family,readYear,vehicleAlias,selected,adapterKind){
+        MiniScanState().apply { routes=MiniReadModels.routes(truck) }
+    }
     var system by rememberSaveable { mutableStateOf(TruckSystem.UNKNOWN) }
     var ecuGroup by remember(kind,makerName,family,readYear,system,vehicleAlias){mutableStateOf(suggestedNetworkGroup(system.name))}
     var feature by rememberSaveable { mutableStateOf(MiniDiagnosticFunction.ERRORS) }
@@ -725,6 +733,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         if(maker==null)makerName=null
         val validFamily=MiniWorkspacePreferences.restoredLabel(family,maker?.families.orEmpty())
         if(validFamily!=family){family=validFamily;vehicleAlias=""}
+        if(kind!=VehicleKind.TRUCK || validFamily==null)readYear=null
         if(maker==null||family==null)vehicleAlias=""
         if(trailerMaker==null)trailerMakerName=null
         trailerModel=MiniWorkspacePreferences.restoredLabel(trailerModel,trailerMaker?.models.orEmpty())
@@ -831,7 +840,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         journalScope.launch {
             try{
                 val saved=withContext(Dispatchers.IO){
-                    runCatching { journal.autoReadBlocked(vehicle,reason,target?.name,System.currentTimeMillis()){
+                    runCatching { journal.autoReadBlocked(vehicle,reason,target?.name ?: vehicle.system?.name,System.currentTimeMillis()){
                         SystemClock.elapsedRealtime()
                     } }.getOrDefault(false)
                 }
@@ -851,6 +860,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         lastReadAlias=vehicleAlias.trim()
         lastSelectedRead=selection
         lastSelectedReport=""
+        lastReadScope=when {
+            mode=="j1939pilot" -> "Вся сеть J1939"
+            mp is Mp3Operation.Faults -> (if(mp.checkOnly)"Проверка связи · " else "Адресный опрос · ")+mp.profile.name
+            else -> ""
+        }
         fun blocked(message:String) {
             status=message
             if(scan.running && selection!=null)logUnsent(selection,"TRANSPORT_NOT_READY",
@@ -910,6 +924,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 if(scan.running){
                     val target=(mp as? Mp3Operation.Faults)?.profile
                     scan.accept(reply,target)
+                    if(extra!=null)scan.parameterReport=readLabel+reply.message
                 }
                 benchState = next; status = reply.message; lastReport = readLabel + reply.message; sppOpened=mode=="link" && reply.outcome==MiniBenchOutcome.SPP_CONNECTED; busy = false; journalRevision++
                 if(batch!=null){
@@ -1177,10 +1192,20 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     if (phoneCatalogOpen) PhoneDtcCatalog { phoneCatalogOpen=false }
     // A user click is consumed synchronously, never replayed on resume,
     // a permission grant, an adapter change or a Compose recomposition.
-    fun startMachine(vehicle:MiniSelectedRead,target:AddressedFaultProfile?=null){
+    fun startMachine(vehicle:MiniSelectedRead,target:AddressedFaultProfile?=null,checkOnly:Boolean=false,hd:MiniHdRequest?=null){
         if(busy || journalExporting || parameterRecording || journalClearConfirm || advanced)return
-        val plan=MiniAutoRead.resolve(vehicle,target,scan.routes,scan.preferred)
+        val plan=if(hd==null)MiniAutoRead.resolve(vehicle,target,scan.routes,scan.preferred,checkOnly)
+        else {
+            val current=truck
+            if(current==null || target!=null || checkOnly || hd.vehicle!=vehicle || !hd.validFor(current,scan.routes)){
+                logUnsent(vehicle,"HD_SELECTION_CHANGED","Выбор машины или подключения изменился. Повторите выбор.")
+                return
+            }
+            MiniAutoRead.Network(setOf(hd.route))
+        }
+        scan.parameterReport=""
         if(target==null){
+            system=hd?.vehicle?.system ?: TruckSystem.UNKNOWN
             scan.focus=null
             scan.rows=emptyList()
             scan.started=false
@@ -1200,6 +1225,12 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         if((sppOpened || ownedLink.phase==MiniSppPhase.CONNECTED) && !disconnectLink())
             return skip("LINK_CLOSE_FAILED","Не удалось завершить предыдущее подключение.")
         when(plan){
+            is MiniAutoRead.Link -> {
+                val link=plan.profile
+                scan.begin(link,false)
+                runProbe("mp3snapshot",mp=Mp3Operation.Faults(link,true,true),selection=vehicle,
+                    selectionEvents=vehicle.journalEvents(link,true))
+            }
             is MiniAutoRead.Direct -> {
                 val batch=if(plan.profiles.size>1)MiniAddressedBatch.start(vehicle,false) else null
                 if(batch==null && plan.profiles.size>1)return skip("BATCH_UNAVAILABLE","Не удалось начать опрос.")
@@ -1210,11 +1241,26 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }
             is MiniAutoRead.Network -> {
                 scan.begin(null,true)
+                val profile=hd?.group
                 runProbe("j1939pilot",pilotRoutes=plan.routes,includeStored=true,selection=vehicle,
-                    selectionEvents=vehicle.journalEvents()+listOf("AUTO_READ_V1","AUTO_ROUTES_"+plan.routes.size))
+                    extra=profile,onlySelected=profile!=null && !profile.shortProfile,includeParameters=profile!=null,
+                    selectionEvents=hd?.events() ?: (vehicle.journalEvents()+listOf("AUTO_READ_V1","AUTO_ROUTES_"+plan.routes.size)))
             }
             is MiniAutoRead.Blocked -> return
         }
+    }
+    fun startBlock(vehicle:MiniSelectedRead,choice:MiniBlockChoice){
+        system=choice.system
+        val scoped=vehicle.forSystem(choice.system)
+        val target=choice.exactFor(vehicle)
+        scan.focus=target?.name
+        if(target==null){
+            logUnsent(scoped,"NO_EXACT_BLOCK",choice.system.title+" · адресное чтение недоступно. Запрос не отправлен.")
+            return
+        }
+        // Do not show an old success as the result of a refused retry.
+        scan.rows=scan.rows.filterNot{it.id==target.name}
+        startMachine(scoped,target,checkOnly=!target.canReadList)
     }
     faultVehicle?.let { vehicle ->
         val selection=faultSelection ?: MiniSelectedRead.exact(vehicle)
@@ -1388,6 +1434,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             if(!released && selectedRead!=null){
                 lastReadAlias=vehicleAlias.trim()
                 lastSelectedRead=selectedRead
+                lastReadScope="Вся сеть J1939"
                 lastSelectedReport=status+"\nОпрос ЭБУ не начинался."
             }
             if(released && !busy && !parameterRecording && !journalExporting && !sppOpened) {
@@ -1796,6 +1843,13 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         val scanReady=adapterKind==MiniAdapterKind.AUTOCOM && allowed() && bluetoothHealth==MiniBluetoothHealth.READY &&
             selected?.let{CdpAdapterDiscovery.hint(runCatching{it.name}.getOrNull())!=CdpFamilyHint.UNKNOWN}==true &&
             ownedLink.phase!=MiniSppPhase.CONNECTING
+        if(tab==MiniMobileTab.DIAGNOSTICS && !advanced && truck!=null && scan.networkChoice!=null &&
+            step in listOf(MiniMobileStep.VEHICLE,MiniMobileStep.SYSTEM)){
+            MiniHdNetworkDialog(truck,scan,scanReady && !busy && !journalExporting && !parameterRecording && !lastVehicleSaving && !journalClearConfirm){request->
+                step=MiniMobileStep.SYSTEM
+                startMachine(request.vehicle,hd=request)
+            }
+        }
         if(tab==MiniMobileTab.DIAGNOSTICS && step==MiniMobileStep.VEHICLE){
         Text("Выберите технику",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
         if(kind==VehicleKind.TRUCK){
@@ -1815,11 +1869,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             OutlinedCard(Modifier.fillMaxWidth()){
                 Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
                     Text("Последний выбор",style=MaterialTheme.typography.titleSmall,fontWeight=FontWeight.Bold)
-                    Text(previous.maker+" · "+previous.model+(if(previous.localAlias.isNotBlank())" · "+previous.localAlias else ""))
+                    Text(listOfNotNull(previous.maker,previous.model,previous.year?.toString()).joinToString(" · ")+(if(previous.localAlias.isNotBlank())" · "+previous.localAlias else ""))
                     Text("Проверьте, что сейчас подключена та же машина.",style=MaterialTheme.typography.bodySmall)
                     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
                         OutlinedButton(onClick={
-                            kind=previous.kind;system=TruckSystem.UNKNOWN
+                            kind=previous.kind;system=TruckSystem.UNKNOWN;readYear=previous.year
                             if(kind==VehicleKind.TRUCK){
                                 makerName=previous.maker;family=previous.model;vehicleAlias=previous.localAlias
                                 trailerMakerName=null;trailerModel=null
@@ -1842,7 +1896,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }
         if(lastVehicleMessage.isNotEmpty())Text(lastVehicleMessage,style=MaterialTheme.typography.bodySmall)
         MiniVehicleTiles(kind,!busy&&!lastVehicleSaving){option->
-            if(kind!=option){kind=option;makerName=null;family=null;system=TruckSystem.UNKNOWN;vehicleAlias=""}
+            if(kind!=option){kind=option;readYear=null;makerName=null;family=null;system=TruckSystem.UNKNOWN;vehicleAlias=""}
         }
         if (kind == VehicleKind.TRUCK) {
             OutlinedCard(Modifier.fillMaxWidth()){
@@ -1853,7 +1907,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     }
                     if(makerMenu)MiniSelectionDialog("Марка грузовика",TruckCatalog.candidates,maker,{it.maker},
                         onSelect={item->
-                            if(maker!=item){makerName=item.maker;family=null;system=TruckSystem.UNKNOWN;vehicleAlias=""}
+                            if(maker!=item){makerName=item.maker;readYear=null;family=null;system=TruckSystem.UNKNOWN;vehicleAlias=""}
                             makerMenu=false
                         },onClose={makerMenu=false})
                     Text("2. Модель / семейство",fontWeight=FontWeight.Bold)
@@ -1865,7 +1919,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     maker?.let{item->
                         if(familyMenu)MiniSelectionDialog("Модель / семейство",item.families,family,{it},
                             onSelect={model->
-                                if(family!=model){family=model;system=TruckSystem.UNKNOWN;vehicleAlias=""}
+                                if(family!=model){family=model;readYear=null;system=TruckSystem.UNKNOWN;vehicleAlias=""}
                                 familyMenu=false
                             },onClose={familyMenu=false})
                     }
@@ -1876,7 +1930,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
                 Text(readYear?.toString() ?: "Выбрать год")
             }
-            if(yearPicker) MiniSelectionDialog("Год выпуска",TruckReadChoice.years,readYear,{it.toString()},
+            if(yearPicker) MiniSelectionDialog("Год выпуска",MiniReadModels.years(makerName,family),readYear,{it.toString()},
                 onSelect={readYear=it;yearPicker=false},onClose={yearPicker=false})
             if(advanced){
             if(manualRead!=null){
@@ -1899,14 +1953,14 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                         val selectedMake = makerName ?: return@OutlinedButton
                         val selectedFamily = family ?: return@OutlinedButton
                         val selectedYear = readYear ?: return@OutlinedButton
-                        val selectedSystem = system.name
+                        val selection = MiniSelectedRead.truck(kind,maker,selectedFamily,selectedYear,null) ?: return@OutlinedButton
                         journalExporting = true
                         journalScope.launch {
                             try {
                                 val saved = withContext(Dispatchers.IO) {
                                     runCatching {
                                         journal.recordUnsupportedSelection(selectedMake, selectedFamily, selectedYear,
-                                            selectedSystem, System.currentTimeMillis()) { SystemClock.elapsedRealtime() }
+                                            selection.journalSystem, System.currentTimeMillis()) { SystemClock.elapsedRealtime() }
                                     }.getOrDefault(false)
                                 }
                                 journalRevision++
@@ -1980,7 +2034,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             val selectedVehicle=if(kind==VehicleKind.TRUCK){
                 val selectedMaker=maker?.maker
                 val selectedModel=family
-                if(selectedMaker!=null&&selectedModel!=null)MiniLastVehicle(kind,selectedMaker,selectedModel,vehicleAlias.trim()) else null
+                if(selectedMaker!=null&&selectedModel!=null)MiniLastVehicle(kind,selectedMaker,selectedModel,vehicleAlias.trim(),readYear) else null
             }else{
                 val selectedMaker=trailerMaker?.maker
                 val selectedModel=trailerModel
@@ -2001,6 +2055,12 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             if(truck!=null && !advanced && scanReady)Text(miniReadSafety,style=MaterialTheme.typography.bodySmall)
             Button(onClick={openMachine(true)},enabled=truck!=null&&!busy&&!lastVehicleSaving&&!journalExporting,
                 modifier=Modifier.fillMaxWidth().heightIn(min=54.dp)){Text(if(advanced)"Инструменты диагностики" else "Читать машину")}
+            if(truck!=null && !advanced){
+                MiniMachineOptions(truck,scan,!busy&&!lastVehicleSaving&&!journalExporting&&!parameterRecording&&!journalClearConfirm,scanReady){
+                    openMachine(false)
+                    startBlock(truck,it)
+                }
+            }
         }else Button(onClick={openMachine(false)},enabled=!busy&&!lastVehicleSaving&&MiniMobileFlow.canSelectSystem(kind,maker,family),
             modifier=Modifier.fillMaxWidth()){Text("Выбрать блок")}
             if(advanced){
@@ -2023,6 +2083,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }
         val selectedAttempt:@Composable (MiniSelectedRead?)->Unit={selection->
             if(selection!=null&&selection==lastSelectedRead && lastReadAlias==vehicleAlias.trim()){
+                if(lastReadScope.isNotBlank())Text(lastReadScope,fontWeight=FontWeight.Bold)
                 if(busy){
                     Text(status)
                     OutlinedButton(onClick={cancelProbe()},modifier=Modifier.fillMaxWidth()){Text("Отменить чтение")}
@@ -2052,7 +2113,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                             if(yearPicker) MiniSelectionDialog("Год выпуска",TruckReadChoice.years,readYear,{it.toString()},
                                 onSelect={readYear=it;yearPicker=false},onClose={yearPicker=false})
                         }else{
-                            if(scope==null)Text(selection.label,style=MaterialTheme.typography.bodySmall)
+                            Text(selection.label,style=MaterialTheme.typography.bodySmall)
                             val profiles=selection.addressedProfiles()
                             if(profiles.isNotEmpty()){
                                 if(sppOpened||ownedLink.phase==MiniSppPhase.CONNECTED){
@@ -2067,7 +2128,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                                         faultBatch=false
                                         faultVehicle=profiles.first().vehicle
                                     },enabled=enabled&&ready,modifier=Modifier.fillMaxWidth()){
-                                        Text(if(profiles.any{it.canReadList})"Читать выбранный адресный блок" else "Проверить связь с блоком")
+                                        Text(when {
+                                            profiles.size>1 -> "Выбрать блок для адресного опроса"
+                                            profiles.single().canReadList -> "Читать ошибки блока · "+profiles.single().name
+                                            else -> "Только проверка связи · "+profiles.single().name
+                                        })
                                     }
                                 }
                             }
@@ -2081,12 +2146,12 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                             }
                             Button(onClick={manualRead?.let{openSelectedNetwork(selection,it)}},
                                 enabled=enabled&&ready&&manualRead!=null,modifier=Modifier.fillMaxWidth()){
-                                Text("Читать ошибки сети J1939")
+                                Text("Читать ошибки всей сети J1939")
                             }
                             if(scope!=null){
                                 OutlinedButton(onClick={manualRead?.let{openSelectedNetwork(selection,it,ecuGroup)}},
                                     enabled=enabled&&ready&&manualRead!=null,modifier=Modifier.fillMaxWidth()){
-                                    Text("Читать ошибки и параметры")
+                                    Text("Ошибки и параметры всей сети J1939")
                                 }
                                 OutlinedButton(onClick={manualRead?.let{openSelectedNetwork(selection,it,ExtraSnapshot.EXTENDED)}},
                                     enabled=enabled&&ready&&manualRead!=null,modifier=Modifier.fillMaxWidth()){
@@ -2096,33 +2161,51 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                             }
                             Text("Только подтверждённые CAN-маршруты. Ответы всей сети, не только выбранного блока. Без стирания.",style=MaterialTheme.typography.bodySmall)
                             if(profiles.isEmpty()){
-                                Text("Точного адресного профиля для этого выбора нет.",style=MaterialTheme.typography.bodySmall)
+                                Text("Адресное чтение недоступно. Общий опрос сети запускается отдельно.",style=MaterialTheme.typography.bodySmall)
                                 OutlinedButton(onClick={
                                     journalExporting=true
                                     journalScope.launch {
                                         try{
                                             val saved=withContext(Dispatchers.IO){
                                                 runCatching { journal.recordUnsupportedSelection(selection.make,selection.model,
-                                                    selection.year,selection.system?.name ?: "NETWORK",System.currentTimeMillis()){
+                                                    selection.year,selection.journalSystem,System.currentTimeMillis()){
                                                     SystemClock.elapsedRealtime()
                                                 } }.getOrDefault(false)
                                             }
                                             journalRevision++
                                             lastReadAlias=vehicleAlias.trim()
                                             lastSelectedRead=selection
+                                            lastReadScope="Без опроса"
                                             lastSelectedReport=if(saved) "Ограничение записано. Запрос в блок не отправлялся."
                                                 else "Не удалось записать ограничение в журнал."
                                         }finally{journalExporting=false}
                                     }
-                                },enabled=enabled&&!sppOpened,modifier=Modifier.fillMaxWidth()){
+                                },enabled=enabled&&!sppOpened&&ownedLink.phase!=MiniSppPhase.CONNECTED,modifier=Modifier.fillMaxWidth()){
                                     Text("Записать ограничение в журнал")
                                 }
                             }
                         }
                         if(!ready){
                             Text("Для чтения выберите сопряжённый Autocom и разрешите Bluetooth.")
-                            OutlinedButton(onClick={step=MiniMobileStep.ADAPTER},enabled=enabled,modifier=Modifier.fillMaxWidth()){
-                                Text("Подключение адаптера")
+                            // Resolve prerequisites in place. No navigation or automatic vehicle request.
+                            val linked=sppOpened || ownedLink.phase==MiniSppPhase.CONNECTED
+                            when {
+                                linked -> OutlinedButton(onClick={disconnectLink()},enabled=enabled){
+                                    Text("Отключить текущий адаптер")
+                                }
+                                adapterKind!=MiniAdapterKind.AUTOCOM -> OutlinedButton(onClick={adapterPicker=true},enabled=enabled){
+                                    Text("Выбрать Autocom / Delphi")
+                                }
+                                !allowed() -> OutlinedButton(onClick={
+                                    permission.launch(arrayOf(Manifest.permission.BLUETOOTH_CONNECT,Manifest.permission.BLUETOOTH_SCAN))
+                                },enabled=enabled){Text("Разрешить Bluetooth")}
+                                bluetoothHealth!=MiniBluetoothHealth.READY || devices.isEmpty() -> OutlinedButton(onClick={
+                                    runCatching{settings.launch(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))}
+                                        .onFailure{status="Не удалось открыть настройки Bluetooth"}
+                                },enabled=enabled){Text("Настроить Bluetooth")}
+                                else -> OutlinedButton(onClick={reconnect=MiniReconnectPolicy();manualPicker=true},enabled=enabled){
+                                    Text("Выбрать сопряжённый Autocom")
+                                }
                             }
                         }
                         OutlinedButton(onClick={saveJournal(false)},enabled=enabled&&!sppOpened&&ownedLink.phase!=MiniSppPhase.CONNECTED,
@@ -2142,9 +2225,34 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 if(!scanReady && !busy){
                     Button(onClick={step=MiniMobileStep.ADAPTER},modifier=Modifier.fillMaxWidth()){Text("Подключить Autocom")}
                 }
-                MiniScanPanel(scan.rows,truck.addressedProfiles().filter{it.canReadList},scan.focus,scan.started,busy,
+                MiniScanPanel(scan.rows,truck.addressedProfiles(),scan.focus,scan.started,busy,
                     scanReady&&!lastVehicleSaving&&!journalExporting&&!parameterRecording,scan.notice,
-                    {scan.focus=it},{startMachine(truck,it)},{cancelProbe()})
+                    {scan.focus=it},{profile->
+                        if(profile==null)startMachine(truck)
+                        else startBlock(truck,MiniBlockChoice(profile.catalogSystem,profile))
+                    },{cancelProbe()})
+                if(!busy && scan.focus!=null && truck.addressedProfiles().isEmpty()){
+                    val source=scan.rows.singleOrNull{it.id==scan.focus}
+                    source?.networkSystem?.let{scope->
+                        val options=MiniHdReadGuide.suggest(truck.forSystem(scope),source.faultSpns)
+                        if(options.isNotEmpty()){
+                            val match=options.first().matching
+                            if(match.isNotEmpty())Text("Для SPN "+match.sorted().joinToString()+" · "+options.first().group.title)
+                            OutlinedButton(onClick={scan.networkChoice=scope},enabled=!journalExporting && !parameterRecording){
+                                Text("Ошибки и параметры сети")
+                            }
+                        }
+                    }
+                }
+                if(!busy && scan.focus==null){
+                    if(scan.parameterReport.isNotBlank()){
+                        Text("Последний опрос сети J1939",fontWeight=FontWeight.Bold)
+                        DiagnosticReportText(scan.parameterReport)
+                    }
+                    MiniMachineOptions(truck,scan,!lastVehicleSaving&&!journalExporting&&!parameterRecording&&!journalClearConfirm,scanReady){
+                        startBlock(truck,it)
+                    }
+                }
             }else if(kind==VehicleKind.TRUCK && !advanced){
                 TextButton(onClick={step=MiniMobileStep.VEHICLE}){Text("Укажите модель и год машины")}
             }
@@ -2172,6 +2280,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         if(tab==MiniMobileTab.DIAGNOSTICS && step in listOf(MiniMobileStep.FUNCTIONS,MiniMobileStep.DETAIL)){
             val canSwitch=!busy&&!parameterRecording&&!journalExporting&&!lastVehicleSaving&&!journalClearConfirm
             Text(if(kind==VehicleKind.TRUCK) listOfNotNull(maker?.maker,family,readYear?.toString()).joinToString(" · ") else kind.title)
+            val showBlockReader=kind==VehicleKind.TRUCK && selectedTruckPanel(step,feature)
             if(kind==VehicleKind.TRUCK){
                 MiniEcuHeader(kind,maker?.maker,system,canSwitch,if(step==MiniMobileStep.DETAIL)feature else null,
                     changeBlock={next->system=next
@@ -2180,29 +2289,29 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                         if(next==null)step=MiniMobileStep.FUNCTIONS
                         else {feature=next;step=MiniMobileStep.DETAIL}
                     })
-                if(step==MiniMobileStep.DETAIL && feature in listOf(MiniDiagnosticFunction.ERRORS,MiniDiagnosticFunction.PARAMETERS)){
-                    selectedAttempt(MiniSelectedRead.truck(kind,maker,family,readYear,system))
-                }
             }else{
                 Text(system.title,style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
                 Text(if(busy) "Диагностическая попытка выполняется" else "ЭБУ не подключён",color=MaterialTheme.colorScheme.primary)
             }
             if(step==MiniMobileStep.FUNCTIONS){
-                if(kind==VehicleKind.TRUCK)selectedReadPanel()
+                if(showBlockReader)selectedReadPanel()
                 MiniFunctionTiles(truck=kind==VehicleKind.TRUCK) { feature=it;step=MiniMobileStep.DETAIL }
             } else {
                 if(feature!=MiniDiagnosticFunction.PARAMETERS && feature!=MiniDiagnosticFunction.ERRORS) MiniFunctionStatus(feature)
                 when(feature){
                     MiniDiagnosticFunction.PARAMETERS -> {
-                        if(kind==VehicleKind.TRUCK)Text("Снимок J1939 доступен во вкладке «Чтение». Графики ниже работают в деморежиме.",style=MaterialTheme.typography.bodySmall)
+                        if(kind==VehicleKind.TRUCK)Text("Снимок J1939 доступен для всей сети. Графики ниже работают в деморежиме.",style=MaterialTheme.typography.bodySmall)
                         OutlinedButton(onClick={modelWorkshopOpen=true},enabled=!parameterRecording,modifier=Modifier.fillMaxWidth()){Text("Техническая база и параметры")}
+                        if(showBlockReader)selectedReadPanel()
                         MiniParameterWorkspace(system,onDemoChange={parameterDemo=it},onStreamQualityChange={parameterQuality=it}){parameterRecording=it}
                     }
                     MiniDiagnosticFunction.ERRORS -> {
                         if(kind==VehicleKind.TRAILER)selectedReadPanel()
                         OutlinedButton(onClick={modelWorkshopOpen=true},modifier=Modifier.fillMaxWidth()){Text("Справочники блока и коды")}
                         if(kind==VehicleKind.TRUCK){
-                            MiniFaultOverview(faultVehicleKey,maker?.maker,faultRevision,system=system)
+                            MiniFaultOverview(faultVehicleKey,maker?.maker,faultRevision,system=system){
+                                if(showBlockReader)selectedReadPanel()
+                            }
                             OutlinedButton(onClick={offlineOpen=true},modifier=Modifier.fillMaxWidth()){Text("Разобрать записанные ошибки")}
                             if(maker?.maker=="Mercedes-Benz"){
                                 OutlinedButton(onClick={mercedesReadOpen=true},modifier=Modifier.fillMaxWidth()){Text("Mercedes: разбор записей KWP / CAN")}
