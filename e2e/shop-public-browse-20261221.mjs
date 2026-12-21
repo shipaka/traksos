@@ -32,7 +32,7 @@ try {
     if(url.origin!==origin||req.method()!=='GET')return r.abort();
     if(path==='/api/public/shop'){
      const query=url.searchParams.get('q');
-     return json(query==='закрыто'?{available:false,items:[]}:{available:true,items:query==='нет детали'?[]:[item]});
+     return json(query==='закрыто'?{available:false,items:[]}:{available:true,items:query===''||query===item.article?[item]:[]});
     }
     // The shared layout loads public legal copy independently of the storefront.
     if(path==='/api/legal')return json({});
@@ -70,16 +70,27 @@ try {
    assert.ok(photo && photoHeight>=112 && photoHeight<=170 && photo.height>=112 && photo.height<=170,JSON.stringify(geometry));
    assert.ok(cardBox.width<=420 && cardBox.height<=440,JSON.stringify(geometry));
    assert.equal(await page.getByRole('button',{name:/Наш ИИ-помощник/i}).count(),0);
-   for(const [query,message] of [['нет детали','Ничего не найдено.'],['закрыто','Витрина пока закрыта.']]){
+   const search=async query=>{
     await main.getByLabel('Название, марка детали или артикул').fill(query);
     await main.getByRole('button',{name:'Найти',exact:true}).click();
-    await main.getByRole('status').filter({hasText:message}).waitFor();
-    assert.equal(await main.getByRole('article').count(),0);
-   }
+   };
+   await search('нет детали');
+   await main.getByRole('status').filter({hasText:'Ничего не найдено.'}).waitFor();
+   assert.equal(await main.getByRole('article').count(),0);
+   await search(item.article);
+   await card.getByText(item.name,{exact:true}).waitFor();
+   assert.equal(await main.getByRole('article').count(),1);
+   await card.getByText(item.brand+' · '+item.article,{exact:true}).waitFor();
+   assert.match(await card.innerText(),/Цена для клиента:\s*1[\s\u00a0\u202f]?234,56\s*₽/u);
+   assert.equal(await main.getByRole('link',{name:/корзин|оформ|купить/i}).count(),0);
+   assert.equal(await main.getByRole('button',{name:/корзин|оформ|купить/i}).count(),0);
+   await search('закрыто');
+   await main.getByRole('status').filter({hasText:'Витрина пока закрыта.'}).waitFor();
+   assert.equal(await main.getByRole('article').count(),0);
    const publicReads=api.filter(x=>x.path==='/api/public/shop');
-   assert.deepEqual(publicReads.map(x=>x.query),['','нет детали','закрыто']);
+   assert.deepEqual(publicReads.map(x=>x.query),['','нет детали',item.article,'закрыто']);
    assert.ok(publicReads.every(x=>!x.headers.cookie&&!x.headers.authorization));
-   assert.deepEqual(await page.evaluate(()=>window.previewReads),['omit','omit','omit']);
+   assert.deepEqual(await page.evaluate(()=>window.previewReads),['omit','omit','omit','omit']);
    assert.ok(api.every(x=>x.method==='GET'&&x.origin===origin&&['/api/public/shop','/api/health','/api/legal'].includes(x.path)),JSON.stringify(api.map(x=>[x.origin,x.path,x.method])));
    assert.deepEqual(errors,[]);
    console.log('PASS isolated anonymous shop preview',width,height);
