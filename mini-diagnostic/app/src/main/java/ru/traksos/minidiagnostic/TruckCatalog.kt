@@ -28,7 +28,24 @@ object TruckCatalog {
         TruckCandidate("Isuzu", listOf("F series", "Giga", "N series", "FX series", "FY series", "GX series", "H series")),
         TruckCandidate("Hino", listOf("500", "700", "Dutro"))
     )
-    internal val sourceModels = MiniTruckRegistry.merge(MiniTruckRegistry.merge(curatedCandidates) + RussiaTruckSelection.candidates)
+    // Selection-only labels backed by the truck CAN guide. No ECU or route binding.
+    internal val guideModels=listOf(
+        TruckCandidate("Caterpillar",listOf("CT660")),
+        TruckCandidate("Dennis Eagle",listOf("Elite 2")),
+        TruckCandidate("Foton",listOf("Auman EST-M")),
+        TruckCandidate("HOWO",listOf("ZZ331 T7S 430","ZZ425 420","ZZ425 N7 / NX")),
+        TruckCandidate("International",listOf("7400","CV","HV","HX","MV","RH","LT","9900","DuraStar","WorkStar","PayStar")),
+        TruckCandidate("Kenworth",listOf("T680","T880","T800")),
+        TruckCandidate("Mack",listOf("MD")),
+        TruckCandidate("Peterbilt",listOf("579","367","567")),
+        TruckCandidate("SITRAK",listOf("C7H Nano+TFT")),
+        TruckCandidate("Volvo",listOf("FM4")),
+        TruckCandidate("Western Star",listOf("4700 ENH")),
+        TruckCandidate("КамАЗ",listOf("5490 NEO дизель")),
+        TruckCandidate("МАЗ",listOf("5340В2","5340В3","5340В5","5340В7","5340В9","5440В3","5440В5","5440В7","5440В9","6312В3","6312В5","6312В7","6312В9","6430В7","6430В9")),
+        TruckCandidate("Isuzu",listOf("ELF 400"))
+    )
+    internal val sourceModels = MiniTruckRegistry.merge(MiniTruckRegistry.merge(curatedCandidates) + RussiaTruckSelection.candidates + guideModels)
     val candidates = sourceModels.map(MiniReadModels::expand)
     // No physical profile is verified in this stage.
     fun liveReadAllowed(): Boolean = false

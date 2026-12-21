@@ -283,15 +283,22 @@ private fun MiniCanGuideButton(vehicle:MiniSelectedRead,enabled:Boolean){
         }
     }
     val model=if(MiniReadModels.span(vehicle)!=null)vehicle.model.substringBefore(" · ") else vehicle.model
-    val groups=remember(rows,vehicle){MiniCanGuide.group(rows.orEmpty(),vehicle.make,model,vehicle.year)}
+    var diagnostic by remember(vehicle){mutableStateOf(false)}
+    val groups=remember(rows,vehicle,diagnostic){
+        val visible=rows.orEmpty().filter{!diagnostic || it.diagnostic}
+        MiniCanGuide.group(visible,vehicle.make,model,vehicle.year)
+    }
     var more by remember(vehicle){mutableStateOf(false)}
     val others=setOf(MiniCanGuide.Section.OTHER_YEAR,MiniCanGuide.Section.OTHER_MODEL)
     AlertDialog(onDismissRequest={open=false},title={Text(vehicle.make+" "+model+" · "+vehicle.year)},
         text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)){
             Text("Сведения о разъёмах. Сверьте исполнение машины. Точки телематики и FMS не подтверждают чтение ошибок через OBD.")
+            FilterChip(selected=diagnostic,onClick={diagnostic=!diagnostic},
+                label={Text("Только диагностика и J1939 Mini")})
             when {
                 rows==null -> Text("Загрузка…")
                 rows.isNullOrEmpty() -> Text("Не удалось открыть справочник.")
+                diagnostic && groups.keys.all{it in others} -> Text("Нет выделенных диагностических записей. Снимите фильтр для просмотра всех точек.")
                 groups.keys.all{it in others} -> Text("Для выбранной модели и года сведений нет.")
             }
             MiniCanGuide.Section.values().forEach { section ->
@@ -299,7 +306,7 @@ private fun MiniCanGuideButton(vehicle:MiniSelectedRead,enabled:Boolean){
                 if(entries.isNotEmpty() && (more || section !in others)){
                     Text(section.title,fontWeight=FontWeight.Bold)
                     entries.forEach{item->
-                        Text(item.model+" · "+item.years, fontWeight=FontWeight.Medium)
+                        Text(item.title, fontWeight=FontWeight.Medium)
                         Text(item.description(),style=MaterialTheme.typography.bodySmall)
                     }
                 }
