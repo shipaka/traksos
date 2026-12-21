@@ -54,3 +54,26 @@ internal fun miniScanRows(route:CdpJ1939Route,active:CdpJ1939Reply?,stored:CdpJ1
             faultSpns=(a+b).flatMap{ecu->ecu.codes.map{it.spn}}.toSet())
     }
 }
+
+internal val MiniScanBlock.listRead:Boolean
+    get()=responded && complete && !refused && !linkOnly
+
+internal fun miniScanSummary(rows:List<MiniScanBlock>,profiles:List<AddressedFaultProfile>):String {
+    val checked=rows.filterNot{it.linkOnly}
+    val missing=profiles.count{p->p.canReadList && rows.none{it.id==p.name}}
+    val read=checked.count{it.listRead}
+    val faults=checked.sumOf{it.codes.size}
+    return buildList {
+        add("Блоков прочитано · $read")
+        if(faults>0)add("Найдено ошибок · $faults")
+        if(checked.size>read)add("Не удалось прочитать полностью · "+(checked.size-read))
+        if(missing>0)add("Не проверено · $missing")
+    }.joinToString("\n")
+}
+
+internal fun MiniSelectedRead.clientBlocks()=blockChoices().filter{it.profile!=null}
+
+internal fun MiniScanBlock.parameterRoute(routes:List<CdpJ1939Route>):CdpJ1939Route? {
+    if(!responded || networkSystem==null || '/' !in id)return null
+    return routes.singleOrNull{it.name==id.substringBefore('/')}
+}

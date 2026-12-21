@@ -1723,7 +1723,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             tab=MiniMobileTab.DIAGNOSTICS;step=MiniMobileStep.ADAPTER
         }
         if(adapterKind==MiniAdapterKind.AUTOCOM){
-        if(truck!=null && truck.addressedProfiles().isEmpty()){
+        if(advanced && truck!=null && truck.addressedProfiles().isEmpty()){
             var cableSetup by remember(scan){mutableStateOf(false)}
             MiniSettingsAction("Подключение автомобиля",truck.label,settingsEnabled){cableSetup=true}
             if(cableSetup)MiniCableSettings(truck,scan){cableSetup=false}
@@ -1987,6 +1987,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     yearStart=if(canStartFromYear)MiniSelectedRead.truck(kind,maker,family,year,null)?.let{MiniManualChoice(it)} else null
                 },onClose={yearPicker=false})
             if(advanced){
+            if(truck!=null)MiniTechnicalInfo(truck,!busy&&!lastVehicleSaving)
             if(truck?.addressedProfiles()?.isNotEmpty()==true){
                 OutlinedButton(onClick={mpChoice=null;mpCheckOnly=false;mpPicker=true},enabled=!journalExporting&&!parameterRecording,modifier=Modifier.fillMaxWidth()){Text("Actros MP3 · параметры Bluetooth")}
             }
@@ -2094,12 +2095,6 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         if(kind==VehicleKind.TRUCK){
             Button(onClick={readOrSpecify()},enabled=request==null&&truck!=null&&!busy&&!lastVehicleSaving&&!journalExporting,
                 modifier=Modifier.fillMaxWidth().heightIn(min=54.dp)){Text(if(advanced)"Инструменты диагностики" else "Читать машину")}
-            if(request==null && truck!=null && !advanced && !scanReady){
-                MiniMachineOptions(truck,scan,!busy&&!lastVehicleSaving&&!journalExporting&&!parameterRecording&&!journalClearConfirm,scanReady){
-                    openMachine(false)
-                    startBlock(truck,it)
-                }
-            }
         }else Button(onClick={openMachine(false)},enabled=!busy&&!lastVehicleSaving&&MiniMobileFlow.canSelectSystem(kind,maker,family),
             modifier=Modifier.fillMaxWidth()){Text("Выбрать блок")}
             if(advanced){
@@ -2272,32 +2267,23 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     },{cancelProbe()})
                 if(!busy && scan.focus!=null && truck.addressedProfiles().isEmpty()){
                     val source=scan.rows.singleOrNull{it.id==scan.focus}
-                    source?.networkSystem?.let{scope->
+                    source?.takeIf{it.parameterRoute(scan.routes)!=null}?.networkSystem?.let{scope->
                         val options=MiniHdReadGuide.suggest(truck.forSystem(scope),source.faultSpns)
                         if(options.isNotEmpty()){
                             val match=options.first().matching
                             if(match.isNotEmpty())Text("Для SPN "+match.sorted().joinToString()+" · "+options.first().group.title)
                             OutlinedButton(onClick={scan.networkChoice=scope},enabled=!journalExporting && !parameterRecording){
-                                Text("Ошибки и параметры сети")
+                                Text("Параметры машины")
                             }
                         }
                     }
                 }
-                if(!busy && scan.focus==null && scan.started && scan.parameterReport.isBlank()){
-                    var pickBlock by remember(scan){mutableStateOf(false)}
-                    val canPick=!lastVehicleSaving&&!journalExporting&&!parameterRecording&&!journalClearConfirm
-                    TextButton(onClick={pickBlock=true},enabled=canPick,modifier=Modifier.fillMaxWidth()){Text("Выбрать блок")}
-                    if(pickBlock)MiniBlockPicker(truck,canPick,{pickBlock=false},{pickBlock=false;scan.networkChoice=it}){
-                        pickBlock=false
-                        startBlock(truck,it)
-                    }
-                }
-                if(!busy && scan.focus==null && (!scan.started || scan.parameterReport.isNotBlank())){
+                if(!busy && scan.focus==null && scanReady){
                     if(scan.parameterReport.isNotBlank()){
                         Text("Последний опрос",fontWeight=FontWeight.Bold)
                         DiagnosticReportText(scan.parameterReport)
                     }
-                    MiniMachineOptions(truck,scan,!lastVehicleSaving&&!journalExporting&&!parameterRecording&&!journalClearConfirm,scanReady){
+                    MiniMachineOptions(truck,!lastVehicleSaving&&!journalExporting&&!parameterRecording&&!journalClearConfirm){
                         startBlock(truck,it)
                     }
                 }

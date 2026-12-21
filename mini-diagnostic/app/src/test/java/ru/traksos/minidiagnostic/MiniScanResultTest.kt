@@ -48,4 +48,29 @@ class MiniScanResultTest {
     @Test fun noDataDoesNotCreateAHealthyBlock(){
         assertTrue(miniScanRows(CdpJ1939Route.CAN_6_14_250,CdpJ1939Reply.NoData,null,false,true).isEmpty())
     }
+
+    @Test fun summarySeparatesPartialMissingAndLinkOnly() {
+        val ok=MiniScanBlock("MR","Двигатель",emptyList(),true)
+        val rows=listOf(ok,ok.copy(id="BS",complete=false,codes=listOf("4340")),
+            ok.copy(id="FM",linkOnly=true),ok.copy(id="INS",refused=true,responded=false))
+        val summary=miniScanSummary(rows,listOf(AddressedFaultProfile.GS,AddressedFaultProfile.MR))
+        assertEquals("Блоков прочитано · 1\nНайдено ошибок · 1\nНе удалось прочитать полностью · 2\nНе проверено · 1",summary)
+        assertEquals("Блоков прочитано · 0",miniScanSummary(emptyList(),emptyList()))
+    }
+
+    @Test fun onlyOfferActionsWithAnExactProfile(){
+        val brand=TruckCatalog.candidates.single{it.maker=="Mercedes-Benz"}
+        fun choices(year:Int)=MiniSelectedRead.truck(VehicleKind.TRUCK,brand,"Actros MP3",year,null)!!.clientBlocks()
+        assertTrue(choices(2012).isEmpty())
+        assertEquals(7,choices(2013).count{it.profile?.canReadList==true})
+        assertTrue(choices(2013).all{it.profile!=null})
+    }
+
+    @Test fun parametersUseOnlyTheRespondingApprovedRoute(){
+        val line=CdpJ1939Route.CAN_6_14_250
+        val row=MiniScanBlock(line.name+"/0","Двигатель",emptyList(),true,networkSystem=TruckSystem.ENGINE)
+        assertEquals(line,row.parameterRoute(CdpJ1939Route.entries))
+        assertNull(row.parameterRoute(CdpJ1939Route.entries-line))
+        assertNull(row.copy(responded=false).parameterRoute(listOf(line)))
+    }
 }
