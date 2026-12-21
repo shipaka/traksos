@@ -1,0 +1,247 @@
+brand	model	years	start	end	point	pair	kbps	kind	coverage	note	sources
+Volvo	B5TL	2017	2017	2017	Разъём A за приборами	15/16	—	Телематика	Пара		https://support.geotab.com/oem-integration/doc/can-bus-guide
+Volvo	FE	2012+	2012		Зелёный 5-контактный разъём у предохранителей	—	—	Телематика	Точка	Euro 6	https://support.geotab.com/oem-integration/doc/can-bus-guide
+Volvo	FH	2009–2013	2009	2013	4 контакта под предохранителями	—	250	Телематика	Скорость	CAN1, не OBD.	https://sftp.fmsvega.com/CanDatabase/Trucks/Volvo/Volvo_FH_2009-2013/Volvo_FH_2009-2013_CAN-manual_v1.0.pdf
+Volvo	FH	2012+	2012		Чёрная колодка слева сверху у предохранителей	—	—	Телематика	Точка	Euro 6	https://support.geotab.com/oem-integration/doc/can-bus-guide
+Volvo	FH	2018+	2018		Не подтверждено	—	—	Нужна сверка	Сверить	Из предыдущей сводки. Повторно открыть карту не удалось.	https://sftp.fmsvega.com/CanDatabase/Trucks/Volvo/Volvo_FH_2018-/Volvo_FH_2018-_CAN-manual_v1.0.pdf
+Volvo	FH	2019+	2019		4 контакта под предохранителями	—	250	Телематика	Скорость	CAN1 · внутренняя точка, контакты OBD неизвестны.	https://sftp.fmsvega.com/CanDatabase/Trucks/Volvo/Volvo_FH_2019-/Volvo_FH_2019-_CAN-manual_v1.1.pdf
+Volvo	FH	2019+	2019		4 контакта под предохранителями	—	500	Телематика	Скорость	CAN2 · внутренняя точка, контакты OBD неизвестны.	https://sftp.fmsvega.com/CanDatabase/Trucks/Volvo/Volvo_FH_2019-/Volvo_FH_2019-_CAN-manual_v1.1.pdf
+Volvo	FL	2012+	2012		Зелёный 5-контактный разъём у предохранителей	—	—	Телематика	Точка	Euro 6	https://support.geotab.com/oem-integration/doc/can-bus-guide
+Volvo	FM	2012+	2012		Чёрная колодка слева сверху у предохранителей	—	—	Телематика	Точка	Euro 6	https://support.geotab.com/oem-integration/doc/can-bus-guide
+Volvo	FM	2020+	2020		Под блоком реле и предохранителей	—	500 для CAN1	Неоднозначно	Сверить	Скорость CAN1 указана дважды. CAN2 отдельно не подтверждена.	https://sftp.fmsvega.com/CanDatabase/Trucks/Volvo/Volvo_FM_2020-/Volvo_FM_2020-_Can_manual_v1.0.pdf
+Volvo	VAH	2013–2024	2013	2024	OBD13 США · двигатель Volvo	3/11	250	Mini	Пара и скорость	США/Канада · двигатель Volvo · прямое подключение OBD13. VECU4 в 2013–2020, VECU5 в 2021–2024. Важна дата производства. Общий J1939, без выбора системы.	https://www.volvotrucks.us/media/vtna/files/shared/body-builder/manuals/2023/maint-1567837-volvo-section-3-vecu4-updates.pdf#page=42 https://www.volvotrucks.us/media/vtna/files/shared/body-builder/manuals/2024/volvo-section3-vecu5-final.pdf#page=42 https://github.com/shipaka/traksos/blob/5b84d1357e605f47020b952caf0a3a0bcc6d785b/mini-diagnostic/docs/can-connection-years.md
+Volvo	VHD	2013–2024	2013	2024	OBD13 США · двигатель Volvo	3/11	250	Mini	Пара и скорость	США/Канада · двигатель Volvo · прямое подключение OBD13. VECU4 в 2013–2020, VECU5 в 2021–2024. Важна дата производства. Общий J1939, без выбора системы.	https://www.volvotrucks.us/media/vtna/files/shared/body-builder/manuals/2023/maint-1567837-volvo-section-3-vecu4-updates.pdf#page=42 https://www.volvotrucks.us/media/vtna/files/shared/body-builder/manuals/2024/volvo-section3-vecu5-final.pdf#page=42 https://github.com/shipaka/traksos/blob/5b84d1357e605f47020b952caf0a3a0bcc6d785b/mini-diagnostic/docs/can-connection-years.md
+Volvo	VN	2013–2024	2013	2024	OBD13 США · двигатель Volvo	3/11	250	Mini	Пара и скорость	США/Канада · двигатель Volvo · прямое подключение OBD13. VECU4 в 2013–2020, VECU5 в 2021–2024. Важна дата производства. Общий J1939, без выбора системы.	https://www.volvotrucks.us/media/vtna/files/shared/body-builder/manuals/2023/maint-1567837-volvo-section-3-vecu4-updates.pdf#page=42 https://www.volvotrucks.us/media/vtna/files/shared/body-builder/manuals/2024/volvo-section3-vecu5-final.pdf#page=42 https://github.com/shipaka/traksos/blob/5b84d1357e605f47020b952caf0a3a0bcc6d785b/mini-diagnostic/docs/can-connection-years.md
+Volvo	VNL	2013–2020	2013	2020	OBD13 США · двигатель Volvo	3/11	250	Mini	Пара и скорость	Только VECU4. Даты ограничены диапазоном профиля Mini. США/Канада, OBD13 напрямую, общий J1939.	https://www.volvotrucks.us/media/vtna/files/shared/body-builder/manuals/2023/maint-1567837-volvo-section-3-vecu4-updates.pdf#page=42
+Volvo	VNM	2013–2020	2013	2020	OBD13 США · двигатель Volvo	3/11	250	Mini	Пара и скорость	Только VECU4. Даты ограничены диапазоном профиля Mini. США/Канада, OBD13 напрямую, общий J1939.	https://www.volvotrucks.us/media/vtna/files/shared/body-builder/manuals/2023/maint-1567837-volvo-section-3-vecu4-updates.pdf#page=42
+Volvo	VNR	2013–2020	2013	2020	OBD13 США · двигатель Volvo	3/11	250	Mini	Пара и скорость	Только VECU4. Даты ограничены диапазоном профиля Mini. США/Канада, OBD13 напрямую, общий J1939.	https://www.volvotrucks.us/media/vtna/files/shared/body-builder/manuals/2023/maint-1567837-volvo-section-3-vecu4-updates.pdf#page=42
+Volvo	VNR Electric	2023	2023	2023	OBD13 США	3/11	250	Mini	Пара и скорость	Электрическая версия, отдельный профиль VECU4. США/Канада, OBD13 напрямую, общий J1939.	https://www.volvotrucks.us/media/vtna/files/shared/body-builder/manuals/2024/vnr-electric.pdf#page=137
+Volvo	VNX	2013–2020	2013	2020	OBD13 США · двигатель Volvo	3/11	250	Mini	Пара и скорость	Только VECU4. Даты ограничены диапазоном профиля Mini. США/Канада, OBD13 напрямую, общий J1939.	https://www.volvotrucks.us/media/vtna/files/shared/body-builder/manuals/2023/maint-1567837-volvo-section-3-vecu4-updates.pdf#page=42
+Volvo	Грузовые	2013+	2013		T7	—	250 и 500	Профиль CANLAB	Скорость	Первичная и вторичная CAN	https://www.canlab.cz/sites/default/files/FMS_OEM_CHIP_V7_fw_update.pdf#page=48
+Volvo	Северная Америка	2013+	2013		J1962 · ISO 15765	6/14	500	Схема	Пара и скорость	Двигатель Volvo, модифицированный разъём OBD13. Скорость ISO по бюллетеню Mack, пара по Opus.	https://www.macktrucks.com/mack-premium-tech-tool/media/fragments/obd-changes-for-2016.pdf#page=1 https://www.opusivs.com/wp-content/uploads/2023/12/DrewLinQ_Industry_Connectors_Reference_OpusBranded.pdf#page=8
+MAN	TGA	—			Слева от предохранителей	—	—	Телематика	Точка	Euro 3–5	https://support.geotab.com/oem-integration/doc/can-bus-guide
+MAN	TGA	до 2019		2018	Чёрная колодка слева от предохранителей	—	—	Телематика	Точка	Euro 6. Проверить наличие комплектации.	https://support.geotab.com/oem-integration/doc/can-bus-guide
+MAN	TGL	—			Слева от предохранителей	—	—	Телематика	Точка	Euro 3–5	https://support.geotab.com/oem-integration/doc/can-bus-guide
+MAN	TGL	до 2019		2018	Чёрная колодка слева от предохранителей	—	—	Телематика	Точка	Euro 6. Проверить наличие комплектации.	https://support.geotab.com/oem-integration/doc/can-bus-guide
+MAN	TGL	2020+	2020		Синяя колодка за приборами	—	—	Телематика	Точка	Euro 6 · провода 173-21 и 174-21	https://support.geotab.com/oem-integration/doc/can-bus-guide
+MAN	TGM	—			Слева от предохранителей	—	—	Телематика	Точка	Euro 3–5	https://support.geotab.com/oem-integration/doc/can-bus-guide
+MAN	TGM	до 2019		2018	Чёрная колодка слева от предохранителей	—	—	Телематика	Точка	Euro 6. Проверить наличие комплектации.	https://support.geotab.com/oem-integration/doc/can-bus-guide
+MAN	TGM	2020+	2020		Синяя колодка за приборами	—	—	Телематика	Точка	Euro 6 · провода 173-21 и 174-21	https://support.geotab.com/oem-integration/doc/can-bus-guide
+MAN	TGM	2024	2024	2024	Центральный шлюз, верхняя чёрная колодка	—	—	Телематика	Точка	Провода 267 (H) и 268 (L)	https://support.geotab.com/oem-integration/doc/can-bus-guide
+MAN	TGS	ред. 02.2012			HD-OBD	6/14	—	Распиновка	Пара	HD-OBD CAN. Дата учебного руководства.	https://pdfcoffee.com/man-truck-power-train-manager-ptm-trucknology-generation-tgs-tgx-t160-022012-2-pdf-free.html
+MAN	TGS	—			Слева от предохранителей	—	—	Телематика	Точка	Euro 3–5	https://support.geotab.com/oem-integration/doc/can-bus-guide
+MAN	TGS	до 2019		2018	Чёрная колодка слева от предохранителей	—	—	Телематика	Точка	Euro 6. Проверить наличие комплектации.	https://support.geotab.com/oem-integration/doc/can-bus-guide
+MAN	TGS	2012–2018	2012	2018	Не подтверждено	—	—	Нужна сверка	Сверить	Из предыдущей сводки. Повторно открыть карту не удалось.	https://sftp.fmsvega.com/CanDatabase/Trucks/MAN/MAN_TGS_2012-2018/MAN_TGS_2012-2018_CAN-manual_v1.0.pdf
+MAN	TGX	ред. 02.2012			HD-OBD	6/14	—	Распиновка	Пара	HD-OBD CAN. Дата учебного руководства.	https://pdfcoffee.com/man-truck-power-train-manager-ptm-trucknology-generation-tgs-tgx-t160-022012-2-pdf-free.html
+MAN	TGX	—			Слева от предохранителей	—	—	Телематика	Точка	Euro 3–5	https://support.geotab.com/oem-integration/doc/can-bus-guide
+MAN	TGX	до 2019		2018	Чёрная колодка слева от предохранителей	—	—	Телематика	Точка	Euro 6. Проверить наличие комплектации.	https://support.geotab.com/oem-integration/doc/can-bus-guide
+MAN	TGX	2020+	2020		XB.1366-2 за предохранителями	—	—	Телематика	Точка	Euro 6 · провода 174-02 и 173-02	https://support.geotab.com/oem-integration/doc/can-bus-guide
+MAN	TGX	2024	2024	2024	Чёрная колодка над коричневой	—	—	Телематика	Точка	Провода 185_361 и 186_361	https://support.geotab.com/oem-integration/doc/can-bus-guide
+Scania	4 series	—			Чёрный разъём за предохранителями	—	—	Телематика	Точка		https://support.geotab.com/oem-integration/doc/can-bus-guide
+Scania	G	—			Синий разъём за предохранителями	—	—	Телематика	Точка	Euro 3–6	https://support.geotab.com/oem-integration/doc/can-bus-guide
+Scania	G440	2017	2017	2017	Место не указано	—	500	Телематика	Скорость	Указана скорость CAN1.	https://sftp.fmsvega.com/CanDatabase/Trucks/Scania/Scania_G440_2017/Scania_440_2017_CAN-manual_v1.0.pdf
+Scania	G500	2020+	2020		Место не указано	—	500	Телематика	Скорость	Указана скорость CAN1.	https://sftp.fmsvega.com/CanDatabase/Trucks/Scania/Scania_G500_2020-/Scania_G500_CAN-manual_v1.0.pdf
+Scania	P	—			Синий разъём за предохранителями	—	—	Телематика	Точка	Euro 3–6	https://support.geotab.com/oem-integration/doc/can-bus-guide
+Scania	P	2016+	2016		Жгут из трёх проводов за предохранителями	—	—	Телематика	Точка	Euro 6 · жёлтый и белый	https://support.geotab.com/oem-integration/doc/can-bus-guide
+Scania	R	—			Синий разъём за предохранителями	—	—	Телематика	Точка	Euro 3–6	https://support.geotab.com/oem-integration/doc/can-bus-guide
+Scania	R	2007	2007	2007	OBD	6/14	—	Слабый источник	Сверить	Сообщение на форуме. Нужна заводская схема. Не использовать без сверки.	https://mhhauto.com/Thread-Scania-R-series-2007-obd-pin-out
+Scania	R	2016+	2016		Жгут из трёх проводов за предохранителями	—	—	Телематика	Точка	Euro 6 · жёлтый и белый	https://support.geotab.com/oem-integration/doc/can-bus-guide
+Scania	R410	2020+	2020		За приборной панелью	—	500	Телематика	Скорость	CAN1 · карта Vega, стр. 1 и 3.	https://sftp.fmsvega.com/CanDatabase/Trucks/Scania/Scania_R410_2020-/Scania_R410_CAN-manual_v1.0.pdf
+Scania	S	2016+	2016		Жгут из трёх проводов за предохранителями	—	—	Телематика	Точка	Euro 6 · жёлтый и белый	https://support.geotab.com/oem-integration/doc/can-bus-guide
+Scania	T	—			Чёрный разъём за предохранителями	—	—	Телематика	Точка		https://support.geotab.com/oem-integration/doc/can-bus-guide
+Mercedes-Benz	Actros	—			Предохранители со стороны пассажира	—	—	Телематика	Точка	MP1	https://support.geotab.com/oem-integration/doc/can-bus-guide
+Mercedes-Benz	Actros	—			X11 или A11.1	—	—	Телематика	Точка	MP2 и MP3	https://support.geotab.com/oem-integration/doc/can-bus-guide
+Mercedes-Benz	Actros	до 2018		2017	Две серые колодки справа под панелью	—	—	Телематика	Точка	MP4	https://support.geotab.com/oem-integration/doc/can-bus-guide
+Mercedes-Benz	Actros	2018+	2018		Серая колодка вверху по центру блока	—	—	Телематика	Точка	MP4 и MP5 по карте	https://support.geotab.com/oem-integration/doc/can-bus-guide
+Mercedes-Benz	Actros III	2011–2013	2011	2013	За бардачком	—	500	Телематика	Скорость	Для внутренней точки подключения.	https://sftp.fmsvega.com/CanDatabase/Trucks/Mercedes/Mercedes_Actros_gen3_2011-2013/Mercedes_Actros_gen3_2011-2013_CAN-manual_v1.1.pdf
+Mercedes-Benz	Actros IV	2013–2019	2013	2019	Жгут у предохранителей	—	500	Телематика	Скорость	Номера в жгуте не являются номерами OBD.	https://sftp.fmsvega.com/CanDatabase/Trucks/Mercedes/Mercedes_Actros_gen4_2013-2019/Mercedes_Actros_gen4_2013-2019_CAN-manual_v1.0.pdf
+Mercedes-Benz	Actros L	2024+	2024		A2aX1	—	—	Телематика	Точка		https://support.geotab.com/oem-integration/doc/can-bus-guide
+Mercedes-Benz	Actros V	2019+	2019		Панель со стороны пассажира	—	500	Телематика	Скорость	Для внутренней точки подключения.	https://sftp.fmsvega.com/CanDatabase/Trucks/Mercedes/Mercedes_Actros_gen5_2019-/Mercedes_Actros_gen5_2019-_Can-manual_v1.1.pdf
+Mercedes-Benz	Antos	до 2018		2017	Две серые колодки справа под панелью	—	—	Телематика	Точка	MP4	https://support.geotab.com/oem-integration/doc/can-bus-guide
+Mercedes-Benz	Antos	2018+	2018		Серая колодка вверху по центру блока	—	—	Телематика	Точка	MP4 и MP5 по карте	https://support.geotab.com/oem-integration/doc/can-bus-guide
+Mercedes-Benz	Atego	—			Предохранители со стороны пассажира	—	—	Телематика	Точка	MP1	https://support.geotab.com/oem-integration/doc/can-bus-guide
+Mercedes-Benz	Atego	—			За предохранителями	—	—	Телематика	Точка	MP2 и MP3	https://support.geotab.com/oem-integration/doc/can-bus-guide
+Mercedes-Benz	Atego	до 2018		2017	Две серые колодки справа под панелью	—	—	Телематика	Точка	MP4	https://support.geotab.com/oem-integration/doc/can-bus-guide
+Mercedes-Benz	Atego	2018+	2018		Серая колодка вверху по центру блока	—	—	Телематика	Точка	MP4 и MP5 по карте	https://support.geotab.com/oem-integration/doc/can-bus-guide
+Mercedes-Benz	Axor	—			За предохранителями	—	—	Телематика	Точка	MP2 и MP3	https://support.geotab.com/oem-integration/doc/can-bus-guide
+Mercedes-Benz	Econic	до 2013		2012	Фиолетовая колодка за предохранителями	—	—	Телематика	Точка		https://support.geotab.com/oem-integration/doc/can-bus-guide
+Mercedes-Benz	Econic	2013+	2013		За приборной панелью	—	—	Телематика	Точка		https://support.geotab.com/oem-integration/doc/can-bus-guide
+Mercedes-Benz	Sprinter	до 2018		2017	У двери и за спидометром	—	—	Телематика	Точка	Две разные точки	https://support.geotab.com/oem-integration/doc/can-bus-guide
+Mercedes-Benz	Sprinter	—			T48–T51	—	500 и 83,3	Профиль CANLAB	Скорость	Основная и дополнительная сети	https://www.canlab.cz/sites/default/files/FMS_OEM_CHIP_V7_fw_update.pdf#page=48
+Mercedes-Benz	Sprinter	2018+	2018		Белая колодка со стороны пассажира	—	—	Телематика	Точка		https://support.geotab.com/oem-integration/doc/can-bus-guide
+Mercedes-Benz	Sprinter	2018	2018	2018	T53	—	500	Профиль CANLAB	Скорость		https://www.canlab.cz/sites/default/files/FMS_OEM_CHIP_V7_fw_update.pdf#page=48
+Mercedes-Benz	Viano	до 2014		2013	У двери и за спидометром	—	—	Телематика	Точка	Две разные точки	https://support.geotab.com/oem-integration/doc/can-bus-guide
+Mercedes-Benz	Vito	до 2014		2013	У двери и за спидометром	—	—	Телематика	Точка	Две разные точки	https://support.geotab.com/oem-integration/doc/can-bus-guide
+Mercedes-Benz	Vito	—			T48–T51	—	500 и 83,3	Профиль CANLAB	Скорость	Основная и дополнительная сети	https://www.canlab.cz/sites/default/files/FMS_OEM_CHIP_V7_fw_update.pdf#page=48
+Mercedes-Benz	Vito	2014+	2014		За спидометром либо перчаточным ящиком	—	—	Телематика	Точка		https://support.geotab.com/oem-integration/doc/can-bus-guide
+Mercedes-Benz	Грузовые Euro 5 и 6	2008+	2008		16 контактов	—	—	Колодка	Разъём		https://support.geotab.com/sv-SE/harnesses/installation/doc/harness-cheat
+Mercedes-Benz	Грузовые Euro 5 и старше	—			T15	—	500	Профиль CANLAB	Скорость		https://www.canlab.cz/sites/default/files/FMS_OEM_CHIP_V7_fw_update.pdf#page=48
+Renault Trucks	C	2014+	2014		Чёрно-белый разъём с оранжевой скобой	—	—	Телематика	Точка	Euro 6	https://support.geotab.com/oem-integration/doc/can-bus-guide
+Renault Trucks	D	до 2021		2020	Зелёная колодка справа от предохранителей	—	—	Телематика	Точка		https://support.geotab.com/oem-integration/doc/can-bus-guide
+Renault Trucks	D	2021+	2021		Чёрная колодка под верхней панелью пассажира	—	—	Телематика	Точка		https://support.geotab.com/oem-integration/doc/can-bus-guide
+Renault Trucks	K	2014+	2014		Чёрно-белый разъём с оранжевой скобой	—	—	Телематика	Точка	Euro 6	https://support.geotab.com/oem-integration/doc/can-bus-guide
+Renault Trucks	Kerax	—			Справа от предохранителей	—	—	Телематика	Точка	DCI	https://support.geotab.com/oem-integration/doc/can-bus-guide
+Renault Trucks	Magnum	—			Справа от предохранителей	—	—	Телематика	Точка	DCI	https://support.geotab.com/oem-integration/doc/can-bus-guide
+Renault Trucks	Midlum	—			Слева от предохранителей	—	—	Телематика	Точка	DCI	https://support.geotab.com/oem-integration/doc/can-bus-guide
+Renault Trucks	Premium	—			Справа от предохранителей	—	—	Телематика	Точка	DCI	https://support.geotab.com/oem-integration/doc/can-bus-guide
+Renault Trucks	T	2013+	2013		Не подтверждено	—	—	Нужна сверка	Сверить	Из предыдущей сводки. Повторно открыть карту не удалось.	https://sftp.fmsvega.com/CanDatabase/Trucks/Renault/Renault_T_2013-/Renault_T_2013-_CAN-manual_v1.0.pdf
+Renault Trucks	T	2014+	2014		Чёрно-белый разъём с оранжевой скобой	—	—	Телематика	Точка	Euro 6	https://support.geotab.com/oem-integration/doc/can-bus-guide
+DAF	CF	ред. 2009			HD-OBD A100	6/14	—	Схема	Пара	D-CAN. Для XF106 применимость не подтверждена.	https://www.dafbbi.com/-/media/files/bbi/euro-3-5/bodybuilder-guidelines/en/bbg200919en.pdf?hash=49B03A7881FFB04D173EAC9245D6B64B&rev=-1#page=341
+DAF	CF	до 2014		2013	За предохранителями	—	—	Телематика	Точка	Euro 3–5	https://support.geotab.com/oem-integration/doc/can-bus-guide
+DAF	CF	2014+	2014		Зелёный разъём на 36 контактов	—	—	Телематика	Точка	Euro 6	https://support.geotab.com/oem-integration/doc/can-bus-guide
+DAF	LF	до 2014		2013	За предохранителями	—	—	Телематика	Точка	Euro 3–5	https://support.geotab.com/oem-integration/doc/can-bus-guide
+DAF	LF	2014+	2014		D421.A	—	—	Телематика	Точка	Euro 6	https://support.geotab.com/oem-integration/doc/can-bus-guide
+DAF	XB	2023+	2023		D421.A	—	—	Телематика	Точка	Euro 6	https://support.geotab.com/oem-integration/doc/can-bus-guide
+DAF	XF	ред. 2009			HD-OBD A100	6/14	—	Схема	Пара	D-CAN. Для XF106 применимость не подтверждена.	https://www.dafbbi.com/-/media/files/bbi/euro-3-5/bodybuilder-guidelines/en/bbg200919en.pdf?hash=49B03A7881FFB04D173EAC9245D6B64B&rev=-1#page=341
+DAF	XF	до 2014		2013	За предохранителями	—	—	Телематика	Точка	Euro 3–5	https://support.geotab.com/oem-integration/doc/can-bus-guide
+DAF	XF	2014+	2014		Синий разъём за предохранителями	—	—	Телематика	Точка	Euro 6	https://support.geotab.com/oem-integration/doc/can-bus-guide
+DAF	XG	2024+	2024		Три модуля CAN слева сверху у предохранителей	—	—	Телематика	Точка	Указание FMS 9/10 расходится со стандартной колодкой. Контакты исключены.	https://support.geotab.com/oem-integration/doc/can-bus-guide
+IVECO	Crealis	2021+	2021		FMS 4	1/2	—	FMS	Пара	Шлюз базовых параметров.	https://support.geotab.com/oem-integration/doc/can-bus-guide
+IVECO	Crealis	2021+	2021		FMS 12	6/9	—	FMS	Пара	Шлюз базовых параметров.	https://support.geotab.com/oem-integration/doc/can-bus-guide
+IVECO	Daily	до 2014		2013	Рулевая колонка	—	—	Телематика	Точка	Карта исключает OBD для этой точки.	https://support.geotab.com/oem-integration/doc/can-bus-guide
+IVECO	Daily	2013	2013	2013	OBD-II	6/14	500	Неоднозначно	Сверить	CAN1. Протокол чтения ошибок не указан. Для 2013 года есть расхождение с Geotab по месту подключения. Требуется сверка.	https://sftp.fmsvega.com/CanDatabase/Trucks/IVECO/IVECO_DAILY_2013%20-%202016/IVECO_DAILY_2013-2016_CAN-manual_v1.0.pdf https://support.geotab.com/oem-integration/doc/can-bus-guide
+IVECO	Daily	2014–2022	2014	2022	OBD-II	6/14	—	Телематика	Пара	Скорость на весь период не указана.	https://support.geotab.com/oem-integration/doc/can-bus-guide
+IVECO	Daily	2014–2016	2014	2016	OBD-II	6/14	500	Телематика	Пара и скорость	CAN1 по карте. Geotab также указывает эту пару в 2014–2022 гг.	https://sftp.fmsvega.com/CanDatabase/Trucks/IVECO/IVECO_DAILY_2013%20-%202016/IVECO_DAILY_2013-2016_CAN-manual_v1.0.pdf https://support.geotab.com/oem-integration/doc/can-bus-guide
+IVECO	Daily	2020+	2020		Приборная панель	—	500	Телематика	Скорость	CAN1. Распиновку OBD не переносить.	https://sftp.fmsvega.com/CanDatabase/Trucks/IVECO/IVECO_Dayli_2020-/Iveco_Dayli_2020-_CAN-manual_v1.0.pdf
+IVECO	Daily	2022	2022	2022	Слева под панелью, бело-оранжевая пара	—	—	Телематика	Точка		https://support.geotab.com/oem-integration/doc/can-bus-guide
+IVECO	Eurocargo	ред. 2003			30 контактов	21/22	—	Распиновка	Пара	Нумерация 30-контактного разъёма. Для 2008 года требуется отдельное подтверждение.	https://it.scribd.com/document/366866015/iveco-eurocargo-electrical-service-manual-2003
+IVECO	Eurocargo	—			За предохранителями, зелёно-белая пара	—	—	Телематика	Точка	Euro 3–6	https://support.geotab.com/oem-integration/doc/can-bus-guide
+IVECO	Eurocargo	2015+	2015		Не подтверждено	—	—	Нужна сверка	Сверить	Из предыдущей сводки. Повторно открыть карту не удалось.	https://sftp.fmsvega.com/CanDatabase/Trucks/IVECO/IVECO_EUROCARGO_2015-/IVECO_EUROCARGO_2015-_CAN-manual_v1.0.pdf
+IVECO	S-Way	—			Под предохранителями, чёрно-белый разъём	—	—	Телематика	Точка	CNG	https://support.geotab.com/oem-integration/doc/can-bus-guide
+IVECO	Stralis	—			За предохранителями, зелёно-белая пара	—	—	Телематика	Точка	Euro 3–6	https://support.geotab.com/oem-integration/doc/can-bus-guide
+IVECO	Stralis	2016+	2016		Не подтверждено	—	—	Нужна сверка	Сверить	Из предыдущей сводки. Повторно открыть карту не удалось.	https://sftp.fmsvega.com/CanDatabase/Trucks/IVECO/IVECO_Stralis_2016-/IVECO_Stralis_2016-_CAN-manual_v1.0.pdf
+IVECO	Stralis	2018+	2018		Под предохранителями, чёрно-белый разъём	—	—	Телематика	Точка	Euro 6	https://support.geotab.com/oem-integration/doc/can-bus-guide
+КамАЗ	5490 NEO дизель	2020+	2020		Место не указано	—	250	Телематика	Скорость	В карте нет точки подключения.	https://sftp.fmsvega.com/CanDatabase/Trucks/KAMAZ/KAMAZ_5490_NEO_%28Diesel%29_2020-/KAMAZ_5490_NEO_2020-_CAN-manual_v1.1.pdf
+КамАЗ	65111	2007+	2007		OBD-II	6/14	250	Телематика	Пара и скорость	Модель из заголовка внутри файла. В имени файла указано 6511. H/L.	https://sftp.fmsvega.com/CanDatabase/Trucks/KAMAZ/KAMAZ_6511_2007-/KAMAZ_6511_2007-_CAN-manual_v1.0.pdf
+КамАЗ	65115	2007+	2007		За панелью приборов	—	250	Телематика	Скорость	Отдельная витая пара.	https://sftp.fmsvega.com/CanDatabase/Trucks/KAMAZ/KAMAZ_65115_2007-/KAMAZ_65115_2007-_CAN-manual_v1.0.pdf
+КамАЗ	CBCU3	—			OBD-II	6/14	—	Распиновка	Пара	CAN1 · H/L	https://scanmatik.ru/downloads/Scanmatik2.pdf#page=79
+КамАЗ	CBCU3	—			OBD-II	12/13	—	Распиновка	Пара	CAN2 · H/L	https://scanmatik.ru/downloads/Scanmatik2.pdf#page=79
+КамАЗ	Компас 5	—			OBD-II	6/14	250	Телематика	Пара и скорость	Проверить поколение и протокол ЭБУ.	https://sftp.fmsvega.com/CanDatabase/Trucks/KAMAZ/%D0%9A%D0%90%D0%9C%D0%90%D0%97_%D0%9A%D0%BE%D0%BC%D0%BF%D0%B0%D1%81_5/%D0%9A%D0%90%D0%9C%D0%90%D0%97_%D0%9A%D0%BE%D0%BC%D0%BF%D0%B0%D1%81_5_CAN-manual_v1.0.pdf
+КамАЗ	По комплектации	—			Deutsch 9	C/D	—	Распиновка	Пара	Только Cummins · H/L	https://scanmatik.ru/downloads/Scanmatik2.pdf#page=79
+КамАЗ	Системы Daimler MR	—			OBD-II	6/14	—	Распиновка	Пара	CAN1 · H/L	https://scanmatik.ru/downloads/Scanmatik2.pdf#page=79
+КамАЗ	Системы Daimler MR	—			OBD-II	12/13	—	Распиновка	Пара	CAN2 · H/L	https://scanmatik.ru/downloads/Scanmatik2.pdf#page=79
+МАЗ	Исполнение J1962	—			OBD-II	6/14	—	Распиновка	Пара	CAN1. На контакте 3 K-линия ABS Wabco. Для Deutsch 9 другая схема.	https://scanmatik.ru/downloads/Scanmatik2.pdf#page=83
+МАЗ	По комплектации	—			Deutsch 9	C/D	—	Распиновка	Пара	Проверить исполнение · H/L	https://scanmatik.ru/downloads/Scanmatik2.pdf#page=83
+МАЗ	По комплектации	—			XS706 или XP765 · 18 контактов	13/14	—	Телематика	Пара	H/L · Евро-3 и выше по карте, за кронштейном ЭБУ. Цвет проводов может отличаться.	https://tk-chel.ru/download/CAN/MAZ.pdf#page=2
+МАЗ	По комплектации	—			XP665 · 4 контакта	2/3	—	Телематика	Пара	H/L · Евро-3 и выше по карте, за кронштейном ЭБУ. Цвет проводов может отличаться.	https://tk-chel.ru/download/CAN/MAZ.pdf#page=2
+Урал	Next	2015–2022	2015	2022	OBD или панель	—	—	Нужна сверка	Сверить	Проверить карту конкретного исполнения.	https://trekberry.ru/stat/ural_next_2015_2022
+SITRAK	C7H	—			Архитектура сетей	—	250 и 500	Протокол	Скорость	P-CAN и E-CAN используют J1939 250, D-CAN использует UDS 500. Нужна сверка с конкретным XOBD.	https://manualmachine.com/sinotruk/c7h/28646993-service-manual/
+SITRAK	C7H Nano+TFT	ред. 01.2022			XOBD	6/14 и 11/12	—	Схема	Пара	Проводка KA/KB и KC/KD. Контакты 3 и 11 в этом исполнении не пара.	https://voyager-77.ru/wp-content/uploads/2024/01/Sitrak-C7H.-%D0%AD%D0%BB%D0%B5%D0%BA%D1%82%D1%80%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B0%D1%8F-%D1%81%D1%85%D0%B5%D0%BC%D0%B0-c-VCU.pdf#page=10
+HOWO	ZZ331 T7S 430	2024	2024	2024	OBD-II у ног водителя	6/14	—	Телематика	Пара	H/L	https://support.geotab.com/oem-integration/doc/can-bus-guide
+HOWO	ZZ425	2021–2025	2021	2025	OBD-II	11/12	—	Телематика	Пара	H/L · 420 в 2021 на панели, N7/NX в 2022–2025 внизу у пассажира	https://support.geotab.com/oem-integration/doc/can-bus-guide
+FAW	J7	2023+	2023		OBD-II	3/11 и 6/14	250 и 500 либо 250	Неоднозначно	Сверить	В PDF обе пары подписаны CAN1. Скорость второй сети указана с вариантами, однозначной связи с парами нет.	https://sftp.fmsvega.com/CanDatabase/Trucks/FAW/FAW_J7_2023-/FAW_J7_2023-_CAN-manual_v1.2.pdf
+Shacman	F2000	—			CAN1	—	250	Телематика	Скорость	Профиль Vega.	https://sftp.fmsvega.com/CanDatabase/Trucks/Shacman/Shacman_F2000/Shacman_F2000_CAN-manual_v1.0.pdf#page=1
+Shacman	X5000	—			OBD	6/14, 12/13, 3/11, 2/10, 1/9	—	Схема	Пара	Схема сети, стр. 345. Нет привязки скорости к каждой паре.	https://szq.sxqc.com/upload/file/2025/04/16/710d49d443e1404bb6032241ad972096.pdf#page=151
+Shacman	X6000	—			OBD	6/14	500	Схема	Пара и скорость	Диагностика через шлюз. Тип запроса DTC не определён.	https://shacmanafrica.co.za/wp-content/uploads/2025/02/1.X6000-Basic-Electrical-Harness-positions.pdf#page=5
+Shacman	X6000	—			OBD	3/11	500	Схема	Пара и скорость	Контроллер коробки передач. Тип запроса DTC не определён.	https://shacmanafrica.co.za/wp-content/uploads/2025/02/1.X6000-Basic-Electrical-Harness-positions.pdf#page=5
+Shacman	X6000	—			OBD	2/10	250	Схема	Пара и скорость	Вариант с двигателем Cummins. Тип запроса DTC не определён.	https://shacmanafrica.co.za/wp-content/uploads/2025/02/1.X6000-Basic-Electrical-Harness-positions.pdf#page=5
+Shacman	X6000	—			OBD	1/9	1000	Схема	Пара и скорость	Резервный канал двигателя Weichai. Тип запроса DTC не определён.	https://shacmanafrica.co.za/wp-content/uploads/2025/02/1.X6000-Basic-Electrical-Harness-positions.pdf#page=5
+Foton	Auman EST-M	—			Диагностическая колодка, 16 контактов	6/14	—	Распиновка	Пара	H/L · руководство, стр. 458	https://online.flipbuilder.com/smqd/cyky/files/basic-html/page458.html
+Ford Trucks	F-MAX	2018+	2018		FMS 12	6/9	—	FMS	Пара	H/L · Euro 6, при наличии выхода.	https://storage.princip.cz/ENG%20Manuals/2.%20CONNECTION%20OF%20SPECIFIC%20VEHICLES%20%28according%20to%20the%20manufacturer%29/FORD/FORD%20F-MAX%20v1.1.pdf#page=2 https://www.scribd.com/document/686472584/TIG-Ford-F-MAX-E6-EN
+Isuzu	ELF 400	2022	2022	2022	Белый Molex за приборами	—	—	Телематика	Точка		https://support.geotab.com/oem-integration/doc/can-bus-guide
+Isuzu	ERGA	2000–2015	2000	2015	Mimamori, нижний разъём	—	—	Телематика	Точка	GEN1	https://support.geotab.com/oem-integration/doc/can-bus-guide
+Isuzu	F-Series	2022+	2022		16 или 9 контактов	—	—	Колодка	Разъём		https://support.geotab.com/sv-SE/harnesses/installation/doc/harness-cheat
+Isuzu	FSR	—			За приборами	—	—	Телематика	Точка		https://support.geotab.com/oem-integration/doc/can-bus-guide
+Isuzu	N-Series	—			У двери пассажира или за спидометром	—	—	Телематика	Точка	Euro 3+	https://support.geotab.com/oem-integration/doc/can-bus-guide
+Isuzu	N-Series	2017+	2017		Опция FMS	—	—	Колодка	Разъём	Дизель, исполнение I4H Северная Америка.	https://support.geotab.com/sv-SE/harnesses/installation/doc/harness-cheat
+Isuzu	NPR	—			За приборами	—	—	Телематика	Точка		https://support.geotab.com/oem-integration/doc/can-bus-guide
+Isuzu	NQR	—			За приборами	—	—	Телематика	Точка		https://support.geotab.com/oem-integration/doc/can-bus-guide
+Hino	100 Series	2014–2018	2014	2018	16 контактов или CH10A2	—	—	Колодка	Разъём		https://support.geotab.com/sv-SE/harnesses/installation/doc/harness-cheat
+Hino	200–500 Series	2014–2018	2014	2018	16 контактов или CH06A2	—	—	Колодка	Разъём		https://support.geotab.com/sv-SE/harnesses/installation/doc/harness-cheat
+Hino	Blue Ribbon II	2000–2015	2000	2015	Mimamori, нижний разъём	—	—	Телематика	Точка	GEN1	https://support.geotab.com/oem-integration/doc/can-bus-guide
+Hino	Общая карта	—			За приборами	—	—	Телематика	Точка		https://support.geotab.com/oem-integration/doc/can-bus-guide
+Hino	Общая карта	1997–2013	1997	2013	16 или 9 контактов	—	—	Колодка	Разъём		https://support.geotab.com/sv-SE/harnesses/installation/doc/harness-cheat
+Hino	Общая карта	2019+	2019		9 или 16 контактов	—	—	Колодка	Разъём		https://support.geotab.com/sv-SE/harnesses/installation/doc/harness-cheat
+BYD	ADL Enviro200EV	—			Диагностическая колодка №2	6/14	—	Телематика	Пара		https://support.geotab.com/oem-integration/doc/can-bus-guide
+Caterpillar	Северная Америка	—			Deutsch 9	C/D	—	Распиновка	Пара	H/L · только грузовики с этой колодкой. Проверить тип I или II.	https://support.geotab.com/oem-integration/doc/can-bus-guide
+Chevrolet	Silverado	2015	2015	2015	X84 · High Speed GMLAN 1	6/14	—	Схема	Пара	Порядок +/− по схеме GM, стр. 759.	https://www.gmupfitter.com/wp-content/uploads/2021/06/Sierra_Silverado_Electrical_Body_Builders_Manual_Service_Manual_2015_en_US.pdf#page=761
+Chevrolet	Silverado	2015	2015	2015	X84 · High Speed GMLAN 2	12/13	—	Схема	Пара	Порядок +/− по схеме GM, стр. 759.	https://www.gmupfitter.com/wp-content/uploads/2021/06/Sierra_Silverado_Electrical_Body_Builders_Manual_Service_Manual_2015_en_US.pdf#page=761
+Chevrolet	Silverado	2019+	2019		OBD-II	6/14	500	Телематика	Пара и скорость	GMT T1xx · H/L · Racelogic	https://www.racelogic.co.uk/_downloads/vbox/Vehicles/Other/Docs/Chevrolet-Silverado%20%28GMT%20T1xx%29%202019-.pdf#page=3
+Citroën	Berlingo	—			T208	—	500	Профиль CANLAB	Скорость		https://www.canlab.cz/sites/default/files/FMS_OEM_CHIP_V7_fw_update.pdf#page=48
+Citroën	Berlingo	2008+	2008		OBD-II	6/14	—	Телематика	Пара		https://support.geotab.com/oem-integration/doc/can-bus-guide
+Citroën	Jumper	—			T147 и T148	—	50	Профиль CANLAB	Скорость		https://www.canlab.cz/sites/default/files/FMS_OEM_CHIP_V7_fw_update.pdf#page=48
+Dennis Eagle	Северная Америка	—			Deutsch 9	C/D	—	Распиновка	Пара	H/L · только грузовики с этой колодкой. Проверить тип I или II.	https://support.geotab.com/oem-integration/doc/can-bus-guide
+Dodge	Ram	2009–2018	2009	2018	Внутренняя шина	—	500	Телематика	Скорость	DS, DJ, D2 · данные этой карты Racelogic через OBD недоступны.	https://www.racelogic.co.uk/_downloads/vbox/Vehicles/Other/Docs/Dodge-Ram%20%28DS%20DJ%20D2%29%202009-2018.pdf#page=3
+Fiat	Doblò	2019+	2019		Чёрная колодка за OBD	—	—	Телематика	Точка		https://support.geotab.com/oem-integration/doc/can-bus-guide
+Fiat	Ducato	—			T146	—	500 и 50	Профиль CANLAB	Скорость	Основная и дополнительная сети	https://www.canlab.cz/sites/default/files/FMS_OEM_CHIP_V7_fw_update.pdf#page=48
+Fiat	Ducato	2014+	2014		OBD-II	1/9	—	Телематика	Пара		https://support.geotab.com/oem-integration/doc/can-bus-guide
+Fiat	Fiorino	—			T146	—	500 и 50	Профиль CANLAB	Скорость	Основная и дополнительная сети	https://www.canlab.cz/sites/default/files/FMS_OEM_CHIP_V7_fw_update.pdf#page=48
+Ford	Connect	—			OBD-II	6/14	—	Телематика	Пара		https://support.geotab.com/oem-integration/doc/can-bus-guide
+Ford	Custom	—			OBD-II	6/14	—	Телематика	Пара		https://support.geotab.com/oem-integration/doc/can-bus-guide
+Ford	F-150	2015–2020	2015	2020	OBD-II	6/14	500	Телематика	Пара и скорость	P552 · H/L · карта Racelogic	https://www.racelogic.co.uk/_downloads/vbox/Vehicles/Other/Docs/Ford-F-150%20%28P552%29%202015-2020.pdf#page=3
+Ford	Ranger	—			OBD-II	6/14	—	Телематика	Пара		https://support.geotab.com/oem-integration/doc/can-bus-guide
+Ford	Ranger	—			T135	—	500	Профиль CANLAB	Скорость		https://www.canlab.cz/sites/default/files/FMS_OEM_CHIP_V7_fw_update.pdf#page=48
+Ford	Tourneo	—			OBD-II	6/14	—	Телематика	Пара		https://support.geotab.com/oem-integration/doc/can-bus-guide
+Ford	Tourneo	—			T133	—	500	Профиль CANLAB	Скорость		https://www.canlab.cz/sites/default/files/FMS_OEM_CHIP_V7_fw_update.pdf#page=48
+Ford	Tourneo Connect	—			T136	—	500	Профиль CANLAB	Скорость		https://www.canlab.cz/sites/default/files/FMS_OEM_CHIP_V7_fw_update.pdf#page=48
+Ford	Transit	—			OBD-II	6/14	—	Телематика	Пара		https://support.geotab.com/oem-integration/doc/can-bus-guide
+Ford	Transit	до 2016		2015	T129 до 2015, T134 в 2015	—	500	Профиль CANLAB	Скорость	2016 в таблице отсутствует	https://www.canlab.cz/sites/default/files/FMS_OEM_CHIP_V7_fw_update.pdf#page=48
+Ford	Transit	2017	2017	2017	T138 и T137	—	500	Профиль CANLAB	Скорость		https://www.canlab.cz/sites/default/files/FMS_OEM_CHIP_V7_fw_update.pdf#page=48
+Ford	Северная Америка	—			Deutsch 9	C/D	—	Распиновка	Пара	H/L · только грузовики с этой колодкой. Проверить тип I или II.	https://support.geotab.com/oem-integration/doc/can-bus-guide
+Freightliner	Heavy и Super Duty	2000–2012	2000	2012	6 или 9 контактов	—	—	Колодка	Разъём	Группа включает Cascadia, 114SD, 122SD, 108SD. Даты относятся к группе.	https://support.geotab.com/sv-SE/harnesses/installation/doc/harness-cheat
+Freightliner	Heavy и Super Duty	2013+	2013		9 контактов	—	—	Колодка	Разъём	Cascadia, 114SD, 122SD, 108SD	https://support.geotab.com/sv-SE/harnesses/installation/doc/harness-cheat
+Freightliner	Северная Америка	—			Deutsch 9	C/D	—	Распиновка	Пара	H/L · только грузовики с этой колодкой. Проверить тип I или II.	https://support.geotab.com/oem-integration/doc/can-bus-guide
+GMC	Sierra	2015	2015	2015	X84 · High Speed GMLAN 1	6/14	—	Схема	Пара	Порядок +/− по схеме GM, стр. 759.	https://www.gmupfitter.com/wp-content/uploads/2021/06/Sierra_Silverado_Electrical_Body_Builders_Manual_Service_Manual_2015_en_US.pdf#page=761
+GMC	Sierra	2015	2015	2015	X84 · High Speed GMLAN 2	12/13	—	Схема	Пара	Порядок +/− по схеме GM, стр. 759.	https://www.gmupfitter.com/wp-content/uploads/2021/06/Sierra_Silverado_Electrical_Body_Builders_Manual_Service_Manual_2015_en_US.pdf#page=761
+Hyundai	H1	2008–2017	2008	2017	OBD-II · CAN1	6/14	500	Телематика	Пара и скорость	Starex · H/L · карта Vega.	https://sftp.fmsvega.com/CanDatabase/Cars/Hyundai/Hyundai_H1_%28Starex%29_2008-2017/Hyundai_H1_2008-2017_CAN-manual_v1.1.pdf#page=3
+Hyundai	H350	2015+	2015		За предохранителями в ногах водителя	—	—	Телематика	Точка	CANM8 · жгут у педалей.	https://www.beeper.fr/img/cms/RCANR1/RCAN-FICHE-TECH.pdf#page=183
+Hyundai	HD78	2014+	2014		Диагностический разъём	—	—	Телематика	Точка	Euro 4 · рынок РФ · CANlog P145, программа 553.	https://tk-chel.ru/download/CAN-LOG/List/HYUNDAI_HD78_EURO4_2014_RussianMarket_ru.pdf#page=1
+International	5500i–9900i	2000–2007	2000	2007	6 контактов	—	—	Колодка	Разъём		https://support.geotab.com/sv-SE/harnesses/installation/doc/harness-cheat
+International	5500i–9900i	2008+	2008		9 контактов	—	—	Колодка	Разъём		https://support.geotab.com/sv-SE/harnesses/installation/doc/harness-cheat
+International	7300–9900	2000–2005	2000	2005	6 контактов	—	—	Колодка	Разъём	Исключение 7400 за 2005 год	https://support.geotab.com/sv-SE/harnesses/installation/doc/harness-cheat
+International	7300–9900	2006+	2006		9 контактов	—	—	Колодка	Разъём		https://support.geotab.com/sv-SE/harnesses/installation/doc/harness-cheat
+International	7400	2005	2005	2005	9 контактов	—	—	Колодка	Разъём		https://support.geotab.com/sv-SE/harnesses/installation/doc/harness-cheat
+International	CV	2018+	2018		16 контактов	—	—	Колодка	Разъём		https://support.geotab.com/sv-SE/harnesses/installation/doc/harness-cheat
+International	HV	—			9 контактов, опция RP1226	—	—	Колодка	Разъём		https://support.geotab.com/sv-SE/harnesses/installation/doc/harness-cheat
+International	HX	—			9 контактов, опция RP1226	—	—	Колодка	Разъём		https://support.geotab.com/sv-SE/harnesses/installation/doc/harness-cheat
+International	LT	—			9 контактов, опция RP1226	—	—	Колодка	Разъём		https://support.geotab.com/sv-SE/harnesses/installation/doc/harness-cheat
+International	MV	—			9 контактов, опция RP1226	—	—	Колодка	Разъём		https://support.geotab.com/sv-SE/harnesses/installation/doc/harness-cheat
+International	RH	—			9 контактов, опция RP1226	—	—	Колодка	Разъём		https://support.geotab.com/sv-SE/harnesses/installation/doc/harness-cheat
+International	Северная Америка	—			Deutsch 9	C/D	—	Распиновка	Пара	H/L · только грузовики с этой колодкой. Проверить тип I или II.	https://support.geotab.com/oem-integration/doc/can-bus-guide
+Kenworth	T680	до 2017		2016	Deutsch 9 · тип I · J1939	C/D	250	Схема	Пара и скорость	Vehicle CAN · чёрная колодка, встречается также на экспортных и газовых версиях. Год двигателя (MY). Переход в 2016 календарном году, США и Канада, кроме экспорта и газа.	https://www.kenworth.com/media/1gznmubb/kenworth-t680-t880-body-builder-manual-2017.pdf#page=174
+Kenworth	T680	2017+	2017		Deutsch 9 · тип II · J1939	C/D	500	Схема	Пара и скорость	OBD CAN · зелёная колодка. Год двигателя (MY). Переход в 2016 календарном году, США и Канада, кроме экспорта и газа.	https://www.kenworth.com/media/1gznmubb/kenworth-t680-t880-body-builder-manual-2017.pdf#page=174
+Kenworth	T680	2017+	2017		Deutsch 9 · тип II · J1939	F/G	250	Схема	Пара и скорость	Vehicle CAN · зелёная колодка. На типе I эта пара не применяется так же. Год двигателя (MY). Переход в 2016 календарном году, США и Канада, кроме экспорта и газа.	https://www.kenworth.com/media/1gznmubb/kenworth-t680-t880-body-builder-manual-2017.pdf#page=174
+Kenworth	T880	до 2017		2016	Deutsch 9 · тип I · J1939	C/D	250	Схема	Пара и скорость	Vehicle CAN · чёрная колодка, встречается также на экспортных и газовых версиях. Год двигателя (MY). Переход в 2016 календарном году, США и Канада, кроме экспорта и газа.	https://www.kenworth.com/media/1gznmubb/kenworth-t680-t880-body-builder-manual-2017.pdf#page=174
+Kenworth	T880	2017+	2017		Deutsch 9 · тип II · J1939	C/D	500	Схема	Пара и скорость	OBD CAN · зелёная колодка. Год двигателя (MY). Переход в 2016 календарном году, США и Канада, кроме экспорта и газа.	https://www.kenworth.com/media/1gznmubb/kenworth-t680-t880-body-builder-manual-2017.pdf#page=174
+Kenworth	T880	2017+	2017		Deutsch 9 · тип II · J1939	F/G	250	Схема	Пара и скорость	Vehicle CAN · зелёная колодка. На типе I эта пара не применяется так же. Год двигателя (MY). Переход в 2016 календарном году, США и Канада, кроме экспорта и газа.	https://www.kenworth.com/media/1gznmubb/kenworth-t680-t880-body-builder-manual-2017.pdf#page=174
+Kenworth	Общая карта	2000+	2000		9 контактов	—	—	Колодка	Разъём	Тип и скорость менялись. С 2019 возможен RP1226.	https://support.geotab.com/sv-SE/harnesses/installation/doc/harness-cheat
+Kenworth	Северная Америка	—			Deutsch 9	C/D	—	Распиновка	Пара	H/L · только грузовики с этой колодкой. Проверить тип I или II.	https://support.geotab.com/oem-integration/doc/can-bus-guide
+Land Rover	Defender	—			OBD-II	6/14	500	Телематика	Пара и скорость	H/L · поколение в карте Racelogic не уточнено.	https://www.racelogic.co.uk/_downloads/vbox/Vehicles/Other/Docs/Land%20Rover-Defender.pdf#page=3
+Mack	Anthem	2021–2024	2021	2024	OBD13 США	3/11	250	Mini	Пара и скорость	Двигатель Mack. Исполнение по руководству VECU5, SAE J1939. Проверить комплектацию. США/Канада, OBD13 напрямую, общий J1939.	https://www.macktrucks.com/media/files/body-builder/2026/mack-section-3-vecu-5-1.pdf
+Mack	Granite	2021–2024	2021	2024	OBD13 США	3/11	250	Mini	Пара и скорость	Двигатель Mack. Исполнение по руководству VECU5, SAE J1939. Проверить комплектацию. США/Канада, OBD13 напрямую, общий J1939.	https://www.macktrucks.com/media/files/body-builder/2026/mack-section-3-vecu-5-1.pdf
+Mack	MD	2022+	2022		9 контактов	—	—	Колодка	Разъём		https://support.geotab.com/sv-SE/harnesses/installation/doc/harness-cheat
+Mack	Общая карта	2000–2012	2000	2012	9 контактов	—	—	Колодка	Разъём		https://support.geotab.com/sv-SE/harnesses/installation/doc/harness-cheat
+Mack	Общая карта	2013+	2013		16 контактов или адаптер	—	—	Колодка	Разъём	С 2019 возможен RP1226. См. исключение MD.	https://support.geotab.com/sv-SE/harnesses/installation/doc/harness-cheat
+Mack	Северная Америка	—			Deutsch 9	C/D	—	Распиновка	Пара	H/L · только грузовики с этой колодкой. Проверить тип I или II.	https://support.geotab.com/oem-integration/doc/can-bus-guide
+Mack	Северная Америка	2013+	2013		ISO · 16 контактов	—	500	Схема	Скорость	Исключить исполнения с другой колодкой, в т.ч. Cummins.	https://www.macktrucks.com/mack-premium-tech-tool/media/fragments/obd-changes-for-2016.pdf#page=1
+Mitsubishi Fuso	Общая карта	—			За приборами или справа у предохранителей	—	—	Телематика	Точка		https://support.geotab.com/oem-integration/doc/can-bus-guide
+Nissan	Kubistar	—			T65	—	250 либо 500	Профиль CANLAB	Скорость		https://www.canlab.cz/sites/default/files/FMS_OEM_CHIP_V7_fw_update.pdf#page=48
+Nissan	Navara	—			T66	—	500	Профиль CANLAB	Скорость		https://www.canlab.cz/sites/default/files/FMS_OEM_CHIP_V7_fw_update.pdf#page=48
+Nissan	Primastar	—			T65	—	250 либо 500	Профиль CANLAB	Скорость		https://www.canlab.cz/sites/default/files/FMS_OEM_CHIP_V7_fw_update.pdf#page=48
+Nissan	Северная Америка	—			Deutsch 9	C/D	—	Распиновка	Пара	H/L · только грузовики с этой колодкой. Проверить тип I или II.	https://support.geotab.com/oem-integration/doc/can-bus-guide
+Opel	Movano	—			T81–T83	—	250 либо 500	Профиль CANLAB	Скорость		https://www.canlab.cz/sites/default/files/FMS_OEM_CHIP_V7_fw_update.pdf#page=48
+Opel	Vivaro	—			T81–T83	—	250 либо 500	Профиль CANLAB	Скорость		https://www.canlab.cz/sites/default/files/FMS_OEM_CHIP_V7_fw_update.pdf#page=48
+Peterbilt	579	до 2017		2016	Deutsch 9 · тип I · J1939	C/D	250	Схема	Пара и скорость	Vehicle CAN · чёрная колодка, встречается также на экспортных и газовых версиях. Год двигателя (MY). Переход в 2016 календарном году, США и Канада, кроме экспорта и газа.	https://www.peterbilt.com/static-assets/documents/resources/peterbilt_heavy_duty_body_builder_manual_2017.pdf#page=184
+Peterbilt	579	2017+	2017		Deutsch 9 · тип II · J1939	C/D	500	Схема	Пара и скорость	OBD CAN · зелёная колодка. Год двигателя (MY). Переход в 2016 календарном году, США и Канада, кроме экспорта и газа.	https://www.peterbilt.com/static-assets/documents/resources/peterbilt_heavy_duty_body_builder_manual_2017.pdf#page=184
+Peterbilt	579	2017+	2017		Deutsch 9 · тип II · J1939	F/G	250	Схема	Пара и скорость	Vehicle CAN · зелёная колодка. На типе I эта пара не применяется так же. Год двигателя (MY). Переход в 2016 календарном году, США и Канада, кроме экспорта и газа.	https://www.peterbilt.com/static-assets/documents/resources/peterbilt_heavy_duty_body_builder_manual_2017.pdf#page=184
+Peterbilt	Общая карта	2000–2007	2000	2007	6 или 9 контактов	—	—	Колодка	Разъём		https://support.geotab.com/sv-SE/harnesses/installation/doc/harness-cheat
+Peterbilt	Общая карта	2008+	2008		9 контактов	—	—	Колодка	Разъём	С 2021 возможен RP1226	https://support.geotab.com/sv-SE/harnesses/installation/doc/harness-cheat
+Peugeot	Boxer	—			T150	—	500 и 50	Профиль CANLAB	Скорость	Основная и дополнительная сети	https://www.canlab.cz/sites/default/files/FMS_OEM_CHIP_V7_fw_update.pdf#page=48
+Peugeot	Boxer	2014+	2014		OBD-II	1/9	—	Телематика	Пара		https://support.geotab.com/oem-integration/doc/can-bus-guide
+Setra	S 531 DT	—			Белая колодка тахографа	4/8	—	Телематика	Пара		https://support.geotab.com/oem-integration/doc/can-bus-guide
+Toyota	ProAce	2019	2019	2019	T225 и T228	—	500	Профиль CANLAB	Скорость		https://www.canlab.cz/sites/default/files/FMS_OEM_CHIP_V7_fw_update.pdf#page=48
+Ud	Quon	2015+	2015		ECM, 14 контактов	—	—	Телематика	Точка	Япония	https://support.geotab.com/oem-integration/doc/can-bus-guide
+Volkswagen	Crafter	до 2017		2016	У двери и за спидометром	—	—	Телематика	Точка	Две разные точки	https://support.geotab.com/oem-integration/doc/can-bus-guide
+Volkswagen	Crafter	до 2016		2015	T48	—	500 и 83,3	Профиль CANLAB	Скорость		https://www.canlab.cz/sites/default/files/FMS_OEM_CHIP_V7_fw_update.pdf#page=48
+Volkswagen	Crafter	2017+	2017		Под панелью водителя	—	—	Телематика	Точка		https://support.geotab.com/oem-integration/doc/can-bus-guide
+Volkswagen	Северная Америка	—			Deutsch 9	C/D	—	Распиновка	Пара	H/L · только грузовики с этой колодкой. Проверить тип I или II.	https://support.geotab.com/oem-integration/doc/can-bus-guide
+Western Star	4700 ENH	2016+	2016		Диагностический порт J1939	—	500	Схема	Скорость	Интерфейс двигателя и трансмиссии.	https://www.westernstartrucks.com/media/boyh1piv/chapter_1a-electrical_systems_rev_3-2b.pdf#page=23
+Western Star	Северная Америка	—			Deutsch 9	C/D	—	Распиновка	Пара	H/L · только грузовики с этой колодкой. Проверить тип I или II.	https://support.geotab.com/oem-integration/doc/can-bus-guide
+ГАЗ	ГАЗель НН	2019+	2019		OBD-II	6/14	250 или 500	Неоднозначно	Сверить	H/L. В заголовке карты GAZel_HH_2019- указано 500, на снимке конфигуратора 250. Год из названия карты, применимость спорна.	https://sftp.fmsvega.com/CanDatabase/Cars/GAZ/GAZel_HH_2019-/GAZel_HH_2019-_CAN-manual_v1.0.pdf
+ГАЗ	По комплектации	—			J1962	6/14	—	Распиновка	Пара	CAN1 · H/L	https://scanmatik.ru/downloads/Scanmatik2.pdf#page=74
+ГАЗ	По комплектации	—			J1962	2/10	—	Распиновка	Пара	CAN2 · только Westport · H/L	https://scanmatik.ru/downloads/Scanmatik2.pdf#page=74
+УАЗ	Профи	ред. 2024			XS1	6/14	—	Распиновка	Пара	Издание руководства.	https://www.uaz.ru/data/uploads/uaz/originals/profi-v6-2024-1.pdf#page=126
+Tatra	Phoenix	ред. 02.2012			HD-OBD A100 · D-CAN	6/14	—	Схема	Пара	§13.23 · H 6 (3783), L 14 (3782). Контакты 3, 11, 12 относятся к K-line. Скорость D-CAN не указана.	https://www.lesy.sk/files/OZLT/manual-ku-nadstavbe-tatra.pdf
+Dongfeng	GX	—			OBD · по центру защитной панели коленей пассажира	—	—	Колодка	Расположение	Руководство GX, с. 147. Установлено только место разъёма.	https://dongfeng-cv.ru/media-link/manuals-gx#page=147
+Ram	2500	2019	2019	2019	Серый 24-контактный VSIM · J1939	10/11	250	Телематика	Пара и скорость	Только с заводским модулем VSIM для надстроек. 10 + (W533), 11 − (W535). Не OBD.	https://www.ramtrucks.com/BodyBuilder/service/Image?imageId=MtQrP%2FFqLY5r%2Fest8MtGjGgHzAHGUTU0WB3rWuqSY7YmQ2vEhuBWBFIqt1dNQqEP#page=9
+Ram	3500	2019	2019	2019	Серый 24-контактный VSIM · J1939	10/11	250	Телематика	Пара и скорость	Только с заводским модулем VSIM для надстроек. 10 + (W533), 11 − (W535). Не OBD.	https://www.ramtrucks.com/BodyBuilder/service/Image?imageId=MtQrP%2FFqLY5r%2Fest8MtGjGgHzAHGUTU0WB3rWuqSY7YmQ2vEhuBWBFIqt1dNQqEP#page=9
