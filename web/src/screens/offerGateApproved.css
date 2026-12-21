@@ -30,3 +30,22 @@
   min-height:44px;background:var(--surface-2);color:var(--fg);border-color:var(--line-2);
 }
 .call.tr-offer-consent :focus-visible {outline:3px solid #ffae78;outline-offset:3px;}
+
+/* Reserve room for consent and the action, including in the APK WebView.
+   Long translations and large fonts can still scroll the outer dialog. */
+.call.tr-offer-consent .offer-text {
+  flex: 1 1 auto;
+  min-height: 9rem;
+  max-height: 52dvh;
+  scrollbar-gutter: stable;
+}
+@media (max-width: 600px) {
+  .call.tr-offer-consent {
+    gap: 10px;
+    padding-block: calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-bottom));
+  }
+  .call.tr-offer-consent > p.note { margin-block: 0; line-height: 1.45; }
+  .call.tr-offer-consent > .card { padding: 14px; border-radius: 16px; }
+  .call.tr-offer-consent > label { gap: 12px; line-height: 1.4; }
+  .call.tr-offer-consent > .btn { border-radius: 14px; }
+}
