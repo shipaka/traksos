@@ -1,0 +1,1001 @@
+{
+  "schema": "traksos-editorial-component-identification/1",
+  "status": "editorial_draft",
+  "publication": false,
+  "apkInclusion": false,
+  "market": "EU",
+  "navigation": {
+    "entry": [
+      "Прицепы",
+      "Пневматика",
+      "Тормозная система",
+      "Haldex",
+      "Номер узла"
+    ],
+    "groups": {
+      "park_shunt": "Базовый Park & Shunt",
+      "rev": "Отдельный REV",
+      "rev_archive": "REV · архивные листы",
+      "rev_assembly": "Заводские сборки",
+      "rev_release": "Клапан растормаживания для REV",
+      "manual_load": "Ручной регулятор нагрузки"
+    },
+    "separate": [
+      "TrCM",
+      "TrCM+",
+      "TEM",
+      "TEM+"
+    ],
+    "web": "inspection_by_part_number",
+    "mini": "by_system_without_dtc",
+    "vinFitment": false
+  },
+  "stats": {
+    "identities": 30,
+    "markings": 61,
+    "crossReferences": 21,
+    "heldAssemblies": 2,
+    "archiveOnly": 6,
+    "explicitNla": 8
+  },
+  "sources": {
+    "basicFamily": "https://www.haldex.com/en/europe/trailer-application-guide/brakecomponents/park-shunt-valve/",
+    "basicVariants": "https://www.haldex.com/en/europe/trailer-application-guide/brakecomponents/park-shunt-valve/park--shunt-valve---variants/",
+    "basicPorts": "https://www.haldex.com/en/europe/trailer-application-guide/brakecomponents/park-shunt-valve/technical-data/",
+    "revVariants": "https://www.haldex.com/en/europe/trailer-application-guide/brakecomponents/rev/variants/",
+    "revPorts": "https://www.haldex.com/en/europe/trailer-application-guide/brakecomponents/rev/technical-data/",
+    "agri68": "https://www.haldex.com/globalassets/europe/61.-documents/haldex/006700066_en.pdf#page=68",
+    "agri77": "https://www.haldex.com/globalassets/europe/61.-documents/haldex/006700066_en.pdf#page=77",
+    "fact241": "https://www.haldex.com/globalassets/europe/61.-documents/air-brake/000700241_en.pdf#page=2"
+  },
+  "rows": [
+    {
+      "id": "352044001",
+      "group": "park_shunt",
+      "attributes": {
+        "checkValve": "none",
+        "plate": true,
+        "emergency": "separate_rev",
+        "pressureProtection": false,
+        "port21": "present"
+      },
+      "source": [
+        "basicFamily",
+        "basicVariants",
+        "basicPorts",
+        "agri77"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "meaning": "подача от красной головки",
+          "source": "basicPorts"
+        },
+        {
+          "number": "11",
+          "meaning": "подача со стороны ресивера",
+          "source": "basicPorts"
+        },
+        {
+          "number": "21",
+          "meaning": "выход к отдельному REV",
+          "source": "basicPorts"
+        },
+        {
+          "number": "22",
+          "meaning": "выход стояночного контура",
+          "source": "basicPorts"
+        },
+        {
+          "number": "3",
+          "meaning": "выпуск стояночного контура",
+          "source": "basicPorts"
+        }
+      ]
+    },
+    {
+      "id": "352044011",
+      "group": "park_shunt",
+      "attributes": {
+        "checkValve": "none",
+        "plate": false,
+        "emergency": "separate_rev",
+        "pressureProtection": false,
+        "port21": "present"
+      },
+      "source": [
+        "basicFamily",
+        "basicVariants",
+        "basicPorts",
+        "agri77"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "meaning": "подача от красной головки",
+          "source": "basicPorts"
+        },
+        {
+          "number": "11",
+          "meaning": "подача со стороны ресивера",
+          "source": "basicPorts"
+        },
+        {
+          "number": "21",
+          "meaning": "выход к отдельному REV",
+          "source": "basicPorts"
+        },
+        {
+          "number": "22",
+          "meaning": "выход стояночного контура",
+          "source": "basicPorts"
+        },
+        {
+          "number": "3",
+          "meaning": "выпуск стояночного контура",
+          "source": "basicPorts"
+        }
+      ]
+    },
+    {
+      "id": "352045001",
+      "group": "park_shunt",
+      "attributes": {
+        "checkValve": "at_port_11",
+        "plate": true,
+        "emergency": "separate_rev",
+        "pressureProtection": false,
+        "port21": "present",
+        "springBrakeApplication": "oem_restriction_do_not_infer_approval"
+      },
+      "source": [
+        "basicFamily",
+        "basicVariants",
+        "basicPorts",
+        "agri77"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "meaning": "подача от красной головки",
+          "source": "basicPorts"
+        },
+        {
+          "number": "11",
+          "meaning": "подача со стороны ресивера",
+          "source": "basicPorts"
+        },
+        {
+          "number": "21",
+          "meaning": "выход к отдельному REV",
+          "source": "basicPorts"
+        },
+        {
+          "number": "22",
+          "meaning": "выход стояночного контура",
+          "source": "basicPorts"
+        },
+        {
+          "number": "3",
+          "meaning": "выпуск стояночного контура",
+          "source": "basicPorts"
+        }
+      ]
+    },
+    {
+      "id": "352045011",
+      "group": "park_shunt",
+      "attributes": {
+        "checkValve": "at_port_11",
+        "plate": false,
+        "emergency": "separate_rev",
+        "pressureProtection": false,
+        "port21": "present",
+        "springBrakeApplication": "oem_restriction_do_not_infer_approval"
+      },
+      "source": [
+        "basicFamily",
+        "basicVariants",
+        "basicPorts",
+        "agri77"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "meaning": "подача от красной головки",
+          "source": "basicPorts"
+        },
+        {
+          "number": "11",
+          "meaning": "подача со стороны ресивера",
+          "source": "basicPorts"
+        },
+        {
+          "number": "21",
+          "meaning": "выход к отдельному REV",
+          "source": "basicPorts"
+        },
+        {
+          "number": "22",
+          "meaning": "выход стояночного контура",
+          "source": "basicPorts"
+        },
+        {
+          "number": "3",
+          "meaning": "выпуск стояночного контура",
+          "source": "basicPorts"
+        }
+      ]
+    },
+    {
+      "id": "352046001",
+      "group": "park_shunt",
+      "attributes": {
+        "checkValve": "before_parking_valve",
+        "plate": true,
+        "emergency": "integrated_spring_brakes",
+        "pressureProtection": false,
+        "port21": "explicitly_absent"
+      },
+      "source": [
+        "basicFamily",
+        "basicVariants",
+        "basicPorts",
+        "agri77"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "meaning": "подача от красной головки",
+          "source": "basicPorts"
+        },
+        {
+          "number": "11",
+          "meaning": "подача со стороны ресивера",
+          "source": "basicPorts"
+        },
+        {
+          "number": "21",
+          "meaning": "явно отсутствует по таблице",
+          "source": "basicPorts"
+        },
+        {
+          "number": "22",
+          "meaning": "выход стояночного контура",
+          "source": "basicPorts"
+        },
+        {
+          "number": "3",
+          "meaning": "выпуск стояночного контура",
+          "source": "basicPorts"
+        }
+      ]
+    },
+    {
+      "id": "351008001",
+      "group": "rev",
+      "attributes": {
+        "nla": true,
+        "flange": "open",
+        "cataloguePredominanceBar": 0.5,
+        "predominanceKind": "factory_catalogue_not_setpoint",
+        "port4Thread": "M22×1.5"
+      },
+      "source": [
+        "revVariants",
+        "revPorts"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "meaning": "подача от красной головки",
+          "source": "revPorts"
+        },
+        {
+          "number": "2",
+          "meaning": "выход рабочего тормоза",
+          "source": "revPorts"
+        },
+        {
+          "number": "4",
+          "meaning": "управление от жёлтой головки",
+          "source": "revPorts"
+        },
+        {
+          "number": "2-1",
+          "meaning": "двунаправленная связь с ресивером, обозначение из текущей веб-таблицы",
+          "source": "revPorts"
+        }
+      ]
+    },
+    {
+      "id": "351008011",
+      "group": "rev",
+      "attributes": {
+        "nla": true,
+        "flange": "open",
+        "cataloguePredominanceBar": 0.5,
+        "predominanceKind": "factory_catalogue_not_setpoint",
+        "port4Thread": "M22×1.5"
+      },
+      "source": [
+        "revVariants",
+        "revPorts"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "meaning": "подача от красной головки",
+          "source": "revPorts"
+        },
+        {
+          "number": "2",
+          "meaning": "выход рабочего тормоза",
+          "source": "revPorts"
+        },
+        {
+          "number": "4",
+          "meaning": "управление от жёлтой головки",
+          "source": "revPorts"
+        },
+        {
+          "number": "2-1",
+          "meaning": "двунаправленная связь с ресивером, обозначение из текущей веб-таблицы",
+          "source": "revPorts"
+        }
+      ]
+    },
+    {
+      "id": "351008012",
+      "group": "rev",
+      "attributes": {
+        "nla": true,
+        "flange": "open",
+        "cataloguePredominanceBar": 0,
+        "predominanceKind": "factory_catalogue_not_setpoint",
+        "port4Thread": "M22×1.5"
+      },
+      "source": [
+        "revVariants",
+        "revPorts"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "meaning": "подача от красной головки",
+          "source": "revPorts"
+        },
+        {
+          "number": "2",
+          "meaning": "выход рабочего тормоза",
+          "source": "revPorts"
+        },
+        {
+          "number": "4",
+          "meaning": "управление от жёлтой головки",
+          "source": "revPorts"
+        },
+        {
+          "number": "2-1",
+          "meaning": "двунаправленная связь с ресивером, обозначение из текущей веб-таблицы",
+          "source": "revPorts"
+        }
+      ]
+    },
+    {
+      "id": "351008022",
+      "group": "rev",
+      "attributes": {
+        "nla": true,
+        "flange": "closed",
+        "cataloguePredominanceBar": 0,
+        "predominanceKind": "factory_catalogue_not_setpoint",
+        "port4Thread": "M22×1.5"
+      },
+      "source": [
+        "revVariants",
+        "revPorts"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "meaning": "подача от красной головки",
+          "source": "revPorts"
+        },
+        {
+          "number": "2",
+          "meaning": "выход рабочего тормоза",
+          "source": "revPorts"
+        },
+        {
+          "number": "4",
+          "meaning": "управление от жёлтой головки",
+          "source": "revPorts"
+        },
+        {
+          "number": "2-1",
+          "meaning": "двунаправленная связь с ресивером, обозначение из текущей веб-таблицы",
+          "source": "revPorts"
+        }
+      ]
+    },
+    {
+      "id": "351008111",
+      "group": "rev",
+      "attributes": {
+        "nla": true,
+        "flange": "open",
+        "cataloguePredominanceBar": 0.5,
+        "predominanceKind": "factory_catalogue_not_setpoint",
+        "port4Thread": "M16×1.5"
+      },
+      "source": [
+        "revVariants",
+        "revPorts"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "meaning": "подача от красной головки",
+          "source": "revPorts"
+        },
+        {
+          "number": "2",
+          "meaning": "выход рабочего тормоза",
+          "source": "revPorts"
+        },
+        {
+          "number": "4",
+          "meaning": "управление от жёлтой головки",
+          "source": "revPorts"
+        },
+        {
+          "number": "2-1",
+          "meaning": "двунаправленная связь с ресивером, обозначение из текущей веб-таблицы",
+          "source": "revPorts"
+        }
+      ]
+    },
+    {
+      "id": "351008122",
+      "group": "rev",
+      "attributes": {
+        "nla": null,
+        "flange": "closed",
+        "cataloguePredominanceBar": 0,
+        "predominanceKind": "factory_catalogue_not_setpoint",
+        "port4Thread": "M16×1.5"
+      },
+      "source": [
+        "revVariants",
+        "revPorts"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "meaning": "подача от красной головки",
+          "source": "revPorts"
+        },
+        {
+          "number": "2",
+          "meaning": "выход рабочего тормоза",
+          "source": "revPorts"
+        },
+        {
+          "number": "4",
+          "meaning": "управление от жёлтой головки",
+          "source": "revPorts"
+        },
+        {
+          "number": "2-1",
+          "meaning": "двунаправленная связь с ресивером, обозначение из текущей веб-таблицы",
+          "source": "revPorts"
+        }
+      ]
+    },
+    {
+      "id": "351008123",
+      "group": "rev",
+      "attributes": {
+        "nla": null,
+        "flange": "closed",
+        "cataloguePredominanceBar": 0.2,
+        "predominanceKind": "factory_catalogue_not_setpoint",
+        "port4Thread": "M16×1.5"
+      },
+      "source": [
+        "revVariants",
+        "revPorts"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "meaning": "подача от красной головки",
+          "source": "revPorts"
+        },
+        {
+          "number": "2",
+          "meaning": "выход рабочего тормоза",
+          "source": "revPorts"
+        },
+        {
+          "number": "4",
+          "meaning": "управление от жёлтой головки",
+          "source": "revPorts"
+        },
+        {
+          "number": "2-1",
+          "meaning": "двунаправленная связь с ресивером, обозначение из текущей веб-таблицы",
+          "source": "revPorts"
+        }
+      ]
+    },
+    {
+      "id": "351008124",
+      "group": "rev",
+      "attributes": {
+        "nla": null,
+        "flange": "closed",
+        "cataloguePredominanceBar": 0.3,
+        "predominanceKind": "factory_catalogue_not_setpoint",
+        "port4Thread": "M16×1.5"
+      },
+      "source": [
+        "revVariants",
+        "revPorts"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "meaning": "подача от красной головки",
+          "source": "revPorts"
+        },
+        {
+          "number": "2",
+          "meaning": "выход рабочего тормоза",
+          "source": "revPorts"
+        },
+        {
+          "number": "4",
+          "meaning": "управление от жёлтой головки",
+          "source": "revPorts"
+        },
+        {
+          "number": "2-1",
+          "meaning": "двунаправленная связь с ресивером, обозначение из текущей веб-таблицы",
+          "source": "revPorts"
+        }
+      ]
+    },
+    {
+      "id": "351033001",
+      "group": "rev",
+      "attributes": {
+        "nla": null,
+        "flange": "none",
+        "cataloguePredominanceBar": null,
+        "predominanceKind": "not_present",
+        "port4Thread": "M16×1.5",
+        "note": "Вариант для EB+; применимость к соседним моделям не установлена."
+      },
+      "source": [
+        "revVariants",
+        "revPorts"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "meaning": "подача от красной головки",
+          "source": "revPorts"
+        },
+        {
+          "number": "2",
+          "meaning": "выход рабочего тормоза",
+          "source": "revPorts"
+        },
+        {
+          "number": "4",
+          "meaning": "управление от жёлтой головки",
+          "source": "revPorts"
+        },
+        {
+          "number": "2-1",
+          "meaning": "двунаправленная связь с ресивером, обозначение из текущей веб-таблицы",
+          "source": "revPorts"
+        }
+      ]
+    },
+    {
+      "id": "351008112",
+      "group": "rev_archive",
+      "attributes": {
+        "editionOnly": true,
+        "letter": "A",
+        "cataloguePredominanceBar": 0
+      },
+      "source": [
+        "agri68"
+      ],
+      "ports": []
+    },
+    {
+      "id": "351008113",
+      "group": "rev_archive",
+      "attributes": {
+        "editionOnly": true,
+        "letter": "A",
+        "cataloguePredominanceBar": 0.2
+      },
+      "source": [
+        "agri68"
+      ],
+      "ports": []
+    },
+    {
+      "id": "351008121",
+      "group": "rev_archive",
+      "attributes": {
+        "editionOnly": true,
+        "letter": "B",
+        "cataloguePredominanceBar": 0.5
+      },
+      "source": [
+        "agri68"
+      ],
+      "ports": []
+    },
+    {
+      "id": "351009111",
+      "group": "rev_archive",
+      "attributes": {
+        "editionOnly": true,
+        "letter": "A",
+        "cataloguePredominanceBar": null
+      },
+      "source": [
+        "fact241"
+      ],
+      "ports": []
+    },
+    {
+      "id": "351009121",
+      "group": "rev_archive",
+      "attributes": {
+        "editionOnly": true,
+        "letter": "B",
+        "cataloguePredominanceBar": null
+      },
+      "source": [
+        "agri68"
+      ],
+      "ports": []
+    },
+    {
+      "id": "351022001",
+      "group": "rev_archive",
+      "attributes": {
+        "editionOnly": true,
+        "letter": null,
+        "cataloguePredominanceBar": 0.2
+      },
+      "source": [
+        "agri68"
+      ],
+      "ports": []
+    },
+    {
+      "id": "352012001",
+      "group": "rev_release",
+      "attributes": {
+        "nla": null
+      },
+      "source": [
+        "revVariants"
+      ],
+      "ports": []
+    },
+    {
+      "id": "352012101",
+      "group": "rev_release",
+      "attributes": {
+        "nla": true
+      },
+      "source": [
+        "revVariants"
+      ],
+      "ports": []
+    },
+    {
+      "id": "352011102",
+      "group": "manual_load",
+      "attributes": {
+        "nla": null
+      },
+      "source": [
+        "revVariants"
+      ],
+      "ports": []
+    },
+    {
+      "id": "352011122",
+      "group": "manual_load",
+      "attributes": {
+        "nla": null
+      },
+      "source": [
+        "revVariants"
+      ],
+      "ports": []
+    },
+    {
+      "id": "350026002",
+      "group": "rev_assembly",
+      "attributes": {
+        "nla": true,
+        "reviewStatus": "exact_catalogue_listing"
+      },
+      "source": [
+        "revVariants"
+      ],
+      "ports": []
+    },
+    {
+      "id": "350026102",
+      "group": "rev_assembly",
+      "attributes": {
+        "nla": null,
+        "reviewStatus": "hold_rev_identity_conflict"
+      },
+      "source": [
+        "revVariants",
+        "agri68"
+      ],
+      "ports": []
+    },
+    {
+      "id": "350027002",
+      "group": "rev_assembly",
+      "attributes": {
+        "nla": null,
+        "reviewStatus": "exact_catalogue_listing"
+      },
+      "source": [
+        "revVariants"
+      ],
+      "ports": []
+    },
+    {
+      "id": "350027202",
+      "group": "rev_assembly",
+      "attributes": {
+        "nla": null,
+        "reviewStatus": "exact_catalogue_listing"
+      },
+      "source": [
+        "revVariants"
+      ],
+      "ports": []
+    },
+    {
+      "id": "350028001",
+      "group": "rev_assembly",
+      "attributes": {
+        "nla": true,
+        "reviewStatus": "exact_catalogue_listing"
+      },
+      "source": [
+        "revVariants"
+      ],
+      "ports": []
+    },
+    {
+      "id": "350028101",
+      "group": "rev_assembly",
+      "attributes": {
+        "nla": null,
+        "reviewStatus": "hold_rev_identity_conflict"
+      },
+      "source": [
+        "revVariants",
+        "agri68"
+      ],
+      "ports": []
+    }
+  ],
+  "edges": [
+    {
+      "from": "352044001",
+      "to": "family:rev",
+      "relation": "separate_rev_required_by_family",
+      "source": "basicFamily",
+      "usableAsFitment": false
+    },
+    {
+      "from": "352044011",
+      "to": "family:rev",
+      "relation": "separate_rev_required_by_family",
+      "source": "basicFamily",
+      "usableAsFitment": false
+    },
+    {
+      "from": "352045001",
+      "to": "family:rev",
+      "relation": "separate_rev_required_by_family",
+      "source": "basicFamily",
+      "usableAsFitment": false
+    },
+    {
+      "from": "352045011",
+      "to": "family:rev",
+      "relation": "separate_rev_required_by_family",
+      "source": "basicFamily",
+      "usableAsFitment": false
+    },
+    {
+      "from": "351008001",
+      "to": "351008122",
+      "relation": "oem_replacement_reference_only",
+      "source": "revVariants",
+      "conditional": true,
+      "usableAsFitment": false
+    },
+    {
+      "from": "351008011",
+      "to": "351008122",
+      "relation": "oem_replacement_reference_only",
+      "source": "revVariants",
+      "conditional": true,
+      "usableAsFitment": false
+    },
+    {
+      "from": "351008012",
+      "to": "351008122",
+      "relation": "oem_replacement_reference_only",
+      "source": "revVariants",
+      "conditional": false,
+      "usableAsFitment": false
+    },
+    {
+      "from": "351008022",
+      "to": "351008122",
+      "relation": "oem_replacement_reference_only",
+      "source": "revVariants",
+      "conditional": false,
+      "usableAsFitment": false
+    },
+    {
+      "from": "351008111",
+      "to": "351008122",
+      "relation": "oem_replacement_reference_only",
+      "source": "revVariants",
+      "conditional": true,
+      "usableAsFitment": false
+    },
+    {
+      "from": "350026002",
+      "to": "351008012",
+      "relation": "catalogue_assembly_rev",
+      "source": "revVariants",
+      "usableAsFitment": false
+    },
+    {
+      "from": "350026002",
+      "to": "352012001",
+      "relation": "catalogue_assembly_release_valve",
+      "source": "revVariants",
+      "usableAsFitment": false
+    },
+    {
+      "from": "350026102",
+      "to": "352012001",
+      "relation": "catalogue_assembly_release_valve",
+      "source": "revVariants",
+      "usableAsFitment": false
+    },
+    {
+      "from": "350027002",
+      "to": "351008001",
+      "relation": "catalogue_assembly_rev",
+      "source": "revVariants",
+      "usableAsFitment": false
+    },
+    {
+      "from": "350027002",
+      "to": "352011102",
+      "relation": "catalogue_assembly_manual_load_valve",
+      "source": "revVariants",
+      "usableAsFitment": false
+    },
+    {
+      "from": "350027202",
+      "to": "351008122",
+      "relation": "catalogue_assembly_rev",
+      "source": "revVariants",
+      "usableAsFitment": false
+    },
+    {
+      "from": "350027202",
+      "to": "352011102",
+      "relation": "catalogue_assembly_manual_load_valve",
+      "source": "revVariants",
+      "usableAsFitment": false
+    },
+    {
+      "from": "350028001",
+      "to": "351008011",
+      "relation": "catalogue_assembly_rev",
+      "source": "revVariants",
+      "usableAsFitment": false
+    },
+    {
+      "from": "350028001",
+      "to": "352012001",
+      "relation": "catalogue_assembly_release_valve",
+      "source": "revVariants",
+      "usableAsFitment": false
+    },
+    {
+      "from": "350028001",
+      "to": "352011122",
+      "relation": "catalogue_assembly_manual_load_valve",
+      "source": "revVariants",
+      "usableAsFitment": false
+    },
+    {
+      "from": "350028101",
+      "to": "352012001",
+      "relation": "catalogue_assembly_release_valve",
+      "source": "revVariants",
+      "usableAsFitment": false
+    },
+    {
+      "from": "350028101",
+      "to": "352011122",
+      "relation": "catalogue_assembly_manual_load_valve",
+      "source": "revVariants",
+      "usableAsFitment": false
+    }
+  ],
+  "holds": [
+    {
+      "id": "350026102",
+      "key": "rev",
+      "alternatives": [
+        {
+          "id": "351008112",
+          "source": "revVariants"
+        },
+        {
+          "id": "351008122",
+          "source": "agri68"
+        }
+      ],
+      "action": "inspect_oem_record_for_serial_or_unit_marking_no_default"
+    },
+    {
+      "id": "350028101",
+      "key": "rev",
+      "alternatives": [
+        {
+          "id": "351008111",
+          "source": "revVariants"
+        },
+        {
+          "id": "351008122",
+          "source": "agri68"
+        }
+      ],
+      "action": "inspect_oem_record_for_serial_or_unit_marking_no_default"
+    }
+  ],
+  "unresolved": [
+    {
+      "field": "revReservoirMark",
+      "note": "В текущей веб-таблице 2-1, в части архивных списков 1-2. Не считать текстовые метки взаимозаменяемыми и не переносить из другой редакции."
+    },
+    {
+      "field": "351033001:4-2",
+      "note": "Факт-лист выделяет 4-2 для EB+, но карточка общего REV не раскрывает назначение этого дополнительного обозначения. Оставить неподтверждённым, не переносить функцию порта 4."
+    }
+  ]
+}
