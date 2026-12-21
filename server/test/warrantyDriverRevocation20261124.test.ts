@@ -41,6 +41,7 @@ test('revoked fleet claimant cannot reopen, read, appeal or approve historical w
     assert.ok(offers.offers?.length);
     ok(await t.api('POST',`/api/orders/${order.id}/offers/${offers.offers[0].id}/choose`,
       {},formerDriver.token));
+    ok(await t.api('POST',`/api/orders/${order.id}/step`,{action:'depart'},performer.token));
     ok(await t.api('POST',`/api/orders/${order.id}/step`,{action:'arrive'},performer.token));
     ok(await t.api('POST',`/api/orders/${order.id}/amount`,{
       extras:[{name:'Диагностика генератора',amount:40000}],result:'solved',

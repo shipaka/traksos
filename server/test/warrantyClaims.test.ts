@@ -29,6 +29,7 @@ async function completedRepair() {
   assert.ok(bids.offers?.length);
   ok(await t.api('POST',`/api/orders/${id}/offers/${bids.offers[0].id}/choose`,
     {},client.token));
+  ok(await t.api('POST',`/api/orders/${id}/step`,{action:'depart'},performer.token));
   ok(await t.api('POST',`/api/orders/${id}/step`,{action:'arrive'},performer.token));
   ok(await t.api('POST',`/api/orders/${id}/amount`,
     {extras:[{name:'Контакт',amount:40000}],result:'solved'},performer.token));

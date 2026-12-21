@@ -22,6 +22,7 @@ before(async () => {
   ok(await t.api('POST', `/api/orders/${o.id}/offers`, {}, master.token));
   const l = ok(await t.api('GET', `/api/orders/${o.id}/offers`, undefined, client.token));
   ok(await t.api('POST', `/api/orders/${o.id}/offers/${l.offers[0].id}/choose`, {}, client.token));
+  ok(await t.api('POST', `/api/orders/${o.id}/step`, { action: 'depart' }, master.token));
   ok(await t.api('POST', `/api/orders/${o.id}/step`, { action: 'arrive' }, master.token));
   ok(await t.api('POST', `/api/orders/${o.id}/amount`, { extras: [{ name: 'Расходники', amount: 300_000 }], result: 'solved' }, master.token));
   orderId = o.id;

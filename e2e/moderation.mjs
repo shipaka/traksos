@@ -12,6 +12,7 @@ await api('POST','/api/performer/line',{lineStatus:'online'},m);
 const o = (await api('POST','/api/orders',{service:'electric',zoneId:'spb',description:'Не горит свет'},k)).order;
 await api('POST',`/api/orders/${o.id}/offers`,{},m); const l = await api('GET',`/api/orders/${o.id}/offers`,undefined,k);
 await api('POST',`/api/orders/${o.id}/offers/${l.offers[0].id}/choose`,{},k);
+await api('POST',`/api/orders/${o.id}/step`,{action:'depart'},m);
 await api('POST',`/api/orders/${o.id}/step`,{action:'arrive'},m);
 await api('POST',`/api/orders/${o.id}/amount`,{extras: [{ name: 'Расходники', amount: 300000 }],result:'solved'},m);
 await api('POST',`/api/orders/${o.id}/dispute`,{reason:'Работал 20 минут, а не час'},k);

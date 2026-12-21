@@ -55,6 +55,7 @@ test('пригласил клиента: ему подарок, рефереру
   ok(await t.api('POST', `/api/orders/${o.id}/offers`, {}, master.token));
   const [f] = ok(await t.api('GET', `/api/orders/${o.id}/offers`, undefined, friend.token)).offers;
   ok(await t.api('POST', `/api/orders/${o.id}/offers/${f.id}/choose`, {}, friend.token));
+  ok(await t.api('POST', `/api/orders/${o.id}/step`, { action: 'depart' }, master.token));
   ok(await t.api('POST', `/api/orders/${o.id}/step`, { action: 'arrive' }, master.token));
   const pr = ok(await t.api('POST', `/api/orders/${o.id}/amount`, { result: 'solved' }, master.token));
   // Исполнитель видит только цену услуги и свою комиссию; сбор клиента — в клиентском API.
@@ -84,6 +85,7 @@ test('мастер гасит баллами до половины комисс�
   ok(await t.api('POST', `/api/orders/${o.id}/offers`, {}, master.token));
   const [f] = ok(await t.api('GET', `/api/orders/${o.id}/offers`, undefined, c.token)).offers;
   ok(await t.api('POST', `/api/orders/${o.id}/offers/${f.id}/choose`, {}, c.token));
+  ok(await t.api('POST', `/api/orders/${o.id}/step`, { action: 'depart' }, master.token));
   ok(await t.api('POST', `/api/orders/${o.id}/step`, { action: 'arrive' }, master.token));
   const pr = ok(await t.api('POST', `/api/orders/${o.id}/amount`, { result: 'solved' }, master.token));
   const before = ok(await t.api('GET', '/api/performer/balance', undefined, master.token)).cash_debt;
@@ -105,6 +107,7 @@ test('баллы — по желанию: мастер выключил гаше
   ok(await t.api('POST', `/api/orders/${o.id}/offers`, {}, master.token));
   const [f] = ok(await t.api('GET', `/api/orders/${o.id}/offers`, undefined, c.token)).offers;
   ok(await t.api('POST', `/api/orders/${o.id}/offers/${f.id}/choose`, {}, c.token));
+  ok(await t.api('POST', `/api/orders/${o.id}/step`, { action: 'depart' }, master.token));
   ok(await t.api('POST', `/api/orders/${o.id}/step`, { action: 'arrive' }, master.token));
   const pr = ok(await t.api('POST', `/api/orders/${o.id}/amount`, { result: 'solved' }, master.token));
   const totalClient = ok(await t.api('GET', `/api/orders/${o.id}`, undefined, c.token)).money.total;

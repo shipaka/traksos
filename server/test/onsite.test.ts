@@ -38,6 +38,7 @@ test('опаздываю, отметки на месте, проверка по�
   const late = ok(await t.api('POST', `/api/orders/${id}/late`, { minutes: 30 }, master.token));
   assert.equal(late.lateMinutes, 30);
   assert.equal((await t.api('POST', `/api/orders/${id}/site-flags`, { flags: ['waited'] }, master.token)).status, 409, 'отметки — после приезда');
+  ok(await t.api('POST', `/api/orders/${id}/step`, { action: 'depart' }, master.token));
   ok(await t.api('POST', `/api/orders/${id}/step`, { action: 'arrive' }, master.token));
   const f = ok(await t.api('POST', `/api/orders/${id}/site-flags`, { flags: ['waited', 'gate', 'чушь'] }, master.token));
   assert.deepEqual(f.siteFlags, ['waited', 'gate']);

@@ -146,6 +146,7 @@ test('по совету мастера: скидка клиенту из ком�
   const l = ok(await t.api('GET', `/api/orders/${o.id}/offers`, undefined, client.token));
   ok(await t.api('POST', `/api/orders/${o.id}/offers/${l.offers[0].id}/choose`, {}, client.token));
   assert.equal((await t.api('POST', `/api/orders/${o.id}/recommend-service`, { centerId }, master.token)).status, 409);
+  ok(await t.api('POST', `/api/orders/${o.id}/step`, { action: 'depart' }, master.token));
   ok(await t.api('POST', `/api/orders/${o.id}/step`, { action: 'arrive' }, master.token));
   const v = ok(await t.api('POST', `/api/orders/${o.id}/recommend-service`, { centerId }, master.token));
   assert.equal(v.recommendedCenter.name, 'Шушары-Трак');
