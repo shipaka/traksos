@@ -22,7 +22,11 @@ internal val AddressedFaultProfile.screenName get()=when(this){
     AddressedFaultProfile.GS -> "Коробка передач"
     AddressedFaultProfile.INS -> "Панель приборов"
     AddressedFaultProfile.SUSPENSION -> "Подвеска"
-    else -> "Блок $name"
+    // Actros 930–934 operating manual, system abbreviations.
+    AddressedFaultProfile.FR -> "Управление движением"
+    AddressedFaultProfile.GM -> "Основной модуль"
+    AddressedFaultProfile.FM -> "Передний модуль"
+    AddressedFaultProfile.EAPU -> "Подготовка сжатого воздуха"
 }
 
 internal fun miniScanSystem(source:Int)=when(source){

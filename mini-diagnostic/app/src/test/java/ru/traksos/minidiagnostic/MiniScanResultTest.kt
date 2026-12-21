@@ -64,6 +64,7 @@ class MiniScanResultTest {
         assertTrue(choices(2012).isEmpty())
         assertEquals(7,choices(2013).count{it.profile?.canReadList==true})
         assertTrue(choices(2013).all{it.profile!=null})
+        assertEquals(9,choices(2013).map{it.profile!!.screenName}.distinct().size)
     }
 
     @Test fun parametersUseOnlyTheRespondingApprovedRoute(){

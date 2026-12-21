@@ -2278,12 +2278,12 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                         }
                     }
                 }
-                if(!busy && scan.focus==null && scanReady){
+                if(!busy && scan.focus==null){
                     if(scan.parameterReport.isNotBlank()){
                         Text("Последний опрос",fontWeight=FontWeight.Bold)
                         DiagnosticReportText(scan.parameterReport)
                     }
-                    MiniMachineOptions(truck,!lastVehicleSaving&&!journalExporting&&!parameterRecording&&!journalClearConfirm){
+                    if(scanReady)MiniMachineOptions(truck,!lastVehicleSaving&&!journalExporting&&!parameterRecording&&!journalClearConfirm){
                         startBlock(truck,it)
                     }
                 }
