@@ -32,6 +32,10 @@ internal object MiniCanGuide {
         val name=when(make to model){
             "ГАЗ" to "ГАЗель NN" -> "ГАЗель НН"
             "Mercedes-Benz" to "Actros MP3", "Mercedes-Benz" to "Actros 3" -> "Actros III"
+            "Mercedes-Benz" to "Actros 4" -> "Actros IV"
+            "Mercedes-Benz" to "Actros 5" -> "Actros V"
+            "Isuzu" to "F series" -> "F-Series"
+            "Isuzu" to "N series" -> "N-Series"
             else -> model
         }
         return rows.filter{it.make==make}.groupBy {

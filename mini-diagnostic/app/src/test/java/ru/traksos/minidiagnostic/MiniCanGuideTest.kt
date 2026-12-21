@@ -37,6 +37,9 @@ class MiniCanGuideTest {
             assertTrue(find("Ram",m,2019)[YEAR]!!.single().point.contains("VSIM"))
             assertNull(find("Ram",m,2020)[YEAR])
         }
+        assertEquals("Actros IV",find("Mercedes-Benz","Actros 4",2019)[YEAR]!!.single().model)
+        assertEquals("Actros V",find("Mercedes-Benz","Actros 5",2019)[YEAR]!!.single().model)
+        assertEquals("F-Series",find("Isuzu","F series",2022)[YEAR]!!.single().model)
         assertTrue(find("unknown","VN",2021).isEmpty())
     }
 }
