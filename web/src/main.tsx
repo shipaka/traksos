@@ -139,6 +139,7 @@ import { ContextHelp } from './screens/contextHelp.tsx';
 import { PricingLaboratory } from './screens/pricingLaboratory.tsx';
 import { FirstRoleTour, FirstRoleTourSettings, RoleTour, requestRoleTour, useRoleTourMenuVisible, useRoleTourPending } from './screens/roleTour.tsx';
 import { Rules } from './screens/rules.tsx';
+import { PublicShopBrowse } from './screens/PublicShopBrowse.tsx';
 import { Shop, ShopCart, ShopHistory, ShopNoticeOrder } from './screens/shop.tsx';
 import { TrakBotParts } from './screens/trakbotParts.tsx';
 import { CourierNoticeOrder } from './screens/courierNoticeOrder.tsx';
@@ -566,6 +567,9 @@ function App() {
   // Release builds and browsers cannot enter this route; never grant a user session.
   if (route[0] === 'android-review' && native.isPreviewBuild && !me)
     return <AndroidDesignReview role={route[1]} />;
+
+  if (!native.isApp && route.length === 1 && route[0] === 'shop-preview')
+    return <Shell mode="client" selectedMode="client" me={null} reportOriginRef={reportOriginRef}><PublicShopBrowse /></Shell>;
 
   // Ссылка-приглашение: запоминаем код, вход — как обычно
   if (route[0] === 'r' && route[1]) { try { localStorage.setItem('traksos.ref', route[1].toUpperCase()); } catch { /* */ } }
@@ -1205,7 +1209,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef, inbox={count
       )}
       {/* 618.png has no overlapping floating robot. The same approved talking-truck
           TrakBot remains in Android Menu > TrakBot and on the desktop. */}
-      {!native.isApp && !isAuthEntry && route[0] !== 'trakbot' && mode !== 'moderator' && !approvedDeskHasTrakBot && !approvedInnerRoute && !stationHasInlineHelper && <TrakBotDock authenticated={!!me} inbox={inbox} showLauncher={!performerHasInlineHelper&&!inspectionHasInlineHelper} />}
+      {!native.isApp && !isAuthEntry && route[0] !== 'trakbot' && route[0] !== 'shop-preview' && mode !== 'moderator' && !approvedDeskHasTrakBot && !approvedInnerRoute && !stationHasInlineHelper && <TrakBotDock authenticated={!!me} inbox={inbox} showLauncher={!performerHasInlineHelper&&!inspectionHasInlineHelper} />}
       {me && <RoleTour page={route[0] ?? ''} />}
     </div>
   );
