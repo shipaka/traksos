@@ -905,13 +905,13 @@ function BuyerPhotoUpload({orderId,productId}:{orderId:string;productId:string})
   {data.data.items.length<3&&<>
    {!consent.data?<><Loading error={consent.error}/>{consent.error&&<button className="btn ghost small" onClick={consent.reload}>Загрузить условия</button>}</>:<>
     <Field label="Ракурс"><select className="field" disabled={busy||preparing} value={angle} onChange={e=>setAngle(e.target.value as GalleryAngle)}>{Object.entries(galleryAngles).map(([v,n])=><option key={v} value={v}>{n}</option>)}</select></Field>
-    <Field label="Выбрать фотографию"><input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy||preparing} onChange={async e=>{
+    <label className="journey-file"><span>{image?'Выбрать другое фото':'Выбрать фотографию'}</span><input aria-label="Выбрать фотографию" type="file" accept="image/jpeg,image/png,image/webp" disabled={busy||preparing} onChange={async e=>{
      const input=e.currentTarget,file=input.files?.[0];if(!file)return;
      const epoch=getSessionEpoch();setImage('');setPreparing(true);setError('');setOwn(false);setPublish(false);setPrivacy(false);
      try{const photo=await prepareGalleryImage(file);if(current(epoch))setImage(photo);}
      catch(e){if(current(epoch))setError(e instanceof Error?e.message:'Не удалось обработать фото');}
      finally{input.value='';if(current(epoch))setPreparing(false);}
-    }}/></Field>
+    }}/></label>
     {preparing&&<span className="note">Подготавливаем фото…</span>}
     {image&&<img src={image} alt="Ваш снимок детали" style={{maxHeight:240,width:'100%',objectFit:'contain'}}/>}
     <p className="note">{consent.data.text}</p>
@@ -944,7 +944,6 @@ function MyShopOrders({ orders, reload, canOrder }: { orders: any[]; reload: () 
   const addItem = (id: string, qty = 1) => setCart({ ...cart, [id]: Math.min(99, (cart[id] ?? 0) + qty) });
   return (
     <div className="stack">
-      <span className="label">Мои покупки</span>
       {orders.map((o) => (
         <div key={o.id} className="card journey-order">
           <div className="between"><b>Заказ №{o.number} · {rub(o.total)}</b><span className={`pill ${STATUS_TONE[o.status]}`}>{o.statusName}</span></div>
@@ -1166,7 +1165,7 @@ function BuyerCheckout(){
   const open=(live.data??[]).filter((o:any)=>
     ['accepted','en_route','arrived','working'].includes(o.status));
   const opts=([['pickup','Самовывоз',dl.pickupAddress||'адрес пришлём'],
-    ['delivery','Доставка',rub(dl.deliveryPrice)+' · '+dl.deliveryNote],
+    ['delivery','Доставка',[rub(dl.deliveryPrice),dl.deliveryNote].filter(Boolean).join(' · ')],
     ['master','С мастером на заявке','мастер привезёт на выезд']] as const)
     .filter(([k])=>k==='pickup'?dl.pickup:k==='delivery'?dl.delivery:
       dl.withMaster&&!!live.data&&open.length>0);
@@ -1329,7 +1328,7 @@ function BuyerCheckout(){
         </div>
         <section className="card journey-block">
           <h2>Техника</h2>
-          <Field label="Для какой машины / прицепа (необязательно)">
+          <Field label="Машина · по желанию">
             <select className="field" value={vehicleId} onChange={(e) => {setVehicleId(e.target.value);if(e.target.value)setTrailerId('');}}>
               <option value="">Без привязки к машине</option>
               {!selectedVehicleValid&&<option value={vehicleId}>{vehicles.data||vehicles.error?'Машина недоступна':'Проверяем машину…'}</option>}
