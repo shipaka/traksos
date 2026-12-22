@@ -1342,9 +1342,13 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     // A user click is consumed synchronously, never replayed on resume,
     // a permission grant, an adapter change or a Compose recomposition.
     fun startMachine(vehicle:MiniSelectedRead,target:AddressedFaultProfile?=null,checkOnly:Boolean=false,hd:MiniHdRequest?=null,
-                     ninePin:MiniNinePinRead?=null,vehicleVerified:Boolean=false,cableVerified:Boolean=false){
+                     ninePin:MiniNinePinRead?=null,vehicleVerified:Boolean=false,cableVerified:Boolean=false,repeatRow:MiniScanBlock?=null){
         if(busy || journalExporting || parameterRecording || journalClearConfirm || advanced)return
-        val plan=if(ninePin!=null){
+        val plan=if(repeatRow!=null){
+            if(vehicle!=truck || vehicle.system!=null || vehicle.addressedProfiles().isNotEmpty() ||
+                target!=null || checkOnly || hd!=null || ninePin!=null || scan.running || repeatRow.id!=scan.focus)return
+            MiniAutoRead.Network(setOf(repeatRow.repeatLine(scan.routes) ?: return))
+        }else if(ninePin!=null){
             if(target!=null || checkOnly || hd!=null || vehicle!=truck)return
             ninePin.consume(truck,foreground,vehicleVerified,cableVerified,scan.routes.isNotEmpty())
                 ?: return logUnsent(vehicle,ninePin.refusal,"Подключение не подтверждено. Запросы не отправлены.")
@@ -1362,7 +1366,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 ?: return logUnsent(vehicle,"HD_SOURCE_CHANGED","Выберите ответивший блок заново.")
         }
         scan.parameterReport=""
-        if(target==null && hd==null){
+        if(target==null && hd==null && repeatRow==null){
             system=hd?.vehicle?.system ?: TruckSystem.UNKNOWN
             scan.focus=null
             scan.rows=emptyList()
@@ -1407,11 +1411,14 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     selection=vehicle,selectionEvents=vehicle.journalEvents(profile),batch=batch)
             }
             is MiniAutoRead.Network -> {
-                if(hd==null)scan.begin(null,true) else scan.beginParameters()
+                if(repeatRow!=null){
+                    if(!scan.beginLine(repeatRow,plan.routes.single()))return
+                }else if(hd==null)scan.begin(null,true) else scan.beginParameters()
                 val profile=hd?.group
                 runProbe("j1939pilot",pilotRoutes=plan.routes,includeStored=true,selection=vehicle,
                     extra=profile,onlySelected=profile!=null && !profile.shortProfile,includeParameters=profile!=null,
-                    selectionEvents=hd?.events()?.plus(listOfNotNull(origin)) ?: (vehicle.networkEvents(interest)+listOf("AUTO_READ_V1","AUTO_ROUTES_"+plan.routes.size)+ninePin?.events().orEmpty()))
+                    selectionEvents=hd?.events()?.plus(listOfNotNull(origin)) ?: (vehicle.networkEvents(interest)+listOf("AUTO_READ_V1","AUTO_ROUTES_"+plan.routes.size)+ninePin?.events().orEmpty()+
+                        listOfNotNull(repeatRow?.let{"REPEAT_LINE_"+plan.routes.single().name+"_SA_"+it.id.substringAfter('/')})))
             }
             is MiniAutoRead.Blocked -> return
         }
@@ -2619,6 +2626,12 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                             OutlinedButton(onClick={readOrSpecify(address)},enabled=s6Ready,modifier=Modifier.fillMaxWidth()){
                                 Text("Прочитать снова · ЭБУ "+address)
                             }
+                        }
+                    }
+                    if(source!=null && source.repeatLine(scan.routes)!=null){
+                        Text("Повторно опрашивается вся линия. Ответы разделены по адресам блоков.",style=MaterialTheme.typography.bodySmall)
+                        OutlinedButton(onClick={startMachine(truck,repeatRow=source)},enabled=s6Ready,modifier=Modifier.fillMaxWidth()){
+                            Text("Обновить ошибки · адрес "+source.id.substringAfter('/'))
                         }
                     }
                     source?.takeIf{it.parameterRoute(scan.routes)!=null}?.networkSystem?.let{scope->

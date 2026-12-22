@@ -156,3 +156,11 @@ internal fun MiniScanBlock.displayTitle(rows:List<MiniScanBlock>):String {
     val index=peers.indexOf(id)
     return if(peers.size>1 && index>=0)"$title · №${index+1}" else title
 }
+
+/** A source selects a previously configured line. DM1/DM2 remain network requests. */
+internal fun MiniScanBlock.repeatLine(routes:List<CdpJ1939Route>):CdpJ1939Route? {
+    val line=parameterRoute(routes) ?: return null
+    val address=id.substringAfter('/').toIntOrNull() ?: return null
+    return line.takeIf{address in 0..253 && id=="${line.name}/$address" &&
+        miniScanSystem(address)==networkSystem && !linkOnly && !refused}
+}
