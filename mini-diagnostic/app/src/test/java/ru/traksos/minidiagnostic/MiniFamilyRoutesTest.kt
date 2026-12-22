@@ -198,4 +198,17 @@ class MiniFamilyRoutesTest {
         assertTrue("эхо TX 3" in rows.first() && "закрытие не подтверждено" in rows.first())
         assertTrue("закрытие TX 11 / RX 12" in rows.last())
     }
+
+    @Test fun volvoOnlyNamesAreNotPromotedToSharedOrShortIdMatches(){
+        for((id,title) in listOf("25" to "TPM","82" to "SEM")){
+            val start=open.replace("10F2",id+"F2").replace("F210","F2"+id)
+            pair(start+"19_02_FF",uds)
+            pair("*607","*1")
+            val row=routes.faults().last()
+            assertTrue("Volvo · $title" in row && "18DAF2$id" in row)
+            assertFalse("Renault" in row)
+            pair(start.replace("18DAF2","1F40F2")+"19_02_FF",uds)
+        }
+        assertEquals(2,routes.faults().size)
+    }
 }

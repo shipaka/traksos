@@ -123,8 +123,14 @@ internal class MiniFamilyRoutes {
             val pair=sharedOpening.matchEntire(cmd) ?: return
             val address=pair.groupValues[1]
             if(address!=pair.groupValues[2])return
-            val name=shared[address] ?: return
-            val label="Volvo / Renault Trucks · $name · 18DAF2$address"
+            // TPM occurs under both brand codes but both records name Volvo.
+            // Neither a section number nor a matching reply ID proves the make.
+            val family=when(address){
+                "25" -> "Профиль Volvo · TPM"
+                "82" -> "Профиль Volvo · SEM"
+                else -> "Volvo / Renault Trucks · "+(shared[address] ?: return)
+            }
+            val label="$family · 18DAF2$address"
             route("Совпадение профиля · $label")
             // A 668 frame may carry the first data request. Its response is not a 66A ACK.
             val service=pair.groupValues[3]
