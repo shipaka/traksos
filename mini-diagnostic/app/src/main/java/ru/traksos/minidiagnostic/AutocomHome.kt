@@ -1454,7 +1454,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 runProbe("j1939pilot",pilotRoutes=plan.routes,includeStored=hd!=null || !activeOnly,selection=vehicle,
                     extra=profile,onlySelected=profile!=null && !profile.shortProfile,includeParameters=profile!=null,
                     selectionEvents=hd?.events()?.plus(listOfNotNull(origin)) ?: (vehicle.networkEvents(interest)+
-                        listOfNotNull(if(MiniFirstRead.matches(vehicle))"DIRECT_OBD_J1939" else null)+listOf("AUTO_READ_V1","AUTO_ROUTES_"+plan.routes.size)+ninePin?.events().orEmpty()+
+                        listOfNotNull(MiniIncompleteProfiles.exact(vehicle)?.event,if(MiniFirstRead.matches(vehicle))"DIRECT_OBD_J1939" else null)+listOf("AUTO_READ_V1","AUTO_ROUTES_"+plan.routes.size)+ninePin?.events().orEmpty()+
                         listOfNotNull(repeatRow?.let{"REPEAT_LINE_"+plan.routes.single().name+"_SA_"+it.id.substringAfter('/')})))
             }
             is MiniAutoRead.Blocked -> return
@@ -2458,6 +2458,24 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }
         }
         if(kind==VehicleKind.TRUCK){
+            if(truck!=null && !advanced && scan.routes.isEmpty() && truck.addressedProfiles().isEmpty()){
+                val alternative=MiniIncompleteProfiles.alternative(truck)
+                if(alternative!=null){
+                    Text(alternative.note,style=MaterialTheme.typography.bodySmall)
+                    OutlinedButton(onClick={
+                        family=alternative.label
+                        yearStart=null
+                        system=TruckSystem.UNKNOWN
+                    },enabled=!busy && !scan.running && !lastVehicleSaving && request==null){
+                        Text("Выбрать "+alternative.label)
+                    }
+                }else if(!s6 && card==null && MiniVariantChoice.offer(truck,false)==null){
+                    MiniIncompleteProfiles.coverage(truck.make)?.let{Text(it,style=MaterialTheme.typography.bodySmall)}
+                }
+            }
+            if(truck!=null && !advanced)MiniIncompleteProfiles.exact(truck)?.let{
+                Text(it.note,fontWeight=FontWeight.Bold)
+            }
             if(card!=null){
                 Text(if(networkHint.isNotEmpty())"Повторить успешное подключение" else
                     if(truck?.make=="Shacman")"X6000 · шлюз и коробка передач" else "Подключение по комплектации",

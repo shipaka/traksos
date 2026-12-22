@@ -135,6 +135,21 @@ class CdpJ1939BenchDriverTest {
         val r=CdpJ1939AutoScan.run(setOf(CdpJ1939Route.CAN_6_14_250),{false}){error("must not exchange")}
         check(!r.complete && r.entries.isEmpty())
     }
+    @Test fun firstConnectionFromModelToBothFaultLists(){
+        for(option in MiniIncompleteProfiles.variants){
+            val make=TruckCatalog.candidates.single{it.maker==option.make}
+            val v=requireNotNull(MiniSelectedRead.truck(VehicleKind.TRUCK,make,option.label,option.years.first,null))
+            val plan=MiniAutoRead.resolve(v,null,MiniReadModels.routes(v)) as MiniAutoRead.Network
+            val p=Fake(replies=listOf("*1\r","*2\r","*00 00 FF 6E 00 03 02 FF FF\r","*03 00 FF BE 00 00 01\r","*1\r"))
+            val scan=CdpJ1939AutoScan.adaptive(plan.routes,{true}){p.run(true,it,stored=true)}
+            val ref=checkNotNull(scan.entries.single().report.reference)
+            check(ref.closeConfirmed)
+            check(p.sent.count{it.startsWith("*65B_")}==1 && "*65B_6E_250\r" in p.sent)
+            check(p.sent.takeLast(3)==listOf("*608V00_FE_CA\r","*608V00_FE_CB\r","*607\r"))
+            check((ref.results[CdpEmissionRead.DM1] as CdpJ1939Reply.Data).ecus.single().codes.single().spn==110)
+            check((ref.results[CdpEmissionRead.DM2] as CdpJ1939Reply.Data).ecus.single().codes.single().spn==190)
+        }
+    }
     @Test fun storedReadIsSeparateAndOnlyAfterDm1Data() {
         val p=Fake(replies=listOf("*1\r","*2\r","*00 00 FF 6E 00 03 02 FF FF\r","*03 00 FF BE 00 00 01\r","*1\r"))
         val r=p.run(pilot=true,stored=true)
