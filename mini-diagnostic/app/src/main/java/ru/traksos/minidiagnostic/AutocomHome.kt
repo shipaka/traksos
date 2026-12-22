@@ -378,6 +378,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                 ScaniaS6.scan({cmd->ask(cmd)}){id,title,codes,identified->
                     val row=MiniScanBlock("S6_"+id,title,codes.orEmpty(),codes!=null,responded=identified)
                     rows.add(row)
+                    if(identified && title.startsWith("ЭБУ ")) session.event("S6_"+id+"_UNKNOWN_VARIANT")
                     session.event(ScaniaS6.outcome(id,codes,identified))
                     codes.orEmpty().forEach{session.event("S6_"+id+"_DTC_"+it.substringAfterLast(' '))}
                     report(title+" · "+row.summary)
@@ -395,14 +396,12 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             }
             session.event(when{
                 !closed -> "S6_INTERRUPTED"
-                rows.size<7 -> "S6_ENGINE_UNCONFIRMED"
                 rows.all{it.complete} -> "S6_COMPLETE"
                 else -> "S6_PARTIAL"
             })
             val summary=rows.joinToString("\n"){it.title+" · "+it.summary+" "+it.codes.joinToString()}
             val note=when{
                 !closed -> "Опрос прерван. Закрытие сеанса не подтверждено."
-                rows.size<7 -> "EMS S6 DC1224 HPI не подтверждён. Опрос остановлен."
                 else -> "Прочитано блоков: "+rows.count{it.complete}+" из 7"
             }
             return MiniBenchResult(if(closed && rows.size==7 && rows.all{it.complete}) MiniBenchOutcome.SPP_CONNECTED
@@ -967,7 +966,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         lastSelectedRead=selection
         lastSelectedReport=""
         lastReadScope=when {
-            mode=="scaniaS6" -> "Scania EMS S6 · семь блоков"
+            mode=="scaniaS6" -> "Scania · семь адресов"
             mode=="j1939pilot" -> "Вся сеть J1939"
             mp is Mp3Operation.Faults -> (if(mp.checkOnly)"Проверка связи · " else "Адресный опрос · ")+mp.profile.name
             else -> ""
@@ -2031,14 +2030,14 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         if(confirmS6 && s6 && s6Ready && truck!=null){
             AlertDialog(onDismissRequest={confirmS6=false},
                 title={Text("Подтвердите комплектацию")},
-                text={Text(truck.label+" · EMS S6 DC12 24 HPI, штатное подключение CDP+ CAN 250. "+miniReadSafety)},
+                text={Text(truck.label+" · Штатное подключение CDP+ CAN 250. Mini проверит семь адресов. "+miniReadSafety)},
                 confirmButton={Button(onClick={
                     if(confirmS6 && s6Ready && scan.routes.isEmpty()){
                         confirmS6=false
                         scan.focus=null
                         scan.begin(null,true)
                         openMachine(false)
-                        runProbe("scaniaS6",selection=truck,selectionEvents=listOf("SCANIA_"+truck.model+"_2011_S6_CONFIRMED"))
+                        runProbe("scaniaS6",selection=truck,selectionEvents=listOf("SCANIA_"+truck.model+"_2011_CAN250_CONFIRMED"))
                     }
                 }){Text("Читать машину")}},
                 dismissButton={TextButton(onClick={confirmS6=false}){Text("Отмена")}})
@@ -2327,7 +2326,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 val generic=!s6 && direct==0 && scan.routes.isEmpty() &&
                     !MiniNinePinRead.canSpecifyBus(truck,false) && MiniNinePinRead.offer(truck,false)==null && MiniVariantChoice.offer(truck,false)==null
                 val access=when {
-                    s6 -> "EMS S6 DC12 24 HPI · 7 блоков"
+                    s6 -> "Scania · 7 адресов"
                     direct>0 -> "Адресное чтение · блоков: $direct"
                     scan.routes.isNotEmpty() -> "Сетевое чтение · линий: "+scan.routes.size
                     !generic -> "Сетевое чтение после проверки комплектации и кабеля"

@@ -3,13 +3,14 @@ package ru.traksos.minidiagnostic;
 import java.util.*;
 import java.nio.charset.StandardCharsets;
 
-/** Restricted to the recorded 2011 DC1224 HPI setup. No arbitrary commands. */
+/** Recorded Scania 2011 network. Identity labels never gate other addresses. No arbitrary commands. */
 final class ScaniaS6 {
     interface Link { String ask(String command); }
     interface Sink { void result(String id,String title,List<String> codes,boolean identified); }
     private static final String[] ADDR={"00","0B","17","2F","30","1E","27"};
     private static final String[] TITLE={"Двигатель EMS S6","Тормоза EBS","Приборы","Задняя подвеска","Обработка воздуха APS","Видимость","Координатор COO"};
-    private static final int[] SIZE={360,193,263,224,212,130,161};
+    private static final String[] MARKER={"EMS S6","Knorr-Bremse","ICL ICL2","WABCO","APS","Hella","Scania CV AB"};
+    private static final int[] OFFSET={121,34,66,18,153,24,52};
     static byte[] payload(String s,String prefix){
         if(!s.startsWith(prefix)||s.length()>4096)return null;
         String[] parts=s.substring(prefix.length()).split(" ",-1);
@@ -37,10 +38,13 @@ final class ScaniaS6 {
     }
     static boolean match(int index,String reply){
         byte[] b=payload(reply,"*90 128 ");
-        if(b==null||b.length!=SIZE[index])return false;
-        if(index!=0)return true;
-        String id=new String(b,StandardCharsets.ISO_8859_1);
-        return id.startsWith("EMS S6",121)&&id.startsWith("DC1224",129)&&id.startsWith("HPI",179);
+        return b!=null && new String(b,StandardCharsets.ISO_8859_1).startsWith(MARKER[index],OFFSET[index]);
+    }
+    static boolean hasIdentity(String reply){
+        byte[] b=payload(reply,"*90 128 ");
+        if(b==null || b.length<4)return false;
+        for(byte v:b)if(v!=0 && v!=(byte)255 && v!=32)return true;
+        return false;
     }
     private static void expect(String actual,String expected){
         if(!expected.equals(actual))throw new IllegalStateException("UNEXPECTED_REPLY");
@@ -62,13 +66,14 @@ final class ScaniaS6 {
             }
             expect(link.ask("*66A_1_250_18DA"+addr+"FA_18DAFA"+addr+"_000_0"),"*256");
             String first=link.ask("*608_1A_80");
-            boolean identified=match(i,first);
+            boolean identified=hasIdentity(first);
+            boolean known=identified && match(i,first);
             boolean valid=identified;
             // Last identified session before DTC read; earlier probes not replayed.
             int repeat=new int[]{3,3,1,1,1,4,1}[i];
             for(int n=1;n<repeat && valid;n++)
                 valid=first.equals(link.ask("*608_1A_80"));
-            if(valid && addr.equals("30")){
+            if(valid && known && addr.equals("30")){
                 byte[] a=payload(link.ask("*608_1A_8F"),"*90 143 ");
                 valid=a!=null && a.length==4;
                 if(valid){
@@ -81,9 +86,8 @@ final class ScaniaS6 {
             for(int n=0;n<checks && valid;n++)
                 valid=link.ask("*203").matches("\\*1 [0-9]{4}");
             List<String> codes=valid?decode(link.ask("*608_17_FF_FF")):null;
-            sink.result(addr,TITLE[i],codes,identified);
+            sink.result(addr,known?TITLE[i]:"ЭБУ "+addr+(identified?" · другая версия":" · нет идентификации"),codes,identified);
             expect(link.ask("*607"),"*1");
-            if(i==0 && !valid)return;
         }
     }
 }

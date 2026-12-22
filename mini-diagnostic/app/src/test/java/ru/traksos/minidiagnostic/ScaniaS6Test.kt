@@ -19,28 +19,40 @@ class ScaniaS6Test {
             assertNull(ScaniaS6.decode(bad))
     }
 
-    @Test fun wrongEngineClosesWithoutDtcOrOtherRoutes(){
-        val sent=mutableListOf<String>()
-        ScaniaS6.scan({ command->
-            sent.add(command)
-            when(command){
-                "*203" -> "*0 2498"
-                "*20A" -> "*CDP+"
-                "*200" -> "*100251"
-                "*201" -> "*3201"
-                "*60b" -> "*128"
-                "*60bc" -> "*121"
-                "*66A_1_250_18DA00FA_18DAFA00_000_0" -> "*256"
-                "*608_1A_80" -> "*90 128 "+List(360){"0"}.joinToString(" ")
-                "*607" -> "*1"
-                else -> error(command)
+    @Test fun alternativeEngineAndMissingIdentityDoNotBlockOtherRoutes(){
+        for(engine in listOf("*90 128 65 66 67 68","*!","*90 128 0 0 0 0")){
+            val rows=mutableListOf<String>()
+            var address=""
+            var closes=0
+            val readable=engine.endsWith("67 68")
+            ScaniaS6.scan({ command->
+                when(command){
+                    "*203" -> if(address.isEmpty()) "*0 2498" else "*1 2498"
+                    "*20A" -> "*CDP+"
+                    "*200" -> "*100251"
+                    "*201" -> "*3201"
+                    "*60b" -> "*128"
+                    "*60bc" -> "*121"
+                    "*608_1A_80" -> if(address=="00") engine else "*90 128 10 11 12 13"
+                    "*608_17_FF_FF" -> {
+                        assertTrue(address!="00" || readable)
+                        "*87 0"
+                    }
+                    "*607" -> { closes++; address=""; "*1" }
+                    else -> {
+                        check(command.startsWith("*66A_1_250_18DA") && address.isEmpty())
+                        address=command.substring(15,17)
+                        "*256"
+                    }
+                }
+            }){id,title,codes,identified->
+                rows.add(id)
+                assertTrue(title.startsWith("ЭБУ "))
+                assertEquals(id!="00" || readable,identified)
+                if(identified) assertEquals(emptyList<String>(),codes) else assertNull(codes)
             }
-        }){id,_,codes,identified->
-            assertEquals("00",id)
-            assertFalse(identified)
-            assertNull(codes)
+            assertEquals(listOf("00","0B","17","2F","30","1E","27"),rows)
+            assertEquals(7,closes)
         }
-        assertEquals("*607",sent.last())
-        assertEquals(1,sent.count{it.startsWith("*66A")})
     }
 }
