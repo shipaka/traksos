@@ -12,10 +12,10 @@ from catalog import prepare
 
 ROOT = Path(__file__).resolve().parent
 DIGESTS = {
-    'comparison': '9d9eddc5fce8dfb49c57272d26f35141bf5b001fcb09597deefa1c6c724280ff',
-    'fit': '684dea62c74adaa60fff7f56866bf2f3751cb937b195d7a33ca35558361a2fb1',
-    'part': '9fca82db6e0630921f13ee1cd1230223ae772cb865eb97cd420cb654af89f72c',
-    'xref': '461760b49a458881e20bea402f17de7c1c776b456099fc67e91e11b602e618fd',
+    'comparison': 'cc067e67b729b5c0358da15d7d5f8ba92679dc986ca8ba5ee4903dc7a27118c8',
+    'fit': 'a8cd13ecadc17de5c2a1ee0006461764f4861f4553a041c8f82042e3fa261907',
+    'part': 'b6b1db004ea0616ddcdba129047fa5138dfcbfa74a785c149784a31e81977233',
+    'xref': '6b9df797bdef76db6a4998a6dfb0d2a27f2717614b24a65eb270a3db3c02849c',
 }
 
 
