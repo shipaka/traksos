@@ -126,4 +126,52 @@ try {
    console.log('PASS buyer context',w,h);
   }finally{await ctx.close();}
  }
+ // Test the production route in a fresh session per role, without granting
+ // management rights through a client or moderator cabinet.
+ for(const role of ['client','moderator','admin']){
+  const ctx=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block',locale:'ru-RU',reducedMotion:'reduce'});
+  try{
+   const reads=[],writes=[],errors=[];
+   const page=await ctx.newPage();
+   page.on('pageerror',e=>errors.push(String(e)));
+   await ctx.addInitScript(role=>{
+     localStorage.setItem('traksos.cookie','1');
+     localStorage.setItem('traksos.mode',role);
+     localStorage.setItem('traksos.token','fixture-'+role);
+   },role);
+   await ctx.routeWebSocket('**/ws?*',()=>{});
+   await ctx.route('**/*',async r=>{
+    const req=r.request(),url=new URL(req.url()),path=url.pathname,json=data=>r.fulfill({json:data});
+    if(url.origin!==origin)return r.abort();
+    if(path==='/api/auth/realtime-ticket'&&req.method()==='POST')return json({ticket:'fixture-only'});
+    if(req.method()!=='GET'){writes.push(path);return r.abort();}
+    if(path==='/api/me')return json({id:'fixture-'+role,name:'Учебный кабинет',roles:[role]});
+    if(path==='/api/me/notifications')return json({unread:0,items:[]});
+    if(path==='/api/health')return json({ok:true,sandbox:true});
+    if(path.startsWith('/api/admin/shop/'))reads.push(path);
+    if(path==='/api/admin/settings')return json({shop:{enabled:false,closedTitle:'Скоро открытие'}});
+    if(path==='/api/shop')return json({enabled:false,categories:{light:'Свет'}});
+    if(path.startsWith('/api/'))return json([]);
+    const file=resolve(root,path==='/'?'index.html':'.'+path);
+    if(!file.startsWith(root+'/'))return r.abort();
+    return r.fulfill({path:file,contentType:mime[extname(file)]}).catch(()=>r.fulfill({status:404}));
+   });
+   await page.goto(origin+'/#/admin/section/shop');
+   await page.locator('main').first().waitFor();
+   if(role==='admin'){
+    await page.getByText('Открытых заказов нет',{exact:true}).waitFor();
+    assert.ok(reads.includes('/api/admin/shop/orders'));
+    await page.getByRole('tab',{name:'Товары',exact:true}).click();
+    await page.getByText('Наполнение разделов',{exact:true}).waitFor();
+    assert.ok(reads.includes('/api/admin/shop/products'));
+    assert.equal(await page.locator('.shop-team [role=tab]').count(),5);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+   }else{
+    assert.equal(await page.locator('.shop-team').count(),0);
+    assert.deepEqual(reads,[]);
+   }
+   assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
+   console.log('PASS shop management route',role);
+  }finally{await ctx.close();}
+ }
 }finally{await browser.close();}

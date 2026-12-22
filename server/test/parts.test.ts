@@ -48,6 +48,7 @@ test('рядом на линии: открытые заявки по профи�
 test('нужна запчасть: ожидание считается, вернулись к работе; не на месте — нельзя', async () => {
   const id = await take({ service: 'electric', zoneId: 'spb', description: 'Не крутит стартер' });
   assert.equal((await t.api('POST', `/api/orders/${id}/part`, { mode: 'wait' }, client.token)).status, 409);
+  ok(await t.api('POST', `/api/orders/${id}/step`, { action: 'depart' }, master.token));
   ok(await t.api('POST', `/api/orders/${id}/step`, { action: 'arrive' }, master.token));
   const w = ok(await t.api('POST', `/api/orders/${id}/part`, { mode: 'wait' }, client.token));
   assert.equal(w.partMode, 'wait');
@@ -109,6 +110,7 @@ test('мастера рядом до вызова: сколько на лини�
 
 test('отзывы по заявке: вес моего, после моего — отзыв обо мне', async () => {
   const id = await take({ service: 'electric', zoneId: 'spb', description: 'Габариты слева' });
+  ok(await t.api('POST', `/api/orders/${id}/step`, { action: 'depart' }, master.token));
   ok(await t.api('POST', `/api/orders/${id}/step`, { action: 'arrive' }, master.token));
   ok(await t.api('POST', `/api/orders/${id}/amount`, { extras: [{ name: 'Расходники', amount: 100_000 }], result: 'solved' }, master.token));
   ok(await t.api('POST', `/api/orders/${id}/confirm`, {}, client.token));
@@ -141,6 +143,7 @@ test('сумма за работу: время с «на месте», нача�
 
 test('неоплата: мастер или клиент сообщают — поддержка и модератор; без причины — только «отказываюсь»', async () => {
   const id = await take({ service: 'electric', zoneId: 'spb', description: 'Нет зарядки' });
+  ok(await t.api('POST', `/api/orders/${id}/step`, { action: 'depart' }, master.token));
   ok(await t.api('POST', `/api/orders/${id}/step`, { action: 'arrive' }, master.token));
   ok(await t.api('POST', `/api/orders/${id}/amount`, { extras: [{ name: 'Генератор', amount: 1_500_000 }] }, master.token));
   // Не та роль и без причины — нельзя

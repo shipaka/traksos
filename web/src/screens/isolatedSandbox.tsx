@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { setToken } from '../api.ts';
+import { getSessionEpoch, setToken } from '../api.ts';
 
 /** Same real TrakSOS application, opened on another origin/database. */
 export function SandboxEnter() {
@@ -63,6 +63,40 @@ const SANDBOX_ROLE_CHOICES = [
   ['moderator','Модератор'], ['admin','Администратор'],
 ] as const;
 
+// Only a server-issued supervisor can select another fictional user.
+export function inSandboxSession() {
+  try { return sessionStorage.getItem('traksos.sandboxMode')==='1'; }
+  catch { return false; }
+}
+
+export async function switchReviewRole(selectedRole:string) {
+  const supervisorToken=sessionStorage.getItem('traksos.sandboxSupervisorToken');
+  if(!inSandboxSession() || !supervisorToken)
+    throw new Error('Откройте тестового администратора через основной сайт.');
+  const epoch=getSessionEpoch(), hash=location.hash;
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),12000);
+  try {
+    const response = await fetch('/api/sandbox/switch-role', {
+      method: 'POST', cache: 'no-store', credentials: 'omit', redirect:'error', signal:controller.signal, referrerPolicy: 'no-referrer',
+      headers: { 'content-type': 'application/json', authorization: 'Bearer ' + supervisorToken },
+      body: JSON.stringify({ role: selectedRole }),
+    });
+    const data = await response.json().catch(() => null);
+    if (!response.ok || data?.sandbox !== true || data?.role !== selectedRole ||
+        typeof data?.token !== 'string' || typeof data?.landing !== 'string' ||
+        !data.landing.startsWith('#/'))
+      throw new Error(data?.message || 'Не удалось открыть тестовый кабинет');
+    if (epoch!==getSessionEpoch() || hash!==location.hash ||
+        sessionStorage.getItem('traksos.sandboxSupervisorToken')!==supervisorToken)
+      throw new Error('Сеанс изменился. Откройте кабинет повторно.');
+    try { localStorage.setItem('traksos.mode',sandboxWorkspaceMode(data.role)); } catch { /* private mode */ }
+    setToken(data.token);
+    location.replace(location.pathname + location.search + data.landing);
+    location.reload();
+  } finally {clearTimeout(timer);}
+}
+
 export function SandboxModeBadge() {
   const [selectedRole, setSelectedRole] = useState<string>('client');
   const [switching, setSwitching] = useState(false);
@@ -82,20 +116,7 @@ export function SandboxModeBadge() {
     setSwitching(true);
     setError('');
     try {
-      const response = await fetch('/api/sandbox/switch-role', {
-        method: 'POST', cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer',
-        headers: { 'content-type': 'application/json', authorization: 'Bearer ' + supervisorToken },
-        body: JSON.stringify({ role: selectedRole }),
-      });
-      const data = await response.json().catch(() => null);
-      if (!response.ok || data?.sandbox !== true || data?.role !== selectedRole ||
-          typeof data?.token !== 'string' || typeof data?.landing !== 'string' ||
-          !data.landing.startsWith('#/'))
-        throw new Error(data?.message || 'Не удалось открыть тестовый кабинет');
-      try { localStorage.setItem('traksos.mode',sandboxWorkspaceMode(data.role)); } catch { /* private mode */ }
-      setToken(data.token);
-      location.replace(location.pathname + location.search + data.landing);
-      location.reload();
+      await switchReviewRole(selectedRole);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Ошибка переключения');
       setSwitching(false);

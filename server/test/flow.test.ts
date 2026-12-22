@@ -114,6 +114,10 @@ test('полный путь: SOS → приоритетный отказался
 
   // Статусы по порядку; нельзя перепрыгнуть
   assert.equal((await t.api('POST', `/api/orders/${id}/amount`, { extras: [{ name: 'Расходники', amount: 1 }]}, master.token)).body.error, 'bad_status');
+  const skipped = await t.api('POST', `/api/orders/${id}/step`, { action: 'arrive' }, master.token);
+  assert.equal(skipped.status, 409);
+  assert.equal(skipped.body.error, 'bad_status');
+  assert.equal((await t.db.one<{status:string}>('select status from orders where id=$1',[id]))?.status,'accepted');
   // A failure writing the audit must roll back the status and timestamp.
   await t.db.exec(`create function test_fail_depart_audit() returns trigger language plpgsql as $audit$
     begin if NEW.type = 'depart' then raise exception 'test audit unavailable'; end if; return NEW; end $audit$;
@@ -225,6 +229,7 @@ test('агентская оплата: выезд замораживается, 
   ok(await t.api('POST', `/api/dev/mock-pay/${payId}`));
   assert.deepEqual(auctionFor(master.id).at(-1), id);
   await take(id, master);
+  ok(await t.api('POST', `/api/orders/${id}/step`, { action: 'depart' }, master.token));
   ok(await t.api('POST', `/api/orders/${id}/step`, { action: 'arrive' }, master.token));
   // Работа — ровно час по таймеру (1 500 ₽), без расходников
   ok(await t.api('POST', `/api/orders/${id}/amount`, { result: 'solved' }, master.token));

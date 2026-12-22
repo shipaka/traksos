@@ -100,16 +100,32 @@ internal class AutocomLocalJournal(private val directory:File) {
     @Synchronized fun begin(mode:String,wallTime:Long,monotonic:()->Long):Session {
         require(mode in setOf("link","identity","metadata","passive","j1939bench","j1939pilot","mp3snapshot","addressedblocked"))
         check(active==null){"SESSION_ACTIVE"}
+        val session=createSession(mode,wallTime,monotonic)
+        active=session
+        return session
+    }
+    private fun createSession(mode:String,wallTime:Long,monotonic:()->Long):Session {
         check(directory.isDirectory || directory.mkdirs()){"JOURNAL_DIRECTORY"}
         val existing=files()
         check(existing.size<MAX_SESSIONS){"JOURNAL_FULL"}
-        check(existing.sumOf{it.length()}<=MAX_TOTAL_BYTES-MAX_BYTES){"JOURNAL_STORAGE_FULL"}
+        check(existing.sumOf{it.length()}<=MAX_TOTAL_BYTES-MAX_BYTES*(if(active==null)1 else 2)){"JOURNAL_STORAGE_FULL"}
         val file=File(directory,UUID.randomUUID().toString()+".log")
         check(file.createNewFile()){"JOURNAL_CREATE"}
         val session=Session(file,monotonic)
         session.start(mode,wallTime)
-        active=session
         return session
+    }
+
+    // A held idle Bluetooth connection owns its own session. Record an
+    // unsent attempt separately while reserving space for both sessions.
+    @Synchronized fun autoReadBlocked(vehicle:MiniSelectedRead,reason:String,block:String?,
+        wallTime:Long,monotonic:()->Long):Boolean {
+        require(reason.matches(Regex("[A-Z0-9_]{1,48}")))
+        val session=createSession("addressedblocked",wallTime,monotonic)
+        val label=listOf(vehicle.make,vehicle.model,vehicle.year.toString(),block?:"ALL").joinToString(" / ")
+        val count=MiniAutoRead.candidates(vehicle.make)
+        val scope=vehicle.system?.let { " SYSTEM="+it.name }.orEmpty()
+        return session.finish("NOT_ATTEMPTED","$reason HD_CLUES=$count $label$scope")
     }
     /** Records a selection that was not sent to the adapter. No local vehicle alias is needed. */
     @Synchronized fun recordUnsupportedSelection(

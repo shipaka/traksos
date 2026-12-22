@@ -36,3 +36,15 @@ test('isolated sandbox permits demo checkout only with explicit mock/log provide
   assert.equal(isolatedSandboxMockEnabled({...sandbox, TRAKSOS_SANDBOX_MOCK_CHECKOUT:'false'}), false);
   assert.equal(mockCheckoutFixtureEnabled({NODE_ENV:'production',TRAKSOS_PAYMENT_FIXTURES:'1'}),false);
 });
+
+test('hosted review shop requires every sandbox and provider condition',()=>{
+  const review = {
+    NODE_ENV:'production', SANDBOX_INSTANCE:'true', TRAKSOS_SANDBOX_SHOP:'true',
+    TRAKSOS_SANDBOX_MOCK_CHECKOUT:'true', PAYMENT_PROVIDER:'mock', SMS_PROVIDER:'log', PUSH_PROVIDER:'log',
+  };
+  assert.equal(shopFixtureEnabled(review),true);
+  for(const key of Object.keys(review).filter(k=>k!=='NODE_ENV')){
+    assert.equal(shopFixtureEnabled({...review,[key]:undefined}),false,key);
+    assert.equal(shopFixtureEnabled({...review,[key]:'false',TRAKSOS_SHOP_FIXTURES:'1'}),false,key);
+  }
+});

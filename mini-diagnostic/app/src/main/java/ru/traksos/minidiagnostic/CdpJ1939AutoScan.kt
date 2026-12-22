@@ -55,6 +55,21 @@ internal object CdpJ1939AutoScan {
                     CdpJ1939ReferenceStep(route.initCommand,"!"),
                     CdpJ1939ReferenceStep(CdpJ1939Envelope.RESET_OR_CLOSE,"1"))
             if (rejectedCleanly) continue
+            // The adapter explicitly declined DM1 after accepting init. Only
+            // an exact closed transaction can advance to a different pair.
+            // Never retry this pair, send DM2 or count a refusal as zero DTCs.
+            if(adaptive && ref.failure=="READ_INVALID_OR_ADAPTER_ERROR" &&
+                ref.results==mapOf(CdpEmissionRead.DM1 to CdpJ1939Reply.AdapterError) &&
+                ref.parameters.isEmpty() && ref.series.isEmpty() && ref.additional.isEmpty() &&
+                ref.fullSummary.isEmpty() && ref.rejectedSources.isEmpty() &&
+                ref.steps==listOf(
+                    CdpJ1939ReferenceStep(CdpJ1939Envelope.RESET_OR_CLOSE,"1"),
+                    CdpJ1939ReferenceStep(route.initCommand,"2"),
+                    CdpJ1939ReferenceStep(CdpJ1939Envelope.request(CdpEmissionRead.DM1),"!"),
+                    CdpJ1939ReferenceStep(CdpJ1939Envelope.RESET_OR_CLOSE,"1"))) {
+                answered.add(route.pins)
+                continue
+            }
             // A fully framed but incomplete DM1 is a local read failure, not
             // a transport failure. Only the exact reset/init/read/close
             // sequence permits moving to another confirmed physical pair.

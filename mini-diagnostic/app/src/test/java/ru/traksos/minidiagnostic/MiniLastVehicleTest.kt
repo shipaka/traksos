@@ -13,8 +13,11 @@ class MiniLastVehicleTest{
         assertFalse(MiniLastVehiclePolicy.valid(last.copy(model="Actros"),truck,trailer))
         assertFalse(MiniLastVehiclePolicy.valid(last.copy(localAlias="x|other"),truck,trailer))
         assertFalse(MiniLastVehiclePolicy.valid(last.copy(localAlias="x".repeat(49)),truck,trailer))
+        assertTrue(MiniLastVehiclePolicy.valid(last.copy(year=2013),truck,trailer))
+        assertFalse(MiniLastVehiclePolicy.valid(last.copy(year=1989),truck,trailer))
         val t=MiniLastVehicle(VehicleKind.TRAILER,"Trailer","Model A","")
         assertTrue(MiniLastVehiclePolicy.valid(t,truck,trailer))
+        assertFalse(MiniLastVehiclePolicy.valid(t.copy(year=2013),truck,trailer))
         assertFalse(MiniLastVehiclePolicy.valid(t.copy(localAlias="Тягач 1"),truck,trailer))
         assertFalse(MiniLastVehiclePolicy.valid(t.copy(kind=VehicleKind.TRUCK),truck,trailer))
     }

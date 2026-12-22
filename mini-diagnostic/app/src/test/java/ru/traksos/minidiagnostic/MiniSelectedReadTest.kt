@@ -54,4 +54,43 @@ class MiniSelectedReadTest {
         assertTrue("SEL_ECU_MR" in mp.journalEvents(AddressedFaultProfile.MR))
         assertTrue("SEL_MODE_ADDRESSED_LINK" in mp.journalEvents(AddressedFaultProfile.MR,true))
     }
+
+    @Test fun blockReaderRemainsAvailableOnErrorsAndParametersOnly() {
+        for(feature in MiniDiagnosticFunction.entries) {
+            assertTrue(selectedTruckPanel(MiniMobileStep.FUNCTIONS,feature))
+            assertEquals(feature==MiniDiagnosticFunction.ERRORS || feature==MiniDiagnosticFunction.PARAMETERS,
+                selectedTruckPanel(MiniMobileStep.DETAIL,feature))
+            assertFalse(selectedTruckPanel(MiniMobileStep.VEHICLE,feature))
+        }
+    }
+
+    @Test fun networkRetainsBlockContextWithoutClaimingItsAddress() {
+        for(make in listOf("Scania","MAN","Volvo")) {
+            val truck=TruckCatalog.candidates.first{it.maker.equals(make,true)}
+            val model=truck.families.first()
+            val block=MiniSelectedRead.truck(VehicleKind.TRUCK,truck,model,2020,TruckSystem.ENGINE)!!
+            val events=block.journalEvents()
+            assertTrue("SEL_MODE_J1939_NETWORK" in events)
+            assertTrue("SEL_SYSTEM_ENGINE" in events)
+            assertFalse(events.any{it.startsWith("SEL_ECU_")})
+            assertTrue(runCatching{block.journalEvents(AddressedFaultProfile.MR)}.exceptionOrNull() is IllegalArgumentException)
+            val vehicle=MiniSelectedRead.truck(VehicleKind.TRUCK,truck,model,2020,null)!!
+            assertEquals("NETWORK",vehicle.journalSystem)
+            assertTrue("SEL_SYSTEM_NETWORK" in vehicle.journalEvents())
+        }
+    }
+
+    @Test fun exactBlockAndNetworkAreDistinctAndLinkOnlyCannotClaimAList() {
+        val truck=TruckCandidate("Mercedes-Benz",listOf("Actros MP3"))
+        fun select(system:TruckSystem)=MiniSelectedRead.truck(VehicleKind.TRUCK,truck,"Actros MP3",2013,system)!!
+        val engine=select(TruckSystem.ENGINE)
+        val addressed=engine.journalEvents(AddressedFaultProfile.MR)
+        assertTrue("SEL_MODE_ADDRESSED_LIST" in addressed && "SEL_ECU_MR" in addressed)
+        assertTrue("SEL_MODE_J1939_NETWORK" in engine.journalEvents())
+        assertTrue(runCatching{engine.journalEvents(AddressedFaultProfile.BS)}.exceptionOrNull() is IllegalArgumentException)
+        val suspension=select(TruckSystem.SUSPENSION)
+        val profile=suspension.addressedProfiles().single()
+        assertTrue("SEL_MODE_ADDRESSED_LINK" in suspension.journalEvents(profile,true))
+        assertTrue(runCatching{suspension.journalEvents(profile)}.exceptionOrNull() is IllegalArgumentException)
+    }
 }

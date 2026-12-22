@@ -232,6 +232,7 @@ test('one cash settlement and 12-way SOS continuation race reconcile across clie
  const own=offers.offers.find((x:any)=>x.performer_id===worker.id);
  assert.ok(own,'eligible verified master offer is visible to customer');
  ok(await t.api('POST','/api/orders/'+id+'/offers/'+own.id+'/choose',{},customer.token));
+ ok(await t.api('POST','/api/orders/'+id+'/step',{action:'depart'},worker.token));
  ok(await t.api('POST','/api/orders/'+id+'/step',{action:'arrive'},worker.token));
  ok(await t.api('POST','/api/orders/'+id+'/amount',{
    result:'cause_found',note:'На дороге заменить генератор невозможно, нужен эвакуатор',

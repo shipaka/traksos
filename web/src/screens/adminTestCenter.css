@@ -1,0 +1,29 @@
+.review-center.sandbox-root {width:100%;max-width:1120px;margin:auto;padding:clamp(12px,3vw,30px);gap:14px}
+.review-center header a,.review-center .review-health button {display:inline-flex;align-items:center;color:#82e6f4;min-height:44px}
+.review-center header h1 {margin:4px 0 8px;font-size:clamp(24px,4vw,36px);line-height:1.15;letter-spacing:-.03em;overflow-wrap:anywhere}
+.review-center header p {margin:0 0 16px;color:#bfced9;font-size:14px;max-width:65ch}
+.review-center .review-health,.review-center .review-find {display:flex;align-items:center;gap:12px;justify-content:space-between;font-size:13px}
+.review-center .review-health {padding:4px 12px;border:1px solid #33546d;border-radius:14px;background:#10293c;color:#dbf4ff;overflow-wrap:anywhere}
+.review-center .review-health button {background:none;border:0;cursor:pointer;font-weight:650}
+.review-center .review-find input {flex:1;min-width:0;background:#0b1e2d;color:white;border:1px solid #466478;border-radius:12px;padding:12px;font-size:16px}
+.review-center .review-find span {white-space:nowrap;color:#c1d9e8}
+.review-center .sandbox-role-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));gap:10px;margin:0}
+.review-center .sandbox-role-card {display:grid;grid-template-columns:42px minmax(0,1fr);align-content:center;min-height:122px;gap:4px 12px;text-align:left;cursor:pointer;font-family:inherit;padding:15px;overflow-wrap:anywhere}
+.review-center .sandbox-role-icon {grid-row:1/4;width:42px;height:42px;font-size:20px;background:#183f54}
+.review-center .sandbox-role-card strong {padding-top:4px}
+.review-center .sandbox-role-card:disabled {cursor:wait}
+.review-center :focus-visible {outline:3px solid #ffab66;outline-offset:2px}
+@media(max-width:480px){
+  .review-center .review-health {flex-wrap:wrap;gap:0 8px;padding-block:10px 4px}
+  .review-center .sandbox-role-card {min-height:106px;padding:12px}
+}
+/* Keep the notice in the footer so it cannot cover the list of roles. */
+@media(max-width:899px){
+  html.traksos-browser .app.role-admin:has(.review-center) .site-footer > .banner {
+    position:static!important;
+    inset:auto!important;
+    z-index:auto!important;
+    max-height:none;
+    overflow:visible;
+  }
+}
