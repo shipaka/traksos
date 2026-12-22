@@ -2026,21 +2026,23 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             truck.model in setOf("G","R","P") && scan.routes.isEmpty()
         val s6Ready=scanReady && foreground && !advanced && !busy && !lastVehicleSaving &&
             !journalExporting && !parameterRecording && !journalClearConfirm && !scan.running
-        var confirmS6 by remember(truck,scan,selected,tab,step,s6Ready,s6){mutableStateOf(false)}
-        if(confirmS6 && s6 && s6Ready && truck!=null){
-            AlertDialog(onDismissRequest={confirmS6=false},
-                title={Text("Подтвердите комплектацию")},
-                text={Text(truck.label+" · Штатное подключение CDP+ CAN 250. Mini проверит семь адресов. "+miniReadSafety)},
-                confirmButton={Button(onClick={
-                    if(confirmS6 && s6Ready && scan.routes.isEmpty()){
-                        confirmS6=false
-                        scan.focus=null
-                        scan.begin(null,true)
-                        openMachine(false)
-                        runProbe("scaniaS6",selection=truck,selectionEvents=listOf("SCANIA_"+truck.model+"_2011_CAN250_CONFIRMED"))
+        var chooseLine by remember(tab,step,scan,truck,selected,busReady){mutableStateOf(false)}
+        if(chooseLine && busReady && truck!=null && !scan.running){
+            AlertDialog(onDismissRequest={chooseLine=false},title={Text(truck.label)},
+                text={Column(Modifier.verticalScroll(rememberScrollState())){
+                    Text("Для этой машины нет точной схемы. Выберите подключение J1939 по схеме машины и кабеля. Нажатие запустит чтение. Если подключение неизвестно, отмените.")
+                    Text(miniReadSafety,style=MaterialTheme.typography.bodySmall)
+                    MiniNinePinRead.availableLines(truck,false).forEach{line->
+                        OutlinedButton(onClick={
+                            if(chooseLine && busReady && !scan.running){
+                                MiniNinePinRead.once(truck,scan.routes.isNotEmpty(),line)?.let{choice->
+                                    chooseLine=false
+                                    openMachine(true,choice,true,true)
+                                }
+                            }
+                        },modifier=Modifier.fillMaxWidth()){Text("Читать · "+line.label)}
                     }
-                }){Text("Читать машину")}},
-                dismissButton={TextButton(onClick={confirmS6=false}){Text("Отмена")}})
+                }},confirmButton={TextButton(onClick={chooseLine=false}){Text("Отмена")}})
         }
         fun readOrSpecify(){
             if(s6 && truck!=null && !advanced){
@@ -2049,7 +2051,16 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     scan.focus=null
                     scan.started=false
                 }
-                if(s6Ready)confirmS6=true
+                if(s6Ready){
+                    if((sppOpened || MiniSppSessionOwner.state.value.phase==MiniSppPhase.CONNECTED) && !disconnectLink()){
+                        logUnsent(truck,"LINK_CLOSE_FAILED","Не удалось завершить предыдущее подключение.")
+                        return
+                    }
+                    scan.focus=null
+                    scan.begin(null,true)
+                    openMachine(false)
+                    runProbe("scaniaS6",selection=truck,selectionEvents=listOf("SCANIA_"+truck.model+"_2011_CAN250"))
+                }
                 else if(!busy && !scan.running && !journalExporting && !journalClearConfirm)
                     logUnsent(truck,"S6_NOT_READY","Чтение не началось. Проверьте Bluetooth и выбранный адаптер.")
                 return
@@ -2067,7 +2078,10 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }
             val choice=if(truck!=null && scanReady && !advanced)
                 MiniVariantChoice.offer(truck,scan.routes.isNotEmpty()) else null
-            if(choice!=null)variant=choice else openMachine(true)
+            if(choice!=null)variant=choice
+            else if(truck!=null && busReady && !scan.running && MiniNinePinRead.availableLines(truck,false).isNotEmpty())
+                chooseLine=true
+            else openMachine(true)
         }
         variant?.let{choice->
             MiniVariantDialog(choice,scanReady && foreground && !advanced && !busy && !lastVehicleSaving &&
@@ -2326,37 +2340,17 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 val generic=!s6 && direct==0 && scan.routes.isEmpty() &&
                     !MiniNinePinRead.canSpecifyBus(truck,false) && MiniNinePinRead.offer(truck,false)==null && MiniVariantChoice.offer(truck,false)==null
                 val access=when {
-                    s6 -> "Scania · 7 адресов"
+                    s6 -> "Scania · 7 адресов · CDP+ CAN 250"
                     direct>0 -> "Адресное чтение · блоков: $direct"
                     scan.routes.isNotEmpty() -> "Сетевое чтение · линий: "+scan.routes.size
                     !generic -> "Сетевое чтение после проверки комплектации и кабеля"
-                    else -> "Автоматический маршрут не найден. Для сетевого чтения нужны данные машины и кабеля."
+                    else -> "При чтении выберите подключение по схеме машины и кабеля."
                 }
                 Text(access,style=MaterialTheme.typography.bodySmall)
                 val secondary=MiniNinePinRead.secondary(truck,scan.routes.isNotEmpty())
                 if(secondary!=null)OutlinedButton(onClick={ninePin=secondary},
                     enabled=busReady && request==null,modifier=Modifier.fillMaxWidth()){
                     Text("Вторая сеть через отдельный переходник F/G")
-                }
-                if(generic){
-                    val ready=busReady && request==null && !scan.running
-                    var setup by remember(scan,truck,selected,ready){mutableStateOf(false)}
-                    OutlinedButton(onClick={setup=true},enabled=ready,modifier=Modifier.fillMaxWidth()){
-                        Text("Читать по схеме машины")
-                    }
-                    if(setup && ready)AlertDialog(onDismissRequest={setup=false},
-                        title={Text(truck.label)},text={
-                            Column(Modifier.verticalScroll(rememberScrollState())){
-                                Text("Выберите только подтверждённую диагностическую сеть J1939. Выбор действует на одно чтение. Если схема неизвестна, отмените.")
-                                CdpJ1939Route.entries.forEach{line->
-                                    val option=MiniNinePinRead.once(truck,false,line)
-                                    if(option!=null)OutlinedButton(onClick={
-                                        setup=false
-                                        ninePin=option
-                                    },modifier=Modifier.fillMaxWidth()){Text(line.label)}
-                                }
-                            }
-                        },confirmButton={TextButton(onClick={setup=false}){Text("Отмена")}})
                 }
             }
         }else Button(onClick={openMachine(false)},enabled=!busy&&!lastVehicleSaving&&MiniMobileFlow.canSelectSystem(kind,maker,family),

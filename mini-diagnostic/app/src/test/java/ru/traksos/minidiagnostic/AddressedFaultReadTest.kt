@@ -448,4 +448,21 @@ class AddressedFaultReadTest {
             if(tail.firstOrNull()!="*!")check(port.tx.last()==p.request)
         }
     }
+
+    @Test fun rejectedOpenSkipsOnlyThatBlockAfterTwoIdleReplies(){
+        for((tail,expected) in listOf(
+            listOf("*!","*0 2445","*0 2445") to true,
+            listOf("*!","*1 2445") to false,
+            listOf("*!","*0 2445","*1 2445") to false,
+            listOf("*!","*0 2445") to false,
+            listOf("*255") to false)){
+            val port=Port(base.take(3)+tail)
+            var advance=false
+            val result=AddressedFaultRead.read(AddressedFaultProfile.MR,port,{port.time},{port.time+=it},{port.live},{},
+                verifyRefusalIdle=true,onCleanRefusal={advance=true})
+            check(!result.first && advance==expected)
+            check(port.tx.drop(4).all{it=="*203"})
+            if(expected)check(port.tx.size==6)
+        }
+    }
 }

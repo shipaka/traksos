@@ -113,4 +113,17 @@ class MiniNinePinReadTest {
         assertEquals(listOf(CdpJ1939Route.CAN_6_14_500,CdpJ1939Route.CAN_3_11_250),
             offer(lt).consume(lt,true,true,true,false)!!.routes.toList())
     }
+
+    @Test fun genericConnectionPickerSendsSelectedRouteOnly(){
+        val v=truck("MAN","TGX",2018)
+        val lines=MiniNinePinRead.availableLines(v,false)
+        assertEquals(4,lines.size)
+        assertTrue(MiniNinePinRead.availableLines(v,true).isEmpty())
+        assertTrue(MiniNinePinRead.availableLines(truck("Mercedes-Benz","Actros MP3",2013),false).isEmpty())
+        for(line in lines){
+            val option=requireNotNull(MiniNinePinRead.once(v,false,line))
+            assertEquals(setOf(line),option.consume(v,true,true,true,false)!!.routes)
+            assertNull(option.consume(v,true,true,true,false))
+        }
+    }
 }

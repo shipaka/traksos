@@ -38,6 +38,9 @@ internal sealed class MiniNinePinRead(val vehicle:MiniSelectedRead) {
         override fun events()=listOf("J1939_ONCE_"+routes.single().name)
     }
     companion object {
+        fun availableLines(v:MiniSelectedRead,configured:Boolean)=
+            CdpJ1939Route.entries.filter { once(v,configured,it)!=null }
+
         fun once(v:MiniSelectedRead,configured:Boolean,line:CdpJ1939Route):MiniNinePinRead?{
             if(configured || v.system!=null || v.addressedProfiles().isNotEmpty() ||
                 canSpecifyBus(v,false) || offer(v,false)!=null || MiniDocumentedRoute.offer(v)!=null ||

@@ -185,17 +185,18 @@ internal object AddressedFaultRead {
             if(supply==null)supply=java.lang.String.format(java.util.Locale.ROOT,"%.2f В",s.centivolts/100.0)
             return s
         }
-        // Only an explicit refusal followed by exact close and two idle
+        // An explicit refusal (close first if opened) and two idle
         // status observations can allow the batch to advance. No timeout,
         // pending or malformed reply is eligible.
-        fun verifyIdleAfterRefusal() {
+        fun verifyIdleAfterRefusal(openRejected:Boolean=false) {
             if(!verifyRefusalIdle)return
             stage="контроль освобождения после отказа"
             if(status().busy)return
             quiet(900)
             if(status().busy)return
             check(ready() && port.available()==0 && ready())
-            lines.add("Отказ сохранён. Закрытие и свободный адаптер подтверждены.")
+            if(openRejected)attempted=false
+            lines.add(if(openRejected)"Открытие отклонено. Адаптер свободен." else "Отказ сохранён. Закрытие и свободный адаптер подтверждены.")
             onCleanRefusal()
         }
         try {
@@ -216,7 +217,10 @@ internal object AddressedFaultRead {
                 attempted=true
                 val open=exchange(plan.opening,5000)
                 if(open!="*2"){
-                    if(open=="*!")probe="отказ при открытии"
+                    if(open=="*!"){
+                        probe="отказ при открытии"
+                        verifyIdleAfterRefusal(true)
+                    }
                     return stop(if(open=="*!")"Отказ адаптера" else "Открытие не подтверждено")
                 }
                 openedMs=elapsedMs
@@ -260,6 +264,7 @@ internal object AddressedFaultRead {
             stage="открытие"
             val ack=exchange(profile.opening,5000)
             if(ack!="*2"){
+                if(ack=="*!")verifyIdleAfterRefusal(true)
                 lines.add(if(ack=="*!")"Адаптер отказал при открытии." else "Открытие не подтверждено.")
             }else{
                 if(!precheck)openedMs=elapsedMs
