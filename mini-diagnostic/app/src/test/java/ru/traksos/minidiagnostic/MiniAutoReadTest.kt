@@ -131,4 +131,48 @@ class MiniAutoReadTest {
             assertTrue(MiniAutoRead.resolve(vehicle,null,listOf(first)) is MiniAutoRead.Network)
         }
     }
+
+    @Test fun onlyRespondingSystemsAndStableNumbers(){
+        val a=MiniScanBlock("busB/11","Тормоза",emptyList(),true,networkSystem=TruckSystem.BRAKES)
+        val b=a.copy(id="busA/11",codes=listOf("42"))
+        val absent=a.copy(id="busA/0",responded=false,complete=false,networkSystem=TruckSystem.ENGINE)
+        val unknown=a.copy(id="busA/200",title="Блок №200",networkSystem=TruckSystem.UNKNOWN)
+        val rows=listOf(a,b,absent,unknown)
+        assertEquals(listOf(TruckSystem.BRAKES),rows.availableSystems())
+        assertEquals("Тормоза · №2",a.displayTitle(rows))
+        assertEquals("Тормоза · №1",b.displayTitle(rows.reversed()))
+        assertEquals(a.title,a.displayTitle(listOf(a,absent)))
+        assertTrue(listOf(unknown,absent).availableSystems().isEmpty())
+    }
+
+    @Test fun networkInterestDoesNotSelectAnEcuOrEnableRoutes(){
+        for((make,model) in listOf("MAN" to "TGX","Scania" to "R","Volvo" to "FH4")){
+            val v=MiniSelectedRead.truck(VehicleKind.TRUCK,TruckCandidate(make,listOf(model)),model,2020,null)!!
+            val events=v.networkEvents(TruckSystem.BRAKES)
+            assertTrue("NETWORK_INTEREST_BRAKES" in events)
+            assertTrue("SEL_MODE_J1939_NETWORK" in events)
+            assertTrue("SEL_SYSTEM_NETWORK" in events)
+            assertFalse(events.any{it.startsWith("SEL_ECU_")})
+            assertEquals(v.journalEvents(),v.networkEvents(TruckSystem.UNKNOWN))
+            assertTrue(MiniAutoRead.resolve(v,null,emptyList()) is MiniAutoRead.Blocked)
+            assertNull(v.forSystem(TruckSystem.ENGINE).networkInterest(TruckSystem.BRAKES))
+        }
+        assertNull(actros.networkInterest(TruckSystem.ENGINE))
+    }
+
+    @Test fun networkPriorityKeepsBothLinesAndDistinguishesMissingFromClean(){
+        val engine=MiniScanBlock(first.name+"/0","Engine",listOf("a","b"),true,networkSystem=TruckSystem.ENGINE)
+        val brakes=MiniScanBlock(first.name+"/11","Brakes",emptyList(),true,networkSystem=TruckSystem.BRAKES)
+        val partial=brakes.copy(id=second.name+"/11",complete=false,responded=true,codes=listOf("c"))
+        val silent=brakes.copy(id="silent",complete=false,responded=false)
+        val rows=listOf(engine,brakes,partial,silent)
+        val events=listOf("NETWORK_INTEREST_BRAKES")
+        assertEquals(listOf(partial,brakes,engine),rows.orderedAnswers(TruckSystem.BRAKES))
+        assertEquals(listOf(engine,partial,brakes),rows.orderedAnswers(null))
+        assertEquals("NETWORK_ROLE_MATCHES_2",rows.networkInterestResult(events))
+        assertEquals("NETWORK_ROLE_MATCHES_0",listOf(engine,silent).networkInterestResult(events))
+        assertNull(rows.networkInterestResult(emptyList()))
+        assertNull(rows.networkInterestResult(events+events))
+        assertNull(rows.networkInterestResult(listOf("NETWORK_INTEREST_UNKNOWN")))
+    }
 }
