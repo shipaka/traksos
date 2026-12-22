@@ -52,6 +52,7 @@ test('статусы: нельзя перепрыгнуть и нельзя чу
   assert.equal(transition('searching', 'accept', 'performer'), 'accepted');
   assert.equal(transition('arrived', 'propose_amount', 'performer'), 'awaiting_confirmation');
   assert.equal(transition('awaiting_confirmation', 'confirm_amount', 'client'), 'completed');
+  assert.throws(() => transition('accepted', 'arrive', 'performer'), TransitionError);
   assert.throws(() => transition('searching', 'arrive', 'performer'), TransitionError);
   assert.throws(() => transition('awaiting_confirmation', 'confirm_amount', 'performer'), TransitionError);
 });

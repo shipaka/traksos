@@ -17,7 +17,7 @@ internal fun MiniScanPanel(rows:List<MiniScanBlock>,available:List<AddressedFaul
     val row=rows.firstOrNull{it.id==focus}
     val target=available.firstOrNull{it.name==focus}
     if(focus!=null) {
-        Text(row?.title ?: target?.screenName.orEmpty(),style=MaterialTheme.typography.headlineSmall)
+        Text(row?.displayTitle(rows) ?: target?.screenName.orEmpty(),style=MaterialTheme.typography.headlineSmall)
         if(row!=null)Text(row.summary,fontWeight=FontWeight.Bold)
     }
     if(busy){
@@ -66,14 +66,13 @@ internal fun MiniScanPanel(rows:List<MiniScanBlock>,available:List<AddressedFaul
     if(interest!=null && started && !busy){
         val count=answered.count{it.matchesInterest(interest)}
         Text(if(count==0)interest.title+" · среди ответов система не определена. Состояние неизвестно."
-            else interest.title+" · возможных совпадений по адресу: "+count,fontWeight=FontWeight.Bold)
+            else interest.title+" · ответили блоки · "+count,fontWeight=FontWeight.Bold)
     }
     if(answered.isNotEmpty()){
         Text("Ответили блоки · ${answered.size}",style=MaterialTheme.typography.titleMedium)
         if(answered.any{it.codes.isNotEmpty()})Text("Нажмите на блок, чтобы посмотреть ошибки.")
-        answered.forEachIndexed{index,block->
-            val title=if(answered.count{it.title==block.title}>1)block.title+" · №"+(index+1) else block.title
-            item(block.id,if(block.matchesInterest(interest))"По адресу · "+title else title,block.summary,block.codes,block.codes.isNotEmpty() || (!block.listRead && !block.linkOnly))
+        answered.forEach{block->
+            item(block.id,block.displayTitle(rows),block.summary,block.codes,block.codes.isNotEmpty() || (!block.listRead && !block.linkOnly))
         }
     }
     val failed=rows.filterNot{it.responded}
@@ -337,15 +336,16 @@ internal fun MiniVariantDialog(choice:MiniVariantChoice,enabled:Boolean,close:()
 
 
 @Composable
-internal fun MiniNetworkPreference(value:TruckSystem?,enabled:Boolean,choose:(TruckSystem?)->Unit){
-    var open by remember{mutableStateOf(false)}
+internal fun MiniNetworkPreference(systems:List<TruckSystem>,value:TruckSystem?,enabled:Boolean,choose:(TruckSystem?)->Unit){
+    if(systems.size<2 && value==null)return
+    var open by remember(systems){mutableStateOf(false)}
     TextButton(onClick={open=true},enabled=enabled,modifier=Modifier.fillMaxWidth()){
-        Text(value?.let{"Показать сначала · "+it.title} ?: "Какую систему показать первой?")
+        Text(value?.let{"Показать сначала · "+it.title} ?: "Порядок блоков")
     }
-    if(open)AlertDialog(onDismissRequest={open=false},title={Text("Общий опрос машины")},
+    if(open)AlertDialog(onDismissRequest={open=false},title={Text("Показать сначала")},
         text={Column(Modifier.verticalScroll(rememberScrollState())){
-            Text("Mini покажет выбранную систему первой, если узнает её по адресу. Отдельный запрос блоку не отправляется. Остальные ответы сохраняются.")
-            miniNetworkSystems.forEach{item->
+            Text("Остальные блоки останутся в списке. Повторное чтение не требуется.")
+            systems.forEach{item->
                 TextButton(enabled=enabled,onClick={open=false;choose(item)},modifier=Modifier.fillMaxWidth()){
                     Text(item.title)
                 }

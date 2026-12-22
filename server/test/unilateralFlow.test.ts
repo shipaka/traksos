@@ -34,6 +34,7 @@ async function scheduledTestOrder(){
   const bids=ok(await t.api('GET','/api/orders/'+o.id+'/offers',undefined,client.token));
   ok(await t.api('POST','/api/orders/'+o.id+'/offers/'+bids.offers[0].id+'/choose',
     {},client.token));
+  ok(await t.api('POST','/api/orders/'+o.id+'/step',{action:'depart'},master.token));
   ok(await t.api('POST','/api/orders/'+o.id+'/step',{action:'arrive'},master.token));
   ok(await t.api('POST','/api/orders/'+o.id+'/amount',{
     extras:[{name:'Предохранитель',amount:40000}],result:'solved',

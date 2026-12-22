@@ -625,3 +625,15 @@ test('support reply course distinguishes a retry from a new message and checks h
     assert.equal(item.link,'/support');
   }
 });
+
+test('учебный выезд предшествует прибытию у всех выездных исполнителей',()=>{
+  for(const role of ['master','tow','master_service']){
+    const stages=practiceStages[practiceKindFor(role)];
+    const accepted=stages.findIndex(s=>s.status==='Принято');
+    assert.ok(accepted>=0);
+    assert.equal(stages[accepted].button,'Выехал');
+    assert.equal(stages[accepted+1].status,'Выехал');
+    assert.equal(stages[accepted+1].button,'На месте');
+    assert.equal(stages.findIndex(s=>s.status==='На месте'),accepted+2);
+  }
+});

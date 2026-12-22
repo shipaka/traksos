@@ -8,6 +8,13 @@ internal sealed class MiniAutoRead {
     data class Network(val routes:Set<CdpJ1939Route>):MiniAutoRead()
     data class Blocked(val reason:String):MiniAutoRead()
 
+    /** A missing binding cannot be fixed by pairing or reconnecting Bluetooth. */
+    fun preflight(adapterReady:()->Boolean):String? = when {
+        this is Blocked -> reason
+        !adapterReady() -> "ADAPTER_NOT_READY"
+        else -> null
+    }
+
     companion object {
         // Reconciled profile_rows.csv (855 full keys, 215 bus names and
         // four unassigned suppliers excluded). No exact_read_state export.

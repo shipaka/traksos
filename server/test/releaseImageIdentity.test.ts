@@ -65,3 +65,56 @@ test('release script verifies sandbox before production replacement and disallow
   assert.ok(sandbox >= 0 && verify > sandbox && checkout > verify && production > checkout);
   assert.ok(source.indexOf('assert_release_image "$(docker compose ps -q app)"') > production);
 });
+
+test('external review catalog defaults only for an isolated mock stack with no explicit flag', () => {
+  const script = shellFunction('external_shop_policy') + '\nexternal_shop_policy <<< "$FIXTURE"';
+  const base = { SANDBOX_INSTANCE:'true', TRAKSOS_SANDBOX_MOCK_CHECKOUT:'true',
+    PAYMENT_PROVIDER:'mock', SMS_PROVIDER:'log', PUSH_PROVIDER:'log', DATABASE_URL:'secret-fixture' };
+  function check(env: Record<string,unknown>, expected: string) {
+    const result = bash(script, { FIXTURE: JSON.stringify({services:{'sandbox-app':{environment:env}}}) });
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout.trim(), expected);
+    assert.equal(result.stderr, '');
+  }
+  check(base,'add');
+  for (const value of ['true','false','',null]) check({...base, TRAKSOS_SANDBOX_SHOP:value},'configured');
+  for (const key of Object.keys(base).filter(k=>k!=='DATABASE_URL')) {
+    check({...base,[key]:'other'},'unavailable');
+    check({...base,[key]:undefined},'unavailable');
+  }
+  for (const FIXTURE of ['{}','secret-fixture','{"services":{"sandbox-app":{"environment":[]}}}']) {
+    const result = bash(script, { FIXTURE });
+    assert.notEqual(result.status,0);
+    assert.doesNotMatch(result.stdout + result.stderr,/secret-fixture/);
+  }
+  const override = readFileSync(new URL('../../deploy/compose.review-shop.yml',import.meta.url),'utf8');
+  assert.equal(override.replace(/^#.*$/gm,'').trim(),
+    'services:\n  sandbox-app:\n    environment:\n      TRAKSOS_SANDBOX_SHOP: "true"');
+  const external = source.slice(source.indexOf('if [[ -n "${TRAKSOS_SANDBOX_DIR:-}"'),source.indexOf('else\n  [[ -f .env.sandbox'));
+  assert.ok(external.includes('config --format json | external_shop_policy'));
+  assert.match(external,/add\)\s+sandbox_compose\+=\(-f "\$ROOT\/deploy\/compose\.review-shop\.yml"\)/);
+});
+
+test('Compose layers only the missing external shop flag without touching the DB or primary app', t => {
+  const cmd = process.env.TEST_COMPOSE_BIN || 'docker';
+  const prefix = process.env.TEST_COMPOSE_BIN ? [] : ['compose'];
+  if (!process.env.CI && spawnSync(cmd,[...prefix,'version']).status!==0)
+    return t.skip('Docker Compose unavailable');
+  const overlay = fileURLToPath(new URL('../../deploy/compose.review-shop.yml',import.meta.url));
+  const fixture = {services:{
+    app:{image:'example/app:prod',environment:{NODE_ENV:'production'}},
+    'sandbox-db':{image:'postgres:16-alpine',profiles:['sandbox']},
+    'sandbox-app':{image:'example/app:review',profiles:['sandbox'],environment:{
+      SANDBOX_INSTANCE:'true',TRAKSOS_SANDBOX_MOCK_CHECKOUT:'true',
+      PAYMENT_PROVIDER:'mock', SMS_PROVIDER:'log', PUSH_PROVIDER:'log'}},
+  }};
+  function compose(extra:string[]) {
+    const run = spawnSync(cmd,[...prefix,'-p','review-check','-f','-','--profile','sandbox',
+      ...extra,'config','--format','json'],{encoding:'utf8',input:JSON.stringify(fixture),timeout:10000});
+    assert.equal(run.status,0,run.stderr);
+    return JSON.parse(run.stdout).services;
+  }
+  const expected = compose([]);
+  expected['sandbox-app'].environment.TRAKSOS_SANDBOX_SHOP = 'true';
+  assert.deepEqual(compose(['-f',overlay]),expected);
+});

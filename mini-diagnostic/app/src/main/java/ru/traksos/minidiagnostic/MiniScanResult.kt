@@ -144,3 +144,12 @@ internal fun List<MiniScanBlock>.networkInterestResult(events:List<String>):Stri
     val system=miniNetworkSystems.singleOrNull{event=="NETWORK_INTEREST_"+it.name} ?: return null
     return "NETWORK_ROLE_MATCHES_"+count{it.matchesInterest(system)}
 }
+
+internal fun List<MiniScanBlock>.availableSystems() =
+    filter{it.responded}.mapNotNull{it.networkSystem}.filter{it in miniNetworkSystems}.distinct()
+
+internal fun MiniScanBlock.displayTitle(rows:List<MiniScanBlock>):String {
+    val peers=rows.filter{it.responded && it.title==title}.map{it.id}.sorted()
+    val index=peers.indexOf(id)
+    return if(peers.size>1 && index>=0)"$title · №${index+1}" else title
+}

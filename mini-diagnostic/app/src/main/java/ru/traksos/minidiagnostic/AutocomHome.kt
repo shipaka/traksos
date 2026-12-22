@@ -705,8 +705,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var cloudHistoryOpen by remember { mutableStateOf(false) }
     var step by rememberSaveable { mutableStateOf(MiniMobileStep.ADAPTER) }
     val truck=MiniSelectedRead.truck(kind,maker,family,readYear,null)
-    // Selecting a year may immediately start the scan. Carry the display choice across that step only.
-    var networkPriority by remember(kind,makerName,family,vehicleAlias,selected,adapterKind,advanced){
+    var networkPriority by remember(kind,makerName,family,readYear,vehicleAlias,selected,adapterKind,advanced){
         mutableStateOf<TruckSystem?>(null)
     }
     val scan=remember(kind,makerName,family,readYear,vehicleAlias,selected,adapterKind){
@@ -1232,17 +1231,25 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             scan.started=false
         }
         val interest=if(hd==null && target==null)vehicle.networkInterest(networkPriority) else null
-        fun skip(reason:String,note:String)=logUnsent(interest?.let{vehicle.forSystem(it)} ?: vehicle,reason,note,target)
+        fun skip(reason:String,note:String)=logUnsent(vehicle,reason,note,target)
         if(!foreground)return skip("NOT_FOREGROUND","Чтение прервано.")
-        if(adapterKind!=MiniAdapterKind.AUTOCOM || !allowed() || currentHealth()!=MiniBluetoothHealth.READY ||
-            selected?.let{CdpAdapterDiscovery.hint(runCatching{it.name}.getOrNull())!=CdpFamilyHint.UNKNOWN}!=true ||
-            ownedLink.phase==MiniSppPhase.CONNECTING)
-            return skip("ADAPTER_NOT_READY","Подключите Autocom и повторите чтение.")
-        if(plan is MiniAutoRead.Blocked){
-            val note=if(vehicle.make=="Mercedes-Benz" && vehicle.model in listOf("Actros","Actros 3") && vehicle.year==2013)
-                "Уточните модель. Если у вас Actros MP3, выберите его в списке машин."
-            else "Для этой машины подключение пока не подтверждено. Запросы не отправлены."
-            return skip(plan.reason,note)
+        val refusal=plan.preflight {
+            adapterKind==MiniAdapterKind.AUTOCOM && allowed() && currentHealth()==MiniBluetoothHealth.READY &&
+                selected?.let{CdpAdapterDiscovery.hint(runCatching{it.name}.getOrNull())!=CdpFamilyHint.UNKNOWN}==true &&
+                ownedLink.phase!=MiniSppPhase.CONNECTING
+        }
+        if(refusal!=null){
+            val note=when {
+                refusal=="ADAPTER_NOT_READY" -> "Подключите Autocom и повторите чтение."
+                refusal=="NO_EXACT_BLOCK" || refusal=="BLOCK_REQUIRED" ->
+                    "Для выбранного блока нет точного профиля. Запрос не отправлен."
+                vehicle.make=="Mercedes-Benz" && vehicle.model in listOf("Actros","Actros 3") && vehicle.year==2013 ->
+                    "Уточните модель. Если у вас Actros MP3, выберите его в списке машин."
+                refusal=="NO_EXACT_BINDING" ->
+                    "Марка есть в каталоге, но для выбранной машины подключение не определено. Запросы не отправлены."
+                else -> "Для этой машины подключение пока не подтверждено. Запросы не отправлены."
+            }
+            return skip(refusal,note)
         }
         if((sppOpened || ownedLink.phase==MiniSppPhase.CONNECTED) && !disconnectLink())
             return skip("LINK_CLOSE_FAILED","Не удалось завершить предыдущее подключение.")
@@ -2014,11 +2021,6 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     }
                 }
             }
-            if(!advanced && family!=null && truck?.addressedProfiles().isNullOrEmpty()){
-                MiniNetworkPreference(networkPriority,!busy&&!lastVehicleSaving&&!journalExporting&&yearStart==null){
-                    networkPriority=it
-                }
-            }
             val canStartFromYear=scanReady && selected!=null && !advanced && foreground &&
                 !busy && !lastVehicleSaving && !journalExporting && !parameterRecording && !journalClearConfirm
             Text("3. Год выпуска",fontWeight=FontWeight.Bold)
@@ -2112,7 +2114,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 Button(onClick={
                     MiniSelectedRead.truck(kind,maker,family,readYear,null)?.let{openSelectedNetwork(it,choice)}
                 },enabled=ready&&!busy&&!lastVehicleSaving&&!journalExporting&&!parameterRecording&&ownedLink.phase!=MiniSppPhase.CONNECTING,
-                    modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Читать J1939 для выбранной машины")}
+                    modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Прочитать ошибки по общей сети")}
             }
             OutlinedTextField(vehicleAlias,{if(!lastVehicleSaving && it.length<=48 && it.none{c->c.isISOControl()||c=='|'})vehicleAlias=it},singleLine=true,label={Text("Локальный ID машины (не VIN)")},modifier=Modifier.fillMaxWidth())
             Text("Для истории укажите своё обозначение, например «Тягач 1». Не вводите VIN или госномер.",style=MaterialTheme.typography.bodySmall)
@@ -2310,8 +2312,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 if(!scanReady && !busy){
                     Button(onClick={step=MiniMobileStep.ADAPTER},modifier=Modifier.fillMaxWidth()){Text("Подключить Autocom")}
                 }
-                if(!busy && scan.focus==null && truck.addressedProfiles().isEmpty()){
-                    MiniNetworkPreference(networkPriority,!journalExporting&&!parameterRecording&&!journalClearConfirm){
+                if(!busy && scan.started && scan.focus==null && truck.addressedProfiles().isEmpty()){
+                    MiniNetworkPreference(scan.rows.availableSystems(),networkPriority,!journalExporting&&!parameterRecording&&!journalClearConfirm){
                         networkPriority=it
                     }
                 }

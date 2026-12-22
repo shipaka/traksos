@@ -159,6 +159,7 @@ async function ordersFlow(){
  }
  // Finish 20 of them, dispute 5, leave 5 in progress, cancel the remaining 10.
  await Promise.all(jobs.slice(0,30).map(async j=>{
+  await request(j.worker,'POST','/api/orders/'+j.orderId+'/step',{action:'depart'});
   await request(j.worker,'POST','/api/orders/'+j.orderId+'/step',{action:'arrive'});
   await request(j.worker,'POST','/api/orders/'+j.orderId+'/step',{action:'start_work'});
   await request(j.worker,'POST','/api/orders/'+j.orderId+'/amount',{
