@@ -48,6 +48,37 @@ class MiniAutoReadTest {
             assertNull(state.preferred)
         }
     }
+    @Test fun blockedPlansDoNotCheckBluetoothOrFallbackToNetwork(){
+        val man=MiniSelectedRead.truck(VehicleKind.TRUCK,TruckCandidate("MAN",listOf("TGX")),"TGX",2018,null)!!
+        val missing=MiniAutoRead.resolve(man,null,emptyList())
+        assertEquals("NO_EXACT_BINDING",missing.preflight { error("must not inspect Bluetooth") })
+        val brakes=man.forSystem(TruckSystem.BRAKES)
+        val stale=MiniAutoRead.resolve(brakes,AddressedFaultProfile.BS,listOf(first))
+        assertEquals("NO_EXACT_BLOCK",stale.preflight { error("no network fallback") })
+        val network=MiniAutoRead.resolve(man,null,listOf(first))
+        val exact=MiniAutoRead.resolve(actros,AddressedFaultProfile.BS,emptyList())
+        val link=MiniAutoRead.resolve(actros,AddressedFaultProfile.FM,emptyList(),checkOnly=true)
+        for(plan in listOf(network,exact,link)){
+            assertEquals("ADAPTER_NOT_READY",plan.preflight { false })
+            assertNull(plan.preflight { true })
+        }
+    }
+
+    @Test fun rejectedBlockKeepsSystemAndEcuWithoutTraffic(){
+        val dir=Files.createTempDirectory("blocked-ecu").toFile()
+        try{
+            val journal=AutocomLocalJournal(dir)
+            val vehicle=actros.forSystem(TruckSystem.BRAKES)
+            assertTrue(journal.autoReadBlocked(vehicle,"ADAPTER_NOT_READY","BS",101L){11L})
+            val out=ByteArrayOutputStream()
+            journal.exportTo(out)
+            val log=out.toString("UTF-8")
+            assertTrue(log.contains("END NOT_ATTEMPTED ADAPTER_NOT_READY"))
+            assertTrue(log.contains("Mercedes-Benz / Actros MP3 / 2013 / BS SYSTEM=BRAKES"))
+            assertFalse(log.contains("TX_ATTEMPT"))
+        }finally{dir.deleteRecursively()}
+    }
+
     @Test fun recordsUnsentWithoutInterruptingHeldSocket(){
         val dir=Files.createTempDirectory("auto-read").toFile()
         try{
