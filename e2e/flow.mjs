@@ -467,18 +467,25 @@ await a.locator('input[placeholder^="За что"]').fill('Подарок за �
 let bonusConfirmation;
 a.once('dialog', async dialog => {
   bonusConfirmation = { type: dialog.type(), message: dialog.message() };
-  if (dialog.type() === 'confirm' && dialog.message() === 'Подтвердить начисление баллов пользователя?')
+  if (dialog.type() === 'confirm' && dialog.message() === 'Подтвердить изменение баллов пользователя на 300 ₽?')
     await dialog.accept();
   else await dialog.dismiss();
 });
 const bonusResponse = a.waitForResponse(r => r.request().method() === 'POST' &&
   /\/api\/admin\/users\/[^/]+\/bonus$/.test(new URL(r.url()).pathname));
 await a.getByRole('button', { name: 'Начислить' }).click();
-if (bonusConfirmation?.type !== 'confirm' || bonusConfirmation.message !== 'Подтвердить начисление баллов пользователя?')
+if (bonusConfirmation?.type !== 'confirm' || bonusConfirmation.message !== 'Подтвердить изменение баллов пользователя на 300 ₽?')
   throw Error('Expected explicit bonus confirmation: ' + JSON.stringify(bonusConfirmation));
 const credited = await bonusResponse;
 if (!credited.ok()) throw Error('Bonus API rejected confirmed credit: HTTP ' + credited.status() + ' ' + await credited.text());
-await a.getByText('Бонусы начислены').waitFor();
+const bonusPayload = credited.request().postDataJSON();
+if (bonusPayload.amount !== 30000 || typeof bonusPayload.requestId !== 'string' || !bonusPayload.requestId) {
+  // RubInput submits minor units; preserve the exact amount and operation key.
+  throw Error('Expected confirmed 300 ruble credit with operation key');
+}
+const bonusReceipt = await credited.json();
+if (bonusReceipt.ok !== true || !Number.isSafeInteger(bonusReceipt.balance)) throw Error('Expected confirmed server bonus receipt');
+await a.getByText('Операция подтверждена сервером.', {exact:true}).waitFor();
 await shot(a, '14-admin-user-card');
 await k.goto(BASE + '/#/profile');
 await k.getByText(/спишутся сами/).waitFor({ timeout: 10000 });
