@@ -2320,6 +2320,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }
         }
         if(kind==VehicleKind.TRUCK){
+            Button(onClick={readOrSpecify()},enabled=request==null&&truck!=null&&!busy&&!lastVehicleSaving&&!journalExporting,
+                modifier=Modifier.fillMaxWidth().heightIn(min=54.dp)){Text(if(advanced)"Инструменты диагностики" else "Читать машину")}
             if(truck!=null && !advanced){
                 val direct=truck.addressedProfiles().count{it.canReadList}
                 val generic=!s6 && direct==0 && scan.routes.isEmpty() &&
@@ -2358,8 +2360,6 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                         },confirmButton={TextButton(onClick={setup=false}){Text("Отмена")}})
                 }
             }
-            Button(onClick={readOrSpecify()},enabled=request==null&&truck!=null&&!busy&&!lastVehicleSaving&&!journalExporting,
-                modifier=Modifier.fillMaxWidth().heightIn(min=54.dp)){Text(if(advanced)"Инструменты диагностики" else "Читать машину")}
         }else Button(onClick={openMachine(false)},enabled=!busy&&!lastVehicleSaving&&MiniMobileFlow.canSelectSystem(kind,maker,family),
             modifier=Modifier.fillMaxWidth()){Text("Выбрать блок")}
             if(advanced){
