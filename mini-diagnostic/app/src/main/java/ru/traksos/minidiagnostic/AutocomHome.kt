@@ -797,6 +797,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     val scan=remember(kind,makerName,family,readYear,vehicleAlias,selected,adapterKind){
         MiniScanState().apply { routes=MiniReadModels.routes(truck) }
     }
+    // A delayed callback can only populate its own foreground session.
+    var networkHint by remember(scan,truck,foreground,advanced){ mutableStateOf(emptyList<CdpJ1939Route>()) }
     // The intent lives only until the explicit year selection is recomposed.
     // In particular, do not persist a pending operation with the saved vehicle.
     var yearStart by remember(tab,step,kind,makerName,vehicleAlias,selected,adapterKind,advanced,foreground){
@@ -978,6 +980,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             return
         }
         require(batch==null || (mp is Mp3Operation.Faults && mp.profile==batch.current && !mp.checkOnly && selection==batch.selection))
+        networkHint=emptyList()
         batchPrefix=batch?.reportPrefix().orEmpty()
         lastReadAlias=vehicleAlias.trim()
         lastSelectedRead=selection
@@ -1066,7 +1069,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 if(scan.running){
                     val target=(mp as? Mp3Operation.Faults)?.profile
                     if(extra!=null)scan.acceptParameters(reply,readLabel)
-                    else scan.accept(reply,target)
+                    else {
+                        scan.accept(reply,target)
+                        if(mode=="j1939pilot" && includeStored && !includeParameters && selection!=null && selection==truck)
+                            networkHint=selection.networkSuggestion(pilotRoutes,selectionEvents,reply)
+                    }
                 }
                 benchState = next; status = reply.message; lastReport = readLabel + reply.message; sppOpened=mode=="link" && reply.outcome==MiniBenchOutcome.SPP_CONNECTED; busy = false; journalRevision++
                 if(batch!=null){
@@ -2074,9 +2081,14 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         var chooseLine by remember(tab,step,scan,truck,selected,busReady){mutableStateOf(false)}
         if(chooseLine && busReady && truck!=null && !scan.running){
             val available=MiniNinePinRead.availableLines(truck,false)
-            var chosen by remember(truck,selected){mutableStateOf(emptyList<CdpJ1939Route>())}
+            val suggested=networkHint.takeIf{available.containsAll(it)}.orEmpty()
+            var chosen by remember(truck,selected,suggested){mutableStateOf(suggested)}
             AlertDialog(onDismissRequest={chooseLine=false},title={Text(truck.label)},
                 text={Column(Modifier.verticalScroll(rememberScrollState())){
+                    if(suggested.isNotEmpty()){
+                        Text("Отмечены сети, ответившие при прошлом чтении. Проверьте, что машина и кабель те же.")
+                        TextButton(onClick={chosen=emptyList()}){Text("Снять все отметки")}
+                    }
                     Text("Общий опрос машины. Отметьте только сети J1939, подтверждённые схемами машины и кабеля. По одной скорости на пару. Порядок отметок задаёт порядок чтения.")
                     Text(miniReadSafety,style=MaterialTheme.typography.bodySmall)
                     available.forEach{line->
@@ -2085,7 +2097,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                             chosen=if(checked)chosen.filterNot{it.routeCode==line.routeCode}+line else chosen-line
                         }
                     }
-                    Text("Выбор действует один раз. При смене скорости на той же паре предыдущая отметка снимается.")
+                    Text("Подтверждение действует один раз. При смене скорости на той же паре предыдущая отметка снимается.")
                 }},confirmButton={
                     TextButton(enabled=chosen.isNotEmpty(),onClick={
                         if(chooseLine && busReady && !scan.running){
