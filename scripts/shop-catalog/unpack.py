@@ -19,6 +19,12 @@ DIGESTS = {
 }
 
 
+EXPANDED = {
+    'part': '9d7a0508b6f3f90f87783e26c93fb2633ee282a4976df10becf09729423f6ffb',
+    'comparison': 'd8b5c41be2ca1402b1c9678dfca36469b62280b49a4ed003d8a377d392206f89',
+}
+
+
 def unpack(target):
     if target.exists():
         raise FileExistsError(target)
@@ -34,6 +40,13 @@ def unpack(target):
                     out.write(block)
             if checksum.hexdigest() != digest:
                 raise ValueError(f'Checksum mismatch: {table}')
+            if table in EXPANDED:
+                delta = gzip.decompress((ROOT/'data'/('07-'+table+'.csv.gz')).read_bytes())
+                checksum.update(delta)
+                if checksum.hexdigest() != EXPANDED[table]:
+                    raise ValueError(f'Increment checksum mismatch: {table}')
+                with (folder/(table+'.csv')).open('ab') as out:
+                    out.write(delta)
         if prepare(folder)[1] != json.loads((ROOT/'coverage.json').read_text(encoding='utf8')):
             raise ValueError('Coverage mismatch')
         db = sqlite3.connect(folder/'catalog.db')
