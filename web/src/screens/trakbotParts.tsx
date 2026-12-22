@@ -7,7 +7,7 @@ type Part={article:string;manufacturer:string;title:string;make:string;model:str
 type Lookup={status:'match'|'clarify'|'not_found';message:string;items:Part[]};
 type Input={query:string;make:string;model:string;year:string};
 const empty:Input={query:'',make:'',model:'',year:''};
-export type PartVehicleContext={make:string;model:string;year:string};
+export type PartVehicleContext={make:string;model:string;year:string;searchCatalog?:(query:string)=>void};
 const authEvents=['traksos-auth-session-change','traksos-auth-external-change','traksos-auth-expired'];
 const articlePattern=/^[A-Za-z0-9][A-Za-z0-9 ._/-]{1,39}$/;
 const sensitive=/\b[A-HJ-NPR-Z0-9]{17}\b|\b[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}\b|[\w.%+-]+@[\w.-]+\.[a-z]{2,}|(?:^|[^\d])(?:\+?7|8)[ ()-]*\d{3}[ ()-]*\d{3}[ ()-]*\d{2}[ ()-]*\d{2}(?!\d)/i;
@@ -101,6 +101,7 @@ function TrakBotPartsLookup({id,onNavigate,vehicle}:{id:string;onNavigate?:()=>v
       setError('Уберите VIN, контакты и номера заявок. Для поиска достаточно названия детали или артикула.');
       return;
     }
+    if(vehicle?.searchCatalog){vehicle.searchCatalog(query);return;}
     const modelYear=year?Number(year):undefined;
     if(modelYear!==undefined&&(!/^\d{4}$/.test(year)||modelYear<1980||modelYear>2100)){setError('Укажите год выпуска четырьмя цифрами (1980–2100) или оставьте поле пустым.');return;}
     const controller=new AbortController(),epoch=getSessionEpoch();
@@ -121,14 +122,14 @@ function TrakBotPartsLookup({id,onNavigate,vehicle}:{id:string;onNavigate?:()=>v
     }
   }
   return <div id={id} className="stack">
-    {vehicle&&<p className="note">Из выбранной машины: {[vehicle.make,vehicle.model,vehicle.year].filter(Boolean).join(' ')}. Можно уточнить или изменить данные вручную.</p>}
-    <p className="note">Введите название детали или артикул. Не присылайте VIN, телефон и другие личные данные. Подбор справочный, без цен и остатков.</p>
+    {vehicle?.make&&<p className="note">Из выбранной машины: {[vehicle.make,vehicle.model,vehicle.year].filter(Boolean).join(' ')}.</p>}
+    {vehicle?.searchCatalog?<p className="note">Покажем только подтверждённые детали в каталоге ниже.</p>:<p className="note">Введите название детали или артикул. Не присылайте VIN, телефон и другие личные данные. Подбор справочный, без цен и остатков.</p>}
     <form className="stack" aria-label="Найти запчасть по справочнику" onSubmit={submit}>
       <label className="stack">Название детали или артикул
         <input ref={queryInput} className="field" maxLength={120} value={input.query} autoComplete="off"
           aria-describedby={error?errorId:undefined} onChange={event=>change('query',event.target.value)}/>
       </label>
-      <details>
+      {!vehicle?.searchCatalog&&<details>
         <summary>Уточнить машину (необязательно)</summary>
         <div className="stack">
           <label className="stack">Марка машины для подбора<input className="field" maxLength={60}
@@ -138,7 +139,7 @@ function TrakBotPartsLookup({id,onNavigate,vehicle}:{id:string;onNavigate?:()=>v
           <label className="stack">Год машины для подбора<input className="field" inputMode="numeric" maxLength={4}
             autoComplete="off" value={input.year} onChange={event=>change('year',event.target.value.replace(/\D/g,'').slice(0,4))}/></label>
         </div>
-      </details>
+      </details>}
       <button className="btn small" type="submit" disabled={busy}>Найти запчасть</button>
     </form>
     {busy&&<p role="status" className="note">Проверяем справочник…</p>}

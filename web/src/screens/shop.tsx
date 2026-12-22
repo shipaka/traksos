@@ -156,19 +156,134 @@ function Thumb({ p, size = 56 }: { p: any; size?: number }) {
     : <div aria-hidden="true" style={{ width: size, height: size, borderRadius: 12, background: 'var(--bg-2)', display: 'grid', placeItems: 'center', flex: 'none', fontSize: 22 }}>🔧</div>;
 }
 
+const partIcons={
+  truck:'M2 5h12v12H9m-4 0H2V5Zm12 4h4l4 5v3h-2m-4 0h-2m-5 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0m11 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
+  trailer:'M2 4h20v11H2ZM4 15v4m4-4v4m9-2a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
+  universal:'M3 8h18v12H3ZM8 8V5h8v3M3 13h18m-10-2v4h2v-4Z',
+  brakes:'M19 11a8 8 0 1 1-6-7.75 M12 9a3 3 0 1 0 .1 0 M15 2l-1 5 3 3 5-1a10 10 0 0 0-7-7Z M6 13h.1 M11 18h.1',
+  filtration:'M5 5h14v12l-3 4H8l-3-4V5ZM4 5h16M8 2h8M9 9v7m3-7v7m3-7v7',
+  electric:'M14 2 4 14h7l-1 8 10-12h-7Z',
+  light:'M14 5C2 4 2 20 14 19ZM18 7l4-2m-4 7h4m-4 5 4 2',
+  air:'M2 8h13a3 3 0 1 0-3-3M2 12h17a2 2 0 1 1-2 2M2 16h8a3 3 0 1 1-3 3',
+  trailer_lights:'M2 5h20v11H2ZM5 16v2a2 2 0 0 0 4 0v-2m2 0v2a2 2 0 0 0 4 0v-2m4-8v4',
+  search:'M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0ZM16 16l6 6',
+  cart:'M2 3h3l3 13h11l3-10H6M10 20a1 1 0 1 1-2 0 1 1 0 0 1 2 0m10 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0',
+  part:'M4 7l8-5 8 5v10l-8 5-8-5ZM4 7l8 5 8-5m-8 5v10M8 4.5l8 5',
+};
+function PartIcon({kind}:{kind:string}){
+  return <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
+    strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+    <path d={partIcons[kind as keyof typeof partIcons]??partIcons.part}/>
+  </svg>;
+}
+function ShopArt({kind}:{kind:'cart'|'history'|'lab'|'camera'}){
+ return <span aria-hidden="true" className={'journey-art journey-'+kind} style={{backgroundImage:"url(feature-art/shop-journey.webp)"}}/>;
+}
+// Category illustrations only. Never substitute them for a product photograph.
+const categoryArt:Record<string,number>={
+ engine:0,fuel:1,cooling:2,filtration:3,transmission:4,drivetrain:5,brakes:6,steer:7,
+ suspension:8,electric:9,sensors:10,exhaust:11,hydraulic:12,cabin:13,wheels:14,
+ truck:13,trailer:15,universal:29,trailer_axles:16,trailer_brakes:31,trailer_ebs:10,
+ trailer_suspension:17,trailer_coupling:18,trailer_body:19,trailer_lights:20,
+ trailer_air:21,trailer_wheels:14,socket:22,plug:23,cable:24,light:25,fuse:26,
+ air:21,seals:27,tools:28,kit:29,other:30
+};
+function CategoryArt({item}:{item:string}){
+ const n=categoryArt[item]??30;
+ return <span aria-hidden="true" className="parts-art"
+   style={{backgroundImage:'url(feature-art/shop-'+(n>=16?'extras':'categories')+'.webp)',backgroundPosition:(n%4)*100/3+'% '+(Math.floor(n/4)%4)*100/3+'%'}}/>;
+}
+const groupCopy:Record<string,string>={truck:'Двигатель, тормоза, подвеска',trailer:'Оси, пневматика, свет',universal:'Инструменты, крепёж, электрика'};
+const sectionLabels:Record<string,string>={truck:'Грузовик',trailer:'Прицеп',universal:'Универсальные'};
+const sectionHints:Record<string,string>={
+  engine:'мотор поршень гильза турбина',fuel:'тнвд насос форсунка бак',cooling:'радиатор помпа термостат',
+  filtration:'масло расходники фильтр',transmission:'коробка сцепление кпп',drivetrain:'кардан мост редуктор',
+  brakes:'колодки суппорт диск барабан тормоза abs ebs',steer:'тяга гур руль',suspension:'рессора амортизатор пневмоподушка',
+  electric:'стартер генератор аккумулятор электрика',sensors:'датчик',exhaust:'глушитель',hydraulic:'гидроцилиндр насос',
+  cabin:'зеркало дверь стекло',wheels:'ступица подшипник колесо шина',
+  trailer_axles:'ось',trailer_brakes:'колодки суппорт диск барабан тормоза',trailer_ebs:'абс ебс модулятор',
+  trailer_suspension:'рессора амортизатор пневмоподушка',trailer_coupling:'шкворень сцепка',
+  trailer_lights:'фонарь стоп габарит',trailer_air:'клапан шланг',trailer_body:'петля замок',
+  trailer_wheels:'ступица подшипник колесо шина',socket:'розетка',plug:'штекер фишка разъем',cable:'перекидка кабель провод',
+  light:'фонарь лампа фара',air:'клапан шланг воздух',seals:'кольцо сальник',tools:'ключ домкрат',
+};
+const sectionTypes:Record<string,string>={
+  engine:'Поршень|Гильза|Кольца|Вкладыши|Распредвал|Турбина|Ремень|Ролик|Опора двигателя|Масляный насос',
+  fuel:'Форсунка|ТНВД|Топливный насос|Топливная трубка|Сепаратор|Топливный бак|Крышка бака',
+  cooling:'Радиатор|Помпа охлаждения|Термостат|Патрубок|Вентилятор|Вискомуфта|Расширительный бачок',
+  filtration:'Масляный фильтр|Топливный фильтр|Воздушный фильтр|Салонный фильтр|Масло|Антифриз|Смазка',
+  transmission:'Диск сцепления|Корзина сцепления|Выжимной подшипник|ПГУ|Маховик|Синхронизатор|Кулиса',
+  drivetrain:'Кардан|Крестовина|Подвесной подшипник|Редуктор|Полуось|Фланец',
+  brakes:'Колодки|Диск|Барабан|Суппорт|Ремкомплект суппорта|Тормозная камера|Энергоаккумулятор|Датчик ABS',
+  steer:'Рулевая тяга|Наконечник|Рулевой редуктор|Насос ГУР|Шкворень|Бачок ГУР',
+  suspension:'Рессора|Стремянка|Амортизатор|Пневмоподушка подвески|Сайлентблок|Реактивная тяга|Стабилизатор',
+  electric:'Стартер|Генератор|Аккумулятор|Выключатель массы|Реле|Замок зажигания|Проводка',
+  sensors:'Датчик давления|Датчик температуры|Датчик скорости|Датчик уровня|Датчик износа|Блок управления',
+  exhaust:'Глушитель|Гофра|Хомут|Датчик NOx|Насос AdBlue|Форсунка AdBlue|Сажевый фильтр',
+  hydraulic:'Гидроцилиндр|Гидронасос|Рукав высокого давления|Распределитель|Гидробак|Быстросъём',
+  cabin:'Зеркало|Стекло|Ручка двери|Бампер|Крыло|Щётка стеклоочистителя|Пневмоподушка кабины|Отопитель',
+  wheels:'Ступица|Подшипник|Шпилька|Гайка|Колёсный диск|Шина|Вентиль',
+  trailer_axles:'Ось|Цапфа|Балка|Втулка|Кронштейн оси',
+  trailer_brakes:'Колодки|Суппорт|Диск|Барабан|Энергоаккумулятор|Тормозная камера|Регулировочный рычаг',
+  trailer_ebs:'Модулятор|Датчик ABS|Кабель EBS|Кольцо ABS|Датчик нагрузки|Датчик уровня пола',
+  trailer_suspension:'Рессора|Пневмоподушка подвески|Амортизатор|Сайлентблок|Кран уровня пола|Подъём оси',
+  trailer_coupling:'Шкворень|Сцепная петля|Дышло|Замок сцепки|Опорная стойка',
+  trailer_body:'Петля|Замок ворот|Ролик шторы|Тент|Стойка|Крыло|Брызговик|Отбойник',
+  trailer_lights:'Фонарь задний|Габарит|Подсветка номера|Указатель поворота|Фонарь контурный|Светоотражатель',
+  trailer_air:'Клапан|Шланг|Фитинг|Ресивер|Соединительная головка|Кран растормаживания',
+  trailer_wheels:'Ступица|Подшипник|Колпак|Шпилька|Гайка|Диск|Шина',
+  socket:'Розетка EBS|Розетка 7|Розетка 15|Крышка розетки',
+  plug:'Вилка|Штекер|Колодка|Контакт|Корпус разъёма|Переходник',
+  cable:'Перекидка|Кабель EBS|Силовой кабель|Провод|Жгут|Гофра',
+  light:'Фара|Лампа|Фонарь|Прожектор|Маяк|Подсветка',
+  fuse:'Предохранитель|Держатель|Блок предохранителей|Плавкая вставка',
+  air:'Компрессор|Осушитель пневматики в сборе|Картридж осушителя пневматики|Шланг|Фитинг|Клапан|Манометр',
+  seals:'Прокладка|Сальник|Манжета|Уплотнительное кольцо|Герметик',
+  tools:'Ключ|Домкрат|Головка|Съёмник|Трос|Упор|Мультиметр|Фонарь ручной',
+  kit:'Набор инструмента|Набор предохранителей|Набор ламп|Ремкомплект',
+  other:'Крепёж|Хомут|Стяжка|Изолента|Очиститель',
+};
+const cleanSection=(value:string)=>value.toLowerCase().replace(/ё/g,'е').trim();
+function matchSection(key:string,title:string,input:string){
+  const text=cleanSection(title+' '+(sectionHints[key]??'')+' '+(sectionTypes[key]??''));
+  return cleanSection(input).split(/\s+/).every(word=>text.includes(word));
+}
+
+function OfferHint({state,failed,loading}:{state?:string;failed:boolean;loading:boolean}){
+  if(!state&&!failed&&!loading)return null;
+  return <span className="note" role="status">{loading?'Проверяем склад поставщика…':
+    state==='available'?'Поставщик подтвердил остаток. Срок уточняется.':
+    state==='unavailable'?'У поставщика сейчас нет остатка.':'Остаток поставщика пока не подтверждён.'}</span>;
+}
+
+function GalleryCover({id,imageId,category}:{id:string;imageId:string;category:string}){
+  const node=useRef<HTMLSpanElement>(null);
+  const [visible,setVisible]=useState(false);
+  useEffect(()=>{
+    if(!node.current||!window.IntersectionObserver){setVisible(true);return;}
+    const watcher=new IntersectionObserver(rows=>{
+      if(rows.some(row=>row.isIntersecting)){setVisible(true);watcher.disconnect();}
+    });
+    watcher.observe(node.current);
+    return ()=>watcher.disconnect();
+  },[]);
+  return <span ref={node} className="shop-cover">{visible?<GalleryPhoto productId={id}
+    image={{id:imageId,angle:'other',width:56,height:56}} compact/>:<PartIcon kind={category}/>}</span>;
+}
 function CatalogThumb({ product }: { product: any }) {
   const src = product.hasPhoto ? photoUrl(product) : '';
   const [failedSrc, setFailedSrc] = useState('');
-  return <div style={{ width: 56, height: 56, borderRadius: 12, background: 'var(--bg-2)',
+  return <div className="shop-thumb" style={{ width: 56, height: 56, borderRadius: 12, background: 'var(--bg-2)',
     display: 'grid', placeItems: 'center', overflow: 'hidden', fontSize: 22 }}>
     {src && failedSrc !== src
       ? <img src={src} alt="" loading="lazy" decoding="async" width={56} height={56}
           onError={() => setFailedSrc(src)} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
-      : <span aria-hidden="true">🔧</span>}
+      : product.galleryId?<GalleryCover key={product.galleryId} id={product.id} imageId={product.galleryId} category={product.category}/>
+      : <PartIcon kind={product.category}/>}
   </div>;
 }
 
-function GalleryPhoto({productId,image,admin=false,onReady,sourcePath}:{productId:string;image:GalleryImage;admin?:boolean;onReady?:()=>void;sourcePath?:string}){
+function GalleryPhoto({productId,image,admin=false,onReady,sourcePath,compact=false}:{compact?:boolean;productId:string;image:GalleryImage;admin?:boolean;onReady?:()=>void;sourcePath?:string}){
   const [url,setUrl]=useState<string|null>(null),[error,setError]=useState(''),[retry,setRetry]=useState(0);
   const token=getToken(),epoch=getSessionEpoch();
   useEffect(()=>{
@@ -182,6 +297,7 @@ function GalleryPhoto({productId,image,admin=false,onReady,sourcePath}:{productI
     window.addEventListener('traksos-auth-session-change',invalidate);
     return ()=>{alive=false;controller.abort();if(objectUrl)URL.revokeObjectURL(objectUrl);window.removeEventListener('traksos-auth-session-change',invalidate);};
   },[productId,image.id,admin,token,epoch,retry,sourcePath]);
+  if(compact)return url?<img src={url} alt="Фото детали" width={56} height={56} style={{objectFit:'contain'}}/>:<PartIcon kind="part"/>;
   return url?<img src={url} alt={galleryAngles[image.angle]} onLoad={onReady} style={{width:'100%',maxHeight:340,objectFit:'contain',borderRadius:8}}/>
     :<div className="stack"><Loading error={error||null}/>{error&&<button type="button" className="btn ghost small" onClick={()=>setRetry(x=>x+1)}>Повторить загрузку фото</button>}</div>;
 }
@@ -217,16 +333,102 @@ function ProductTechnicalDetails({id,open}:{id:string;open:boolean}){
  ['В комплекте',a.includedItems?.join(', ')],['Не входит в комплект',a.excludedItems?.join(', ')],
  ['Ответный разъём',a.matingConnector],['Примечание',a.notes],
  ];
- return <div className="stack" style={{gap:4}}>{rows.filter(([,v])=>v!==undefined&&v!==null&&v!=='').map(([label,v])=><span key={label} className="note"><b>{label}:</b> {String(v)}</span>)}<small className="note">Остальные параметры неизвестны. Применимость к конкретной машине проверяется отдельно.</small></div>;
+ return <div className="stack journey-specs">{rows.filter(([,v])=>v!==undefined&&v!==null&&v!=='').map(([label,v])=><span key={label} className="note"><b>{label}:</b> {String(v)}</span>)}<small className="note">Остальные параметры неизвестны. Применимость к конкретной машине проверяется отдельно.</small></div>;
 }
-export function Shop({renderPartsAssistant}:{renderPartsAssistant?:(vehicle:PartVehicleContext|undefined,key:string)=>ReactNode}={}) {
-  const params = partsContext();
+function BuyerCard(){
+  const {me}=useMe();
+  if(!me)return null;
+  const title=me.owner_id ? 'Заказ для автопарка' : me.company_name || me.name || 'Мой кабинет';
+  return <div className="shop-account">
+    <span className="note">Покупатель</span>
+    <strong>{title}</strong>
+    {(me.owner_id||me.company_name)&&me.name&&<span className="note">Оформляет {me.name}</span>}
+  </div>;
+}
+
+const canChooseTrailer=(me:ReturnType<typeof useMe>['me'])=>
+  !!me&&!me.owner_id&&me.roles.includes('client')&&!me.roles.includes('driver');
+
+function GaragePicker({article,selected}:{article:string;selected:string}){
+  const {me}=useMe();
+  const trailersAllowed=canChooseTrailer(me);
+  const vehicles=useShopPrivateLoad<any[]>(()=>get('/api/vehicles'),[]);
+  const trailers=useShopPrivateLoad<{items:any[]}>(()=>trailersAllowed
+    ?get('/api/me/mini-trailers'):Promise.resolve({items:[]}),[trailersAllowed]);
+  const availableVehicles=vehicles.data??[];
+  const availableTrailers=(trailers.data?.items??[]).filter(t=>!t.archived_at);
+  const known=availableVehicles.some(v=>selected==='?vehicleId='+encodeURIComponent(v.id))||
+    availableTrailers.some(v=>selected==='?trailerId='+encodeURIComponent(v.id));
+  const options=(rows:any[],kind:string)=>rows.map(v=>
+    <option key={v.id} value={kind+'='+encodeURIComponent(v.id)}>
+      {[v.brand,v.model,v.year,v.plate||v.trailer_plate].filter(Boolean).join(' · ') || 'Без названия'}
+    </option>);
+  return <div className="stack">
+    <select className="field" aria-label="Техника из гаража" value={selected.slice(1)}
+      onChange={e=>{
+        const next=new URLSearchParams(e.target.value);
+        if(article)next.set('article',article);
+        go('shop/parts'+(next.toString()?'?'+next.toString():''));
+      }}>
+      <option value="">Без привязки к технике</option>
+      {selected&&!known&&<option disabled value={selected.slice(1)}>Техника из ссылки</option>}
+      <optgroup label="Машины">{options(availableVehicles,'vehicleId')}</optgroup>
+      {trailersAllowed&&<optgroup label="Прицепы">{options(availableTrailers,'trailerId')}</optgroup>}
+    </select>
+    {vehicles.error&&<button className="btn ghost small" onClick={vehicles.reload}>Повторить загрузку машин</button>}
+    {trailers.error&&<button className="btn ghost small" onClick={trailers.reload}>Повторить загрузку прицепов</button>}
+    <a className="note" href="#/garage">Открыть гараж</a>
+  </div>;
+}
+
+function ShopEntrance(){
+  const [cart]=useCart();
+  const count=Object.values(cart).reduce((a,b)=>a+b,0);
+  return <main className="shop-buyer shop-entrance">
+    <div className="shop-heading shop-title">
+      <a href="#/">← На рабочий стол</a>
+      <a href="#/shop/cart">Корзина · {count}</a>
+    </div>
+    <div className="shop-portals">
+      <a className="shop-portal" href="#/shop/parts">
+        <img alt="" src="feature-art/traksos-feature-parts-desktop-20261122.webp"/>
+        <div><h2>Магазин</h2>
+          <p>Запчасти для грузовиков и прицепов, расходники и инструменты</p>
+          <span>Открыть каталог <b aria-hidden="true">→</b></span>
+        </div>
+      </a>
+      <a className="shop-portal shop-lab" href="#/shop/traksos">
+        <img alt="" src="feature-art/traksos-feature-tech-desktop-20261122.webp"/>
+        <div><h2>Магазин и разработки TrakSOS</h2>
+          <p>Наши устройства и полезные решения для водителей и мастеров</p>
+          <span>Смотреть разработки <b aria-hidden="true">→</b></span>
+        </div>
+      </a>
+    </div>
+    <a className="shop-purchases" href="#/shop/history">Мои покупки <span aria-hidden="true">→</span></a>
+  </main>;
+}
+
+type ShopProps={renderPartsAssistant?:(vehicle:PartVehicleContext|undefined,key:string)=>ReactNode};
+export function Shop(props:ShopProps={}) {
+  const path=location.hash.split('?')[0];
+  const params=partsContext();
+  if((path==='#/shop'||path==='#/shop/')&&!partsContextSuffix(params)&&!params.has('article'))return <ShopEntrance/>;
+  const lab=path==='#/shop/traksos';
+  return <ShopCatalog key={lab?'lab':'parts'} {...props} lab={lab}/>;
+}
+
+function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
+  const {me,mode}=useMe();
+  const [choosing,setChoosing]=useState(false);
+  const params = lab?new URLSearchParams():partsContext();
   const contextBookingId = params.get('bookingId');
   const contextTrailerId = contextBookingId ? null : params.get('trailerId');
   const contextVehicleId = contextBookingId || contextTrailerId ? null : params.get('vehicleId');
   const contextSuffix = partsContextSuffix(params);
+  useEffect(()=>setChoosing(false),[contextSuffix]);
   const contextualVehicle = useShopPrivateLoad<{vehicle:any}>(async () => ({
-    vehicle: contextBookingId ? (await get('/api/bookings/' + encodeURIComponent(contextBookingId)))?.vehicle ?? null
+    vehicle: contextBookingId ? await get('/api/bookings/' + encodeURIComponent(contextBookingId)).then(b=>b?.trailer??b?.vehicle??null)
       : contextTrailerId ? (await get('/api/me/mini-trailers')).items?.find((t:any)=>t.id===contextTrailerId&&!t.archived_at)??null
       : contextVehicleId ? (await get<any[]>('/api/vehicles')).find((v:any) => v.id === contextVehicleId) ?? null
       : null,
@@ -240,14 +442,14 @@ export function Shop({renderPartsAssistant}:{renderPartsAssistant?:(vehicle:Part
   const c = useShopPrivateLoad<any>(() => get('/api/shop?light=1'), []);
   const contextualBanner = (contextBookingId || contextVehicleId || contextTrailerId) && (
     <section className="card col" aria-label="Подбор запчастей для техники">
-      <b>{contextBookingId ? 'Запчасти для ремонтной заявки СТО' : contextTrailerId ? 'Запчасти для прицепа' : 'Запчасти для моей техники'}</b>
+      {(!c.data?.enabled||contextBookingId)&&<b>{contextBookingId ? 'Запчасти для ремонтной заявки СТО' : contextTrailerId ? 'Запчасти для прицепа' : 'Запчасти для моей техники'}</b>}
       <span className="note" role="status">{contextualVehicle.error
         ? contextTrailerId ? 'Не удалось проверить данные прицепа.' : 'Не удалось проверить данные машины.'
         : !contextualVehicle.data ? contextTrailerId ? 'Проверяем данные прицепа…' : 'Проверяем данные автомобиля…'
         : !vehicle ? contextTrailerId ? 'Прицеп недоступен. Выберите другой прицеп в гараже.' : 'Машина недоступна. Выберите другую машину в гараже.'
         : vehicleLabel || (contextTrailerId ? 'Прицеп из гаража' : 'Автомобиль из заявки')}</span>
       {contextualVehicle.error && <button type="button" className="btn ghost small" onClick={contextualVehicle.reload}>{contextTrailerId ? 'Повторить проверку прицепа' : 'Повторить проверку машины'}</button>}
-      {c.data?.enabled && vehicle && <span className="note">Поиск не подтверждает совместимость и не добавляет деталь автоматически в ремонт. Проверяйте применяемость по VIN и агрегату.</span>}
+      {c.data?.enabled && vehicle && <span className="note">Только детали с подтверждённой применяемостью.{contextBookingId?' Детали не добавляются в ремонт автоматически.':''}</span>}
       {contextBookingId ? <a className="note" href={'#/booking/'+encodeURIComponent(contextBookingId)}>К заявке СТО</a>
         : hasGarageContext
           ? <a className="note" href={'#/garage/'+garageKey}>{contextTrailerId ? 'К карточке прицепа' : 'К карточке машины'}</a>
@@ -255,12 +457,22 @@ export function Shop({renderPartsAssistant}:{renderPartsAssistant?:(vehicle:Part
     </section>
   );
   const [cart, setCart] = useCart();
-  const [cat, setCat] = useState('all');
+  const [inStock,setInStock]=useState(false);
+  const [panel,setPanel]=useState<'filters'|'catalog'|null>(null);
+  const results=useRef<HTMLDivElement>(null);
+  const [groupId,setGroupId]=useState('');
+  const [sectionTerm,setSectionTerm]=useState('');
+  const [cat, setCat] = useState(lab?'traksos':'all');
   const [galleryProduct,setGalleryProduct]=useState<string|null>(null);
   const [technical,setTechnical]=useState(emptyTechnical);
   const [expandedTechnical,setExpandedTechnical]=useState<string|null>(null);
   const technicalQuery=new URLSearchParams(Object.entries(technical).filter(([,v])=>v!=='')).toString();
   const technicalActive=!!technicalQuery;
+  const scoped=!!contextSuffix;
+  const liveOnly=scoped||lab||technicalActive||inStock;
+  const targetQuery=scoped?'&'+contextSuffix.slice(1):'';
+  const selectCategory=(key:string)=>{setCat(lab?'traksos':key);setSectionTerm('');setPage(0);setPanel(null);};
+  const clearFilters=()=>{selectCategory('all');setTechnical(emptyTechnical());setInStock(false);};
   useEffect(()=>setExpandedTechnical(null),[cat,technicalQuery]);
   const rawArticle = params.get('article') ?? '';
   const article = /^[A-Za-z0-9][A-Za-z0-9 ._/-]{1,39}$/.test(rawArticle) ? rawArticle : '';
@@ -273,18 +485,21 @@ export function Shop({renderPartsAssistant}:{renderPartsAssistant?:(vehicle:Part
       make:textPart(vehicle.brand),model:textPart(vehicle.model),
       year:/^\d{4}$/.test(String(vehicle.year??''))?String(vehicle.year):'',
     }:undefined;
-  const assistant=!params.has('article')&&renderPartsAssistant?.(
-    garagePartVehicle,JSON.stringify([contextVehicleId,contextTrailerId,contextBookingId,garagePartVehicle]));
+
   const searchField=useRef<HTMLInputElement>(null);
   const [term, setTerm] = useState(article);
   const [debouncedTerm, setDebouncedTerm] = useState(article);
   const vinTyped=shopSearchContainsVin(term);
   const jargon=resolveTruckShopJargon(term);
   const clarification=jargon?.kind==='clarify'?jargon:null;
-  const safeSearch=!vinTyped&&!shopSearchContainsVin(debouncedTerm)&&!clarification&&resolveTruckShopJargon(debouncedTerm)?.kind!=='clarify';
+  const safeSearch=term===debouncedTerm&&!vinTyped&&!shopSearchContainsVin(debouncedTerm)&&!clarification&&resolveTruckShopJargon(debouncedTerm)?.kind!=='clarify';
   const chooseJargon=(query:string)=>{setTerm(query);setDebouncedTerm(query);setPage(0);searchField.current?.focus({preventScroll:true});};
   useEffect(() => { setTerm(article);setDebouncedTerm(article);setPage(0); }, [article]);
   const [page, setPage] = useState(0);
+  const assistant=!lab&&!params.has('article')&&(!scoped||vehicle)&&renderPartsAssistant?.(
+    scoped?{...(garagePartVehicle??{make:'',model:'',year:''}),searchCatalog:(q:string)=>{
+      clearFilters();chooseJargon(q);searchField.current?.scrollIntoView({block:'center'});
+    }}:undefined,JSON.stringify([contextVehicleId,contextTrailerId,contextBookingId,garagePartVehicle]));
   const [offlineVersion, setOfflineVersion] = useState(0);
   const [offlineNote, setOfflineNote] = useState('');
   const { busy: syncing, run: runSync } = useAction();
@@ -292,19 +507,31 @@ export function Shop({renderPartsAssistant}:{renderPartsAssistant?:(vehicle:Part
     const t = setTimeout(() => { setDebouncedTerm(term); setPage(0); }, 280);
     return () => clearTimeout(t);
   }, [term]);
-  const search = useShopPrivateLoad<any>(() => c.data?.enabled && !example && safeSearch
-    ? get<any>(`/api/shop/search?q=${encodeURIComponent(debouncedTerm)}&category=${encodeURIComponent(cat)}&page=${page}&${technicalQuery}`).then(result=>{if(technicalActive&&result.technicalFilterVersion!==1)throw new Error('Сервер пока не поддерживает технические фильтры');return result;})
+  const readyForSearch=!scoped||!!vehicle;
+  const search = useShopPrivateLoad<any>(() => c.data?.enabled && !example && safeSearch && readyForSearch
+    ? get<any>(`/api/shop/search?q=${encodeURIComponent(debouncedTerm)}&category=${encodeURIComponent(cat)}&page=${page}&includeKits=1${targetQuery}&${technicalQuery}${inStock?'&inStock=1':''}`).then(result=>{
+        if(scoped&&(result.fitmentVersion!==1||!Array.isArray(result.items)||result.items.some((p:any)=>p.fitConfirmed!==true)))
+          throw new Error('Сервер не подтвердил применяемость. Список скрыт.');
+        if(technicalActive&&result.technicalFilterVersion!==1)throw new Error('Сервер пока не поддерживает технические фильтры');
+        if(inStock&&result.inStockOnly!==true)throw new Error('Не удалось проверить наличие. Снимите фильтр или повторите поиск.');
+        return result;
+      })
     : Promise.resolve({ items: [], total: 0, page: 0, limit: 24 }),
-    [c.data?.enabled, cat, debouncedTerm, page, example,technicalQuery,safeSearch], (e) => e.type === 'shop');
-  const local = useLoad(() => safeSearch?searchOfflineParts(debouncedTerm, cat):Promise.resolve([]), [debouncedTerm, cat, offlineVersion,safeSearch]);
-  const localRefs = useLoad(() => safeSearch?searchOfflineReferences(debouncedTerm, cat):Promise.resolve([]), [debouncedTerm, cat, offlineVersion,safeSearch]);
+    [c.data?.enabled, cat, debouncedTerm, page, example,technicalQuery,inStock,safeSearch,contextSuffix,readyForSearch], (e) => e.type === 'shop');
+  const offerIds=search.data?.offersEnabled&&safeSearch&&readyForSearch&&!lab&&(cat!=='all'||debouncedTerm.trim())
+    ?search.data.items.slice(0,24).map((p:any)=>p.id).join(','):'';
+  const supply=useShopPrivateLoad<{offers:Array<{id:string;stock:string}>}>(()=>offerIds
+    ?get('/api/shop/availability?ids='+encodeURIComponent(offerIds)+targetQuery)
+    :Promise.resolve({offers:[]}),[offerIds,contextSuffix]);
+  const local = useLoad(() => safeSearch&&!liveOnly?searchOfflineParts(debouncedTerm, cat):Promise.resolve([]), [debouncedTerm, cat, offlineVersion,safeSearch,liveOnly]);
+  const localRefs = useLoad(() => safeSearch&&!liveOnly?searchOfflineReferences(debouncedTerm, cat):Promise.resolve([]), [debouncedTerm, cat, offlineVersion,safeSearch,liveOnly]);
   // A separate small result set for reviewed reference entries without live pricing.
   // Do not fetch it before a search/category selection or while the shop is closed.
   const references = useShopPrivateLoad<any>(() =>
-    c.data?.enabled && !example && safeSearch && !technicalActive && (debouncedTerm.trim() || cat !== 'all')
+    c.data?.enabled && !example && safeSearch && !liveOnly && (debouncedTerm.trim() || cat !== 'all')
       ? get(`/api/shop/catalog/search?q=${encodeURIComponent(debouncedTerm)}&category=${encodeURIComponent(cat)}`)
       : Promise.resolve({ enabled: false, items: [], total: 0 }),
-    [c.data?.enabled, debouncedTerm, cat, example,technicalActive,safeSearch]);
+    [c.data?.enabled, debouncedTerm, cat, example,liveOnly,safeSearch,contextSuffix]);
   if(example) return <main className="track-shop-home"><section className="card hi" aria-label="Учебный переход в магазин"><h1>Проверка поиска по артикулу</h1><p>Учебный артикул: <code>{article}</code></p><p>Это пример. Наличие и цена не запрашиваются.</p><a className="btn ghost small" href="#/techbase/master">Назад в ТехБазу</a></section></main>;
   const d = c.data;
   if (!d) return <main><Loading error={c.error} />
@@ -313,7 +540,8 @@ export function Shop({renderPartsAssistant}:{renderPartsAssistant?:(vehicle:Part
   const count = Object.values(cart).reduce((a, b) => a + b, 0);
   const add = (id: string) => setCart({ ...cart, [id]: Math.min(99, (cart[id] ?? 0) + 1) });
   if (!d.enabled) return (
-    <main className="track-shop-home">
+    <main className="track-shop-home shop-buyer journey">
+      <a href="#/shop">← К разделам</a>
       <section className="card hi" aria-label="Статус магазина">
         <h1>{d.closedTitle || 'Каталог запчастей пока закрыт'}</h1>
         <span className="note">{d.closedText}</span>
@@ -324,32 +552,117 @@ export function Shop({renderPartsAssistant}:{renderPartsAssistant?:(vehicle:Part
       {assistant}
     </main>
   );
-  const kits = !safeSearch||technicalActive?[]:d.products.filter((p: any) => p.isKit);
   const groups = (d.categoryGroups ?? []) as { id: string; title: string; categories: string[] }[];
+  const query=term.trim().toLowerCase().replace(/ё/g,'е');
+  const suggestions=!lab&&query.length>=3&&!vinTyped&&!clarification
+    ? Object.entries(d.categories as Record<string,string>).filter(([key,title])=>
+        key!=='traksos'&&key!==cat&&matchSection(key,title,query)).slice(0,4)
+    : [];
+  const filtered=technicalActive||inStock||(!lab&&cat!=='all');
+  const sections=groups.filter(g=>!groupId||sectionTerm||g.id===groupId).map(g=>({
+    ...g,categories:g.categories.filter(k=>matchSection(k,d.categories[k]??k,sectionTerm))
+  })).filter(g=>g.categories.length);
+  const cartSuffix=lab?'?section=traksos':contextSuffix;
+  const browse=!lab&&!term&&groups.length>0;
+  const root=browse&&cat==='all'&&panel!=='catalog';
+  const returnToGroups=()=>{setGroupId('');selectCategory('all');chooseJargon('');searchField.current?.blur();};
+  const openGroup=(id:string)=>{setSectionTerm('');setGroupId(id);setCat('all');setPanel('catalog');setTerm('');setDebouncedTerm('');setPage(0);};
+  const topOfCatalog=()=>requestAnimationFrame(()=>window.scrollTo({top:0,behavior:'instant'}));
   const items: any[] = (safeSearch?search.data?.items:[]) ?? [];
   return (
-    <main className="track-shop-home">
-      <div className="track-shop-hero"><span className="track-shop-eyebrow">TRAKSOS · ЗАПЧАСТИ ДЛЯ ГРУЗОВИКОВ</span><h1>Найдём нужную деталь</h1><p>Удобный поиск по названию и артикулу, наличие, аналоги и история покупок.</p><span className="track-shop-gear" aria-hidden="true"/></div>
-      {contextualBanner}
-      {!contextVehicleId&&!contextTrailerId&&!contextBookingId&&<a className="note" href="#/garage">Выбрать машину в гараже</a>}
-      <div className="between" style={{ alignItems: 'flex-start' }}>
-        <div><h1>Магазин</h1><div className="sub">{d.note}</div></div>
-        <button className="bell" aria-label={`Корзина, товаров: ${count}`} onClick={() => go('shop/cart' + contextSuffix)} style={{ position: 'relative' }}>
-          🛒{count > 0 && <span className="badge">{count}</span>}
+    <main className="track-shop-home shop-buyer">
+      <div className="shop-heading shop-title">
+        <a href="#/shop">← К разделам</a>
+        <a href={historyHref}>{hasGarageContext?'Покупки по технике':'Мои покупки'}</a>
+      </div>
+      {!lab&&<h1 className="shop-accessible-title">Магазин запчастей</h1>}
+      {lab&&<section className="shop-ideas">
+        <h1>Магазин и разработки TrakSOS</h1>
+        <div className="journey-hero"><div><small>Идея устройства</small>
+          <h2>Отключение массы с кнопки</h2>
+          <p>Управление из кабины. Пока не продаётся.</p>
+        </div><ShopArt kind="lab"/></div>
+      </section>}
+      <div className="shop-dock">
+        <form className="shop-find" role="search" onSubmit={e=>{
+          e.preventDefault();setPanel(null);setDebouncedTerm(term);setPage(0);searchField.current?.blur();
+          if(!clarification&&!vinTyped)results.current?.scrollIntoView({block:'start'});
+        }}>
+          <button type="submit" aria-label="Показать результаты"><PartIcon kind="search"/></button>
+          <input ref={searchField} type="search" aria-label="Поиск запчастей по названию или артикулу"
+            placeholder="Название или артикул" enterKeyHint="search" value={term} onChange={e=>{setTerm(e.target.value);setPanel(null);}}/>
+        </form>
+        <button type="button" className="shop-basket" aria-label={`Корзина, товаров: ${count}`} onClick={()=>go('shop/cart'+cartSuffix)}>
+          <PartIcon kind="cart"/><span>Корзина</span><b>{count}</b>
         </button>
       </div>
-      <input ref={searchField} className="field" type="search" aria-label="Поиск запчастей по названию или артикулу"
-        placeholder="Название, артикул или производитель" value={term} onChange={(e) => setTerm(e.target.value)} />
-      {vinTyped?<p className="note" role="status">Для поиска по машине <a href="#/garage">выберите её в гараже</a>. VIN не отправляется как название детали.</p>:
-      <span className="note">Ищите по названию и номеру детали. Например, «перекидка». Можно выбрать категорию без артикула.</span>}
+      <section className="shop-mast" aria-label="Покупатель и техника">
+        <div className="shop-heading">
+          <BuyerCard/>
+          <div className="shop-links">
+            {!lab&&!contextBookingId&&mode==='client'&&me&&<button className="btn ghost small" type="button"
+              aria-expanded={choosing} onClick={()=>setChoosing(!choosing)}>
+              {choosing?'Скрыть выбор':garageKey?'Сменить технику':'Выбрать технику'}
+            </button>}
+          </div>
+        </div>
+        {choosing&&!contextBookingId&&mode==='client'&&<GaragePicker article={article} selected={contextSuffix}/>}
+        {contextualBanner}
+        {d.note&&<span className="note">{d.note}</span>}
+      </section>
+      {scoped&&<button className="parts-back" type="button" onClick={()=>go('shop/parts')}>Показать запчасти для всей техники</button>}
+      {vinTyped&&<p className="note" role="status">Для поиска по машине <a href="#/garage">выберите её в гараже</a>. VIN не отправляется как название детали.</p>}
+      {suggestions.length>0&&<div className="row shop-suggest" aria-label="Подходящие разделы">
+        {suggestions.map(([key,title])=><button type="button" className="chip" key={key}
+          onClick={()=>{selectCategory(key);chooseJargon('');}}>В раздел «{title}» →</button>)}
+      </div>}
       {clarification&&!vinTyped&&<section className="card stack" aria-label="Уточнение названия детали">
         <p role="status">{clarification.message}</p>
         <div className="row" style={{flexWrap:'wrap'}}>{clarification.choices.map(choice=>
           <button key={choice.query} type="button" className="btn ghost small" onClick={()=>chooseJargon(choice.query)}>{choice.label}</button>)}</div>
       </section>}
-      {assistant}
-      <details className="card">
-        <summary>Технические фильтры{technicalActive?' · включены':''}</summary>
+      {root&&<section className="parts-departments" aria-label="Разделы каталога">
+        <h2>Каталог запчастей</h2>
+        <div>{groups.map(group=><button type="button" key={group.id} aria-label={sectionLabels[group.id]??group.title}
+          onClick={()=>{openGroup(group.id);topOfCatalog();}}>
+          <span><strong>{sectionLabels[group.id]??group.title}</strong><small>{groupCopy[group.id]}</small></span>
+          <CategoryArt item={group.id}/>
+        </button>)}</div>
+      </section>}
+      {panel==='catalog'&&<section className="parts-browser" aria-label="Каталог запчастей">
+        <button type="button" className="parts-back" onClick={()=>{returnToGroups();topOfCatalog();}}>← Каталог запчастей</button>
+        <input aria-label="Найти раздел" className="field" placeholder="Найти раздел или деталь" type="search"
+          value={sectionTerm} onChange={e=>setSectionTerm(e.target.value)}/>
+        {!sections.length&&<button className="btn small" onClick={()=>{selectCategory('all');chooseJargon(sectionTerm);}}>Искать среди товаров</button>}
+        {sections.map(group=><div key={group.id}>
+          <h2>{group.title}</h2>
+          <div className="parts-grid">
+            {group.categories.map(key=><button key={key} type="button" aria-label={d.categories[key]}
+              onClick={()=>{setGroupId(group.id);selectCategory(key);topOfCatalog();}}>
+              <CategoryArt item={key}/><strong>{d.categories[key]}</strong>
+            </button>)}
+          </div>
+        </div>)}
+      </section>}
+      {!lab&&cat!=='all'&&panel!=='catalog'&&<section className="parts-types">
+        <button className="parts-back" type="button" onClick={()=>{openGroup(groups.find(g=>g.categories.includes(cat))?.id??'');topOfCatalog();}}>← К узлам</button>
+        <h2>{d.categories[cat]}</h2>
+        {sectionTypes[cat]&&(!term?<div>{sectionTypes[cat].split('|').map(type=>
+          <button type="button" key={type} onClick={()=>{setTerm(type);setDebouncedTerm(type);setPage(0);topOfCatalog();}}>
+            {type}<span aria-hidden="true">›</span>
+          </button>)}</div>:<button className="parts-back" type="button" onClick={()=>{setTerm('');setDebouncedTerm('');setPage(0);}}>Все типы деталей</button>)}
+        {!term&&<button className="parts-show" type="button" onClick={()=>results.current?.scrollIntoView({block:'start'})}>Все товары раздела ↓</button>}
+      </section>}
+      {panel!=='catalog'&&<>
+      <div className={lab?'shop-tools shop-tools-lab':'shop-tools'}>
+        {!lab&&<button type="button" onClick={()=>{
+          openGroup('');topOfCatalog();
+        }}>Все разделы</button>}
+        {!lab&&<button type="button" aria-expanded={panel==='filters'} onClick={()=>setPanel(panel==='filters'?null:'filters')}>Фильтры{technicalActive?' •':''}</button>}
+        <button type="button" aria-pressed={inStock} onClick={()=>{setInStock(!inStock);setPage(0);}}>В наличии</button>
+      </div>
+      {panel==='filters'&&<section className="card">
+        <b>Технические фильтры</b>
         <div className="grid2" style={{marginTop:8}}>
           <Field label="Напряжение"><select className="field" value={technical.voltage} onChange={e=>{setTechnical(x=>({...x,voltage:e.target.value}));setPage(0);}}><option value="">Любое</option>{[5,12,24,48].map(v=><option key={v} value={v}>{v} В</option>)}</select></Field>
           <Field label="Количество контактов"><select className="field" value={technical.contactCount} onChange={e=>{setTechnical(x=>({...x,contactCount:e.target.value}));setPage(0);}}><option value="">Любое</option>{[1,2,3,4,5,6,7,8,9,10,12,13,15,16,24,32].map(v=><option key={v} value={v}>{v}</option>)}</select></Field>
@@ -358,50 +671,14 @@ export function Shop({renderPartsAssistant}:{renderPartsAssistant?:(vehicle:Part
         </div>
         <span className="note">Показываются только детали с указанными параметрами. Неизвестные характеристики, справочные и сохранённые офлайн позиции не считаются совпадениями.</span>
         {technicalActive&&<button className="btn ghost small" onClick={()=>{setTechnical(emptyTechnical());setPage(0);}}>Сбросить технические фильтры</button>}
-      </details>
-      <div className="row" style={{ alignItems: 'center', gap: 8 }}>
-        <button className="btn ghost small" disabled={syncing} onClick={async () => {
-          const result = await runSync(async () => {
-            setOfflineNote('');
-            return syncShopOfflineIndexes(syncOfflineParts, syncOfflineReferences);
-          }, null);
-          if (typeof result === 'string') {
-            setOfflineVersion((n) => n + 1);
-            setOfflineNote(result);
-          }
-        }}>{syncing ? 'Сохраняем…' : 'Сохранить справочник для слабого интернета'}</button>
+        <button className="btn small" onClick={()=>setPanel(null)}>Показать товары</button>
+      </section>}
+      <div className="shop-heading shop-results" ref={results}>
+        <strong role="status">{term!==debouncedTerm?'Ищем…':safeSearch&&search.data?
+          (lab?'Устройства':cat==='all'?'Товары':d.categories[cat])+' · '+search.data.total:'Подбор деталей'}</strong>
+        {(term||filtered)&&<button className="btn ghost small" onClick={()=>{clearFilters();chooseJargon('');}}>Сбросить поиск</button>}
       </div>
-      {offlineNote && <span className="note" role="status">{offlineNote}</span>}
-      {kits.map((p: any) => (
-        <div key={p.id} className="card hi">
-          <span className="label" style={{ color: 'var(--accent)' }}>Набор</span>
-          <div className="row" style={{ flexWrap: 'nowrap', alignItems: 'flex-start' }}>
-            {p.hasPhoto && <Thumb p={p} size={72} />}
-            <div className="stack" style={{ gap: 4 }}><b style={{ fontSize: 17 }}>{p.name}</b>{(p.description || p.spec) && <span className="note">{p.description || p.spec}</span>}</div>
-          </div>
-          <div className="between"><b>{rub(p.price)}</b><button className="btn small" onClick={() => add(p.id)}>{cart[p.id] ? `В корзине · ${cart[p.id]}` : 'В корзину'}</button></div>
-          <span className={`pill ${p.inStock ? 'good' : ''}`} style={{ alignSelf: 'flex-start' }}>{p.inStock ? 'в наличии' : `под заказ · от ${p.leadDays} дн.`}</span>
-        </div>
-      ))}
-      <div className="card stack" style={{ gap: 10 }}>
-        <div className="between">
-          <b>Каталог запчастей</b>
-          <button type="button" className="btn ghost small" onClick={() => { setCat('all'); setPage(0); }}>Все категории</button>
-        </div>
-        {cat !== 'all' && <span className="pill good" style={{ alignSelf: 'flex-start' }}>Раздел: {d.categories[cat] ?? cat}</span>}
-        {groups.map((group) => (
-          <details key={group.id} className="stack" style={{ gap: 8 }}>
-            <summary style={{ cursor: 'pointer', fontWeight: 600 }}>{group.id === 'truck' ? '🚚 ' : group.id === 'trailer' ? '🚛 ' : '🔧 '}{group.title}</summary>
-            <div className="row" style={{ gap: 8, paddingTop: 8 }}>
-              {group.categories.map((key) => (
-                <button key={key} type="button" className="chip" aria-pressed={cat === key}
-                  onClick={() => { setCat(key); setPage(0); }}>{d.categories[key]}</button>
-              ))}
-            </div>
-          </details>
-        ))}
-      </div>
-      {!safeSearch?null:!technicalActive && !search.data && search.error && ((local.data?.length ?? 0) + (localRefs.data?.length ?? 0)) > 0 ? (
+      {!readyForSearch?<p className="note" role="status">Общая выдача скрыта, пока не проверена карточка.</p>:!safeSearch?null:!liveOnly && !search.data && search.error && ((local.data?.length ?? 0) + (localRefs.data?.length ?? 0)) > 0 ? (
         <div className="stack">
           <span className="note">Нет связи с каталогом. Показываем сохранённые названия и артикулы без цен и наличия. Для заказа нужен интернет.</span>
           {(local.data ?? []).map((p) => <div key={p.id} className="card" style={{ padding: 12 }}>
@@ -414,29 +691,64 @@ export function Shop({renderPartsAssistant}:{renderPartsAssistant?:(vehicle:Part
             <span className="pill" style={{ alignSelf: 'flex-start' }}>Справочник · цена уточняется</span>
           </div>)}
         </div>
-      ) : !search.data ? <Loading error={search.error} /> : !items.length ? (
-        <div className="empty">{references.data?.items?.length ? 'Товаров с подтверждённой ценой не найдено — ниже есть справочные позиции' : term || cat !== 'all' ? 'По вашему запросу пока ничего не найдено' : 'Товары скоро появятся'}</div>
+      ) : !search.data ? <><Loading error={search.error} />
+        {search.error&&<button className="btn ghost small" onClick={search.reload}>Повторить поиск</button>}</> : !items.length ? (
+        <div className="empty">{scoped?'Для этой техники пока нет подтверждённых совпадений по запросу.':references.data?.items?.length ? 'Товаров с подтверждённой ценой не найдено — ниже есть справочные позиции' : filtered || term ? 'По вашему запросу пока ничего не найдено' : 'Товары скоро появятся'}
+          {filtered?<button className="btn small" onClick={clearFilters}>Искать без фильтров</button>
+            :term&&<p>Попробуйте одно слово, например «фонарь», или введите номер детали.</p>}
+        </div>
       ) : (
-        <div className="stack">
+        <div className="shop-products">
           {items.map((p: any) => (
-            <div key={p.id} className="card" style={{ display: 'grid', gridTemplateColumns: '56px minmax(0, 1fr) auto', alignItems: 'start', gap: 12, padding: 12 }}>
-              <CatalogThumb key={p.id} product={p} />
-              <div className="stack" style={{ gap: 2, minWidth: 0, overflowWrap: 'anywhere' }}>
-                <b>{p.name}</b>
-                {(p.brand || p.article) && <span className="note">{[p.brand, p.article].filter(Boolean).join(' · ')}</span>}
-                {p.spec && <span className="note">{p.spec}</span>}
-                <button type="button" className="btn ghost small" aria-expanded={galleryProduct===p.id} onClick={()=>setGalleryProduct(x=>x===p.id?null:p.id)}>Фотографии детали</button>
-                {galleryProduct===p.id&&<ProductGallery key={p.id} productId={p.id}/>}
-                <button className="btn ghost small" aria-expanded={expandedTechnical===p.id} onClick={()=>setExpandedTechnical(x=>x===p.id?null:p.id)}>Характеристики и комплектность</button>
-                {expandedTechnical===p.id&&<ProductTechnicalDetails id={p.id} open/>}
-                <span className="row" style={{ gap: 8, flexWrap: 'wrap' }}><b>{rub(p.price)}</b><span style={{ whiteSpace: 'normal', maxWidth: '100%' }} className={`pill ${p.inStock ? 'good' : ''}`}>{p.inStock ? 'в наличии' : `под заказ · от ${p.leadDays} дн.`}</span></span>
+            <article key={p.id} className="card shop-result">
+              <div className="shop-identity">
+                <button className="journey-zoom" type="button" aria-label={'Посмотреть фото · '+p.name}
+                  aria-expanded={galleryProduct===p.id} onClick={()=>setGalleryProduct(x=>x===p.id?null:p.id)}>
+                  <CatalogThumb product={p}/>
+                </button>
+                <div>
+                  {p.isKit&&<div className="note">Готовый набор</div>}
+                  <b>{p.name}</b>
+                  {scoped&&<div className="shop-fit-ok">✓ Подходит выбранной технике</div>}
+                  <div className="note">{[p.brand,p.article].filter(Boolean).join(' · ')}</div>
+                  {(p.spec||p.isKit&&p.description)&&<div className="note">{p.spec||p.description}</div>}
+                </div>
               </div>
-              <button className="bell" aria-label={`Добавить: ${p.name}`} onClick={() => add(p.id)}>{cart[p.id] ? cart[p.id] : '+'}</button>
-            </div>
+              <div className="shop-info">
+                <button type="button" aria-label="Фотографии детали" aria-expanded={galleryProduct===p.id}
+                  onClick={()=>setGalleryProduct(x=>x===p.id?null:p.id)}>Фото</button>
+                <button type="button" aria-label="Характеристики и комплектность" aria-expanded={expandedTechnical===p.id}
+                  onClick={()=>setExpandedTechnical(x=>x===p.id?null:p.id)}>Характеристики</button>
+              </div>
+              {galleryProduct===p.id&&<>
+                {p.hasPhoto&&<div className="journey-large"><CatalogThumb product={p}/></div>}
+                <ProductGallery key={p.id} productId={p.id}/>
+                {!p.hasPhoto&&!p.galleryId&&p.article&&!shopSearchContainsVin(p.article)&&
+                  <div className="stack">
+                    <span className="note">Фото в интернете не проверены. Сверьте бренд, маркировку и крепления.</span>
+                    <a target="_blank" rel="noopener noreferrer" href={'https://yandex.ru/images/search?text='+encodeURIComponent([p.brand,p.article].filter(Boolean).join(' '))}>Искать по артикулу в Яндекс Картинках ↗</a>
+                    <a target="_blank" rel="noopener noreferrer" href={'https://yandex.ru/search/?text='+encodeURIComponent('site:euroauto.ru '+[p.brand,p.article].filter(Boolean).join(' '))}>Искать на ЕвроАвто через Яндекс ↗</a>
+                  </div>}
+              </>}
+              {expandedTechnical===p.id&&<ProductTechnicalDetails id={p.id} open/>}
+              {offerIds&&!p.inStock&&<OfferHint state={supply.data?.offers.find(x=>x.id===p.id)?.stock} failed={!!supply.error} loading={!supply.data&&!supply.error}/>}
+              <div className="shop-heading shop-buy">
+                <div>
+                  <strong>{rub(p.price)}</strong>
+                  <div className={p.inStock?'shop-ready':'note'}>{p.inStock?'В наличии':p.leadDays?`Под заказ · от ${p.leadDays} дн.`:'Под заказ'}</div>
+                </div>
+                {!cart[p.id]?<button className="btn small" aria-label={`Добавить: ${p.name}`} onClick={()=>add(p.id)}>В корзину</button>:
+                  <div className="shop-step">
+                    <button aria-label={`Уменьшить: ${p.name}`} onClick={()=>setCart({...cart,[p.id]:cart[p.id]-1})}>−</button>
+                    <b aria-live="polite">{cart[p.id]}</b>
+                    <button aria-label={`Добавить: ${p.name}`} disabled={cart[p.id]>=99} onClick={()=>add(p.id)}>+</button>
+                  </div>}
+              </div>
+            </article>
           ))}
         </div>
       )}
-      {safeSearch && !technicalActive && (references.data?.items?.length ?? 0) > 0 && <div className="stack">
+      {safeSearch && !liveOnly && (references.data?.items?.length ?? 0) > 0 && <div className="stack">
         <b>Ещё детали из справочника</b>
         <span className="note">Найдены по номеру или названию, но цена и наличие пока не подтверждены. Эти позиции нельзя заказать без проверки поставщика.</span>
         {references.data.items.map((p: any) => <div key={p.id} className="card" style={{ padding: 12 }}>
@@ -447,13 +759,28 @@ export function Shop({renderPartsAssistant}:{renderPartsAssistant?:(vehicle:Part
       </div>}
       {safeSearch && search.data && search.data.total > search.data.limit && (
         <div className="between">
-          <button className="btn ghost small" disabled={page === 0} onClick={() => setPage((n) => Math.max(0, n - 1))}>Назад</button>
+          <button className="btn ghost small" disabled={page === 0} onClick={()=>{setPage(n=>Math.max(0,n-1));results.current?.scrollIntoView();}}>Назад</button>
           <span className="note">Страница {page + 1} из {Math.ceil(search.data.total / search.data.limit)}</span>
           <button className="btn ghost small" disabled={(page + 1) * search.data.limit >= search.data.total}
-            onClick={() => setPage((n) => n + 1)}>Дальше</button>
+            onClick={()=>{setPage(n=>n+1);results.current?.scrollIntoView();}}>Дальше</button>
         </div>
       )}
-      {count > 0 && <button className="btn" onClick={() => go('shop/cart' + contextSuffix)}>Корзина · {count} шт.</button>}
+      </>}
+      {count > 0 && <button className="btn" onClick={() => go('shop/cart' + cartSuffix)}>Корзина · {count} шт.</button>}
+      {assistant}
+      {!lab&&!scoped&&<div className="row" style={{ alignItems: 'center', gap: 8 }}>
+        <button className="btn ghost small" disabled={syncing} onClick={async () => {
+          const result = await runSync(async () => {
+            setOfflineNote('');
+            return syncShopOfflineIndexes(syncOfflineParts, syncOfflineReferences);
+          }, null);
+          if (typeof result === 'string') {
+            setOfflineVersion((n) => n + 1);
+            setOfflineNote(result);
+          }
+        }}>{syncing ? 'Сохраняем…' : 'Сохранить справочник для слабого интернета'}</button>
+      </div>}
+      {!scoped&&offlineNote && <span className="note" role="status">{offlineNote}</span>}
       <a className="linkrow" href="#/shop/history"><span><b>Мои покупки</b><small>Повторить заказ или подобрать аналоги</small></span><span aria-hidden="true">›</span></a>
     </main>
   );
@@ -571,20 +898,20 @@ function BuyerPhotoUpload({orderId,productId}:{orderId:string;productId:string})
   }finally{lock.current=false;}
  }
  if(!data.data)return <div className="stack"><Loading error={data.error}/>{data.error&&<button className="btn ghost small" onClick={data.reload}>Повторить проверку покупки</button>}</div>;
- return <div className="card stack" style={{padding:10}}>
-  <b>Фото купленной детали · {data.data.items.length}/3</b>
+ return <div className="card stack journey-upload">
+  <div className="journey-hero"><b>Фото купленной детали · {data.data.items.length}/3</b><ShopArt kind="camera"/></div>
   <span className="note">Добровольно. Помогите другим покупателям сравнить деталь, разъём и маркировку. Вознаграждение пока не предусмотрено.</span>
   <BuyerPhotoList items={data.data.items} reload={data.reload}/>
   {data.data.items.length<3&&<>
    {!consent.data?<><Loading error={consent.error}/>{consent.error&&<button className="btn ghost small" onClick={consent.reload}>Загрузить условия</button>}</>:<>
     <Field label="Ракурс"><select className="field" disabled={busy||preparing} value={angle} onChange={e=>setAngle(e.target.value as GalleryAngle)}>{Object.entries(galleryAngles).map(([v,n])=><option key={v} value={v}>{n}</option>)}</select></Field>
-    <Field label="Выбрать фотографию"><input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy||preparing} onChange={async e=>{
+    <label className="journey-file"><span>{image?'Выбрать другое фото':'Выбрать фотографию'}</span><input aria-label="Выбрать фотографию" type="file" accept="image/jpeg,image/png,image/webp" disabled={busy||preparing} onChange={async e=>{
      const input=e.currentTarget,file=input.files?.[0];if(!file)return;
      const epoch=getSessionEpoch();setImage('');setPreparing(true);setError('');setOwn(false);setPublish(false);setPrivacy(false);
      try{const photo=await prepareGalleryImage(file);if(current(epoch))setImage(photo);}
      catch(e){if(current(epoch))setError(e instanceof Error?e.message:'Не удалось обработать фото');}
      finally{input.value='';if(current(epoch))setPreparing(false);}
-    }}/></Field>
+    }}/></label>
     {preparing&&<span className="note">Подготавливаем фото…</span>}
     {image&&<img src={image} alt="Ваш снимок детали" style={{maxHeight:240,width:'100%',objectFit:'contain'}}/>}
     <p className="note">{consent.data.text}</p>
@@ -601,7 +928,7 @@ function MyBuyerPhotos(){
  const [open,setOpen]=useState(false),[cursors,setCursors]=useState<(string|null)[]>([null]);
  const after=cursors[cursors.length-1];
  const data=useShopPrivateLoad<{items:BuyerPhoto[];next:string|null}>(()=>open?get('/api/shop/photo-submissions/mine'+(after?'?after='+encodeURIComponent(after):'')):Promise.resolve({items:[],next:null}),[open,after]);
- return <section className="card stack"><button type="button" className="btn ghost small" aria-expanded={open} onClick={()=>setOpen(x=>!x)}>Мои отправленные фотографии</button>
+ return <section className="stack journey-photos"><button type="button" aria-expanded={open} onClick={()=>setOpen(x=>!x)}><ShopArt kind="camera"/>Мои отправленные фотографии<span aria-hidden="true">{open?'−':'+'}</span></button>
  {open&&<><span className="note">Здесь можно отозвать разрешение даже после смены техники или автопарка.</span>
  {!data.data?<><Loading error={data.error}/>{data.error&&<button className="btn ghost small" onClick={data.reload}>Обновить</button>}</>:<>
  {!data.data.items.length&&<span className="note">На этой странице снимков нет.</span>}
@@ -617,16 +944,16 @@ function MyShopOrders({ orders, reload, canOrder }: { orders: any[]; reload: () 
   const addItem = (id: string, qty = 1) => setCart({ ...cart, [id]: Math.min(99, (cart[id] ?? 0) + qty) });
   return (
     <div className="stack">
-      <span className="label">Мои покупки</span>
       {orders.map((o) => (
-        <div key={o.id} className="card">
+        <div key={o.id} className="card journey-order">
           <div className="between"><b>Заказ №{o.number} · {rub(o.total)}</b><span className={`pill ${STATUS_TONE[o.status]}`}>{o.statusName}</span></div>
           <span className="note">{fmtTime(o.createdAt)} · {DELIVERY[o.delivery]}{o.address ? `: ${o.address}` : ''}</span>
           {o.vehicle && <span className="note">Для: {[o.vehicle.brand, o.vehicle.model, o.vehicle.plate].filter(Boolean).join(' ')}</span>}
           {o.trailer&&<span className="note">Для прицепа: {[o.trailer.brand,o.trailer.model,o.trailer.plate].filter(Boolean).join(' ')}</span>}
-          {o.items.map((i: any) => <div key={i.productId} className="stack" style={{ gap: 6 }}>
-            <span className="note">{i.name}{i.article ? ` · ${i.article}` : ''} × {i.qty}</span>
-            {canOpenHistoryAnalog(canOrder, o.status) && <div className="row" style={{ gap: 6 }}>
+          {o.items.map((i: any) => <div key={i.productId} className="stack journey-line">
+            <div className="journey-line-title"><strong>{i.name}</strong><b>× {i.qty}</b></div>
+            <span className="note">{[i.brand,i.article].filter(Boolean).join(' · ')}</span>
+            {canOpenHistoryAnalog(canOrder, o.status) && <div className="journey-repeat">
               <button className="btn ghost small" onClick={() => { addItem(i.productId, i.qty); go('shop/cart'); }}>Повторить</button>
               <button className="btn ghost small" aria-expanded={isHistoryAnalogOpen(openAnalog, o.id, i.productId)} onClick={() => setOpenAnalog(previous => toggleHistoryAnalog(previous, o.id, i.productId))}>Найти аналоги</button>
             </div>}
@@ -666,8 +993,8 @@ function HistoryAnalogs({ productId, add }: { productId: string; add: (id: strin
   if (!a.data.items.length) return <span className="note">Подтверждённых аналогов пока нет — нельзя рекомендовать замену наугад.</span>;
   return <div className="stack">
     <span className="note">Внимание: взаимозаменяемость артикула не гарантирует применяемость к конкретной машине. Проверьте VIN и агрегат.</span>
-    {a.data.items.map((p: any) => <div key={p.id} className="card" style={{ padding: 10 }}>
-      <b>{p.name}</b>
+    {a.data.items.map((p: any) => <div key={p.id} className="card journey-analog">
+      <div className="shop-identity"><CatalogThumb product={p}/><b>{p.name}</b></div>
       <span className="note">{[p.brand, p.article, p.analogSource].filter(Boolean).join(' · ')}</span>
       <div className="between"><b>{rub(p.price)}</b><button className="btn small" onClick={() => add(p.id)}>В корзину</button></div>
     </div>)}
@@ -703,9 +1030,9 @@ export function ShopHistory({ vehicleId }: { vehicleId?: string }) {
     if(scope!==pageScope.current){pageScope.current=scope;setPage(shopHistoryPage(location.hash));focusPage.current=false;}
   },[vehicleId,me?.id]);
   useEffect(()=>{if(focusPage.current&&(history.data||history.error)){focusPage.current=false;titleRef.current?.focus();}},[history.data,history.error]);
-  return <main>
+  return <main className="shop-buyer journey">
     {vehicleId ? <a className="note" href={'#/garage/'+encodeURIComponent(vehicleId)}>← К моей технике</a> : <Back to="shop" label="Магазин" />}
-    <h1 ref={titleRef} tabIndex={-1}>История покупок</h1>
+    <div className="journey-hero"><h1 ref={titleRef} tabIndex={-1}>История покупок</h1><ShopArt kind="history"/></div>
     <MyBuyerPhotos key={(me?.id??'guest')+':'+getSessionEpoch()}/>
     {vehicleId && <div className="note" role="status">Техника: {vehicleContext.error?'не удалось проверить данные':!vehicleContext.data?'проверяем…':label||'недоступна'}</div>}
     {!history.data ? <div className="stack">
@@ -728,17 +1055,21 @@ export function ShopHistory({ vehicleId }: { vehicleId?: string }) {
 export function ShopNoticeOrder({orderId}:{orderId:string}){
   const c=useShopPrivateLoad<any>(()=>get('/api/shop?light=1'),[]);
   const order=useShopPrivateLoad<any>(()=>get('/api/shop/orders/'+encodeURIComponent(orderId)),[orderId],e=>e.type==='shop');
-  return <main className="stack">
+  return <main className="stack shop-buyer journey">
     <Back to="shop/history" label="История покупок"/>
-    <h1>Заказ запчастей из уведомления</h1>
+    <div className="journey-hero"><h1>Заказ запчастей из уведомления</h1><ShopArt kind="history"/></div>
     {!order.data?<><Loading error={order.error}/>{order.error&&<button type="button" className="btn ghost small" onClick={order.reload}>Повторить загрузку заказа</button>}</>:
       <MyShopOrders key={orderId} orders={[order.data]} reload={order.reload} canOrder={!!c.data?.enabled}/>}
   </main>;
 }
 
 export function ShopCart() {
-  const contextParams = partsContext();
-  const contextSuffix = partsContextSuffix(contextParams);
+  const {me}=useMe();
+  return <BuyerCheckout key={JSON.stringify([me?.id,getSessionEpoch(),partsContextSuffix(partsContext())])}/>;
+}
+
+function BuyerCheckout(){
+  const contextParams = new URLSearchParams(partsContextSuffix(partsContext()));
   const selectedVehicleFromLink = contextParams.get('vehicleId');
   const selectedTrailerFromLink=contextParams.get('trailerId');
   const fromServiceBooking = !!contextParams.get('bookingId');
@@ -749,6 +1080,10 @@ export function ShopCart() {
   const live = useShopPrivateLoad<any[]>(() => get('/api/orders'), []);
   const [cart, setCart] = useCart();
   const selectedIds = Object.keys(cart).sort().join(',');
+  const [vehicleId, setVehicleId] = useState(selectedVehicleFromLink??'');
+  const [trailerId,setTrailerId]=useState(selectedTrailerFromLink??'');
+  const contextSuffix=fromServiceBooking?partsContextSuffix(contextParams)
+    :partsContextSuffix(new URLSearchParams({vehicleId,trailerId}));
   const selection = useShopPrivateLoad<{products:any[]}>(async(isCurrent)=>{
     if(!c.data?.enabled || !selectedIds) return {products:[]};
     // The API intentionally caps each read at 50 IDs. Never use its first
@@ -759,24 +1094,21 @@ export function ShopCart() {
       // A previous page may resolve after account/token/query invalidation.
       // Never send the remaining IDs using another session's bearer.
       if(!isCurrent())throw new Error('Запрос больше не актуален');
-      const part=await get(`/api/shop/selection?ids=${encodeURIComponent(ids.slice(i,i+50).join(','))}`);
+      const part=await get(`/api/shop/selection?ids=${encodeURIComponent(ids.slice(i,i+50).join(','))}${contextSuffix?'&'+contextSuffix.slice(1):''}`);
+      if(contextSuffix&&part.fitmentVersion!==1)throw new Error('Сервер не подтвердил применяемость');
       if(!isCurrent())throw new Error('Запрос больше не актуален');
       pages.push(...(part.products??[]));
     }
     return {products:pages};
-  },[c.data?.enabled,selectedIds]);
-  const vehicles = useShopPrivateLoad<any[]>(() => c.data?.enabled && selectedIds
-    ? get('/api/vehicles') : Promise.resolve([]), [c.data?.enabled, selectedIds]);
-  const [vehicleId, setVehicleId] = useState('');
-  const [trailerId,setTrailerId]=useState('');
-  const mayChooseTrailer=!!me&&!me.owner_id&&me.roles.includes('client')&&!me.roles.includes('driver');
-  const trailers=useShopPrivateLoad<{items:any[]}>(()=>mayChooseTrailer&&c.data?.enabled&&selectedIds?get('/api/me/mini-trailers'):Promise.resolve({items:[]}),[mayChooseTrailer,c.data?.enabled,selectedIds]);
+  },[c.data?.enabled,selectedIds,contextSuffix]);
+  const hasSelection=!!selectedIds;
+  const vehicles = useShopPrivateLoad<any[]>(() => c.data?.enabled && hasSelection
+    ? get('/api/vehicles') : Promise.resolve([]), [c.data?.enabled, hasSelection]);
+  // Keep the requested ID until verified or explicitly changed. A cart refresh
+  // must never reapply the initial link over the buyer's manual selection.
+  const mayChooseTrailer=canChooseTrailer(me);
+  const trailers=useShopPrivateLoad<{items:any[]}>(()=>mayChooseTrailer&&c.data?.enabled&&hasSelection?get('/api/me/mini-trailers'):Promise.resolve({items:[]}),[mayChooseTrailer,c.data?.enabled,hasSelection]);
   const activeTrailers=(trailers.data?.items??[]).filter(t=>!t.archived_at);
-  useEffect(()=>{if(selectedTrailerFromLink){setTrailerId(selectedTrailerFromLink);setVehicleId('');}},[selectedTrailerFromLink,me?.id]);
-  useEffect(() => {
-    if (selectedVehicleFromLink && ((vehicles.data ?? []) as any[]).some(v => v.id === selectedVehicleFromLink))
-      setVehicleId(selectedVehicleFromLink);
-  }, [selectedVehicleFromLink, vehicles.data]);
   const { busy, run } = useAction();
   const [delivery, setDelivery] = useState<'pickup' | 'delivery' | 'master' | ''>('');
   const [address, setAddress] = useState('');
@@ -795,7 +1127,7 @@ export function ShopCart() {
   useEffect(()=>{
     // Form selections and free-text belong to one account and may not
     // leak into the next fleet owner's checkout in the same SPA session.
-    setVehicleId('');setTrailerId(selectedTrailerFromLink??'');setOrderId('');setDelivery('');
+    setOrderId('');setDelivery('');
     setAddress('');setComment('');setPayment('on_receipt');
     setPending(null);setReceipt(null);setRecoveryError('');setStorageReady(false);
     if(me?.id){
@@ -827,13 +1159,13 @@ export function ShopCart() {
     .filter((entry):entry is {p:any;qty:number}=>!!entry.p);
   const missing=selection.data?allIds.filter(id=>!productsById.has(id)):[];
   const fullyVerified=!!selectedIds&&!!selection.data&&!selection.error&&
-    lines.length===allIds.length&&lines.length>0&&lines.length<=50;
+    (!contextSuffix||lines.every(({p})=>p.fitConfirmed===true))&&lines.length===allIds.length&&lines.length>0&&lines.length<=50;
   const goods=lines.reduce((sum,item)=>sum+item.p.price*item.qty,0);
   const dl=d.delivery;
   const open=(live.data??[]).filter((o:any)=>
     ['accepted','en_route','arrived','working'].includes(o.status));
   const opts=([['pickup','Самовывоз',dl.pickupAddress||'адрес пришлём'],
-    ['delivery','Доставка',rub(dl.deliveryPrice)+' · '+dl.deliveryNote],
+    ['delivery','Доставка',[rub(dl.deliveryPrice),dl.deliveryNote].filter(Boolean).join(' · ')],
     ['master','С мастером на заявке','мастер привезёт на выезд']] as const)
     .filter(([k])=>k==='pickup'?dl.pickup:k==='delivery'?dl.delivery:
       dl.withMaster&&!!live.data&&open.length>0);
@@ -878,8 +1210,9 @@ export function ShopCart() {
     const actor=me.id,token=getToken(),epoch=getSessionEpoch();
     const current=()=>mounted.current&&latestOwner.current===actor&&getToken()===token&&getSessionEpoch()===epoch;
     const payload={
+      ...(vehicleId||trailerId?{requireFitment:true}:{}),
       items:lines.map((item)=>({productId:item.p.id,qty:item.qty})),
-      delivery,address:address.trim()||null,orderId:orderId||null,
+      delivery,address:delivery==='delivery'?address.trim():null,orderId:delivery==='master'?orderId:null,
       payment,comment:comment.trim()||null,vehicleId:vehicleId||null,garageTrailerId:trailerId||null,
     };
     submitLock.current=true;
@@ -904,16 +1237,21 @@ export function ShopCart() {
       }
       setPending(saved);
       const key=saved.key;
-      let unavailableDelivery=false;
+      let unavailableDelivery=false,fitChanged=false;
       const created=await run(async()=>{
         try{return await post('/api/shop/orders',payload,{idempotencyKey:key});}
         catch(error){
+          if(!reused&&(error as any)?.status===409&&(error as any)?.code==='fitment_changed'){fitChanged=true;return null;}
           if(!mayCorrectNewCheckout(reused,error))throw error;
           unavailableDelivery=true;
           return null;
         }
       },null);
       if(!current())return;
+      if(fitChanged&&readPendingCheckout(sessionStorage,actor)?.key===key){
+        clearPendingCheckout(sessionStorage,actor,key);setPending(null);
+        setRecoveryError('Изменилась применяемость. Заказ не отправлен.');selection.reload();return;
+      }
       if(unavailableDelivery&&readPendingCheckout(sessionStorage,actor)?.key===key){
         clearPendingCheckout(sessionStorage,actor,key);
         setPending(null);
@@ -938,13 +1276,14 @@ export function ShopCart() {
     }
   }
   return (
-    <main>
-      <Back to={'shop' + contextSuffix} label="Магазин" />
-      <div><h1>Корзина</h1><div className="sub">Доступные способы оплаты зависят от настроек магазина; компаниям — по счёту.</div></div>
+    <main className="shop-buyer journey">
+      <a className="note" href={contextSuffix?'#/shop'+contextSuffix:partsContext().get('section')==='traksos'?'#/shop/traksos':'#/shop/parts'}>← Магазин</a>
+      <div className="journey-hero"><div><h1>Корзина</h1><BuyerCard/></div><ShopArt kind="cart"/></div>
       {fromServiceBooking && <div className="note">Подбор открыт из ремонта СТО. Заказ товаров не меняет стоимость ремонта и не добавляет детали в смету автоматически.</div>}
       {selection.error && <div className="banner warn" role="alert">
         Не удалось перепроверить цену и доступность выбранных деталей: {selection.error}
         <button className="btn ghost small" onClick={selection.reload}>Повторить проверку товаров</button>
+        {contextSuffix&&<a href="#/shop/cart">Открыть корзину без привязки</a>}
       </div>}
       {allIds.length>50 && <div className="banner warn" role="alert">
         В заказе допускается не более 50 разных позиций. Уберите лишние товары перед оформлением.
@@ -966,34 +1305,49 @@ export function ShopCart() {
       </div>}
       {recoveryPanel}
       {d.checkoutIdempotencyVersion!==1&&<p className="banner warn">Безопасное оформление пока недоступно на сервере.</p>}
-      {!lines.length ? <div className="empty">{selection.error ?? (selectedIds ? 'Проверяем актуальную цену и наличие…' : 'Корзина пуста')}</div> : <>
+      {!lines.length ? <div className="empty">{selection.error ?? (selectedIds ? 'Проверяем актуальную цену и наличие…' : 'Корзина пуста')}{!selectedIds&&!selection.error&&<a className="btn" href={contextSuffix?'#/shop'+contextSuffix:partsContext().get('section')==='traksos'?'#/shop/traksos':'#/shop/parts'}>Выбрать товары</a>}</div> : <>
         <div className="stack">
           {lines.map(({ p, qty }) => (
-            <div key={p.id} className="card" style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 }}>
-              <Thumb p={p} size={48} />
-              <div className="stack" style={{ gap: 2, flex: 1, minWidth: 0 }}><b>{p.name}</b><span className="note">{rub(p.price)} · {p.inStock ? 'в наличии' : `под заказ, от ${p.leadDays} дн.`}</span></div>
-              <div className="row" style={{ flexWrap: 'nowrap', gap: 4 }}>
+            <div key={p.id} className="card shop-item">
+              <CatalogThumb product={p} />
+              <div className="stack" style={{ gap: 2, flex: 1, minWidth: 0 }}><b>{p.name}</b>
+                <span className="note">{[p.brand,p.article].filter(Boolean).join(' · ')}</span>
+                {contextSuffix&&(p.fitConfirmed?<span className="shop-fit-ok">✓ Совместимость подтверждена</span>:
+                  <span className="banner warn">Нет подтверждения для этой техники. Уберите товар или измените выбор.</span>)}
+                <span className="note">{rub(p.price)} · {p.inStock ? 'в наличии' : `под заказ, от ${p.leadDays} дн.`}</span></div>
+              <div className="shop-heading">
+                <strong>{rub(p.price*qty)}</strong>
+                <div className="row" style={{ flexWrap: 'nowrap', gap: 4 }}>
                 <button className="bell" aria-label="Меньше" disabled={busy} onClick={() => setQty(p.id, qty - 1)}>−</button>
                 <b style={{ minWidth: 20, textAlign: 'center' }}>{qty}</b>
-                <button className="bell" aria-label="Больше" disabled={busy} onClick={() => setQty(p.id, qty + 1)}>+</button>
+                <button className="bell" aria-label="Больше" disabled={busy||qty>=99} onClick={() => setQty(p.id, qty + 1)}>+</button>
+                </div>
               </div>
             </div>
           ))}
         </div>
-        <div className="card">
-          <Field label="Для какой машины / прицепа (необязательно)">
+        <section className="card journey-block">
+          <h2>Техника</h2>
+          <Field label="Машина · по желанию">
             <select className="field" value={vehicleId} onChange={(e) => {setVehicleId(e.target.value);if(e.target.value)setTrailerId('');}}>
               <option value="">Без привязки к машине</option>
+              {!selectedVehicleValid&&<option value={vehicleId}>{vehicles.data||vehicles.error?'Машина недоступна':'Проверяем машину…'}</option>}
               {((vehicles.data ?? []) as any[]).map((v: any) =>
                 <option key={v.id} value={v.id}>{[v.brand, v.model, v.plate || v.trailer_plate].filter(Boolean).join(' ')}</option>)}
             </select>
           </Field>
           {(mayChooseTrailer||trailerId)&&<Field label="Отдельный прицеп"><select className="field" value={trailerId} onChange={e=>{setTrailerId(e.target.value);if(e.target.value)setVehicleId('');}}><option value="">Без привязки к прицепу</option>{trailerId&&!activeTrailers.some(t=>t.id===trailerId)&&<option value={trailerId}>Прицеп недоступен — проверьте выбор</option>}{activeTrailers.map(t=><option key={t.id} value={t.id}>{[t.brand,t.model,t.plate].filter(Boolean).join(' · ')}</option>)}</select>{trailers.error&&<button type="button" className="btn ghost small" onClick={trailers.reload}>Обновить список</button>}</Field>}
+          {((!selectedVehicleValid&&(vehicles.data||vehicles.error))||(!selectedTrailerValid&&(trailers.data||trailers.error)))&&
+            <span className="banner warn" role="alert">Выберите доступную технику или снимите привязку перед оформлением.</span>}
           <span className="note">Покупка появится в истории выбранной техники. Для проверки совместимости могут потребоваться VIN и данные агрегата.</span>
-        </div>
-        <div className="card">
-          <b>Как получить</b>
-          {opts.map(([k, n, h]) => <button key={k} className="opt" aria-pressed={delivery === k} onClick={() => setDelivery(k)}><b>{n}</b><small>{h}</small></button>)}
+        </section>
+        <section className="card journey-block">
+          <h2>Как получить</h2>
+          {!opts.length&&<p role="status">Нет доступных способов получения</p>}
+          {opts.map(([k, n, h]) => <button key={k} className="opt" aria-pressed={delivery === k} onClick={() => setDelivery(k)}>
+            <span aria-hidden="true" className="journey-radio"/>
+            <span><b>{n}</b><small>{h}</small></span>
+          </button>)}
           {delivery === 'delivery' && <Field label="Куда привезти"><input className="field" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Адрес или стоянка" /></Field>}
           {delivery === 'master' && (
             <Field label="По какой заявке">
@@ -1003,7 +1357,9 @@ export function ShopCart() {
               </select>
             </Field>
           )}
-        </div>
+        </section>
+        <section className="card journey-block">
+        <h2>Оформление</h2>
         {me?.company_inn && (
           <div className="grid2">
             <button className="seg" aria-pressed={payment === 'on_receipt'} onClick={() => setPayment('on_receipt')}>При получении</button>
@@ -1011,13 +1367,14 @@ export function ShopCart() {
           </div>
         )}
         <Field label="Комментарий · по желанию"><input className="field" value={comment} onChange={(e) => setComment(e.target.value)} /></Field>
-        <dl className="kv card">
+        <dl className="kv journey-total">
           <dt>Товары</dt><dd>{rub(goods)}</dd>
           {delivery === 'delivery' && <><dt>Доставка</dt><dd>{rub(dl.deliveryPrice)}</dd></>}
           <dt>Итого</dt><dd><b>{rub(total)}</b></dd>
         </dl>
         <button className="btn" disabled={!maySubmit} onClick={submit}>{pending?'Повторить с теми же параметрами':'Оформить заказ'}</button>
         <span className="note">Что есть в наличии — отложим сразу. Под заказ — уточним срок и напишем.</span>
+        </section>
       </>}
     </main>
   );
@@ -1063,10 +1420,10 @@ export function AdminShop() {
   const {me}=useMe();
   const [tab, setTab] = useState<'orders' | 'products' | 'catalog' | 'photos' | 'settings'>('orders');
   return (
-    <div className="stack" key={(me?.id??'signed-out')+':'+(getToken()??'no-token')}>
+    <div className="stack shop-team" key={(me?.id??'signed-out')+':'+(getToken()??'no-token')}>
       <ShopSwitch />
       <div className="scroll-x" role="tablist">
-        {([['orders', 'Заказы'], ['products', 'Товары'], ['catalog', 'Справочник'], ['photos','Фото покупателей'], ['settings', 'Получение и тексты']] as const).map(([k, n]) => <button key={k} className="chip" role="tab" aria-pressed={tab === k} onClick={() => setTab(k)}>{n}</button>)}
+        {([['orders', 'Заказы'], ['products', 'Товары'], ['catalog', 'Справочник'], ['photos','Фото покупателей'], ['settings', 'Получение и тексты']] as const).map(([k, n]) => <button key={k} className="chip" role="tab" aria-selected={tab===k} aria-pressed={tab === k} onClick={() => setTab(k)}>{n}</button>)}
       </div>
       {tab === 'orders' && <AdminShopOrders />}
       {tab === 'products' && <AdminProducts />}
@@ -1179,6 +1536,17 @@ function AdminProducts() {
   if (edit) return <ProductForm p={edit} products={l.data} categories={cats.data.categories} onDone={() => { setEdit(null); l.reload(); }} />;
   return (
     <div className="stack">
+      <details className="card">
+        <summary>Наполнение разделов</summary>
+        <span className="note">Активные товары и позиции с положительным остатком в нашем каталоге</span>
+        {Object.keys(cats.data.categories).map(key=>{
+          const active=l.data!.filter((p:any)=>p.active&&p.category===key);
+          return <div key={key} className="between">
+            <span>{cats.data!.categories[key]} · {active.length?active.length+' активных, в наличии '+active.filter((p:any)=>p.inStock).length:'Нет товаров'}</span>
+            <button type="button" className="btn small ghost" onClick={()=>setEdit({...EMPTY,category:key,isKit:key==='kit'})}>Добавить</button>
+          </div>;
+        })}
+      </details>
       <button className="btn" onClick={() => setEdit({ ...EMPTY })}>+ Добавить товар</button>
       {!l.data.length && <div className="empty">Товаров пока нет. Добавьте то, что есть в наличии.</div>}
       {l.data.map((p: any) => (
@@ -1259,6 +1627,7 @@ function ProductForm({ p, products, categories, onDone }: { p: any; products: an
       </div>
       {p.id && <AdminProductGallery key={p.id} productId={p.id} identityDirty={['category','name','brand','article','isKit','spec','description'].some(k=>(f[k]??'')!==(p[k]??''))}/>}
       {p.id && <AdminTechnicalSpecs key={p.id} productId={p.id} identityDirty={['category','name','brand','article','isKit','spec','description'].some(k=>(f[k]??'')!==(p[k]??''))}/>}
+      {p.id&&<FitmentEditor key={p.id} productId={p.id}/>}
       {p.id && <SupplierMapping productId={p.id} />}
       {p.id && <div className="stack" style={{ gap: 8 }}>
         <b>Связать с аналогом из каталога</b>
@@ -1443,6 +1812,36 @@ function AdminTechnicalSpecs({productId,identityDirty}:{productId:string;identit
 }
 
 /** Internal procurement mapping: supplier SKUs never appear in public product cards. */
+function FitmentEditor({productId}:{productId:string}){
+  const [kind,setKind]=useState('vehicle'),[id,setId]=useState(''),[evidence,setEvidence]=useState('');
+  const [preview,setPreview]=useState<any>(null);
+  const {busy,run}=useAction();
+  async function submit(action:'preview'|'confirm'|'remove'){
+    const result=await run(()=>post('/api/admin/shop/fitments',{
+      action,target:{kind,id:id.trim()},productIds:[productId],
+      ...(action==='preview'?{}:{revision:preview.revision,evidence:evidence.trim()})
+    }),action==='preview'?null:'Применяемость обновлена');
+    setPreview(action==='preview'?result:null);
+    if(action!=='preview')setEvidence('');
+  }
+  return <details className="card">
+    <summary>Применяемость по карточке техники</summary>
+    <p className="note">Сначала сохраните товар. Сверяйте комплектацию и артикул по документации производителя.</p>
+    <select className="field" disabled={busy} value={kind} onChange={e=>{setKind(e.target.value);setPreview(null);}}>
+      <option value="vehicle">Автомобиль</option><option value="trailer">Прицеп</option>
+    </select>
+    <input className="field" disabled={busy} placeholder="ID карточки техники" value={id} onChange={e=>{setId(e.target.value);setPreview(null);}}/>
+    <button className="btn small ghost" type="button" disabled={busy||!id.trim()} onClick={()=>submit('preview')}>Сверить карточки</button>
+    {preview&&<>
+      <b>{preview.vehicle} · {preview.vinEnd?'VIN …'+preview.vinEnd:'VIN не указан'}</b>
+      <span>{preview.products[0].name} · {preview.products[0].brand} · {preview.products[0].article}</span>
+      <span>{preview.current.length?'Подтверждено · '+preview.current[0].evidence:'Ещё не подтверждено'}</span>
+      <input className="field" value={evidence} maxLength={400} placeholder="Источник сверки или причина отмены" onChange={e=>setEvidence(e.target.value)}/>
+      <button className="btn small" type="button" disabled={busy||evidence.trim().length<3} onClick={()=>submit('confirm')}>Подтверждаю точную совместимость</button>
+      {!!preview.current.length&&<button className="btn ghost small" type="button" disabled={busy||evidence.trim().length<3} onClick={()=>submit('remove')}>Снять подтверждение</button>}
+    </>}
+  </details>;
+}
 function SupplierMapping({ productId }: { productId: string }) {
   const ref = useShopPrivateLoad<any>(() => get(`/api/admin/shop/products/${productId}/supplier`), [productId]);
   const { busy, run } = useAction();

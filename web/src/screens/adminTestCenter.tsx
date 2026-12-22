@@ -132,7 +132,7 @@ export function AdminTestCenter({roleId}:{roleId?:string;fullFidelity?:boolean})
         const body=<><span className="sandbox-role-icon" aria-hidden="true"><NavGlyph glyph={r.icon}/></span>
           <b>{r.label}</b><span>{r.subtitle}</span><strong>{busy===r.id?'Открываем…':'Открыть кабинет →'}</strong></>;
         return local
-          ? <button type="button" key={r.id} className="sandbox-role-card" disabled={!!busy} onClick={()=>change(r.id)}>{body}</button>
+          ? <button type="button" key={r.id} className="sandbox-role-card" value={r.id} disabled={!!busy} onClick={()=>change(r.id)}>{body}</button>
           : <a key={r.id} className="sandbox-role-card" href={rolePath(r.id)}>{body}</a>;
       })}
     </div>

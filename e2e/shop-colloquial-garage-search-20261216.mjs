@@ -29,8 +29,9 @@ try {
     if(path==='/api/vehicles')return json([{id:available,brand:'КамАЗ',model:'54901',year:2022,vin,plate:'У000ЧЕ00'}]);
     if(path==='/api/shop')return json({enabled:true,products:[],categoryGroups:[],categories:{}});
     if(path==='/api/shop/search'||path==='/api/shop/catalog/search'){
+     if(path!=='/api/shop/search'||url.searchParams.get('vehicleId')!==available)writes.push('unscoped read');
      reads.push(url.searchParams.get('q'));
-     return json({enabled:true,items:[],total:0,page:0,limit:24});
+     return json({fitmentVersion:1,enabled:true,items:[],total:0,page:0,limit:24});
     }
     if(path.startsWith('/api/'))return json([]);
     const file=resolve(root,path==='/'?'index.html':'.'+path);
@@ -73,12 +74,13 @@ try {
    await p.getByText('Из выбранной машины: КамАЗ 54901 2022.',{exact:false}).waitFor();
    await p.getByRole('textbox',{name:'Название детали или артикул'}).fill('перекидка');
    await p.getByRole('button',{name:'Найти запчасть',exact:true}).click();
-   await p.getByText('Справочный номер. Совместимость не подтверждена.').waitFor();
-   assert.deepEqual(lookups,[{query:'перекидка',make:'КамАЗ',model:'54901',year:2022}]);
+   await p.getByText(/Для этой техники пока нет подтверждённых/).waitFor();
+   assert.equal(await find.inputValue(),'перекидка');
+   assert.deepEqual(lookups,[]);
    assert.ok(reads.includes('перекидка')&&!reads.includes(vin));
    await p.goto(origin+'/#/shop?vehicleId='+missing);
    await p.getByText(/Машина недоступна/).waitFor();
-   await p.getByRole('button',{name:'Давай найдём'}).click();
+   assert.equal(await p.getByRole('button',{name:'Давай найдём'}).count(),0);
    assert.equal(await p.getByText(/Из выбранной машины:/).count(),0);
    assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
    console.log('PASS shop catalogue, colloquial search and authorized garage context without VIN',w,h);

@@ -277,6 +277,7 @@ try{
   await page.getByRole('heading',{name:'История покупок'}).waitFor();
   await page.getByText(/Заказ №B/).waitFor();
   await page.evaluate(()=>{
+    location.hash='#/shop/parts';
     window.__ciHistoryDuplicates=true;window.__ciShopClosed=false;window.__ciScreen='shop';
     window.dispatchEvent(new Event('ci-screen-change'));
   });

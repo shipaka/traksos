@@ -1,0 +1,177 @@
+import assert from 'node:assert/strict';
+import {resolve,extname} from 'node:path';
+import {chromium,devices} from 'playwright';
+const root=resolve(process.env.QA_WEB_DIST??'web/dist');
+const origin='http://parts-shop-test.invalid';
+const available='11111111-2222-4333-8444-000000000001', missing='11111111-2222-4333-8444-000000000002';
+const second='11111111-2222-4333-8444-000000000003';
+const product={id:'p1',category:'light',name:'Фонарь задний левый',brand:'Тест',article:'AB-123',price:312500,inStock:true};
+const other={...product,id:'p2',name:'Фонарь задний правый',article:'LONG'.repeat(18),inStock:false,leadDays:4,hasPhoto:true};
+const vin='XTC549010N0123456';
+const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml'};
+const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,args:['--disable-dev-shm-usage']});
+try {
+ for(const [w,h] of [[320,568],[390,844],[568,320],[1440,900]]){
+  const ctx=await browser.newContext({viewport:{width:w,height:h},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',...(w<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
+  try{
+   const writes=[],errors=[];
+   const fits=async()=>assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'overflow '+w);
+   const p=await ctx.newPage();p.on('pageerror',e=>errors.push(String(e)));
+   await ctx.addInitScript(()=>{localStorage.setItem('traksos.cookie','1');localStorage.setItem('traksos.mode','client');localStorage.setItem('traksos.token','fixture-account-parts');});
+   await ctx.routeWebSocket('**/ws?*',()=>{});
+   await ctx.route('**/*',async r=>{
+    const req=r.request(),url=new URL(req.url()),path=url.pathname,json=data=>r.fulfill({json:data});
+    if(url.origin!==origin)return r.abort();
+    if(path==='/api/auth/realtime-ticket'&&req.method()==='POST')return json({ticket:'fixture-only'});
+    if(req.method()!=='GET'){writes.push(req.method()+' '+path);return r.abort();}
+    if(path==='/api/me')return json({id:'fixture-client',name:'Учебный клиент',roles:['client']});
+    if(path==='/api/me/notifications')return json({unread:0,items:[]});
+    if(path==='/api/health')return json({ok:true,sandbox:true});
+    if(path==='/api/vehicles')return json([{id:available,brand:'КамАЗ',model:'54901',year:2022,vin,plate:'У000ЧЕ00'},{id:second,brand:'МАЗ',model:'5440'}]);
+    if(path==='/api/me/mini-trailers')return json({items:[{id:'t1',brand:'Прицеп'},{id:'t2',archived_at:'2026'}]});
+    if(path==='/api/shop')return json({enabled:true,checkoutIdempotencyVersion:1,delivery:{pickup:true},products:[],categoryGroups:[{id:'truck',title:'Грузовые автомобили',categories:['brakes','filtration','electric','light','air','trailer_lights']}],
+      categories:{traksos:'Разработки TrakSOS',brakes:'Тормозная система',filtration:'Фильтры и расходники',electric:'Электрика',light:'Свет',air:'Пневматика',trailer_lights:'Фонари прицепов'}});
+    if(path==='/api/shop/selection')return json({fitmentVersion:1,products:[product,other].filter(x=>url.searchParams.get('ids').split(',').includes(x.id))
+      .map(x=>({...x,fitConfirmed:url.searchParams.get('vehicleId')===available&&x.id===product.id}))});
+    if(path==='/api/shop/search'){
+      if(url.searchParams.has('trailerId'))return json({fitmentVersion:1,items:[],total:0,limit:24});
+      if(url.searchParams.has('vehicleId')){
+        const items=url.searchParams.get('vehicleId')===available?[{...product,fitConfirmed:true}]:[];
+        return json({fitmentVersion:1,items,total:items.length,limit:24});
+      }
+      const inStockOnly=url.searchParams.get('inStock')==='1';
+      const items=['traksos','brakes'].includes(url.searchParams.get('category'))?[]:inStockOnly?[product]:[product,other];
+      return json({items,total:items.length,page:0,limit:24,inStockOnly});
+    }
+    if(path==='/api/shop/catalog/search'){
+
+     return json({enabled:true,items:[],total:0,page:0,limit:24});
+    }
+    if(path.startsWith('/api/'))return json([]);
+    const file=resolve(root,path==='/'?'index.html':'.'+path);
+    if(!file.startsWith(root+'/'))return r.abort();
+    return r.fulfill({path:file,contentType:mime[extname(file)]}).catch(()=>r.fulfill({status:404}));
+   });
+   await p.goto(origin+'/#/shop');
+   await p.locator('a[href="#/shop/traksos"]').click();
+   await p.getByText('Отключение массы с кнопки').waitFor();
+   await p.getByText('Устройства · 0').waitFor();
+   assert.equal(await p.locator('.shop-result').count(),0);
+   await p.getByText('← К разделам').click();
+   await p.locator('a[href="#/shop/parts"]').click();
+   await p.locator('.shop-account').getByText('Учебный клиент').waitFor();
+   const add=p.getByRole('button',{name:'Добавить: '+product.name});
+   await add.waitFor();
+   await fits();
+   if(process.env.SHOP_SHOTS)await p.screenshot({path:resolve(process.env.SHOP_SHOTS,'catalog-'+w+'.png'),fullPage:true});
+   await p.getByRole('button',{name:'Грузовик',exact:true}).click();
+   await fits();
+   assert.ok(await p.locator('.parts-grid button').count()===6);
+   assert.ok(await p.locator('.parts-grid button').first().evaluate(el=>el.offsetHeight>=100));
+   await p.getByLabel('Найти раздел').fill('суппорт');
+   await p.getByRole('button',{name:'Тормозная система',exact:true}).click();
+   await p.getByRole('button',{name:'Колодки',exact:true}).waitFor();
+   await fits();
+   assert.ok(await p.locator('.parts-types div button').first().evaluate(el=>el.offsetHeight>=48));
+   await p.getByText('Искать без фильтров').click();
+   await add.waitFor();
+   const stock=p.getByRole('button',{name:'В наличии',exact:true});
+   await stock.click();
+   await p.getByText('Товары · 1',{exact:true}).waitFor();
+   assert.equal(await p.locator('.shop-result').count(),1);
+   await stock.click();
+   const field=p.getByRole('searchbox',{name:'Поиск запчастей по названию или артикулу'});
+   await field.fill('фона');
+   await p.getByText('В раздел «Фонари прицепов» →').click();
+   await p.getByText('Фонари прицепов · 2').waitFor();
+   await p.getByText('Сбросить поиск').click();
+   await add.click();
+   await p.getByRole('button',{name:'Уменьшить: '+product.name}).click();
+   await p.getByRole('button',{name:'Корзина, товаров: 0'}).waitFor();
+   await p.getByRole('button',{name:'Выбрать технику',exact:true}).click();
+   const garage=p.getByLabel('Техника из гаража',{exact:true});
+   await garage.selectOption('trailerId=t1');
+   await p.getByText('К карточке прицепа').waitFor();
+   await p.getByText(/Для этой техники пока нет подтверждённых/).waitFor();
+   assert.equal(await p.locator('.shop-result').count(),0);
+   await p.getByRole('button',{name:'Сменить технику'}).click();
+   await garage.selectOption('vehicleId='+available);
+   await p.getByText('КамАЗ 54901 2022',{exact:true}).waitFor();
+   assert.ok(!p.url().includes(vin));
+   await p.getByText('✓ Подходит выбранной технике').waitFor();
+   assert.equal(await p.locator('.shop-result').count(),1);
+   await add.click();await add.click();
+   await p.getByRole('button',{name:'Корзина, товаров: 2'}).click();
+   const car=p.locator('main select').first();
+   await car.locator('option[value="'+second+'"]').waitFor({state:'attached'});
+   assert.equal(await car.inputValue(),available);
+   await fits();
+   if(process.env.SHOP_SHOTS)await p.screenshot({path:resolve(process.env.SHOP_SHOTS,'cart-'+w+'.png'),fullPage:true});
+   await car.selectOption(second);
+   await p.getByText(/Нет подтверждения для этой техники/).waitFor();
+   await p.getByRole('button',{name:'Меньше'}).last().click();
+   await car.locator('option[value="'+second+'"]').waitFor({state:'attached'});
+   assert.equal(await car.inputValue(),second);
+   await p.getByRole('link',{name:'← Магазин'}).click();
+   await p.getByText('МАЗ 5440',{exact:true}).waitFor();
+   await p.goto(origin+'/#/shop/cart?vehicleId='+missing);
+   await p.getByText(/снимите привязку/).waitFor();
+   await p.getByRole('button',{name:/Самовывоз/}).click();
+   const submit=p.getByRole('button',{name:'Оформить заказ'});
+   assert.ok(await submit.isDisabled());
+   await car.selectOption('');
+   await p.waitForFunction(()=>[...document.querySelectorAll('button')].some(b=>b.textContent==='Оформить заказ'&&!b.disabled));
+   assert.ok(await submit.isEnabled());
+   assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
+   console.log('PASS buyer context',w,h);
+  }finally{await ctx.close();}
+ }
+ // Test the production route in a fresh session per role, without granting
+ // management rights through a client or moderator cabinet.
+ for(const role of ['client','moderator','admin']){
+  const ctx=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block',locale:'ru-RU',reducedMotion:'reduce'});
+  try{
+   const reads=[],writes=[],errors=[];
+   const page=await ctx.newPage();
+   page.on('pageerror',e=>errors.push(String(e)));
+   await ctx.addInitScript(role=>{
+     localStorage.setItem('traksos.cookie','1');
+     localStorage.setItem('traksos.mode',role);
+     localStorage.setItem('traksos.token','fixture-'+role);
+   },role);
+   await ctx.routeWebSocket('**/ws?*',()=>{});
+   await ctx.route('**/*',async r=>{
+    const req=r.request(),url=new URL(req.url()),path=url.pathname,json=data=>r.fulfill({json:data});
+    if(url.origin!==origin)return r.abort();
+    if(path==='/api/auth/realtime-ticket'&&req.method()==='POST')return json({ticket:'fixture-only'});
+    if(req.method()!=='GET'){writes.push(path);return r.abort();}
+    if(path==='/api/me')return json({id:'fixture-'+role,name:'Учебный кабинет',roles:[role]});
+    if(path==='/api/me/notifications')return json({unread:0,items:[]});
+    if(path==='/api/health')return json({ok:true,sandbox:true});
+    if(path.startsWith('/api/admin/shop/'))reads.push(path);
+    if(path==='/api/admin/settings')return json({shop:{enabled:false,closedTitle:'Скоро открытие'}});
+    if(path==='/api/shop')return json({enabled:false,categories:{light:'Свет'}});
+    if(path.startsWith('/api/'))return json([]);
+    const file=resolve(root,path==='/'?'index.html':'.'+path);
+    if(!file.startsWith(root+'/'))return r.abort();
+    return r.fulfill({path:file,contentType:mime[extname(file)]}).catch(()=>r.fulfill({status:404}));
+   });
+   await page.goto(origin+'/#/admin/section/shop');
+   await page.locator('main').first().waitFor();
+   if(role==='admin'){
+    await page.getByText('Открытых заказов нет',{exact:true}).waitFor();
+    assert.ok(reads.includes('/api/admin/shop/orders'));
+    await page.getByRole('tab',{name:'Товары',exact:true}).click();
+    await page.getByText('Наполнение разделов',{exact:true}).waitFor();
+    assert.ok(reads.includes('/api/admin/shop/products'));
+    assert.equal(await page.locator('.shop-team [role=tab]').count(),5);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+   }else{
+    assert.equal(await page.locator('.shop-team').count(),0);
+    assert.deepEqual(reads,[]);
+   }
+   assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
+   console.log('PASS shop management route',role);
+  }finally{await ctx.close();}
+ }
+}finally{await browser.close();}

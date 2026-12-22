@@ -2,6 +2,7 @@ import '../adminExperience.css';
 import { ApprovedEmptyScene } from '../approvedEmptyScene.tsx';
 import { AdminServices } from './base.tsx';
 import { ModQueue } from './moderation.tsx';
+import { AdminShop } from './shop.tsx';
 import { AdminSummary } from './adminSummary.tsx';
 import { AdminCaseCenter } from './adminCaseCenter.tsx';
 import { DispatcherDesk } from './DispatcherDesk.tsx';
@@ -27,7 +28,7 @@ import { STATUS, SERVICES, LINE } from '../dict.ts';
 import { useLoad, useAction, Loading, useMe } from '../ui.tsx';
 import { TRAKBOT_TERMS, type TrakBotOfferAudience } from '../trakbotTerms.ts';
 
-type AdminSection = 'ecu' | 'cases' | 'stats' | 'search' | 'support' | 'verify' | 'people' | 'access' | 'orders' | 'dispatch' | 'payments' | 'offers' | 'flagged' | 'bases' | 'queue' | 'summary' | 'settings' | 'demand' | 'announcements' | 'vehicleServices' | 'diagnostics' | 'serviceFinance' | 'registry';
+type AdminSection = 'shop' | 'ecu' | 'cases' | 'stats' | 'search' | 'support' | 'verify' | 'people' | 'access' | 'orders' | 'dispatch' | 'payments' | 'offers' | 'flagged' | 'bases' | 'queue' | 'summary' | 'settings' | 'demand' | 'announcements' | 'vehicleServices' | 'diagnostics' | 'serviceFinance' | 'registry';
 type AdminNavItem = { id: AdminSection; name: string; description: string; symbol: string };
 const ADMIN_GROUPS: { name: string; items: AdminNavItem[] }[] = [
   { name: 'Операционная работа', items: [
@@ -59,6 +60,7 @@ const ADMIN_GROUPS: { name: string; items: AdminNavItem[] }[] = [
     { id: 'stats', name: 'Статистика', description: 'Реальные показатели сервиса', symbol: '15' },
     { id: 'flagged', name: 'Подозрительное', description: 'Сигналы и проверки безопасности', symbol: '16' },
     { id: 'diagnostics', name: 'Журнал ошибок', description: 'Сбои, фильтры и выгрузка CSV', symbol: '18' },
+    { id: 'shop', name: 'Магазин', description: 'Заказы, запчасти, справочник, фотографии покупателей и получение', symbol: '19' },
     { id: 'settings', name: 'Настройки', description: 'Параметры системы, расчётов и реквизиты', symbol: '17' },
   ] },
 ];
@@ -276,6 +278,7 @@ function ScopedAdmin({ initialSection, account }: { initialSection?: string; acc
               <a className="btn ghost small" href="#/admin/section/access">Управлять регистрацией страховых агентов</a>
               <VehicleServicesQueue />
             </>}
+            {tab === 'shop' && <AdminShop />}
             {tab === 'settings' && <AdminSettings />}
             {tab === 'offers' && <Offers />}
             {tab === 'people' && <People />}

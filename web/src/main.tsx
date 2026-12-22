@@ -3,6 +3,7 @@ import { publicOperatorContacts } from './publicOperatorContacts.ts';
 import './publicOperatorContacts.css';
 import {GuestPartnerMapScope} from './screens/guestPartnerMapScope20261211.tsx';
 import './styles.css';
+import './screens/shopBuyer.css';
 import './screens/miniHistoryActions20261212.css';
 import './partnerQueue20261211.css';
 import './reducedMotion.css';
@@ -690,7 +691,7 @@ function App() {
       : <UnavailableRole label="Заказ магазина недоступен текущему кабинету"/>; break;
     case 'shop': screen = ((effMode === 'client' && isCustomer) || (effMode === 'performer' && isPerformer) || (effMode === 'service' && isService))
       ? (b === 'cart' ? <ShopCart /> : b === 'history' ? <ShopHistory vehicleId={route[2]} /> :
-        <Shop key={me.id+':'+getSessionEpoch()+':shop'} renderPartsAssistant={effMode==='client'&&isCustomer&&!b
+        <Shop key={me.id+':'+getSessionEpoch()+':shop'} renderPartsAssistant={effMode==='client'&&isCustomer&&(!b||b==='parts')
           ?(vehicle,key)=><TrakBotParts key={key} surface="shop" vehicle={vehicle}/>:undefined}/>)
       : <main><div className="empty">Магазин доступен в клиентском кабинете или кабинете исполнителя.</div></main>; break;
     case 'privacy': screen = <Privacy />; break;
@@ -930,6 +931,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef, inbox={count
   // Browser-only header must distinguish fleet owner and driver just as the approved dashboard does.
   const browserInnerRole = innerRole==='client'
     ? (me?.owner_id||me?.roles.includes('driver')?'driver':'owner') : innerRole;
+  const shopSurface=route[0]==='shop'&&(!route[1]||['parts','traksos','cart'].includes(route[1]));
   const workspaceHref = mobileTabs[0]?.[0] || '/';
   const sectionPath = here.split('?')[0];
   const innerSection = !!me && native.isApp &&
@@ -1167,10 +1169,10 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef, inbox={count
           </aside>}
           <div className="desktop-sidebar-bottom"><strong>TRAKSOS 24/7</strong><span>Помощь грузовикам</span><small>Вся Россия · доступность по регионам</small></div>
         </aside>
-        <div className="desktop-content">
-          {approvedInnerRoute && <ApprovedInnerHero mode={browserInnerRole} route={route} title={sectionLabel}/>}
+        <div className={shopSurface?'desktop-content shop-shell':'desktop-content'}>
+          {approvedInnerRoute && !shopSurface && <ApprovedInnerHero mode={browserInnerRole} route={route} title={sectionLabel}/>}
           {innerSection && <MobileSectionChrome title={sectionLabel} homeHref={workspaceHref} route={route} mode={innerRole}/>}
-          {approvedInnerRoute && <ApprovedInnerRail mode={browserInnerRole} route={route}/>} 
+          {approvedInnerRoute && !shopSurface && <ApprovedInnerRail mode={browserInnerRole} route={route}/>} 
           {inspectionHasInlineHelper&&<div className="inspection-inline-helper-row">
             <button type="button" className="inspection-inline-helper" aria-label="Открыть TrakBot" aria-haspopup="dialog"
               onClick={e=>requestTrakBotOpen(e.currentTarget)} aria-description={inbox.count?`Непрочитанных уведомлений: ${inbox.count}`:undefined}>
