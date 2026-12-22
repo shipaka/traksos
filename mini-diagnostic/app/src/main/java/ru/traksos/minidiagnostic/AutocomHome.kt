@@ -2811,6 +2811,8 @@ private fun SorlTrailerPanel(enabled:Boolean){
             when(mode){
                 0 -> {
                     Text("Для прицепной ABS описаны K-line и отдельный порт SP. Вставьте два соседних полных кадра ISO 14230 в HEX с контрольными суммами. Марка ЭБУ и формат SORL по ним не подтверждаются.")
+                    Text("По отчёту на AutoProgs от 14.03.2025 один прицеп SORL прочитался в Launch HD через ABS Comet KLine. На другом прицепе этот способ не сработал. Совместимость с Autocom неизвестна.",style=MaterialTheme.typography.bodySmall)
+                    Text("KORMEE VCS2 · на том же форуме описано чтение через iDutEX 810. Совпадение команд с SORL не установлено.",style=MaterialTheme.typography.bodySmall)
                     OutlinedTextField(tx,{if(it.length<=1024)tx=it},label={Text("Запрос из записи")},maxLines=3)
                     OutlinedTextField(rx,{if(it.length<=1024)rx=it},label={Text("Ответ из записи")},maxLines=3)
                     if(tx.isNotBlank() && rx.isNotBlank())Text(remember(tx,rx){SorlTrailerReview.review(tx,rx)})
