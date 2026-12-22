@@ -176,6 +176,9 @@ function PartIcon({kind}:{kind:string}){
     <path d={partIcons[kind as keyof typeof partIcons]??partIcons.part}/>
   </svg>;
 }
+function ShopArt({kind}:{kind:'cart'|'history'|'lab'|'camera'}){
+ return <span aria-hidden="true" className={'journey-art journey-'+kind} style={{backgroundImage:"url(feature-art/shop-journey.webp)"}}/>;
+}
 // Category illustrations only. Never substitute them for a product photograph.
 const categoryArt:Record<string,number>={
  engine:0,fuel:1,cooling:2,filtration:3,transmission:4,drivetrain:5,brakes:6,steer:7,
@@ -330,7 +333,7 @@ function ProductTechnicalDetails({id,open}:{id:string;open:boolean}){
  ['В комплекте',a.includedItems?.join(', ')],['Не входит в комплект',a.excludedItems?.join(', ')],
  ['Ответный разъём',a.matingConnector],['Примечание',a.notes],
  ];
- return <div className="stack" style={{gap:4}}>{rows.filter(([,v])=>v!==undefined&&v!==null&&v!=='').map(([label,v])=><span key={label} className="note"><b>{label}:</b> {String(v)}</span>)}<small className="note">Остальные параметры неизвестны. Применимость к конкретной машине проверяется отдельно.</small></div>;
+ return <div className="stack journey-specs">{rows.filter(([,v])=>v!==undefined&&v!==null&&v!=='').map(([label,v])=><span key={label} className="note"><b>{label}:</b> {String(v)}</span>)}<small className="note">Остальные параметры неизвестны. Применимость к конкретной машине проверяется отдельно.</small></div>;
 }
 function BuyerCard(){
   const {me}=useMe();
@@ -537,7 +540,7 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
   const count = Object.values(cart).reduce((a, b) => a + b, 0);
   const add = (id: string) => setCart({ ...cart, [id]: Math.min(99, (cart[id] ?? 0) + 1) });
   if (!d.enabled) return (
-    <main className="track-shop-home">
+    <main className="track-shop-home shop-buyer journey">
       <a href="#/shop">← К разделам</a>
       <section className="card hi" aria-label="Статус магазина">
         <h1>{d.closedTitle || 'Каталог запчастей пока закрыт'}</h1>
@@ -575,9 +578,10 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
       {!lab&&<h1 className="shop-accessible-title">Магазин запчастей</h1>}
       {lab&&<section className="shop-ideas">
         <h1>Магазин и разработки TrakSOS</h1>
-        <span>Идея устройства</span>
-        <h2>Отключение массы с кнопки</h2>
-        <p>Управление из кабины. Пока не продаётся.</p>
+        <div className="journey-hero"><div><small>Идея устройства</small>
+          <h2>Отключение массы с кнопки</h2>
+          <p>Управление из кабины. Пока не продаётся.</p>
+        </div><ShopArt kind="lab"/></div>
       </section>}
       <div className="shop-dock">
         <form className="shop-find" role="search" onSubmit={e=>{
@@ -698,7 +702,10 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
           {items.map((p: any) => (
             <article key={p.id} className="card shop-result">
               <div className="shop-identity">
-                <CatalogThumb product={p}/>
+                <button className="journey-zoom" type="button" aria-label={'Посмотреть фото · '+p.name}
+                  aria-expanded={galleryProduct===p.id} onClick={()=>setGalleryProduct(x=>x===p.id?null:p.id)}>
+                  <CatalogThumb product={p}/>
+                </button>
                 <div>
                   {p.isKit&&<div className="note">Готовый набор</div>}
                   <b>{p.name}</b>
@@ -714,6 +721,7 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
                   onClick={()=>setExpandedTechnical(x=>x===p.id?null:p.id)}>Характеристики</button>
               </div>
               {galleryProduct===p.id&&<>
+                {p.hasPhoto&&<div className="journey-large"><CatalogThumb product={p}/></div>}
                 <ProductGallery key={p.id} productId={p.id}/>
                 {!p.hasPhoto&&!p.galleryId&&p.article&&!shopSearchContainsVin(p.article)&&
                   <div className="stack">
@@ -890,8 +898,8 @@ function BuyerPhotoUpload({orderId,productId}:{orderId:string;productId:string})
   }finally{lock.current=false;}
  }
  if(!data.data)return <div className="stack"><Loading error={data.error}/>{data.error&&<button className="btn ghost small" onClick={data.reload}>Повторить проверку покупки</button>}</div>;
- return <div className="card stack" style={{padding:10}}>
-  <b>Фото купленной детали · {data.data.items.length}/3</b>
+ return <div className="card stack journey-upload">
+  <div className="journey-hero"><b>Фото купленной детали · {data.data.items.length}/3</b><ShopArt kind="camera"/></div>
   <span className="note">Добровольно. Помогите другим покупателям сравнить деталь, разъём и маркировку. Вознаграждение пока не предусмотрено.</span>
   <BuyerPhotoList items={data.data.items} reload={data.reload}/>
   {data.data.items.length<3&&<>
@@ -920,7 +928,7 @@ function MyBuyerPhotos(){
  const [open,setOpen]=useState(false),[cursors,setCursors]=useState<(string|null)[]>([null]);
  const after=cursors[cursors.length-1];
  const data=useShopPrivateLoad<{items:BuyerPhoto[];next:string|null}>(()=>open?get('/api/shop/photo-submissions/mine'+(after?'?after='+encodeURIComponent(after):'')):Promise.resolve({items:[],next:null}),[open,after]);
- return <section className="card stack"><button type="button" className="btn ghost small" aria-expanded={open} onClick={()=>setOpen(x=>!x)}>Мои отправленные фотографии</button>
+ return <section className="stack journey-photos"><button type="button" aria-expanded={open} onClick={()=>setOpen(x=>!x)}><ShopArt kind="camera"/>Мои отправленные фотографии<span aria-hidden="true">{open?'−':'+'}</span></button>
  {open&&<><span className="note">Здесь можно отозвать разрешение даже после смены техники или автопарка.</span>
  {!data.data?<><Loading error={data.error}/>{data.error&&<button className="btn ghost small" onClick={data.reload}>Обновить</button>}</>:<>
  {!data.data.items.length&&<span className="note">На этой странице снимков нет.</span>}
@@ -938,14 +946,15 @@ function MyShopOrders({ orders, reload, canOrder }: { orders: any[]; reload: () 
     <div className="stack">
       <span className="label">Мои покупки</span>
       {orders.map((o) => (
-        <div key={o.id} className="card">
+        <div key={o.id} className="card journey-order">
           <div className="between"><b>Заказ №{o.number} · {rub(o.total)}</b><span className={`pill ${STATUS_TONE[o.status]}`}>{o.statusName}</span></div>
           <span className="note">{fmtTime(o.createdAt)} · {DELIVERY[o.delivery]}{o.address ? `: ${o.address}` : ''}</span>
           {o.vehicle && <span className="note">Для: {[o.vehicle.brand, o.vehicle.model, o.vehicle.plate].filter(Boolean).join(' ')}</span>}
           {o.trailer&&<span className="note">Для прицепа: {[o.trailer.brand,o.trailer.model,o.trailer.plate].filter(Boolean).join(' ')}</span>}
-          {o.items.map((i: any) => <div key={i.productId} className="stack" style={{ gap: 6 }}>
-            <span className="note">{i.name}{i.article ? ` · ${i.article}` : ''} × {i.qty}</span>
-            {canOpenHistoryAnalog(canOrder, o.status) && <div className="row" style={{ gap: 6 }}>
+          {o.items.map((i: any) => <div key={i.productId} className="stack journey-line">
+            <div className="journey-line-title"><strong>{i.name}</strong><b>× {i.qty}</b></div>
+            <span className="note">{[i.brand,i.article].filter(Boolean).join(' · ')}</span>
+            {canOpenHistoryAnalog(canOrder, o.status) && <div className="journey-repeat">
               <button className="btn ghost small" onClick={() => { addItem(i.productId, i.qty); go('shop/cart'); }}>Повторить</button>
               <button className="btn ghost small" aria-expanded={isHistoryAnalogOpen(openAnalog, o.id, i.productId)} onClick={() => setOpenAnalog(previous => toggleHistoryAnalog(previous, o.id, i.productId))}>Найти аналоги</button>
             </div>}
@@ -985,8 +994,8 @@ function HistoryAnalogs({ productId, add }: { productId: string; add: (id: strin
   if (!a.data.items.length) return <span className="note">Подтверждённых аналогов пока нет — нельзя рекомендовать замену наугад.</span>;
   return <div className="stack">
     <span className="note">Внимание: взаимозаменяемость артикула не гарантирует применяемость к конкретной машине. Проверьте VIN и агрегат.</span>
-    {a.data.items.map((p: any) => <div key={p.id} className="card" style={{ padding: 10 }}>
-      <b>{p.name}</b>
+    {a.data.items.map((p: any) => <div key={p.id} className="card journey-analog">
+      <div className="shop-identity"><CatalogThumb product={p}/><b>{p.name}</b></div>
       <span className="note">{[p.brand, p.article, p.analogSource].filter(Boolean).join(' · ')}</span>
       <div className="between"><b>{rub(p.price)}</b><button className="btn small" onClick={() => add(p.id)}>В корзину</button></div>
     </div>)}
@@ -1022,9 +1031,9 @@ export function ShopHistory({ vehicleId }: { vehicleId?: string }) {
     if(scope!==pageScope.current){pageScope.current=scope;setPage(shopHistoryPage(location.hash));focusPage.current=false;}
   },[vehicleId,me?.id]);
   useEffect(()=>{if(focusPage.current&&(history.data||history.error)){focusPage.current=false;titleRef.current?.focus();}},[history.data,history.error]);
-  return <main>
+  return <main className="shop-buyer journey">
     {vehicleId ? <a className="note" href={'#/garage/'+encodeURIComponent(vehicleId)}>← К моей технике</a> : <Back to="shop" label="Магазин" />}
-    <h1 ref={titleRef} tabIndex={-1}>История покупок</h1>
+    <div className="journey-hero"><h1 ref={titleRef} tabIndex={-1}>История покупок</h1><ShopArt kind="history"/></div>
     <MyBuyerPhotos key={(me?.id??'guest')+':'+getSessionEpoch()}/>
     {vehicleId && <div className="note" role="status">Техника: {vehicleContext.error?'не удалось проверить данные':!vehicleContext.data?'проверяем…':label||'недоступна'}</div>}
     {!history.data ? <div className="stack">
@@ -1047,9 +1056,9 @@ export function ShopHistory({ vehicleId }: { vehicleId?: string }) {
 export function ShopNoticeOrder({orderId}:{orderId:string}){
   const c=useShopPrivateLoad<any>(()=>get('/api/shop?light=1'),[]);
   const order=useShopPrivateLoad<any>(()=>get('/api/shop/orders/'+encodeURIComponent(orderId)),[orderId],e=>e.type==='shop');
-  return <main className="stack">
+  return <main className="stack shop-buyer journey">
     <Back to="shop/history" label="История покупок"/>
-    <h1>Заказ запчастей из уведомления</h1>
+    <div className="journey-hero"><h1>Заказ запчастей из уведомления</h1><ShopArt kind="history"/></div>
     {!order.data?<><Loading error={order.error}/>{order.error&&<button type="button" className="btn ghost small" onClick={order.reload}>Повторить загрузку заказа</button>}</>:
       <MyShopOrders key={orderId} orders={[order.data]} reload={order.reload} canOrder={!!c.data?.enabled}/>}
   </main>;
@@ -1268,9 +1277,9 @@ function BuyerCheckout(){
     }
   }
   return (
-    <main className="shop-buyer">
+    <main className="shop-buyer journey">
       <a className="note" href={contextSuffix?'#/shop'+contextSuffix:partsContext().get('section')==='traksos'?'#/shop/traksos':'#/shop/parts'}>← Магазин</a>
-      <div className="shop-mast shop-heading"><h1>Корзина</h1><BuyerCard/></div>
+      <div className="journey-hero"><div><h1>Корзина</h1><BuyerCard/></div><ShopArt kind="cart"/></div>
       {fromServiceBooking && <div className="note">Подбор открыт из ремонта СТО. Заказ товаров не меняет стоимость ремонта и не добавляет детали в смету автоматически.</div>}
       {selection.error && <div className="banner warn" role="alert">
         Не удалось перепроверить цену и доступность выбранных деталей: {selection.error}
@@ -1297,7 +1306,7 @@ function BuyerCheckout(){
       </div>}
       {recoveryPanel}
       {d.checkoutIdempotencyVersion!==1&&<p className="banner warn">Безопасное оформление пока недоступно на сервере.</p>}
-      {!lines.length ? <div className="empty">{selection.error ?? (selectedIds ? 'Проверяем актуальную цену и наличие…' : 'Корзина пуста')}</div> : <>
+      {!lines.length ? <div className="empty">{selection.error ?? (selectedIds ? 'Проверяем актуальную цену и наличие…' : 'Корзина пуста')}{!selectedIds&&!selection.error&&<a className="btn" href={contextSuffix?'#/shop'+contextSuffix:partsContext().get('section')==='traksos'?'#/shop/traksos':'#/shop/parts'}>Выбрать товары</a>}</div> : <>
         <div className="stack">
           {lines.map(({ p, qty }) => (
             <div key={p.id} className="card shop-item">
@@ -1318,7 +1327,8 @@ function BuyerCheckout(){
             </div>
           ))}
         </div>
-        <div className="card">
+        <section className="card journey-block">
+          <h2>Техника</h2>
           <Field label="Для какой машины / прицепа (необязательно)">
             <select className="field" value={vehicleId} onChange={(e) => {setVehicleId(e.target.value);if(e.target.value)setTrailerId('');}}>
               <option value="">Без привязки к машине</option>
@@ -1331,10 +1341,14 @@ function BuyerCheckout(){
           {((!selectedVehicleValid&&(vehicles.data||vehicles.error))||(!selectedTrailerValid&&(trailers.data||trailers.error)))&&
             <span className="banner warn" role="alert">Выберите доступную технику или снимите привязку перед оформлением.</span>}
           <span className="note">Покупка появится в истории выбранной техники. Для проверки совместимости могут потребоваться VIN и данные агрегата.</span>
-        </div>
-        <div className="card">
-          <b>Как получить</b>
-          {opts.map(([k, n, h]) => <button key={k} className="opt" aria-pressed={delivery === k} onClick={() => setDelivery(k)}><b>{n}</b><small>{h}</small></button>)}
+        </section>
+        <section className="card journey-block">
+          <h2>Как получить</h2>
+          {!opts.length&&<p role="status">Нет доступных способов получения</p>}
+          {opts.map(([k, n, h]) => <button key={k} className="opt" aria-pressed={delivery === k} onClick={() => setDelivery(k)}>
+            <span aria-hidden="true" className="journey-radio"/>
+            <span><b>{n}</b><small>{h}</small></span>
+          </button>)}
           {delivery === 'delivery' && <Field label="Куда привезти"><input className="field" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Адрес или стоянка" /></Field>}
           {delivery === 'master' && (
             <Field label="По какой заявке">
@@ -1344,7 +1358,9 @@ function BuyerCheckout(){
               </select>
             </Field>
           )}
-        </div>
+        </section>
+        <section className="card journey-block">
+        <h2>Оформление</h2>
         {me?.company_inn && (
           <div className="grid2">
             <button className="seg" aria-pressed={payment === 'on_receipt'} onClick={() => setPayment('on_receipt')}>При получении</button>
@@ -1352,13 +1368,14 @@ function BuyerCheckout(){
           </div>
         )}
         <Field label="Комментарий · по желанию"><input className="field" value={comment} onChange={(e) => setComment(e.target.value)} /></Field>
-        <dl className="kv card">
+        <dl className="kv journey-total">
           <dt>Товары</dt><dd>{rub(goods)}</dd>
           {delivery === 'delivery' && <><dt>Доставка</dt><dd>{rub(dl.deliveryPrice)}</dd></>}
           <dt>Итого</dt><dd><b>{rub(total)}</b></dd>
         </dl>
         <button className="btn" disabled={!maySubmit} onClick={submit}>{pending?'Повторить с теми же параметрами':'Оформить заказ'}</button>
         <span className="note">Что есть в наличии — отложим сразу. Под заказ — уточним срок и напишем.</span>
+        </section>
       </>}
     </main>
   );
@@ -1404,10 +1421,10 @@ export function AdminShop() {
   const {me}=useMe();
   const [tab, setTab] = useState<'orders' | 'products' | 'catalog' | 'photos' | 'settings'>('orders');
   return (
-    <div className="stack" key={(me?.id??'signed-out')+':'+(getToken()??'no-token')}>
+    <div className="stack shop-team" key={(me?.id??'signed-out')+':'+(getToken()??'no-token')}>
       <ShopSwitch />
       <div className="scroll-x" role="tablist">
-        {([['orders', 'Заказы'], ['products', 'Товары'], ['catalog', 'Справочник'], ['photos','Фото покупателей'], ['settings', 'Получение и тексты']] as const).map(([k, n]) => <button key={k} className="chip" role="tab" aria-pressed={tab === k} onClick={() => setTab(k)}>{n}</button>)}
+        {([['orders', 'Заказы'], ['products', 'Товары'], ['catalog', 'Справочник'], ['photos','Фото покупателей'], ['settings', 'Получение и тексты']] as const).map(([k, n]) => <button key={k} className="chip" role="tab" aria-selected={tab===k} aria-pressed={tab === k} onClick={() => setTab(k)}>{n}</button>)}
       </div>
       {tab === 'orders' && <AdminShopOrders />}
       {tab === 'products' && <AdminProducts />}
