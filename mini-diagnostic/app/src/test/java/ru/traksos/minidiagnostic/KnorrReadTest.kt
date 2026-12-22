@@ -69,7 +69,7 @@ class KnorrLiveTest {
         "*225 255 255 255 255 255 255")
     private val trace=mutableListOf<String>()
     private val seen=mutableListOf<Int>()
-    private fun exercise(stop:String=""):String {
+    private fun exercise(stop:String="",info:Boolean=false):String {
         var active=false
         return KnorrRead.read({cmd->
             trace.add(cmd)
@@ -92,6 +92,7 @@ class KnorrLiveTest {
                 else -> error(cmd)
             }
         },mutableListOf(),{error("variant")},object:KnorrRead.Live{
+            override fun identity(hex:String){identifier=hex}
             override fun pause(millis:Int,identifying:Boolean){
                 assertEquals(identifying,millis==3049)
                 trace.add("wait $millis")
@@ -101,7 +102,15 @@ class KnorrLiveTest {
                 assertEquals("*606_1_A1_0$index",trace.last())
                 seen.add(value)
             }
-        })
+        },info)
+    }
+    private var identifier=""
+    @Test fun identifyWithoutSession(){
+        assertEquals("IDENTIFIED",exercise(info=true))
+        assertEquals("09 02 11 0A",identifier)
+        assertEquals(listOf("*607_82","*203","wait 652","*203"),trace.takeLast(4))
+        assertEquals(1,trace.count{it.startsWith("*66C_")})
+        assertFalse(trace.any{it=="*608_10_01" || it.startsWith("*606_1_A1_")})
     }
     @Test fun timingAndLiveRows(){
         assertEquals("COMPLETE",exercise())
@@ -118,5 +127,6 @@ class KnorrLiveTest {
     @Test fun interruptedListHasAlreadyPublishedFirstTwoRows(){
         assertEquals("stopped",runCatching{exercise("*606_1_A1_03")}.exceptionOrNull()?.message)
         assertEquals(listOf(143,10),seen)
+        assertEquals("09 02 11 0A",identifier)
     }
 }

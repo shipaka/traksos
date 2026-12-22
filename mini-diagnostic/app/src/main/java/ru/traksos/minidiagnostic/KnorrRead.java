@@ -7,6 +7,7 @@ final class KnorrRead {
     interface Live {
         void pause(int millis,boolean identifying);
         void row(int index,int value);
+        default void identity(String hex){}
     }
     interface Link { String ask(String command); }
     private static boolean setup(Link link){
@@ -30,6 +31,9 @@ final class KnorrRead {
         return read(link,values,variant,null);
     }
     static String read(Link link,List<Integer> values,Runnable variant,Live live){
+        return read(link,values,variant,live,false);
+    }
+    static String read(Link link,List<Integer> values,Runnable variant,Live live,boolean identityOnly){
         if(!values.isEmpty())throw new IllegalArgumentException();
         String ready=TrailerIso7638.prepare(link);
         if(!"READY".equals(ready))return ready;
@@ -40,10 +44,15 @@ final class KnorrRead {
         String id=link.ask("*608_22_00_00");
         if(!"*1".equals(link.ask("*607_82")))return "CLOSE_UNCONFIRMED";
         if(!candidate(id))return "ID_UNKNOWN";
+        if(live!=null){
+            byte[] data=ScaniaS6.payload(id,"*98 0 0 ");
+            live.identity(String.format(java.util.Locale.ROOT,"%02X %02X %02X %02X",data[0],data[1],data[2],data[3]));
+        }
         if(!"*98 0 0 9 2 17 10".equals(id))variant.run();
         if(!idle(link))return "BUSY";
         if(live!=null)live.pause(652,false);
         if(!idle(link))return "BUSY";
+        if(identityOnly)return "IDENTIFIED";
         if(!setup(link))return "SETUP_UNCONFIRMED";
         String result="SESSION_REFUSED";
         if("*80 1 255 255 255 255 255".equals(link.ask("*608_10_01")) &&

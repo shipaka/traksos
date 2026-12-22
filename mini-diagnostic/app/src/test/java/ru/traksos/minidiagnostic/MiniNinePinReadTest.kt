@@ -162,4 +162,29 @@ class MiniNinePinReadTest {
         }
         assertTrue(checked>1900)
     }
+
+    @Test fun onlyCompleteVerifiedNetworksAreSuggestedInOriginalOrder(){
+        val v=truck("MAN","TGX",2018)
+        val a=CdpJ1939Route.CAN_6_14_500
+        val b=CdpJ1939Route.CAN_3_11_250
+        val routes=linkedSetOf(b,a)
+        val events=requireNotNull(MiniNinePinRead.verifiedLines(v,false,routes.toList())).events()
+        fun row(r:CdpJ1939Route)=MiniScanBlock(r.name+"/0","EMS",emptyList(),true,
+            networkSystem=TruckSystem.ENGINE,activeResult="0",storedResult="0")
+        fun answer(vararg rows:MiniScanBlock)=MiniBenchResult(MiniBenchOutcome.SPP_CONNECTED,"",blocks=rows.toList())
+        val ok=answer(row(a),row(b))
+        val hint=v.networkSuggestion(routes,events,ok)
+        assertEquals(listOf(b,a),hint)
+        assertNull(requireNotNull(MiniNinePinRead.verifiedLines(v,false,hint)).consume(v,true,true,false,false))
+        assertTrue(v.networkSuggestion(routes,emptyList(),ok).isEmpty())
+        assertTrue(v.networkSuggestion(routes,events.reversed(),ok).isEmpty())
+        assertTrue(v.networkSuggestion(routes,events,answer(row(a))).isEmpty())
+        assertTrue(v.networkSuggestion(routes,events,answer(row(a),row(b).copy(complete=false))).isEmpty())
+        assertTrue(v.networkSuggestion(routes,events,answer(row(a),row(b).copy(storedResult=null))).isEmpty())
+        assertTrue(v.networkSuggestion(routes,events,answer(row(a),row(b).copy(id=b.name+"/255"))).isEmpty())
+        assertTrue(v.networkSuggestion(routes,events,answer(row(a),row(b),row(CdpJ1939Route.CAN_6_14_250))).isEmpty())
+        assertTrue(v.networkSuggestion(routes,events,MiniBenchResult(MiniBenchOutcome.SPP_CONNECTED,"",
+            blocks=ok.blocks,transportIssue=true)).isEmpty())
+        assertTrue(v.forSystem(TruckSystem.ENGINE).networkSuggestion(routes,events,ok).isEmpty())
+    }
 }

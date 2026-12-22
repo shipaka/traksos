@@ -39,8 +39,9 @@ class MiniFamilyHistoryTest {
         }){_,_,_,_->}
         return log
     }
-    private fun trailer(reply:String):Log{
+    private fun trailer(reply:String,info:Boolean=false):Log{
         val log=Log("knorrTebs")
+        if(info)log.data.append("1 EVENT KNORR_IDENTIFY_ONLY\n")
         var active=false
         KnorrRead.read({cmd->
             val response=when{
@@ -57,7 +58,7 @@ class MiniFamilyHistoryTest {
                 else -> metadata(cmd)
             }
             log.pair(cmd,response)
-        },mutableListOf())
+        },mutableListOf(),{},null,info)
         return log
     }
     private fun text(log:String)=BluetoothReadingReview.rows(log).joinToString("\n")
@@ -72,6 +73,13 @@ class MiniFamilyHistoryTest {
             assertFalse("пустой список" in result)
         }
         assertFalse("Код 4106" in text(log.done().replaceFirst("2 EVENT TX_OK\n","")))
+    }
+    @Test fun identityDoesNotMeanEmpty(){
+        val log=trailer("",true)
+        val result=text(log.done())
+        assertTrue("09 02 11 0A" in result && "Ошибки не запрашивались" in result)
+        assertFalse("без записей" in result)
+        assertFalse("Ошибки не запрашивались" in text(log.done("FAILED")))
     }
     @Test fun knorrSeparatesRefusalValuesAndEmpty(){
         val end=trailer("*225 255 255 255 255 255 255")
