@@ -82,19 +82,19 @@ internal object MiniReadModels {
     }
     fun expand(truck:TruckCandidate):TruckCandidate {
         val variants=profiles.filter{it.make==truck.maker}
-        if(variants.isEmpty())return MiniFirstRead.expand(truck)
-        return truck.copy(families=truck.families.flatMap { model ->
+        if(variants.isEmpty())return MiniIncompleteProfiles.expand(MiniFirstRead.expand(truck))
+        return MiniIncompleteProfiles.expand(truck.copy(families=truck.families.flatMap { model ->
             listOf(model)+variants.filter{it.model==model}.map{it.label}
-        })
+        }))
     }
     private fun profile(make:String?,model:String?)=profiles.singleOrNull{it.make==make && it.label==model}
     fun years(make:String?,model:String?):List<Int>{
-        val allowed=MiniFirstRead.years(make,model) ?: profile(make,model)?.years ?: return TruckReadChoice.years
+        val allowed=MiniIncompleteProfiles.years(make,model) ?: MiniFirstRead.years(make,model) ?: profile(make,model)?.years ?: return TruckReadChoice.years
         return TruckReadChoice.years.filter{it in allowed}
     }
     fun routes(v:MiniSelectedRead?):List<CdpJ1939Route>{
         if(v==null || v.system!=null)return emptyList()
-        if(MiniFirstRead.matches(v))return listOf(CdpJ1939Route.CAN_6_14_250)
+        if(MiniFirstRead.matches(v) || MiniIncompleteProfiles.exact(v)!=null)return listOf(CdpJ1939Route.CAN_6_14_250)
         val p=match(v,true) ?: return emptyList()
         return listOf(p.variant.line)
     }
