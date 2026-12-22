@@ -33,6 +33,18 @@ RULES = {
 
 def category(name):
     upper = name.upper()
+    for key, phrases in (
+        ('steer', ('DRAG LINK', 'KING PIN', 'ШКВОРН')),
+        ('suspension', ('TORQUE ROD', 'STABILISER', 'V-STAY')),
+        ('brakes', ('SLACK ADJUSTER',)),
+        ('cooling', ('FAN IMPELLER', 'WATER PUMP', 'THERMOSTAT', 'ВОДЯНОЙ НАСОС')),
+        ('transmission', ('ПГУ', 'СИНХРОНИЗАТОР')),
+        ('air', ('AIR FITTING', 'УСКОРИТЕЛЬНЫЙ КЛАПАН')),
+        ('cabin', ('BUMPER', 'BODY PART', 'CAB TILT')),
+        ('engine', ('POLY-V BELT', 'BELT TENSIONER', 'РАСПРЕДЕЛИТЕЛЬНЫЙ ВАЛ', 'МАСЛЯНЫЙ НАСОС')),
+    ):
+        if any(phrase in upper for phrase in phrases):
+            return key
     if 'TIE ROD' in upper:
         return 'steer'
     if 'AIR DRYER' in upper or 'AIR COMPRESSOR' in upper:
@@ -88,6 +100,9 @@ def prepare(folder):
             continue
         cat = category(name)
         counts[cat] += 1
+        # Keep page-level provenance in CSV but batch by document for the admin API.
+        if brand in ('MARSHALL', 'ERQO', 'Eurosanparts') and urlsplit(url).fragment.startswith('page='):
+            url = url.split('#', 1)[0]
         grouped[brand, url].append(dict(brand=brand, article=article, name=name, category=cat))
     batches = []
     for (brand, url), rows in sorted(grouped.items()):
