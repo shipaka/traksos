@@ -75,8 +75,8 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         val saved = session?.let { journal.end(it,close.terminal(outcome),close.detail(detail)) } ?: true
         return close.copy(journalSaved=saved)
     }
-    fun start(device: BluetoothDevice, listen: Boolean = false, metadata: Boolean = false, identityOnly: Boolean = false, j1939Bench: Boolean = false, j1939Pilot: Boolean = false, pilotRoutes: Set<CdpJ1939Route> = setOf(CdpJ1939Route.CAN_6_14_250), includeStored: Boolean = false, includeParameters: Boolean = false, seriesRead: CdpJ1939ParameterRead? = null, extra: ExtraSnapshot? = null, groupOnly: Boolean = false, mp3: Mp3Operation? = null, selectionEvents: List<String> = emptyList(), vehicleSelection:String="", unsent:(String)->Unit={}, onOpened: () -> Unit = {}, onLinkLost: (MiniBenchResult) -> Unit = {}, progress: (String) -> Unit = {}, onSnapshot: (J1939SnapshotPreview) -> Unit = {}, result: (MiniBenchResult) -> Unit) {
-        require(listOf(listen,metadata,identityOnly,j1939Bench,j1939Pilot,mp3!=null).count { it } <= 1)
+    fun start(device: BluetoothDevice, listen: Boolean = false, metadata: Boolean = false, identityOnly: Boolean = false, j1939Bench: Boolean = false, j1939Pilot: Boolean = false, pilotRoutes: Set<CdpJ1939Route> = setOf(CdpJ1939Route.CAN_6_14_250), includeStored: Boolean = false, includeParameters: Boolean = false, seriesRead: CdpJ1939ParameterRead? = null, extra: ExtraSnapshot? = null, groupOnly: Boolean = false, mp3: Mp3Operation? = null, scania:Boolean=false, knorr:Boolean=false, selectionEvents: List<String> = emptyList(), vehicleSelection:String="", unsent:(String)->Unit={}, onOpened: () -> Unit = {}, onLinkLost: (MiniBenchResult) -> Unit = {}, progress: (String) -> Unit = {}, onSnapshot: (J1939SnapshotPreview) -> Unit = {}, result: (MiniBenchResult) -> Unit) {
+        require(listOf(listen,metadata,identityOnly,j1939Bench,j1939Pilot,scania,knorr,mp3!=null).count { it } <= 1)
         require(extra==null || (j1939Pilot && includeParameters && seriesRead==null && pilotRoutes.size==1))
         require(!groupOnly || extra?.shortProfile==false)
         require(!j1939Pilot || pilotRoutes.isNotEmpty())
@@ -97,10 +97,10 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                 fence.unavailableMessage()+"\nНовые команды не отправлялись.",transportIssue=true))
             return
         }
-        val holdLink = mp3==null && !listen && !metadata && !identityOnly && !j1939Bench && !j1939Pilot
+        val holdLink = !knorr && !scania && mp3==null && !listen && !metadata && !identityOnly && !j1939Bench && !j1939Pilot
         val token = epoch
         val session = try {
-            journal.begin(when { mp3!=null -> "mp3snapshot"; j1939Pilot -> "j1939pilot"; j1939Bench -> "j1939bench"; identityOnly -> "identity"; metadata -> "metadata"; listen -> "passive"; else -> "link" }, System.currentTimeMillis(), { SystemClock.elapsedRealtime() })
+            journal.begin(when { knorr -> "knorrTebs"; scania -> "scaniaS6"; mp3!=null -> "mp3snapshot"; j1939Pilot -> "j1939pilot"; j1939Bench -> "j1939bench"; identityOnly -> "identity"; metadata -> "metadata"; listen -> "passive"; else -> "link" }, System.currentTimeMillis(), { SystemClock.elapsedRealtime() })
         } catch (_: Exception) {
             stop("FAILED")
             result(MiniBenchResult(MiniBenchOutcome.FAILED,"Не удалось начать локальный журнал. Проверьте свободное место и лимит журнала (1000 сеансов или 64 МиБ). Экспортируйте записи и при необходимости очистите журнал. Команды не отправлялись.",journalIssue=true)); return
@@ -119,7 +119,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                 is Mp3Operation.Snapshot -> session.event("SELECTED_MP3_SNAPSHOT_"+mp3.block.name)
                 null -> Unit
             }
-            if(j1939Pilot) session.networkSelection(vehicleSelection)
+            if(j1939Pilot || knorr || scania) session.networkSelection(vehicleSelection)
             selectionEvents.forEach { session.event(it) }
         } catch (_: Exception) {
             fail("Не удалось записать выбранную машину и блок. Команды не отправлялись.")
@@ -227,12 +227,12 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                     if (token == epoch) {
                         if(socket.isConnected) onOpened()
                         handler.removeCallbacks(timeout)
-                        handler.postDelayed(timeout, if(mp3 is Mp3Operation.Faults && mp3.precheck) 72000L else if(mp3 is Mp3Operation.Faults && mp3.verifyRefusalIdle) 47000L else if(mp3!=null) 40000L else if (j1939Pilot) (if(extra==ExtraSnapshot.EXTENDED) 780000L else if(includeParameters) 360000L else if(includeStored) 210000L else 150000L) else if (j1939Bench) 60000L else if (metadata || identityOnly) 12000L else 5000L)
+                        handler.postDelayed(timeout, if(knorr || scania) 150000L else if(mp3 is Mp3Operation.Faults && mp3.precheck) 72000L else if(mp3 is Mp3Operation.Faults && mp3.verifyRefusalIdle) 47000L else if(mp3!=null) 40000L else if (j1939Pilot) (if(extra==ExtraSnapshot.EXTENDED) 780000L else if(includeParameters) 360000L else if(includeStored) 210000L else 150000L) else if (j1939Bench) 60000L else if (metadata || identityOnly) 12000L else 5000L)
                     }
                 }
                 session.event("SPP_CONNECTED")
                 report("Bluetooth SPP подключён.")
-                if (mp3!=null || j1939Bench || j1939Pilot) j1939BenchReceive(socket, { token == epoch }, session, j1939Pilot, pilotRoutes, includeStored, includeParameters, seriesRead, mp3, extra, groupOnly, ::report) { row ->
+                if (knorr || scania || mp3!=null || j1939Bench || j1939Pilot) j1939BenchReceive(socket, { token == epoch }, session, j1939Pilot, pilotRoutes, includeStored, includeParameters, seriesRead, mp3, extra, groupOnly, scania, knorr, ::report) { row ->
                     handler.post { if (token == epoch) onSnapshot(row) }
                 }
                 else if (metadata || identityOnly) metadataReceive(socket, { token == epoch }, identityOnly, session, ::report)
@@ -241,7 +241,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             } catch (_: SecurityException) {
                 MiniBenchResult(MiniBenchOutcome.FAILED,"Разрешение Bluetooth отозвано.")
             } catch (e: Exception) {
-                MiniBenchResult(MiniBenchOutcome.FAILED,(if(mp3!=null) "Опрос MP3 прерван. Завершение не подтверждено." else if (j1939Bench || j1939Pilot) "Ошибка J1939; команда могла быть отправлена. Завершение CAN-сеанса не подтверждено. На неподвижном автомобиле отсоедините адаптер." else if (metadata || identityOnly) "Ошибка SPP; запрос метаданных мог быть отправлен." else "Ошибка соединения или чтения SPP; команды не отправлялись") + " (" + e.javaClass.simpleName + ")")
+                MiniBenchResult(MiniBenchOutcome.FAILED,(if(knorr) "Связь Knorr прервана. Завершение не подтверждено." else if(scania) "Опрос Scania прерван. Закрытие сеанса не подтверждено." else if(mp3!=null) "Опрос MP3 прерван. Завершение не подтверждено." else if (j1939Bench || j1939Pilot) "Ошибка J1939; команда могла быть отправлена. Завершение CAN-сеанса не подтверждено. На неподвижном автомобиле отсоедините адаптер." else if (metadata || identityOnly) "Ошибка SPP; запрос метаданных мог быть отправлен." else "Ошибка соединения или чтения SPP; команды не отправлялись") + " (" + e.javaClass.simpleName + ")")
             }
             handler.post { finish(message) }
         }.start()
@@ -306,10 +306,10 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
 
     // Separate exclusive socket; bench or explicitly confirmed documented vehicle route.
     private fun j1939BenchReceive(socket: BluetoothSocket, current: () -> Boolean,
-        session: AutocomLocalJournal.Session, pilot: Boolean, pilotRoutes: Set<CdpJ1939Route>, includeStored: Boolean, includeParameters: Boolean, seriesRead: CdpJ1939ParameterRead?, mp3: Mp3Operation?, extra:ExtraSnapshot?, groupOnly:Boolean, report: (String) -> Unit, preview: (J1939SnapshotPreview) -> Unit): MiniBenchResult {
+        session: AutocomLocalJournal.Session, pilot: Boolean, pilotRoutes: Set<CdpJ1939Route>, includeStored: Boolean, includeParameters: Boolean, seriesRead: CdpJ1939ParameterRead?, mp3: Mp3Operation?, extra:ExtraSnapshot?, groupOnly:Boolean, scania:Boolean, knorr:Boolean, report: (String) -> Unit, preview: (J1939SnapshotPreview) -> Unit): MiniBenchResult {
         val input = socket.inputStream
         val output = socket.outputStream
-        session.event(if(mp3 is Mp3Operation.Faults) "MP3_FAULTS_"+mp3.profile.name
+        session.event(if(knorr) "KNORR_TEBS_READ" else if(scania) "SCANIA_S6_READ" else if(mp3 is Mp3Operation.Faults) "MP3_FAULTS_"+mp3.profile.name
             else if(mp3 is Mp3Operation.Snapshot) "MP3_SNAPSHOT_"+mp3.block.name else if(pilot) "J1939_DM1_ROUTE_SCAN_USER_CONFIRMED" else "J1939_ISOLATED_BENCH")
         if(mp3 is Mp3Operation.Faults && mp3.precheck)session.event("MP3_PRECHECK")
         if(mp3 is Mp3Operation.Faults && mp3.checkOnly)session.event("MP3_CHECK_ONLY")
@@ -328,6 +328,85 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                 val n = input.read(b)
                 return if(n<=0) null else b.copyOf(n).also { session.bytes("RX",it) }
             }
+        }
+        if(scania || knorr){
+            val rows=mutableListOf<MiniScanBlock>()
+            fun ask(command:String):String {
+                check(current() && port.connected() && port.available()==0)
+                port.send((command+"\r").toByteArray(Charsets.US_ASCII))
+                val deadline=SystemClock.elapsedRealtime()+5000L
+                val line=StringBuilder()
+                while(current() && port.connected() && SystemClock.elapsedRealtime()<deadline){
+                    val n=port.available()
+                    if(n==0){Thread.sleep(10);continue}
+                    val bytes=checkNotNull(port.receive(minOf(n,512)))
+                    for((i,b) in bytes.withIndex()){
+                        if(b.toInt()==13){
+                            check(i==bytes.lastIndex && line.isNotEmpty())
+                            return line.toString()
+                        }
+                        check(b.toInt() in 32..126 && line.length<4096)
+                        line.append(b.toInt().toChar())
+                    }
+                }
+                error("SCANIA_NO_FRAME")
+            }
+            if(knorr){
+                val values=mutableListOf<Int>()
+                val state=try{
+                    KnorrRead.read({cmd->ask(cmd)},values)
+                }catch(e:Exception){
+                    if(e.message=="SCANIA_NO_FRAME")"NO_FRAME" else "INTERRUPTED"
+                }
+                session.event("KNORR_"+state)
+                values.forEachIndexed{i,v->session.event("KNORR_RECORD_"+(i+1)+"_VALUE_"+v)}
+                val note=when(state){
+                    "COMPLETE" -> "Список получен"
+                    "EMPTY_MARKER" -> "Блок вернул признак конца списка без записей"
+                    "ACCESS_DENIED","SESSION_REFUSED","REFUSED" -> "Блок отказал в чтении. Может требоваться авторизация."
+                    "ID_UNKNOWN" -> "Исполнение блока не подтверждено"
+                    "ADAPTER" -> "Версия адаптера не совпадает с проверенной записью"
+                    "BUSY" -> "Адаптер занят"
+                    "PARTIAL","UNKNOWN_FORMAT" -> "Список получен не полностью"
+                    else -> "Опрос прерван. Завершение связи не подтверждено."
+                }
+                val detail=if(values.isEmpty())"" else "\nЗначения записей без расшифровки: "+values.joinToString()
+                return MiniBenchResult(if(state=="COMPLETE" || state=="EMPTY_MARKER")MiniBenchOutcome.SPP_CONNECTED
+                    else MiniBenchOutcome.FAILED,"Knorr TEBS · "+note+detail)
+            }
+            val closed=try {
+                ScaniaS6.scan({cmd->ask(cmd)}){id,title,codes,identified->
+                    val row=MiniScanBlock("S6_"+id,title,codes.orEmpty(),codes!=null,responded=identified)
+                    rows.add(row)
+                    session.event(ScaniaS6.outcome(id,codes,identified))
+                    codes.orEmpty().forEach{session.event("S6_"+id+"_DTC_"+it.substringAfterLast(' '))}
+                    report(title+" · "+row.summary)
+                }
+                true
+            }catch(e:Exception){
+                val reason=when(e.message){
+                    "SCANIA_NO_FRAME" -> "NO_FRAME"
+                    "NOT_IDLE" -> "NOT_IDLE"
+                    "UNEXPECTED_REPLY" -> "UNEXPECTED_REPLY"
+                    else -> if(e is java.io.IOException)"IO_ERROR" else "INTERRUPTED"
+                }
+                session.event("S6_STOP_"+reason)
+                false
+            }
+            session.event(when{
+                !closed -> "S6_INTERRUPTED"
+                rows.size<7 -> "S6_ENGINE_UNCONFIRMED"
+                rows.all{it.complete} -> "S6_COMPLETE"
+                else -> "S6_PARTIAL"
+            })
+            val summary=rows.joinToString("\n"){it.title+" · "+it.summary+" "+it.codes.joinToString()}
+            val note=when{
+                !closed -> "Опрос прерван. Закрытие сеанса не подтверждено."
+                rows.size<7 -> "EMS S6 DC1224 HPI не подтверждён. Опрос остановлен."
+                else -> "Прочитано блоков: "+rows.count{it.complete}+" из 7"
+            }
+            return MiniBenchResult(if(closed && rows.size==7 && rows.all{it.complete}) MiniBenchOutcome.SPP_CONNECTED
+                else MiniBenchOutcome.FAILED,note+"\n"+summary,blocks=rows)
         }
         if(mp3!=null){
             var cleanRefusal=false
@@ -820,7 +899,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         if(scan.running){scan.preferred=null;scan.running=false;scan.notice="Чтение остановлено. Завершение связи не подтверждено. На неподвижной машине отсоедините адаптер."}
         sppOpened=false
         snapshots = emptyList()
-        val diagnostic=lastMode in listOf("j1939bench","j1939pilot","mp3snapshot")
+        val diagnostic=lastMode in listOf("j1939bench","j1939pilot","mp3snapshot","scaniaS6","knorrTebs")
         val detail=if(diagnostic)"Диагностическая проверка прервана; завершение сеанса ЭБУ не подтверждено. Автоматического повтора нет." else "Проверка прервана."
         val close=if(lastMode=="link")MiniSppSessionOwner.stop(context,reason) else probe.stop(reason,detail)
         journalRevision++; journalMessage=if(close.journalSaved) "Отменённый сеанс сохранён" else "Ошибка записи журнала"; benchState=benchState.cancel(); busy=false
@@ -859,6 +938,23 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }finally{journalExporting=false}
         }
     }
+    val knorrLabel=listOfNotNull("Knorr TEBS G1/G2",trailerMakerName,trailerModel).joinToString(" · ")
+    fun blockedTrailer(reason:String){
+        val label=knorrLabel
+        lastMode="knorrTebs"
+        lastReport=label+"\n"+reason
+        journalExporting=true
+        journalScope.launch{
+            try{
+                val ok=withContext(Dispatchers.IO){
+                    runCatching{journal.trailerBlocked(label,reason,System.currentTimeMillis()){SystemClock.elapsedRealtime()}}.getOrDefault(false)
+                }
+                journalRevision++
+                status=reason+if(ok)" Причина сохранена." else " Журнал не записан."
+                if(lastMode=="knorrTebs" && lastReport==label+"\n"+reason)lastReport=label+"\n"+status
+            }finally{journalExporting=false}
+        }
+    }
     fun runProbe(mode: String, extra:ExtraSnapshot?=null, onlySelected:Boolean=false, mp:Mp3Operation?=null, pilotRoutes: Set<CdpJ1939Route> = setOf(CdpJ1939Route.CAN_6_14_250), includeStored: Boolean = false, includeParameters: Boolean = false, seriesRead: CdpJ1939ParameterRead? = null, selection: MiniSelectedRead? = null, selectionEvents: List<String> = emptyList(), batch: MiniAddressedBatch? = null) {
         if (busy || journalExporting || journalClearConfirm || manualPicker || adapterPicker || usbProbeOpen){
             if(scan.running && selection!=null && !journalExporting)logUnsent(selection,"WORKSPACE_BUSY",
@@ -871,12 +967,14 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         lastSelectedRead=selection
         lastSelectedReport=""
         lastReadScope=when {
+            mode=="scaniaS6" -> "Scania EMS S6 · семь блоков"
             mode=="j1939pilot" -> "Вся сеть J1939"
             mp is Mp3Operation.Faults -> (if(mp.checkOnly)"Проверка связи · " else "Адресный опрос · ")+mp.profile.name
             else -> ""
         }
         fun blocked(message:String) {
             status=message
+            if(mode=="knorrTebs")blockedTrailer(message)
             if(scan.running && selection!=null)logUnsent(selection,"TRANSPORT_NOT_READY",
                 "Не удалось начать чтение. Проверьте подключение адаптера.",(mp as? Mp3Operation.Faults)?.profile)
             if(selection!=null)lastSelectedReport=batchPrefix+message+"\nОпрос ЭБУ не начинался."
@@ -890,7 +988,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         val ownerPhase=MiniSppSessionOwner.state.value.phase
         if(ownerPhase==MiniSppPhase.CONNECTING){blocked("Дождитесь переподключения Bluetooth или отмените его.");return}
         if(ownerPhase==MiniSppPhase.CONNECTED&&!sppOpened){blocked("Связь с адаптером уже удерживается службой. Отключите её перед новой проверкой.");return}
-        if (mode in listOf("j1939bench","j1939pilot","mp3snapshot") && (sppOpened || MiniSppSessionOwner.state.value.phase in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED))) { blocked("Сначала отключите существующий Bluetooth-сеанс."); return }
+        if (mode in listOf("j1939bench","j1939pilot","mp3snapshot","scaniaS6","knorrTebs") && (sppOpened || MiniSppSessionOwner.state.value.phase in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED))) { blocked("Сначала отключите существующий Bluetooth-сеанс."); return }
         if (sppOpened && mode=="link") return
         if (sppOpened && !disconnectLink("REPLACED")) return
         val device = selected ?: run { blocked("Выберите сопряжённый Autocom."); return }
@@ -909,13 +1007,14 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             MiniSppSessionOwner.connect(context,device)
             return
         }
-        val readLabel = if(mode=="j1939pilot") {
+        val readLabel = if(mode=="knorrTebs")knorrLabel+"\n" else if(mode=="j1939pilot") {
             (selection?.label ?: readChoice.label)+" · "+(extra?.name ?: seriesRead?.name ?: if(includeParameters) "BASE" else "DM1")+
                 (if(includeStored) " + DM2" else "")+"\n"
         } else selection?.let { it.label+"\n" }.orEmpty()
         val token = benchState.epoch
-        probe.start(device, extra=extra, groupOnly=onlySelected, mp3=mp, listen = mode == "passive", metadata = mode == "metadata", identityOnly = mode == "identity", j1939Bench = mode == "j1939bench", j1939Pilot = mode == "j1939pilot", pilotRoutes=pilotRoutes, includeStored=includeStored, includeParameters=includeParameters, seriesRead=seriesRead, selectionEvents=selectionEvents, vehicleSelection=readLabel.trim(),
+        probe.start(device, knorr=mode=="knorrTebs", scania=mode=="scaniaS6", extra=extra, groupOnly=onlySelected, mp3=mp, listen = mode == "passive", metadata = mode == "metadata", identityOnly = mode == "identity", j1939Bench = mode == "j1939bench", j1939Pilot = mode == "j1939pilot", pilotRoutes=pilotRoutes, includeStored=includeStored, includeParameters=includeParameters, seriesRead=seriesRead, selectionEvents=selectionEvents, vehicleSelection=readLabel.trim(),
             unsent={reason->
+                if(mode=="knorrTebs")blockedTrailer(reason)
                 if(scan.running && selection!=null)logUnsent(selection,reason,
                     "Предыдущее подключение не завершилось. Чтение не началось.",(mp as? Mp3Operation.Faults)?.profile)
             },
@@ -1042,7 +1141,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 yearStart=null
                 if(lastMode!="link"&&busy){
                     cancelProbe("APP_BACKGROUND")
-                    status=lastReport+"\n"+if(lastMode in listOf("j1939bench","j1939pilot","mp3snapshot"))
+                    status=lastReport+"\n"+if(lastMode in listOf("j1939bench","j1939pilot","mp3snapshot","scaniaS6","knorrTebs"))
                         "Диагностический сеанс прерван при сворачивании. Завершение сеанса ЭБУ не подтверждено. На неподвижном автомобиле отсоедините адаптер; автоматического повтора не будет."
                     else "Проверка остановлена: приложение свёрнуто. Повторите вручную."
                     lastReport=status
@@ -1622,7 +1721,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                         val result=benchState.result?.outcome
                         if(result!=null&&!sppOpened)Text(when(result){
                             MiniBenchOutcome.SPP_CONNECTED -> if(sppOpened) "Bluetooth подключён" else "Связь с адаптером проверена"
-                            MiniBenchOutcome.FAILED -> if(lastMode in listOf("j1939pilot","j1939bench","mp3snapshot")) "Диагностика не завершена" else "Не удалось подключиться"
+                            MiniBenchOutcome.FAILED -> if(lastMode in listOf("j1939pilot","j1939bench","mp3snapshot","scaniaS6","knorrTebs")) "Диагностика не завершена" else "Не удалось подключиться"
                             MiniBenchOutcome.CANCELLED -> "Подключение отменено"
                             else -> "Проверка завершена"
                         },fontWeight=FontWeight.Medium)
@@ -1891,6 +1990,21 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         var ninePin by remember(tab,step,scan,truck,foreground,scanReady,advanced,busy,selected){
             mutableStateOf<MiniNinePinRead?>(null)
         }
+        val busReady=scanReady && foreground && !advanced && !busy && !lastVehicleSaving &&
+            !journalExporting && !parameterRecording && !journalClearConfirm && scan.routes.isEmpty()
+        var chooseBus by remember(tab,step,scan,truck,selected,busReady){mutableStateOf(false)}
+        if(chooseBus && busReady && truck!=null){
+            AlertDialog(onDismissRequest={chooseBus=false},title={Text("Freightliner Cascadia")},
+                text={Column(Modifier.verticalScroll(rememberScrollState())){
+                    Text("Только для прежней архитектуры. По заводской схеме выберите сеть на C/D. Для New Cascadia или при сомнении нажмите «Отмена».")
+                    MiniNinePinRead.CascadiaBus.entries.forEach{bus->
+                        OutlinedButton(onClick={
+                            chooseBus=false
+                            ninePin=MiniNinePinRead.cascadia(truck,scan.routes.isNotEmpty(),bus)
+                        },modifier=Modifier.fillMaxWidth()){Text(bus.title)}
+                    }
+                }},confirmButton={TextButton(onClick={chooseBus=false}){Text("Отмена")}})
+        }
         ninePin?.let{choice->
             val ready=scanReady && foreground && !advanced && !busy && !lastVehicleSaving &&
                 !journalExporting && !parameterRecording && !journalClearConfirm && choice.vehicle==truck
@@ -1909,8 +2023,43 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 }
             })
         }
+        val s6=truck!=null && truck.make=="Scania" && truck.year==2011 &&
+            truck.model in setOf("G","R","P") && scan.routes.isEmpty()
+        val s6Ready=scanReady && foreground && !advanced && !busy && !lastVehicleSaving &&
+            !journalExporting && !parameterRecording && !journalClearConfirm && !scan.running
+        var confirmS6 by remember(truck,scan,selected,tab,step,s6Ready,s6){mutableStateOf(false)}
+        if(confirmS6 && s6 && s6Ready && truck!=null){
+            AlertDialog(onDismissRequest={confirmS6=false},
+                title={Text("Подтвердите комплектацию")},
+                text={Text(truck.label+" · EMS S6 DC12 24 HPI, штатное подключение CDP+ CAN 250. "+miniReadSafety)},
+                confirmButton={Button(onClick={
+                    if(confirmS6 && s6Ready && scan.routes.isEmpty()){
+                        confirmS6=false
+                        scan.focus=null
+                        scan.begin(null,true)
+                        openMachine(false)
+                        runProbe("scaniaS6",selection=truck,selectionEvents=listOf("SCANIA_"+truck.model+"_2011_S6_CONFIRMED"))
+                    }
+                }){Text("Читать машину")}},
+                dismissButton={TextButton(onClick={confirmS6=false}){Text("Отмена")}})
+        }
         fun readOrSpecify(){
+            if(s6 && truck!=null && !advanced){
+                if(!scan.running && !busy && !journalExporting && !journalClearConfirm && !s6Ready){
+                    scan.rows=emptyList()
+                    scan.focus=null
+                    scan.started=false
+                }
+                if(s6Ready)confirmS6=true
+                else if(!busy && !scan.running && !journalExporting && !journalClearConfirm)
+                    logUnsent(truck,"S6_NOT_READY","Чтение не началось. Проверьте Bluetooth и выбранный адаптер.")
+                return
+            }
             if(truck!=null && scanReady && foreground && !advanced){
+                if(busReady && MiniNinePinRead.canSpecifyBus(truck,false)){
+                    chooseBus=true
+                    return
+                }
                 val offer=MiniNinePinRead.offer(truck,scan.routes.isNotEmpty())
                 if(offer!=null){
                     ninePin=offer
@@ -2141,11 +2290,74 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 }
             }
             Text("ISO 7638 — через проверенный интерфейс ISO 11992; боковой / прямой разъём — только по подтверждённому профилю выбранного адаптера.")
+            if(!advanced){
+                val available=foreground && !busy && !lastVehicleSaving && !journalExporting &&
+                    !parameterRecording && !journalClearConfirm && !scan.running
+                var confirm by remember(available,selected,knorrLabel,scanReady){mutableStateOf(false)}
+                Button(enabled=available,onClick={
+                    if(scanReady)confirm=true else blockedTrailer("Проверьте выбранный Autocom и Bluetooth.")
+                },modifier=Modifier.fillMaxWidth()){Text("Читать прицеп · Knorr TEBS")}
+                if(confirm && available && scanReady)AlertDialog(onDismissRequest={confirm=false},
+                    title={Text("Knorr TEBS G1/G2")},
+                    text={Text(knorrLabel+"\nПодтвердите блок Knorr и совместимый адаптер ISO 7638 для ISO 11992. Только чтение. "+miniReadSafety)},
+                    confirmButton={Button(onClick={
+                        if(confirm && available && scanReady){
+                            confirm=false
+                            runProbe("knorrTebs",selectionEvents=listOf("KNORR_ISO7638_CONFIRMED"))
+                        }
+                    }){Text("Читать прицеп")}},
+                    dismissButton={TextButton(onClick={confirm=false}){Text("Отмена")}})
+                if(lastMode=="knorrTebs" && busy){
+                    Text(status)
+                    LinearProgressIndicator(Modifier.fillMaxWidth())
+                    OutlinedButton(onClick={cancelProbe()},modifier=Modifier.fillMaxWidth()){Text("Остановить чтение")}
+                }
+                if(lastMode=="knorrTebs" && !busy && lastReport.startsWith(knorrLabel+"\n"))
+                    DiagnosticReportText(lastReport)
+            }
             OutlinedButton(onClick = { demo = true }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
                 Text("База прицепов и демо-диагностика")
             }
         }
         if(kind==VehicleKind.TRUCK){
+            if(truck!=null && !advanced){
+                val direct=truck.addressedProfiles().count{it.canReadList}
+                val generic=!s6 && direct==0 && scan.routes.isEmpty() &&
+                    !MiniNinePinRead.canSpecifyBus(truck,false) && MiniNinePinRead.offer(truck,false)==null && MiniVariantChoice.offer(truck,false)==null
+                val access=when {
+                    s6 -> "EMS S6 DC12 24 HPI · 7 блоков"
+                    direct>0 -> "Адресное чтение · блоков: $direct"
+                    scan.routes.isNotEmpty() -> "Сетевое чтение · линий: "+scan.routes.size
+                    !generic -> "Сетевое чтение после проверки комплектации и кабеля"
+                    else -> "Автоматический маршрут не найден. Для сетевого чтения нужны данные машины и кабеля."
+                }
+                Text(access,style=MaterialTheme.typography.bodySmall)
+                val secondary=MiniNinePinRead.secondary(truck,scan.routes.isNotEmpty())
+                if(secondary!=null)OutlinedButton(onClick={ninePin=secondary},
+                    enabled=busReady && request==null,modifier=Modifier.fillMaxWidth()){
+                    Text("Вторая сеть через отдельный переходник F/G")
+                }
+                if(generic){
+                    val ready=busReady && request==null && !scan.running
+                    var setup by remember(scan,truck,selected,ready){mutableStateOf(false)}
+                    OutlinedButton(onClick={setup=true},enabled=ready,modifier=Modifier.fillMaxWidth()){
+                        Text("Читать по схеме машины")
+                    }
+                    if(setup && ready)AlertDialog(onDismissRequest={setup=false},
+                        title={Text(truck.label)},text={
+                            Column(Modifier.verticalScroll(rememberScrollState())){
+                                Text("Выберите только подтверждённую диагностическую сеть J1939. Выбор действует на одно чтение. Если схема неизвестна, отмените.")
+                                CdpJ1939Route.entries.forEach{line->
+                                    val option=MiniNinePinRead.once(truck,false,line)
+                                    if(option!=null)OutlinedButton(onClick={
+                                        setup=false
+                                        ninePin=option
+                                    },modifier=Modifier.fillMaxWidth()){Text(line.label)}
+                                }
+                            }
+                        },confirmButton={TextButton(onClick={setup=false}){Text("Отмена")}})
+                }
+            }
             Button(onClick={readOrSpecify()},enabled=request==null&&truck!=null&&!busy&&!lastVehicleSaving&&!journalExporting,
                 modifier=Modifier.fillMaxWidth().heightIn(min=54.dp)){Text(if(advanced)"Инструменты диагностики" else "Читать машину")}
         }else Button(onClick={openMachine(false)},enabled=!busy&&!lastVehicleSaving&&MiniMobileFlow.canSelectSystem(kind,maker,family),
