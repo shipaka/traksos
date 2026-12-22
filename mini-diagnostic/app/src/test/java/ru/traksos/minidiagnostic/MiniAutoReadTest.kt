@@ -76,7 +76,7 @@ class MiniAutoReadTest {
             assertTrue(log.contains("END NOT_ATTEMPTED ADAPTER_NOT_READY"))
             assertTrue(log.contains("Mercedes-Benz / Actros MP3 / 2013 / BS SYSTEM=BRAKES"))
             assertFalse(log.contains("TX_ATTEMPT"))
-        }finally{dir.deleteRecursive()}
+        }finally{dir.deleteRecursively()}
     }
 
     @Test fun recordsUnsentWithoutInterruptingHeldSocket(){
