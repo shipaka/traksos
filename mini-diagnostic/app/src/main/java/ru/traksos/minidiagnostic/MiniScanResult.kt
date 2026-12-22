@@ -67,10 +67,11 @@ private val miniSourceRoles=mapOf(
 )
 internal fun miniScanSystem(source:Int)=miniSourceRoles[source]?.system ?: TruckSystem.UNKNOWN
 
-private fun List<CdpJ1939EcuReply>.readStatus():String {
+private fun List<CdpJ1939EcuReply>.readStatus(closed:Boolean):String {
     val reply=singleOrNull() ?: return if(isEmpty())"нет ответа" else "неоднозначный ответ"
     if(reply.unresolvedRecords!=0 || !CdpFieldDiagnostic.completeRecords(reply))
         return if(reply.codes.isEmpty())"не расшифрованы" else "неполный ответ, кодов ${reply.codes.size}"
+    if(!closed && reply.codes.isEmpty())return "результат не подтверждён"
     return if(reply.codes.isEmpty())"нет" else reply.codes.size.toString()
 }
 
@@ -93,7 +94,7 @@ internal fun miniScanRows(route:CdpJ1939Route,active:CdpJ1939Reply?,stored:CdpJ1
         MiniScanBlock("${route.name}/$source",miniSourceRoles[source]?.title ?: "Блок №$source",
             codes,complete,responded=true,networkSystem=system,
             faultSpns=(a+b).flatMap{ecu->ecu.codes.map{it.spn}}.toSet(),
-            activeResult=a.readStatus(),storedResult=if(includeStored)b.readStatus() else null)
+            activeResult=a.readStatus(closed),storedResult=if(includeStored)b.readStatus(closed) else null)
     }
 }
 

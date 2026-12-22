@@ -45,6 +45,29 @@ class MiniScanResultTest {
         scan.begin(mr,true)
         assertTrue(scan.rows.isEmpty())
     }
+    @Test fun networkProgressSurvivesLaterTimeoutWithoutMixingSources(){
+        val scan=MiniScanState()
+        scan.begin(null,true)
+        val a=CdpJ1939Route.CAN_6_14_250
+        val b=CdpJ1939Route.CAN_3_11_250
+        val active=CdpJ1939Envelope.parseLogical("10 00 FF 6E 00 03 02")
+        val clean=CdpJ1939Envelope.parseLogical("10 00 FF 00 00 00 00")
+        scan.updateNetwork(miniScanRows(a,active,null,true,false),"first")
+        assertEquals(1,scan.rows.single().codes.size)
+        assertFalse(scan.rows.single().listRead)
+        scan.updateNetwork(miniScanRows(a,active,clean,true,true),"closed")
+        scan.updateNetwork(miniScanRows(b,clean,clean,true,false),"second")
+        scan.accept(MiniBenchResult(MiniBenchOutcome.FAILED,"timeout"),null)
+        assertEquals(2,scan.rows.size)
+        assertTrue(scan.rows.first().listRead)
+        assertFalse(scan.rows.last().listRead)
+        assertFalse("Активные · нет" in scan.rows.last().summary)
+        assertTrue("сохранённые результаты" in scan.notice)
+        scan.running=false
+        scan.updateNetwork(miniScanRows(b,clean,clean,true,true),"late")
+        assertFalse(scan.rows.last().listRead)
+    }
+
     @Test fun noDataDoesNotCreateAHealthyBlock(){
         assertTrue(miniScanRows(CdpJ1939Route.CAN_6_14_250,CdpJ1939Reply.NoData,null,false,true).isEmpty())
     }
