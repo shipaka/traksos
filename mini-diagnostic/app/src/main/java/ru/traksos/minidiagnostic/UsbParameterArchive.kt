@@ -148,14 +148,20 @@ internal object UsbParameterArchive {
         val trace=UsbSessionTrace()
         val families=MiniFamilyRoutes()
         val sppFaults=mutableListOf<String>()
+        val sppChecks=mutableListOf<String>()
         var sppLimited=false
         fun familySession(name:String,log:String) {
-            if(sppLimited)return
+            val checkOnly=log.substringBefore('\n').endsWith(" MODE=wabcoTebs")
+            if(!checkOnly && sppLimited)return
             checkActive()
             // Same strict replay as device history. Never use an imported
             // selection label or the END detail as evidence for a fault.
             val result=MiniFamilyHistory.rows(log)
             val heading=result.first().substringBefore('\n')
+            if(checkOnly){
+                sppChecks.add("$name · "+result.joinToString("\n"))
+                return
+            }
             for(row in result.drop(1)){
                 if(sppFaults.size>=256){
                     sppLimited=true
@@ -390,7 +396,7 @@ internal object UsbParameterArchive {
             it.replace("USB SPP №","SPP №").replace("кадры запросов","строки запросов")
         }
         if(sppLimited)sppFaults.add("SPP · показаны первые 256 строк Scania и Knorr. В архиве есть другие результаты.")
-        return Result(display(rows),answers,rejected,samples,display(families.routes()+trace.rows()),
+        return Result(display(rows),answers,rejected,samples,display(sppChecks+families.routes()+trace.rows()),
             display(sppFaults+families.faults()+trace.faults.rows()),display(statuses.rows()),source)
     }
 }

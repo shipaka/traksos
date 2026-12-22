@@ -3,7 +3,7 @@ package ru.traksos.minidiagnostic
 /** Decode only a local, single-session recording. The readers below receive
  * a memory-only link that matches requests to actual confirmed transmissions. */
 internal object MiniFamilyHistory {
-    private val header=Regex("START UTC_EPOCH_MS=[0-9]{1,19} MODE=(scaniaS6|knorrTebs)")
+    private val header=Regex("START UTC_EPOCH_MS=[0-9]{1,19} MODE=(scaniaS6|knorrTebs|wabcoTebs)")
     private val byteText=Regex("[0-9A-Fa-f]{2}")
 
     private fun ascii(hex:String):String {
@@ -18,7 +18,7 @@ internal object MiniFamilyHistory {
         }
     }
 
-    private class Recording {
+    private class Recording(private val mode:String) {
         private val frames=mutableListOf<Pair<String,String>>()
         private var position=0
         var target:String?=null
@@ -32,6 +32,7 @@ internal object MiniFamilyHistory {
             var last=-1L
             var request:String?=null
             var sent=false
+            var sentAt=0L
             val response=StringBuilder()
             fun flush(){
                 val cmd=request ?: return
@@ -52,21 +53,28 @@ internal object MiniFamilyHistory {
                 when(fields[1]){
                     "EVENT" -> when(data){
                         "SPP_CONNECTED" -> { require(!connected); connected=true }
-                        "TX_OK" -> { require(request!=null && !sent); sent=true }
+                        "TX_OK" -> { require(request!=null && !sent); sent=true; sentAt=time }
                         "SPP_DISCONNECTED","TX_FAILED" -> error("interrupted")
                         else -> {
                             require(data.matches(Regex("[A-Z0-9_]{1,64}")))
                             if(data.startsWith("S6_TARGET_")){
                                 val address=data.removePrefix("S6_TARGET_")
-                                require(connected && target==null && request==null && frames.isEmpty() && ScaniaS6.acceptsAddress(address))
+                                require(mode=="scaniaS6" && connected && target==null && request==null && frames.isEmpty() && ScaniaS6.acceptsAddress(address))
                                 target=address
                             }
                         }
                     }
                     "TX_ATTEMPT" -> {
-                        flush()
                         require(connected)
                         val cmd=ascii(data)
+                        // The recorded trailer check can go straight to close
+                        // after 35 s without bytes. Never infer a reply or an ECU.
+                        if(mode=="wabcoTebs" && request=="*606T" && sent && response.isEmpty() &&
+                            cmd=="*607\r" && time-sentAt>=35_000L){
+                            frames.add("*606T" to "")
+                            request=null
+                            sent=false
+                        }else flush()
                         require(cmd.endsWith('\r') && cmd.count{it=='\r'}==1)
                         request=cmd.dropLast(1)
                     }
@@ -101,8 +109,26 @@ internal object MiniFamilyHistory {
         val lines=log.removeSuffix("\n").lineSequence().iterator()
         val mode=header.matchEntire(lines.next())?.groupValues?.get(1)
             ?: return listOf("Некорректная запись","Ожидался один сеанс.")
-        val record=Recording()
+        val record=Recording(mode)
         runCatching { record.read(lines) }
+        if(mode=="wabcoTebs"){
+            val result=runCatching { TrailerIso7638.wabco { cmd->record.next(cmd) } }.getOrNull()
+            val full=record.connected && record.valid && record.consumed && log.endsWith("\n") &&
+                record.terminal=="FAILED"
+            val detail=when {
+                record.terminal=="CANCELLED" -> "Проверка отменена"
+                !full -> "Обмен не подтверждён полностью"
+                result=="NO_FRAME" -> "За 35 секунд ответ не записан"
+                result=="REFUSED" -> "Получен отказ"
+                result=="UNCLASSIFIED" -> "Получены данные без подтверждения блока"
+                result=="BUSY" -> "Адаптер занят"
+                result=="ADAPTER" -> "Адаптер не подтверждён"
+                result=="SETUP_UNCONFIRMED" -> "Настройка канала не подтверждена"
+                result=="CLOSE_UNCONFIRMED" -> "Завершение связи не подтверждено"
+                else -> "Обмен не подтверждён полностью"
+            }
+            return listOf("WABCO TEBS E · проверка связи",detail,"Ошибки не запрашивались")
+        }
         val clean=record.valid && log.endsWith("\n") && record.terminal=="SPP_CONNECTED"
         val output=mutableListOf<String>()
         val name=if(mode=="scaniaS6")"Scania" else "Knorr TEBS"

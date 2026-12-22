@@ -42,6 +42,15 @@ class MiniFamilyArchiveTest {
             repeat(2){exchange("*203","*1 2450")}
             exchange("*608_17_FF_FF",reply)
             exchange("*607","*1")
+        }else if(mode=="wabcoTebs"){
+            exchange("*66B_1_125_18CEC8F1_18CEF1C8_000_0B_18CEC8F1_0B_01_3E_FF_FF_FF_FF_FF_100#","*256")
+            if(reply.isEmpty()){
+                session.bytes("TX_ATTEMPT","*606T\r".toByteArray())
+                session.event("TX_OK")
+                clock+=35_000L
+            }else exchange("*606T",reply)
+            exchange("*607","*1")
+            exchange("*203","*0 2450")
         }else{
             fun open(){
                 exchange("*66C_6E_125_0_4F0_4F1","*2")
@@ -66,6 +75,20 @@ class MiniFamilyArchiveTest {
     }
 
     private fun parse(txt:String)=UsbParameterArchive.parse(txt.byteInputStream())
+
+    @Test fun wabcoIsConnectionEvidenceOnlyEvenWithAListShapedResponse(){
+        for((raw,expected) in listOf("" to "35 секунд","*!" to "Получен отказ",code to "без подтверждения блока")){
+            val log=capture("wabcoTebs",raw,"FAILED")
+            val local=BluetoothReadingReview.rows(log.substringAfter(".log ---\n")).joinToString(" ")
+            assertTrue(expected in local && "Ошибки не запрашивались" in local)
+            val imported=parse(log+log)
+            assertEquals(1,imported.sessions.count{"WABCO TEBS E" in it && expected in it})
+            assertFalse(imported.faults.any{"4106" in it || "WABCO" in it})
+            assertFalse("4106" in local || "9999" in local)
+            val broken=log.replace("END FAILED","END CANCELLED")
+            assertTrue(parse(broken).sessions.any{"Проверка отменена" in it})
+        }
+    }
 
     @Test fun restoredFromTwoExportsWithoutRepeatingUuidOrLeakingMetadata(){
         val scania=capture("scaniaS6",code)

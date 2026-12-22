@@ -10,7 +10,7 @@ internal object MiniSppArchive {
     private const val HEADER="TRAKSOS AUTOCOM JOURNAL v1"
     private val marker=Regex("""--- SESSION ([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.log ---""")
     private const val DESCRIPTION="Raw adapter observations; not verified ECU diagnostics."
-    private val start=Regex("""START UTC_EPOCH_MS=([0-9]+) MODE=(link|identity|metadata|passive|j1939bench|j1939pilot|mp3snapshot|scaniaS6|knorrTebs|addressedblocked)""")
+    private val start=Regex("""START UTC_EPOCH_MS=([0-9]+) MODE=(link|identity|metadata|passive|j1939bench|j1939pilot|mp3snapshot|scaniaS6|knorrTebs|wabcoTebs|addressedblocked)""")
     private val end=Regex("""[A-Z0-9_]{1,64}(?: .*)?""")
     private val event=Regex("""[A-Z0-9_]{1,64}""")
     private fun hex(c:Char):Int = when(c) {
@@ -195,7 +195,7 @@ internal object MiniSppArchive {
                 val mode=match?.groupValues?.get(2)
                 mp3=mode=="mp3snapshot"
                 blocked=mode=="addressedblocked"
-                if(started && family!=null && (mode=="scaniaS6" || mode=="knorrTebs")){
+                if(started && family!=null && (mode=="scaniaS6" || mode=="knorrTebs" || mode=="wabcoTebs")){
                     familyLog=StringBuilder().append(line).append('\n')
                 }
                 bad=!started
