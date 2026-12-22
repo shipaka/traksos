@@ -96,6 +96,20 @@ async function run(role,width,height){
   await dateField.fill(dayAt(2));
   assert.equal(await submit.isEnabled(),true);
   assert.equal(await comment.inputValue(),'Оставляем введённое после выбора даты');
+  for(const [invalid,help] of [['','Выберите дату визита.'],[dayAt(-1),'Дата уже прошла. Выберите сегодня или более поздний день.']]){
+    await dateField.fill(invalid);
+    assert.equal(await submit.isDisabled(),true);
+    const feedback=page.getByRole('status').filter({hasText:help});
+    await feedback.waitFor();
+    assert.equal(await dateField.getAttribute('aria-invalid'),'true');
+    assert.equal(await dateField.getAttribute('aria-describedby'),await feedback.getAttribute('id'));
+    assert.equal(await dateField.getAttribute('aria-label'),'Дата визита');
+    assert.equal(await comment.inputValue(),'Оставляем введённое после выбора даты');
+  }
+  await dateField.fill(dayAt(2));
+  assert.equal(await submit.isEnabled(),true);
+  assert.equal(await dateField.getAttribute('aria-describedby'),null);
+  assert.equal(await comment.inputValue(),'Оставляем введённое после выбора даты');
   assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
   console.log(role,width,height,'closed date, recommendation and case 503 recovery passed');
  }catch(e){console.error('Failed',role,width,height,metrics,String(e),(await page.locator('body').innerText()).slice(0,2000));throw e;}finally{await ctx.close();}
