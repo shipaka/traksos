@@ -22,3 +22,24 @@ class SorlTrailerTesterReferenceTest {
         assertTrue(ReferenceSelection.forTarget("sorl-research").isEmpty())
     }
 }
+
+class SorlTrailerReviewTest {
+    private fun frame(body:String):String {
+        val sum=body.split(" ").sumOf{it.toInt(16)} and 255
+        return body+" "+MiniKwpServices.hex(sum)
+    }
+    private val tx=frame("84 33 F1 18 02 FF FF")
+    @Test fun physicalPairKeepsRawCodeAndStatus(){
+        val response=frame("85 F1 33 58 01 AB CD 08")
+        assertTrue("ABCD · статус 08" in SorlTrailerReview.review(tx,response))
+        assertTrue("контрольную" in SorlTrailerReview.review(tx,response.dropLast(2)+"00"))
+        assertTrue("Адреса" in SorlTrailerReview.review(tx,frame("85 F1 34 58 01 AB CD 08")))
+        assertTrue("не подтверждён" in SorlTrailerReview.review(tx,frame("85 F1 33 58 02 AB CD 08")))
+    }
+    @Test fun pendingAndEmptyHaveDifferentMeanings(){
+        assertTrue("Ожидание" in SorlTrailerReview.review(tx,frame("83 F1 33 7F 18 78")))
+        assertTrue("фильтру" in SorlTrailerReview.review(tx,frame("82 F1 33 58 00")))
+        assertTrue("Отрицательный" in SorlTrailerReview.review(tx,frame("83 F1 33 7F 18 11")))
+        assertTrue("Повтор" in SorlTrailerReview.review(tx,frame("88 F1 33 58 02 AB CD 01 AB CD 08")))
+    }
+}

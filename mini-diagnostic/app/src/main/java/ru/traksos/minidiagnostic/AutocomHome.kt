@@ -2378,6 +2378,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             if(!advanced){
                 val available=foreground && !busy && !lastVehicleSaving && !journalExporting &&
                     !parameterRecording && !journalClearConfirm && !scan.running
+                SorlTrailerPanel(available)
                 for(mode in listOf("knorrTebs","wabcoTebs")){
                     val wabco=mode=="wabcoTebs"
                     val label=trailerLabel(mode)
@@ -2789,4 +2790,40 @@ private fun ScaniaBlockPicker(enabled:Boolean,close:()->Unit,read:(String)->Unit
                 }
             }
         }},confirmButton={TextButton(onClick=close){Text("Отмена")}})
+}
+
+@Composable
+private fun SorlTrailerPanel(enabled:Boolean){
+    var show by remember(enabled){mutableStateOf(false)}
+    OutlinedButton(onClick={show=true},enabled=enabled,modifier=Modifier.fillMaxWidth()){
+        Text("SORL · подключение и разбор записи")
+    }
+    if(!show)return
+    var mode by remember{mutableStateOf(0)}
+    var tx by remember(mode){mutableStateOf("")}
+    var rx by remember(mode){mutableStateOf("")}
+    AlertDialog(onDismissRequest={show=false},title={Text("SORL · прицеп")},
+        text={Column(Modifier.verticalScroll(rememberScrollState())){
+            Text("Без отправки команд. Выберите источник данных.")
+            listOf("ABS · запись K-line","ABS · экран тестера 36302900020","TABS+RSS и TEBS").forEachIndexed{i,label->
+                TextButton(onClick={mode=i},enabled=mode!=i){Text(label)}
+            }
+            when(mode){
+                0 -> {
+                    Text("Для прицепной ABS описаны K-line и отдельный порт SP. Вставьте два соседних полных кадра ISO 14230 в HEX с контрольными суммами. Марка ЭБУ и формат SORL по ним не подтверждаются.")
+                    OutlinedTextField(tx,{if(it.length<=1024)tx=it},label={Text("Запрос из записи")},maxLines=3)
+                    OutlinedTextField(rx,{if(it.length<=1024)rx=it},label={Text("Ответ из записи")},maxLines=3)
+                    if(tx.isNotBlank() && rx.isNotBlank())Text(remember(tx,rx){SorlTrailerReview.review(tx,rx)})
+                }
+                1 -> {
+                    Text("Введите номер и текст вместе. Одному номеру могут соответствовать разные неисправности.")
+                    OutlinedTextField(tx,{if(it.length<=80)tx=it},label={Text("Например, 2.3 Нет М Л")},singleLine=true)
+                    if(tx.isNotBlank()){
+                        val found=SorlTrailerTesterReference.lookup(tx.trim())
+                        Text(if(found==null)"Нет точного совпадения." else "${found.component}\n${found.condition}")
+                    }
+                }
+                else -> Text("35503100090 · TABS+RSS 4S/2M.\n35682030050 · в каталоге поставщика указан TEBS.\n35682030020 · ремонтный корпус WABCO TEBS E, по нему нельзя определить ЭБУ.\n\nКоманды чтения через ISO 7638 для этих вариантов не подтверждены.")
+            }
+        }},confirmButton={TextButton(onClick={show=false}){Text("Закрыть")}})
 }
