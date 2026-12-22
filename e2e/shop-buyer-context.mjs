@@ -65,9 +65,14 @@ try {
    await fits();
    if(process.env.SHOP_SHOTS)await p.screenshot({path:resolve(process.env.SHOP_SHOTS,'catalog-'+w+'.png'),fullPage:true});
    await p.getByRole('button',{name:'Грузовик',exact:true}).click();
+   await fits();
+   assert.ok(await p.locator('.parts-grid button').count()===6);
+   assert.ok(await p.locator('.parts-grid button').first().evaluate(el=>el.offsetHeight>=100));
    await p.getByLabel('Найти раздел').fill('суппорт');
    await p.getByRole('button',{name:'Тормозная система',exact:true}).click();
    await p.getByRole('button',{name:'Колодки',exact:true}).waitFor();
+   await fits();
+   assert.ok(await p.locator('.parts-types div button').first().evaluate(el=>el.offsetHeight>=48));
    await p.getByText('Искать без фильтров').click();
    await add.waitFor();
    const stock=p.getByRole('button',{name:'В наличии',exact:true});

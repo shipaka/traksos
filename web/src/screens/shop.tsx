@@ -176,6 +176,21 @@ function PartIcon({kind}:{kind:string}){
     <path d={partIcons[kind as keyof typeof partIcons]??partIcons.part}/>
   </svg>;
 }
+// Category illustrations only. Never substitute them for a product photograph.
+const categoryArt:Record<string,number>={
+ engine:0,fuel:1,cooling:2,filtration:3,transmission:4,drivetrain:5,brakes:6,steer:7,
+ suspension:8,electric:9,sensors:10,exhaust:11,hydraulic:12,cabin:13,wheels:14,
+ truck:13,trailer:15,universal:29,trailer_axles:16,trailer_brakes:31,trailer_ebs:10,
+ trailer_suspension:17,trailer_coupling:18,trailer_body:19,trailer_lights:20,
+ trailer_air:21,trailer_wheels:14,socket:22,plug:23,cable:24,light:25,fuse:26,
+ air:21,seals:27,tools:28,kit:29,other:30
+};
+function CategoryArt({item}:{item:string}){
+ const n=categoryArt[item]??30;
+ return <span aria-hidden="true" className="parts-art"
+   style={{backgroundImage:'url(feature-art/shop-'+(n>=16?'extras':'categories')+'.webp)',backgroundPosition:(n%4)*100/3+'% '+(Math.floor(n/4)%4)*100/3+'%'}}/>;
+}
+const groupCopy:Record<string,string>={truck:'Двигатель, тормоза, подвеска',trailer:'Оси, пневматика, свет',universal:'Инструменты, крепёж, электрика'};
 const sectionLabels:Record<string,string>={truck:'Грузовик',trailer:'Прицеп',universal:'Универсальные'};
 const sectionHints:Record<string,string>={
   engine:'мотор поршень гильза турбина',fuel:'тнвд насос форсунка бак',cooling:'радиатор помпа термостат',
@@ -545,6 +560,11 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
     ...g,categories:g.categories.filter(k=>matchSection(k,d.categories[k]??k,sectionTerm))
   })).filter(g=>g.categories.length);
   const cartSuffix=lab?'?section=traksos':contextSuffix;
+  const browse=!lab&&!term&&groups.length>0;
+  const root=browse&&cat==='all'&&panel!=='catalog';
+  const returnToGroups=()=>{setGroupId('');selectCategory('all');chooseJargon('');searchField.current?.blur();};
+  const openGroup=(id:string)=>{setSectionTerm('');setGroupId(id);setCat('all');setPanel('catalog');setTerm('');setDebouncedTerm('');setPage(0);};
+  const topOfCatalog=()=>requestAnimationFrame(()=>window.scrollTo({top:0,behavior:'instant'}));
   const items: any[] = (safeSearch?search.data?.items:[]) ?? [];
   return (
     <main className="track-shop-home shop-buyer">
@@ -561,7 +581,7 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
       </section>}
       <div className="shop-dock">
         <form className="shop-find" role="search" onSubmit={e=>{
-          e.preventDefault();setDebouncedTerm(term);setPage(0);searchField.current?.blur();
+          e.preventDefault();setPanel(null);setDebouncedTerm(term);setPage(0);searchField.current?.blur();
           if(!clarification&&!vinTyped)results.current?.scrollIntoView({block:'start'});
         }}>
           <button type="submit" aria-label="Показать результаты"><PartIcon kind="search"/></button>
@@ -586,11 +606,7 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
         {contextualBanner}
         {d.note&&<span className="note">{d.note}</span>}
       </section>
-      {!lab&&<div className="shop-scope" role="group" aria-label="Применяемость">
-        <button type="button" aria-pressed={!scoped} onClick={()=>{if(scoped)go('shop/parts');else setChoosing(false);}}>Все запчасти</button>
-        <button type="button" aria-pressed={scoped} disabled={mode!=='client'||!!contextBookingId}
-          onClick={()=>setChoosing(!choosing)}>{contextBookingId?'По заявке':scoped?'Только для техники':'Для моей техники'}</button>
-      </div>}
+      {scoped&&<button className="parts-back" type="button" onClick={()=>go('shop/parts')}>Показать запчасти для всей техники</button>}
       {vinTyped&&<p className="note" role="status">Для поиска по машине <a href="#/garage">выберите её в гараже</a>. VIN не отправляется как название детали.</p>}
       {suggestions.length>0&&<div className="row shop-suggest" aria-label="Подходящие разделы">
         {suggestions.map(([key,title])=><button type="button" className="chip" key={key}
@@ -601,18 +617,42 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
         <div className="row" style={{flexWrap:'wrap'}}>{clarification.choices.map(choice=>
           <button key={choice.query} type="button" className="btn ghost small" onClick={()=>chooseJargon(choice.query)}>{choice.label}</button>)}</div>
       </section>}
-      {!lab&&!term&&groups.length>0&&<div className="shop-quick" aria-label="Разделы каталога">
-        {groups.map(group=><button key={group.id} type="button" aria-expanded={panel==='catalog'&&groupId===group.id}
-          onClick={()=>{
-            setSectionTerm('');setGroupId(group.id);
-            setPanel(panel==='catalog'&&groupId===group.id?null:'catalog');
-          }}>
-          <PartIcon kind={group.id}/><span>{sectionLabels[group.id]??group.title}</span>
-        </button>)}
-      </div>}
+      {root&&<section className="parts-departments" aria-label="Разделы каталога">
+        <h2>Каталог запчастей</h2>
+        <div>{groups.map(group=><button type="button" key={group.id} aria-label={sectionLabels[group.id]??group.title}
+          onClick={()=>{openGroup(group.id);topOfCatalog();}}>
+          <span><strong>{sectionLabels[group.id]??group.title}</strong><small>{groupCopy[group.id]}</small></span>
+          <CategoryArt item={group.id}/>
+        </button>)}</div>
+      </section>}
+      {panel==='catalog'&&<section className="parts-browser" aria-label="Каталог запчастей">
+        <button type="button" className="parts-back" onClick={()=>{returnToGroups();topOfCatalog();}}>← Каталог запчастей</button>
+        <input aria-label="Найти раздел" className="field" placeholder="Найти раздел или деталь" type="search"
+          value={sectionTerm} onChange={e=>setSectionTerm(e.target.value)}/>
+        {!sections.length&&<button className="btn small" onClick={()=>{selectCategory('all');chooseJargon(sectionTerm);}}>Искать среди товаров</button>}
+        {sections.map(group=><div key={group.id}>
+          <h2>{group.title}</h2>
+          <div className="parts-grid">
+            {group.categories.map(key=><button key={key} type="button" aria-label={d.categories[key]}
+              onClick={()=>{setGroupId(group.id);selectCategory(key);topOfCatalog();}}>
+              <CategoryArt item={key}/><strong>{d.categories[key]}</strong>
+            </button>)}
+          </div>
+        </div>)}
+      </section>}
+      {!lab&&cat!=='all'&&panel!=='catalog'&&<section className="parts-types">
+        <button className="parts-back" type="button" onClick={()=>{openGroup(groups.find(g=>g.categories.includes(cat))?.id??'');topOfCatalog();}}>← К узлам</button>
+        <h2>{d.categories[cat]}</h2>
+        {sectionTypes[cat]&&(!term?<div>{sectionTypes[cat].split('|').map(type=>
+          <button type="button" key={type} onClick={()=>{setTerm(type);setDebouncedTerm(type);setPage(0);topOfCatalog();}}>
+            {type}<span aria-hidden="true">›</span>
+          </button>)}</div>:<button className="parts-back" type="button" onClick={()=>{setTerm('');setDebouncedTerm('');setPage(0);}}>Все типы деталей</button>)}
+        {!term&&<button className="parts-show" type="button" onClick={()=>results.current?.scrollIntoView({block:'start'})}>Все товары раздела ↓</button>}
+      </section>}
+      {panel!=='catalog'&&<>
       <div className={lab?'shop-tools shop-tools-lab':'shop-tools'}>
-        {!lab&&<button type="button" aria-expanded={panel==='catalog'&&!groupId} onClick={()=>{
-          setGroupId('');setSectionTerm('');setPanel(panel==='catalog'&&!groupId?null:'catalog');
+        {!lab&&<button type="button" onClick={()=>{
+          openGroup('');topOfCatalog();
         }}>Все разделы</button>}
         {!lab&&<button type="button" aria-expanded={panel==='filters'} onClick={()=>setPanel(panel==='filters'?null:'filters')}>Фильтры{technicalActive?' •':''}</button>}
         <button type="button" aria-pressed={inStock} onClick={()=>{setInStock(!inStock);setPage(0);}}>В наличии</button>
@@ -629,32 +669,6 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
         {technicalActive&&<button className="btn ghost small" onClick={()=>{setTechnical(emptyTechnical());setPage(0);}}>Сбросить технические фильтры</button>}
         <button className="btn small" onClick={()=>setPanel(null)}>Показать товары</button>
       </section>}
-      {panel==='catalog'&&<section className="card shop-groups" aria-label="Каталог запчастей">
-        <input aria-label="Найти раздел" className="field" placeholder="Например, ступица или ABS" type="search"
-          value={sectionTerm} onChange={e=>setSectionTerm(e.target.value)}/>
-        {cat!=='all'&&<button type="button" className="btn ghost small" onClick={()=>selectCategory('all')}>Все категории</button>}
-        {!sections.length&&<button className="btn small" onClick={()=>{selectCategory('all');chooseJargon(sectionTerm);}}>Искать среди товаров</button>}
-        {sections.map((group) => (
-          <div key={group.id}>
-            <b>{group.title}</b>
-            <div className="row" style={{ gap: 8, paddingTop: 8 }}>
-              {group.categories.map((key) => (
-                <button key={key} type="button" className="chip" aria-pressed={cat === key}
-                  onClick={()=>selectCategory(key)}>{d.categories[key]}</button>
-              ))}
-            </div>
-          </div>
-        ))}
-      </section>}
-      {cat!=='all'&&!lab&&<button className="shop-category-clear" onClick={()=>selectCategory('all')}>{d.categories[cat]} · Снять выбор ×</button>}
-      {!lab&&sectionTypes[cat]&&<div className="shop-topics" aria-label="Тип детали">
-        {sectionTypes[cat].split('|').map(type=><button type="button" key={type}
-          aria-pressed={term===type} onClick={()=>{
-            const next=term===type?'':type;
-            setTerm(next);setDebouncedTerm(next);setPage(0);
-          }}>{type}</button>)}
-      </div>}
-      {assistant}
       <div className="shop-heading shop-results" ref={results}>
         <strong role="status">{term!==debouncedTerm?'Ищем…':safeSearch&&search.data?
           (lab?'Устройства':cat==='all'?'Товары':d.categories[cat])+' · '+search.data.total:'Подбор деталей'}</strong>
@@ -743,7 +757,9 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
             onClick={()=>{setPage(n=>n+1);results.current?.scrollIntoView();}}>Дальше</button>
         </div>
       )}
+      </>}
       {count > 0 && <button className="btn" onClick={() => go('shop/cart' + cartSuffix)}>Корзина · {count} шт.</button>}
+      {assistant}
       {!lab&&!scoped&&<div className="row" style={{ alignItems: 'center', gap: 8 }}>
         <button className="btn ghost small" disabled={syncing} onClick={async () => {
           const result = await runSync(async () => {
