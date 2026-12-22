@@ -71,6 +71,11 @@ internal class UsbFaultHistory {
             return size>0 && lastUs-startUs>=limitMs*1000L
         }
         fun reply():String?=if(size>maxBytes || late())null else rx.logical()?.let{"*$it"}
+        fun idleAfter(previous:Exchange):Boolean {
+            if(command!="*203" || startUs-previous.lastUs<1_000_000L)return false
+            val state=Mp3AdapterStatus.parse((reply() ?: return false)+"\r") ?: return false
+            return !state.busy && state.centivolts>0
+        }
         fun timing()=if(size==0)"" else " · до последнего RX "+((lastUs-startUs)/1000)+" мс"
         fun reason()=when {
             size==0 -> "Ответ не записан"
@@ -97,7 +102,7 @@ internal class UsbFaultHistory {
             return
         }
         if(tx){
-            if(exchanges.size==13){invalid=true;return}
+            if(exchanges.size>=15){invalid=true;return}
             exchanges.add(Exchange(String(bytes,Charsets.US_ASCII).removeSuffix("\r"),line,us))
         }else if(exchanges.isEmpty())invalid=true
         else if(!invalid)exchanges.last().append(bytes,us)
@@ -141,7 +146,21 @@ internal class UsbFaultHistory {
                     q.last().reply()=="*1")"\nЗакрытие подтверждено" else "")+
                 (if(session.checkOnly)"\nПроверка связи не завершена" else "\nСписок ошибок не подтверждён"))
         }
-        if(invalid || q.size>commands.size)return stop(0,"Нарушена последовательность обмена")
+        fun idlePair(i:Int):Boolean {
+            if(q.size!=i+2 || session.completed || session.checkOnly)return false
+            val first=q[i]
+            if(first.command!="*203")return false
+            val state=Mp3AdapterStatus.parse((first.reply() ?: return false)+"\r") ?: return false
+            return !state.busy && state.centivolts>0 && q[i+1].idleAfter(first)
+        }
+        if(invalid)return stop(0,"Нарушена последовательность обмена")
+        val skipTail=q.size>commands.size
+        if(skipTail){
+            val observed=q[listIndex].reply()
+            if(!idlePair(commands.size) || q[commands.lastIndex].reply()!="*1" ||
+                observed==null || (observed!="*!" && !profile.undecodableList(observed)))
+                return stop(0,"Нарушена последовательность обмена")
+        }
         if(session.checkOnly && q.lastIndex>checkEnd)return stop(0,"Лишняя команда в проверке связи")
         for(i in 0 until listIndex){
             val step=q[i]
@@ -155,7 +174,10 @@ internal class UsbFaultHistory {
                 }
                 plan.query -> {
                     if(!plan.accepts(raw))return stop(i,step.reason())
-                    if(i>4 && raw!=q[4].reply())return stop(i,"Ответы блока различаются")
+                    if(i>4 && raw!=q[4].reply()){
+                        val closed=idlePair(i+2) && q[i+1].command==plan.closing && q[i+1].reply()=="*1"
+                        return stop(i,"Ответы блока различаются"+if(closed)". Сеанс закрыт, адаптер свободен" else "")
+                    }
                 }
                 else -> {
                     val expected=when(i){0->"*CDP+";1->"*3201";4+plan.copies->if(checked)"*1" else "*2";else->"*2"}
@@ -173,7 +195,7 @@ internal class UsbFaultHistory {
             }
             if(i==q.lastIndex)return stop(i,"Следующая отправка не подтверждена")
         }
-        for(i in listIndex..q.lastIndex)if(q[i].command!=commands[i])
+        for(i in listIndex..minOf(q.lastIndex,commands.lastIndex))if(q[i].command!=commands[i])
             return stop(i,"Команда не соответствует выбранному профилю")
         val list=q[listIndex]
         val observed=list.reply() ?: return stop(listIndex,list.reason())
@@ -182,6 +204,7 @@ internal class UsbFaultHistory {
             return stop(listIndex,if(profile.summary(observed)==null)"Формат списка не подтверждён"
                 else "Нет записи об отправке закрытия")
         val end=when{
+            skipTail -> "Сеанс закрыт, адаптер свободен. Блок пропущен."
             closing==null -> "Закрытие не подтверждено"
             closing.reply()=="*1" && !session.completed -> "Получен ответ на закрытие, итог сеанса не подтверждён"+closing.timing()
             closing.reply()=="*1" -> "Закрытие подтверждено"+closing.timing()

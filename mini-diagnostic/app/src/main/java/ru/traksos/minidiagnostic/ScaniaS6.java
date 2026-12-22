@@ -13,11 +13,22 @@ final class ScaniaS6 {
         "03","10","19","1D","21","28","2A","2C","2E","44","45","64","04","01",
         "DC","E6","E8","F0","F3","FB"};
     static int routeCount(){return ADDR.length;}
+    // Exact overlap of the two names in the catalog. A short name does not
+    // identify an engine, an emissions class or a later-generation vehicle.
+    private static final Set<String> SERIES=new HashSet<>(Arrays.asList(
+        "G","P","R","G Series","R Series","PGR","P.g.r-Serien",
+        "G230","G250","G270","G310","G380","G470","P470","R280"));
+    private static final Set<String> EARLY_MODELS=new HashSet<>(Arrays.asList(
+        "G250","G280","G320","G340","G360","G370","G410","G440","G450","G480","G490",
+        "P250","P280","P320","P340","P360","P370","P410","P450",
+        "R370","R410","R440","R450","R480","R490","R520","R580","R730"));
     static boolean supports(String make,String model,int year){
         if(!"Scania".equals(make) || model==null || year<2009 || year>2016)return false;
-        if(model.matches("[GPR]"))return true;
-        if(model.matches("[GPR][0-9]{3} Euro 6 до 2017"))return year>=2012;
-        return Arrays.asList("G230","G250","G270","G310","G380","G470","P470","R280").contains(model);
+        if(SERIES.contains(model))return true;
+        if(year<2012)return false;
+        String suffix=" Euro 6 до 2017";
+        String base=model.endsWith(suffix)?model.substring(0,model.length()-suffix.length()):model;
+        return EARLY_MODELS.contains(base);
     }
     private static String opening(int index){
         String address=ADDR[index];
@@ -87,12 +98,18 @@ final class ScaniaS6 {
         return i<TITLE.length ? TITLE[i]+" · "+address : "ЭБУ "+address;
     }
     static void scan(Link link,Sink sink){scan(null,link,sink);}
-    static void scan(String only,Link link,Sink sink){
+    interface Progress {
+        void starting(String address);
+        void closed(String address);
+    }
+    static void scan(String only,Link link,Sink sink){scan(only,link,null,sink);}
+    static void scan(String only,Link link,Progress progress,Sink sink){
         if(only!=null && !acceptsAddress(only))throw new IllegalArgumentException("UNKNOWN_ADDRESS");
         AdapterIdentity adapter=new AdapterIdentity();
         for(int i=0;i<ADDR.length;i++){
             String addr=ADDR[i];
             if(only!=null && !addr.equals(only))continue;
+            if(progress!=null)progress.starting(addr);
             for(int pass=0;pass<2;pass++){
                 if(!link.ask("*203").matches("\\*0 [0-9]{4}"))throw new IllegalStateException("NOT_IDLE");
                 if(pass==0)expect(link.ask("*20A"),"*CDP+");
@@ -132,6 +149,7 @@ final class ScaniaS6 {
             List<String> codes=valid?decode(link.ask("*608_17_FF_FF")):null;
             sink.result(addr,known?TITLE[i]:"ЭБУ "+addr+(identified?" · другая версия":" · нет идентификации"),codes,identified);
             expect(link.ask("*607"),"*1");
+            if(progress!=null)progress.closed(addr);
         }
     }
 }

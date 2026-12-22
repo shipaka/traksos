@@ -147,6 +147,23 @@ internal object UsbParameterArchive {
         var answers=0
         val trace=UsbSessionTrace()
         val families=MiniFamilyRoutes()
+        val sppFaults=mutableListOf<String>()
+        var sppLimited=false
+        fun familySession(name:String,log:String) {
+            if(sppLimited)return
+            checkActive()
+            // Same strict replay as device history. Never use an imported
+            // selection label or the END detail as evidence for a fault.
+            val result=MiniFamilyHistory.rows(log)
+            val heading=result.first().substringBefore('\n')
+            for(row in result.drop(1)){
+                if(sppFaults.size>=256){
+                    sppLimited=true
+                    return
+                }
+                sppFaults.add("$name · $heading\n$row")
+            }
+        }
         val statuses=UsbStatusSeries()
         fun response(q:Request,line:String,usb:String,time:Long) {
             if (time-q.time !in 0L..10_000_000L || !line.startsWith("*")) return
@@ -243,7 +260,7 @@ internal object UsbParameterArchive {
             }
         }
         val source=if (spp) {
-            MiniSppArchive.read(stream,checkActive,trace.faults::beginAddressed) { name,tx,row,us,bytes ->
+            MiniSppArchive.read(stream,checkActive,trace.faults::beginAddressed,::familySession) { name,tx,row,us,bytes ->
                 trace.faults.sppChunk(name,tx,row,bytes,us)
                 val device=devices.getOrPut(name) { Device() }
                 for (value in bytes) consume(device,name,if (tx) 2 else 129,row,us,value.toInt() and 255)
@@ -372,7 +389,8 @@ internal object UsbParameterArchive {
         fun display(lines:List<String>)=if (!spp) lines else lines.map {
             it.replace("USB SPP №","SPP №").replace("кадры запросов","строки запросов")
         }
+        if(sppLimited)sppFaults.add("SPP · показаны первые 256 строк Scania и Knorr. В архиве есть другие результаты.")
         return Result(display(rows),answers,rejected,samples,display(families.routes()+trace.rows()),
-            display(families.faults()+trace.faults.rows()),display(statuses.rows()),source)
+            display(sppFaults+families.faults()+trace.faults.rows()),display(statuses.rows()),source)
     }
 }

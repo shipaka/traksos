@@ -75,7 +75,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         val saved = session?.let { journal.end(it,close.terminal(outcome),close.detail(detail)) } ?: true
         return close.copy(journalSaved=saved)
     }
-    fun start(device: BluetoothDevice, listen: Boolean = false, metadata: Boolean = false, identityOnly: Boolean = false, j1939Bench: Boolean = false, j1939Pilot: Boolean = false, pilotRoutes: Set<CdpJ1939Route> = setOf(CdpJ1939Route.CAN_6_14_250), includeStored: Boolean = false, includeParameters: Boolean = false, seriesRead: CdpJ1939ParameterRead? = null, extra: ExtraSnapshot? = null, groupOnly: Boolean = false, mp3: Mp3Operation? = null, scania:Boolean=false, knorr:Boolean=false, scaniaTarget:String?=null, selectionEvents: List<String> = emptyList(), vehicleSelection:String="", unsent:(String)->Unit={}, onOpened: () -> Unit = {}, onLinkLost: (MiniBenchResult) -> Unit = {}, progress: (String) -> Unit = {}, onSnapshot: (J1939SnapshotPreview) -> Unit = {}, result: (MiniBenchResult) -> Unit) {
+    fun start(device: BluetoothDevice, listen: Boolean = false, metadata: Boolean = false, identityOnly: Boolean = false, j1939Bench: Boolean = false, j1939Pilot: Boolean = false, pilotRoutes: Set<CdpJ1939Route> = setOf(CdpJ1939Route.CAN_6_14_250), includeStored: Boolean = false, includeParameters: Boolean = false, seriesRead: CdpJ1939ParameterRead? = null, extra: ExtraSnapshot? = null, groupOnly: Boolean = false, mp3: Mp3Operation? = null, scania:Boolean=false, knorr:Boolean=false, scaniaTarget:String?=null, selectionEvents: List<String> = emptyList(), vehicleSelection:String="", unsent:(String)->Unit={}, onOpened: () -> Unit = {}, onLinkLost: (MiniBenchResult) -> Unit = {}, progress: (String) -> Unit = {}, onScaniaRow:(MiniScanBlock,String)->Unit={_,_->}, onSnapshot: (J1939SnapshotPreview) -> Unit = {}, result: (MiniBenchResult) -> Unit) {
         require(scaniaTarget==null || (scania && ScaniaS6.acceptsAddress(scaniaTarget)))
         require(listOf(listen,metadata,identityOnly,j1939Bench,j1939Pilot,scania,knorr,mp3!=null).count { it } <= 1)
         require(extra==null || (j1939Pilot && includeParameters && seriesRead==null && pilotRoutes.size==1))
@@ -233,7 +233,8 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                 }
                 session.event("SPP_CONNECTED")
                 report("Bluetooth SPP подключён.")
-                if (knorr || scania || mp3!=null || j1939Bench || j1939Pilot) j1939BenchReceive(socket, { token == epoch }, session, j1939Pilot, pilotRoutes, includeStored, includeParameters, seriesRead, mp3, extra, groupOnly, scania, knorr, scaniaTarget, ::report) { row ->
+                if (knorr || scania || mp3!=null || j1939Bench || j1939Pilot) j1939BenchReceive(socket, { token == epoch }, session, j1939Pilot, pilotRoutes, includeStored, includeParameters, seriesRead, mp3, extra, groupOnly, scania, knorr, scaniaTarget, ::report,
+                    {block,note->handler.post { if(token==epoch)onScaniaRow(block,note) }}) { row ->
                     handler.post { if (token == epoch) onSnapshot(row) }
                 }
                 else if (metadata || identityOnly) metadataReceive(socket, { token == epoch }, identityOnly, session, ::report)
@@ -307,7 +308,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
 
     // Separate exclusive socket; bench or explicitly confirmed documented vehicle route.
     private fun j1939BenchReceive(socket: BluetoothSocket, current: () -> Boolean,
-        session: AutocomLocalJournal.Session, pilot: Boolean, pilotRoutes: Set<CdpJ1939Route>, includeStored: Boolean, includeParameters: Boolean, seriesRead: CdpJ1939ParameterRead?, mp3: Mp3Operation?, extra:ExtraSnapshot?, groupOnly:Boolean, scania:Boolean, knorr:Boolean, scaniaTarget:String?, report: (String) -> Unit, preview: (J1939SnapshotPreview) -> Unit): MiniBenchResult {
+        session: AutocomLocalJournal.Session, pilot: Boolean, pilotRoutes: Set<CdpJ1939Route>, includeStored: Boolean, includeParameters: Boolean, seriesRead: CdpJ1939ParameterRead?, mp3: Mp3Operation?, extra:ExtraSnapshot?, groupOnly:Boolean, scania:Boolean, knorr:Boolean, scaniaTarget:String?, report: (String) -> Unit, onScaniaRow:(MiniScanBlock,String)->Unit, preview: (J1939SnapshotPreview) -> Unit): MiniBenchResult {
         val input = socket.inputStream
         val output = socket.outputStream
         session.event(if(knorr) "KNORR_TEBS_READ" else if(scania) "SCANIA_S6_READ" else if(mp3 is Mp3Operation.Faults) "MP3_FAULTS_"+mp3.profile.name
@@ -331,7 +332,6 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             }
         }
         if(scania || knorr){
-            val rows=mutableListOf<MiniScanBlock>()
             fun ask(command:String):String {
                 check(current() && port.connected() && port.available()==0)
                 port.send((command+"\r").toByteArray(Charsets.US_ASCII))
@@ -379,55 +379,22 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                 return MiniBenchResult(if(state=="COMPLETE" || state=="EMPTY_MARKER")MiniBenchOutcome.SPP_CONNECTED
                     else MiniBenchOutcome.FAILED,(if(variantId)"TEBS · другой идентификатор · " else "Knorr TEBS · ")+note+detail)
             }
-            val expected=if(scaniaTarget==null)ScaniaS6.routeCount() else 1
-            if(scaniaTarget!=null)session.event("S6_TARGET_"+scaniaTarget)
-            val closed=try {
-                ScaniaS6.scan(scaniaTarget,{cmd->ask(cmd)}){id,title,codes,identified->
-                    val row=MiniScanBlock("S6_"+id,title,codes.orEmpty(),codes!=null,responded=identified)
-                    rows.add(row)
-                    if(title.endsWith("отказ открытия"))session.event("S6_"+id+"_OPEN_REFUSED")
-                    if(identified && title.startsWith("ЭБУ ")) session.event("S6_"+id+"_UNKNOWN_VARIANT")
-                    session.event(ScaniaS6.outcome(id,codes,identified))
-                    codes.orEmpty().forEach{session.event("S6_"+id+"_DTC_"+it.substringAfterLast(' '))}
-                    report(title+" · "+row.summary)
-                }
-                true
-            }catch(e:Exception){
-                val reason=when(e.message){
-                    "SCANIA_NO_FRAME" -> "NO_FRAME"
-                    "NOT_IDLE" -> "NOT_IDLE"
-                    "UNEXPECTED_REPLY" -> "UNEXPECTED_REPLY"
-                    else -> if(e is java.io.IOException)"IO_ERROR" else "INTERRUPTED"
-                }
-                session.event("S6_STOP_"+reason)
-                false
-            }
-            session.event(when{
-                !closed -> "S6_INTERRUPTED"
-                rows.all{it.complete} -> "S6_COMPLETE"
-                else -> "S6_PARTIAL"
-            })
-            val summary=rows.joinToString("\n"){it.title+" · "+it.summary+" "+it.codes.joinToString()}
-            val note=when{
-                !closed -> "Опрос прерван. Закрытие сеанса не подтверждено."
-                else -> "Прочитано блоков: "+rows.count{it.complete}+" из "+expected
-            }
-            return MiniBenchResult(if(closed && rows.size==expected && rows.any{it.complete}) MiniBenchOutcome.SPP_CONNECTED
-                else MiniBenchOutcome.FAILED,note+"\n"+summary,blocks=rows)
+            return MiniScaniaRead.read(scaniaTarget,{cmd->ask(cmd)},session::event,onScaniaRow)
         }
         if(mp3!=null){
             var cleanRefusal=false
+            var unrecognized=false
             var codes:List<String>?=null
             val (ok,detail)=when(mp3){
                 is Mp3Operation.Snapshot -> {
                     if(mp3.onlyIdentity)session.event("MP3_IDENTITY_ONLY")
                     mp3.block.read(port,{SystemClock.elapsedRealtime()},{Thread.sleep(it)},current,report,identifyOnly=mp3.onlyIdentity)
                 }
-                is Mp3Operation.Faults -> AddressedFaultRead.read(mp3.profile,port,{SystemClock.elapsedRealtime()},{Thread.sleep(it)},current,report,mp3.precheck,mp3.checkOnly,mp3.verifyRefusalIdle,onList={codes=it}){cleanRefusal=true}
+                is Mp3Operation.Faults -> AddressedFaultRead.read(mp3.profile,port,{SystemClock.elapsedRealtime()},{Thread.sleep(it)},current,report,mp3.precheck,mp3.checkOnly,mp3.verifyRefusalIdle,onList={codes=it},onUnrecognized={unrecognized=true}){cleanRefusal=true}
             }
             return MiniBenchResult(if(ok) MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.FAILED,detail,addressedCleanRefusal=cleanRefusal,
                 blocks=if(mp3 is Mp3Operation.Faults)listOf(MiniScanBlock(mp3.profile.name,mp3.profile.screenName,
-                    codes.orEmpty(),ok,cleanRefusal,mp3.checkOnly,ok || codes!=null)) else emptyList())
+                    codes.orEmpty(),ok,cleanRefusal && !unrecognized,mp3.checkOnly,ok || codes!=null || unrecognized)) else emptyList())
         }
         if(pilot) {
             session.event(if(includeStored) "J1939_DM2_OPT_IN" else "J1939_DM1_ONLY")
@@ -1041,6 +1008,12 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     "Предыдущее подключение не завершилось. Чтение не началось.",(mp as? Mp3Operation.Faults)?.profile)
             },
             onOpened = { if(busy && benchState.epoch==token) sppOpened=true },
+            onScaniaRow={row,note->
+                if(busy && benchState.epoch==token && mode=="scaniaS6" && scan.running){
+                    scan.updateScania(row,note)
+                    status=readLabel+note
+                }
+            },
             onSnapshot = { row ->
                 if (busy && benchState.epoch == token && mode == "j1939pilot" && includeParameters) {
                     snapshots = snapshots.filter { it.route == row.route && it.read != row.read } + row
@@ -2049,7 +2022,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 }
             })
         }
-        val s6=truck!=null && ScaniaS6.supports(truck.make,truck.model,truck.year) && scan.routes.isEmpty()
+        val scaniaAvailable=MiniScaniaRead.supported(truck)
+        val s6=scaniaAvailable && scan.routes.isEmpty()
         val s6Ready=scanReady && foreground && !advanced && !busy && !lastVehicleSaving &&
             !journalExporting && !parameterRecording && !journalClearConfirm && !scan.running
         var chooseLine by remember(tab,step,scan,truck,selected,busReady){mutableStateOf(false)}
@@ -2071,13 +2045,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 }},confirmButton={TextButton(onClick={chooseLine=false}){Text("Отмена")}})
         }
         fun readOrSpecify(only:String?=null){
-            if(only!=null && (!s6 || truck==null || advanced || !ScaniaS6.acceptsAddress(only)))return
-            if(s6 && truck!=null && !advanced){
-                if(only==null && !scan.running && !busy && !journalExporting && !journalClearConfirm && !s6Ready){
-                    scan.rows=emptyList()
-                    scan.focus=null
-                    scan.started=false
-                }
+            if(only!=null && (!scaniaAvailable || truck==null || advanced || !ScaniaS6.acceptsAddress(only)))return
+            if((s6 || only!=null) && truck!=null && !advanced){
                 if(s6Ready){
                     if((sppOpened || MiniSppSessionOwner.state.value.phase==MiniSppPhase.CONNECTED) && !disconnectLink()){
                         logUnsent(truck,"LINK_CLOSE_FAILED","Не удалось завершить предыдущее подключение.")
@@ -2096,8 +2065,10 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     runProbe("scaniaS6",selection=truck,scaniaTarget=only,
                         selectionEvents=listOf("SCANIA_"+truck.year+"_CAN250","SCANIA_ROUTES_"+count))
                 }
-                else if(!busy && !scan.running && !journalExporting && !journalClearConfirm)
+                else if(!busy && !scan.running && !journalExporting && !journalClearConfirm){
+                    if(step==MiniMobileStep.VEHICLE)openMachine(false)
                     logUnsent(truck,"S6_NOT_READY","Чтение не началось. Проверьте Bluetooth и выбранный адаптер.")
+                }
                 return
             }
             if(truck!=null && scanReady && foreground && !advanced){
@@ -2218,9 +2189,16 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     }
                 }
             }
-            val canStartFromYear=scanReady && selected!=null && !advanced && foreground &&
+            // Scania offers a real choice of full scan or one address. Picking a
+            // year must not start a scan before either action is visible.
+            val scaniaChoice=makerName=="Scania" && (2009..2016).any{ScaniaS6.supports(makerName,family,it)}
+            val canStartFromYear=!scaniaChoice && scanReady && selected!=null && !advanced && foreground &&
                 !busy && !lastVehicleSaving && !journalExporting && !parameterRecording && !journalClearConfirm
             Text("3. Год выпуска",fontWeight=FontWeight.Bold)
+            if(scaniaChoice && !advanced){
+                if(readYear==null)Text("Выберите год, затем всю машину или один доступный блок.")
+                if(scaniaAvailable)Text(miniReadSafety,style=MaterialTheme.typography.bodySmall)
+            }
             if(canStartFromYear && family!=null){
                 Text("После выбора года Mini начнёт чтение или уточнит комплектацию.",fontWeight=FontWeight.Medium)
                 Text(miniReadSafety,style=MaterialTheme.typography.bodySmall)
@@ -2261,7 +2239,12 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     selectedAdapterReady()
                 if(!ready) Text("Для чтения выберите Autocom на шаге подключения.")
                 val profiles=AddressedVehicle.profiles(makerName,family,readYear)
-                if(profiles.isEmpty()){
+                if(scaniaAvailable){
+                    ScaniaSimpleMode(!busy && !lastVehicleSaving && !journalExporting){
+                        advanced=false
+                        scan.focus=null
+                    }
+                }else if(profiles.isEmpty()){
                     Text("Для выбранной модели и года адресный профиль Bluetooth не подтверждён.",style=MaterialTheme.typography.bodySmall)
                     OutlinedButton(onClick={
                         val selectedMake = makerName ?: return@OutlinedButton
@@ -2384,15 +2367,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     else -> "При чтении выберите подключение по схеме машины и кабеля."
                 }
                 Text(access,style=MaterialTheme.typography.bodySmall)
-                if(s6){
-                    var pickBlock by remember(truck,selected){mutableStateOf(false)}
-                    OutlinedButton(onClick={pickBlock=true},enabled=request==null && s6Ready,modifier=Modifier.fillMaxWidth()){
-                        Text("Читать отдельный блок Scania")
-                    }
-                    if(pickBlock)ScaniaBlockPicker(s6Ready && request==null,{pickBlock=false}){address->
-                        pickBlock=false
-                        readOrSpecify(address)
-                    }
+                if(scaniaAvailable){
+                    ScaniaBlockAction(truck,s6Ready && request==null,scan.routes.isNotEmpty()){readOrSpecify(it)}
                 }
                 val secondary=MiniNinePinRead.secondary(truck,scan.routes.isNotEmpty())
                 if(secondary!=null)OutlinedButton(onClick={ninePin=secondary},
@@ -2499,7 +2475,13 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                                 Text("Группу можно изменить перед запуском. Параметры относятся к ответившим источникам J1939.",style=MaterialTheme.typography.bodySmall)
                             }
                             Text("Только подтверждённые CAN-маршруты. Ответы всей сети, не только выбранного блока. Без стирания.",style=MaterialTheme.typography.bodySmall)
-                            if(profiles.isEmpty()){
+                            if(scaniaAvailable){
+                                ScaniaSimpleMode(enabled){
+                                    advanced=false
+                                    scan.focus=null
+                                    step=MiniMobileStep.VEHICLE
+                                }
+                            }else if(profiles.isEmpty()){
                                 Text("Адресное чтение недоступно. Общий опрос сети запускается отдельно.",style=MaterialTheme.typography.bodySmall)
                                 OutlinedButton(onClick={
                                     journalExporting=true
@@ -2565,7 +2547,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     Button(onClick={step=MiniMobileStep.ADAPTER},modifier=Modifier.fillMaxWidth()){Text("Подключить Autocom")}
                 }
                 if(!busy && scan.started && scan.focus==null && truck.addressedProfiles().isEmpty()){
-                    MiniNetworkPreference(scan.rows.availableSystems(),networkPriority,!journalExporting&&!parameterRecording&&!journalClearConfirm){
+                    if(!s6)MiniNetworkPreference(scan.rows.availableSystems(),networkPriority,!journalExporting&&!parameterRecording&&!journalClearConfirm){
                         networkPriority=it
                     }
                 }
@@ -2574,10 +2556,10 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     {scan.parameterReport="";scan.focus=it},{profile->
                         if(profile==null)readOrSpecify()
                         else startBlock(truck,MiniBlockChoice(profile.catalogSystem,profile))
-                    },{cancelProbe()},truck.networkInterest(networkPriority))
+                    },{cancelProbe()},if(s6)null else truck.networkInterest(networkPriority))
                 if(!busy && scan.focus!=null && truck.addressedProfiles().isEmpty()){
                     val source=scan.rows.singleOrNull{it.id==scan.focus}
-                    if(s6 && source!=null && source.id.startsWith("S6_")){
+                    if(scaniaAvailable && source!=null && source.id.startsWith("S6_")){
                         val address=source.id.removePrefix("S6_")
                         if(ScaniaS6.acceptsAddress(address)){
                             Text(miniReadSafety,style=MaterialTheme.typography.bodySmall)
@@ -2602,6 +2584,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     DiagnosticReportText(scan.parameterReport)
                 }
                 if(!busy && scan.focus==null){
+                    if(scaniaAvailable)ScaniaBlockAction(truck,s6Ready,scan.routes.isNotEmpty()){readOrSpecify(it)}
                     if(scanReady)MiniMachineOptions(truck,!lastVehicleSaving&&!journalExporting&&!parameterRecording&&!journalClearConfirm){
                         startBlock(truck,it)
                     }
@@ -2704,6 +2687,28 @@ private fun DiagnosticReportText(report: String) {
     WorkshopReport(report)
 }
 
+
+@Composable
+private fun ScaniaSimpleMode(enabled:Boolean,go:()->Unit){
+    Text("У Scania доступен отдельный опрос по адресу. Выберите блок в простом режиме.")
+    OutlinedButton(onClick=go,enabled=enabled,modifier=Modifier.fillMaxWidth()){
+        Text("К выбору блока Scania")
+    }
+}
+
+@Composable
+private fun ScaniaBlockAction(vehicle:MiniSelectedRead,ready:Boolean,network:Boolean,read:(String)->Unit){
+    var pick by remember(vehicle,ready,network){mutableStateOf(false)}
+    if(vehicle.year==2016)Text("Для G, P и R прежнего поколения. Для новой кабины выберите соответствующую серию.")
+    if(network)Text("Опрос одного блока Scania использует штатное подключение G/P/R на 250 кбит/с. Настройки общей сети сохранятся.")
+    OutlinedButton(onClick={pick=true},enabled=ready,modifier=Modifier.fillMaxWidth()){
+        Text("Читать отдельный блок Scania")
+    }
+    if(pick)ScaniaBlockPicker(ready,{pick=false}){address->
+        pick=false
+        read(address)
+    }
+}
 
 @Composable
 private fun ScaniaBlockPicker(enabled:Boolean,close:()->Unit,read:(String)->Unit){

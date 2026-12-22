@@ -13,14 +13,15 @@ internal class MiniAddressedBatch private constructor(
     data class Finished(val report:String,val next:MiniAddressedBatch?)
     fun finish(result:MiniBenchResult,active:Boolean):Finished {
         val ok=result.outcome==MiniBenchOutcome.SPP_CONNECTED && !result.journalIssue && !result.transportIssue
-        val refused=result.outcome==MiniBenchOutcome.FAILED && result.addressedCleanRefusal && !result.journalIssue && !result.transportIssue
-        val rows=reports+(progressLabel()+" · "+(if(ok)"прочитан" else if(refused)"отказ, сеанс закрыт" else "не подтверждён")+"\n"+result.message)
+        val skipped=result.outcome==MiniBenchOutcome.FAILED && result.addressedCleanRefusal && !result.journalIssue && !result.transportIssue
+        val rows=reports+(progressLabel()+" · "+(if(ok)"прочитан" else if(skipped)"пропущен, адаптер свободен" else "не подтверждён")+"\n"+result.message)
         val remaining=profiles.drop(index+1)
-        val next=if((ok || refused) && active && remaining.isNotEmpty())MiniAddressedBatch(selection,precheck,profiles,index+1,rows) else null
+        val next=if((ok || skipped) && active && remaining.isNotEmpty())MiniAddressedBatch(selection,precheck,profiles,index+1,rows) else null
         val tail=when{
             next!=null -> "Следующий блок: "+next.current.label
             remaining.isNotEmpty() -> "Не опрашивались: "+remaining.joinToString{it.name}
             ok -> "Последний блок прочитан."
+            skipped -> "Последний блок пропущен."
             else -> "Последний блок не подтверждён."
         }
         return Finished(rows.joinToString("\n\n")+"\n\n"+tail,next)

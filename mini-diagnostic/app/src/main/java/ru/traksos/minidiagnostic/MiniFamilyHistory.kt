@@ -74,6 +74,7 @@ internal object MiniFamilyHistory {
                         require(sent && request!=null && !response.endsWith("\r"))
                         response.append(ascii(data))
                         require(response.length<=4097 && response.indexOf("\r").let{it<0 || it==response.lastIndex})
+                        if(response.last()=='\r')flush()
                     }
                     "END" -> {
                         flush()

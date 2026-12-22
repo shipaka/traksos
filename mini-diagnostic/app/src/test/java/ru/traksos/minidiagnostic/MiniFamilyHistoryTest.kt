@@ -104,6 +104,13 @@ class MiniFamilyHistoryTest {
         }catch(_:IllegalArgumentException){}
         assertFalse(sent)
     }
+    @Test fun confirmedPayloadSurvivesDisconnectBeforeClosingCommand(){
+        val full=scan("00").done()
+        val partial=full.substringBeforeLast("2 TX_ATTEMPT")+"3 EVENT SPP_DISCONNECTED\n"
+        val result=text(partial)
+        assertTrue("Код 4106" in result && "частичные" in result)
+        assertFalse("пустой список" in result)
+    }
     @Test fun noZeroFromEventAlone(){
         val fake=Log("scaniaS6")
         fake.data.append("2 EVENT S6_00_ZERO_DTC\n")

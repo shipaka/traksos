@@ -13,6 +13,29 @@ class ScaniaS6Test {
         assertFalse(ScaniaS6.supports("MAN","G",2011))
     }
 
+    @Test fun catalogAliasesUseTheExistingRoutesAndKeepTheSelectedName(){
+        val brand=TruckCatalog.candidates.single{it.maker=="Scania"}
+        for(model in listOf("PGR","G Series","R Series","P.g.r-Serien","P450","R440","R450","G450")){
+            val v=checkNotNull(MiniSelectedRead.truck(VehicleKind.TRUCK,brand,model,2014,null))
+            assertTrue(model,MiniScaniaRead.supported(v))
+            assertEquals(model,v.model)
+            assertFalse(ScaniaS6.supports("Scania",model,2017))
+            assertFalse(ScaniaS6.supports("MAN",model,2014))
+        }
+        val early=brand.families.filter{it.matches(Regex("[GPR][0-9]{3} Euro 6 до 2017"))}
+        assertEquals(28,early.size)
+        for(full in early){
+            val short=full.substringBefore(' ')
+            assertTrue(short in brand.families)
+            for(year in 2012..2016)assertTrue(ScaniaS6.supports("Scania",short,year))
+            if(short!="G250")assertFalse(ScaniaS6.supports("Scania",short,2011))
+        }
+        for(model in listOf("R113","P112","S450","R770","R770 Euro 6 до 2017",
+            "R450 Euro 6 2017–2024","G450 Super 2022–2024","R440 ","NTG")){
+            assertFalse(ScaniaS6.supports("Scania",model,2014))
+        }
+    }
+
     @Test fun journalSeparatesOutcomes(){
         assertEquals("S6_00_ID_UNCONFIRMED",ScaniaS6.outcome("00",null,false))
         assertEquals("S6_00_DTC_UNREAD",ScaniaS6.outcome("00",null,true))

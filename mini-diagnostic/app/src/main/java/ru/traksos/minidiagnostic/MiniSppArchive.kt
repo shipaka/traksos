@@ -37,8 +37,12 @@ internal object MiniSppArchive {
 
     fun read(input:InputStream,active:()->Unit,
         addressed:(String,AddressedSession)->Unit={_,_->},
+        family:((String,String)->Unit)?=null,
         emit:(String,Boolean,Int,Long,ByteArray)->Unit):String {
         val chunks=mutableListOf<Chunk>()
+        // Keep only the current bounded log. Replaying a family requires the
+        // target, TX_OK and terminal state in addition to the raw wire data.
+        var familyLog:StringBuilder?=null
         var number=0
         var position=0
         var mp3=false
@@ -117,10 +121,12 @@ internal object MiniSppArchive {
                     imported++
                     metadata()
                     selected?.let { addressed("SPP №$number",AddressedSession(it,precheck,checkOnly,completed)) }
+                    familyLog?.let { family?.invoke("SPP №$number",it.toString()) }
                     for (chunk in chunks) emit("SPP №$number",chunk.tx,chunk.line,chunk.ms*1000,chunk.bytes)
                 }
             }
             currentId=null
+            familyLog=null
             mp3=false
             blocked=false
             selected=null
@@ -186,11 +192,16 @@ internal object MiniSppArchive {
             if (!started) {
                 val match=start.matchEntire(line)
                 started=match?.groupValues?.get(1)?.toLongOrNull()?.let { it>=0 }==true
-                mp3=match?.groupValues?.get(2)=="mp3snapshot"
-                blocked=match?.groupValues?.get(2)=="addressedblocked"
+                val mode=match?.groupValues?.get(2)
+                mp3=mode=="mp3snapshot"
+                blocked=mode=="addressedblocked"
+                if(started && family!=null && (mode=="scaniaS6" || mode=="knorrTebs")){
+                    familyLog=StringBuilder().append(line).append('\n')
+                }
                 bad=!started
                 return
             }
+            familyLog?.append(line)?.append('\n')
             val parts=line.split(' ',limit=3)
             val ms=parts.first().toLongOrNull()
             if (parts.size!=3 || ms==null || ms !in 0L..(Long.MAX_VALUE/1000)) { bad=true; return }
