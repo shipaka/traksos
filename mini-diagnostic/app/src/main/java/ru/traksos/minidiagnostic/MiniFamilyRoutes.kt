@@ -4,7 +4,22 @@ package ru.traksos.minidiagnostic
  * Catalog agreement gives a list of candidates, never permission to transmit. */
 internal class MiniFamilyRoutes {
     private data class Tx(val cmd:String, val frame:Int, val time:Long)
+    // Import only. Keep the matching frame numbers, never the identity payload.
+    private class Chain(val label:String,val opening:Int,val address:String?=null,val format:String?=null){
+        val rows=mutableListOf<Int>()
+        var identity:Int?=null
+        fun closes(cmd:String):Boolean {
+            if(address==null)return cmd=="*607"
+            val m=kwpClose.matchEntire(cmd) ?: return false
+            val (fmt,target,body)=m.destructured
+            return fmt==format && target==address &&
+                ((fmt=="81" && body=="82") || (fmt=="80" && body=="01_82"))
+        }
+    }
     private class State {
+        var chain:Chain?=null
+        var lastFrame:Int?=null
+        var lastTime:Long?=null
         var pending:Tx?=null
         var route=""
         var identified=false
@@ -15,13 +30,17 @@ internal class MiniFamilyRoutes {
     private val observed=linkedSetOf<String>()
     private val lists=mutableListOf<String>()
     fun routes()=observed.toList()
-    fun faults()=lists.toList()
+    private val endings=mutableMapOf<Int,String>()
+    fun faults()=lists.mapIndexed{i,text->text+endings[i].orEmpty()}
     fun boundary(device:String){devices.remove(device)}
     fun feed(device:String,tx:Boolean,line:String,frame:Int,us:Long){
         if(line.isEmpty() || line.length>4096 || !line.startsWith("*")){
             boundary(device)
             return
         }
+        val prior=devices[device]
+        if(tx && prior?.chain!=null && (frame<=(prior.lastFrame ?: -1) ||
+            us-(prior.lastTime ?: us) !in 0L..10_000_000L))boundary(device)
         val state=devices.getOrPut(device){State()}
         if(tx){
             if(state.pending!=null){boundary(device);return}
@@ -34,12 +53,30 @@ internal class MiniFamilyRoutes {
             return
         }
         state.pending=null
+        state.lastFrame=frame
+        state.lastTime=us
         val cmd=q.cmd
         val prefix="USB $device · TX ${q.frame} · "
         fun route(label:String){if(observed.size<128)observed.add("USB $device · $label")}
         fun list(text:String){if(lists.size<256)lists.add(prefix+text)}
-        if(cmd.startsWith("*607") || cmd=="*20A"){boundary(device);return}
+        fun evidence(chain:Chain,text:String){
+            if(lists.size>=256)return
+            val i=lists.size
+            chain.rows.add(i)
+            val echo=chain.identity?.let{" · эхо TX $it"}.orEmpty()
+            list("$text · открытие TX ${chain.opening}$echo · RX $frame")
+            endings[i]=" · закрытие не подтверждено"
+        }
+        if(cmd.startsWith("*607") || cmd=="*20A"){
+            val chain=state.chain
+            if(chain!=null && chain.closes(cmd) && line=="*1"){
+                for(i in chain.rows)endings[i]=" · закрытие TX ${q.frame} / RX $frame"
+            }
+            boundary(device)
+            return
+        }
         if(cmd.startsWith("*66") || cmd.startsWith("*64") || cmd.startsWith("*65") || cmd.startsWith("*63")){
+            state.chain=null
             state.route=""
             state.identified=false
             state.trailer=false
@@ -77,6 +114,9 @@ internal class MiniFamilyRoutes {
             }
             val key=man[cmd]
             if(key!=null){
+                val parts=cmd.split('_')
+                if(line=="*2" && parts[2] in setOf("80","81"))
+                    state.chain=Chain("MAN · $key · поле ${parts[3]}",q.frame,parts[3],parts[2])
                 route("MAN · $key · "+if(line=="*2")"открытие принято адаптером" else "открытие не подтверждено")
                 return
             }
@@ -88,16 +128,49 @@ internal class MiniFamilyRoutes {
             route("Совпадение профиля · $label")
             // A 668 frame may carry the first data request. Its response is not a 66A ACK.
             val service=pair.groupValues[3]
-            if(service=="19_02_FF")report(label,line)?.let{list(it)}
-            if(service.matches(did)){
-                val bytes=service.split('_')
-                val echo="*98 "+bytes[1].toInt(16)+" "+bytes[2].toInt(16)+" "
-                if(ScaniaS6.payload(line,echo)!=null){
-                    state.route=label
-                    state.identified=true
-                    route("$label · подтверждено эхо идентификатора")
+            val chain=Chain(label,q.frame)
+            if(service=="19_02_FF"){
+                report(label,line)?.let{state.chain=chain;evidence(chain,it)}
+            }else if(echoMatches(service,line)){
+                chain.identity=q.frame
+                state.chain=chain
+                route("$label · подтверждено эхо идентификатора")
+            }
+            return
+        }
+        val chain=state.chain
+        if(chain!=null){
+            // Allow the recorded adapter status poll. A new service, malformed
+            // reply or other target breaks the evidence chain.
+            if(cmd=="*203" && busyStatus.matches(line))return
+            if(chain.address!=null){
+                val read=kwpRead.matchEntire(cmd)
+                if(read!=null){
+                    val (fmt,target,len)=read.destructured
+                    if(target==chain.address && ((fmt=="84" && len.isEmpty()) ||
+                        (fmt=="80" && len=="04_"))){
+                        val bytes=ScaniaS6.payload(line,"*88 ")
+                        if(bytes!=null && bytes.isNotEmpty() && bytes.size==1+3*(bytes[0].toInt() and 255)){
+                            val count=bytes[0].toInt() and 255
+                            val records=(0 until count).joinToString{n->
+                                val k=1+3*n
+                                "%02X%02X/%02X".format(bytes[k],bytes[k+1],bytes[k+2])
+                            }
+                            evidence(chain,"${chain.label} · совпадение формата 18 · записей $count"+
+                                if(records.isEmpty())"" else " · код/статус $records")
+                            return
+                        }
+                    }
+                }
+            }else if(chain.identity!=null){
+                if(cmd=="*608_19_02_FF"){
+                    report(chain.label,line)?.let{evidence(chain,it);return}
+                }else if(cmd.startsWith("*608_") && echoMatches(cmd.removePrefix("*608_"),line)){
+                    chain.identity=q.frame
+                    return
                 }
             }
+            boundary(device)
             return
         }
         if(state.route.startsWith("PROBE ")){
@@ -145,9 +218,15 @@ internal class MiniFamilyRoutes {
                     else -> codes.joinToString()
                 })
             }
-        }else if(state.identified && cmd=="*608_19_02_FF"){
-            report(state.route,line)?.let{list(it)}
         }
+    }
+
+    private fun echoMatches(service:String,reply:String):Boolean {
+        if(!service.matches(did))return false
+        val bytes=service.split('_')
+        val echo="*98 "+bytes[1].toInt(16)+" "+bytes[2].toInt(16)+" "
+        val data=ScaniaS6.payload(reply,echo) ?: return false
+        return data.any{it.toInt()!=0 && it.toInt()!=-1 && it.toInt()!=32}
     }
 
     private fun report(label:String,rx:String):String? {
@@ -164,6 +243,9 @@ internal class MiniFamilyRoutes {
     }
 
     companion object {
+        private val busyStatus=Regex("""\*1 [0-9]{1,5}""")
+        private val kwpRead=Regex("""\*608_(80|84)_([0-9A-F]{2})_F0_(04_)?18_02_FF_FF""")
+        private val kwpClose=Regex("""\*607_(80|81)_([0-9A-F]{2})_F0_(01_82|82)""")
         private val observed500=Regex("""\*66A_1_500_(18|1C)DA00FA_(18|1C)DAFA00_000_18DBFFFA_02_3E_80_FF_FF_FF_FF_FF_400#?""")
         private val scaniaOpening=Regex("""\*66A_1_(250|500)_(18|1C)DA([0-9A-F]{2})FA_(18|1C)DAFA([0-9A-F]{2})_000_0#?""")
         // SIM 1 only. Match both full IDs. Never pass a 500 kbit/s candidate to the S6 decoder.
