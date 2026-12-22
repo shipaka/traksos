@@ -205,6 +205,7 @@ jobs:
           node e2e/sto-booking-source-and-date-20261213.mjs
           node e2e/sto-booking-clock-20261214.mjs
           node e2e/sto-booking-attempt-20261217.mjs
+          node e2e/staff-invitation-deadline-20261218.mjs
           # Admin payout queue must reconcile uncertain writes before another action.
           node e2e/station-payout-reconcile-20261124.mjs
           # Real React+Chromium; synthetic error responses, never private production media.
