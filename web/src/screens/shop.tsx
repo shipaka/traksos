@@ -4,6 +4,7 @@ import { get, post, put, del, rub, fmtTime, API_URL, getToken, getSessionEpoch, 
 import { useLoad, useAction, useMe, go, Loading, Field, Back, RubInput } from '../ui.tsx';
 import { resolveTruckShopJargon, shopSearchContainsVin } from '../../../server/src/domain/shopSearchTerms.ts';
 import type { PartVehicleContext } from './trakbotParts.tsx';
+import { pricedPage } from '../shopPricedPage.ts';
 import { syncOfflineParts, searchOfflineParts } from '../shopOffline.ts';
 import { syncOfflineReferences, searchOfflineReferences } from '../shopReferenceOffline.ts';
 import { syncShopOfflineIndexes } from '../shopOfflineSyncResult.ts';
@@ -508,7 +509,8 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
     return () => clearTimeout(t);
   }, [term]);
   const readyForSearch=!scoped||!!vehicle;
-  const search = useShopPrivateLoad<any>(() => c.data?.enabled && !example && safeSearch && readyForSearch
+  const browsingResults=panel!=='catalog'&&(lab||cat!=='all'||!!debouncedTerm.trim()||technicalActive||inStock);
+  const search = useShopPrivateLoad<any>(() => c.data?.enabled && browsingResults && !example && safeSearch && readyForSearch
     ? get<any>(`/api/shop/search?q=${encodeURIComponent(debouncedTerm)}&category=${encodeURIComponent(cat)}&page=${page}&includeKits=1${targetQuery}&${technicalQuery}${inStock?'&inStock=1':''}`).then(result=>{
         if(scoped&&(result.fitmentVersion!==1||!Array.isArray(result.items)||result.items.some((p:any)=>p.fitConfirmed!==true)))
           throw new Error('Сервер не подтвердил применяемость. Список скрыт.');
@@ -517,21 +519,15 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
         return result;
       })
     : Promise.resolve({ items: [], total: 0, page: 0, limit: 24 }),
-    [c.data?.enabled, cat, debouncedTerm, page, example,technicalQuery,inStock,safeSearch,contextSuffix,readyForSearch], (e) => e.type === 'shop');
-  const offerIds=search.data?.offersEnabled&&safeSearch&&readyForSearch&&!lab&&(cat!=='all'||debouncedTerm.trim())
-    ?search.data.items.slice(0,24).map((p:any)=>p.id).join(','):'';
+    [browsingResults,c.data?.enabled, cat, debouncedTerm, page, example,technicalQuery,inStock,safeSearch,contextSuffix,readyForSearch], (e) => e.type === 'shop');
+  const remoteEnabled=!!search.data?.offersEnabled&&browsingResults&&safeSearch&&readyForSearch&&!lab;
+  const pageRows:any[]=browsingResults&&safeSearch?search.data?.items??[]:[];
+  const offerIds=pricedPage(pageRows,remoteEnabled).ids;
   const supply=useShopPrivateLoad<{offers:Array<{id:string;stock:string}>}>(()=>offerIds
     ?get('/api/shop/availability?ids='+encodeURIComponent(offerIds)+targetQuery)
-    :Promise.resolve({offers:[]}),[offerIds,contextSuffix]);
+    :Promise.resolve({offers:[]}),[offerIds,contextSuffix,cat,debouncedTerm,page]);
   const local = useLoad(() => safeSearch&&!liveOnly?searchOfflineParts(debouncedTerm, cat):Promise.resolve([]), [debouncedTerm, cat, offlineVersion,safeSearch,liveOnly]);
   const localRefs = useLoad(() => safeSearch&&!liveOnly?searchOfflineReferences(debouncedTerm, cat):Promise.resolve([]), [debouncedTerm, cat, offlineVersion,safeSearch,liveOnly]);
-  // A separate small result set for reviewed reference entries without live pricing.
-  // Do not fetch it before a search/category selection or while the shop is closed.
-  const references = useShopPrivateLoad<any>(() =>
-    c.data?.enabled && !example && safeSearch && !liveOnly && (debouncedTerm.trim() || cat !== 'all')
-      ? get(`/api/shop/catalog/search?q=${encodeURIComponent(debouncedTerm)}&category=${encodeURIComponent(cat)}`)
-      : Promise.resolve({ enabled: false, items: [], total: 0 }),
-    [c.data?.enabled, debouncedTerm, cat, example,liveOnly,safeSearch,contextSuffix]);
   if(example) return <main className="track-shop-home"><section className="card hi" aria-label="Учебный переход в магазин"><h1>Проверка поиска по артикулу</h1><p>Учебный артикул: <code>{article}</code></p><p>Это пример. Наличие и цена не запрашиваются.</p><a className="btn ghost small" href="#/techbase/master">Назад в ТехБазу</a></section></main>;
   const d = c.data;
   if (!d) return <main><Loading error={c.error} />
@@ -568,7 +564,9 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
   const returnToGroups=()=>{setGroupId('');selectCategory('all');chooseJargon('');searchField.current?.blur();};
   const openGroup=(id:string)=>{setSectionTerm('');setGroupId(id);setCat('all');setPanel('catalog');setTerm('');setDebouncedTerm('');setPage(0);};
   const topOfCatalog=()=>requestAnimationFrame(()=>window.scrollTo({top:0,behavior:'instant'}));
-  const items: any[] = (safeSearch?search.data?.items:[]) ?? [];
+  const {visible:items,pending,uncertain}=pricedPage(pageRows,remoteEnabled,supply.data?.offers);
+  const checking=pending&&!supply.error;
+  const retryPrices=!!offerIds&&(!!supply.error||uncertain);
   return (
     <main className="track-shop-home shop-buyer">
       <div className="shop-heading shop-title">
@@ -653,7 +651,7 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
           </button>)}</div>:<button className="parts-back" type="button" onClick={()=>{setTerm('');setDebouncedTerm('');setPage(0);}}>Все типы деталей</button>)}
         {!term&&<button className="parts-show" type="button" onClick={()=>results.current?.scrollIntoView({block:'start'})}>Все товары раздела ↓</button>}
       </section>}
-      {panel!=='catalog'&&<>
+      {browsingResults&&<>
       <div className={lab?'shop-tools shop-tools-lab':'shop-tools'}>
         {!lab&&<button type="button" onClick={()=>{
           openGroup('');topOfCatalog();
@@ -675,12 +673,17 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
       </section>}
       <div className="shop-heading shop-results" ref={results}>
         <strong role="status">{term!==debouncedTerm?'Ищем…':safeSearch&&search.data?
-          (lab?'Устройства':cat==='all'?'Товары':d.categories[cat])+' · '+search.data.total:'Подбор деталей'}</strong>
+          (lab?'Устройства':cat==='all'?'Товары':d.categories[cat])+(checking?'':' · '+items.length):'Подбор деталей'}</strong>
         {(term||filtered)&&<button className="btn ghost small" onClick={()=>{clearFilters();chooseJargon('');}}>Сбросить поиск</button>}
       </div>
-      {!readyForSearch?<p className="note" role="status">Общая выдача скрыта, пока не проверена карточка.</p>:!safeSearch?null:!liveOnly && !search.data && search.error && ((local.data?.length ?? 0) + (localRefs.data?.length ?? 0)) > 0 ? (
+      {checking&&<div className="card" role="status"><strong>Проверяем цены и наличие…</strong><progress style={{width:'100%',accentColor:'#ef6728'}} aria-label="Проверка цен"/></div>}
+      {retryPrices&&<div className="card" role="status">
+        <span>{items.length?'Часть цен не удалось проверить.':'Не удалось проверить цены. Попробуйте ещё раз.'}</span>
+        <button type="button" className="btn ghost small" onClick={supply.reload}>Повторить проверку</button>
+      </div>}
+      {!readyForSearch?<p className="note" role="status">Общая выдача скрыта, пока не проверена карточка.</p>:!safeSearch?null:!liveOnly && !search.data && search.error && navigator.onLine===false && ((local.data?.length ?? 0) + (localRefs.data?.length ?? 0)) > 0 ? (
         <div className="stack">
-          <span className="note">Нет связи с каталогом. Показываем сохранённые названия и артикулы без цен и наличия. Для заказа нужен интернет.</span>
+          <span className="note">Офлайн-справочник. Показываем сохранённые названия и артикулы без цен и наличия. Для заказа нужен интернет.</span>
           {(local.data ?? []).map((p) => <div key={p.id} className="card" style={{ padding: 12 }}>
             <b>{p.name}</b>
             <span className="note">{[p.brand, p.article].filter(Boolean).join(' · ')}</span>
@@ -692,8 +695,8 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
           </div>)}
         </div>
       ) : !search.data ? <><Loading error={search.error} />
-        {search.error&&<button className="btn ghost small" onClick={search.reload}>Повторить поиск</button>}</> : !items.length ? (
-        <div className="empty">{scoped?'Для этой техники пока нет подтверждённых совпадений по запросу.':references.data?.items?.length ? 'Товаров с подтверждённой ценой не найдено — ниже есть справочные позиции' : filtered || term ? 'По вашему запросу пока ничего не найдено' : 'Товары скоро появятся'}
+        {search.error&&<button className="btn ghost small" onClick={search.reload}>Повторить поиск</button>}</> : !items.length ? checking||retryPrices?null: (
+        <div className="empty">{search.data.total>search.data.limit?'На этой странице предложений с ценой нет. Проверьте соседнюю страницу.':scoped?'Для этой техники предложений с подтверждённой ценой пока нет.':'По запросу нет предложений с подтверждённой ценой.'}
           {filtered?<button className="btn small" onClick={clearFilters}>Искать без фильтров</button>
             :term&&<p>Попробуйте одно слово, например «фонарь», или введите номер детали.</p>}
         </div>
@@ -748,15 +751,6 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
           ))}
         </div>
       )}
-      {safeSearch && !liveOnly && (references.data?.items?.length ?? 0) > 0 && <div className="stack">
-        <b>Ещё детали из справочника</b>
-        <span className="note">Найдены по номеру или названию, но цена и наличие пока не подтверждены. Эти позиции нельзя заказать без проверки поставщика.</span>
-        {references.data.items.map((p: any) => <div key={p.id} className="card" style={{ padding: 12 }}>
-          <b>{p.name}</b>
-          <span className="note">{p.brand} · {p.article} · {d.categories[p.category] ?? p.category}</span>
-          <span className="pill" style={{ alignSelf: 'flex-start' }}>Стоимость уточняется</span>
-        </div>)}
-      </div>}
       {safeSearch && search.data && search.data.total > search.data.limit && (
         <div className="between">
           <button className="btn ghost small" disabled={page === 0} onClick={()=>{setPage(n=>Math.max(0,n-1));results.current?.scrollIntoView();}}>Назад</button>
