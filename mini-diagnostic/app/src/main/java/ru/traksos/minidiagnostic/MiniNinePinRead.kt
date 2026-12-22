@@ -116,7 +116,7 @@ internal sealed class MiniNinePinRead(val vehicle:MiniSelectedRead) {
 
 /** A suggestion for the picker only. Never retain the consumed cable approval. */
 internal fun MiniSelectedRead.networkSuggestion(
-    attempted:Set<CdpJ1939Route>, events:List<String>, reply:MiniBenchResult
+    attempted:Set<CdpJ1939Route>, events:List<String>, reply:MiniBenchResult, stored:Boolean=true
 ):List<CdpJ1939Route> {
     val lines=attempted.toList()
     if(reply.outcome!=MiniBenchOutcome.SPP_CONNECTED || reply.transportIssue || reply.journalIssue ||
@@ -125,7 +125,7 @@ internal fun MiniSelectedRead.networkSuggestion(
     if(events.filter{it.startsWith("J1939_ONCE_")}!=verified.events())return emptyList()
     val seen=mutableSetOf<CdpJ1939Route>()
     for(row in reply.blocks){
-        if(!row.complete || row.activeResult==null || row.storedResult==null)return emptyList()
+        if(!row.complete || row.activeResult==null || (row.storedResult!=null)!=stored)return emptyList()
         seen.add(row.repeatLine(lines) ?: return emptyList())
     }
     return if(seen==attempted)lines else emptyList()
