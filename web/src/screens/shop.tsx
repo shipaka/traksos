@@ -255,11 +255,11 @@ function LivePartCard({part}:{part:LivePart}){
   const [copy,setCopy]=useState('');
   return <article className="card shop-result shop-quote">
     <div className="shop-identity">
-      <CategoryArt item={part.category}/>
+      <span className="quote-brand">{part.brand.length<=10?part.brand:part.brand.split(' ')[0].slice(0,8)}</span>
       <div>
         <span className="quote-kind">{part.original?'Оригинал':'Аналог для '+part.oeBrand+' '+part.oeArticle}</span>
         <b>{part.name}</b>
-        <div className="note">{part.brand} · {part.article}</div>
+        <div className="note">{part.brand.length>10?part.brand+' · ':''}{part.article}</div>
       </div>
     </div>
     <div className="shop-heading shop-buy">
@@ -746,7 +746,7 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
                 <div>
                   {p.isKit&&<div className="note">Готовый набор</div>}
                   <b>{p.name}</b>
-                  {scoped&&<div className="shop-fit-ok">✓ Подходит выбранной технике</div>}
+                  {scoped&&<div className="shop-fit-ok">✓ {p.oeKind==='original'?'Оригинал для вашей техники':p.oeKind==='cross'?'Подтверждённый аналог':'Подходит выбранной технике'}</div>}
                   <div className="note">{[p.brand,p.article].filter(Boolean).join(' · ')}</div>
                   {(p.spec||p.isKit&&p.description)&&<div className="note">{p.spec||p.description}</div>}
                 </div>

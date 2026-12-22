@@ -339,10 +339,10 @@ export class ShopService {
         where ${fitColumn(target)}=$1 and is_original and product_id=any($2::uuid[])`,[target.id,items.map(p=>p.id)]);
       if(valid.length!==items.length)throw conflict('fitment_changed','Подбор изменился. Повторите поиск.');
       const pricedIds=new Set(live.quotes.map(x=>x.productId).filter(Boolean));
-      const sellable=items.filter(p=>p.inStock||pricedIds.has(p.id));
+      const sellable=items.filter(p=>p.inStock||pricedIds.has(p.id)).map(p=>({...p,oeKind:'original'}));
       for(const p of confirmed.values()){
         if(!technicalPredicate&&pricedIds.has(p.id)&&!items.some(x=>x.id===p.id))
-          sellable.push({...p,galleryId:null,fitConfirmed:true});
+          sellable.push({...p,galleryId:null,fitConfirmed:true,oeKind:'cross'});
       }
       return {items:sellable,oeMode:true,
         quotes:live.quotes.filter(x=>!x.productId&&(!technicalPredicate||x.original)),supplierFailed:live.failed,
