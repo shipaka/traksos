@@ -57,3 +57,76 @@ class KnorrReadTest {
         }
     }
 }
+
+class KnorrLiveTest {
+    // Reply fixtures from pricep1, frames 28932–29966. Only the list is replayed.
+    private val replies=listOf(
+        "*225 254 198 12 143 0 255 225 1 198 12 2 1 255",
+        "*225 254 198 12 10 0 255 225 2 198 12 2 1 255",
+        "*225 254 125 12 113 0 255 225 3 125 12 1 1 255",
+        "*225 254 198 12 61 0 255 225 4 198 12 2 2 255",
+        "*225 254 125 12 115 0 255 225 5 125 12 3 1 255",
+        "*225 255 255 255 255 255 255")
+    private val trace=mutableListOf<String>()
+    private val seen=mutableListOf<Int>()
+    private fun exercise(stop:String="",info:Boolean=false):String {
+        var active=false
+        return KnorrRead.read({cmd->
+            trace.add(cmd)
+            when {
+                cmd==stop -> error("stopped")
+                cmd=="*203" -> if(active)"*1 2374" else "*0 2391"
+                cmd=="*20A" -> "*CDP+"
+                cmd=="*200" -> "*987654"
+                cmd=="*201" -> "*3201"
+                cmd=="*60b" -> "*128"
+                cmd=="*60bc" -> "*121"
+                cmd.startsWith("*66C_") || cmd=="*606_T" -> "*2"
+                cmd.startsWith("*605_K_") -> "*100"
+                cmd=="*605_P_FF" -> "*255"
+                cmd=="*605_E_FA" -> "*250"
+                cmd=="*608_22_00_00" -> "*98 0 0 9 2 17 10"
+                cmd=="*607_82" -> "*1"
+                cmd=="*608_10_01" -> {active=true;"*80 1 255 255 255 255 255"}
+                cmd.startsWith("*606_1_A1_0") -> replies[cmd.last().digitToInt()-1]
+                else -> error(cmd)
+            }
+        },mutableListOf(),{error("variant")},object:KnorrRead.Live{
+            override fun identity(hex:String){identifier=hex}
+            override fun pause(millis:Int,identifying:Boolean){
+                assertEquals(identifying,millis==3049)
+                trace.add("wait $millis")
+                if(stop=="wait $millis")error("stopped")
+            }
+            override fun row(index:Int,value:Int){
+                assertEquals("*606_1_A1_0$index",trace.last())
+                seen.add(value)
+            }
+        },info)
+    }
+    private var identifier=""
+    @Test fun identifyWithoutSession(){
+        assertEquals("IDENTIFIED",exercise(info=true))
+        assertEquals("09 02 11 0A",identifier)
+        assertEquals(listOf("*607_82","*203","wait 652","*203"),trace.takeLast(4))
+        assertEquals(1,trace.count{it.startsWith("*66C_")})
+        assertFalse(trace.any{it=="*608_10_01" || it.startsWith("*606_1_A1_")})
+    }
+    @Test fun timingAndLiveRows(){
+        assertEquals("COMPLETE",exercise())
+        val i=trace.indexOf("*608_22_00_00")
+        assertEquals(listOf("*606_T","wait 3049"),trace.subList(i-2,i))
+        assertEquals(listOf("*607_82","*203","wait 652","*203"),trace.subList(i+1,i+5))
+        assertEquals(listOf(143,10,113,61,115),seen)
+        assertEquals("*607_82",trace.last())
+    }
+    @Test fun cancellationDuringSetupNeverSendsIdentification(){
+        assertEquals("stopped",runCatching{exercise("wait 3049")}.exceptionOrNull()?.message)
+        assertFalse("*608_22_00_00" in trace)
+    }
+    @Test fun interruptedListHasAlreadyPublishedFirstTwoRows(){
+        assertEquals("stopped",runCatching{exercise("*606_1_A1_03")}.exceptionOrNull()?.message)
+        assertEquals(listOf(143,10),seen)
+        assertEquals("09 02 11 0A",identifier)
+    }
+}

@@ -4,6 +4,11 @@ import java.util.List;
 
 /** Only the captured 66C / ISO 7638 variant. No unlock, write, clear or pin search. */
 final class KnorrRead {
+    interface Live {
+        void pause(int millis,boolean identifying);
+        void row(int index,int value);
+        default void identity(String hex){}
+    }
     interface Link { String ask(String command); }
     private static boolean setup(Link link){
         if(!"*2".equals(link.ask("*66C_6E_125_0_4F0_4F1")))return false;
@@ -23,22 +28,41 @@ final class KnorrRead {
         return read(link,values,()->{});
     }
     static String read(Link link,List<Integer> values,Runnable variant){
+        return read(link,values,variant,null);
+    }
+    static String read(Link link,List<Integer> values,Runnable variant,Live live){
+        return read(link,values,variant,live,false);
+    }
+    static String read(Link link,List<Integer> values,Runnable variant,Live live,boolean identityOnly){
         if(!values.isEmpty())throw new IllegalArgumentException();
         String ready=TrailerIso7638.prepare(link);
         if(!"READY".equals(ready))return ready;
         if(!setup(link))return "SETUP_UNCONFIRMED";
+        // pricep1 USB frames 26866→27248 (3048.666 ms) and 27580→27664
+        // (651.302 ms). Observed pacing only, not a protocol minimum.
+        if(live!=null)live.pause(3049,true);
         String id=link.ask("*608_22_00_00");
         if(!"*1".equals(link.ask("*607_82")))return "CLOSE_UNCONFIRMED";
         if(!candidate(id))return "ID_UNKNOWN";
+        if(live!=null){
+            byte[] data=ScaniaS6.payload(id,"*98 0 0 ");
+            live.identity(String.format(java.util.Locale.ROOT,"%02X %02X %02X %02X",data[0],data[1],data[2],data[3]));
+        }
         if(!"*98 0 0 9 2 17 10".equals(id))variant.run();
-        if(!idle(link)||!idle(link))return "BUSY";
+        if(!idle(link))return "BUSY";
+        if(live!=null)live.pause(652,false);
+        if(!idle(link))return "BUSY";
+        if(identityOnly)return "IDENTIFIED";
         if(!setup(link))return "SETUP_UNCONFIRMED";
         String result="SESSION_REFUSED";
         if("*80 1 255 255 255 255 255".equals(link.ask("*608_10_01")) &&
-           link.ask("*203").matches("\\*1 [0-9]{4}"))result=list(link,values);
+           link.ask("*203").matches("\\*1 [0-9]{4}"))result=list(link,values,live);
         return "*1".equals(link.ask("*607_82"))?result:"CLOSE_UNCONFIRMED";
     }
     static String list(Link link,List<Integer> values){
+        return list(link,values,null);
+    }
+    private static String list(Link link,List<Integer> values,Live live){
         for(int n=1;n<=6;n++){
             String s=link.ask("*606_1_A1_0"+n);
             if(s.equals("*225 255 255 255 255 255 255"))return n==1?"EMPTY_MARKER":"COMPLETE";
@@ -49,6 +73,7 @@ final class KnorrRead {
                (b[6]&255)!=255||b[7]!=b[0]||b[8]!=n||b[2]!=b[9]||b[3]!=b[10]||
                (b[13]&255)!=255||b[5]!=0)return "UNKNOWN_FORMAT";
             values.add(b[4]&255);
+            if(live!=null)live.row(n,b[4]&255);
         }
         return "PARTIAL";
     }
