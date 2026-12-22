@@ -14,7 +14,7 @@ class MiniFamilyArchiveTest {
     private val code="*87 1 16 10 231 1 32 9 10 12 88 41"
 
     // Export with the production journal. Each response is split across RX lines.
-    private fun capture(mode:String,reply:String,terminal:String="SPP_CONNECTED"):String {
+    private fun capture(mode:String,reply:String,terminal:String="SPP_CONNECTED",onLocal:(String)->Unit={}):String {
         val journal=AutocomLocalJournal(folder.newFolder())
         var clock=0L
         val session=journal.begin(mode,123L){clock++}
@@ -71,6 +71,9 @@ class MiniFamilyArchiveTest {
             exchange("*607_82","*1")
         }
         check(journal.end(session,terminal,"Код 9999"))
+        // The export appends a blank separator after each original log.
+        // Feed the local reader the same file the History screen actually opens.
+        onLocal(journal.readingFiles().single().readText())
         return ByteArrayOutputStream().also{journal.exportTo(it)}.toString("UTF-8")
     }
 
@@ -78,9 +81,11 @@ class MiniFamilyArchiveTest {
 
     @Test fun wabcoIsConnectionEvidenceOnlyEvenWithAListShapedResponse(){
         for((raw,expected) in listOf("" to "35 секунд","*!" to "Получен отказ",code to "без подтверждения блока")){
-            val log=capture("wabcoTebs",raw,"FAILED")
-            val local=BluetoothReadingReview.rows(log.substringAfter(".log ---\n")).joinToString(" ")
-            assertTrue(expected in local && "Ошибки не запрашивались" in local)
+            var file=""
+            val log=capture("wabcoTebs",raw,"FAILED"){file=it}
+            assertEquals(file+"\n",log.substringAfter(".log ---\n"))
+            val local=BluetoothReadingReview.rows(file).joinToString(" ")
+            assertTrue(local,expected in local && "Ошибки не запрашивались" in local)
             val imported=parse(log+log)
             assertEquals(1,imported.sessions.count{"WABCO TEBS E" in it && expected in it})
             assertFalse(imported.faults.any{"4106" in it || "WABCO" in it})
