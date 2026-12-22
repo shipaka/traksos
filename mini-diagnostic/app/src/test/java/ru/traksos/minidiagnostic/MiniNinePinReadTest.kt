@@ -126,4 +126,40 @@ class MiniNinePinReadTest {
             assertNull(option.consume(v,true,true,true,false))
         }
     }
+
+    @Test fun multipleNetworksUseOnlyExplicitPairsAndExpireTogether(){
+        val a=CdpJ1939Route.CAN_6_14_500
+        val b=CdpJ1939Route.CAN_3_11_250
+        val v=truck("MAN","TGX",2018)
+        val lines=mutableListOf(b,a)
+        val plan=requireNotNull(MiniNinePinRead.verifiedLines(v,false,lines))
+        lines.clear()
+        assertEquals(listOf("J1939_ONCE_"+b.name,"J1939_ONCE_"+a.name),plan.events())
+        assertEquals(listOf(b,a),plan.consume(v,true,true,true,false)!!.routes.toList())
+        assertNull(plan.consume(v,true,true,true,false))
+        assertNull(MiniNinePinRead.verifiedLines(v,false,listOf(a,a)))
+        assertNull(MiniNinePinRead.verifiedLines(v,false,listOf(a,CdpJ1939Route.CAN_6_14_250)))
+        assertNull(MiniNinePinRead.verifiedLines(v,false,emptyList()))
+        assertNull(MiniNinePinRead.verifiedLines(v,true,listOf(a,b)))
+        assertNull(MiniNinePinRead.verifiedLines(v.forSystem(TruckSystem.BRAKES),false,listOf(a,b)))
+        val stale=requireNotNull(MiniNinePinRead.verifiedLines(v,false,listOf(a,b)))
+        assertNull(stale.consume(truck("MAN","TGX",2019),true,true,true,false))
+        assertNull(stale.consume(v,true,true,true,false))
+    }
+
+    @Test fun allTruckFamiliesKeepTheSameNetworkRestrictions(){
+        var checked=0
+        for(make in TruckCatalog.candidates){
+            val v=truck(make.maker,make.families.first(),2018)
+            val allowed=MiniNinePinRead.availableLines(v,false)
+            val batch=allowed.distinctBy{it.routeCode}
+            if(batch.isEmpty())continue
+            val choice=requireNotNull(MiniNinePinRead.verifiedLines(v,false,batch))
+            assertEquals(batch,choice.consume(v,true,true,true,false)!!.routes.toList())
+            assertFalse(batch.any{it.routeCode=="BC"})
+            assertNull(MiniNinePinRead.verifiedLines(v.forSystem(TruckSystem.ENGINE),false,batch))
+            checked++
+        }
+        assertTrue(checked>100)
+    }
 }

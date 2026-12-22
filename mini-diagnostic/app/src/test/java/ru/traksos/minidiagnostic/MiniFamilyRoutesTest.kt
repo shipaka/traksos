@@ -76,9 +76,38 @@ class MiniFamilyRoutesTest {
     }
     @Test fun manRequiresExactHeaderAndNeverClaimsFaultList(){
         pair("*64B_07_81_10_F0_3E","*2")
-        pair("*64B_03_81_2A_F0_3E","*2")
+        pair("*64B_03_81_2AA_F0_3E","*2")
         pair("*64B_03_81_10_F0_3E","*2")
         assertTrue("EDC7" in routes.routes().single())
         assertTrue(routes.faults().isEmpty())
+    }
+
+    @Test fun manCatalogMismatchStaysVisibleWithoutInventingAnAddress(){
+        pair("*64B_03_81_2A_F0_3E","*2")
+        assertTrue("ID 2AA и поле 2A различаются" in routes.routes().single())
+        pair("*64B_03_81_14_F0_3E","*2")
+        assertTrue("EDC7 C32" in routes.routes().last())
+        pair("*608_17_FF_FF","*87 0")
+        assertTrue(routes.faults().isEmpty())
+    }
+
+    @Test fun speedAndBothFullCanIdentifiersArePartOfTheFamily(){
+        fun probe(speed:Int,tx:String,rx:String){
+            pair("*66A_1_"+speed+"_"+tx+"_"+rx+"_000_0","*256")
+            pair("*608_1A_80","*90 128 65 66 67 68")
+            pair("*608_17_FF_FF","*87 0")
+        }
+        probe(250,"18DA55FA","18DAFA55")
+        probe(500,"1CDA03FA","18DAFA03")
+        probe(500,"1CDA03FA","1CDAFA0B")
+        probe(500,"18DA03FA","18DAFA03")
+        assertTrue(routes.routes().isEmpty())
+        probe(500,"1CDA03FA","1CDAFA03")
+        probe(500,"18DA00FA","18DAFA00")
+        assertEquals(2,routes.routes().size)
+        assertTrue(routes.routes().all{"500 кбит/с" in it})
+        assertTrue(routes.faults().isEmpty())
+        probe(250,"18DA03FA","18DAFA03")
+        assertTrue("пустой список" in routes.faults().single())
     }
 }

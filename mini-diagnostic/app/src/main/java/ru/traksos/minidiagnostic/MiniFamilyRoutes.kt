@@ -45,8 +45,15 @@ internal class MiniFamilyRoutes {
             state.trailer=false
             state.records.clear()
             val scania=scaniaOpening.matchEntire(cmd)
-            if(scania!=null && scania.groupValues[1]==scania.groupValues[2] && line=="*256"){
-                val address=scania.groupValues[1]
+            if(scania!=null && line=="*256"){
+                val (speed,priority,address,replyPriority,replyAddress)=scania.destructured
+                if(priority!=replyPriority || address!=replyAddress)return
+                if(speed=="500"){
+                    if(priority+address in scania500)
+                        route("Кандидат Scania · "+priority+"DAFA"+address+" · 500 кбит/с · список не проверен")
+                    return
+                }
+                if(priority!="18" || !ScaniaS6.acceptsAddress(address))return
                 state.route="Scania · адрес $address"
                 route("Профиль Scania · адрес $address · 250 кбит/с")
                 return
@@ -57,7 +64,7 @@ internal class MiniFamilyRoutes {
             }
             val key=man[cmd]
             if(key!=null){
-                route("MAN TGX · $key · "+if(line=="*2")"открытие принято адаптером" else "открытие не подтверждено")
+                route("MAN · $key · "+if(line=="*2")"открытие принято адаптером" else "открытие не подтверждено")
                 return
             }
             val pair=sharedOpening.matchEntire(cmd) ?: return
@@ -133,7 +140,11 @@ internal class MiniFamilyRoutes {
     }
 
     companion object {
-        private val scaniaOpening=Regex("""\*66A_1_250_18DA([0-9A-F]{2})FA_18DAFA([0-9A-F]{2})_000_0#?""")
+        private val scaniaOpening=Regex("""\*66A_1_(250|500)_(18|1C)DA([0-9A-F]{2})FA_(18|1C)DAFA([0-9A-F]{2})_000_0#?""")
+        // SIM 1 only. Match both full IDs. Never pass a 500 kbit/s candidate to the S6 decoder.
+        private val scania500=setOf("1800","1801","1817","181D","182A","1830","1845","184A",
+            "1853","18DD","18DE","18E8","18EC","18ED","18EE","1C03","1C0B","1C19","1C1E",
+            "1C27","1C38","1C3D","1C47","1C4C","1C50","1C7E","1CE6")
         private val sharedOpening=Regex("""\*668_1_500_18DA([0-9A-F]{2})F2_18DAF2([0-9A-F]{2})_000_0_([0-9A-F]{2}(?:_[0-9A-F]{2}){0,31})#?""")
         private val did=Regex("22_[0-9A-F]{2}_[0-9A-F]{2}")
         // Three addresses repeat under a different SIM. Do not select one by name alone.
@@ -147,6 +158,11 @@ internal class MiniFamilyRoutes {
             "*64B_03_81_21_F0_3E" to "ZBR2","*64B_03_81_38_F0_3E" to "ECAS2",
             "*64B_03_83_61_F0_30_3E_01" to "Приборы","*64B_03_80_98_F0_01_3E" to "Климат",
             "*64B_03_81_9A_F0_3E" to "D5W","*64B_03_81_9C_F0_3E" to "Airtronic",
-            "*64B_03_81_A8_F0_3E" to "Двери")
+            "*64B_03_81_A8_F0_3E" to "Двери",
+            "*64B_03_81_FB_F0_3E" to "OBDU","*64B_03_80_31_F0_01_3E" to "RAS EC",
+            "*64B_03_81_14_F0_3E" to "EDC7 C32","*64B_03_80_1B_F0_01_3E" to "HydroDrive",
+            "*64B_03_81_2D_F0_3E" to "Intarder","*64B_03_81_D0_F0_3E" to "KSM",
+            "*64B_03_80_2C_F0_01_3E" to "Pritarder",
+            "*64B_03_81_2A_F0_3E" to "кандидат EBS5 SIM 2 · ID 2AA и поле 2A различаются")
     }
 }

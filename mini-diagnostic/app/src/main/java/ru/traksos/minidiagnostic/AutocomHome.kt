@@ -2046,21 +2046,30 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             !journalExporting && !parameterRecording && !journalClearConfirm && !scan.running
         var chooseLine by remember(tab,step,scan,truck,selected,busReady){mutableStateOf(false)}
         if(chooseLine && busReady && truck!=null && !scan.running){
+            val available=MiniNinePinRead.availableLines(truck,false)
+            var chosen by remember(truck,selected){mutableStateOf(emptyList<CdpJ1939Route>())}
             AlertDialog(onDismissRequest={chooseLine=false},title={Text(truck.label)},
                 text={Column(Modifier.verticalScroll(rememberScrollState())){
-                    Text("Для этой машины нет точной схемы. Выберите подключение J1939 по схеме машины и кабеля. Нажатие запустит чтение. Если подключение неизвестно, отмените.")
+                    Text("Общий опрос машины. Отметьте только сети J1939, подтверждённые схемами машины и кабеля. По одной скорости на пару. Порядок отметок задаёт порядок чтения.")
                     Text(miniReadSafety,style=MaterialTheme.typography.bodySmall)
-                    MiniNinePinRead.availableLines(truck,false).forEach{line->
-                        OutlinedButton(onClick={
-                            if(chooseLine && busReady && !scan.running){
-                                MiniNinePinRead.once(truck,scan.routes.isNotEmpty(),line)?.let{choice->
-                                    chooseLine=false
-                                    openMachine(true,choice,true,true)
-                                }
-                            }
-                        },modifier=Modifier.fillMaxWidth()){Text("Читать · "+line.label)}
+                    available.forEach{line->
+                        val pos=chosen.indexOf(line)
+                        WorkshopCheck((if(pos>=0)"№"+(pos+1)+" · " else "")+line.label,pos>=0){checked->
+                            chosen=if(checked)chosen.filterNot{it.routeCode==line.routeCode}+line else chosen-line
+                        }
                     }
-                }},confirmButton={TextButton(onClick={chooseLine=false}){Text("Отмена")}})
+                    Text("Выбор действует один раз. При смене скорости на той же паре предыдущая отметка снимается.")
+                }},confirmButton={
+                    TextButton(enabled=chosen.isNotEmpty(),onClick={
+                        if(chooseLine && busReady && !scan.running){
+                            MiniNinePinRead.verifiedLines(truck,scan.routes.isNotEmpty(),chosen)?.let{
+                                chooseLine=false
+                                ninePin=it
+                            }
+                        }
+                    }){Text("Проверить подключение")}
+                },dismissButton={TextButton(onClick={chooseLine=false}){Text("Отмена")}})
+
         }
         fun readOrSpecify(only:String?=null){
             if(only!=null && (!scaniaAvailable || truck==null || advanced || !ScaniaS6.acceptsAddress(only)))return
