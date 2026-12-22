@@ -15,7 +15,7 @@ const sections = [
   ['verify','Проверка'],['bases','Рембазы'],['ecu','Стационарные ЭБУ'],['vehicleServices','Страхование и ТО'],
   ['serviceFinance','Счета и выплаты СТО'],['payments','Деньги'],['offers','Оферты'],
   ['announcements','Объявления и комиссии'],['stats','Статистика'],
-  ['flagged','Подозрительное'],['diagnostics','Журнал ошибок'],['settings','Настройки'],
+  ['flagged','Подозрительное'],['diagnostics','Журнал ошибок'],['shop','Магазин'],['settings','Настройки'],
 ];
 const login = await fetch(BASE+'/api/auth/login',{
   method:'POST',headers:{'content-type':'application/json'},
@@ -139,6 +139,13 @@ try {
       }
       if (await page.locator('.admin-command-hero').count() !== 0)
         throw Error(id + ': obsolete admin landing hero repeated above the actual section');
+      if(id==='shop') {
+        const tabs=page.locator('.admin-stage-content .shop-team [role=tab]');
+        await tabs.first().waitFor();
+        if(await tabs.count()!==5)throw Error('Missing shop management tabs');
+        await page.getByRole('tab',{name:'Товары',exact:true}).click();
+        await page.getByText('Наполнение разделов',{exact:true}).waitFor();
+      }
       if(id==='diagnostics') {
         // Existing journal navigation stays intact. Observe only synthetic
         // local traffic, and exercise the new optional panel on demand.
