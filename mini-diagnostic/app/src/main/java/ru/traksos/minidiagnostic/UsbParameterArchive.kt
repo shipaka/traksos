@@ -146,6 +146,7 @@ internal object UsbParameterArchive {
         var rejected=0
         var answers=0
         val trace=UsbSessionTrace()
+        val families=MiniFamilyRoutes()
         val statuses=UsbStatusSeries()
         fun response(q:Request,line:String,usb:String,time:Long) {
             if (time-q.time !in 0L..10_000_000L || !line.startsWith("*")) return
@@ -217,10 +218,12 @@ internal object UsbParameterArchive {
                     device.transportBlocked=false
                     statuses.boundary(usb)
                     trace.boundary(usb)
+                    families.boundary(usb)
                 }
                 if (device.transportBlocked) return@feed
                 statuses.line(usb,ep==2,text,start,firstUs)
                 trace.line(usb,ep==2,text,start,firstUs)
+                if(!spp)families.feed(usb,ep==2,text,start,firstUs)
                 if (ep==2) {
                     val next=request(text,start,time)
                     if (next!=null) rejected++
@@ -262,6 +265,7 @@ internal object UsbParameterArchive {
                 devices[usb]=Device().also { it.transportBlocked=true }
                 statuses.boundary(usb)
                 trace.boundary(usb)
+                families.boundary(usb)
             }
             while (true) {
                 val first=stream.read()
@@ -368,7 +372,7 @@ internal object UsbParameterArchive {
         fun display(lines:List<String>)=if (!spp) lines else lines.map {
             it.replace("USB SPP №","SPP №").replace("кадры запросов","строки запросов")
         }
-        return Result(display(rows),answers,rejected,samples,display(trace.rows()),
-            display(trace.faults.rows()),display(statuses.rows()),source)
+        return Result(display(rows),answers,rejected,samples,display(families.routes()+trace.rows()),
+            display(families.faults()+trace.faults.rows()),display(statuses.rows()),source)
     }
 }

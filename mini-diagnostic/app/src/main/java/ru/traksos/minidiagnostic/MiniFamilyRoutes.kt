@@ -1,0 +1,152 @@
+package ru.traksos.minidiagnostic
+
+/** Receive-only. Keep raw traffic scoped to one device and one adjacent TX/RX.
+ * Catalog agreement gives a list of candidates, never permission to transmit. */
+internal class MiniFamilyRoutes {
+    private data class Tx(val cmd:String, val frame:Int, val time:Long)
+    private class State {
+        var pending:Tx?=null
+        var route=""
+        var identified=false
+        var trailer=false
+        val records=mutableListOf<String>()
+    }
+    private val devices=mutableMapOf<String,State>()
+    private val observed=linkedSetOf<String>()
+    private val lists=mutableListOf<String>()
+    fun routes()=observed.toList()
+    fun faults()=lists.toList()
+    fun boundary(device:String){devices.remove(device)}
+    fun feed(device:String,tx:Boolean,line:String,frame:Int,us:Long){
+        if(line.isEmpty() || line.length>4096 || !line.startsWith("*")){
+            boundary(device)
+            return
+        }
+        val state=devices.getOrPut(device){State()}
+        if(tx){
+            if(state.pending!=null){boundary(device);return}
+            state.pending=Tx(line,frame,us)
+            return
+        }
+        val q=state.pending
+        if(q==null || frame<=q.frame || us-q.time !in 0L..10_000_000L){
+            boundary(device)
+            return
+        }
+        state.pending=null
+        val cmd=q.cmd
+        val prefix="USB $device · TX ${q.frame} · "
+        fun route(label:String){if(observed.size<128)observed.add("USB $device · $label")}
+        fun list(text:String){if(lists.size<256)lists.add(prefix+text)}
+        if(cmd.startsWith("*607") || cmd=="*20A"){boundary(device);return}
+        if(cmd.startsWith("*66") || cmd.startsWith("*64") || cmd.startsWith("*65") || cmd.startsWith("*63")){
+            state.route=""
+            state.identified=false
+            state.trailer=false
+            state.records.clear()
+            val scania=scaniaOpening.matchEntire(cmd)
+            if(scania!=null && scania.groupValues[1]==scania.groupValues[2] && line=="*256"){
+                val address=scania.groupValues[1]
+                state.route="Scania · адрес $address"
+                route("Профиль Scania · адрес $address · 250 кбит/с")
+                return
+            }
+            if(cmd=="*66C_6E_125_0_4F0_4F1" && line=="*2"){
+                state.trailer=true
+                return
+            }
+            val key=man[cmd]
+            if(key!=null){
+                route("MAN TGX · $key · "+if(line=="*2")"открытие принято адаптером" else "открытие не подтверждено")
+                return
+            }
+            val pair=sharedOpening.matchEntire(cmd) ?: return
+            val address=pair.groupValues[1]
+            if(address!=pair.groupValues[2])return
+            val name=shared[address] ?: return
+            val label="Volvo / Renault Trucks · $name · 18DAF2$address"
+            route("Совпадение профиля · $label")
+            // A 668 frame may carry the first data request. Its response is not a 66A ACK.
+            val service=pair.groupValues[3]
+            if(service=="19_02_FF")report(label,line)?.let{list(it)}
+            if(service.matches(did)){
+                val bytes=service.split('_')
+                val echo="*98 "+bytes[1].toInt(16)+" "+bytes[2].toInt(16)+" "
+                if(ScaniaS6.payload(line,echo)!=null){
+                    state.route=label
+                    state.identified=true
+                    route("$label · подтверждено эхо идентификатора")
+                }
+            }
+            return
+        }
+        if(state.trailer){
+            if(cmd=="*608_10_01"){
+                state.identified=line=="*80 1 255 255 255 255 255"
+                state.records.clear()
+            }
+            if(state.identified && cmd.startsWith("*606_1_A1_")){
+                if(cmd=="*606_1_A1_01")state.records.clear()
+                if(state.records.size>=6 || cmd!="*606_1_A1_0"+(state.records.size+1)){
+                    state.identified=false
+                    return
+                }
+                state.records.add(line)
+                val values=mutableListOf<Int>()
+                val replies=state.records.iterator()
+                val result=KnorrRead.list({if(replies.hasNext())replies.next() else "*!"},values)
+                if(result!="REFUSED" || line.startsWith("*!") || line.startsWith("*127 "))state.identified=false
+                if(result=="COMPLETE" || result=="PARTIAL"){
+                    list("Формат Knorr TEBS · значения записей "+values.joinToString()+
+                        if(result=="PARTIAL")" · конец списка не подтверждён" else "")
+                }else if(result=="EMPTY_MARKER")list("Формат Knorr TEBS · маркер конца без записей")
+                else if(result=="ACCESS_DENIED")list("Формат Knorr TEBS · отказ в доступе")
+            }
+            return
+        }
+        if(state.route.startsWith("Scania")){
+            if(cmd=="*608_1A_80")state.identified=ScaniaS6.hasIdentity(line)
+            if(cmd=="*608_17_FF_FF" && state.identified){
+                val codes=ScaniaS6.decode(line)
+                list(state.route+" · "+when{
+                    codes==null -> "список не подтверждён"
+                    codes.isEmpty() -> "в ответе пустой список"
+                    else -> codes.joinToString()
+                })
+            }
+        }else if(state.identified && cmd=="*608_19_02_FF"){
+            report(state.route,line)?.let{list(it)}
+        }
+    }
+
+    private fun report(label:String,rx:String):String? {
+        val bytes=ScaniaS6.payload(rx,"*") ?: return null
+        return when(val pdu=UdsDtcDecoder.decode(bytes)){
+            is UdsDtcResponse.Report -> when {
+                pdu.availabilityMask==0 -> null
+                pdu.records.isEmpty() -> "$label · в ответе нет записей по маске"
+                else -> "$label · коды UDS "+pdu.records.joinToString{it.code}
+            }
+            is UdsDtcResponse.Negative -> "$label · отрицательный ответ "+pdu.reason.toString(16).uppercase()
+            else -> null
+        }
+    }
+
+    companion object {
+        private val scaniaOpening=Regex("""\*66A_1_250_18DA([0-9A-F]{2})FA_18DAFA([0-9A-F]{2})_000_0#?""")
+        private val sharedOpening=Regex("""\*668_1_500_18DA([0-9A-F]{2})F2_18DAF2([0-9A-F]{2})_000_0_([0-9A-F]{2}(?:_[0-9A-F]{2}){0,31})#?""")
+        private val did=Regex("22_[0-9A-F]{2}_[0-9A-F]{2}")
+        // Three addresses repeat under a different SIM. Do not select one by name alone.
+        private val shared=mapOf("10" to "Двигатель","11" to "ACM","18" to "TECU",
+            "20" to "CCIOM","21" to "FCIOM","22" to "RCIOM","23" to "APM","24" to "VMCU",
+            "26" to "WRG","28" to "EBS","30" to "FAS","40" to "CIOM","41" to "TGW",
+            "50" to "DACU","51" to "LPOS","52" to "FLS","53" to "SRS","60" to "HMIIOM",
+            "61" to "IC","62" to "SID","63" to "VS","80" to "Аудио","98" to "CCM",
+            "A0" to "DDM","A1" to "PDM","A2" to "LECM","C0" to "Сигнализация","E6" to "BBM","EE" to "Тахограф")
+        private val man=mapOf("*64B_03_81_10_F0_3E" to "EDC7","*64B_03_80_20_F0_01_3E" to "FFR",
+            "*64B_03_81_21_F0_3E" to "ZBR2","*64B_03_81_38_F0_3E" to "ECAS2",
+            "*64B_03_83_61_F0_30_3E_01" to "Приборы","*64B_03_80_98_F0_01_3E" to "Климат",
+            "*64B_03_81_9A_F0_3E" to "D5W","*64B_03_81_9C_F0_3E" to "Airtronic",
+            "*64B_03_81_A8_F0_3E" to "Двери")
+    }
+}

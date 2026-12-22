@@ -34,9 +34,9 @@ internal object AutocomFieldJournalReview {
     private const val MAX_FILE=AutocomLocalJournal.MAX_EXPORT_BYTES
     private const val MAX_LINE=16384
     private val boundary=Regex("--- SESSION ([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\\.log ---")
-    private val start=Regex("START UTC_EPOCH_MS=([0-9]{1,19}) MODE=([a-z0-9]+)")
+    private val start=Regex("START UTC_EPOCH_MS=([0-9]{1,19}) MODE=([a-zA-Z0-9]+)")
     // These modes are not metadata evidence. Never promote their frames to an identity/metadata result.
-    private val skippedModes=setOf("link","passive","truck","j1939bench","j1939pilot","mp3snapshot")
+    private val skippedModes=setOf("link","passive","truck","j1939bench","j1939pilot","mp3snapshot","scaniaS6","knorrTebs")
     private val timed=Regex("([0-9]{1,19}) (EVENT|TX_ATTEMPT|RX|END) (.*)")
     private val hex=Regex("[0-9A-F]{2}( [0-9A-F]{2})*")
     private class State {

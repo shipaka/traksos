@@ -79,10 +79,20 @@ final class ScaniaS6 {
             return serial.equals(value);
         }
     }
-    static void scan(Link link,Sink sink){
+    static boolean acceptsAddress(String address){return Arrays.asList(ADDR).contains(address);}
+    static List<String> addresses(){return Collections.unmodifiableList(Arrays.asList(ADDR));}
+    static String candidateTitle(String address){
+        int i=addresses().indexOf(address);
+        if(i<0)throw new IllegalArgumentException("UNKNOWN_ADDRESS");
+        return i<TITLE.length ? TITLE[i]+" · "+address : "ЭБУ "+address;
+    }
+    static void scan(Link link,Sink sink){scan(null,link,sink);}
+    static void scan(String only,Link link,Sink sink){
+        if(only!=null && !acceptsAddress(only))throw new IllegalArgumentException("UNKNOWN_ADDRESS");
         AdapterIdentity adapter=new AdapterIdentity();
         for(int i=0;i<ADDR.length;i++){
             String addr=ADDR[i];
+            if(only!=null && !addr.equals(only))continue;
             for(int pass=0;pass<2;pass++){
                 if(!link.ask("*203").matches("\\*0 [0-9]{4}"))throw new IllegalStateException("NOT_IDLE");
                 if(pass==0)expect(link.ask("*20A"),"*CDP+");

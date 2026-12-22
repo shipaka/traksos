@@ -47,6 +47,7 @@ internal object CdpTranscriptReview {
         val lines=input.lineSequence().filter{it.isNotBlank()}.toList()
         if(lines.isEmpty()||lines.size>128)return null
         val wire=AutocomWireReview()
+        val families=MiniFamilyRoutes()
         val can=mutableListOf<CdpCanObservation>()
         val kwp=mutableListOf<CdpCommandVocabulary.KwpReadResult>()
         val ordered=mutableListOf<Pair<Boolean,String>>()
@@ -57,6 +58,7 @@ internal object CdpTranscriptReview {
             val tx=match.groupValues[1]=="TX"
             val frame=match.groupValues[2]
             ordered.add(tx to frame)
+            families.feed("TX/RX",tx,frame,ordered.size,ordered.size.toLong())
             if(tx) {
                 CdpCanObservationParser.parse(frame)?.let{can.add(it)}
                 if(preceding!=null)overlap=true
@@ -69,6 +71,6 @@ internal object CdpTranscriptReview {
         }
         val r=wire.finish()
         return CdpTranscriptSummary(r.records.size,r.invalid,r.incomplete,
-            r.records.groupingBy{it.kind}.eachCount(),can.distinct(),kwp.toList(),CdpContextualExchange.review(ordered),CdpRecordedSelection.review(ordered))
+            r.records.groupingBy{it.kind}.eachCount(),can.distinct(),kwp.toList(),CdpContextualExchange.review(ordered),CdpRecordedSelection.review(ordered)+families.routes()+families.faults())
     }
 }

@@ -13,6 +13,8 @@ internal object BluetoothReadingReview {
     fun rows(log:String):List<String>{
         val out=mutableListOf<String>()
         val header=log.lineSequence().firstOrNull().orEmpty()
+        if(header.endsWith(" MODE=scaniaS6") || header.endsWith(" MODE=knorrTebs"))
+            return MiniFamilyHistory.rows(log)
         if(header.endsWith(" MODE=addressedblocked")){
             val lines=log.lineSequence().filter{it.isNotEmpty()}.take(3).toList()
             val selected=MiniSelectedJournalContext.blocked(lines)

@@ -1,0 +1,156 @@
+package ru.traksos.minidiagnostic
+
+/** Decode only a local, single-session recording. The readers below receive
+ * a memory-only link that matches requests to actual confirmed transmissions. */
+internal object MiniFamilyHistory {
+    private val header=Regex("START UTC_EPOCH_MS=[0-9]{1,19} MODE=(scaniaS6|knorrTebs)")
+    private val byteText=Regex("[0-9A-Fa-f]{2}")
+
+    private fun ascii(hex:String):String {
+        require(hex.length in 2..12287)
+        return buildString {
+            for(token in hex.split(' ')){
+                require(byteText.matches(token))
+                val n=token.toInt(16)
+                require(n==13 || n in 32..126)
+                append(n.toChar())
+            }
+        }
+    }
+
+    private class Recording {
+        private val frames=mutableListOf<Pair<String,String>>()
+        private var position=0
+        var target:String?=null
+        var terminal=""
+        var vehicle=""
+        var valid=false
+        var connected=false
+        val consumed get()=position==frames.size
+
+        fun read(lines:Iterator<String>){
+            var last=-1L
+            var request:String?=null
+            var sent=false
+            val response=StringBuilder()
+            fun flush(){
+                val cmd=request ?: return
+                require(sent && response.length>1 && response.last()=='\r')
+                frames.add(cmd to response.dropLast(1).toString())
+                request=null
+                response.clear()
+                sent=false
+            }
+            for(line in lines){
+                require(line.length in 1..16384 && line.none{it.isISOControl()} && terminal.isEmpty())
+                val fields=line.split(' ',limit=3)
+                require(fields.size==3)
+                val time=fields[0].toLong()
+                require(time>=0 && time>=last)
+                last=time
+                val data=fields[2]
+                when(fields[1]){
+                    "EVENT" -> when(data){
+                        "SPP_CONNECTED" -> { require(!connected); connected=true }
+                        "TX_OK" -> { require(request!=null && !sent); sent=true }
+                        "SPP_DISCONNECTED","TX_FAILED" -> error("interrupted")
+                        else -> {
+                            require(data.matches(Regex("[A-Z0-9_]{1,64}")))
+                            if(data.startsWith("S6_TARGET_")){
+                                val address=data.removePrefix("S6_TARGET_")
+                                require(connected && target==null && request==null && frames.isEmpty() && ScaniaS6.acceptsAddress(address))
+                                target=address
+                            }
+                        }
+                    }
+                    "TX_ATTEMPT" -> {
+                        flush()
+                        require(connected)
+                        val cmd=ascii(data)
+                        require(cmd.endsWith('\r') && cmd.count{it=='\r'}==1)
+                        request=cmd.dropLast(1)
+                    }
+                    "RX" -> {
+                        require(sent && request!=null && !response.endsWith("\r"))
+                        response.append(ascii(data))
+                        require(response.length<=4097 && response.indexOf("\r").let{it<0 || it==response.lastIndex})
+                    }
+                    "END" -> {
+                        flush()
+                        terminal=data.substringBefore(' ')
+                        require(terminal.matches(Regex("[A-Z0-9_]{1,64}")))
+                        vehicle=data.substringAfter(" | SELECTED ","").take(170)
+                    }
+                    else -> error("bad row")
+                }
+            }
+            flush()
+            valid=terminal.isNotEmpty()
+        }
+
+        fun next(command:String):String {
+            val frame=frames.getOrNull(position) ?: error("incomplete")
+            check(frame.first==command)
+            position++
+            return frame.second
+        }
+    }
+
+    fun rows(log:String):List<String>{
+        val lines=log.removeSuffix("\n").lineSequence().iterator()
+        val mode=header.matchEntire(lines.next())?.groupValues?.get(1)
+            ?: return listOf("Некорректная запись","Ожидался один сеанс.")
+        val record=Recording()
+        runCatching { record.read(lines) }
+        val clean=record.valid && log.endsWith("\n") && record.terminal=="SPP_CONNECTED"
+        val output=mutableListOf<String>()
+        val name=if(mode=="scaniaS6")"Scania" else "Knorr TEBS"
+        val complete=if(mode=="scaniaS6"){
+            val blocks=mutableListOf<Triple<String,List<String>?,Boolean>>()
+            val replayed=runCatching {
+                ScaniaS6.scan(record.target,{record.next(it)}){id,title,codes,identified->
+                    blocks.add(Triple(if(title.startsWith("ЭБУ "))title else "$id · $title",codes,identified))
+                }
+            }.isSuccess
+            // The older app stopped after seven addresses. Retain its codes
+            // even if the current reader expects more routes.
+            val done=clean && replayed && record.consumed
+            for((label,codes,identified) in blocks){
+                val note=when{
+                    !identified -> "Идентификация не подтверждена"
+                    codes==null -> "Список не прочитан"
+                    codes.isNotEmpty() -> codes.joinToString()
+                    done -> "Получен пустой список"
+                    else -> "Отсутствие ошибок не подтверждено"
+                }
+                output.add("$label · $note")
+            }
+            done
+        }else{
+            val values=mutableListOf<Int>()
+            var variant=false
+            val state=runCatching { KnorrRead.read({record.next(it)},values){variant=true} }.getOrNull()
+            val done=clean && record.consumed && state in setOf("COMPLETE","EMPTY_MARKER")
+            if(variant)output.add("Другой идентификатор TEBS")
+            if(values.isNotEmpty())output.add("Значения записей без расшифровки · "+values.joinToString())
+            output.add(when{
+                done && state=="EMPTY_MARKER" -> "Получен маркер конца списка без записей"
+                done -> "Список получен"
+                state in setOf("ACCESS_DENIED","SESSION_REFUSED","REFUSED") -> "Отказ в чтении"
+                state=="ID_UNKNOWN" -> "Исполнение блока не подтверждено"
+                state=="BUSY" -> "Адаптер занят"
+                state=="ADAPTER" -> "Адаптер не подтверждён"
+                else -> "Полный список не подтверждён"
+            })
+            done
+        }
+        val status=when{
+            complete -> "Обмен завершён"
+            record.terminal=="CANCELLED" -> "Сеанс отменён · данные частичные"
+            !record.connected -> "Подключение не подтверждено"
+            else -> "Сеанс не подтверждён полностью · данные частичные"
+        }
+        if(output.isEmpty())output.add("Нет подтверждённых списков")
+        return listOf("$name · $status"+record.vehicle.takeIf{it.isNotBlank()}?.let{"\nВыбор · $it"}.orEmpty())+output
+    }
+}
