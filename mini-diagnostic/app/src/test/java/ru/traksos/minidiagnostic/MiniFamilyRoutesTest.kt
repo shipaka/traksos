@@ -110,4 +110,16 @@ class MiniFamilyRoutesTest {
         probe(250,"18DA03FA","18DAFA03")
         assertTrue("пустой список" in routes.faults().single())
     }
+
+    @Test fun captured500ProbeAckDoesNotHideIdentificationRefusal(){
+        for(id in listOf("18","1C")){
+            val cmd="*66A_1_500_"+id+"DA00FA_"+id+"DAFA00_000_18DBFFFA_02_3E_80_FF_FF_FF_FF_FF_400"
+            pair(cmd,"*256")
+            pair("*608_1A_80","*! 0x02")
+            pair("*608_17_FF_FF","*87 0")
+            pair("*607","*1")
+            assertTrue(routes.routes().any{id+"DAFA00" in it && "отказ идентификации" in it})
+        }
+        assertTrue(routes.faults().isEmpty())
+    }
 }

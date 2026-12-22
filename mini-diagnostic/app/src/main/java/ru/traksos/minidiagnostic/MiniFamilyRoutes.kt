@@ -44,6 +44,19 @@ internal class MiniFamilyRoutes {
             state.identified=false
             state.trailer=false
             state.records.clear()
+            // The observed 500 kbit/s probes contain an extra broadcast trailer.
+            // CDP+ accepted the configuration even when identification later failed.
+            val probe=observed500.matchEntire(cmd)
+            if(probe!=null){
+                val id=probe.groupValues[1]
+                if(id!=probe.groupValues[2])return
+                val label="Scania · "+id+"DAFA00 · 500 кбит/с"
+                if(line=="*256"){
+                    state.route="PROBE "+label
+                    route(label+" · настройка принята адаптером")
+                }else route(label+" · настройка не подтверждена")
+                return
+            }
             val scania=scaniaOpening.matchEntire(cmd)
             if(scania!=null && line=="*256"){
                 val (speed,priority,address,replyPriority,replyAddress)=scania.destructured
@@ -84,6 +97,17 @@ internal class MiniFamilyRoutes {
                     state.identified=true
                     route("$label · подтверждено эхо идентификатора")
                 }
+            }
+            return
+        }
+        if(state.route.startsWith("PROBE ")){
+            if(cmd=="*608_1A_80"){
+                val label=state.route.removePrefix("PROBE ")
+                route(label+when {
+                    line=="*! 0x02" -> " · отказ идентификации 0x02"
+                    ScaniaS6.hasIdentity(line) -> " · есть ответ идентификации, формат ошибок не проверен"
+                    else -> " · идентификация не подтверждена"
+                })
             }
             return
         }
@@ -140,6 +164,7 @@ internal class MiniFamilyRoutes {
     }
 
     companion object {
+        private val observed500=Regex("""\*66A_1_500_(18|1C)DA00FA_(18|1C)DAFA00_000_18DBFFFA_02_3E_80_FF_FF_FF_FF_FF_400#?""")
         private val scaniaOpening=Regex("""\*66A_1_(250|500)_(18|1C)DA([0-9A-F]{2})FA_(18|1C)DAFA([0-9A-F]{2})_000_0#?""")
         // SIM 1 only. Match both full IDs. Never pass a 500 kbit/s candidate to the S6 decoder.
         private val scania500=setOf("1800","1801","1817","181D","182A","1830","1845","184A",

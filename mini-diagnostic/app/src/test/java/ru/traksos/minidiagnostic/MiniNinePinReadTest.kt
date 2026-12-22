@@ -149,8 +149,8 @@ class MiniNinePinReadTest {
 
     @Test fun allTruckFamiliesKeepTheSameNetworkRestrictions(){
         var checked=0
-        for(make in TruckCatalog.candidates){
-            val v=truck(make.maker,make.families.first(),2018)
+        for(make in TruckCatalog.candidates)for(model in make.families){
+            val v=requireNotNull(MiniSelectedRead.truck(VehicleKind.TRUCK,make,model,2018,null))
             val allowed=MiniNinePinRead.availableLines(v,false)
             val batch=allowed.distinctBy{it.routeCode}
             if(batch.isEmpty())continue
@@ -160,6 +160,6 @@ class MiniNinePinReadTest {
             assertNull(MiniNinePinRead.verifiedLines(v.forSystem(TruckSystem.ENGINE),false,batch))
             checked++
         }
-        assertTrue(checked>100)
+        assertTrue(checked>1900)
     }
 }
