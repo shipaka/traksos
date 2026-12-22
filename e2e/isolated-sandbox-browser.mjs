@@ -437,15 +437,20 @@ try{
             await launcher.click();
             await page.locator('main.sandbox-root .sandbox-role-grid').waitFor({state:'visible'});
           }
-          const links=await page.locator(width<900
-            ? '.sandbox-role-grid a.sandbox-role-card'
-            : '.approved-pc-role-grid a').evaluateAll(nodes=>
-              nodes.map(node=>node.getAttribute('href')));
-          const required=SANDBOX_ROLES.map(id=>'#/admin/test-center/'+id);
-          const missing=required.filter(href=>!links.includes(href));
-          if(missing.length || links.length!==required.length)
+          // In the local sandbox each role uses an authenticated switch button.
+          // Desktop still launches via the approved role-specific URLs.
+          const targets=width<900
+            ? await page.locator('.sandbox-role-grid .sandbox-role-card').evaluateAll(nodes=>
+                nodes.map(node=>node instanceof HTMLButtonElement && !node.disabled &&
+                  node.getClientRects().length && getComputedStyle(node).visibility==='visible'
+                  ? node.value : null))
+            : await page.locator('.approved-pc-role-grid a').evaluateAll(nodes=>
+                nodes.map(node=>node.getAttribute('href')));
+          const required=SANDBOX_ROLES.map(id=>width<900?id:'#/admin/test-center/'+id);
+          const missing=required.filter(item=>!targets.includes(item));
+          if(missing.length || targets.length!==required.length)
             throw Error('Admin role launcher differs from the 12 real sandbox roles: '+
-              JSON.stringify({width,missing,links}));
+              JSON.stringify({width,missing,targets}));
           if(width<900){
             await page.getByRole('link',{name:'← Вернуться в админку'}).click();
             await page.waitForFunction(()=>location.hash==='#/admin',{timeout:15_000});
