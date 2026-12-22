@@ -30,12 +30,12 @@ internal sealed class MiniNinePinRead(val vehicle:MiniSelectedRead) {
         OPEN("J1939 Open · 250 кбит/с",CdpJ1939Route.CAN_6_14_250),
         HIGH("H1939 · 500 кбит/с",CdpJ1939Route.CAN_6_14_500)
     }
-    private class Verified(v:MiniSelectedRead,line:CdpJ1939Route):MiniNinePinRead(v){
-        override val routes=listOf(line)
-        override val vehicleCheck="По схеме именно этой машины подтверждена диагностическая сеть J1939 и её скорость."
-        override val cableCheck="Схема кабеля подтверждает подключение этой сети к CDP+: "+line.label
+    private class Verified(v:MiniSelectedRead,lines:List<CdpJ1939Route>):MiniNinePinRead(v){
+        override val routes=lines.toList()
+        override val vehicleCheck="Для этой машины проверены все выбранные диагностические сети J1939 и их скорости."
+        override val cableCheck="Кабель подключает выбранные сети к CDP+ по схеме\n"+routes.joinToString("\n"){it.label}
         override val refusal="J1939_DOCUMENTS_NOT_CONFIRMED"
-        override fun events()=listOf("J1939_ONCE_"+routes.single().name)
+        override fun events()=routes.map{"J1939_ONCE_"+it.name}
     }
     companion object {
         fun availableLines(v:MiniSelectedRead,configured:Boolean)=
@@ -45,7 +45,13 @@ internal sealed class MiniNinePinRead(val vehicle:MiniSelectedRead) {
             if(configured || v.system!=null || v.addressedProfiles().isNotEmpty() ||
                 canSpecifyBus(v,false) || offer(v,false)!=null || MiniDocumentedRoute.offer(v)!=null ||
                 MiniReadModels.routes(v).isNotEmpty() || line.routeCode=="BC")return null
-            return Verified(v,line)
+            return Verified(v,listOf(line))
+        }
+        // One speed per physical pair. Never infer a second bus or retain consent.
+        fun verifiedLines(v:MiniSelectedRead,configured:Boolean,lines:List<CdpJ1939Route>):MiniNinePinRead? {
+            if(lines.isEmpty() || lines.distinctBy{it.routeCode}.size!=lines.size)return null
+            if(lines.any{once(v,configured,it)==null})return null
+            return Verified(v,lines)
         }
         fun secondary(v:MiniSelectedRead,configured:Boolean):MiniNinePinRead? {
             if(configured || v.system!=null || v.year !in 2017..2026 || v.addressedProfiles().isNotEmpty())return null

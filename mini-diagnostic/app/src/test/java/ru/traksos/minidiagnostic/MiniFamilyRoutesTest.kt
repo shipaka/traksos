@@ -76,9 +76,139 @@ class MiniFamilyRoutesTest {
     }
     @Test fun manRequiresExactHeaderAndNeverClaimsFaultList(){
         pair("*64B_07_81_10_F0_3E","*2")
-        pair("*64B_03_81_2A_F0_3E","*2")
+        pair("*64B_03_81_2AA_F0_3E","*2")
         pair("*64B_03_81_10_F0_3E","*2")
         assertTrue("EDC7" in routes.routes().single())
         assertTrue(routes.faults().isEmpty())
+    }
+
+    @Test fun manCatalogMismatchStaysVisibleWithoutInventingAnAddress(){
+        pair("*64B_03_81_2A_F0_3E","*2")
+        assertTrue("ID 2AA и поле 2A различаются" in routes.routes().single())
+        pair("*64B_03_81_14_F0_3E","*2")
+        assertTrue("EDC7 C32" in routes.routes().last())
+        pair("*608_17_FF_FF","*87 0")
+        assertTrue(routes.faults().isEmpty())
+    }
+
+    @Test fun speedAndBothFullCanIdentifiersArePartOfTheFamily(){
+        fun probe(speed:Int,tx:String,rx:String){
+            pair("*66A_1_"+speed+"_"+tx+"_"+rx+"_000_0","*256")
+            pair("*608_1A_80","*90 128 65 66 67 68")
+            pair("*608_17_FF_FF","*87 0")
+        }
+        probe(250,"18DA55FA","18DAFA55")
+        probe(500,"1CDA03FA","18DAFA03")
+        probe(500,"1CDA03FA","1CDAFA0B")
+        probe(500,"18DA03FA","18DAFA03")
+        assertTrue(routes.routes().isEmpty())
+        probe(500,"1CDA03FA","1CDAFA03")
+        probe(500,"18DA00FA","18DAFA00")
+        assertEquals(2,routes.routes().size)
+        assertTrue(routes.routes().all{"500 кбит/с" in it})
+        assertTrue(routes.faults().isEmpty())
+        probe(250,"18DA03FA","18DAFA03")
+        assertTrue("пустой список" in routes.faults().single())
+    }
+
+    @Test fun captured500ProbeAckDoesNotHideIdentificationRefusal(){
+        for(id in listOf("18","1C")){
+            val cmd="*66A_1_500_"+id+"DA00FA_"+id+"DAFA00_000_18DBFFFA_02_3E_80_FF_FF_FF_FF_FF_400"
+            pair(cmd,"*256")
+            pair("*608_1A_80","*! 0x02")
+            pair("*608_17_FF_FF","*87 0")
+            pair("*607","*1")
+            assertTrue(routes.routes().any{id+"DAFA00" in it && "отказ идентификации" in it})
+        }
+        assertTrue(routes.faults().isEmpty())
+    }
+
+    // Synthetic input for the importer, not requests authorised for transmission.
+    private val manOpen="*64B_03_81_10_F0_3E"
+    private val manList="*608_84_10_F0_18_02_FF_FF"
+    private val manEnd="*607_81_10_F0_82"
+    @Test fun manListUsesAddressAndStatusWithoutClaimingIdentity(){
+        pair(manOpen,"*2")
+        pair(manList,"*88 1 3 13 229")
+        val early=routes.faults().single()
+        assertTrue("030D/E5" in early && "закрытие не подтверждено" in early)
+        pair("*203","*1 2450")
+        pair(manEnd,"*1")
+        val result=routes.faults().single()
+        assertTrue("открытие TX 1" in result && "закрытие TX 7 / RX 8" in result)
+        pair(manList,"*88 0")
+        assertEquals(listOf(result),routes.faults())
+    }
+    @Test fun explicitLengthAndAmbiguousSimRemainSeparate(){
+        pair("*64B_03_80_20_F0_01_3E","*2")
+        pair("*608_80_20_F0_04_18_02_FF_FF","*88 0")
+        pair("*607_80_20_F0_01_82","*1")
+        assertTrue("записей 0" in routes.faults().single())
+        pair("*64B_03_81_2A_F0_3E","*2")
+        pair(manList.replace("_10_","_2A_"),"*88 0")
+        pair(manEnd,"*1")
+        assertTrue("ID 2AA" in routes.faults().last())
+        assertTrue("закрытие не подтверждено" in routes.faults().last())
+    }
+    @Test fun manRejectsWrongTargetTesterBodyAndMissingBytes(){
+        for(bad in listOf(manList.replace("_10_","_20_"),manList.replace("F0","F2"),
+                manList.replace("_84_","_80_"),manList+"_00")){
+            pair(manOpen,"*2")
+            pair(bad,"*88 0")
+            pair(manList,"*88 0")
+        }
+        for(bad in listOf("*88 1","*88 0 0","*88 256","*255","*!")){
+            pair(manOpen,"*2")
+            pair(manList,bad)
+        }
+        pair(manOpen,"*!")
+        pair(manList,"*88 0")
+        assertTrue(routes.faults().isEmpty())
+    }
+    @Test fun directUdsReadAndClosingMustShareOneSession(){
+        pair(open+"19_02_FF",uds)
+        pair("*607","*1","B")
+        assertTrue("закрытие не подтверждено" in routes.faults().single())
+        pair("*607","*1")
+        assertTrue("закрытие TX 5 / RX 6" in routes.faults().single())
+        pair(open+"19_02_FF",uds)
+        pair("*607","*!")
+        assertTrue("закрытие не подтверждено" in routes.faults().last())
+    }
+    @Test fun newEchoAndLongGapInvalidateOldEvidence(){
+        for(invalid in listOf("*98 241 145 33","*98 241 144 255 0 32")){
+            pair(open+"22_F1_90","*98 241 144 65")
+            pair("*608_22_F1_90",invalid)
+            pair("*608_19_02_FF",uds)
+        }
+        pair(open+"22_F1_90","*98 241 144 65")
+        send(true,"*608_19_02_FF",delay=11_000_000L)
+        send(false,uds,delay=11_000_000L)
+        assertTrue(routes.faults().isEmpty())
+    }
+    @Test fun newOpeningCannotCloseEarlierList(){
+        pair(open+"22_F1_90","*98 241 144 65")
+        pair("*608_22_F1_91","*98 241 145 66")
+        pair("*608_19_02_FF",uds)
+        pair(manOpen,"*2")
+        pair(manList,"*88 0")
+        pair(manEnd,"*1")
+        val rows=routes.faults()
+        assertEquals(2,rows.size)
+        assertTrue("эхо TX 3" in rows.first() && "закрытие не подтверждено" in rows.first())
+        assertTrue("закрытие TX 11 / RX 12" in rows.last())
+    }
+
+    @Test fun volvoOnlyNamesAreNotPromotedToSharedOrShortIdMatches(){
+        for((id,title) in listOf("25" to "TPM","82" to "SEM")){
+            val start=open.replace("10F2",id+"F2").replace("F210","F2"+id)
+            pair(start+"19_02_FF",uds)
+            pair("*607","*1")
+            val row=routes.faults().last()
+            assertTrue("Volvo · $title" in row && "18DAF2$id" in row)
+            assertFalse("Renault" in row)
+            pair(start.replace("18DAF2","1F40F2")+"19_02_FF",uds)
+        }
+        assertEquals(2,routes.faults().size)
     }
 }

@@ -4,6 +4,33 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class MiniScanResultTest {
+    @Test fun repeatOnlyConfiguredLineWithExactSource(){
+        val reply=CdpJ1939Envelope.parseLogical("10 00 FF 6E 00 03 02")
+        for(line in CdpJ1939Route.entries){
+            val other=CdpJ1939Route.entries.first{it!=line}
+            val a=miniScanRows(line,reply,null,false,true).single()
+            val b=miniScanRows(other,reply,null,false,true).single()
+            val scan=MiniScanState()
+            scan.routes=listOf(line,other)
+            scan.rows=listOf(a,b)
+            scan.focus=a.id
+            assertNull(a.repeatLine(listOf(other)))
+            assertNull(a.copy(id=line.name+"/254").repeatLine(scan.routes))
+            assertNull(a.copy(id=line.name+"/016").repeatLine(scan.routes))
+            assertFalse(scan.beginLine(b,other))
+            assertFalse(scan.beginLine(a,other))
+            assertTrue(scan.beginLine(a,line))
+            assertFalse(scan.beginLine(a,line))
+            assertTrue(scan.rows.first().codes.isEmpty())
+            assertFalse(scan.rows.first().responded)
+            val neighbor=miniScanRows(line,CdpJ1939Envelope.parseLogical("00 00 FF 00 00 00 00"),null,false,true)
+            scan.accept(MiniBenchResult(MiniBenchOutcome.SPP_CONNECTED,"",blocks=neighbor),null)
+            assertTrue("не ответил" in scan.notice)
+            assertTrue(b in scan.rows)
+            assertEquals(a.id,scan.focus)
+        }
+    }
+
     @Test fun vehicleSelectionBuildsBatchWithoutPickingBlocks(){
         val brand=TruckCatalog.candidates.single{it.maker=="Mercedes-Benz"}
         val truck=MiniSelectedRead.truck(VehicleKind.TRUCK,brand,"Actros MP3",2013,null)!!
@@ -45,6 +72,29 @@ class MiniScanResultTest {
         scan.begin(mr,true)
         assertTrue(scan.rows.isEmpty())
     }
+    @Test fun networkProgressSurvivesLaterTimeoutWithoutMixingSources(){
+        val scan=MiniScanState()
+        scan.begin(null,true)
+        val a=CdpJ1939Route.CAN_6_14_250
+        val b=CdpJ1939Route.CAN_3_11_250
+        val active=CdpJ1939Envelope.parseLogical("10 00 FF 6E 00 03 02")
+        val clean=CdpJ1939Envelope.parseLogical("10 00 FF 00 00 00 00")
+        scan.updateNetwork(miniScanRows(a,active,null,true,false),"first")
+        assertEquals(1,scan.rows.single().codes.size)
+        assertFalse(scan.rows.single().listRead)
+        scan.updateNetwork(miniScanRows(a,active,clean,true,true),"closed")
+        scan.updateNetwork(miniScanRows(b,clean,clean,true,false),"second")
+        scan.accept(MiniBenchResult(MiniBenchOutcome.FAILED,"timeout"),null)
+        assertEquals(2,scan.rows.size)
+        assertTrue(scan.rows.first().listRead)
+        assertFalse(scan.rows.last().listRead)
+        assertFalse("Активные · нет" in scan.rows.last().summary)
+        assertTrue("сохранённые результаты" in scan.notice)
+        scan.running=false
+        scan.updateNetwork(miniScanRows(b,clean,clean,true,true),"late")
+        assertFalse(scan.rows.last().listRead)
+    }
+
     @Test fun noDataDoesNotCreateAHealthyBlock(){
         assertTrue(miniScanRows(CdpJ1939Route.CAN_6_14_250,CdpJ1939Reply.NoData,null,false,true).isEmpty())
     }

@@ -98,8 +98,21 @@ internal class MiniScanState {
     var parameterReport by mutableStateOf("")
     var preferred by mutableStateOf<CdpJ1939Route?>(null)
     var routes by mutableStateOf(emptyList<CdpJ1939Route>())
+    private var repeatedSource:String?=null
+    fun beginLine(row:MiniScanBlock,line:CdpJ1939Route):Boolean {
+        if(running || row.id!=focus || rows.singleOrNull{it.id==focus}!=row || row.repeatLine(routes)!=line)return false
+        begin(null,false)
+        repeatedSource=row.id
+        preferred=null
+        rows=rows.map {
+            if(it.id.startsWith(line.name+"/"))MiniScanBlock(it.id,it.title,emptyList(),false) else it
+        }
+        notice="Повторный опрос линии · "+line.label
+        return true
+    }
     fun begin(first:AddressedFaultProfile?,all:Boolean){
         parameterReport=""
+        repeatedSource=null
         rows=if(all)emptyList() else rows.filterNot{it.id==first?.name}
         started=true
         running=true
@@ -112,6 +125,14 @@ internal class MiniScanState {
         val address=source.toIntOrNull() ?: return null
         if(address !in 0..253 || miniScanSystem(address)!=system)return null
         return "HD_ORIGIN_"+route.name+"_SA_"+source
+    }
+
+    fun updateNetwork(incoming:List<MiniScanBlock>,note:String){
+        if(!running)return
+        // IDs include the complete route and the ECU source address.
+        val next=incoming.associateBy{it.id}
+        rows=rows.filterNot{it.id in next}+next.values
+        notice=note
     }
 
     fun updateScania(row:MiniScanBlock,note:String){
@@ -138,7 +159,9 @@ internal class MiniScanState {
     }
 
     fun accept(reply:MiniBenchResult,profile:AddressedFaultProfile?){
-        if(profile==null)observeRoute(reply)
+        val repeated=repeatedSource
+        repeatedSource=null
+        if(profile==null && repeated==null)observeRoute(reply)
         val incoming=reply.blocks.ifEmpty{
             if(profile==null)emptyList() else listOf(MiniScanBlock(profile.name,profile.screenName,emptyList(),false))
         }
@@ -148,7 +171,9 @@ internal class MiniScanState {
         notice=when{
             reply.transportIssue -> "Связь прервана. Проверьте адаптер."
             reply.journalIssue -> "Не удалось сохранить журнал полностью."
-            incoming.isEmpty() && rows.any{it.id.startsWith("S6_")} ->
+            repeated!=null && rows.none{it.id==repeated && it.responded} ->
+                "Выбранный блок не ответил при повторном опросе линии."
+            incoming.isEmpty() && rows.isNotEmpty() ->
                 "Опрос прерван. Показаны сохранённые результаты."
             incoming.isEmpty() -> "Нет ответов от блоков. Проверьте подключение."
             reply.outcome!=MiniBenchOutcome.SPP_CONNECTED && !reply.addressedCleanRefusal -> "Чтение не завершено. Проверьте подключение."

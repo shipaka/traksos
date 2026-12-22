@@ -95,7 +95,34 @@ final class ScaniaS6 {
     static String candidateTitle(String address){
         int i=addresses().indexOf(address);
         if(i<0)throw new IllegalArgumentException("UNKNOWN_ADDRESS");
-        return i<TITLE.length ? TITLE[i]+" · "+address : "ЭБУ "+address;
+        if(i<TITLE.length)return TITLE[i]+" · "+address;
+        // Only a picker hint from 6A_1_250, SIM 1, full 18DAFAxx IDs.
+        // Never use the hint as a decoded identity or a selector of commands.
+        String hint;
+        switch(address){
+            case "03": hint="Коробка GMS OPC4 / OPC5"; break;
+            case "10": hint="Замедлитель GMS RET"; break;
+            case "19": hint="Климат ACC"; break;
+            case "1D": hint="LAS / LAS2"; break;
+            case "21": hint="BCS"; break;
+            case "28": hint="AHS CTS"; break;
+            case "2A": hint="DIS2"; break;
+            case "2C": hint="AUSM1"; break;
+            case "2E": hint="BWS"; break;
+            case "44": hint="AHS ATA"; break;
+            case "45": hint="AHS WTA"; break;
+            case "64": hint="CSS"; break;
+            case "04": hint="Полный привод AWD"; break;
+            case "01": hint="OCS Euro 6"; break;
+            case "DC": hint="Коробка GMS TMS"; break;
+            case "E6": hint="BWE BCI"; break;
+            case "E8": hint="FLC"; break;
+            case "F0": hint="MGU"; break;
+            case "F3": hint="BMU5"; break;
+            case "FB": hint="RTI"; break;
+            default: throw new IllegalArgumentException("UNKNOWN_ADDRESS");
+        }
+        return "По каталогу · "+hint+" · "+address;
     }
     static void scan(Link link,Sink sink){scan(null,link,sink);}
     interface Progress {

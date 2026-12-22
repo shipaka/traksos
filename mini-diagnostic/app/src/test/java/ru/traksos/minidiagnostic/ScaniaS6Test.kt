@@ -103,4 +103,16 @@ class ScaniaS6Test {
         }}){id,_,codes,identified->rows.add(id);assertNull(codes);assertFalse(identified)}
         assertEquals(27,rows.size)
     }
+
+    @Test fun catalogHintsDoNotChangeTheAddressOrIdentityCheck(){
+        val hints=ScaniaS6.addresses().drop(7)
+        assertEquals(20,hints.size)
+        for(id in hints){
+            val title=ScaniaS6.candidateTitle(id)
+            assertTrue(title.startsWith("По каталогу") && title.endsWith(id))
+            assertFalse(ScaniaS6.match(ScaniaS6.addresses().indexOf(id),"*90 128 65 66 67 68"))
+        }
+        assertTrue("OPC4 / OPC5" in ScaniaS6.candidateTitle("03"))
+        assertTrue(runCatching{ScaniaS6.candidateTitle("FF")}.isFailure)
+    }
 }

@@ -4,7 +4,22 @@ package ru.traksos.minidiagnostic
  * Catalog agreement gives a list of candidates, never permission to transmit. */
 internal class MiniFamilyRoutes {
     private data class Tx(val cmd:String, val frame:Int, val time:Long)
+    // Import only. Keep the matching frame numbers, never the identity payload.
+    private class Chain(val label:String,val opening:Int,val address:String?=null,val format:String?=null){
+        val rows=mutableListOf<Int>()
+        var identity:Int?=null
+        fun closes(cmd:String):Boolean {
+            if(address==null)return cmd=="*607"
+            val m=kwpClose.matchEntire(cmd) ?: return false
+            val (fmt,target,body)=m.destructured
+            return fmt==format && target==address &&
+                ((fmt=="81" && body=="82") || (fmt=="80" && body=="01_82"))
+        }
+    }
     private class State {
+        var chain:Chain?=null
+        var lastFrame:Int?=null
+        var lastTime:Long?=null
         var pending:Tx?=null
         var route=""
         var identified=false
@@ -15,13 +30,17 @@ internal class MiniFamilyRoutes {
     private val observed=linkedSetOf<String>()
     private val lists=mutableListOf<String>()
     fun routes()=observed.toList()
-    fun faults()=lists.toList()
+    private val endings=mutableMapOf<Int,String>()
+    fun faults()=lists.mapIndexed{i,text->text+endings[i].orEmpty()}
     fun boundary(device:String){devices.remove(device)}
     fun feed(device:String,tx:Boolean,line:String,frame:Int,us:Long){
         if(line.isEmpty() || line.length>4096 || !line.startsWith("*")){
             boundary(device)
             return
         }
+        val prior=devices[device]
+        if(tx && prior?.chain!=null && (frame<=(prior.lastFrame ?: -1) ||
+            us-(prior.lastTime ?: us) !in 0L..10_000_000L))boundary(device)
         val state=devices.getOrPut(device){State()}
         if(tx){
             if(state.pending!=null){boundary(device);return}
@@ -34,19 +53,57 @@ internal class MiniFamilyRoutes {
             return
         }
         state.pending=null
+        state.lastFrame=frame
+        state.lastTime=us
         val cmd=q.cmd
         val prefix="USB $device · TX ${q.frame} · "
         fun route(label:String){if(observed.size<128)observed.add("USB $device · $label")}
         fun list(text:String){if(lists.size<256)lists.add(prefix+text)}
-        if(cmd.startsWith("*607") || cmd=="*20A"){boundary(device);return}
+        fun evidence(chain:Chain,text:String){
+            if(lists.size>=256)return
+            val i=lists.size
+            chain.rows.add(i)
+            val echo=chain.identity?.let{" · эхо TX $it"}.orEmpty()
+            list("$text · открытие TX ${chain.opening}$echo · RX $frame")
+            endings[i]=" · закрытие не подтверждено"
+        }
+        if(cmd.startsWith("*607") || cmd=="*20A"){
+            val chain=state.chain
+            if(chain!=null && chain.closes(cmd) && line=="*1"){
+                for(i in chain.rows)endings[i]=" · закрытие TX ${q.frame} / RX $frame"
+            }
+            boundary(device)
+            return
+        }
         if(cmd.startsWith("*66") || cmd.startsWith("*64") || cmd.startsWith("*65") || cmd.startsWith("*63")){
+            state.chain=null
             state.route=""
             state.identified=false
             state.trailer=false
             state.records.clear()
+            // The observed 500 kbit/s probes contain an extra broadcast trailer.
+            // CDP+ accepted the configuration even when identification later failed.
+            val probe=observed500.matchEntire(cmd)
+            if(probe!=null){
+                val id=probe.groupValues[1]
+                if(id!=probe.groupValues[2])return
+                val label="Scania · "+id+"DAFA00 · 500 кбит/с"
+                if(line=="*256"){
+                    state.route="PROBE "+label
+                    route(label+" · настройка принята адаптером")
+                }else route(label+" · настройка не подтверждена")
+                return
+            }
             val scania=scaniaOpening.matchEntire(cmd)
-            if(scania!=null && scania.groupValues[1]==scania.groupValues[2] && line=="*256"){
-                val address=scania.groupValues[1]
+            if(scania!=null && line=="*256"){
+                val (speed,priority,address,replyPriority,replyAddress)=scania.destructured
+                if(priority!=replyPriority || address!=replyAddress)return
+                if(speed=="500"){
+                    if(priority+address in scania500)
+                        route("Кандидат Scania · "+priority+"DAFA"+address+" · 500 кбит/с · список не проверен")
+                    return
+                }
+                if(priority!="18" || !ScaniaS6.acceptsAddress(address))return
                 state.route="Scania · адрес $address"
                 route("Профиль Scania · адрес $address · 250 кбит/с")
                 return
@@ -57,26 +114,79 @@ internal class MiniFamilyRoutes {
             }
             val key=man[cmd]
             if(key!=null){
-                route("MAN TGX · $key · "+if(line=="*2")"открытие принято адаптером" else "открытие не подтверждено")
+                val parts=cmd.split('_')
+                if(line=="*2" && parts[2] in setOf("80","81"))
+                    state.chain=Chain("MAN · $key · поле ${parts[3]}",q.frame,parts[3],parts[2])
+                route("MAN · $key · "+if(line=="*2")"открытие принято адаптером" else "открытие не подтверждено")
                 return
             }
             val pair=sharedOpening.matchEntire(cmd) ?: return
             val address=pair.groupValues[1]
             if(address!=pair.groupValues[2])return
-            val name=shared[address] ?: return
-            val label="Volvo / Renault Trucks · $name · 18DAF2$address"
+            // TPM occurs under both brand codes but both records name Volvo.
+            // Neither a section number nor a matching reply ID proves the make.
+            val family=when(address){
+                "25" -> "Профиль Volvo · TPM"
+                "82" -> "Профиль Volvo · SEM"
+                else -> "Volvo / Renault Trucks · "+(shared[address] ?: return)
+            }
+            val label="$family · 18DAF2$address"
             route("Совпадение профиля · $label")
             // A 668 frame may carry the first data request. Its response is not a 66A ACK.
             val service=pair.groupValues[3]
-            if(service=="19_02_FF")report(label,line)?.let{list(it)}
-            if(service.matches(did)){
-                val bytes=service.split('_')
-                val echo="*98 "+bytes[1].toInt(16)+" "+bytes[2].toInt(16)+" "
-                if(ScaniaS6.payload(line,echo)!=null){
-                    state.route=label
-                    state.identified=true
-                    route("$label · подтверждено эхо идентификатора")
+            val chain=Chain(label,q.frame)
+            if(service=="19_02_FF"){
+                report(label,line)?.let{state.chain=chain;evidence(chain,it)}
+            }else if(echoMatches(service,line)){
+                chain.identity=q.frame
+                state.chain=chain
+                route("$label · подтверждено эхо идентификатора")
+            }
+            return
+        }
+        val chain=state.chain
+        if(chain!=null){
+            // Allow the recorded adapter status poll. A new service, malformed
+            // reply or other target breaks the evidence chain.
+            if(cmd=="*203" && busyStatus.matches(line))return
+            if(chain.address!=null){
+                val read=kwpRead.matchEntire(cmd)
+                if(read!=null){
+                    val (fmt,target,len)=read.destructured
+                    if(target==chain.address && ((fmt=="84" && len.isEmpty()) ||
+                        (fmt=="80" && len=="04_"))){
+                        val bytes=ScaniaS6.payload(line,"*88 ")
+                        if(bytes!=null && bytes.isNotEmpty() && bytes.size==1+3*(bytes[0].toInt() and 255)){
+                            val count=bytes[0].toInt() and 255
+                            val records=(0 until count).joinToString{n->
+                                val k=1+3*n
+                                "%02X%02X/%02X".format(bytes[k],bytes[k+1],bytes[k+2])
+                            }
+                            evidence(chain,"${chain.label} · совпадение формата 18 · записей $count"+
+                                if(records.isEmpty())"" else " · код/статус $records")
+                            return
+                        }
+                    }
                 }
+            }else if(chain.identity!=null){
+                if(cmd=="*608_19_02_FF"){
+                    report(chain.label,line)?.let{evidence(chain,it);return}
+                }else if(cmd.startsWith("*608_") && echoMatches(cmd.removePrefix("*608_"),line)){
+                    chain.identity=q.frame
+                    return
+                }
+            }
+            boundary(device)
+            return
+        }
+        if(state.route.startsWith("PROBE ")){
+            if(cmd=="*608_1A_80"){
+                val label=state.route.removePrefix("PROBE ")
+                route(label+when {
+                    line=="*! 0x02" -> " · отказ идентификации 0x02"
+                    ScaniaS6.hasIdentity(line) -> " · есть ответ идентификации, формат ошибок не проверен"
+                    else -> " · идентификация не подтверждена"
+                })
             }
             return
         }
@@ -114,9 +224,15 @@ internal class MiniFamilyRoutes {
                     else -> codes.joinToString()
                 })
             }
-        }else if(state.identified && cmd=="*608_19_02_FF"){
-            report(state.route,line)?.let{list(it)}
         }
+    }
+
+    private fun echoMatches(service:String,reply:String):Boolean {
+        if(!service.matches(did))return false
+        val bytes=service.split('_')
+        val echo="*98 "+bytes[1].toInt(16)+" "+bytes[2].toInt(16)+" "
+        val data=ScaniaS6.payload(reply,echo) ?: return false
+        return data.any{it.toInt()!=0 && it.toInt()!=-1 && it.toInt()!=32}
     }
 
     private fun report(label:String,rx:String):String? {
@@ -133,7 +249,15 @@ internal class MiniFamilyRoutes {
     }
 
     companion object {
-        private val scaniaOpening=Regex("""\*66A_1_250_18DA([0-9A-F]{2})FA_18DAFA([0-9A-F]{2})_000_0#?""")
+        private val busyStatus=Regex("""\*1 [0-9]{1,5}""")
+        private val kwpRead=Regex("""\*608_(80|84)_([0-9A-F]{2})_F0_(04_)?18_02_FF_FF""")
+        private val kwpClose=Regex("""\*607_(80|81)_([0-9A-F]{2})_F0_(01_82|82)""")
+        private val observed500=Regex("""\*66A_1_500_(18|1C)DA00FA_(18|1C)DAFA00_000_18DBFFFA_02_3E_80_FF_FF_FF_FF_FF_400#?""")
+        private val scaniaOpening=Regex("""\*66A_1_(250|500)_(18|1C)DA([0-9A-F]{2})FA_(18|1C)DAFA([0-9A-F]{2})_000_0#?""")
+        // SIM 1 only. Match both full IDs. Never pass a 500 kbit/s candidate to the S6 decoder.
+        private val scania500=setOf("1800","1801","1817","181D","182A","1830","1845","184A",
+            "1853","18DD","18DE","18E8","18EC","18ED","18EE","1C03","1C0B","1C19","1C1E",
+            "1C27","1C38","1C3D","1C47","1C4C","1C50","1C7E","1CE6")
         private val sharedOpening=Regex("""\*668_1_500_18DA([0-9A-F]{2})F2_18DAF2([0-9A-F]{2})_000_0_([0-9A-F]{2}(?:_[0-9A-F]{2}){0,31})#?""")
         private val did=Regex("22_[0-9A-F]{2}_[0-9A-F]{2}")
         // Three addresses repeat under a different SIM. Do not select one by name alone.
@@ -147,6 +271,11 @@ internal class MiniFamilyRoutes {
             "*64B_03_81_21_F0_3E" to "ZBR2","*64B_03_81_38_F0_3E" to "ECAS2",
             "*64B_03_83_61_F0_30_3E_01" to "Приборы","*64B_03_80_98_F0_01_3E" to "Климат",
             "*64B_03_81_9A_F0_3E" to "D5W","*64B_03_81_9C_F0_3E" to "Airtronic",
-            "*64B_03_81_A8_F0_3E" to "Двери")
+            "*64B_03_81_A8_F0_3E" to "Двери",
+            "*64B_03_81_FB_F0_3E" to "OBDU","*64B_03_80_31_F0_01_3E" to "RAS EC",
+            "*64B_03_81_14_F0_3E" to "EDC7 C32","*64B_03_80_1B_F0_01_3E" to "HydroDrive",
+            "*64B_03_81_2D_F0_3E" to "Intarder","*64B_03_81_D0_F0_3E" to "KSM",
+            "*64B_03_80_2C_F0_01_3E" to "Pritarder",
+            "*64B_03_81_2A_F0_3E" to "кандидат EBS5 SIM 2 · ID 2AA и поле 2A различаются")
     }
 }
