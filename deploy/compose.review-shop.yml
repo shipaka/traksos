@@ -1,0 +1,5 @@
+# Only layered onto a verified external mock sandbox missing this key.
+services:
+  sandbox-app:
+    environment:
+      TRAKSOS_SANDBOX_SHOP: "true"
