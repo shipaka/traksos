@@ -5,6 +5,8 @@ import { isIP } from 'node:net';
 import { z } from 'zod';
 import type { Db } from './db/index.ts';
 import { Router, parse, readBody, send, errorBody, forbidden, bad, notFound, HttpError, type Ctx, type AuthedCtx } from './http/router.ts';
+import { registerAutokontinentRoutes } from './http/autokontinentRoutes.ts';
+import { createAutokontinentReader } from './services/autokontinent.ts';
 import { registerTechnicalAlertRoutes } from './http/technicalAlertRoutes.ts';
 import { registerTechnicalOverviewRoutes } from './http/technicalOverviewRoutes.ts';
 import type { TechnicalOverviewOptions } from './services/technicalOverview.ts';
@@ -1307,7 +1309,11 @@ export function createApp(d: Deps) {
     deliveries.receiptCode(c.user,c.params.id));
   r.post('/api/shop/orders/:id/confirm-received', true, (c:AuthedCtx) =>
     deliveries.confirmReceived(c.user,c.params.id));
-  // Autokontinent purchase identifiers: strictly admin-only; there is no supplier API connection yet.
+  // The opt-in supplier lookup is separate from the public shop and checkout.
+  if (process.env.AUTOKONTINENT_LOOKUP_ENABLED === '1') {
+    registerAutokontinentRoutes(r, createAutokontinentReader(process.env.AUTOKONTINENT_AUTH_FILE));
+  }
+  // Existing manually verified supplier links remain admin-only.
   r.get('/api/admin/shop/supplier/status', ['admin'], () => shop.supplierStatus());
   r.get('/api/admin/shop/products/:id/supplier', ['admin'], (c: AuthedCtx) => shop.supplierRef(c.params.id));
   r.put('/api/admin/shop/products/:id/supplier', ['admin'], (c: AuthedCtx) => {

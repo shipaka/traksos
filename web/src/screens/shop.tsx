@@ -12,6 +12,7 @@ import { confirmsShopCheckout } from '../shopCheckoutAcknowledgement.ts';
 import { readPendingCheckout, writePendingCheckout, clearPendingCheckout, checkoutFingerprint, newCheckoutKey, matchingReceipt, sameReceiptCart, mayCorrectNewCheckout, type PendingCheckout } from '../shopCheckoutRecovery.ts';
 import { ShopCancellationControl } from './shopCancellationControl.tsx';
 import { AdminShopCatalog } from './shopCatalogAdmin.tsx';
+import { AutokontinentAdmin } from './autokontinentAdmin.tsx';
 import {buyerPhotoState,buyerPhotoUploadPath,buyerPhotoAllowed,buyerPhotoReviewAllowed,type BuyerPhoto,type BuyerPhotoConsent,type BuyerPhotoQueueItem} from '../shopBuyerPhotoPresentation.ts';
 import {galleryAngles,galleryState,galleryImagePath,galleryUploadAllowed,prepareGalleryImage,type GalleryAngle,type GalleryImage,type AdminGalleryImage} from '../shopGalleryPresentation.ts';
 import {technicalDraft,serializeTechnicalDraft,technicalTextLimits,type TechnicalForm} from '../shopTechnicalEditor.ts';
@@ -1049,18 +1050,19 @@ async function resizeImage(file: File): Promise<string> {
 
 export function AdminShop() {
   const {me}=useMe();
-  const [tab, setTab] = useState<'orders' | 'products' | 'catalog' | 'photos' | 'settings'>('orders');
+  const [tab, setTab] = useState<'orders' | 'products' | 'catalog' | 'photos' | 'settings' | 'supplier'>('orders');
   return (
     <div className="stack" key={(me?.id??'signed-out')+':'+(getToken()??'no-token')}>
       <ShopSwitch />
       <div className="scroll-x" role="tablist">
-        {([['orders', 'Заказы'], ['products', 'Товары'], ['catalog', 'Справочник'], ['photos','Фото покупателей'], ['settings', 'Получение и тексты']] as const).map(([k, n]) => <button key={k} className="chip" role="tab" aria-pressed={tab === k} onClick={() => setTab(k)}>{n}</button>)}
+        {([['orders', 'Заказы'], ['products', 'Товары'], ['catalog', 'Справочник'], ['photos','Фото покупателей'], ['settings', 'Получение и тексты'], ['supplier', 'Автоконтинент']] as const).filter(([k]) => k !== 'supplier' || me?.roles.includes('admin')).map(([k, n]) => <button key={k} className="chip" role="tab" aria-pressed={tab === k} onClick={() => setTab(k)}>{n}</button>)}
       </div>
       {tab === 'orders' && <AdminShopOrders />}
       {tab === 'products' && <AdminProducts />}
       {tab === 'catalog' && <AdminShopCatalog />}
       {tab === 'photos' && <BuyerPhotoModerationQueue />}
       {tab === 'settings' && <ShopSettings />}
+      {tab === 'supplier' && me?.roles.includes('admin') && <AutokontinentAdmin />}
     </div>
   );
 }
@@ -1451,7 +1453,7 @@ function SupplierMapping({ productId }: { productId: string }) {
   </div>;
   return <div className="card stack" style={{ gap: 8 }}>
     <b>Артикул поставщика · Автоконтинент</b>
-    <span className="note">Внутренняя закупка. Покупатель эти поля не видит. API поставщика ещё не подключён.</span>
+    <span className="note">Внутренняя закупка. Покупатель эти поля не видит. Для проверки наличия откройте вкладку «Автоконтинент».</span>
     <div className="grid2">
       <Field label="Артикул Автоконтинента"><input className="field" value={form.article} maxLength={100}
         onChange={(e) => set('article', e.target.value)} placeholder="Номер по прайсу поставщика" /></Field>
