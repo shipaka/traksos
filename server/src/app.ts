@@ -2189,9 +2189,11 @@ export function createApp(d: Deps) {
     const b = parse(z.object({ pct: z.number().min(0).max(30).nullable(), reason: z.string().min(3).max(300) }), c.body);
     return admin.setClientFee(c.user, c.params.id, b.pct, b.reason);
   });
+  r.get('/api/admin/users/:id/bonus/receipts/:requestId',['admin'],(c:AuthedCtx)=>
+    admin.bonusReceipt(c.user,parse(z.string().uuid(),c.params.id),parse(z.string().uuid(),c.params.requestId)));
   r.post('/api/admin/users/:id/bonus', ['admin'], (c: AuthedCtx) => {
-    const b = parse(z.object({ amount: z.number().int(), reason: z.string().min(3).max(300) }), c.body);
-    return admin.bonus(c.user, c.params.id, b.amount, b.reason);
+    const b = parse(z.object({ amount: z.number().int(), reason: z.string().trim().min(3).max(300), requestId:z.string().uuid().optional() }), c.body);
+    return admin.bonus(c.user, parse(z.string().uuid(),c.params.id), b.amount, b.reason,b.requestId);
   });
   r.post('/api/admin/orders/:id/discount', ['admin'], (c: AuthedCtx) => {
     const b = parse(z.object({ amount: money, reason: z.string().min(3).max(300) }), c.body);
