@@ -97,6 +97,24 @@ assert_release_image() {
   actual="$(docker inspect -f '{{.Image}}' "$container")" || fail "Release container image unavailable"
   [[ "$actual" == "$release_image" ]] || fail "Release container image differs from the locally built candidate"
 }
+# The external compose checkout may predate the shop. Read its effective
+# environment (including env_file) through a pipe, never print or persist it.
+external_shop_policy() {
+  python3 -I -c '
+import json, sys
+env = json.load(sys.stdin)["services"]["sandbox-app"]["environment"]
+if not isinstance(env, dict):
+    sys.exit(1)
+required = dict(SANDBOX_INSTANCE="true", TRAKSOS_SANDBOX_MOCK_CHECKOUT="true",
+                PAYMENT_PROVIDER="mock", SMS_PROVIDER="log", PUSH_PROVIDER="log")
+if "TRAKSOS_SANDBOX_SHOP" in env:
+    print("configured")
+elif all(env.get(k) == v for k, v in required.items()):
+    print("add")
+else:
+    print("unavailable")
+'
+}
 # Validate the exact release image in sandbox BEFORE replacing production.
 # Optional existing standalone sandbox:
 #   TRAKSOS_SANDBOX_DIR=/root/traksos-sandbox/deploy
@@ -118,6 +136,17 @@ if [[ -n "${TRAKSOS_SANDBOX_DIR:-}" ]]; then
   sandbox_compose=(docker compose --env-file "$sandbox_dir/.env"
     -p "$TRAKSOS_SANDBOX_PROJECT"
     -f "$sandbox_dir/docker-compose.sandbox.yml" --profile sandbox)
+  shop_policy="$("${sandbox_compose[@]}" config --format json | external_shop_policy)" ||
+    fail "Cannot inspect external sandbox configuration. Production unchanged."
+  case "$shop_policy" in
+    add)
+      sandbox_compose+=(-f "$ROOT/deploy/compose.review-shop.yml")
+      echo "Using test catalog default for external mock sandbox."
+      ;;
+    configured) echo "Preserving external sandbox catalog setting." ;;
+    unavailable) echo "Test catalog default skipped: mock sandbox providers not confirmed." ;;
+    *) fail "Unknown sandbox catalog policy. Production unchanged." ;;
+  esac
 else
   [[ -f .env.sandbox && -f docker-compose.sandbox.yml ]] ||
     fail "Sandbox not configured. Production unchanged."
