@@ -27,7 +27,7 @@ internal enum class AddressedFaultProfile(
     GM(AddressedVehicle.ACTROS_MP3_2013,"GM · BA","*644_07_81_BA_F2_3E","*607_81_BA_F2_82",CdpActrosMp3RecordedReply.Profile.GM),
     INS(AddressedVehicle.ACTROS_MP3_2013,"INS · 15","*644_07_81_15_F2_3E","*607_81_15_F2_82",CdpActrosMp3RecordedReply.Profile.INS),
     // B 161632 / 162370 / 165488. Read list only. No follow-up detail or erase.
-    EAPU(AddressedVehicle.ACTROS_MP3_2013,"EAPU · 40 · проверен формат с одним кодом","*644_07_80_40_F2_01_3E","*607_80_40_F2_01_82",CdpActrosMp3RecordedReply.Profile.EAPU),
+    EAPU(AddressedVehicle.ACTROS_MP3_2013,"EAPU · 40","*644_07_80_40_F2_01_3E","*607_80_40_F2_01_82",CdpActrosMp3RecordedReply.Profile.EAPU),
     // Only the F186 probe and close below may be sent. List formats are archive references.
     SUSPENSION(AddressedVehicle.ACTROS_MP3_2013,"Подвеска · 91 · только связь","*644_07_81_91_F2_3E","*607_81_91_F2_82",CdpActrosMp3RecordedReply.Profile.SUSPENSION),
     FM(AddressedVehicle.ACTROS_MP3_2013,"FM · 3D · только связь","*644_07_81_3D_F2_3E","*607_81_3D_F2_82",CdpActrosMp3RecordedReply.Profile.FM);
@@ -52,7 +52,7 @@ internal enum class AddressedFaultProfile(
         if(!complete && parsed.codes.isEmpty())
             return label+"\nСеанс прерван. Отсутствие ошибок не подтверждено."
         val prefix=if(complete)"" else "Частичный результат. Сеанс не завершён.\n"
-        return label+"\n"+prefix+if(parsed.codes.isEmpty())"Блок вернул пустой список. Другие блоки не проверялись."
+        return label+"\n"+prefix+if(parsed.codes.isEmpty())"Блок вернул пустой список."
             else (if(format.width==3)"Коды HEX · " else "Коды из списка · ")+parsed.codes.joinToString(", ")+"\nАктивность кодов не определена."
     }
 }

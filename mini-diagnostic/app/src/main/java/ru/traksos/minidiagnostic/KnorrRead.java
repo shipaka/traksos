@@ -15,10 +15,11 @@ final class KnorrRead {
     private static boolean idle(Link link){return link.ask("*203").matches("\\*0 [0-9]{4}");}
     static String read(Link link,List<Integer> values){
         if(!values.isEmpty())throw new IllegalArgumentException();
+        ScaniaS6.AdapterIdentity adapter=new ScaniaS6.AdapterIdentity();
         for(int i=0;i<2;i++){
             if(!idle(link))return "BUSY";
             if(i==0 && !"*CDP+".equals(link.ask("*20A")))return "ADAPTER";
-            if(!"*100251".equals(link.ask("*200")) || !"*3201".equals(link.ask("*201")) ||
+            if(!adapter.accepts(link.ask("*200")) || !"*3201".equals(link.ask("*201")) ||
                !"*128".equals(link.ask("*60b")) || !"*121".equals(link.ask("*60bc")))return "ADAPTER";
         }
         if(!setup(link))return "SETUP_UNCONFIRMED";

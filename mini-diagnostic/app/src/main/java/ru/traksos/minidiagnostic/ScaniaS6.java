@@ -53,18 +53,37 @@ final class ScaniaS6 {
         return "S6_"+id+"_"+(!identified?"ID_UNCONFIRMED":codes==null?"DTC_UNREAD":
                 codes.isEmpty()?"ZERO_DTC":"DTC_COUNT_"+codes.size());
     }
+    // Bound to one connection. The serial is metadata, never a vehicle selector.
+    static final class AdapterIdentity {
+        private String serial;
+        boolean accepts(String reply){
+            if(reply==null || !reply.matches("\\*(?:[01] )?[0-9]{1,12}"))return false;
+            String value=reply.substring(Math.max(1,reply.indexOf(' ')+1));
+            if(value.matches("0+") || value.equals("255"))return false;
+            if(serial==null)serial=value;
+            return serial.equals(value);
+        }
+    }
     static void scan(Link link,Sink sink){
+        AdapterIdentity adapter=new AdapterIdentity();
         for(int i=0;i<ADDR.length;i++){
             String addr=ADDR[i];
             for(int pass=0;pass<2;pass++){
                 if(!link.ask("*203").matches("\\*0 [0-9]{4}"))throw new IllegalStateException("NOT_IDLE");
                 if(pass==0)expect(link.ask("*20A"),"*CDP+");
-                expect(link.ask("*200"),"*100251");
+                if(!adapter.accepts(link.ask("*200")))throw new IllegalStateException("UNEXPECTED_REPLY");
                 expect(link.ask("*201"),"*3201");
                 expect(link.ask("*60b"),"*128");
                 expect(link.ask("*60bc"),"*121");
             }
-            expect(link.ask("*66A_1_250_18DA"+addr+"FA_18DAFA"+addr+"_000_0"),"*256");
+            String opened=link.ask("*66A_1_250_18DA"+addr+"FA_18DAFA"+addr+"_000_0");
+            if("*!".equals(opened)){
+                sink.result(addr,"ЭБУ "+addr+" · отказ открытия",null,false);
+                for(int n=0;n<2;n++)
+                    if(!link.ask("*203").matches("\\*0 [0-9]{4}"))throw new IllegalStateException("NOT_IDLE");
+                continue;
+            }
+            expect(opened,"*256");
             String first=link.ask("*608_1A_80");
             boolean identified=hasIdentity(first);
             boolean known=identified && match(i,first);

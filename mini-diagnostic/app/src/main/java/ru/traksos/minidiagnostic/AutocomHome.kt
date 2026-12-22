@@ -1131,6 +1131,12 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             confirmButton={TextButton(onClick={recordingBackNotice=false}){Text("Вернуться к записи")}})
     }
     LaunchedEffect(parameterRecording){if(!parameterRecording)recordingBackNotice=false}
+    val diagnosticView=androidx.compose.ui.platform.LocalView.current
+    DisposableEffect(diagnosticView,busy){
+        val previous=diagnosticView.keepScreenOn
+        if(busy)diagnosticView.keepScreenOn=true
+        onDispose { if(busy)diagnosticView.keepScreenOn=previous }
+    }
     DisposableEffect(probe) {
         val lifecycle=(context as? ComponentActivity)?.lifecycle
         val observer=LifecycleEventObserver { _,event ->
@@ -2316,7 +2322,9 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     confirmButton={Button(onClick={
                         if(confirm && available && scanReady){
                             confirm=false
-                            runProbe("knorrTebs",selectionEvents=listOf("KNORR_ISO7638_CONFIRMED"))
+                            if((sppOpened || MiniSppSessionOwner.state.value.phase==MiniSppPhase.CONNECTED) && !disconnectLink())
+                                blockedTrailer("Не удалось завершить предыдущее подключение.")
+                            else runProbe("knorrTebs",selectionEvents=listOf("KNORR_ISO7638_CONFIRMED"))
                         }
                     }){Text("Читать прицеп")}},
                     dismissButton={TextButton(onClick={confirm=false}){Text("Отмена")}})

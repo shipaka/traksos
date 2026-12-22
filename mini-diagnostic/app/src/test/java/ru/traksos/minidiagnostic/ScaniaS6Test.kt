@@ -29,7 +29,7 @@ class ScaniaS6Test {
                 when(command){
                     "*203" -> if(address.isEmpty()) "*0 2498" else "*1 2498"
                     "*20A" -> "*CDP+"
-                    "*200" -> "*100251"
+                    "*200" -> "*987654"
                     "*201" -> "*3201"
                     "*60b" -> "*128"
                     "*60bc" -> "*121"
@@ -54,5 +54,19 @@ class ScaniaS6Test {
             assertEquals(listOf("00","0B","17","2F","30","1E","27"),rows)
             assertEquals(7,closes)
         }
+    }
+
+    @Test fun rejectedOpenDoesNotSendDataOrBlockNextAddress(){
+        val rows=mutableListOf<String>()
+        ScaniaS6.scan({cmd->when(cmd){
+            "*203" -> "*0 2498"
+            "*20A" -> "*CDP+"
+            "*200" -> "*1 987654"
+            "*201" -> "*3201"
+            "*60b" -> "*128"
+            "*60bc" -> "*121"
+            else -> { check(cmd.startsWith("*66A_")); "*!" }
+        }}){id,_,codes,identified->rows.add(id);assertNull(codes);assertFalse(identified)}
+        assertEquals(7,rows.size)
     }
 }

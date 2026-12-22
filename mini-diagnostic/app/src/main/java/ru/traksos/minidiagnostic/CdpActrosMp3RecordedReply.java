@@ -161,11 +161,10 @@ public final class CdpActrosMp3RecordedReply {
             count = (words.length - 2) / profile.width;
         }
         if (count < 0 || words.length != 2 + count * profile.width) return null;
-        // Variable non-empty lists only where a complete record has been captured.
-        // GS and INS have only empty examples. Never infer a new empty layout.
-        boolean variable = addressed && count > 0 &&
-            (profile == Profile.MR || profile == Profile.BS || profile == Profile.FR || profile == Profile.GM);
-        if (!variable && !profile.observed(count)) return null;
+        // A live request already binds the layout. Sample counts constrain
+        // standalone imports only. Link-only profiles keep archive semantics.
+        boolean liveList = addressed && profile != Profile.SUSPENSION && profile != Profile.FM;
+        if (!liveList && !profile.observed(count)) return null;
 
         final List<String> codes = new ArrayList<>();
         final HashSet<String> seen = new HashSet<>();

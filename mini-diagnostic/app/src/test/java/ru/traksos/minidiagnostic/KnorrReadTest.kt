@@ -31,4 +31,21 @@ class KnorrReadTest {
         assertEquals("ADAPTER",state)
         assertEquals(listOf("*203","*20A"),commands)
     }
+
+    @Test fun serialMustBeStableButNeedNotMatchTheRecording(){
+        for(second in listOf("*987654","*0 987654","*123456","*!","*255","*0")){
+            val serials=listOf("*987654",second).iterator()
+            val state=KnorrRead.read({cmd->when(cmd){
+                "*203" -> "*0 2498"
+                "*20A" -> "*CDP+"
+                "*200" -> serials.next()
+                "*201" -> "*3201"
+                "*60b" -> "*128"
+                "*60bc" -> "*121"
+                "*66C_6E_125_0_4F0_4F1" -> "*!"
+                else -> error(cmd)
+            }},mutableListOf())
+            assertEquals(if(second.endsWith("987654"))"SETUP_UNCONFIRMED" else "ADAPTER",state)
+        }
+    }
 }

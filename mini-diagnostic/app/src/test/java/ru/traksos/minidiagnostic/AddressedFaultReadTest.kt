@@ -151,7 +151,7 @@ class AddressedFaultReadTest {
                 check(port.tx==if(only)pre else pre+listOf(open,"*203",read,close))
             }
         }
-        for(bad in listOf("*88 0","*88 1 3 13","*88 2 3 13 229 4 14 55","*88 1 0 0 229","*255","*2 225")){
+        for(bad in listOf("*88 1 3 13","*88 2 3 13 229 4 14","*88 1 0 0 229","*255","*2 225")){
             val port=Port(base+bad)
             val (ok,detail)=port.run(p)
             check(!ok && "пустой список" !in detail && "030D" !in detail && port.tx.last()==read)
@@ -170,7 +170,7 @@ class AddressedFaultReadTest {
         check(!cancel.run(cancel=true).first && cancel.tx.size==4)
     }
     @Test fun unknownOrTruncatedListNeverClaimsEmpty(){
-        for(bad in listOf("*255","*2 225","*6 225 1","*2 225\r*!","*34 225 256","*"+ "1".repeat(256),mr.replace("63 27","02 04"))){
+        for(bad in listOf("*255","*3 225","*6 225 1","*2 225\r*!","*34 225 256","*"+ "1".repeat(256),mr.replace("63 27","02 04"))){
             val p=Port(base+bad)
             val (ok,msg)=p.run()
             check(!ok && !msg.contains("пустой список") && p.tx.size==6)
@@ -210,8 +210,10 @@ class AddressedFaultReadTest {
         check(gm.summary(b)?.contains("7044, 7144, 1540")==true)
         check(ins.summary("*88 0")?.contains("пустой список")==true)
         for(p in AddressedFaultProfile.entries){
-            if(p!=ins)check(p.summary("*88 0")==null)
-            if(p!=gm)check(p.summary(a)==null)
+            val hex=p in listOf(ins,gm,AddressedFaultProfile.EAPU)
+            check((p.summary("*88 0")!=null)==hex)
+            check((p.summary(a)!=null)==hex)
+            check((p.summary("*2 225")!=null)==(p.canReadList && !hex))
         }
         for(reply in listOf("*88","*88 0 0","*88 00","*88 2 0 0 0 0 0 0","*2 225",a+" 0",a.replace("178","256"),b.replace("113","112"))){
             for(p in listOf(ins,gm)){
@@ -414,14 +416,16 @@ class AddressedFaultReadTest {
             Triple(AddressedFaultProfile.MR,mrLong,"0163"),
             Triple(AddressedFaultProfile.BS,"*10 225 1 2 0 0 3 4 0 0","0102, 0304"),
             Triple(AddressedFaultProfile.FR,"*7 225 1 2 0 0 255","0102"),
+            Triple(AddressedFaultProfile.GS,"*6 225 1 2 0 0","0102"),
+            Triple(AddressedFaultProfile.INS,"*88 1 1 2 3","0102"),
+            Triple(AddressedFaultProfile.EAPU,"*88 2 3 13 229 4 14 55","030D, 040E"),
+            Triple(AddressedFaultProfile.MR,"*2 225","пустой список"),
             Triple(AddressedFaultProfile.GM,gmLong,"FFFF")
         ))for(chunk in listOf(1,17,256)){
             val port=Port(base+reply+"*1",size=chunk)
             val (ok,text)=port.run(profile)
             check(ok && expected in text && port.tx==listOf("*20A","*201","*203",profile.opening,"*203",profile.request,profile.closing))
         }
-        check(AddressedFaultProfile.GS.summary("*6 225 1 2 0 0")==null)
-        check(AddressedFaultProfile.INS.summary("*88 1 1 2 3")==null)
         for(bad in listOf(mrLong.replace("*254","*258")+" 1 64 0 0",mrLong+" 0",
             "*6 225 01 2 3 4","*6 225 100 2 3 4","*10 225 1 2 0 0 1 2 2 1","*6 225 0 0 2 3")){
             check(AddressedFaultProfile.MR.summary(bad)==null)
