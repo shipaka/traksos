@@ -594,18 +594,18 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
         <p className="note">Назначение выполняет администратор. Выполнение заявки фиксируется отдельно от выдачи диагностической карты.</p>
       </section>}
       {workspace==='finance'&&<section className="stack">
-        <p className="sub">Подтверждённые финансовые проводки по двум направлениям. Заявки без начислений не считаются доходом.</p>
+        <p className="sub">{canInsure?'Подтверждённые финансовые проводки по двум направлениям.':'Подтверждённые финансовые проводки по техосмотрам.'} Заявки без начислений не считаются доходом.</p>
         {!financeData?<div className="empty" role={finance.error?'alert':'status'}>{finance.error
           ? <>Не удалось загрузить финансы: {finance.error}
             <button type="button" className="btn ghost small" onClick={finance.reload}>Повторить загрузку финансов</button></>
           : 'Загружаем финансовый реестр…'}</div>:<>
           <div className="cabinet-metrics">
-            {(['insurance','inspection'] as const).map(kind=>{
+            {(['insurance','inspection'] as const).filter(kind=>kind==='insurance'?canInsure:canInspect).map(kind=>{
               const total=financeData.totals.find(t=>t.kind===kind);
               return <div className="card tile" key={kind}>
                 <span className="label">{kind==='insurance'?'Страхование':'Техосмотры'}</span>
                 <b className="tile-value">{money(total?.balance??(financeData.entries.length===0&&financeData.totals.length===0?'0':undefined))}</b>
-                <small>{financeData.entries.length===0&&financeData.totals.length===0?'Операций пока нет':`Начислено: ${money(total?.accrued)} · Выплачено: ${money(total?.paid)}`}</small>
+                <small>{financeData.entries.length===0&&financeData.totals.length===0?'Операций пока нет':`Начислено с учётом корректировок: ${money(total?.accrued)} · Выплачено: ${money(total?.paid)}`}</small>
               </div>;
             })}
             <div className="card tile"><span className="label">Общий остаток</span>
