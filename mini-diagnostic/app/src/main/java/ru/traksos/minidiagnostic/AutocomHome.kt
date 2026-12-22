@@ -826,7 +826,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var activeOnly by remember(scan){mutableStateOf(false)}
     // A delayed callback can only populate its own foreground session.
     var networkHint by remember(scan,truck,foreground,advanced){ mutableStateOf(emptyList<CdpJ1939Route>()) }
-    // The intent lives only until the explicit year selection is recomposed.
+    // Only an explicit variant confirmation may continue a pending read.
     // In particular, do not persist a pending operation with the saved vehicle.
     var yearStart by remember(tab,step,kind,makerName,vehicleAlias,selected,adapterKind,advanced,foreground){
         mutableStateOf<MiniManualChoice?>(null)
@@ -1421,6 +1421,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     "Для выбранного блока нет точного профиля. Запрос не отправлен."
                 vehicle.make=="Mercedes-Benz" && vehicle.model in listOf("Actros","Actros 3") && vehicle.year in AddressedVehicle.mp3Years ->
                     "Уточните модель. Если у вас Actros MP3, выберите его в списке машин."
+                MiniFirstRead.hasVariant(vehicle) ->
+                    "Если установлен штатный OBD J1939 с прямым кабелем, выберите этот вариант модели. Запросы не отправлены."
                 refusal=="NO_EXACT_BINDING" ->
                     "Марка есть в каталоге, но для выбранной машины подключение не определено. Запросы не отправлены."
                 else -> "Для этой машины подключение пока не подтверждено. Запросы не отправлены."
@@ -1451,7 +1453,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 val profile=hd?.group
                 runProbe("j1939pilot",pilotRoutes=plan.routes,includeStored=hd!=null || !activeOnly,selection=vehicle,
                     extra=profile,onlySelected=profile!=null && !profile.shortProfile,includeParameters=profile!=null,
-                    selectionEvents=hd?.events()?.plus(listOfNotNull(origin)) ?: (vehicle.networkEvents(interest)+listOf("AUTO_READ_V1","AUTO_ROUTES_"+plan.routes.size)+ninePin?.events().orEmpty()+
+                    selectionEvents=hd?.events()?.plus(listOfNotNull(origin)) ?: (vehicle.networkEvents(interest)+
+                        listOfNotNull(if(MiniFirstRead.matches(vehicle))"DIRECT_OBD_J1939" else null)+listOf("AUTO_READ_V1","AUTO_ROUTES_"+plan.routes.size)+ninePin?.events().orEmpty()+
                         listOfNotNull(repeatRow?.let{"REPEAT_LINE_"+plan.routes.single().name+"_SA_"+it.id.substringAfter('/')})))
             }
             is MiniAutoRead.Blocked -> return
@@ -2165,10 +2168,6 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 return
             }
             if(truck!=null && scanReady && foreground && !advanced){
-                if(busReady && MiniNinePinRead.canSpecifyBus(truck,false)){
-                    chooseBus=true
-                    return
-                }
                 val offer=MiniNinePinRead.offer(truck,scan.routes.isNotEmpty())
                 if(offer!=null){
                     ninePin=offer
@@ -2178,8 +2177,6 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             val choice=if(truck!=null && scanReady && !advanced)
                 MiniVariantChoice.offer(truck,scan.routes.isNotEmpty()) else null
             if(choice!=null)variant=choice
-            else if(truck!=null && busReady && !scan.running && MiniNinePinRead.availableLines(truck,false).isNotEmpty())
-                chooseLine=true
             else openMachine(true)
         }
         variant?.let{choice->
@@ -2282,30 +2279,21 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     }
                 }
             }
-            // Scania offers a real choice of full scan or one address. Picking a
-            // year must not start a scan before either action is visible.
-            val scaniaChoice=makerName=="Scania" && (2009..2016).any{ScaniaS6.supports(makerName,family,it)}
-            val canStartFromYear=!scaniaChoice && scanReady && selected!=null && !advanced && foreground &&
-                !busy && !lastVehicleSaving && !journalExporting && !parameterRecording && !journalClearConfirm
             Text("3. Год выпуска",fontWeight=FontWeight.Bold)
-            if(scaniaChoice && !advanced){
-                if(readYear==null)Text("Выберите год, затем всю машину или один доступный блок.")
-                if(scaniaAvailable)Text(miniReadSafety,style=MaterialTheme.typography.bodySmall)
-            }
-            if(canStartFromYear && family!=null){
-                Text("После выбора года Mini начнёт чтение или уточнит комплектацию.",fontWeight=FontWeight.Medium)
+            if(!advanced && family!=null){
+                Text("Выберите год и нажмите «Читать машину».",fontWeight=FontWeight.Medium)
                 Text(miniReadSafety,style=MaterialTheme.typography.bodySmall)
             }
             OutlinedButton(onClick={yearPicker=true},enabled=!busy&&!lastVehicleSaving&&family!=null,
                 modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
                 Text(readYear?.toString() ?: "Выбрать год")
             }
-            if(yearPicker) MiniSelectionDialog(if(canStartFromYear)"Год выпуска · выбор запустит чтение" else "Год выпуска",
+            if(yearPicker) MiniSelectionDialog("Год выпуска",
                 MiniReadModels.years(makerName,family),readYear,{it.toString()},
                 onSelect={year->
                     yearPicker=false
                     readYear=year
-                    yearStart=if(canStartFromYear)MiniSelectedRead.truck(kind,maker,family,year,null)?.let{MiniManualChoice(it)} else null
+                    yearStart=null
                 },onClose={yearPicker=false})
             if(advanced){
             if(truck!=null)MiniTechnicalInfo(truck,!busy&&!lastVehicleSaving)
@@ -2464,11 +2452,23 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 val access=when {
                     s6 -> "Scania · до ${ScaniaS6.routeCount()} адресов · пробное чтение"
                     direct>0 -> "Адресное чтение · блоков: $direct"
-                    scan.routes.isNotEmpty() -> "Сетевое чтение · линий: "+scan.routes.size
+                    MiniFirstRead.matches(truck) -> "Пробное чтение. Только для штатного OBD J1939 с прямым кабелем CDP+."
+                    scan.routes.isNotEmpty() -> "Автоматический опрос · сетей: "+scan.routes.size
+                    MiniFirstRead.hasVariant(truck) -> "Для штатного OBD J1939 выберите в моделях вариант с прямым подключением."
+                    MiniNinePinRead.canSpecifyBus(truck,false) -> "Для этой комплектации требуется проверка подключения."
                     !generic -> "Сетевое чтение после проверки комплектации и кабеля"
-                    else -> "При чтении выберите подключение по схеме машины и кабеля."
+                    else -> "Подключение не определено. При нажатии Mini запишет причину в журнал без отправки запросов."
                 }
                 Text(access,style=MaterialTheme.typography.bodySmall)
+                if(!s6 && direct==0 && scan.routes.isEmpty()){
+                    val bus=MiniNinePinRead.canSpecifyBus(truck,false)
+                    if(bus || MiniNinePinRead.availableLines(truck,false).isNotEmpty()){
+                        TextButton(onClick={if(bus)chooseBus=true else chooseLine=true},
+                            enabled=busReady && request==null && !scan.running){
+                            Text(if(networkHint.isEmpty())"Настроить подключение вручную" else "Повторить по проверенным сетям")
+                        }
+                    }
+                }
                 if(!s6 && truck.addressedProfiles().isEmpty()){
                     Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
                         Checkbox(checked=activeOnly,enabled=!busy && !scan.running && request==null,
