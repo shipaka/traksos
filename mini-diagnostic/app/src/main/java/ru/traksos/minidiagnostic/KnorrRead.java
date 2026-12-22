@@ -13,7 +13,16 @@ final class KnorrRead {
             "*2".equals(link.ask("*606_T"));
     }
     private static boolean idle(Link link){return link.ask("*203").matches("\\*0 [0-9]{4}");}
+    // A compatible envelope is a candidate only. Do not assign a model from its suffix.
+    static boolean candidate(String reply){
+        byte[] suffix=ScaniaS6.payload(reply,"*98 0 0 9 2 ");
+        return suffix!=null && suffix.length==2 && (suffix[0]&255)!=255 && (suffix[1]&255)!=255
+                && (suffix[0]!=0 || suffix[1]!=0);
+    }
     static String read(Link link,List<Integer> values){
+        return read(link,values,()->{});
+    }
+    static String read(Link link,List<Integer> values,Runnable variant){
         if(!values.isEmpty())throw new IllegalArgumentException();
         ScaniaS6.AdapterIdentity adapter=new ScaniaS6.AdapterIdentity();
         for(int i=0;i<2;i++){
@@ -25,7 +34,8 @@ final class KnorrRead {
         if(!setup(link))return "SETUP_UNCONFIRMED";
         String id=link.ask("*608_22_00_00");
         if(!"*1".equals(link.ask("*607_82")))return "CLOSE_UNCONFIRMED";
-        if(!"*98 0 0 9 2 17 10".equals(id))return "ID_UNKNOWN";
+        if(!candidate(id))return "ID_UNKNOWN";
+        if(!"*98 0 0 9 2 17 10".equals(id))variant.run();
         if(!idle(link)||!idle(link))return "BUSY";
         if(!setup(link))return "SETUP_UNCONFIRMED";
         String result="SESSION_REFUSED";

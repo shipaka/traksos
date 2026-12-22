@@ -23,13 +23,13 @@ internal class MiniVariantChoice private constructor(
         fun offer(vehicle:MiniSelectedRead,configured:Boolean):MiniVariantChoice? {
             if(configured || vehicle.system!=null || vehicle.addressedProfiles().isNotEmpty())return null
             val brand=TruckCatalog.candidates.singleOrNull{it.maker==vehicle.make} ?: return null
-            val mp3=vehicle.make=="Mercedes-Benz" && vehicle.year==2013 &&
+            val mp3=vehicle.make=="Mercedes-Benz" && vehicle.year in AddressedVehicle.mp3Years &&
                 vehicle.model in listOf("Actros","Actros 3")
             val name=if(mp3)"Actros MP3" else MiniReadModels.exactLabel(vehicle) ?: return null
             val exact=MiniSelectedRead.truck(VehicleKind.TRUCK,brand,name,vehicle.year,null) ?: return null
             val description=if(mp3){
                 if(exact.addressedProfiles().none{it.canReadList})return null
-                "Actros MP3, 2013 год. Штатное подключение Autocom CDP+."
+                "Actros MP3, ${vehicle.year} год. Штатное подключение Autocom CDP+."
             }else{
                 val option=MiniDocumentedRoute.offer(vehicle) ?: return null
                 if(MiniReadModels.routes(exact)!=listOf(option.line))return null

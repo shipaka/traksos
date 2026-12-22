@@ -7,7 +7,22 @@ import java.nio.charset.StandardCharsets;
 final class ScaniaS6 {
     interface Link { String ask(String command); }
     interface Sink { void result(String id,String title,List<String> codes,boolean identified); }
-    private static final String[] ADDR={"00","0B","17","2F","30","1E","27"};
+    // First seven from USB. Remaining unique Scania SIM 1 full response IDs
+    // use exactly 18DAFAxx / 6A_1_250. No short ID, 1CDA, other speed or wildcard-only row.
+    private static final String[] ADDR={"00","0B","17","2F","30","1E","27",
+        "03","10","19","1D","21","28","2A","2C","2E","44","45","64","04","01",
+        "DC","E6","E8","F0","F3","FB"};
+    static int routeCount(){return ADDR.length;}
+    static boolean supports(String make,String model,int year){
+        if(!"Scania".equals(make) || model==null || year<2009 || year>2016)return false;
+        if(model.matches("[GPR]"))return true;
+        if(model.matches("[GPR][0-9]{3} Euro 6 до 2017"))return year>=2012;
+        return Arrays.asList("G230","G250","G270","G310","G380","G470","P470","R280").contains(model);
+    }
+    private static String opening(int index){
+        String address=ADDR[index];
+        return "*66A_1_250_18DA"+address+"FA_18DAFA"+address+"_000_0";
+    }
     private static final String[] TITLE={"Двигатель EMS S6","Тормоза EBS","Приборы","Задняя подвеска","Обработка воздуха APS","Видимость","Координатор COO"};
     private static final String[] MARKER={"EMS S6","Knorr-Bremse","ICL ICL2","WABCO","APS","Hella","Scania CV AB"};
     private static final int[] OFFSET={121,34,66,18,153,24,52};
@@ -38,7 +53,7 @@ final class ScaniaS6 {
     }
     static boolean match(int index,String reply){
         byte[] b=payload(reply,"*90 128 ");
-        return b!=null && new String(b,StandardCharsets.ISO_8859_1).startsWith(MARKER[index],OFFSET[index]);
+        return index>=0 && index<MARKER.length && b!=null && new String(b,StandardCharsets.ISO_8859_1).startsWith(MARKER[index],OFFSET[index]);
     }
     static boolean hasIdentity(String reply){
         byte[] b=payload(reply,"*90 128 ");
@@ -76,7 +91,7 @@ final class ScaniaS6 {
                 expect(link.ask("*60b"),"*128");
                 expect(link.ask("*60bc"),"*121");
             }
-            String opened=link.ask("*66A_1_250_18DA"+addr+"FA_18DAFA"+addr+"_000_0");
+            String opened=link.ask(opening(i));
             if("*!".equals(opened)){
                 sink.result(addr,"ЭБУ "+addr+" · отказ открытия",null,false);
                 for(int n=0;n<2;n++)
@@ -89,7 +104,7 @@ final class ScaniaS6 {
             boolean known=identified && match(i,first);
             boolean valid=identified;
             // Last identified session before DTC read; earlier probes not replayed.
-            int repeat=new int[]{3,3,1,1,1,4,1}[i];
+            int repeat=i<TITLE.length ? new int[]{3,3,1,1,1,4,1}[i] : 1;
             for(int n=1;n<repeat && valid;n++)
                 valid=first.equals(link.ask("*608_1A_80"));
             if(valid && known && addr.equals("30")){

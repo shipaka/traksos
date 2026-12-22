@@ -105,13 +105,13 @@ class AddressedFaultReadTest {
         var matched=0
         for(truck in TruckCatalog.candidates)for(model in truck.families)for(year in TruckReadChoice.years){
             val profiles=AddressedVehicle.profiles(truck.maker,model,year)
-            if(truck.maker=="Mercedes-Benz" && model=="Actros MP3" && year==2013){
+            if(truck.maker=="Mercedes-Benz" && model=="Actros MP3" && year in 2009..2013){
                 check(profiles.filter{it.canReadList}.map{it.name}==listOf("MR","BS","GS","FR","GM","INS","EAPU"))
                 check(profiles.filterNot{it.canReadList}.map{it.name}==listOf("SUSPENSION","FM"))
                 matched++
             }else check(profiles.isEmpty())
         }
-        check(matched==1 && AddressedVehicle.profiles(null,null,null).isEmpty())
+        check(matched==5 && AddressedVehicle.profiles(null,null,null).isEmpty())
     }
     @Test fun probeOnlyProfilesCannotStartListEvenWithoutUi(){
         for((p,addr) in listOf(AddressedFaultProfile.SUSPENSION to "91",AddressedFaultProfile.FM to "3D")){

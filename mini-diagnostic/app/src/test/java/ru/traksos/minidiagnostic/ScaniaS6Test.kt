@@ -4,6 +4,15 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ScaniaS6Test {
+    @Test fun familyBoundaries(){
+        assertTrue(ScaniaS6.supports("Scania","P",2009))
+        assertTrue(ScaniaS6.supports("Scania","R440 Euro 6 до 2017",2014))
+        assertFalse(ScaniaS6.supports("Scania","R440 Euro 6 до 2017",2010))
+        assertFalse(ScaniaS6.supports("Scania","G",2017))
+        assertFalse(ScaniaS6.supports("Scania","R Super Euro 6 2024+",2014))
+        assertFalse(ScaniaS6.supports("MAN","G",2011))
+    }
+
     @Test fun journalSeparatesOutcomes(){
         assertEquals("S6_00_ID_UNCONFIRMED",ScaniaS6.outcome("00",null,false))
         assertEquals("S6_00_DTC_UNREAD",ScaniaS6.outcome("00",null,true))
@@ -42,6 +51,7 @@ class ScaniaS6Test {
                     else -> {
                         check(command.startsWith("*66A_1_250_18DA") && address.isEmpty())
                         address=command.substring(15,17)
+                        assertEquals("*66A_1_250_18DA"+address+"FA_18DAFA"+address+"_000_0",command)
                         "*256"
                     }
                 }
@@ -51,8 +61,9 @@ class ScaniaS6Test {
                 assertEquals(id!="00" || readable,identified)
                 if(identified) assertEquals(emptyList<String>(),codes) else assertNull(codes)
             }
-            assertEquals(listOf("00","0B","17","2F","30","1E","27"),rows)
-            assertEquals(7,closes)
+            assertEquals(listOf("00","0B","17","2F","30","1E","27"),rows.take(7))
+            assertEquals(27,rows.distinct().size)
+            assertEquals(27,closes)
         }
     }
 
@@ -67,6 +78,6 @@ class ScaniaS6Test {
             "*60bc" -> "*121"
             else -> { check(cmd.startsWith("*66A_")); "*!" }
         }}){id,_,codes,identified->rows.add(id);assertNull(codes);assertFalse(identified)}
-        assertEquals(7,rows.size)
+        assertEquals(27,rows.size)
     }
 }

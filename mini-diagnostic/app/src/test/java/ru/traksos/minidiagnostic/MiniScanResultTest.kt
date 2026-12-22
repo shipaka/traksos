@@ -58,10 +58,17 @@ class MiniScanResultTest {
         assertEquals("Блоков прочитано · 0",miniScanSummary(emptyList(),emptyList()))
     }
 
+    @Test fun optionalAddressesAreSeparate(){
+        val rows=listOf(MiniScanBlock("S6_00","EMS",emptyList(),true),
+            MiniScanBlock("S6_03","ЭБУ 03",emptyList(),false,responded=false))
+        assertEquals("Блоков прочитано · 1\nАдресов без идентификации · 1",miniScanSummary(rows,emptyList()))
+    }
+
     @Test fun onlyOfferActionsWithAnExactProfile(){
         val brand=TruckCatalog.candidates.single{it.maker=="Mercedes-Benz"}
         fun choices(year:Int)=MiniSelectedRead.truck(VehicleKind.TRUCK,brand,"Actros MP3",year,null)!!.clientBlocks()
-        assertTrue(choices(2012).isEmpty())
+        assertTrue(choices(2008).isEmpty())
+        assertEquals(7,choices(2012).count{it.profile?.canReadList==true})
         assertEquals(7,choices(2013).count{it.profile?.canReadList==true})
         assertTrue(choices(2013).all{it.profile!=null})
         assertEquals(9,choices(2013).map{it.profile!!.screenName}.distinct().size)

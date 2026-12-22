@@ -7,6 +7,14 @@ class KnorrReadTest {
     private val end="*225 255 255 255 255 255 255"
     private val first="*225 254 198 12 143 0 255 225 1 198 12 2 1 255"
 
+    @Test fun variantIsOnlyACandidate(){
+        assertTrue(KnorrRead.candidate("*98 0 0 9 2 17 10"))
+        assertTrue(KnorrRead.candidate("*98 0 0 9 2 18 11"))
+        for(bad in listOf("*98 0 0 9 3 17 10","*98 0 0 9 2 17","*98 0 0 9 2 18 9 10",
+            "*98 0 0 9 2 255 255","*98 0 0 9 2 0 0","*127 34 31","*!"))
+            assertFalse(KnorrRead.candidate(bad))
+    }
+
     @Test fun listStopsAtMarkerAndChecksIndex(){
         val values=mutableListOf<Int>()
         val replies=listOf(first,end).iterator()

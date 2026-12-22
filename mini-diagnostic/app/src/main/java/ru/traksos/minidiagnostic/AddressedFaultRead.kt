@@ -7,8 +7,11 @@ internal enum class AddressedVehicle(val make:String,val model:String,val year:I
     override fun toString()="$make $model · $year"
 
     companion object {
+        val mp3Years=2009..2013
         fun profiles(make:String?,model:String?,year:Int?):List<AddressedFaultProfile>{
-            val exact=entries.singleOrNull { it.make==make && it.model==model && it.year==year }?:return emptyList()
+            // The profile records the source vehicle. Keep the actual year in MiniSelectedRead.
+            if(year==null || year !in mp3Years)return emptyList()
+            val exact=entries.singleOrNull { it.make==make && it.model==model }?:return emptyList()
             return AddressedFaultProfile.entries.filter{it.vehicle==exact}
         }
     }
@@ -72,7 +75,7 @@ internal object AddressedFaultRead {
         if(PhoneAdapterCheck.from(identity)!=PhoneAdapterCheck.MATCH ||
             identity.observations.singleOrNull{it.key==BenchMetaKey.FIRMWARE}?.value!="3201")
             return false to "CDP+ 3201 не подтверждён. Опрос блока не начат."
-        val lines=mutableListOf(profile.vehicle.toString(),profile.label)
+        val lines=mutableListOf(profile.vehicle.make+" "+profile.vehicle.model,profile.label)
         var stage="проверка адаптера"
         var previous=-1L
         var attempted=false

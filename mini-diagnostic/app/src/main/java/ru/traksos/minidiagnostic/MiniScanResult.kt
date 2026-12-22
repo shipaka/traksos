@@ -105,10 +105,12 @@ internal fun miniScanSummary(rows:List<MiniScanBlock>,profiles:List<AddressedFau
     val missing=profiles.count{p->p.canReadList && rows.none{it.id==p.name}}
     val read=checked.count{it.listRead}
     val faults=checked.sumOf{it.codes.size}
+    val unconfirmed=checked.count{it.id.startsWith("S6_") && !it.responded && !it.complete}
     return buildList {
         add("Блоков прочитано · $read")
         if(faults>0)add("Найдено ошибок · $faults")
-        if(checked.size>read)add("Не удалось прочитать полностью · "+(checked.size-read))
+        if(unconfirmed>0)add("Адресов без идентификации · "+unconfirmed)
+        if(checked.size>read+unconfirmed)add("Не удалось прочитать полностью · "+(checked.size-read-unconfirmed))
         if(missing>0)add("Не проверено · $missing")
         if(rows.any{it.activeResult!=null})add("Названия блоков определены по адресу и могут отличаться.")
     }.joinToString("\n")
