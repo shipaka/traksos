@@ -67,12 +67,12 @@ class CatalogTests(unittest.TestCase):
             unpack(target)
         db = sqlite3.connect(target/'catalog.db')
         self.addCleanup(db.close)
-        self.assertEqual(db.execute('select count(*) from sku').fetchone()[0], 44512)
-        self.assertEqual(db.execute('select count(*) from fit').fetchone()[0], 34280)
-        self.assertEqual(db.execute('select count(*) from comparison').fetchone()[0], 44924)
+        self.assertEqual(db.execute('select count(*) from sku').fetchone()[0], 67304)
+        self.assertEqual(db.execute('select count(*) from fit').fetchone()[0], 62149)
+        self.assertEqual(db.execute('select count(*) from comparison').fetchone()[0], 59566)
         self.assertTrue(db.execute("select 1 from xref where oe_number='0002920082'").fetchone())
         batches, report = prepare(target)
-        self.assertEqual(report['candidates'], 38050)
+        self.assertEqual(report['candidates'], 54181)
         self.assertTrue(all(0 < len(b['rows']) <= 200 for b in batches))
 
     def test_extract(self):
