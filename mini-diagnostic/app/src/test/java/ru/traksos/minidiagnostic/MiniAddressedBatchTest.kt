@@ -31,10 +31,29 @@ class MiniAddressedBatchTest {
         val batch=checkNotNull(MiniAddressedBatch.start(selection,false))
         val refusal=MiniBenchResult(MiniBenchOutcome.FAILED,"refused",addressedCleanRefusal=true)
         val finished=batch.finish(refusal,true)
-        check(finished.next!=null && "отказ, сеанс закрыт" in finished.report)
+        check(finished.next!=null && "пропущен, адаптер свободен" in finished.report)
         check("прочитан" !in finished.report)
         check(batch.finish(refusal.copy(journalIssue=true),true).next==null)
         check(batch.finish(refusal.copy(transportIssue=true),true).next==null)
         check(batch.finish(refusal,false).next==null)
+    }
+
+    @Test fun skippedBlocksKeepTheirReasonsAndDoNotCountAsReads(){
+        val replies=listOf("Ответы блока различаются","Список получен, записи не расшифрованы","Адаптер отказал при чтении списка.")
+        var batch=checkNotNull(MiniAddressedBatch.start(selection,true))
+        val seen=mutableListOf<AddressedFaultProfile>()
+        while(true){
+            seen.add(batch.current)
+            val reply=MiniBenchResult(MiniBenchOutcome.FAILED,replies[(seen.size-1)%replies.size],addressedCleanRefusal=true)
+            val finished=batch.finish(reply,true)
+            check("прочитан" !in finished.report && "пустой список" !in finished.report)
+            if(finished.next==null){
+                check("Последний блок пропущен" in finished.report)
+                check(replies.all{it in finished.report})
+                break
+            }
+            batch=finished.next
+        }
+        check(seen==selection.addressedProfiles().filter{it.canReadList})
     }
 }

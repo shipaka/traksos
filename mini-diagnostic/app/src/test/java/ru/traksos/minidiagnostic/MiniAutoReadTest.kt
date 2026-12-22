@@ -119,7 +119,7 @@ class MiniAutoReadTest {
 
     @Test fun changingTruckOrYearRejectsStaleBlockEvenWithNetworkConfigured(){
         val engine=actros.blockChoices().single{it.profile==AddressedFaultProfile.MR}
-        for((make,model,year) in listOf(Triple("Mercedes-Benz","Actros MP3",2012),
+        for((make,model,year) in listOf(Triple("Mercedes-Benz","Actros MP3",2008),
             Triple("Scania","R",2018),Triple("MAN","TGX",2018),Triple("Volvo","FH4",2018))){
             val vehicle=MiniSelectedRead.truck(VehicleKind.TRUCK,TruckCandidate(make,listOf(model)),model,year,null)!!
             assertNull(engine.exactFor(vehicle))

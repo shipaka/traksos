@@ -105,13 +105,13 @@ class AddressedFaultReadTest {
         var matched=0
         for(truck in TruckCatalog.candidates)for(model in truck.families)for(year in TruckReadChoice.years){
             val profiles=AddressedVehicle.profiles(truck.maker,model,year)
-            if(truck.maker=="Mercedes-Benz" && model=="Actros MP3" && year==2013){
+            if(truck.maker=="Mercedes-Benz" && model=="Actros MP3" && year in 2009..2013){
                 check(profiles.filter{it.canReadList}.map{it.name}==listOf("MR","BS","GS","FR","GM","INS","EAPU"))
                 check(profiles.filterNot{it.canReadList}.map{it.name}==listOf("SUSPENSION","FM"))
                 matched++
             }else check(profiles.isEmpty())
         }
-        check(matched==1 && AddressedVehicle.profiles(null,null,null).isEmpty())
+        check(matched==5 && AddressedVehicle.profiles(null,null,null).isEmpty())
     }
     @Test fun probeOnlyProfilesCannotStartListEvenWithoutUi(){
         for((p,addr) in listOf(AddressedFaultProfile.SUSPENSION to "91",AddressedFaultProfile.FM to "3D")){
@@ -151,7 +151,7 @@ class AddressedFaultReadTest {
                 check(port.tx==if(only)pre else pre+listOf(open,"*203",read,close))
             }
         }
-        for(bad in listOf("*88 0","*88 1 3 13","*88 2 3 13 229 4 14 55","*88 1 0 0 229","*255","*2 225")){
+        for(bad in listOf("*88 1 3 13","*88 2 3 13 229 4 14","*88 1 0 0 229","*255","*2 225")){
             val port=Port(base+bad)
             val (ok,detail)=port.run(p)
             check(!ok && "пустой список" !in detail && "030D" !in detail && port.tx.last()==read)
@@ -170,7 +170,7 @@ class AddressedFaultReadTest {
         check(!cancel.run(cancel=true).first && cancel.tx.size==4)
     }
     @Test fun unknownOrTruncatedListNeverClaimsEmpty(){
-        for(bad in listOf("*255","*2 225","*6 225 1","*2 225\r*!","*34 225 256","*"+ "1".repeat(256),mr.replace("63 27","02 04"))){
+        for(bad in listOf("*255","*3 225","*6 225 1","*2 225\r*!","*34 225 256","*"+ "1".repeat(256),mr.replace("63 27","02 04"))){
             val p=Port(base+bad)
             val (ok,msg)=p.run()
             check(!ok && !msg.contains("пустой список") && p.tx.size==6)
@@ -210,8 +210,10 @@ class AddressedFaultReadTest {
         check(gm.summary(b)?.contains("7044, 7144, 1540")==true)
         check(ins.summary("*88 0")?.contains("пустой список")==true)
         for(p in AddressedFaultProfile.entries){
-            if(p!=ins)check(p.summary("*88 0")==null)
-            if(p!=gm)check(p.summary(a)==null)
+            val hex=p in listOf(ins,gm,AddressedFaultProfile.EAPU)
+            check((p.summary("*88 0")!=null)==hex)
+            check((p.summary(a)!=null)==hex)
+            check((p.summary("*2 225")!=null)==(p.canReadList && !hex))
         }
         for(reply in listOf("*88","*88 0 0","*88 00","*88 2 0 0 0 0 0 0","*2 225",a+" 0",a.replace("178","256"),b.replace("113","112"))){
             for(p in listOf(ins,gm)){
@@ -414,14 +416,16 @@ class AddressedFaultReadTest {
             Triple(AddressedFaultProfile.MR,mrLong,"0163"),
             Triple(AddressedFaultProfile.BS,"*10 225 1 2 0 0 3 4 0 0","0102, 0304"),
             Triple(AddressedFaultProfile.FR,"*7 225 1 2 0 0 255","0102"),
+            Triple(AddressedFaultProfile.GS,"*6 225 1 2 0 0","0102"),
+            Triple(AddressedFaultProfile.INS,"*88 1 1 2 3","0102"),
+            Triple(AddressedFaultProfile.EAPU,"*88 2 3 13 229 4 14 55","030D, 040E"),
+            Triple(AddressedFaultProfile.MR,"*2 225","пустой список"),
             Triple(AddressedFaultProfile.GM,gmLong,"FFFF")
         ))for(chunk in listOf(1,17,256)){
             val port=Port(base+reply+"*1",size=chunk)
             val (ok,text)=port.run(profile)
             check(ok && expected in text && port.tx==listOf("*20A","*201","*203",profile.opening,"*203",profile.request,profile.closing))
         }
-        check(AddressedFaultProfile.GS.summary("*6 225 1 2 0 0")==null)
-        check(AddressedFaultProfile.INS.summary("*88 1 1 2 3")==null)
         for(bad in listOf(mrLong.replace("*254","*258")+" 1 64 0 0",mrLong+" 0",
             "*6 225 01 2 3 4","*6 225 100 2 3 4","*10 225 1 2 0 0 1 2 2 1","*6 225 0 0 2 3")){
             check(AddressedFaultProfile.MR.summary(bad)==null)
@@ -429,7 +433,7 @@ class AddressedFaultReadTest {
         check(AddressedFaultProfile.GM.summary(gmLong.replace("*88 255","*88 256")+" 1 2 3")==null)
     }
 
-    @Test fun batchOnlyExplicitRefusalWithCloseAndIdleCanAdvance(){
+    @Test fun batchExplicitRefusalNeedsCloseAndIdleToAdvance(){
         val p=AddressedFaultProfile.MR
         for((tail,expected) in listOf(
             listOf("*!","*1","*0 2445","*0 2445") to true,
@@ -447,5 +451,121 @@ class AddressedFaultReadTest {
             if(expected)check(port.tx.takeLast(3)==listOf(p.closing,"*203","*203"))
             if(tail.firstOrNull()!="*!")check(port.tx.last()==p.request)
         }
+    }
+
+    @Test fun rejectedOpenSkipsOnlyThatBlockAfterTwoIdleReplies(){
+        for((tail,expected) in listOf(
+            listOf("*!","*0 2445","*0 2445") to true,
+            listOf("*!","*1 2445") to false,
+            listOf("*!","*0 2445","*1 2445") to false,
+            listOf("*!","*0 2445") to false,
+            listOf("*255") to false)){
+            val port=Port(base.take(3)+tail)
+            var advance=false
+            val result=AddressedFaultRead.read(AddressedFaultProfile.MR,port,{port.time},{port.time+=it},{port.live},{},
+                verifyRefusalIdle=true,onCleanRefusal={advance=true})
+            check(!result.first && advance==expected)
+            check(port.tx.drop(4).all{it=="*203"})
+            if(expected)check(port.tx.size==6)
+        }
+    }
+
+    private val twoIdle=listOf("*1","*0 2445","*0 2446")
+    private val firstProbe="*97 3 57 50 13 245 1"
+    private val differentProbe="*97 3 57 50 13 245 2"
+    private val duplicate="*10 225 12 34 64 0 12 34 66 0"
+
+    private fun Port.checkSkip(p:AddressedFaultProfile,precheck:Boolean=false,expected:Boolean=false,
+                               unrecognized:Boolean=expected):String {
+        var advances=0
+        var lists=0
+        val received=mutableListOf<Int>()
+        val result=AddressedFaultRead.read(p,this,{time},{time+=it},{live},{},precheck=precheck,
+            verifyRefusalIdle=true,onList={lists++},onUnrecognized={received.add(tx.size)}){advances++}
+        check(!result.first && lists==0 && advances==(if(expected)1 else 0)){result.second}
+        check(received==(if(unrecognized)listOf(6) else emptyList<Int>()))
+        check("пустой список" !in result.second)
+        if(expected){
+            val close=if(precheck)AddressedPrecheck.forProfile(p).closing else p.closing
+            check(tx.takeLast(3)==listOf(close,"*203","*203"))
+            val batch=checkNotNull(MiniAddressedBatch.start(MiniSelectedRead.exact(p.vehicle),precheck))
+            if(p==batch.current){
+                val failed=MiniBenchResult(MiniBenchOutcome.FAILED,result.second,addressedCleanRefusal=advances==1)
+                check(batch.finish(failed,true).next?.current==AddressedFaultProfile.BS)
+            }
+        }
+        return result.second
+    }
+
+    @Test fun differentValidMrProbesSkipTheEngineOnlyAfterConfirmedClose(){
+        val p=AddressedFaultProfile.MR
+        val plan=AddressedPrecheck.forProfile(p)
+        for(size in listOf(1,8,256)){
+            val port=Port(base.take(4)+firstProbe+differentProbe+twoIdle,size)
+            val text=port.checkSkip(p,precheck=true,expected=true)
+            check("Ответы блока различаются" in text && "Список не запрашивался" in text)
+            check(port.tx==listOf("*20A","*201","*203")+plan.commands)
+            check(p.request !in port.tx)
+        }
+        for(bad in listOf("*97 4 57 50 13 245 1","*97 3 57 50 13 245","*97 3 57 50 13 245 256","*255")){
+            for(pair in listOf(listOf(firstProbe,bad),listOf(bad,differentProbe))){
+                val port=Port(base.take(4)+pair+twoIdle)
+                port.checkSkip(p,precheck=true)
+                check(port.tx.last()==plan.query && plan.closing !in port.tx)
+            }
+        }
+    }
+
+    @Test fun unreadablePositiveListsNeverCountAsSuccessfulOrEmpty(){
+        val byProfile=mapOf(
+            AddressedFaultProfile.MR to duplicate,
+            AddressedFaultProfile.BS to "*6 225 0 0 64 0",
+            AddressedFaultProfile.GS to "*6 225 100 8 64 0",
+            AddressedFaultProfile.FR to "*12 225 5 8 66 0 255 5 8 1 1 255",
+            AddressedFaultProfile.GM to "*88 2 10 11 1 10 11 2",
+            AddressedFaultProfile.INS to "*88 1 0 0 4",
+            AddressedFaultProfile.EAPU to "*88 1 0 0 255")
+        for((p,reply) in byProfile){
+            check(p.summary(reply)==null && p.undecodableList(reply))
+            val single=Port(base+reply+twoIdle)
+            check(!single.run(p).first && single.tx.last()==p.request)
+            val batch=Port(base+reply+twoIdle)
+            check("записи не расшифрованы" in batch.checkSkip(p,expected=true))
+            check(batch.tx.size==9 && batch.tx[5]==p.request)
+        }
+        check(!AddressedFaultProfile.MR.undecodableList(mr))
+        check(!AddressedFaultProfile.GM.undecodableList("*88 0"))
+        check(!AddressedFaultProfile.FM.undecodableList("*88 1 0 0 255"))
+    }
+
+    @Test fun neitherSkipCanBypassAnUnconfirmedCloseOrBusyAdapter(){
+        for(precheck in listOf(false,true)){
+            val prefix=if(precheck)base.take(4)+firstProbe+differentProbe else base+duplicate
+            for(tail in listOf(emptyList(),listOf("*!"),listOf("*1","*0 2445"),
+                listOf("*1","*1 2445","*0 2446"),listOf("*1","*0 2445","*1 2446"),
+                listOf("*1","*0 2445","*0 0"),listOf("*1","*0 2445","*0 2446\r*!"))){
+                val port=Port(prefix+tail)
+                port.checkSkip(AddressedFaultProfile.MR,precheck=precheck,unrecognized=true)
+                if(precheck)check(AddressedFaultProfile.MR.request !in port.tx)
+            }
+        }
+    }
+
+    @Test fun ambiguousListsDoNotTriggerAnyFurtherWriteInABatch(){
+        val malformed=listOf("*255","*127 24 33",duplicate+" 1",duplicate.dropLast(2),
+            duplicate.replace("225","226"),duplicate.replace("34","256"),
+            duplicate.replace("12","012"),duplicate.replace("12","-1"),
+            duplicate.replace("12"," 12"),duplicate+"\r*!","*88 2 10 11 1",
+            "*88 1 0 0 256","*88 1 0 0 1 0","*87 1 0 0 0")
+        for(p in listOf(AddressedFaultProfile.MR,AddressedFaultProfile.GM)){
+            for(reply in malformed){
+                val port=Port(base+reply+twoIdle)
+                port.checkSkip(p)
+                check(port.tx.last()==p.request && port.tx.size==6){reply}
+            }
+        }
+        val idle=Port(base.take(4)+listOf("*0 2445")+twoIdle)
+        idle.checkSkip(AddressedFaultProfile.MR)
+        check(idle.tx.size==5)
     }
 }

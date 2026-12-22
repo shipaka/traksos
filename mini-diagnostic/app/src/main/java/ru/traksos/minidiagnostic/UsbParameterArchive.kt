@@ -146,6 +146,30 @@ internal object UsbParameterArchive {
         var rejected=0
         var answers=0
         val trace=UsbSessionTrace()
+        val families=MiniFamilyRoutes()
+        val sppFaults=mutableListOf<String>()
+        val sppChecks=mutableListOf<String>()
+        var sppLimited=false
+        fun familySession(name:String,log:String) {
+            val checkOnly=log.substringBefore('\n').endsWith(" MODE=wabcoTebs")
+            if(!checkOnly && sppLimited)return
+            checkActive()
+            // Same strict replay as device history. Never use an imported
+            // selection label or the END detail as evidence for a fault.
+            val result=MiniFamilyHistory.rows(log)
+            val heading=result.first().substringBefore('\n')
+            if(checkOnly){
+                sppChecks.add("$name · "+result.joinToString("\n"))
+                return
+            }
+            for(row in result.drop(1)){
+                if(sppFaults.size>=256){
+                    sppLimited=true
+                    return
+                }
+                sppFaults.add("$name · $heading\n$row")
+            }
+        }
         val statuses=UsbStatusSeries()
         fun response(q:Request,line:String,usb:String,time:Long) {
             if (time-q.time !in 0L..10_000_000L || !line.startsWith("*")) return
@@ -217,10 +241,12 @@ internal object UsbParameterArchive {
                     device.transportBlocked=false
                     statuses.boundary(usb)
                     trace.boundary(usb)
+                    families.boundary(usb)
                 }
                 if (device.transportBlocked) return@feed
                 statuses.line(usb,ep==2,text,start,firstUs)
                 trace.line(usb,ep==2,text,start,firstUs)
+                if(!spp)families.feed(usb,ep==2,text,start,firstUs)
                 if (ep==2) {
                     val next=request(text,start,time)
                     if (next!=null) rejected++
@@ -240,7 +266,7 @@ internal object UsbParameterArchive {
             }
         }
         val source=if (spp) {
-            MiniSppArchive.read(stream,checkActive,trace.faults::beginAddressed) { name,tx,row,us,bytes ->
+            MiniSppArchive.read(stream,checkActive,trace.faults::beginAddressed,::familySession) { name,tx,row,us,bytes ->
                 trace.faults.sppChunk(name,tx,row,bytes,us)
                 val device=devices.getOrPut(name) { Device() }
                 for (value in bytes) consume(device,name,if (tx) 2 else 129,row,us,value.toInt() and 255)
@@ -262,6 +288,7 @@ internal object UsbParameterArchive {
                 devices[usb]=Device().also { it.transportBlocked=true }
                 statuses.boundary(usb)
                 trace.boundary(usb)
+                families.boundary(usb)
             }
             while (true) {
                 val first=stream.read()
@@ -368,7 +395,8 @@ internal object UsbParameterArchive {
         fun display(lines:List<String>)=if (!spp) lines else lines.map {
             it.replace("USB SPP №","SPP №").replace("кадры запросов","строки запросов")
         }
-        return Result(display(rows),answers,rejected,samples,display(trace.rows()),
-            display(trace.faults.rows()),display(statuses.rows()),source)
+        if(sppLimited)sppFaults.add("SPP · показаны первые 256 строк Scania и Knorr. В архиве есть другие результаты.")
+        return Result(display(rows),answers,rejected,samples,display(sppChecks+families.routes()+trace.rows()),
+            display(sppFaults+families.faults()+trace.faults.rows()),display(statuses.rows()),source)
     }
 }

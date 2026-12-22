@@ -18,7 +18,7 @@ class MiniNinePinReadTest {
             val (make,model)=key
             for(year in 2012..2026){
                 val v=truck(make,model,year)
-                if(year<2017 && !(key in dual && year in 2014..2015)){
+                if(year<2017 && !(key in dual && year in 2014..2016)){
                     assertNull(MiniNinePinRead.offer(v,false))
                     continue
                 }
@@ -41,6 +41,59 @@ class MiniNinePinReadTest {
         }
     }
 
+    @Test fun transitionYearRequiresTypeOneAndCableForEveryAttempt(){
+        for((make,model) in dual){
+            val v=truck(make,model,2016)
+            assertTrue(offer(v).vehicleCheck.contains("Чёрная колодка Type I"))
+            assertNull(offer(v).consume(v,true,false,true,false))
+            assertNull(offer(v).consume(v,true,true,false,false))
+            assertNull(offer(v).consume(truck(make,model,2017),true,true,true,false))
+            assertNull(MiniNinePinRead.offer(v,true))
+            val c=offer(v)
+            assertEquals(listOf(CdpJ1939Route.CAN_6_14_250),
+                requireNotNull(c.consume(v,true,true,true,false)).routes.toList())
+            assertNull(c.consume(v,true,true,true,false))
+        }
+    }
+
+    @Test fun cascadiaRequiresExplicitArchitectureAndOneBus(){
+        val v=truck("Freightliner","Cascadia",2015)
+        assertNull(MiniNinePinRead.offer(v,false))
+        assertFalse(MiniNinePinRead.canSpecifyBus(truck("Freightliner","Columbia",2015),false))
+        assertFalse(MiniNinePinRead.canSpecifyBus(v.forSystem(TruckSystem.BRAKES),false))
+        for(bus in MiniNinePinRead.CascadiaBus.entries){
+            fun choice()=requireNotNull(MiniNinePinRead.cascadia(v,false,bus))
+            assertNull(MiniNinePinRead.cascadia(v,true,bus))
+            assertNull(choice().consume(v,true,false,true,false))
+            assertNull(choice().consume(v,true,true,false,false))
+            assertNull(choice().consume(truck("Freightliner","Columbia",2015),true,true,true,false))
+            val c=choice()
+            val one=requireNotNull(c.consume(v,true,true,true,false)).routes.single()
+            assertEquals("6/14",one.pins)
+            assertEquals(if(bus==MiniNinePinRead.CascadiaBus.OPEN)250 else 500,one.kbps)
+            assertNull(c.consume(v,true,true,true,false))
+        }
+    }
+
+    @Test fun verifiedNetworkIsSingleUseAndNeverOverridesExactVehicles(){
+        for((make,model) in dual){
+            val v=truck(make,model,2019)
+            val a=requireNotNull(MiniNinePinRead.secondary(v,false))
+            assertTrue(a.cableCheck.contains("F/G"))
+            assertNull(MiniNinePinRead.secondary(v,true))
+            assertNull(MiniNinePinRead.secondary(truck(make,model,2016),false))
+            assertEquals(250,a.consume(v,true,true,true,false)!!.routes.single().kbps)
+            assertNull(a.consume(v,true,true,true,false))
+        }
+        val line=CdpJ1939Route.CAN_6_14_250
+        val v=truck("MAN","TGX",2018)
+        val a=requireNotNull(MiniNinePinRead.once(v,false,line))
+        assertNull(a.consume(v,true,true,false,false))
+        assertNull(a.consume(v,true,true,true,false))
+        assertNull(MiniNinePinRead.once(v,true,line))
+        assertNull(MiniNinePinRead.once(truck("Mercedes-Benz","Actros MP3",2013),false,line))
+    }
+
     @Test fun staleOrIncompleteChecksNeverFallThrough(){
         val v=truck("Kenworth","T680",2020)
         assertNull(MiniNinePinRead.offer(v,true))
@@ -59,5 +112,18 @@ class MiniNinePinReadTest {
         val lt=truck("International","LT",2019)
         assertEquals(listOf(CdpJ1939Route.CAN_6_14_500,CdpJ1939Route.CAN_3_11_250),
             offer(lt).consume(lt,true,true,true,false)!!.routes.toList())
+    }
+
+    @Test fun genericConnectionPickerSendsSelectedRouteOnly(){
+        val v=truck("MAN","TGX",2018)
+        val lines=MiniNinePinRead.availableLines(v,false)
+        assertEquals(4,lines.size)
+        assertTrue(MiniNinePinRead.availableLines(v,true).isEmpty())
+        assertTrue(MiniNinePinRead.availableLines(truck("Mercedes-Benz","Actros MP3",2013),false).isEmpty())
+        for(line in lines){
+            val option=requireNotNull(MiniNinePinRead.once(v,false,line))
+            assertEquals(setOf(line),option.consume(v,true,true,true,false)!!.routes)
+            assertNull(option.consume(v,true,true,true,false))
+        }
     }
 }

@@ -34,7 +34,7 @@ class AddressedArchiveIntegrationTest {
         AddressedFaultProfile.GS to listOf("*2","*97 3 19 49 13 6 70","*1","*0 2549","*0 2550"),
         AddressedFaultProfile.FR to listOf("*2","*97 3 59 49 13 1 144","*1","*0 2540","*0 2543")
     )
-    private fun capture(profile:AddressedFaultProfile,reply:String,close:String="*1",overrideReplies:Map<Int,String> = emptyMap(),checked:Boolean=false,only:Boolean=false):String {
+    private fun capture(profile:AddressedFaultProfile,reply:String,close:String="*1",overrideReplies:Map<Int,String> = emptyMap(),checked:Boolean=false,only:Boolean=false,batch:Boolean=false):String {
         val dir=folder.newFolder()
         val journal=AutocomLocalJournal(dir)
         var time=0L
@@ -45,7 +45,7 @@ class AddressedArchiveIntegrationTest {
         if(only)session.event("MP3_CHECK_ONLY")
         val transmitted=mutableListOf<String>()
         val responses=listOf("*CDP+","*3201","*0 2445")+
-            (if(checked)preliminary.getValue(profile) else emptyList())+listOf("*2","*1 2446",reply,close)
+            (if(checked)preliminary.getValue(profile) else emptyList())+listOf("*2","*1 2446",reply,close,"*0 2445","*0 2446")
         val port=object:AutocomMetadataPort {
             var next=0
             var pending=""
@@ -66,7 +66,7 @@ class AddressedArchiveIntegrationTest {
                 return bytes
             }
         }
-        val (ok,detail)=AddressedFaultRead.read(profile,port,{time},{time+=it},{true},{},checked,only)
+        val (ok,detail)=AddressedFaultRead.read(profile,port,{time},{time+=it},{true},{},checked,only,verifyRefusalIdle=batch)
         check(journal.end(session,if(ok)"SPP_CONNECTED" else "FAILED",detail))
         if(only){
             check(profile.request !in transmitted)
@@ -85,6 +85,23 @@ class AddressedArchiveIntegrationTest {
 
     private fun read(log:String)=UsbParameterArchive.parse(log.byteInputStream())
     private fun local(text:String)=BluetoothReadingReview.rows(text.substringAfter(".log ---\n")).joinToString("\n")
+
+    @Test fun checkedIdleAfterRefusalOrUnrecognisedListIsNotAnExtraCommand(){
+        val mr=AddressedFaultProfile.MR
+        for(checked in listOf(false,true)){
+            for(raw in listOf("*!","*10 225 12 34 64 0 12 34 66 0")){
+                val log=capture(mr,raw,checked=checked,batch=true)
+                for(view in listOf(local(log),read(log).faults.single())){
+                    check("адаптер свободен" in view && "Блок пропущен" in view){view}
+                    check("пустой список" !in view && "Нарушена последовательность" !in view)
+                }
+                val wrong=log.replace("END FAILED","END SPP_CONNECTED")
+                check("Нарушена последовательность" in read(wrong).faults.single())
+            }
+        }
+        val mismatch=capture(mr,"*!",checked=true,batch=true,overrideReplies=mapOf(5 to "*97 3 57 50 13 245 2"))
+        check(read(mismatch).faults.single().contains("Ответы блока различаются. Сеанс закрыт, адаптер свободен"))
+    }
 
     @Test fun closureFailuresAndCancelledReadsAgreeInBothViews(){
         for(checked in listOf(false,true)){

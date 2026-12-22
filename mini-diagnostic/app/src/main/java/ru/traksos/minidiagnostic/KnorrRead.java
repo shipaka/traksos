@@ -1,0 +1,55 @@
+package ru.traksos.minidiagnostic;
+
+import java.util.List;
+
+/** Only the captured 66C / ISO 7638 variant. No unlock, write, clear or pin search. */
+final class KnorrRead {
+    interface Link { String ask(String command); }
+    private static boolean setup(Link link){
+        if(!"*2".equals(link.ask("*66C_6E_125_0_4F0_4F1")))return false;
+        return "*255".equals(link.ask("*605_P_FF")) &&
+            "*250".equals(link.ask("*605_E_FA")) &&
+            "*100".equals(link.ask("*605_K_100_4F0_FA_3E_FF_FF_FF_FF_FF_FF")) &&
+            "*2".equals(link.ask("*606_T"));
+    }
+    static boolean idle(Link link){return link.ask("*203").matches("\\*0 [0-9]{4}");}
+    // A compatible envelope is a candidate only. Do not assign a model from its suffix.
+    static boolean candidate(String reply){
+        byte[] suffix=ScaniaS6.payload(reply,"*98 0 0 9 2 ");
+        return suffix!=null && suffix.length==2 && (suffix[0]&255)!=255 && (suffix[1]&255)!=255
+                && (suffix[0]!=0 || suffix[1]!=0);
+    }
+    static String read(Link link,List<Integer> values){
+        return read(link,values,()->{});
+    }
+    static String read(Link link,List<Integer> values,Runnable variant){
+        if(!values.isEmpty())throw new IllegalArgumentException();
+        String ready=TrailerIso7638.prepare(link);
+        if(!"READY".equals(ready))return ready;
+        if(!setup(link))return "SETUP_UNCONFIRMED";
+        String id=link.ask("*608_22_00_00");
+        if(!"*1".equals(link.ask("*607_82")))return "CLOSE_UNCONFIRMED";
+        if(!candidate(id))return "ID_UNKNOWN";
+        if(!"*98 0 0 9 2 17 10".equals(id))variant.run();
+        if(!idle(link)||!idle(link))return "BUSY";
+        if(!setup(link))return "SETUP_UNCONFIRMED";
+        String result="SESSION_REFUSED";
+        if("*80 1 255 255 255 255 255".equals(link.ask("*608_10_01")) &&
+           link.ask("*203").matches("\\*1 [0-9]{4}"))result=list(link,values);
+        return "*1".equals(link.ask("*607_82"))?result:"CLOSE_UNCONFIRMED";
+    }
+    static String list(Link link,List<Integer> values){
+        for(int n=1;n<=6;n++){
+            String s=link.ask("*606_1_A1_0"+n);
+            if(s.equals("*225 255 255 255 255 255 255"))return n==1?"EMPTY_MARKER":"COMPLETE";
+            if(s.startsWith("*127 161 51")||s.startsWith("*127 161 52"))return "ACCESS_DENIED";
+            if(s.startsWith("*!")||s.startsWith("*127 "))return "REFUSED";
+            byte[] b=ScaniaS6.payload(s,"*");
+            if(b==null||b.length!=14||(b[0]&255)!=225||(b[1]&255)!=254||
+               (b[6]&255)!=255||b[7]!=b[0]||b[8]!=n||b[2]!=b[9]||b[3]!=b[10]||
+               (b[13]&255)!=255||b[5]!=0)return "UNKNOWN_FORMAT";
+            values.add(b[4]&255);
+        }
+        return "PARTIAL";
+    }
+}

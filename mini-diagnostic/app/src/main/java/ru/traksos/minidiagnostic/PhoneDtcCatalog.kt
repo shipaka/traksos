@@ -283,7 +283,7 @@ private fun UsbArchiveView(back:()->Unit) {
             LazyColumn(Modifier.fillMaxWidth().heightIn(max=480.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
                 item {
                     Text("Журнал Mini TXT v1 или классический USBPcap до 64 МиБ. Только чтение файла. Отчёт удаляется при выходе.")
-                    Text("Сравнение с Actros MP3 по адресу, запросу и длине. Совпадение не подтверждает модель. Байты считаются с 1 после эха.")
+                    Text("В USB-записи Mini сопоставит обмен с профилями Scania, Actros, Knorr, MAN TGX, Volvo и Renault Trucks. Совпадение не подтверждает комплектацию. Байты считаются с 1 после эха.")
                     if (busy) LinearProgressIndicator()
                     if (error) Text("Файл не принят. Предыдущий отчёт сохранён до выхода. Нужен текстовый журнал Mini v1 или полный USBPcap LE. ZIP сначала распакуйте.")
                     if (!busy) report?.let {
@@ -307,7 +307,7 @@ private fun UsbArchiveView(back:()->Unit) {
                             TextButton(onClick={ faults=!faults; statusView=false; timeline=false; query="" }) {
                                 Text(if (faults) "К параметрам" else "Списки ошибок и подробности")
                             }
-                            if (faults) Text("Actros MP3 · списки A1/E1 и 18/58. Для USB также доступны подробности 17/57 и сравнение соседних списков 18/58 одного блока. В Bluetooth проверяются все этапы отдельного опроса. Исчезновение кода не подтверждает ремонт.")
+                            if (faults) Text("USB · списки Scania и Actros, записи Knorr и ответы UDS по совпавшим адресам Volvo и Renault. Список из файла относится только к моменту записи. В Bluetooth проверяются все этапы отдельного опроса. Исчезновение кода не подтверждает ремонт.")
                         }
                         if (it.sessions.isNotEmpty() || baseline?.sessions?.isNotEmpty()==true) {
                             TextButton(onClick={ timeline=!timeline; statusView=false; faults=false; query="" }) {

@@ -46,7 +46,7 @@ class MiniManualChoiceTest {
             assertNull(MiniVariantChoice.offer(base.forSystem(TruckSystem.BRAKES),false))
         }
         assertNull(MiniVariantChoice.offer(truck,false))
-        assertNull(MiniVariantChoice.offer(actrosOther(),false))
+        assertEquals(2012,requireNotNull(MiniVariantChoice.offer(actrosOther(),false)).exact.year)
         assertNull(MiniVariantChoice.offer(vehicle("Mercedes-Benz","Actros 4",2013),false))
     }
 

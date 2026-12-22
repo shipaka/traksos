@@ -98,7 +98,7 @@ internal class AutocomLocalJournal(private val directory:File) {
         AutocomJournalStats(rows.sortedBy{it.startedAt},snapshot.first.size,bytes,snapshot.first.size-rows.size)
     }
     @Synchronized fun begin(mode:String,wallTime:Long,monotonic:()->Long):Session {
-        require(mode in setOf("link","identity","metadata","passive","j1939bench","j1939pilot","mp3snapshot","addressedblocked"))
+        require(mode in setOf("link","identity","metadata","passive","j1939bench","j1939pilot","mp3snapshot","scaniaS6","knorrTebs","wabcoTebs","addressedblocked"))
         check(active==null){"SESSION_ACTIVE"}
         val session=createSession(mode,wallTime,monotonic)
         active=session
@@ -115,6 +115,9 @@ internal class AutocomLocalJournal(private val directory:File) {
         session.start(mode,wallTime)
         return session
     }
+
+    @Synchronized fun trailerBlocked(label:String,reason:String,wallTime:Long,clock:()->Long):Boolean =
+        createSession("addressedblocked",wallTime,clock).finish("NOT_ATTEMPTED",(if(label.startsWith("WABCO")) "WABCO_TEBS" else "KNORR_TEBS")+" $reason $label")
 
     // A held idle Bluetooth connection owns its own session. Record an
     // unsent attempt separately while reserving space for both sessions.

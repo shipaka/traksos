@@ -76,7 +76,7 @@ internal fun MiniScanPanel(rows:List<MiniScanBlock>,available:List<AddressedFaul
         }
     }
     val failed=rows.filterNot{it.responded}
-    if(failed.isNotEmpty()){
+    if(failed.isNotEmpty() && !busy){
         Text("Не удалось прочитать",style=MaterialTheme.typography.titleMedium)
         failed.forEach{item(it.id,it.title,it.summary,warning=true)}
     }
@@ -114,6 +114,12 @@ internal class MiniScanState {
         return "HD_ORIGIN_"+route.name+"_SA_"+source
     }
 
+    fun updateScania(row:MiniScanBlock,note:String){
+        if(!running || !row.id.startsWith("S6_") || !ScaniaS6.acceptsAddress(row.id.removePrefix("S6_")))return
+        rows=rows.filterNot{it.id==row.id}+row
+        notice=note
+    }
+
     fun beginParameters(){
         parameterReport=""
         running=true
@@ -142,6 +148,8 @@ internal class MiniScanState {
         notice=when{
             reply.transportIssue -> "Связь прервана. Проверьте адаптер."
             reply.journalIssue -> "Не удалось сохранить журнал полностью."
+            incoming.isEmpty() && rows.any{it.id.startsWith("S6_")} ->
+                "Опрос прерван. Показаны сохранённые результаты."
             incoming.isEmpty() -> "Нет ответов от блоков. Проверьте подключение."
             reply.outcome!=MiniBenchOutcome.SPP_CONNECTED && !reply.addressedCleanRefusal -> "Чтение не завершено. Проверьте подключение."
             else -> ""

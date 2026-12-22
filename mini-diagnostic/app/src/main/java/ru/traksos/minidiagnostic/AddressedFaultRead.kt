@@ -7,8 +7,11 @@ internal enum class AddressedVehicle(val make:String,val model:String,val year:I
     override fun toString()="$make $model · $year"
 
     companion object {
+        val mp3Years=2009..2013
         fun profiles(make:String?,model:String?,year:Int?):List<AddressedFaultProfile>{
-            val exact=entries.singleOrNull { it.make==make && it.model==model && it.year==year }?:return emptyList()
+            // The profile records the source vehicle. Keep the actual year in MiniSelectedRead.
+            if(year==null || year !in mp3Years)return emptyList()
+            val exact=entries.singleOrNull { it.make==make && it.model==model }?:return emptyList()
             return AddressedFaultProfile.entries.filter{it.vehicle==exact}
         }
     }
@@ -27,7 +30,7 @@ internal enum class AddressedFaultProfile(
     GM(AddressedVehicle.ACTROS_MP3_2013,"GM · BA","*644_07_81_BA_F2_3E","*607_81_BA_F2_82",CdpActrosMp3RecordedReply.Profile.GM),
     INS(AddressedVehicle.ACTROS_MP3_2013,"INS · 15","*644_07_81_15_F2_3E","*607_81_15_F2_82",CdpActrosMp3RecordedReply.Profile.INS),
     // B 161632 / 162370 / 165488. Read list only. No follow-up detail or erase.
-    EAPU(AddressedVehicle.ACTROS_MP3_2013,"EAPU · 40 · проверен формат с одним кодом","*644_07_80_40_F2_01_3E","*607_80_40_F2_01_82",CdpActrosMp3RecordedReply.Profile.EAPU),
+    EAPU(AddressedVehicle.ACTROS_MP3_2013,"EAPU · 40","*644_07_80_40_F2_01_3E","*607_80_40_F2_01_82",CdpActrosMp3RecordedReply.Profile.EAPU),
     // Only the F186 probe and close below may be sent. List formats are archive references.
     SUSPENSION(AddressedVehicle.ACTROS_MP3_2013,"Подвеска · 91 · только связь","*644_07_81_91_F2_3E","*607_81_91_F2_82",CdpActrosMp3RecordedReply.Profile.SUSPENSION),
     FM(AddressedVehicle.ACTROS_MP3_2013,"FM · 3D · только связь","*644_07_81_3D_F2_3E","*607_81_3D_F2_82",CdpActrosMp3RecordedReply.Profile.FM);
@@ -40,19 +43,38 @@ internal enum class AddressedFaultProfile(
     fun screenCodes(raw:String)=CdpActrosMp3RecordedReply.parseAddressed(format,raw)?.codes?.map{"Код $it"}.orEmpty()
 
     val request get()=format.request
-    fun summary(raw:String,complete:Boolean=true):String? {
+    private fun listWords(raw:String):List<String>? {
         if(!canReadList)return null
         // *88 0 is a complete five-character empty reply only for a matching profile.
         val minLength=if(format.width==3)5 else 6
         if(raw.length !in minLength until CdpActrosMp3RecordedReply.LIST_BYTES || !raw.startsWith('*'))return null
         // Avoid recursive regex matching on long decimal lists.
-        if(raw.drop(1).split(' ').any{word->word.length !in 1..3 ||
-                (word.length>1 && word[0]=='0') || word.any{it !in '0'..'9'}})return null
+        val words=raw.drop(1).split(' ')
+        if(words.any{word->word.length !in 1..3 || (word.length>1 && word[0]=='0') ||
+                word.any{it !in '0'..'9'} || word.toInt()>255})return null
+        return words
+    }
+
+    // Only the envelope can be trusted here. A duplicate or unrecognised code
+    // is never a successful read and must not be reported as an empty list.
+    fun undecodableList(raw:String):Boolean {
+        val words=listWords(raw) ?: return false
+        if(words.size<=2)return false
+        val framed=when(format.width){
+            3 -> words[0]=="88" && words.size==2+3*words[1].toInt()
+            4,5 -> words[1]=="225" && words[0].toInt()==words.size && (words.size-2)%format.width==0
+            else -> false
+        }
+        return framed && CdpActrosMp3RecordedReply.parseAddressed(format,raw)==null
+    }
+
+    fun summary(raw:String,complete:Boolean=true):String? {
+        if(listWords(raw)==null)return null
         val parsed=CdpActrosMp3RecordedReply.parseAddressed(format,raw)?:return null
         if(!complete && parsed.codes.isEmpty())
             return label+"\nСеанс прерван. Отсутствие ошибок не подтверждено."
         val prefix=if(complete)"" else "Частичный результат. Сеанс не завершён.\n"
-        return label+"\n"+prefix+if(parsed.codes.isEmpty())"Блок вернул пустой список. Другие блоки не проверялись."
+        return label+"\n"+prefix+if(parsed.codes.isEmpty())"Блок вернул пустой список."
             else (if(format.width==3)"Коды HEX · " else "Коды из списка · ")+parsed.codes.joinToString(", ")+"\nАктивность кодов не определена."
     }
 }
@@ -64,7 +86,8 @@ internal object AddressedFaultRead {
 
     fun read(profile:AddressedFaultProfile,port:AutocomMetadataPort,clock:()->Long,pause:(Long)->Unit,
              active:()->Boolean,progress:(String)->Unit,precheck:Boolean=false,checkOnly:Boolean=false,
-             verifyRefusalIdle:Boolean=false,onList:(List<String>)->Unit={},onCleanRefusal:()->Unit={}):Pair<Boolean,String>{
+             verifyRefusalIdle:Boolean=false,onList:(List<String>)->Unit={},onUnrecognized:()->Unit={},
+             onCleanRefusal:()->Unit={}):Pair<Boolean,String>{
         require(!checkOnly || precheck)
         require(!verifyRefusalIdle || !checkOnly)
         if(!profile.canReadList && !checkOnly)return false to "Для этого блока доступна только проверка связи."
@@ -72,7 +95,7 @@ internal object AddressedFaultRead {
         if(PhoneAdapterCheck.from(identity)!=PhoneAdapterCheck.MATCH ||
             identity.observations.singleOrNull{it.key==BenchMetaKey.FIRMWARE}?.value!="3201")
             return false to "CDP+ 3201 не подтверждён. Опрос блока не начат."
-        val lines=mutableListOf(profile.vehicle.toString(),profile.label)
+        val lines=mutableListOf(profile.vehicle.make+" "+profile.vehicle.model,profile.label)
         var stage="проверка адаптера"
         var previous=-1L
         var attempted=false
@@ -185,17 +208,17 @@ internal object AddressedFaultRead {
             if(supply==null)supply=java.lang.String.format(java.util.Locale.ROOT,"%.2f В",s.centivolts/100.0)
             return s
         }
-        // Only an explicit refusal followed by exact close and two idle
-        // status observations can allow the batch to advance. No timeout,
-        // pending or malformed reply is eligible.
-        fun verifyIdleAfterRefusal() {
+        // A skipped block needs two idle observations after a confirmed close
+        // or explicit open rejection. No timeout or ambiguous frame qualifies.
+        fun verifyIdleAfterSkip(openRejected:Boolean=false) {
             if(!verifyRefusalIdle)return
-            stage="контроль освобождения после отказа"
+            stage="контроль освобождения адаптера"
             if(status().busy)return
             quiet(900)
             if(status().busy)return
             check(ready() && port.available()==0 && ready())
-            lines.add("Отказ сохранён. Закрытие и свободный адаптер подтверждены.")
+            if(openRejected)attempted=false
+            lines.add(if(openRejected)"Открытие отклонено. Адаптер свободен." else "Закрытие и свободный адаптер подтверждены.")
             onCleanRefusal()
         }
         try {
@@ -216,12 +239,16 @@ internal object AddressedFaultRead {
                 attempted=true
                 val open=exchange(plan.opening,5000)
                 if(open!="*2"){
-                    if(open=="*!")probe="отказ при открытии"
+                    if(open=="*!"){
+                        probe="отказ при открытии"
+                        verifyIdleAfterSkip(true)
+                    }
                     return stop(if(open=="*!")"Отказ адаптера" else "Открытие не подтверждено")
                 }
                 openedMs=elapsedMs
                 quiet(2900)
                 var first:String?=null
+                var differentProbe=false
                 for(i in 1..plan.copies){
                     stage=plan.labels[i]
                     progress(lines.plus(stage).joinToString("\n"))
@@ -232,14 +259,19 @@ internal object AddressedFaultRead {
                         lines.add("$stage · отказ адаптера")
                         stage=plan.labels[plan.copies+1]
                         attempted=exchange(plan.closing,3500)!="*1"
-                        if(!attempted)verifyIdleAfterRefusal()
+                        if(!attempted)verifyIdleAfterSkip()
                         return stop(if(attempted)"Нет подтверждения" else "Предварительный сеанс закрыт")
                     }
                     if(!plan.accepts(raw))return stop(if(raw=="*255")"Нет итогового ответа" else "Ответ не соответствует запросу")
-                    if(first!=null && raw!=first)return stop("Ответы блока различаются")
+                    if(first!=null && raw!=first){
+                        if(!verifyRefusalIdle || profile!=AddressedFaultProfile.MR || plan.copies!=2 || i!=2)
+                            return stop("Ответы блока различаются")
+                        differentProbe=true
+                    }
                     first=raw
                 }
-                probe="блок ответил"
+                probe=if(differentProbe)"Ответы блока различаются" else "блок ответил"
+                if(differentProbe)onUnrecognized()
                 stage=plan.labels[plan.copies+1]
                 if(exchange(plan.closing,3500)!="*1")return stop("Нет подтверждения")
                 attempted=false
@@ -251,6 +283,11 @@ internal object AddressedFaultRead {
                 if(status().busy)return stop("Адаптер занят")
                 check(ready() && port.available()==0 && ready())
                 lines.add("Предварительный опрос завершён")
+                if(differentProbe){
+                    lines.add("Ответы блока различаются. Список не запрашивался. Сеанс закрыт, адаптер свободен.")
+                    onCleanRefusal()
+                    return finish(false)
+                }
                 if(checkOnly){
                     lines.add("Блок ответил. Сеанс закрыт, адаптер свободен. Список ошибок не запрашивался.")
                     return finish(true)
@@ -260,6 +297,7 @@ internal object AddressedFaultRead {
             stage="открытие"
             val ack=exchange(profile.opening,5000)
             if(ack!="*2"){
+                if(ack=="*!")verifyIdleAfterSkip(true)
                 lines.add(if(ack=="*!")"Адаптер отказал при открытии." else "Открытие не подтверждено.")
             }else{
                 if(!precheck)openedMs=elapsedMs
@@ -273,21 +311,25 @@ internal object AddressedFaultRead {
                     val reply=exchange(profile.request,3500)
                     val summary=profile.summary(reply)
                     decoded=summary!=null
+                    val unreadable=verifyRefusalIdle && !decoded && profile.undecodableList(reply)
                     listState=when {
                         decoded -> "получен"
                         reply=="*!" -> "отказ адаптера"
+                        unreadable -> "записи не расшифрованы"
                         else -> "нет подтверждения"
                     }
-                    if(decoded)listReply=reply else lines.add(when(reply){
-                        "*!"->"Адаптер отказал при чтении списка."
-                        "*255"->"Получен промежуточный ответ. Итог неизвестен."
+                    if(decoded)listReply=reply else lines.add(when{
+                        reply=="*!"->"Адаптер отказал при чтении списка."
+                        reply=="*255"->"Получен промежуточный ответ. Итог неизвестен."
+                        unreadable->"Список получен, записи не расшифрованы. Сохраните журнал."
                         else->"Формат списка не подтверждён. Сохраните журнал."
                     })
+                    if(unreadable)onUnrecognized()
                     // Never write on ambiguous input or after a pending response.
-                    if(decoded || reply=="*!"){
+                    if(decoded || reply=="*!" || unreadable){
                         stage="завершение"
                         closed=exchange(profile.closing,3500)=="*1"
-                        if(closed && reply=="*!")verifyIdleAfterRefusal()
+                        if(closed && !decoded)verifyIdleAfterSkip()
                     }
                 }
             }
