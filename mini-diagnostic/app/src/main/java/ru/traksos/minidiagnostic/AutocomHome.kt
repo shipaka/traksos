@@ -1227,15 +1227,23 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }
         fun skip(reason:String,note:String)=logUnsent(vehicle,reason,note,target)
         if(!foreground)return skip("NOT_FOREGROUND","Чтение прервано.")
-        if(adapterKind!=MiniAdapterKind.AUTOCOM || !allowed() || currentHealth()!=MiniBluetoothHealth.READY ||
-            selected?.let{CdpAdapterDiscovery.hint(runCatching{it.name}.getOrNull())!=CdpFamilyHint.UNKNOWN}!=true ||
-            ownedLink.phase==MiniSppPhase.CONNECTING)
-            return skip("ADAPTER_NOT_READY","Подключите Autocom и повторите чтение.")
-        if(plan is MiniAutoRead.Blocked){
-            val note=if(vehicle.make=="Mercedes-Benz" && vehicle.model in listOf("Actros","Actros 3") && vehicle.year==2013)
-                "Уточните модель. Если у вас Actros MP3, выберите его в списке машин."
-            else "Для этой машины подключение пока не подтверждено. Запросы не отправлены."
-            return skip(plan.reason,note)
+        val refusal=plan.preflight {
+            adapterKind==MiniAdapterKind.AUTOCOM && allowed() && currentHealth()==MiniBluetoothHealth.READY &&
+                selected?.let{CdpAdapterDiscovery.hint(runCatching{it.name}.getOrNull())!=CdpFamilyHint.UNKNOWN}==true &&
+                ownedLink.phase!=MiniSppPhase.CONNECTING
+        }
+        if(refusal!=null){
+            val note=when {
+                refusal=="ADAPTER_NOT_READY" -> "Подключите Autocom и повторите чтение."
+                refusal=="NO_EXACT_BLOCK" || refusal=="BLOCK_REQUIRED" ->
+                    "Для выбранного блока нет точного профиля. Запрос не отправлен."
+                vehicle.make=="Mercedes-Benz" && vehicle.model in listOf("Actros","Actros 3") && vehicle.year==2013 ->
+                    "Уточните модель. Если у вас Actros MP3, выберите его в списке машин."
+                refusal=="NO_EXACT_BINDING" ->
+                    "Марка есть в каталоге, но для выбранной машины подключение не определено. Запросы не отправлены."
+                else -> "Для этой машины подключение пока не подтверждено. Запросы не отправлены."
+            }
+            return skip(refusal,note)
         }
         if((sppOpened || ownedLink.phase==MiniSppPhase.CONNECTED) && !disconnectLink())
             return skip("LINK_CLOSE_FAILED","Не удалось завершить предыдущее подключение.")

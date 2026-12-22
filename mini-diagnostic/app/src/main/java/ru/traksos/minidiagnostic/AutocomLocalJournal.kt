@@ -124,7 +124,8 @@ internal class AutocomLocalJournal(private val directory:File) {
         val session=createSession("addressedblocked",wallTime,monotonic)
         val label=listOf(vehicle.make,vehicle.model,vehicle.year.toString(),block?:"ALL").joinToString(" / ")
         val count=MiniAutoRead.candidates(vehicle.make)
-        return session.finish("NOT_ATTEMPTED","$reason HD_CLUES=$count $label")
+        val scope=vehicle.system?.let { " SYSTEM="+it.name }.orEmpty()
+        return session.finish("NOT_ATTEMPTED","$reason HD_CLUES=$count $label$scope")
     }
     /** Records a selection that was not sent to the adapter. No local vehicle alias is needed. */
     @Synchronized fun recordUnsupportedSelection(
