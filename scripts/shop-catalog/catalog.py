@@ -101,7 +101,7 @@ def prepare(folder):
         cat = category(name)
         counts[cat] += 1
         # Keep page-level provenance in CSV but batch by document for the admin API.
-        if brand in ('MARSHALL', 'ERQO', 'Eurosanparts') and urlsplit(url).fragment.startswith('page='):
+        if brand in ('MARSHALL', 'ERQO', 'Eurosanparts', 'ALP', 'VTP') and urlsplit(url).fragment.startswith('page='):
             url = url.split('#', 1)[0]
         grouped[brand, url].append(dict(brand=brand, article=article, name=name, category=cat))
     batches = []
