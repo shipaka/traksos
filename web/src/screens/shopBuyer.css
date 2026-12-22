@@ -339,3 +339,11 @@ main.shop-buyer .journey-upload .journey-file input[type=file]{
 main.shop-buyer .journey-zoom[aria-expanded=true]{outline:2px solid #1d997e;outline-offset:2px;border-radius:14px}
 main.shop-buyer .shop-identity>div,.journey-order .stack,.journey-line-title strong{min-width:0}
 main.shop-buyer .journey-order :is(summary,.btn){min-height:46px}
+
+.shop-buyer .shop-quote .shop-identity {grid-template-columns:76px minmax(0,1fr);align-items:center}
+.shop-buyer .shop-quote .parts-art {width:76px}
+.shop-buyer .shop-quote .shop-identity b {display:block;margin:4px 0}
+.shop-buyer .shop-quote .shop-buy {border-top:1px solid #e6ecf2;padding-top:12px;margin-top:8px}
+.shop-buyer .shop-quote .shop-buy strong {font-size:22px;letter-spacing:-.4px}
+.shop-buyer .shop-quote .quote-kind {font-weight:650;font-size:13px;color:#1c6680}
+.shop-buyer .shop-quote button {min-height:44px}

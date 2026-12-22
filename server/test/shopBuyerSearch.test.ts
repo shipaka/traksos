@@ -47,5 +47,19 @@ test('shop ranks full articles before text matches and filters stock before pagi
     assert.equal((await find('')).total,3);
     ok(await review('remove',ok(await review('preview')).revision));
     assert.equal((await find(scope)).total,0);
+    const oe=ok(await t.api('POST','/api/admin/shop/products',{name:'Задняя фара',article:'OE-87304',stock:1,
+      category:'light',brand:'КамАЗ',price:210000,active:true},admin.token));
+    const exact=async(extra='')=>ok(await t.api('GET','/api/shop/search?category=light&q=OE87304'+extra,undefined,client.token));
+    ok(await t.api('POST','/api/admin/shop/products/'+oe.id+'/analogs',
+      {analogId:first.items[0].id,source:'Тест каталога',verified:true},admin.token));
+    assert.equal((await exact()).total,2);
+    assert.equal((await exact('&'+scope)).total,0);
+    const mark=(action:string,revision?:string)=>t.api('POST','/api/admin/shop/fitments',
+      {...body,productIds:[oe.id],original:true,action,revision,evidence:'Учебный заводской номер'},admin.token);
+    ok(await mark('confirm',ok(await mark('preview')).revision));
+    assert.equal(ok(await mark('preview')).current[0].is_original,true);
+    assert.equal((await exact('&'+scope)).total,1);
+    ok(await mark('remove',ok(await mark('preview')).revision));
+    assert.equal((await exact('&'+scope)).total,0);
   }finally{await t.close();}
 });

@@ -130,6 +130,22 @@ export const createAutokontinentReader = (authFile?: string, fetcher: typeof fet
         return { partId, article: partCode, brand: field(row.brand_name, 120), description: field(row.part_descr, 500) };
       });
     },
+    async withCrosses(partId:string){
+      if(!validAutokontinentPartId(partId))throw new TypeError('invalid_part_id');
+      const rows=await get('search/price',{part_id:partId,show_cross:'true'});
+      return rows.flatMap(raw=>{
+        const row=record(raw);
+        const item=id(row.part_id), article=field(row.part_code,100), brand=field(row.brand_name,120);
+        const name=field(row.part_name,300),currency=field(row.currency_name,20);
+        if(!item||!article||!validAutokontinentArticle(article)||!brand||!name||!currency||
+          !id(row.warehouse_id)||id(row.package)!=='1'||!['RUB','RUR','РУБ','РУБ.','₽'].includes(currency.toUpperCase()))return [];
+        if(!/^[1-9]\d{0,8}$/.test(String(row.quantity)))return [];
+        let cost:number;
+        try{cost=Math.round(Number(purchasePrice(row.price))*100);}catch{return [];}
+        if(!cost)return [];
+        return [{partId:item,article,brand,name,cost}];
+      });
+    },
     async offers(partId: string) {
       if (!validAutokontinentPartId(partId)) throw new TypeError('invalid_part_id');
       const rows = await get('search/price', { part_id: partId, show_cross: 'false' });
@@ -150,4 +166,4 @@ export const createAutokontinentReader = (authFile?: string, fetcher: typeof fet
   };
 };
 
-export type AutokontinentReader = ReturnType<typeof createAutokontinentReader>;
+export type AutokontinentReader = Pick<ReturnType<typeof createAutokontinentReader>,'search'|'offers'>;

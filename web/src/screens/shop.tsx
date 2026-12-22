@@ -250,6 +250,29 @@ function matchSection(key:string,title:string,input:string){
   return cleanSection(input).split(/\s+/).every(word=>text.includes(word));
 }
 
+type LivePart={brand:string;article:string;name:string;price:number;category:string;original:boolean;oeBrand:string;oeArticle:string};
+function LivePartCard({part}:{part:LivePart}){
+  const [copy,setCopy]=useState('');
+  return <article className="card shop-result shop-quote">
+    <div className="shop-identity">
+      <CategoryArt item={part.category}/>
+      <div>
+        <span className="quote-kind">{part.original?'Оригинал':'Аналог для '+part.oeBrand+' '+part.oeArticle}</span>
+        <b>{part.name}</b>
+        <div className="note">{part.brand} · {part.article}</div>
+      </div>
+    </div>
+    <div className="shop-heading shop-buy">
+      <strong>{rub(part.price)}</strong>
+      <button type="button" className="btn ghost small" onClick={async()=>{
+        try{await navigator.clipboard.writeText(part.brand+' '+part.article);setCopy('Скопировано');}
+        catch{setCopy(part.brand+' '+part.article);}
+      }}>Скопировать номер</button>
+    </div>
+    <span className="note" role="status">{copy||(part.original?'Есть на складе':'Перед заказом сверьте комплектацию')}</span>
+  </article>;
+}
+
 function OfferHint({state,failed,loading}:{state?:string;failed:boolean;loading:boolean}){
   if(!state&&!failed&&!loading)return null;
   return <span className="note" role="status">{loading?'Проверяем склад поставщика…':
@@ -565,6 +588,8 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
   const openGroup=(id:string)=>{setSectionTerm('');setGroupId(id);setCat('all');setPanel('catalog');setTerm('');setDebouncedTerm('');setPage(0);};
   const topOfCatalog=()=>requestAnimationFrame(()=>window.scrollTo({top:0,behavior:'instant'}));
   const {visible:items,pending,uncertain}=pricedPage(pageRows,remoteEnabled,supply.data?.offers);
+  const quotes:LivePart[]=scoped&&safeSearch&&search.data?.oeMode?search.data.quotes??[]:[];
+  const found=items.length+quotes.length;
   const checking=pending&&!supply.error;
   const retryPrices=!!offerIds&&(!!supply.error||uncertain);
   return (
@@ -673,9 +698,17 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
       </section>}
       <div className="shop-heading shop-results" ref={results}>
         <strong role="status">{term!==debouncedTerm?'Ищем…':safeSearch&&search.data?
-          (lab?'Устройства':cat==='all'?'Товары':d.categories[cat])+(checking?'':' · '+items.length):'Подбор деталей'}</strong>
+          (lab?'Устройства':cat==='all'?'Товары':d.categories[cat])+(checking?'':' · '+found):'Подбор деталей'}</strong>
         {(term||filtered)&&<button className="btn ghost small" onClick={()=>{clearFilters();chooseJargon('');}}>Сбросить поиск</button>}
       </div>
+      {scoped&&safeSearch&&readyForSearch&&cat!=='all'&&!search.data&&!search.error&&<div className="card" role="status">
+        <strong>Ищем оригиналы и аналоги для вашей техники…</strong>
+        <progress style={{width:'100%',accentColor:'#ef6728'}} aria-label="Подбор предложений"/>
+      </div>}
+      {search.data?.supplierFailed&&<div className="card" role="status">
+        <span>Не все цены удалось получить.</span>
+        <button className="btn ghost small" type="button" onClick={search.reload}>Повторить запрос</button>
+      </div>}
       {checking&&<div className="card" role="status"><strong>Проверяем цены и наличие…</strong><progress style={{width:'100%',accentColor:'#ef6728'}} aria-label="Проверка цен"/></div>}
       {retryPrices&&<div className="card" role="status">
         <span>{items.length?'Часть цен не удалось проверить.':'Не удалось проверить цены. Попробуйте ещё раз.'}</span>
@@ -695,13 +728,14 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
           </div>)}
         </div>
       ) : !search.data ? <><Loading error={search.error} />
-        {search.error&&<button className="btn ghost small" onClick={search.reload}>Повторить поиск</button>}</> : !items.length ? checking||retryPrices?null: (
+        {search.error&&<button className="btn ghost small" onClick={search.reload}>Повторить поиск</button>}</> : !found ? checking||retryPrices||search.data.supplierFailed?null: (
         <div className="empty">{search.data.total>search.data.limit?'На этой странице предложений с ценой нет. Проверьте соседнюю страницу.':scoped?'Для этой техники предложений с подтверждённой ценой пока нет.':'По запросу нет предложений с подтверждённой ценой.'}
           {filtered?<button className="btn small" onClick={clearFilters}>Искать без фильтров</button>
             :term&&<p>Попробуйте одно слово, например «фонарь», или введите номер детали.</p>}
         </div>
       ) : (
         <div className="shop-products">
+          {quotes.filter(x=>x.original).map(p=><LivePartCard key={JSON.stringify([p.brand,p.article])} part={p}/>)}
           {items.map((p: any) => (
             <article key={p.id} className="card shop-result">
               <div className="shop-identity">
@@ -749,6 +783,7 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
               </div>
             </article>
           ))}
+          {quotes.filter(x=>!x.original).map(p=><LivePartCard key={JSON.stringify([p.brand,p.article])} part={p}/>)}
         </div>
       )}
       {safeSearch && search.data && search.data.total > search.data.limit && (
@@ -989,7 +1024,7 @@ function HistoryAnalogs({ productId, add }: { productId: string; add: (id: strin
     <span className="note">Внимание: взаимозаменяемость артикула не гарантирует применяемость к конкретной машине. Проверьте VIN и агрегат.</span>
     {a.data.items.map((p: any) => <div key={p.id} className="card journey-analog">
       <div className="shop-identity"><CatalogThumb product={p}/><b>{p.name}</b></div>
-      <span className="note">{[p.brand, p.article, p.analogSource].filter(Boolean).join(' · ')}</span>
+      <span className="note">{[p.brand, p.article].filter(Boolean).join(' · ')}</span>
       <div className="between"><b>{rub(p.price)}</b><button className="btn small" onClick={() => add(p.id)}>В корзину</button></div>
     </div>)}
   </div>;
@@ -1807,12 +1842,13 @@ function AdminTechnicalSpecs({productId,identityDirty}:{productId:string;identit
 
 /** Internal procurement mapping: supplier SKUs never appear in public product cards. */
 function FitmentEditor({productId}:{productId:string}){
+  const [original,setOriginal]=useState(false);
   const [kind,setKind]=useState('vehicle'),[id,setId]=useState(''),[evidence,setEvidence]=useState('');
   const [preview,setPreview]=useState<any>(null);
   const {busy,run}=useAction();
   async function submit(action:'preview'|'confirm'|'remove'){
     const result=await run(()=>post('/api/admin/shop/fitments',{
-      action,target:{kind,id:id.trim()},productIds:[productId],
+      action,original,target:{kind,id:id.trim()},productIds:[productId],
       ...(action==='preview'?{}:{revision:preview.revision,evidence:evidence.trim()})
     }),action==='preview'?null:'Применяемость обновлена');
     setPreview(action==='preview'?result:null);
@@ -1825,11 +1861,13 @@ function FitmentEditor({productId}:{productId:string}){
       <option value="vehicle">Автомобиль</option><option value="trailer">Прицеп</option>
     </select>
     <input className="field" disabled={busy} placeholder="ID карточки техники" value={id} onChange={e=>{setId(e.target.value);setPreview(null);}}/>
+    <label><input type="checkbox" checked={original} disabled={busy} onChange={e=>{setOriginal(e.target.checked);setPreview(null);}}/> Заводской номер именно этой техники</label>
+    <p className="note">Отмечайте только оригинал. По нему магазин запросит цены и замены.</p>
     <button className="btn small ghost" type="button" disabled={busy||!id.trim()} onClick={()=>submit('preview')}>Сверить карточки</button>
     {preview&&<>
       <b>{preview.vehicle} · {preview.vinEnd?'VIN …'+preview.vinEnd:'VIN не указан'}</b>
       <span>{preview.products[0].name} · {preview.products[0].brand} · {preview.products[0].article}</span>
-      <span>{preview.current.length?'Подтверждено · '+preview.current[0].evidence:'Ещё не подтверждено'}</span>
+      <span>{preview.current.length?(preview.current[0].is_original?'Оригинал · ':'Подтверждено · ')+preview.current[0].evidence:'Ещё не подтверждено'}</span>
       <input className="field" value={evidence} maxLength={400} placeholder="Источник сверки или причина отмены" onChange={e=>setEvidence(e.target.value)}/>
       <button className="btn small" type="button" disabled={busy||evidence.trim().length<3} onClick={()=>submit('confirm')}>Подтверждаю точную совместимость</button>
       {!!preview.current.length&&<button className="btn ghost small" type="button" disabled={busy||evidence.trim().length<3} onClick={()=>submit('remove')}>Снять подтверждение</button>}

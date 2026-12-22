@@ -40,7 +40,7 @@ export async function matchedIds(q:Queryable,t:ShopTarget,ids:string[],lock=fals
 export async function reviewShopFitment(db:Db,user:AuthUser,body:unknown){
   if(!user.roles.includes('admin'))throw forbidden();
   const b=parse(z.object({target,productIds:z.array(uuid).min(1).max(100),
-    action:z.enum(['preview','confirm','remove']),revision:z.string().length(64).optional(),
+    original:z.boolean().default(false),action:z.enum(['preview','confirm','remove']),revision:z.string().length(64).optional(),
     evidence:z.string().trim().min(3).max(400).optional()}).strict(),body);
   const ids=[...new Set(b.productIds)].sort();
   const col=fitColumn(b.target);
@@ -51,20 +51,20 @@ export async function reviewShopFitment(db:Db,user:AuthUser,body:unknown){
     const products=await q.query<{id:string;name:string;brand:string;article:string;version:string}>(
       'select id,name,brand,article,xmin::text as version from shop_products where id=any($1::uuid[]) order by id for update',[ids]);
     if(products.length!==ids.length)throw notFound('Товар не найден');
-    const current=await q.query(`select product_id,evidence,reviewed_at from shop_fitments where ${col}=$1 and product_id=any($2::uuid[]) order by product_id for update`,[b.target.id,ids]);
+    const current=await q.query(`select product_id,is_original,evidence,reviewed_at from shop_fitments where ${col}=$1 and product_id=any($2::uuid[]) order by product_id for update`,[b.target.id,ids]);
     const specs=await q.query('select product_id,attributes from shop_product_technical_specs where product_id=any($1::uuid[]) order by product_id',[ids]);
-    const revision=createHash('sha256').update(JSON.stringify([b.target,v.version,products,specs,current])).digest('hex');
+    const revision=createHash('sha256').update(JSON.stringify([b.target,b.original,v.version,products,specs,current])).digest('hex');
     if(b.action==='preview')return {revision,vehicle:[v.brand,v.model,v.year].filter(Boolean).join(' '),
       vinEnd:v.vin?String(v.vin).slice(-6):null,products,current,specs};
     if(!b.evidence||b.revision!==revision)throw conflict('fitment_changed','Повторите сверку карточек и укажите источник');
     await q.query(`delete from shop_fitments where ${col}=$1 and product_id=any($2::uuid[])`,[b.target.id,ids]);
     if(b.action==='confirm'){
       if(products.some(p=>!p.article?.trim()||!p.brand?.trim()))throw bad('missing_identity','Заполните бренд и артикул каждой детали');
-      await q.query(`insert into shop_fitments(${col},product_id,evidence,reviewed_by)
-        select $1,id,$3,$4 from unnest($2::uuid[]) as parts(id)`,[b.target.id,ids,b.evidence,user.id]);
+      await q.query(`insert into shop_fitments(${col},product_id,evidence,reviewed_by,is_original)
+        select $1,id,$3,$4,$5 from unnest($2::uuid[]) as parts(id)`,[b.target.id,ids,b.evidence,user.id,b.original]);
     }
     await q.query('insert into audit_log(actor_id,action,target,data) values ($1,$2,$3,$4)',
-      [user.id,'shop.fitment_'+b.action,b.target.id,{kind:b.target.kind,ids,evidence:b.evidence}]);
+      [user.id,'shop.fitment_'+b.action,b.target.id,{kind:b.target.kind,ids,original:b.original,evidence:b.evidence}]);
     return {ok:true,count:ids.length};
   });
 }

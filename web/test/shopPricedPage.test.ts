@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {pricedPage} from './shopPricedPage.ts';
+import {pricedPage} from '../src/shopPricedPage.ts';
 const own={id:'own',price:100,inStock:true}, supplier={id:'part',price:200};
 const rows=[own,supplier,{id:'zero',price:0},{id:'invalid',price:NaN}];
 test('local stock and unpriced rows never trigger external requests',()=>{
