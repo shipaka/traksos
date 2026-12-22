@@ -37,6 +37,7 @@ internal fun BluetoothReadingHistory(journal:AutocomLocalJournal,revision:Long,e
                         "j1939pilot"->"J1939"
                         "mp3snapshot"->"Actros MP3"
                         "scaniaS6"->"Scania"
+                        "wabcoTebs"->"WABCO TEBS E"
                         "knorrTebs"->"Knorr TEBS"
                         "addressedblocked"->"Не опрашивался"
                         else->return@mapNotNull null

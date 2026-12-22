@@ -12,7 +12,7 @@ final class KnorrRead {
             "*100".equals(link.ask("*605_K_100_4F0_FA_3E_FF_FF_FF_FF_FF_FF")) &&
             "*2".equals(link.ask("*606_T"));
     }
-    private static boolean idle(Link link){return link.ask("*203").matches("\\*0 [0-9]{4}");}
+    static boolean idle(Link link){return link.ask("*203").matches("\\*0 [0-9]{4}");}
     // A compatible envelope is a candidate only. Do not assign a model from its suffix.
     static boolean candidate(String reply){
         byte[] suffix=ScaniaS6.payload(reply,"*98 0 0 9 2 ");
@@ -24,13 +24,8 @@ final class KnorrRead {
     }
     static String read(Link link,List<Integer> values,Runnable variant){
         if(!values.isEmpty())throw new IllegalArgumentException();
-        ScaniaS6.AdapterIdentity adapter=new ScaniaS6.AdapterIdentity();
-        for(int i=0;i<2;i++){
-            if(!idle(link))return "BUSY";
-            if(i==0 && !"*CDP+".equals(link.ask("*20A")))return "ADAPTER";
-            if(!adapter.accepts(link.ask("*200")) || !"*3201".equals(link.ask("*201")) ||
-               !"*128".equals(link.ask("*60b")) || !"*121".equals(link.ask("*60bc")))return "ADAPTER";
-        }
+        String ready=TrailerIso7638.prepare(link);
+        if(!"READY".equals(ready))return ready;
         if(!setup(link))return "SETUP_UNCONFIRMED";
         String id=link.ask("*608_22_00_00");
         if(!"*1".equals(link.ask("*607_82")))return "CLOSE_UNCONFIRMED";
