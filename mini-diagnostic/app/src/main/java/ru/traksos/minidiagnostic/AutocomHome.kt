@@ -2805,7 +2805,7 @@ private fun SorlTrailerPanel(enabled:Boolean){
     AlertDialog(onDismissRequest={show=false},title={Text("SORL · прицеп")},
         text={Column(Modifier.verticalScroll(rememberScrollState())){
             Text("Без отправки команд. Выберите источник данных.")
-            listOf("ABS · запись K-line","ABS · экран тестера 36302900020","TABS+RSS и TEBS").forEachIndexed{i,label->
+            listOf("ABS · запись K-line","ABS · экран тестера 36302900020","TABS+RSS и TEBS","Autocom · журнал TX/RX").forEachIndexed{i,label->
                 TextButton(onClick={mode=i},enabled=mode!=i){Text(label)}
             }
             when(mode){
@@ -2824,6 +2824,11 @@ private fun SorlTrailerPanel(enabled:Boolean){
                         val found=SorlTrailerTesterReference.lookup(tx.trim())
                         Text(if(found==null)"Нет точного совпадения." else "${found.component}\n${found.condition}")
                     }
+                }
+                3 -> {
+                    Text("Вставьте журнал одного адаптера. Каждая строка начинается с TX или RX и пробела. Проверяются соседние пары 13/53, 17/57 и 18/58. Адрес запроса не подтверждает, кто ответил.")
+                    OutlinedTextField(tx,{tx=it.take(32769)},label={Text("Журнал обмена")},maxLines=5)
+                    if(tx.isNotBlank())Text(remember(tx){SorlTrailerReview.transcript(tx)})
                 }
                 else -> Text("35503100090 · TABS+RSS 4S/2M.\n35682030050 · в каталоге поставщика указан TEBS.\n35682030020 · ремонтный корпус WABCO TEBS E, по нему нельзя определить ЭБУ.\n\nКоманды чтения через ISO 7638 для этих вариантов не подтверждены.")
             }

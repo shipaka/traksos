@@ -43,3 +43,34 @@ class SorlTrailerReviewTest {
         assertTrue("Повтор" in SorlTrailerReview.review(tx,frame("88 F1 33 58 02 AB CD 01 AB CD 08")))
     }
 }
+
+class TrailerKwpArchiveTest {
+    @Test fun physicalAndBareUseDifferentAddressLabels(){
+        val text=SorlTrailerReview.transcript("""
+TX *608_83_BA_F2_13_FF_FF
+RX *83 1 171 205
+TX *608_17_FF_FF
+RX *87 1 12 13 14
+TX *608_80_40_F2_04_18_02_FF_FF
+RX *88 1 18 52 5
+""")
+        assertTrue("адрес запроса BA" in text && "ABCD" in text)
+        assertTrue("без адреса" in text && "0C0D · статус 0E" in text)
+        assertTrue("адрес запроса 40" in text && "1234 · статус 05" in text)
+    }
+    @Test fun observedLayoutsAreNotStandardTriples(){
+        for(n in 9..10){
+            val text=SorlTrailerReview.transcript("TX *608_17_FF_FF\nRX *87 1"+" 0".repeat(n))
+            assertTrue("$n байт" in text)
+            assertFalse("нет записей" in text)
+        }
+    }
+    @Test fun brokenPairsCannotBeClean(){
+        for(raw in listOf("TX *608_17_FF_FF\nRX *88 0",
+            "TX *608_17_FF_FF\nобрыв\nRX *87 0",
+            "TX *608_80_40_F2_03_18_02_FF_FF\nRX *88 0",
+            "TX *608_17_FF_FF\nRX *87 0 0",
+            "TX *608_17_FF_FF\nRX *127 23 120"))
+            assertFalse("нет записей" in SorlTrailerReview.transcript(raw))
+    }
+}
