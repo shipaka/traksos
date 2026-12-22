@@ -375,17 +375,37 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                 val values=mutableListOf<Int>()
                 var variantId=false
                 val state=try{
-                    KnorrRead.read({cmd->ask(cmd)},values){
+                    report("Knorr TEBS · проверяем адаптер")
+                    KnorrRead.read({cmd->ask(cmd)},values,{
                         variantId=true
                         session.event("KNORR_ID_VARIANT")
-                    }
+                    },object:KnorrRead.Live{
+                        override fun pause(millis:Int,identifying:Boolean){
+                            report(if(identifying)"Knorr TEBS · подготовка к идентификации"
+                                else "Knorr TEBS · проверяем готовность к чтению")
+                            val until=SystemClock.elapsedRealtime()+millis
+                            while(true){
+                                check(current() && port.connected() && port.available()==0)
+                                val remaining=until-SystemClock.elapsedRealtime()
+                                if(remaining<=0)break
+                                Thread.sleep(minOf(remaining,25L))
+                            }
+                        }
+                        override fun row(index:Int,value:Int){
+                            session.event("KNORR_RECORD_"+index+"_VALUE_"+value)
+                            report("Knorr TEBS · получено записей: "+index+
+                                "\nЧтение продолжается. Значения без расшифровки: "+values.joinToString())
+                        }
+                    })
                 }catch(e:Exception){
                     if(e.message=="SCANIA_NO_FRAME")"NO_FRAME" else "INTERRUPTED"
                 }
                 session.event("KNORR_"+state)
-                values.forEachIndexed{i,v->session.event("KNORR_RECORD_"+(i+1)+"_VALUE_"+v)}
                 val note=when(state){
-                    "COMPLETE" -> "Список получен"
+                    "COMPLETE" -> "Список получен · записей: "+values.size
+                    "NO_FRAME" -> "Нет полного ответа. Чтение прервано."
+                    "SETUP_UNCONFIRMED" -> "Адаптер не подтвердил настройку канала."
+                    "CLOSE_UNCONFIRMED" -> "Завершение сеанса не подтверждено."
                     "EMPTY_MARKER" -> "Блок вернул признак конца списка без записей"
                     "ACCESS_DENIED","SESSION_REFUSED","REFUSED" -> "Блок отказал в чтении. Может требоваться авторизация."
                     "ID_UNKNOWN" -> "Исполнение блока не подтверждено"
