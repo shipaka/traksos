@@ -211,4 +211,48 @@ class MiniFamilyRoutesTest {
         }
         assertEquals(2,routes.faults().size)
     }
+
+    @Test fun allSharedAddressesKeepTheThreeAmbiguousSimPairs(){
+        val ids="10 11 18 20 21 22 23 24 26 28 30 40 41 50 51 52 53 60 61 62 63 80 98 A0 A1 A2 C0 E6 EE".split(" ")
+        for(id in ids){
+            val start=open.replace("10F2",id+"F2").replace("F210","F2"+id)
+            pair(start+"19_02_01","*89 2 255 1 2 3 1")
+            pair("*607","*1")
+            val result=routes.faults().last()
+            assertTrue("18DAF2$id" in result && "активная" in result && "закрытие TX" in result)
+            assertEquals(id in listOf("28","51","52"),"SIM 1/2" in result)
+        }
+        assertEquals(29,routes.faults().size)
+        assertEquals(3,routes.faults().count{"SIM 1/2" in it})
+    }
+    @Test fun maskedListNeedsIntersectingSupportAndStatus(){
+        pair(open+"19_02_00",uds)
+        pair(open+"19_02_01",uds)
+        pair(open+"19_02_08","*89 2 1")
+        assertTrue(routes.faults().isEmpty())
+        pair(open+"22_F1_90","*98 241 144 65")
+        pair("*608_19_02_08",uds)
+        assertTrue("сохранённая" in routes.faults().single())
+    }
+    @Test fun allSixteenManOpeningsMatchOnlyTheirOwnListFormat(){
+        val short="10 21 38 9A 9C A8 FB 14 2D D0 61".split(" ")
+        val longIds="20 98 31 1B 2C".split(" ")
+        for(id in short+longIds){
+            val start=when{
+                id=="61" -> "*64B_03_83_61_F0_30_3E_01"
+                id in short -> "*64B_03_81_${id}_F0_3E"
+                else -> "*64B_03_80_${id}_F0_01_3E"
+            }
+            val compact=manList.replace("_10_","_${id}_")
+            val extended="*608_80_${id}_F0_04_18_02_FF_FF"
+            pair(start,"*2")
+            pair(if(id in short)extended else compact,"*88 0")
+            pair(start,"*2")
+            pair(if(id in short)compact else extended,"*88 1 3 13 229")
+            pair(if(id in short)manEnd.replace("_10_","_${id}_") else "*607_80_${id}_F0_01_82","*1")
+            val result=routes.faults().last()
+            assertTrue("поле $id" in result && "030D/E5" in result && "закрытие TX" in result)
+        }
+        assertEquals(16,routes.faults().size)
+    }
 }

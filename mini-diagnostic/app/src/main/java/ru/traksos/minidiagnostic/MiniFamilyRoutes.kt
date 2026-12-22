@@ -115,8 +115,8 @@ internal class MiniFamilyRoutes {
             val key=man[cmd]
             if(key!=null){
                 val parts=cmd.split('_')
-                if(line=="*2" && parts[2] in setOf("80","81"))
-                    state.chain=Chain("MAN · $key · поле ${parts[3]}",q.frame,parts[3],parts[2])
+                if(line=="*2" && parts[2] in setOf("80","81","83"))
+                    state.chain=Chain("MAN · $key · поле ${parts[3]}",q.frame,parts[3],if(parts[2]=="83")"81" else parts[2])
                 route("MAN · $key · "+if(line=="*2")"открытие принято адаптером" else "открытие не подтверждено")
                 return
             }
@@ -130,13 +130,19 @@ internal class MiniFamilyRoutes {
                 "82" -> "Профиль Volvo · SEM"
                 else -> "Volvo / Renault Trucks · "+(shared[address] ?: return)
             }
-            val label="$family · 18DAF2$address"
+            val variant=when(address){
+                "28","51","52" -> " · SIM 1/2 не различены"
+                "10" -> " · версия двигателя не определена"
+                "11","18" -> " · версия блока не определена"
+                else -> ""
+            }
+            val label="$family · 18DAF2$address$variant"
             route("Совпадение профиля · $label")
             // A 668 frame may carry the first data request. Its response is not a 66A ACK.
             val service=pair.groupValues[3]
             val chain=Chain(label,q.frame)
-            if(service=="19_02_FF"){
-                report(label,line)?.let{state.chain=chain;evidence(chain,it)}
+            if(dtcRequest.matches(service)){
+                report(label,line,service)?.let{state.chain=chain;evidence(chain,it)}
             }else if(echoMatches(service,line)){
                 chain.identity=q.frame
                 state.chain=chain
@@ -153,8 +159,8 @@ internal class MiniFamilyRoutes {
                 val read=kwpRead.matchEntire(cmd)
                 if(read!=null){
                     val (fmt,target,len)=read.destructured
-                    if(target==chain.address && ((fmt=="84" && len.isEmpty()) ||
-                        (fmt=="80" && len=="04_"))){
+                    if(target==chain.address && ((chain.format=="81" && fmt=="84" && len.isEmpty()) ||
+                        (chain.format=="80" && fmt=="80" && len=="04_"))){
                         val bytes=ScaniaS6.payload(line,"*88 ")
                         if(bytes!=null && bytes.isNotEmpty() && bytes.size==1+3*(bytes[0].toInt() and 255)){
                             val count=bytes[0].toInt() and 255
@@ -169,8 +175,8 @@ internal class MiniFamilyRoutes {
                     }
                 }
             }else if(chain.identity!=null){
-                if(cmd=="*608_19_02_FF"){
-                    report(chain.label,line)?.let{evidence(chain,it);return}
+                if(cmd.startsWith("*608_") && dtcRequest.matches(cmd.removePrefix("*608_"))){
+                    report(chain.label,line,cmd.removePrefix("*608_"))?.let{evidence(chain,it);return}
                 }else if(cmd.startsWith("*608_") && echoMatches(cmd.removePrefix("*608_"),line)){
                     chain.identity=q.frame
                     return
@@ -235,13 +241,23 @@ internal class MiniFamilyRoutes {
         return data.any{it.toInt()!=0 && it.toInt()!=-1 && it.toInt()!=32}
     }
 
-    private fun report(label:String,rx:String):String? {
+    private fun report(label:String,rx:String,request:String):String? {
+        val mask=request.takeLast(2).toInt(16)
+        if(mask==0)return null
         val bytes=ScaniaS6.payload(rx,"*") ?: return null
         return when(val pdu=UdsDtcDecoder.decode(bytes)){
             is UdsDtcResponse.Report -> when {
-                pdu.availabilityMask==0 -> null
-                pdu.records.isEmpty() -> "$label · в ответе нет записей по маске"
-                else -> "$label · коды UDS "+pdu.records.joinToString{it.code}
+                (pdu.availabilityMask and mask)==0 -> null
+                pdu.records.any{(it.effectiveStatus and mask)==0} -> null
+                pdu.records.isEmpty() -> "$label · в ответе нет записей по маске "+request.takeLast(2)
+                else -> "$label · коды UDS "+pdu.records.joinToString{
+                    val state=when(it.classification){
+                        DtcStatus.ACTIVE -> "активная"
+                        DtcStatus.STORED -> "сохранённая"
+                        DtcStatus.UNKNOWN -> "статус не определён"
+                    }
+                    it.code+" ("+state+", %02X)".format(it.statusByte)
+                }+" · маска "+request.takeLast(2)
             }
             is UdsDtcResponse.Negative -> "$label · отрицательный ответ "+pdu.reason.toString(16).uppercase()
             else -> null
@@ -259,6 +275,7 @@ internal class MiniFamilyRoutes {
             "1853","18DD","18DE","18E8","18EC","18ED","18EE","1C03","1C0B","1C19","1C1E",
             "1C27","1C38","1C3D","1C47","1C4C","1C50","1C7E","1CE6")
         private val sharedOpening=Regex("""\*668_1_500_18DA([0-9A-F]{2})F2_18DAF2([0-9A-F]{2})_000_0_([0-9A-F]{2}(?:_[0-9A-F]{2}){0,31})#?""")
+        private val dtcRequest=Regex("19_02_[0-9A-F]{2}")
         private val did=Regex("22_[0-9A-F]{2}_[0-9A-F]{2}")
         // Three addresses repeat under a different SIM. Do not select one by name alone.
         private val shared=mapOf("10" to "Двигатель","11" to "ACM","18" to "TECU",
