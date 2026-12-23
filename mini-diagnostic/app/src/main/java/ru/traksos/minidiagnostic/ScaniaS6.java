@@ -137,14 +137,8 @@ final class ScaniaS6 {
             String addr=ADDR[i];
             if(only!=null && !addr.equals(only))continue;
             if(progress!=null)progress.starting(addr);
-            for(int pass=0;pass<2;pass++){
-                if(!link.ask("*203").matches("\\*0 [0-9]{4}"))throw new IllegalStateException("NOT_IDLE");
-                if(pass==0)expect(link.ask("*20A"),"*CDP+");
-                if(!adapter.accepts(link.ask("*200")))throw new IllegalStateException("UNEXPECTED_REPLY");
-                expect(link.ask("*201"),"*3201");
-                expect(link.ask("*60b"),"*128");
-                expect(link.ask("*60bc"),"*121");
-            }
+            String ready=CdpPreparation.run(link::ask,adapter);
+            if(!"READY".equals(ready))throw new IllegalStateException("BUSY".equals(ready)?"NOT_IDLE":"UNEXPECTED_REPLY");
             String opened=link.ask(opening(i));
             if("*!".equals(opened)){
                 sink.result(addr,"ЭБУ "+addr+" · отказ открытия",null,false);

@@ -17,6 +17,7 @@ internal class MiniFamilyRoutes {
         }
     }
     private class State {
+        val iso=Trailer66B()
         var chain:Chain?=null
         var lastFrame:Int?=null
         var lastTime:Long?=null
@@ -42,13 +43,22 @@ internal class MiniFamilyRoutes {
         if(tx && prior?.chain!=null && (frame<=(prior.lastFrame ?: -1) ||
             us-(prior.lastTime ?: us) !in 0L..10_000_000L))boundary(device)
         val state=devices.getOrPut(device){State()}
+        state.iso.feed(tx,line,frame,us)?.let { if(observed.size<128)observed.add("USB $device · $it") }
         if(tx){
-            if(state.pending!=null){boundary(device);return}
+            if(state.pending!=null){
+                if(state.pending?.cmd=="*606T" && line=="*607"){
+                    state.chain=null
+                    state.pending=Tx(line,frame,us)
+                    return
+                }
+                boundary(device)
+                return
+            }
             state.pending=Tx(line,frame,us)
             return
         }
         val q=state.pending
-        if(q==null || frame<=q.frame || us-q.time !in 0L..10_000_000L){
+        if(q==null || frame<=q.frame || us-q.time !in 0L..(if(q.cmd=="*606T")36_000_000L else 10_000_000L)){
             boundary(device)
             return
         }
@@ -81,6 +91,21 @@ internal class MiniFamilyRoutes {
             state.identified=false
             state.trailer=false
             state.records.clear()
+            val legacy=j1708.matchEntire(cmd)
+            if(legacy!=null){
+                // CDP+ 83d021ca… dispatcher 003a6 → 10516 → 10bc8 → 1e84a.
+                // *1 precedes parsing the parameter at 1e990. Never infer a MID or DTC.
+                val (mode,value,pair)=legacy.destructured
+                val port=if(pair.isEmpty())"проверка кабеля" else "селектор $pair"
+                val result=when(line){
+                    "*1" -> "ответ адаптера, связь с ЭБУ не установлена по этой записи"
+                    "*Wrong cable!" -> "адаптер отклонил кабель"
+                    else -> "открытие не подтверждено"
+                }
+                route("J1708 · 9600 бит/с · $port · поле ${value.ifEmpty{"—"}}"+
+                    (if(mode=="N")" · режим N" else "")+" · $result")
+                return
+            }
             // The observed 500 kbit/s probes contain an extra broadcast trailer.
             // CDP+ accepted the configuration even when identification later failed.
             val probe=observed500.matchEntire(cmd)
@@ -150,11 +175,28 @@ internal class MiniFamilyRoutes {
             // reply or other target breaks the evidence chain.
             if(cmd=="*203" && busyStatus.matches(line))return
             if(chain.address!=null){
+                val id=kwpIdentity.matchEntire(cmd)
+                if(id!=null && id.groupValues[2]==chain.address &&
+                    ((chain.format=="81" && id.groupValues[1]=="82" && id.groupValues[3].isEmpty()) ||
+                     (chain.format=="80" && id.groupValues[1]=="80" && id.groupValues[3]=="02_"))){
+                    val data=ScaniaS6.payload(line,"*90 128 ")
+                    if(data!=null && data.any{it.toInt() !in setOf(0,-1,32)}){
+                        chain.identity=q.frame
+                        route("${chain.label} · получен ответ 5A 80, модель не проверена")
+                        return
+                    }
+                }
                 val read=kwpRead.matchEntire(cmd)
                 if(read!=null){
                     val (fmt,target,len)=read.destructured
-                    if(target==chain.address && ((fmt=="84" && len.isEmpty()) ||
-                        (fmt=="80" && len=="04_"))){
+                    if(target==chain.address && ((chain.format=="81" && fmt=="84" && len.isEmpty()) ||
+                        (chain.format=="80" && fmt=="80" && len=="04_"))){
+                        val negative=ScaniaS6.payload(line,"*127 24 ")
+                        if(negative!=null && negative.size==1){
+                            route("${chain.label} · запрос 18 · отрицательный ответ %02X".format(negative[0]))
+                            boundary(device)
+                            return
+                        }
                         val bytes=ScaniaS6.payload(line,"*88 ")
                         if(bytes!=null && bytes.isNotEmpty() && bytes.size==1+3*(bytes[0].toInt() and 255)){
                             val count=bytes[0].toInt() and 255
@@ -249,6 +291,8 @@ internal class MiniFamilyRoutes {
     }
 
     companion object {
+        private val j1708=Regex("""\*66F(?:([_N])([0-9A-F]{2})(?:_([0-9A-F]{2}))?)?""")
+        private val kwpIdentity=Regex("""\*608_(80|82)_([0-9A-F]{2})_F0_(02_)?1A_80""")
         private val busyStatus=Regex("""\*1 [0-9]{1,5}""")
         private val kwpRead=Regex("""\*608_(80|84)_([0-9A-F]{2})_F0_(04_)?18_02_FF_FF""")
         private val kwpClose=Regex("""\*607_(80|81)_([0-9A-F]{2})_F0_(01_82|82)""")

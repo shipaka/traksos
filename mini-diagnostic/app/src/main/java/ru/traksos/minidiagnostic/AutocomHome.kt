@@ -228,7 +228,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                     if (token == epoch) {
                         if(socket.isConnected) onOpened()
                         handler.removeCallbacks(timeout)
-                        handler.postDelayed(timeout, if(scania) 480000L else if(trailerRead) 150000L else if(mp3 is Mp3Operation.Faults && mp3.profile==AddressedFaultProfile.GM && !mp3.verifyRefusalIdle) 92000L else if(mp3 is Mp3Operation.Faults && mp3.precheck) 72000L else if(mp3 is Mp3Operation.Faults && mp3.verifyRefusalIdle) 47000L else if(mp3!=null) 40000L else if (j1939Pilot) (if(extra==ExtraSnapshot.EXTENDED) 780000L else if(includeParameters) 360000L else if(includeStored) 210000L else 150000L) else if (j1939Bench) 60000L else if (metadata || identityOnly) 12000L else 5000L)
+                        handler.postDelayed(timeout, if(scania) 480000L else if(trailerRead) 150000L else if(mp3 is Mp3Operation.Faults && mp3.profile==AddressedFaultProfile.GM) 92000L else if(mp3 is Mp3Operation.Faults && mp3.precheck) 72000L else if(mp3 is Mp3Operation.Faults && mp3.verifyRefusalIdle) 47000L else if(mp3!=null) 40000L else if (j1939Pilot) (if(extra==ExtraSnapshot.EXTENDED) 780000L else if(includeParameters) 360000L else if(includeStored) 210000L else 150000L) else if (j1939Bench) 60000L else if (metadata || identityOnly) 12000L else 5000L)
                     }
                 }
                 session.event("SPP_CONNECTED")
@@ -358,18 +358,27 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             }
             if(wabco){
                 report("WABCO TEBS E · Ожидание ответа до 35 секунд")
-                val state=try { TrailerIso7638.wabco { cmd -> ask(cmd) } }
+                val state=try { TrailerIso7638.wabco { cmd ->
+                    if(cmd=="*606T"){
+                        session.event("WABCO_66B_F1_SETUP_ACK")
+                        report("WABCO TEBS E · Канал настроен. Ждём подтверждение связи до 35 секунд.")
+                    }
+                    val rx=ask(cmd)
+                    if(cmd=="*606T")session.event("WABCO_66B_F1_"+TrailerIso7638.transport(rx))
+                    rx
+                } }
                     catch(e:Exception){ "INTERRUPTED" }
                 session.event("WABCO_"+state)
                 val note=when(state){
-                    "NO_FRAME" -> "За 35 секунд ответа не получено."
+                    "NO_FRAME" -> "Канал настроен. За 35 секунд подтверждение связи не пришло."
+                    "TRANSPORT_ACK" -> "Адаптер подтвердил обмен. Марка блока не установлена."
                     "UNCLASSIFIED" -> "Получены данные. Идентификация блока не подтверждена."
                     "REFUSED" -> "Получен отказ."
                     "ADAPTER","BUSY" -> "Проверьте адаптер CDP+ и его готовность."
                     "SETUP_UNCONFIRMED" -> "Адаптер не подтвердил настройку канала."
                     else -> "Завершение связи не подтверждено."
                 }
-                return MiniBenchResult(MiniBenchOutcome.FAILED,"WABCO TEBS E · $note Ошибки не прочитаны.")
+                return MiniBenchResult(if(state=="TRANSPORT_ACK")MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.FAILED,"WABCO TEBS E · $note Ошибки не прочитаны.")
             }
             if(trailerRead){
                 val values=mutableListOf<Int>()
@@ -436,7 +445,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                     mp3.block.read(port,{SystemClock.elapsedRealtime()},{Thread.sleep(it)},current,report,identifyOnly=mp3.onlyIdentity)
                 }
                 is Mp3Operation.Faults -> AddressedFaultRead.read(mp3.profile,port,{SystemClock.elapsedRealtime()},{Thread.sleep(it)},current,report,mp3.precheck,mp3.checkOnly,mp3.verifyRefusalIdle,onList={codes=it},onUnrecognized={unrecognized=true},
-                    gmExtended=mp3.profile==AddressedFaultProfile.GM && !mp3.checkOnly && !mp3.verifyRefusalIdle){cleanRefusal=true}
+                    gmExtended=mp3.profile==AddressedFaultProfile.GM && !mp3.checkOnly){cleanRefusal=true}
             }
             return MiniBenchResult(if(ok) MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.FAILED,detail,addressedCleanRefusal=cleanRefusal,
                 blocks=if(mp3 is Mp3Operation.Faults)listOf(MiniScanBlock(mp3.profile.name,mp3.profile.screenName,

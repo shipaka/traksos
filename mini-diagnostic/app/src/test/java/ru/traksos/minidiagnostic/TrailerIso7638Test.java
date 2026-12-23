@@ -17,6 +17,11 @@ public class TrailerIso7638Test {
         assertEquals(close.equals("*1") ? 15 : 14,index[0]);
         return result;
     }
+    @Test public void ackIsNotFaults(){
+        assertEquals("TRANSPORT_ACK",run("*2","*1"));
+        assertEquals("UNCLASSIFIED",run("*2 0","*1"));
+        assertEquals("CLOSE_UNCONFIRMED",run("*2","*!"));
+    }
     @Test public void silenceStillCloses(){assertEquals("NO_FRAME",run("","*1"));}
     @Test public void unknownNeverMeansEmpty(){assertEquals("UNCLASSIFIED",run("*256","*1"));}
     @Test public void refusal(){assertEquals("REFUSED",run("*!","*1"));}

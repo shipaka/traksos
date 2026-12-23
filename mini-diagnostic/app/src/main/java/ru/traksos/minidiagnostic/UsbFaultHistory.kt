@@ -102,7 +102,7 @@ internal class UsbFaultHistory {
             return
         }
         if(tx){
-            if(exchanges.size>=15){invalid=true;return}
+            if(exchanges.size >= (if(selected?.profile==AddressedFaultProfile.GM) 17 else 15)){invalid=true;return}
             exchanges.add(Exchange(String(bytes,Charsets.US_ASCII).removeSuffix("\r"),line,us))
         }else if(exchanges.isEmpty())invalid=true
         else if(!invalid)exchanges.last().append(bytes,us)
@@ -117,7 +117,7 @@ internal class UsbFaultHistory {
 
     private fun summarize(session:MiniSppArchive.AddressedSession){
         val profile=session.profile
-        val q=exchanges
+        val q=exchanges.toMutableList()
         if(q.isEmpty())return
         val plan=AddressedPrecheck.forProfile(profile)
         val checked=session.precheck
@@ -154,6 +154,32 @@ internal class UsbFaultHistory {
             return !state.busy && state.centivolts>0 && q[i+1].idleAfter(first)
         }
         if(invalid)return stop(0,"Нарушена последовательность обмена")
+        // Old sessions close immediately. A newer GM session may insert
+        // details from its own decoded list, in order, before that close.
+        val details=mutableListOf<String>()
+        val after=listIndex+1
+        if(profile==AddressedFaultProfile.GM && !session.checkOnly &&
+            q.getOrNull(after)?.command?.startsWith("*608_83_BA_F2_17_")==true){
+            val list=q[listIndex]
+            if(list.command!=profile.request)return stop(listIndex,"Не подтверждён запрос списка GM")
+            val wanted=AddressedFaultRead.gmRequests(list.reply().orEmpty())
+            if(wanted.isEmpty())return stop(listIndex,"Нет соответствующих кодов GM")
+            for((code,command) in wanted){
+                val step=q.getOrNull(after) ?: return stop(listIndex,"Неполная запись подробностей GM")
+                if(step.command!=command)return stop(listIndex,"Запрос подробностей не совпадает со списком GM")
+                val raw=step.reply() ?: return stop(listIndex,step.reason())
+                q.removeAt(after)
+                if(raw=="*!"){
+                    details.add("GM · подробности недоступны для "+code)
+                    break
+                }
+                val record=AddressedFaultRead.gmRecord(raw,code)
+                    ?: return stop(listIndex,"Ответ GM не соответствует коду "+code)
+                details.add(code+" · "+record)
+            }
+            if(q.size!=commands.size || q.last().command!=profile.closing)
+                return stop(listIndex,"Нарушена последовательность обмена GM")
+        }
         val skipTail=q.size>commands.size
         if(skipTail){
             val observed=q[listIndex].reply()
@@ -211,18 +237,19 @@ internal class UsbFaultHistory {
             else -> "Закрытие не подтверждено · "+closing.reason()+closing.timing()
         }
         record(source,profile,list.frame,observed,
-            (if(checked)"\nПредварительный опрос завершён"+times() else "")+"\nСписок ошибок"+list.timing()+"\n"+end,
+            (if(checked)"\nПредварительный опрос завершён"+times() else "")+"\nСписок ошибок"+list.timing()+details.joinToString(""){"\n"+it}+"\n"+end,
             complete=session.completed && closing?.reply()=="*1")
     }
 
     fun boundary(usb:String) { current.remove(usb) }
     fun relevant(command:String)=command in byCommand || command in lists || prefixes.keys.any { command.startsWith(it) }
     fun pair(usb:String,command:String,reply:String,frame:Int) {
+        // The entire Bluetooth session (including 17/57 details) is
+        // validated once in summarize. Never count its isolated USB pairs.
+        if(usb.startsWith("SPP №"))return
         val selected=byCommand[command]
         if(selected!=null){
             boundary(usb)
-            // SPP is assembled separately from raw chunks, not individual lines.
-            if(usb.startsWith("SPP №"))return
             if(command !in lists){
                 record("USB $usb",selected,frame,reply)
                 return

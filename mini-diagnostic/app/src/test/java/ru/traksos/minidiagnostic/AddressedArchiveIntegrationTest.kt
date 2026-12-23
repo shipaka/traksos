@@ -34,7 +34,7 @@ class AddressedArchiveIntegrationTest {
         AddressedFaultProfile.GS to listOf("*2","*97 3 19 49 13 6 70","*1","*0 2549","*0 2550"),
         AddressedFaultProfile.FR to listOf("*2","*97 3 59 49 13 1 144","*1","*0 2540","*0 2543")
     )
-    private fun capture(profile:AddressedFaultProfile,reply:String,close:String="*1",overrideReplies:Map<Int,String> = emptyMap(),checked:Boolean=false,only:Boolean=false,batch:Boolean=false):String {
+    private fun capture(profile:AddressedFaultProfile,reply:String,close:String="*1",overrideReplies:Map<Int,String> = emptyMap(),checked:Boolean=false,only:Boolean=false,batch:Boolean=false,gmReplies:List<String> = emptyList()):String {
         val dir=folder.newFolder()
         val journal=AutocomLocalJournal(dir)
         var time=0L
@@ -45,7 +45,7 @@ class AddressedArchiveIntegrationTest {
         if(only)session.event("MP3_CHECK_ONLY")
         val transmitted=mutableListOf<String>()
         val responses=listOf("*CDP+","*3201","*0 2445")+
-            (if(checked)preliminary.getValue(profile) else emptyList())+listOf("*2","*1 2446",reply,close,"*0 2445","*0 2446")
+            (if(checked)preliminary.getValue(profile) else emptyList())+listOf("*2","*1 2446",reply)+gmReplies+listOf(close,"*0 2445","*0 2446")
         val port=object:AutocomMetadataPort {
             var next=0
             var pending=""
@@ -66,7 +66,7 @@ class AddressedArchiveIntegrationTest {
                 return bytes
             }
         }
-        val (ok,detail)=AddressedFaultRead.read(profile,port,{time},{time+=it},{true},{},checked,only,verifyRefusalIdle=batch)
+        val (ok,detail)=AddressedFaultRead.read(profile,port,{time},{time+=it},{true},{},checked,only,verifyRefusalIdle=batch,gmExtended=gmReplies.isNotEmpty())
         check(journal.end(session,if(ok)"SPP_CONNECTED" else "FAILED",detail))
         if(only){
             check(profile.request !in transmitted)
@@ -76,7 +76,7 @@ class AddressedArchiveIntegrationTest {
                 val review=BluetoothReadingReview.rows(dir.listFiles()!!.single().readText()).single()
                 check("Блок ответил" in review && "не запрашивался" in review)
             }else check(!ok)
-        }else if(overrideReplies.isEmpty() && close=="*1" && reply==samples.getValue(profile).first) {
+        }else if(gmReplies.isEmpty() && overrideReplies.isEmpty() && close=="*1" && reply==samples.getValue(profile).first) {
             check(ok)
             check(BluetoothReadingReview.rows(dir.listFiles()!!.single().readText()).any{samples.getValue(profile).second in it})
         }
@@ -85,6 +85,26 @@ class AddressedArchiveIntegrationTest {
 
     private fun read(log:String)=UsbParameterArchive.parse(log.byteInputStream())
     private fun local(text:String)=BluetoothReadingReview.rows(text.substringAfter(".log ---\n")).joinToString("\n")
+
+    @Test fun batchGmDetailsAreValidatedInBothReaders(){
+        val gm=AddressedFaultProfile.GM
+        val list="*88 3 112 68 99 113 68 99 21 64 37"
+        val first="*87 1 112 68 99 0 1 1 120 14 55"
+        val second="*87 1 113 68 99 0 1 1 120 14 55"
+        val third="*87 1 21 64 37 5 15 12 72 13 3"
+        for(pre in listOf(false,true)){
+            val log=capture(gm,list,checked=pre,batch=true,gmReplies=listOf(first,second,third))
+            for(view in listOf(local(log),read(log).faults.single())){
+                check("GM · запись HEX 70 44 63 00 01 01 78 0E 37" in view)
+                check("15 40 25 05 0F 0C 48 0D 03" in view && "Закрытие подтверждено" in view)
+            }
+            val stop=capture(gm,list,checked=pre,batch=true,gmReplies=listOf(first,"*!"))
+            check("подробности недоступны для 7144" in local(stop))
+            val mismatch=capture(gm,list,checked=pre,batch=true,gmReplies=listOf(second))
+            check("Ответ GM не соответствует" in local(mismatch))
+            check("Закрытие подтверждено" !in read(mismatch).faults.single())
+        }
+    }
 
     @Test fun checkedIdleAfterRefusalOrUnrecognisedListIsNotAnExtraCommand(){
         val mr=AddressedFaultProfile.MR
