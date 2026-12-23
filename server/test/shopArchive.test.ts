@@ -148,3 +148,67 @@ test('FH12 card only reviews FH 12 numbers and scoped model queries never expand
     assert.deepEqual(calls,['1623726','8191739']);
   }finally{await t.close();}
 });
+
+test('batch 18 routes explicit model records to the right section, retaining zeros',()=>{
+  const cases=[
+    ['air','DAF XF105 картридж','DAF','1891431'],
+    ['filtration','Volvo FH12 топливный фильтр','Volvo','8193841'],
+    ['bearings','0653262','DAF','0653262'],
+    ['filtration','Isuzu BE20','Isuzu','5132400230'],
+    ['filtration','Foton OLN 3500','Foton','15514352'],
+  ];
+  for(const [section,q,make,article] of cases){
+    assert.ok(archivePage(section,q,0,24).rows.some(p=>p.brand===make&&p.article===article),q);
+    assert.ok(!archivePage('cabin',article,0,24).rows.some(p=>p.brand===make&&p.article===article));
+  }
+});
+
+test('batch 18 needs per-card confirmation before requesting the new DAF number',async()=>{
+  const t=await setup();
+  try{
+    const admin=await t.login('+79990000001'),client=await t.login('+79997111124','client');
+    ok(await t.api('PUT','/api/admin/settings/shop',{enabled:true},admin.token));
+    const create=async(model:string)=>ok(await t.api('POST','/api/vehicles',{brand:'DAF',model,year:2011},client.token));
+    const truck=await create('XF 105'),second=await create('XF105'),other=await create('XF 95');
+    await t.db.query('update vehicles set vin=$1 where id=$2',['TEST1234567890123',truck.id]);
+    const preview={action:'preview',vehicleId:truck.id,category:'air',sheet:['1891431']};
+    const run=(b:object)=>t.api('POST','/api/admin/shop/archive',b,admin.token);
+    const p=ok(await run(preview));
+    assert.equal(p.list[0].article,'1891431');
+    assert.deepEqual(ok(await run({...preview,vehicleId:other.id})).missing,['1891431']);
+    assert.deepEqual(ok(await run({...preview,category:'cabin'})).missing,['1891431']);
+    const calls:string[]=[];
+    const shop=new ShopService(t.db,null!,t.app.settings,createOriginalLookup({
+      search:async n=>{calls.push(n);return []},withCrosses:async()=>[]
+    }));
+    const search=(id:string)=>shop.search('','air',0,24,{},false,true,{kind:'vehicle',id});
+    await search(truck.id);
+    assert.deepEqual(calls,[]);
+    ok(await run({...preview,action:'add',revision:p.revision,evidence:'Учебный пример',articles:preview.sheet}));
+    await search(second.id);
+    await search(other.id);
+    assert.deepEqual(calls,[]);
+    await search(truck.id);
+    assert.deepEqual(calls,['1891431']);
+    await t.db.query("update vehicles set model='XF 95' where id=$1",[truck.id]);
+    assert.equal((await search(truck.id)).total,0);
+  }finally{await t.close();}
+});
+
+test('explicit model names in long grouped labels stay available on short vehicle cards',async()=>{
+  const t=await setup();
+  try{
+    const admin=await t.login('+79990000001'),client=await t.login('+79997111124','client');
+    for(const [brand,model,category,number] of [
+      ['Hino','FD164LA','filtration','234011330'],
+      ['IHC','2574 S Series','filtration','482646C91'],
+      ['Scania','4 серия','air','1378162']
+    ]){
+      const v=ok(await t.api('POST','/api/vehicles',{brand,model,year:2000},client.token));
+      const preview=ok(await t.api('POST','/api/admin/shop/archive',{action:'preview',vehicleId:v.id,category,sheet:[number]},admin.token));
+      assert.equal(preview.list[0]?.article,number,brand);
+      assert.deepEqual(preview.current,[]);
+      assert.ok(archivePage(category,brand+' '+model+' '+number,0,24).rows.some(p=>p.article===number&&p.brand===brand),brand);
+    }
+  }finally{await t.close();}
+});
