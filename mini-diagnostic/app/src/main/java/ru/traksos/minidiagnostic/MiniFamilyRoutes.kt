@@ -103,7 +103,7 @@ internal class MiniFamilyRoutes {
                     else -> "открытие не подтверждено"
                 }
                 route("J1708 · 9600 бит/с · $port · поле ${value.ifEmpty{"—"}}"+
-                    (if(mode=="N")" · режим N" else "")+" · $result")
+                    (if(mode=="N")" · режим N" else "")+" · $result"+MiniDemoReference.legacy(cmd,line))
                 return
             }
             // The observed 500 kbit/s probes contain an extra broadcast trailer.
@@ -130,7 +130,8 @@ internal class MiniFamilyRoutes {
                 }
                 if(priority!="18" || !ScaniaS6.acceptsAddress(address))return
                 state.route="Scania · адрес $address"
-                route("Профиль Scania · адрес $address · 250 кбит/с")
+                route("Профиль Scania · адрес $address · 250 кбит/с"+
+                    MiniDemoReference.scania(address,MiniAutocomMatrix.scania[address] ?: 0))
                 return
             }
             if(cmd=="*66C_6E_125_0_4F0_4F1" && line=="*2"){
