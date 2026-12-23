@@ -266,4 +266,24 @@ class MiniFamilyRoutesTest {
         assertTrue("отклонил адрес" in routes.routes().single())
         assertTrue(routes.faults().isEmpty())
     }
+    @Test fun manAllMatchedTemplatesPreserveAddressFormatAndTester(){
+        val routesByInit=MiniFamilyRoutes.manReadCandidates()
+        assertEquals(15,routesByInit.size)
+        for((init,name) in routesByInit){
+            val target=init.split('_')[3]
+            val long=init.startsWith("*64B_03_80_")
+            val header=if(long)"80_${target}_F0_04" else "84_${target}_F0"
+            val close=if(long)"80_${target}_F0_01" else "81_${target}_F0"
+            val read="*608_${header}_18_02_FF_FF"
+            val count=routes.faults().size
+            pair(init,"*2")
+            pair(read.replace("_F0_","_F2_"),"*88 0")
+            assertEquals(count,routes.faults().size)
+            pair(init,"*2")
+            pair(read,"*88 1 1 2 3")
+            pair("*607_${close}_82","*1")
+            val row=routes.faults().last()
+            assertTrue(name in row && "0102/03" in row && "закрытие TX" in row)
+        }
+    }
 }

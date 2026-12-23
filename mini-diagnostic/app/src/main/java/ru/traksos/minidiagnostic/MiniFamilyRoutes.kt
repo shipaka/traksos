@@ -142,7 +142,7 @@ internal class MiniFamilyRoutes {
                 state.trailer=true
                 return
             }
-            val key=man[cmd]
+            val key=matchedMan[cmd] ?: man[cmd]?.takeIf{cmd.startsWith("*64B_03_83_61_") || cmd.startsWith("*64B_03_81_2A_")}
             if(key!=null){
                 val parts=cmd.split('_')
                 if(line=="*2" && parts[2] in setOf("80","81"))
@@ -184,7 +184,7 @@ internal class MiniFamilyRoutes {
         val mid=state.requestedMid
         if(mid!=null){
             boundary(device)
-            if(cmd!="*608_00_C2")return
+            if(cmd!=MiniLegacySession.TABLE)return
             val label="J1587 · запрос MID $mid · PID 194"
             if(line=="*255"){route("$label · нет данных");return}
             val codes=TruckJ1587.cdpRecords(line)
@@ -340,6 +340,16 @@ internal class MiniFamilyRoutes {
             "50" to "DACU","51" to "LPOS","52" to "FLS","53" to "SRS","60" to "HMIIOM",
             "61" to "IC","62" to "SID","63" to "VS","80" to "Аудио","98" to "CCM",
             "A0" to "DDM","A1" to "PDM","A2" to "LECM","C0" to "Сигнализация","E6" to "BBM","EE" to "Тахограф")
+        // Filter catalog candidates independently of the two ambiguous
+        // observations. Neither the instrument service nor SIM2 is a driver route.
+        private val matchedMan by lazy { manReadCandidates() }
+        internal fun manReadCandidates()=man.filterKeys { cmd ->
+            val fields=cmd.split('_')
+            fields[2] in setOf("80","81") && MiniAutocomMatrix.rows.any {
+                it.make=="MAN" && it.sim=="1" && it.family=="4B" &&
+                    it.state=="serial" && it.id==fields[3]
+            }
+        }
         private val man=mapOf("*64B_03_81_10_F0_3E" to "EDC7","*64B_03_80_20_F0_01_3E" to "FFR",
             "*64B_03_81_21_F0_3E" to "ZBR2","*64B_03_81_38_F0_3E" to "ECAS2",
             "*64B_03_83_61_F0_30_3E_01" to "Приборы","*64B_03_80_98_F0_01_3E" to "Климат",
