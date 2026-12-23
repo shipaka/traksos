@@ -4,6 +4,13 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ScaniaS6Test {
+    @Test fun originalManufacturerRecords(){
+        val raw="*87 2 16 10 231 1 32 9 10 12 88 41 16 12 231 1 32 9 10 12 88 41"
+        assertEquals(listOf("Код 4106\nЗапись HEX 10 0A E7 01 20 09 0A 0C 58 29",
+            "Код 4108\nЗапись HEX 10 0C E7 01 20 09 0A 0C 58 29"),MiniScaniaRead.records(raw))
+        assertNull(MiniScaniaRead.records(raw.dropLast(3)))
+        assertTrue(MiniScaniaRead.records("*87 0")!!.isEmpty())
+    }
     @Test fun familyBoundaries(){
         assertTrue(ScaniaS6.supports("Scania","P",2009))
         assertTrue(ScaniaS6.supports("Scania","R440 Euro 6 до 2017",2014))

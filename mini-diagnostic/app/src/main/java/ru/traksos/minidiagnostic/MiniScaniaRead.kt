@@ -3,6 +3,16 @@ package ru.traksos.minidiagnostic
 /** One request chain per address. Publish codes as soon as received, but a
  * successful empty list needs the matching end-of-session reply as well. */
 internal object MiniScaniaRead {
+    // One 10-byte manufacturer record per code. Do not infer activity from undocumented bytes.
+    fun records(raw:String):List<String>? {
+        val codes=ScaniaS6.decode(raw) ?: return null
+        val data=ScaniaS6.payload(raw,"*87 ") ?: return null
+        return codes.mapIndexed{i,code->
+            code+"\nЗапись HEX "+(1+i*10..10+i*10).joinToString(" "){
+                (data[it].toInt() and 255).toString(16).uppercase().padStart(2,'0')
+            }
+        }
+    }
     fun supported(vehicle:MiniSelectedRead?):Boolean = vehicle!=null &&
         ScaniaS6.supports(vehicle.make,vehicle.model,vehicle.year)
 
@@ -31,9 +41,12 @@ internal object MiniScaniaRead {
         }
         if(only!=null)event("S6_TARGET_"+only)
         val finished=try {
-            ScaniaS6.scan(only,link,progress){id,title,codes,identified->
+            var extended:List<String>?=null
+            ScaniaS6.scan(only,{cmd->link.ask(cmd).also{raw->
+                if(only!=null && cmd=="*608_17_FF_FF")extended=records(raw)
+            }},progress){id,title,codes,identified->
                 listReceived=codes!=null
-                val row=MiniScanBlock("S6_"+id,title,codes.orEmpty(),false,responded=identified)
+                val row=MiniScanBlock("S6_"+id,title,extended ?: codes.orEmpty(),false,responded=identified)
                 val refused=title.endsWith("отказ открытия")
                 publish(id,row,if(refused)title else title+" · завершение связи")
                 if(refused)event("S6_"+id+"_OPEN_REFUSED")

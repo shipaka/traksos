@@ -3,6 +3,30 @@ package ru.traksos.minidiagnostic
 import org.junit.Test
 
 class AddressedFaultReadTest {
+    @Test fun gmDetailsOnlyFromMatchingList(){
+        val gm=AddressedFaultProfile.GM
+        val list="*88 3 112 68 99 113 68 99 21 64 37"
+        val first="*87 1 112 68 99 0 1 1 120 14 55"
+        val second="*87 1 113 68 99 0 1 1 120 14 55"
+        val third="*87 1 21 64 37 5 15 12 72 13 3"
+        var codes=listOf<String>()
+        fun execute(p:Port)=AddressedFaultRead.read(gm,p,{p.time},{p.time+=it},{true},{},
+            gmExtended=true,onList={codes=it}).first
+        val p=Port(base+listOf(list,first,second,third,"*1"))
+        check(execute(p))
+        check(p.tx.takeLast(4)==listOf("*608_83_BA_F2_17_70_44","*608_83_BA_F2_17_71_44",
+            "*608_83_BA_F2_17_15_40",gm.closing))
+        check(codes.size==3 && codes[0].endsWith("70 44 63 00 01 01 78 0E 37"))
+        val bad=Port(base+listOf(list,second))
+        check(!execute(bad) && bad.tx.last()=="*608_83_BA_F2_17_70_44")
+        check(codes==listOf("Код 7044","Код 7144","Код 1540"))
+        val refused=Port(base+listOf(list,"*!","*1"))
+        check(execute(refused) && refused.tx.last()==gm.closing)
+        for(raw in listOf("*88 0","*88 1 1 2 3")){
+            val other=Port(base+listOf(raw,"*1"))
+            check(execute(other) && other.tx.takeLast(2)==listOf(gm.request,gm.closing))
+        }
+    }
     private class Port(val replies:List<String>,val size:Int=1,val delays:List<Long> = emptyList()):AutocomMetadataPort {
         var time=0L
         var due=0L
