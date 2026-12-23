@@ -111,5 +111,31 @@ class RevealViewportTests(unittest.TestCase):
         self.assertEqual(adb.call_count,12)
 
 
+
+class ExactActionTests(unittest.TestCase):
+    def tree(self, *, button=False, enabled=True, duplicate=False):
+        hint = f'<node package="{ui.PACKAGE}" text="Выберите год и нажмите «Читать машину»." bounds="[0,100][200,140]"/>'
+        action = (f'<node package="{ui.PACKAGE}" clickable="true" enabled="{str(enabled).lower()}" bounds="[0,160][200,220]">'
+                  f'<node package="{ui.PACKAGE}" text="Читать машину" bounds="[10,170][190,210]"/></node>')
+        raw = (f'<hierarchy><node package="{ui.PACKAGE}" scrollable="true" bounds="[0,100][200,300]">'
+               + hint + (action if button else "") + (action if duplicate else "") + '</node></hierarchy>').encode()
+        return ET.fromstring(raw), raw
+
+    def test_instruction_cannot_satisfy_exact_read_action(self):
+        hint_only = self.tree()
+        with patch.object(ui, "hierarchy", side_effect=[hint_only, self.tree(button=True)]), \
+             patch.object(ui, "adb") as adb, patch.object(ui.time, "sleep"):
+            ui.tap("Читать машину", exact=True)
+        self.assertEqual(adb.call_args_list, [
+            call("shell", "input", "swipe", "100", "275", "125", "400"),
+            call("shell", "input", "tap", "100", "190"),
+        ])
+
+    def test_disabled_or_ambiguous_exact_target_is_not_an_action(self):
+        self.assertIsNone(ui.exact_action_point(self.tree(button=True, enabled=False)[0], "Читать машину"))
+        self.assertIsNone(ui.exact_action_point(self.tree(button=True, duplicate=True)[0], "Читать машину"))
+        self.assertIsNone(ui.exact_action_point(self.tree()[0], "Читать машину"))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -22,6 +22,43 @@ class AutocomLocalJournalTest {
         assertFalse(text.contains("TX_ATTEMPT"))
         assertFalse(text.contains(" RX "))
     }
+    @Test fun unsupportedScopeDoesNotInterruptHeldBluetoothJournal() {
+        val dir = folder.newFolder()
+        val j = AutocomLocalJournal(dir)
+        val held = j.begin("link", 1L) { 0L }
+        held.event("SPP_CONNECTED")
+        assertTrue(j.recordUnsupportedSelection("Scania", "R", 2018, "ENGINE", 2L) { 0L })
+        assertEquals(2, j.count())
+        // The link remains the exclusive active transport session.
+        assertTrue(runCatching { j.begin("identity", 3L) { 0L } }.isFailure)
+        assertTrue(runCatching { export(j) }.isFailure)
+        held.event("LINK_ALIVE")
+        assertTrue(j.end(held, "USER_DISCONNECTED"))
+        val text = export(AutocomLocalJournal(dir))
+        assertTrue(text.contains("MODE=addressedblocked"))
+        assertTrue(text.contains("END NOT_ATTEMPTED NO_CONFIRMED_ADDRESSED_PROFILE Scania / R / 2018 / ENGINE"))
+        assertTrue(text.contains("EVENT LINK_ALIVE"))
+        assertTrue(text.contains("END USER_DISCONNECTED"))
+        assertEquals(2, text.lines().count { " END " in it })
+        assertFalse(text.contains("TX_ATTEMPT"))
+        assertFalse(text.contains(" RX "))
+    }
+    @Test fun unsupportedScopeQuotaFailureKeepsHeldLinkOpen() {
+        val dir = folder.newFolder()
+        val j = AutocomLocalJournal(dir)
+        repeat(AutocomLocalJournal.MAX_SESSIONS - 1) { i ->
+            File(dir, java.util.UUID.randomUUID().toString()+".log")
+                .writeText("START UTC_EPOCH_MS=$i MODE=link\n0 END FAILED\n")
+        }
+        val held = j.begin("link", 1000L) { 0L }
+        assertTrue(runCatching {
+            j.recordUnsupportedSelection("Scania", "R", 2018, "ENGINE", 1001L) { 0L }
+        }.isFailure)
+        assertEquals(AutocomLocalJournal.MAX_SESSIONS, j.count())
+        held.event("LINK_ALIVE")
+        assertTrue(j.end(held, "USER_DISCONNECTED"))
+        assertTrue(export(j).contains("END USER_DISCONNECTED"))
+    }
     @Test fun unknownAndFragmentedBytesSurviveReopen() {
         val dir=folder.newFolder()
         val j=AutocomLocalJournal(dir)

@@ -135,13 +135,34 @@ def reveal_narrow_tile(label):
     raise RuntimeError(f"Unable to reveal a completely visible narrow tile {label!r}")
 
 
-def reveal(label):
+def exact_action_point(root, label):
+    """Only a unique, enabled app-owned clickable control can satisfy an action."""
+    owners = {child: parent for parent in root.iter("node") for child in parent}
+    targets = {}
+    for node in root.iter("node"):
+        if (node.get("package") != PACKAGE or
+                label not in (node.get("text"), node.get("content-desc")) or not point(node)):
+            continue
+        target = node
+        while target is not None and target.get("package") == PACKAGE:
+            if target.get("clickable") == "true":
+                if target.get("enabled") == "true" and point(target):
+                    targets[target] = point(node)
+                break
+            target = owners.get(target)
+    return next(iter(targets.values())) if len(targets) == 1 else None
+
+
+def reveal(label, *, exact=False):
     # A missing or stale app viewport must never result in a blind swipe.
     for attempt in range(13):
         root, raw = hierarchy()
-        if any(point(n) and n.get("package") == PACKAGE and
-               (label in n.get("text", "") or label in n.get("content-desc", ""))
-               for n in root.iter("node")):
+        if exact:
+            if exact_action_point(root, label) is not None:
+                return root, raw
+        elif any(point(n) and n.get("package") == PACKAGE and
+                 (label in n.get("text", "") or label in n.get("content-desc", ""))
+                 for n in root.iter("node")):
             return root, raw
         if attempt == 12:
             break
@@ -157,8 +178,15 @@ def reveal(label):
         time.sleep(.5)
     raise RuntimeError(f"Unable to reveal scroll target {label!r}")
 
-def tap(label):
-    root, _ = reveal(label)
+def tap(label, *, exact=False):
+    root, _ = reveal(label, exact=exact)
+    if exact:
+        pos = exact_action_point(root, label)
+        if pos is None:
+            raise RuntimeError(f"No unique enabled tap target: {label}")
+        x, y = pos
+        adb("shell", "input", "tap", str(x), str(y))
+        return
     candidates = []
     for node in root.iter("node"):
         text = node.get("text", "")
@@ -339,11 +367,10 @@ def main():
         wait_for("Выберите технику")
         tap("Выбрать год")
         wait_for("Год выпуска", "2023")
-        tap("2023")
-        wait_for("2023")
-        reveal("Читать машину")
+        tap("2023", exact=True)
+        reveal("Читать машину", exact=True)
         completed.append(save(output, "11c-vehicle-actions", "Читать машину"))
-        tap("Читать машину")
+        tap("Читать машину", exact=True)
         # A failed whole-vehicle read logs its reason without a second action.
         completed.append(save(output, "11ca-reading", "Hyundai · HD78 · 2023", "Читать машину",
                               "Подключить Autocom", "Причина сохранена в журнале",
