@@ -54,7 +54,10 @@ async function run(width,height,role){
  assert.match(await form(A).getAttribute('aria-label'),/Scania/);await shot('edit-labelled');
  await save(A).press('Enter');await A.getByText('Укажите полный номер телефона.',{exact:false}).waitFor();
  assert.equal(writes.length,0);assert.ok(await visibleFocus(phone(A)));
- await phone(A).fill(phoneA);await cancel(A).press('Enter');await assign(A).waitFor();assert.ok(await visibleFocus(assign(A)));
+ await phone(A).fill(phoneA);
+ await openA.press('Enter');await phone(A).waitFor({state:'hidden'});
+ await openA.press('Enter');await phone(A).waitFor();assert.equal(await phone(A).inputValue(),phoneA);assert.ok(await visibleFocus(phone(A)));
+ await cancel(A).press('Enter');await assign(A).waitFor();assert.ok(await visibleFocus(assign(A)));
  await openB.press('Enter');await assign(B).press('Enter');await phone(B).waitFor();
  assert.equal((await phone(B).inputValue()).trim(),'+7');assert.ok(await visibleFocus(phone(B)));
  await phone(B).fill(phoneB);await openA.press('Enter');await assign(A).press('Enter');

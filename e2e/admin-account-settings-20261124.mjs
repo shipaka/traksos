@@ -214,6 +214,22 @@ try {
   await settle('GET',reports,6,'resolve',[]);
   await page.getByText('Очередь пуста').waitFor();
 
+  // Lost write response: read back once before allowing another resolve action.
+  await refreshReports.click();
+  await wait('GET',reports,8);
+  await settle('GET',reports,7,'resolve',[reportB]);
+  const resolveReport=page.getByRole('button',{name:'Отметить решённым'});
+  await resolveReport.click();
+  const resolvePath=reports+'/'+reportB.id+'/resolve';
+  await wait('POST',resolvePath,1);
+  await settle('POST',resolvePath,0,'reject','ambiguous resolve acknowledgement');
+  await wait('GET',reports,9);
+  assert(await resolveReport.count()===0,'old report remains actionable during readback');
+  await settle('GET',reports,8,'resolve',[{...reportB,status:'resolved'}]);
+  await page.getByText('SYNTHETIC PRIVATE REPORT B').waitFor();
+  assert(await resolveReport.count()===0,'confirmed resolved report must not offer a repeat');
+  assert(await count('POST',resolvePath)===1,'ambiguous response replayed the write');
+
   const personal='/api/admin/users/client-X';
   await page.evaluate(()=>window.__setAdminView('user'));
   await wait('GET',personal,1);
