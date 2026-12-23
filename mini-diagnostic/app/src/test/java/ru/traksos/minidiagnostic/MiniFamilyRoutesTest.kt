@@ -211,4 +211,27 @@ class MiniFamilyRoutesTest {
         }
         assertEquals(2,routes.faults().size)
     }
+    @Test fun adapterAckNeverBecomesLegacyFaultEvidence(){
+        pair(manOpen,"*2")
+        pair("*66F_80_1C","*1")
+        pair(manList,"*88 0")
+        pair("*66F_8Z","*1")
+        pair("*66F","*Wrong cable!")
+        assertEquals(3,routes.routes().size)
+        assertTrue("селектор 1C" in routes.routes()[1])
+        assertTrue("отклонил кабель" in routes.routes().last())
+        assertTrue(routes.faults().isEmpty())
+    }
+    @Test fun manIdentityAndNegativeResponseAreScoped(){
+        pair(manOpen,"*2")
+        pair("*608_82_10_F0_1A_80","*90 128 65 66")
+        pair(manList,"*88 1 1 2 3")
+        assertTrue("эхо TX 3" in routes.faults().single())
+        pair(manList,"*127 24 49")
+        assertTrue("ответ 31" in routes.routes().last())
+        pair(manList,"*88 0")
+        pair(manOpen,"*2")
+        pair("*608_80_10_F0_04_18_02_FF_FF","*88 0")
+        assertEquals(1,routes.faults().size)
+    }
 }
