@@ -134,9 +134,13 @@ internal class AutocomLocalJournal(private val directory:File) {
     @Synchronized fun recordUnsupportedSelection(
         make: String, family: String, year: Int, system: String, wallTime: Long, monotonic: () -> Long
     ): Boolean {
-        val session = begin("addressedblocked", wallTime, monotonic)
+        // This is a local rejection, not a transport session. A held Bluetooth
+        // link may already own active; reserve capacity for both and do not
+        // replace or close the active session merely to record an unsent request.
+        val session = createSession("addressedblocked", wallTime, monotonic)
         val context = "${make.take(64)} / ${family.take(96)} / $year / ${system.take(48)}"
-        return end(session, "NOT_ATTEMPTED", "NO_CONFIRMED_ADDRESSED_PROFILE $context")
+        return try { session.finish("NOT_ATTEMPTED", "NO_CONFIRMED_ADDRESSED_PROFILE $context") }
+        catch (_: Exception) { false }
     }
 
     @Synchronized fun end(session:Session,outcome:String,detail:String=""):Boolean {
