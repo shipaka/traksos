@@ -212,3 +212,15 @@ test('explicit model names in long grouped labels stay available on short vehicl
     }
   }finally{await t.close();}
 });
+
+test('exact lookup excludes mixed directories but keeps commercial and independent truck records',()=>{
+  for(const [brand,n] of [['Volvo','11003672'],['Renault','0001395136'],['Mercedes-Benz','A0001440718']]){
+    for(const category of ['all','brakes']){
+      assert.ok(!archivePage(category,n,0,24).rows.some(p=>p.brand===brand));
+    }
+  }
+  for(const [brand,n] of [['DAF','0002451'],['Iveco','10005011'],['Scania','102088'],
+    ['Volvo','1062547'],['Renault','5001863904'],['Mercedes-Benz','0004301215']]){
+    assert.ok(archivePage('all',n,0,24).rows.some(p=>p.brand===brand&&p.article===n),brand+' '+n);
+  }
+});
