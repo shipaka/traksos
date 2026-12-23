@@ -13,7 +13,6 @@ import time
 import urllib.error
 import urllib.request
 import zipfile
-from PIL import Image, ImageOps
 
 # Reference images represent a specific variant or named family, not every revision.
 # Additional sources must be visually reviewed; unavailable images are not replaced with other models.
@@ -76,6 +75,9 @@ def fetch_photo(request):
 
 
 def prepare(item):
+    # Only actual image processing needs Pillow; fetch-only offline tests do not.
+    from PIL import Image, ImageOps
+
     key, (model, url, page) = item
     result = {"model_id": key, "variant": model, "image_url": url, "reference": page,
               "rights": "internal reference only; redistribution not cleared"}
