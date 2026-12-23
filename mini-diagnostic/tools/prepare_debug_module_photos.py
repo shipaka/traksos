@@ -5,12 +5,14 @@ Public accessibility is not a redistribution license. Replace with cleared asset
 import argparse
 import concurrent.futures
 import hashlib
+import http.client
 import io
 import json
 from pathlib import Path
+import time
+import urllib.error
 import urllib.request
 import zipfile
-from PIL import Image, ImageOps
 
 # Reference images represent a specific variant or named family, not every revision.
 # Additional sources must be visually reviewed; unavailable images are not replaced with other models.
@@ -52,14 +54,36 @@ REPORT = Path("module-photo-review.json")
 MAX_BYTES = 8 * 1024 * 1024
 REQUIRED = {"zf_tebs_d","zf_tebs_e","zf_iebs","kb_g22","kb_itebs_x","haldex_eb3","haldex_eb4"}
 
+# Retry only transient transport failures. Keep the same reviewed URL and
+# all existing content/size/identity checks; permanent failures still fail CI.
+RETRYABLE_HTTP = {408, 429, 500, 502, 503, 504}
+
+
+def fetch_photo(request):
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(request, timeout=18) as response:
+                return response.read(MAX_BYTES + 1)
+        except urllib.error.HTTPError as exc:
+            if exc.code not in RETRYABLE_HTTP or attempt == 2:
+                raise
+            exc.close()
+        except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.IncompleteRead):
+            if attempt == 2:
+                raise
+        time.sleep(2 ** attempt)
+
+
 def prepare(item):
+    # Only actual image processing needs Pillow; fetch-only offline tests do not.
+    from PIL import Image, ImageOps
+
     key, (model, url, page) = item
     result = {"model_id": key, "variant": model, "image_url": url, "reference": page,
               "rights": "internal reference only; redistribution not cleared"}
     try:
         request = urllib.request.Request(url, headers={"User-Agent":"TrakSOS internal visual review/1.0"})
-        with urllib.request.urlopen(request, timeout=18) as response:
-            raw = response.read(MAX_BYTES + 1)
+        raw = fetch_photo(request)
         if len(raw) > MAX_BYTES:
             raise ValueError("image exceeds size limit")
         with Image.open(io.BytesIO(raw)) as image:
@@ -114,6 +138,9 @@ def main():
     print("Downloaded reference photos:", ", ".join(successful))
     missing = REQUIRED - set(successful)
     if missing:
+        for row in report:
+            if row["model_id"] in missing:
+                print(f'Required photo {row["model_id"]}: {row.get("error", "unavailable")}')
         raise SystemExit("Missing established reference photos: " + ", ".join(sorted(missing)))
     print("Additional photo coverage:", len(successful), "/", len(SOURCES), "inspect report for missing images")
 
