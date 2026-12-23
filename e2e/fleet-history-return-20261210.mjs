@@ -81,8 +81,11 @@ try{
   await notice.waitFor();
   await p.waitForFunction(()=>document.activeElement?.textContent?.startsWith('Этой записи больше нет'));
   assert.equal(await row.count(),0);
-  await p.getByRole('button',{name:'Назад',exact:true}).click();
+  await p.getByRole('button',{name:'К началу истории',exact:true}).focus();
+  await p.keyboard.press('Enter');
   await p.getByText('Страница 1',{exact:true}).waitFor();
+  await p.waitForFunction(()=>document.activeElement?.textContent==='Страница 1');
+  await notice.waitFor({state:'hidden'});
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   hasPending=false;
   // A fresh entry must not keep old navigation state or the pending shortcut.

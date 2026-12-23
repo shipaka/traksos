@@ -2,8 +2,8 @@ import {useEffect,useRef,useState} from 'react';
 import {ApiError,get,getToken,getSessionEpoch} from '../api.ts';
 import {validDeveloperReportResults} from './adminReportPresentation20261209.ts';
 type State<T>={key:string;data:T[]|null;loading:boolean;error:string;readAt:number|null};
-export function useDeveloperReportRead<T extends {id:string}>(scope:string,enabled:boolean,reportId:string|null){
-  const key=JSON.stringify([scope,getSessionEpoch(),reportId]);
+export function useDeveloperReportRead<T extends {id:string}>(scope:string,enabled:boolean,reportId:string|null,readRevision=0){
+  const key=JSON.stringify([scope,getSessionEpoch(),reportId,readRevision]);
   const live=useRef(key);live.current=key;
   const [state,setState]=useState<State<T>>({key:'',data:null,loading:false,error:'',readAt:null});
   const refresh=useRef<()=>void>(()=>{});

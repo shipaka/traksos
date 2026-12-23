@@ -62,7 +62,8 @@ export function AdminAccountAccess() {
   const [error,setError]=useState('');
   const currentDraft=draftScope===scope;
   const exactLookup=currentDraft&&exact===requestedReport?requestedReport:null;
-  const reports=useDeveloperReportRead<DevReport>(scope,admin&&currentDraft,exactLookup);
+  const [reportReadRevision,setReportReadRevision]=useState(0);
+  const reports=useDeveloperReportRead<DevReport>(scope,admin&&currentDraft,exactLookup,reportReadRevision);
   const visibleReports=reports.data?.filter(report=>!!exactLookup||reportMatches(report.id,reportQuery))??[];
   function findReport(id:string|null){
     if(!id)return;
@@ -318,8 +319,9 @@ export function AdminAccountAccess() {
                const result=await run(()=>post('/api/admin/developer-reports/'+report.id+'/resolve'),
                  'Обращение отмечено решённым');
                if(scopeRef.current!==startedAs)return;
-               if(result)reports.reload();
-               else setError('Закрытие не подтверждено. Сверьте обращение перед повтором.');
+               // Keep the previous queue non-actionable until a new GET starts after the POST.
+               setReportReadRevision(value=>value+1);
+               if(!result)setError('Закрытие не подтверждено. Сверьте обращение перед повтором.');
              }}>Отметить решённым</button>}
         </div>
       </div>)}

@@ -53,12 +53,15 @@ try{
   const c=await b.newContext({viewport:{width,height},timezoneId:tz,locale:'ru-RU',serviceWorkers:'block',reducedMotion:width===1440?'no-preference':'reduce',...(width<=568?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
   await c.addInitScript(({token,role})=>{localStorage.setItem('traksos.token',token);localStorage.setItem('traksos.mode',role);localStorage.setItem('traksos.cookie','1');},{token,role});
   await c.routeWebSocket('**/ws?*',()=>{});
+  let failFullSearch=false;
+  const activeTotal=role==='admin'&&width===390?5:3;
   await c.route('**/*',r=>{
    const q=r.request(),u=new URL(q.url());
    if(u.origin!==base)return r.abort();
    if(q.method()==='POST'&&u.pathname==='/api/auth/realtime-ticket')return r.fulfill({json:{ticket:'fixture-only'}});
    if(q.method()!=='GET')return r.abort();
-   if(u.pathname==='/api/admin/live')return r.fulfill({json:ids.map((id,i)=>({id,number:6301+i,is_sos:!i,status:['searching','awaiting_owner','en_route'][i],address:'Учебная улица',client_name:'Учебный клиент',service:'master',created_at:new Date(t0-600000).toISOString(),events:[],active_total:3}))});
+   if(u.pathname==='/api/admin/live')return r.fulfill({json:ids.map((id,i)=>({id,number:6301+i,is_sos:!i,status:['searching','awaiting_owner','en_route'][i],address:'Учебная улица',client_name:'Учебный клиент',service:'master',created_at:new Date(t0-600000).toISOString(),events:[],active_total:activeTotal}))});
+   if(u.pathname==='/api/admin/live/search')return failFullSearch?r.fulfill({status:503,json:{error:'Временная недоступность'}}):r.fulfill({json:[{id:ids[1],number:6302,status:'awaiting_owner',is_sos:false,address:'Учебная улица',client_name:'Учебный клиент',service:'master',created_at:new Date(t0-600000).toISOString(),events:[],active_total:1}]});
    if(u.pathname==='/api/admin/demand')return r.fulfill({json:{incidents:[],unresolvedNoPerformer:{total:0,items:[]}}});
    if(u.pathname==='/api/mod/cases')return r.fulfill({json:{counts:{},items:[{id:ids[0],number:6401,title:'Учебное дело',createdAt:new Date(t0-3600000).toISOString(),openedBy:'Учебный клиент',priority:2,kindName:'Спор',decidedAt:new Date(t0-1800000).toISOString(),decisionName:'Учебное решение'}]}});
    return r.continue();
@@ -115,7 +118,7 @@ try{
    };
    const search=panel.getByRole('searchbox',{name:'Поиск заявки'});
    const allReceived=panel.getByRole('button',{name:'Все полученные 3',exact:true});
-   const summary=panel.getByText('Получено 3 из 3 активных заявок.',{exact:false});
+   const summary=panel.getByText(`Получено 3 из ${activeTotal} активных заявок.`,{exact:false});
    const count=async count=>{
      await panel.getByText(`По фильтру: ${count} из 3 полученных.`,{exact:true}).waitFor();
      assert.equal(await panel.locator('tbody tr').count(),count);
@@ -126,6 +129,20 @@ try{
    await count(0);
    await search.fill('6302');
    await count(1);
+   if(activeTotal===5){
+     const result=panel.getByText('По всей очереди: 1 из 1 совпадений.',{exact:true});
+     await panel.getByRole('button',{name:'Искать по всем активным заявкам'}).click();
+     await result.waitFor();
+     failFullSearch=true;
+     await panel.getByRole('button',{name:'Обновить данные'}).click();
+     await panel.getByText('Результат поиска по всей очереди недоступен.',{exact:true}).waitFor();
+     assert.equal(await result.count(),0,'do not advertise a stale successful count after a failed request');
+     assert.equal(await panel.locator('tbody tr').count(),0);
+     failFullSearch=false;
+     await panel.getByRole('button',{name:'Повторить поиск по всей очереди'}).click();
+     await result.waitFor();
+     await panel.getByRole('button',{name:'Вернуться к текущему снимку'}).click();
+   }
    await search.fill('');
    await panel.locator('tbody tr').nth(2).waitFor();
    assert.equal(await panel.getByText(/По фильтру:/).count(),0);
