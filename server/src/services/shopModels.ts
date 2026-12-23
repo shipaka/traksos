@@ -1,0 +1,68 @@
+import {readFileSync} from 'node:fs';
+import {gunzipSync} from 'node:zlib';
+
+const aliases:Record<string,string>={
+  'ВОЛЬВО':'VOLVO','ВОЛВО':'VOLVO','СКАНИЯ':'SCANIA','СКАНИА':'SCANIA','МАН':'MAN',
+  'МЕРСЕДЕС':'MERCEDES-BENZ','МЕРСЕДЕС-БЕНЦ':'MERCEDES-BENZ','MERCEDES':'MERCEDES-BENZ',
+  'ДАФ':'DAF','РЕНО':'RENAULT','ИВЕКО':'IVECO','КАМАЗ':'KAMAZ','ФОРД':'FORD',
+  'ИСУЗУ':'ISUZU','ХИНО':'HINO','ФИАТ':'FIAT','ФОЛЬКСВАГЕН':'VOLKSWAGEN'
+};
+export function makeKey(value:string){
+  const k=value.trim().toUpperCase().replace(/^(MERCEDES|МЕРСЕДЕС)\s+(BENZ|БЕНЦ)$/u,'$1-$2');
+  return Object.hasOwn(aliases,k)?aliases[k]:k;
+}
+// Retain punctuation and numeric boundaries: FH12 != FH16, 19.293 != 19293.
+export function seriesKey(value:string){
+  return value.trim().toUpperCase().replace(/\s+/gu,' ').replace(/([A-ZА-Я])(?=\d)/gu,'$1 ');
+}
+
+type Triple=[string,string,string];
+type Catalog={index:string;groups:[string,string,Triple[]][]};
+let catalog:Map<string,Map<string,Set<string>>>|undefined;
+function load(){
+  if(catalog)return catalog;
+  const dir=new URL('../shop-data/',import.meta.url);
+  const bytes=readFileSync(new URL('models.json.gz',dir));
+  const data:Catalog=JSON.parse(gunzipSync(bytes,{maxOutputLength:16_000_000}).toString());
+  const map=new Map<string,Map<string,Set<string>>>();
+  if(data.index!==JSON.parse(readFileSync(new URL('manifest.json',dir),'utf8')).index.sha)
+    throw Error('rebuild model index for this catalog');
+  for(const [make,series,rows] of data.groups){
+    const brand=makeKey(make);
+    if(!map.has(brand))map.set(brand,new Map());
+    const models=map.get(brand)!;
+    const label=seriesKey(series);
+    const labels=[label];
+    if(brand==='SCANIA'&&['4 (94-164)','4-SERIES','4 SERIE','4-SERIE','4 - SERIE'].includes(label))
+      labels.push('4','4 СЕРИЯ');
+    for(const k of labels){
+      if(!models.has(k))models.set(k,new Set());
+      const set=models.get(k)!;
+      for(const row of rows)set.add(JSON.stringify(row));
+    }
+  }
+  catalog=map;
+  return map;
+}
+
+// Require an explicit manufacturer followed by a known model. Only the remaining
+// words are searched in item names. This path is never used for garage approvals.
+export function modelSearch(query:string){
+  const words=query.trim().split(/\s+/u);
+  if(query.length>100||words.length<2||words.length>16)return;
+  for(let i=0;i<words.length-1;i++){
+    for(const n of [2,1]){
+      if(i+n>=words.length)continue;
+      const make=makeKey(words.slice(i,i+n).join(' '));
+      const models=load().get(make);
+      if(!models)continue;
+      for(let end=words.length;end>i+n;end--){
+        const key=seriesKey(words.slice(i+n,end).join(' '));
+        const ids=models.get(key);
+        if(!ids)continue;
+        if(end<words.length&&/^\d{1,2}$/.test(words[end])&&/^[A-Z]{1,3}$/.test(key))return;
+        return {make,series:key,rest:[...words.slice(0,i),...words.slice(end)].join(' '),ids:'['+[...ids].join(',')+']'};
+      }
+    }
+  }
+}
