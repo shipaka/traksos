@@ -10,11 +10,14 @@ const hold=()=>{let go;return {p:new Promise(r=>go=r),go:()=>go()}};
 const done=[],shots=process.env.QA_SHOTS;if(shots)await fs.mkdir(shots,{recursive:true});
 for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
 // Isolate each initial render. This fixture checks readback and keyboard state,
-// not concurrent rendering; the two independent contexts share the CI runner.
-for(const service of ['electric','consult']){
+// not concurrent rendering. Keep the existing cash cases and exercise an online
+// payment with no bank confirmation at both narrow phone widths.
+for(const [service,paymentMethod] of [
+ ['electric','cash'],['consult','cash'],...(width<=390?[['electric','online']]:[]),
+]){
  const c=await browser.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',...(width<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
  const p=await c.newPage();p.setDefaultTimeout(7500);const sockets=[],reads=[],simulated=[],unexpected=[],errors=[];
- const metrics={service,width,height,reads,simulated,unexpected,errors};let mode='ok',held=null,entered=null,status='accepted',putEntered=null,putHeld=null,writeMode='lost';
+ const metrics={service,paymentMethod,width,height,reads,simulated,unexpected,errors};let mode='ok',held=null,entered=null,status='accepted',putEntered=null,putHeld=null,writeMode='lost';
  p.on('pageerror',e=>errors.push(String(e)));
  try{
   await c.addInitScript(()=>{localStorage.setItem('traksos.cookie','1');localStorage.setItem('traksos.mode','client');localStorage.setItem('traksos.token','fixture-cancel');});
@@ -38,7 +41,7 @@ for(const service of ['electric','consult']){
       if(current==='getfail')return r.fulfill({status:503,json:{error:'Учебный сбой чтения'}});
       return ok({id,number,service,createdAt:'2026-12-13T10:00:00Z',you:'client',actions:currentStatus==='accepted'?['cancel']:[],
         status:currentStatus,statusLabel:currentStatus==='accepted'?'Принял заявку':'Отменена',events:[],unilateralClosure:null,
-        performer:null,paymentMethod:'cash',estimate:{zoneName:'Учебная зона'},money:{callOut:0,total:0},
+        performer:null,paymentMethod,estimate:{zoneName:'Учебная зона'},money:{callOut:0,total:0},
         ...(currentStatus==='cancelled'?{cancelReason:'Долго ждать'}:{})});
     }
     if(a===path+'/chat')return ok([]);
@@ -54,7 +57,7 @@ for(const service of ['electric','consult']){
   const cancel=form.getByRole('button',{name:'Отменить',exact:true});
   const focus=()=>p.evaluate(()=>{const e=document.activeElement;return {tag:e?.tagName,text:e===document.body?'BODY':e?.textContent?.trim().slice(0,120),href:e?.getAttribute('href')};});
   const tick=async fn=>{for(let i=0;i<130&&!fn();i++)await p.waitForTimeout(20);};
-  const shot=async label=>{if(shots&&[320,568,1440].includes(width))await p.screenshot({path:shots+'/'+service+'-'+width+'-'+label+'.png'});};
+  const shot=async label=>{if(shots&&[320,568,1440].includes(width))await p.screenshot({path:shots+'/'+service+(paymentMethod==='online'?'-online':'')+'-'+width+'-'+label+'.png'});};
   const openHeading=form.getByRole('heading',{name:'Отменить заявку?',exact:true});
   await p.goto(base+'/#/order/'+id);await title.waitFor();await tick(()=>sockets.length>0);await p.waitForTimeout(140);await trigger.waitFor();
   await trigger.press('Enter');await openHeading.waitFor();
@@ -104,11 +107,16 @@ for(const service of ['electric','consult']){
     await p.getByRole('button',{name:'Повторить загрузку заявки',exact:true}).press('Enter');
   }
   await confirmed.waitFor();
+  if(paymentMethod==='online'){
+    await confirmed.getByText('Заявка отменена',{exact:true}).waitFor();
+    await confirmed.getByText('Состояние резерва или возврата пока не подтверждено.',{exact:true}).waitFor();
+    assert.equal(await confirmed.getByText(/^(Возвращён|Подтверждена банком|Фактически удержано|Не удержано из резерва)$/).count(),0);
+  }
   assert.equal(await trigger.count(),0);assert.equal(await back.count(),0);
   assert.equal(reads.length,before+(service==='electric'?2:1));
   assert.deepEqual(simulated,[{request:{reason:'Долго ждать'},original:'accepted',writeMode:'lost'}]);
   assert.deepEqual(unexpected,[]);assert.deepEqual(errors,[]);
-  console.log('PASS cancellation explicit action and readback',service,width,height);
+  console.log('PASS cancellation explicit action and readback',service,paymentMethod,width,height);
   metrics.finished=true;
  }catch(e){metrics.error=String(e);metrics.body=(await p.locator('body').innerText()).slice(0,2400);}
  finally{held?.go();putHeld?.go();await c.close();}
@@ -116,5 +124,6 @@ for(const service of ['electric','consult']){
 }
 }
 await browser.close();
-assert.equal(done.filter(x=>x.finished).length,8);
+assert.equal(done.length,10);
+assert.equal(done.filter(x=>x.finished).length,10);
 

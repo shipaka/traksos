@@ -175,7 +175,7 @@ function DispatcherSession({scope,onOpenSettings}:{scope:string;onOpenSettings:(
     </p>}
     {!offline&&(showingFull||(partial&&liveCurrent&&(view!=='all'||needle)))&&<div className="dispatcher-full-search">
       <span className="note" role="status">{showingFull?
-        (fullRead.data?fullTotal===null?'Полнота результата не подтверждена.':`По всей очереди: ${fullRead.data.length} из ${fullTotal} совпадений.`:'Поиск по всей активной очереди'):
+        (fullRead.error?'Результат поиска по всей очереди недоступен.':fullRead.loading?'Обновляем результаты поиска…':fullRead.data?fullTotal===null?'Полнота результата не подтверждена.':`По всей очереди: ${fullRead.data.length} из ${fullTotal} совпадений.`:'Поиск по всей активной очереди'):
         'Фильтры выше проверили только полученный снимок.'}</span>
       <button type="button" className="btn ghost small" onClick={()=>setFullLookup(!showingFull)}>{showingFull?'Вернуться к текущему снимку':'Искать по всем активным заявкам'}</button>
       {showingFull&&fullRead.error&&<button type="button" data-refresh-retry="dispatch-live" className="btn ghost small" onClick={()=>void fullRead.reload()}>Повторить поиск по всей очереди</button>}

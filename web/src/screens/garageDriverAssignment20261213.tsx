@@ -43,8 +43,11 @@ export function useGarageDriverAssignment(reloadGarage:()=>Promise<unknown>){
     return ()=>alive.current&&token===getToken()&&epoch===getSessionEpoch();
   }
   const locked=!!draft&&draft.phase!=='edit';
-  function collapseEditor(){
-    if(draft?.phase==='edit'){setDraft(null);focusPlan.current=null;}
+  function toggleVehicleDetails(id:string,collapsed:boolean,origin:HTMLElement){
+    if(draft?.phase!=='edit')return;
+    if(draft.id!==id){setDraft(null);focusPlan.current=null;return;}
+    if(collapsed){focusPlan.current=null;return;}
+    plan('field',id,origin);setDraft({...draft});
   }
   async function submit(id:string,origin:HTMLElement){
     if(work.current||draft?.id!==id||draft.phase!=='edit')return;
@@ -126,5 +129,5 @@ export function useGarageDriverAssignment(reloadGarage:()=>Promise<unknown>){
       <span className="note">Водитель видит только эту машину и свои заявки. SOS ему доступен всегда.</span>
     </form>;
   }
-  return {draft,locked,receipt,receiptRef,entry,editor,collapseEditor};
+  return {draft,locked,receipt,receiptRef,entry,editor,toggleVehicleDetails};
 }
