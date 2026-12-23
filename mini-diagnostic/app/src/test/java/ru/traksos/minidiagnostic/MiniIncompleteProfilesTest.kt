@@ -35,8 +35,11 @@ class MiniIncompleteProfilesTest {
                 assertNull(MiniAutocomMatrix.card(v,emptyList()))
                 checked++
             }
-            for(y in listOf(option.years.first-1,option.years.last+1))
-                assertTrue(MiniReadModels.routes(select(option.label,y)).isEmpty())
+            for(y in listOf(option.years.first-1,option.years.last+1)){
+                val v=MiniSelectedRead.truck(VehicleKind.TRUCK,make,option.label,y,null)
+                if(y in TruckReadChoice.years)assertNotNull(v) else assertNull(v)
+                assertTrue(MiniReadModels.routes(v).isEmpty())
+            }
         }
         assertEquals(164,checked)
     }
