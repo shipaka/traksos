@@ -23,6 +23,9 @@ internal class MiniFamilyRoutes {
         var lastTime:Long?=null
         var pending:Tx?=null
         var route=""
+        var recordedFamily=""
+        var scaniaAddress=""
+        var probePriority=""
         var identified=false
         var trailer=false
         val records=mutableListOf<String>()
@@ -88,6 +91,9 @@ internal class MiniFamilyRoutes {
         if(cmd.startsWith("*66") || cmd.startsWith("*64") || cmd.startsWith("*65") || cmd.startsWith("*63")){
             state.chain=null
             state.route=""
+            state.recordedFamily=""
+            state.scaniaAddress=""
+            state.probePriority=""
             state.identified=false
             state.trailer=false
             state.records.clear()
@@ -115,6 +121,7 @@ internal class MiniFamilyRoutes {
                 val label="Scania · "+id+"DAFA00 · 500 кбит/с"
                 if(line=="*256"){
                     state.route="PROBE "+label
+                    state.probePriority=id
                     route(label+" · настройка принята адаптером")
                 }else route(label+" · настройка не подтверждена")
                 return
@@ -130,6 +137,7 @@ internal class MiniFamilyRoutes {
                 }
                 if(priority!="18" || !ScaniaS6.acceptsAddress(address))return
                 state.route="Scania · адрес $address"
+                state.scaniaAddress=address
                 route("Профиль Scania · адрес $address · 250 кбит/с"+
                     MiniDemoReference.scania(address,MiniAutocomMatrix.scania[address] ?: 0))
                 return
@@ -226,7 +234,7 @@ internal class MiniFamilyRoutes {
             if(cmd=="*608_1A_80"){
                 val label=state.route.removePrefix("PROBE ")
                 route(label+when {
-                    line=="*! 0x02" -> " · отказ идентификации 0x02"
+                    line=="*! 0x02" -> " · отказ идентификации 0x02"+MiniRecordedGroups.probe(state.probePriority,line)
                     ScaniaS6.hasIdentity(line) -> " · есть ответ идентификации, формат ошибок не проверен"
                     else -> " · идентификация не подтверждена"
                 })
@@ -258,10 +266,15 @@ internal class MiniFamilyRoutes {
             return
         }
         if(state.route.startsWith("Scania")){
-            if(cmd=="*608_1A_80")state.identified=ScaniaS6.hasIdentity(line)
+            if(cmd=="*608_1A_80"){
+                state.identified=ScaniaS6.hasIdentity(line)
+                state.recordedFamily=MiniRecordedGroups.identity(state.scaniaAddress,line)
+            }
             if(cmd=="*608_17_FF_FF" && state.identified){
                 val codes=ScaniaS6.decode(line)
-                list(state.route+" · "+when{
+                val hint=if(codes!=null && state.recordedFamily.isNotEmpty())
+                    " · по записи и каталогу: "+state.recordedFamily+" · RX $frame" else ""
+                list(state.route+hint+" · "+when{
                     codes==null -> "список не подтверждён"
                     codes.isEmpty() -> "в ответе пустой список"
                     else -> codes.joinToString()
