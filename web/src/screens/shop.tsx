@@ -729,7 +729,7 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
         </div>
       ) : !search.data ? <><Loading error={search.error} />
         {search.error&&<button className="btn ghost small" onClick={search.reload}>Повторить поиск</button>}</> : !found ? checking||retryPrices||search.data.supplierFailed?null: (
-        <div className="empty">{search.data.total>search.data.limit?'На этой странице предложений с ценой нет. Проверьте соседнюю страницу.':scoped?'Для этой техники предложений с подтверждённой ценой пока нет.':'По запросу нет предложений с подтверждённой ценой.'}
+        <div className="empty">{search.data.total>search.data.limit?'На этой странице предложений с ценой нет. Проверьте соседнюю страницу.':scoped?(search.data.total?'Для этой техники предложений с подтверждённой ценой пока нет.':'Для этой техники пока нет подтверждённых совпадений по запросу.'):'По запросу нет предложений с подтверждённой ценой.'}
           {filtered?<button className="btn small" onClick={clearFilters}>Искать без фильтров</button>
             :term&&<p>Попробуйте одно слово, например «фонарь», или введите номер детали.</p>}
         </div>

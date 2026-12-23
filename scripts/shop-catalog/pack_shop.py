@@ -16,11 +16,11 @@ def lower(s):return s.lower().replace('ё','е')
 more=collections.defaultdict(set)
 # Extract only single, paired rows. Never spread a page heading to adjacent parts.
 if len(sys.argv)>3:
- for p in json.load(open(sys.argv[3],encoding='utf-8-sig'))['pages']['page']:
+ for p in (page for path in sorted(sys.argv[3:]) for page in json.load(open(path,encoding='utf-8-sig'))['pages']['page']):
   s=' '.join(html.unescape(p.get('#text','')).split())
-  if not s.startswith(('DT No. Replaces','Suitable for Description')):continue
+  if not s.startswith(('DT No. Replaces','DTNo. Replaces','Suitable for Description')):continue
   s=re.split('Reference numbers|www.dt-spareparts.com',s)[0]
-  ids=list(re.finditer(r'(?<![./0-9])10\.\d{5}(?![.A-Z0-9])',s))
+  ids=list(re.finditer(r'(?<![./0-9])\d{1,2}\.\d{5}(?![.A-Z0-9])',s))
   titles=list(re.finditer(r'\bPT ([^;<>]{2,106}?) RU\b',s))
   if not ids or len(ids)!=len(titles) or len(re.findall(r'(?<![./0-9])\d{1,2}\.\d{5}\b',s))!=len(ids):continue
   for j,(n,t) in enumerate(zip(ids,titles)):
@@ -29,14 +29,39 @@ if len(sys.argv)>3:
     if not n.end()<t.start()<(ids[j+1].start() if j+1<len(ids) else len(s)):continue
    elif not (ids[j-1].end() if j else 0)<t.start()<n.start():continue
    more[n[0]].add(t[1])
-rules={'trailer_brakes':'тормоз|суппорт|колодк|энергоаккум','trailer_lights':'фонарь|ламп|отражател|указатель поворот','trailer_suspension':'рессор|подвеск|амортизатор|пневмобаллон','trailer_wheels':'колес|ступиц|колёс','trailer_air':'воздух|пневм|клапан','trailer_coupling':'сцепн|седельн','trailer_axles':'ось|оси |балка моста','trailer_body':'двер|кузов|крыла|брызговик|бампер|замок'}
+rules={'trailer_brakes':'вал разжимного кулака|тормоз|суппорт|колодк|энергоаккум','trailer_lights':'фонарь|ламп|отражател|указатель поворот','trailer_suspension':'рессор|подвеск|амортизатор|пневмобаллон','trailer_wheels':'колес|ступиц|колёс','trailer_air':'воздух|пневм|клапан','trailer_coupling':'сцепн|седельн','trailer_axles':'ось|оси |балка моста','trailer_body':'двер|кузов|крыла|брызговик|бампер|замок'}
 known=set(db.execute('select brand,article from archive.sku'))
 parts=list(db.execute("""select s.brand,s.article,coalesce(min(nullif(c.category,'other')),'other'),coalesce(min(c.kind),'') from archive.sku s left join archive.category c using(brand,article) group by 1,2"""))
 for n,v in sorted(more.items()):
  if len(v)!=1 or ('Diesel Technic',n) in known:continue
  title=next(iter(v))
- cat=next((k for k,s in rules.items() if re.search(s,title,re.I)),'other')
+ cat=next((k for k,s in rules.items() if re.search(s,title,re.I)),'other') if n.startswith('10.') else 'other'
  parts.append(('Diesel Technic',n,cat,title))
+# Only refine unclassified items. Ambiguous names stay in "other".
+refine={
+ 'seals':r'^(?:oil seal|o-ring|seal ring|gasket|сальник|уплотнительное кольцо|кольцо уплотнительное|прокладка|кольцо круглого сечения)\b',
+ 'brakes':r'вал разжимного кулака|тормозно[йягем]|тормозных|тормозная|суппорт тормоз|brake (?:pad|disc|shoe|drum|lining|chamber)|brake camshaft',
+ 'suspension':r'рессор|втулка стабилизатора|амортизатор подвески|^амортизатор$|shock absorber$|stabilizer bush|leaf spring',
+ 'engine':r'^v-belt|^multiribbed belt|^клиновой ремень|^поликлиновой ремень|^поршень двигателя|^гильза цилиндра',
+ 'fuel':r'^injection line|топливн|топливопровод|fuel (?:pipe|pump|tank)',
+ 'wheels':r'ступица колеса|колесный болт|болт колеса|колёсный болт|wheel (?:bolt|bearing|hub|nut|stud)',
+ 'light':r'^bulb\b|^лампа\b|^задний фонарь|^фара\b|^указатель поворота|^headlight|^tail light',
+ 'electric':r'^генератор\b|^стартер\b|^alternator\b|^starter motor',
+ 'cooling':r'^водяной насос|^водяная помпа|^water pump|^радиатор охлаждения',
+ 'exhaust':r'выхлопная труба|^exhaust (?:pipe|manifold)|глушитель выхлоп',
+ 'transmission':r'выжимной подшипник|диск сцепления|clutch (?:disc|kit|cover)|комплект сцепления',
+ 'steer':r'рулев[оа]|рулевой тяги|steering (?:wheel|column|rack)',
+ 'filtration':r'^(?:масляный|воздушный|салонный) фильтр|^(?:air|oil|fuel) filter$',
+ 'sensors':r'^датчик\b',
+}
+for i,(b,a,k,t) in enumerate(parts):
+ if k!='other':continue
+ found={c for c,r in refine.items() if re.search(r,t,re.I)}
+ if len(found)==1:
+  c=found.pop()
+  if b=='Diesel Technic' and a.startswith('10.') and c in ('brakes','suspension','wheels','light'):
+   c='trailer_'+('lights' if c=='light' else c)
+  parts[i]=(b,a,c,t)
 print('parts',len(parts),'added',len(parts)-len(known),flush=True)
 rows=[]
 for b,a,k,t in parts:
