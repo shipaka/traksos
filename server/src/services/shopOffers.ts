@@ -15,17 +15,19 @@ export function createShopOffers(reader:AutokontinentReader,clock=Date.now){
   async function load(m:Mapping):Promise<Stock>{
     const rows=await reader.search(m.article);
     const matches=rows.filter(p=>p.brand&&brandKey(p.brand)===brandKey(m.brand)&&normalize(p.article)===normalize(m.article));
+    if(!matches.length)return 'unavailable';
     if(matches.length!==1)return 'unknown';
     const offers=await reader.offers(matches[0].partId);
     // The local retail price remains authoritative. Never expose costs,
     // foreign currency or unverified quantity/packaging to the customer.
-    if(!offers.length)return 'unknown';
+    if(!offers.length)return 'unavailable';
     let allZero=true;
     for(const o of offers){
       if(o.quantity!=='0')allZero=false;
       if(!o.currency||!['RUB','RUR','РУБ','РУБ.','₽'].includes(o.currency.toUpperCase())||
         o.packageSize!=='1'||!o.quantity||!/^\d+$/.test(o.quantity)||Number(o.quantity)<1)continue;
-      if(Number(o.supplierPrice)>0&&Math.round(Number(o.supplierPrice)*100)<=m.price)return 'available';
+      const cost=Math.round(Number(o.supplierPrice)*100);
+      if(Number.isSafeInteger(cost)&&cost>0&&cost<=m.price)return 'available';
     }
     return allZero?'unavailable':'unknown';
   }
@@ -39,7 +41,7 @@ export function createShopOffers(reader:AutokontinentReader,clock=Date.now){
     entry.value=new Promise<Stock>(resolve=>{
       const start=()=>{
         active++;
-        void load(m).catch(()=>'unknown' as const).then(result=>{
+        void load(m).catch(()=>{cache.delete(key);return 'unknown' as const;}).then(result=>{
           entry.until=clock()+(result==='unknown'?15000:180000);
           active--;resolve(result);waiting.shift()?.();
         });

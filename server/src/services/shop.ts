@@ -1,6 +1,8 @@
 // Магазин: товары добавляет админ вручную; клиент — корзина и заказ; админ ведёт заказы и может закрыть магазин одной кнопкой.
 
 import {fitColumn,matchedIds,type ShopTarget} from './shopFitment.ts';
+import {archivePage,archiveSeed,safePart,numberKey,type ArchivePart} from './shopArchive.ts';
+import {originalLookup} from './shopOriginals.ts';
 import {shopOffers} from './shopOffers.ts';
 import { createHash } from 'node:crypto';
 import { shopSearchPlan } from '../domain/shopSearchTerms.ts';
@@ -72,7 +74,7 @@ const view = (p: any) => ({
 });
 
 export class ShopService {
-  constructor(private db: Db, private notifier: Notifier, private settings: SettingsService) {}
+  constructor(private db: Db, private notifier: Notifier, private settings: SettingsService, private lookup=originalLookup) {}
 
   private cols = 'id, category, name, spec, description, price, stock, lead_days, is_kit, active, sort, photo_mime, updated_at, brand, article, search_terms';
 
@@ -244,13 +246,15 @@ export class ShopService {
   async search(q = '', category = '', page = 0, limit = 24, technical:ShopTechnicalFilter={}, inStock=false, includeKits=false,target?:ShopTarget) {
     const setting = await this.settings.get('shop');
     if (!setting.enabled) return { items: [], total: 0, page: 0, limit: 24, technicalFilterVersion:1 };
-    const safePage = Number.isFinite(page) ? Math.max(0, Math.min(1000, Math.floor(page))) : 0;
-    const take = Number.isFinite(limit) ? Math.max(1, Math.min(48, Math.floor(limit))) : 24;
+    const originalLookup=this.lookup;
+    const safePage = Number.isFinite(page) ? Math.max(0, Math.min(10000, Math.floor(page))) : 0;
+    const take = Number.isFinite(limit) ? Math.max(1, Math.min(originalLookup?24:48, Math.floor(limit))) : 24;
     const params: unknown[] = [];
+    const oeMode=!!target&&!!originalLookup&&((!!category&&category!=='all')||!!q.trim())&&category!=='traksos'&&category!=='kit'&&!inStock;
     const filters = ['active=true'];
     if(target){
       params.push(target.id);
-      filters.push(`exists(select 1 from shop_fitments f where f.${fitColumn(target)}=$1 and f.product_id=shop_products.id)`);
+      filters.push(`exists(select 1 from shop_fitments f where f.${fitColumn(target)}=$1 and f.product_id=shop_products.id${oeMode?' and f.is_original and not shop_products.is_kit':''})`);
     }
     if(!includeKits)filters.push('is_kit=false');
     if(category!=='traksos')filters.push("category<>'traksos'");
@@ -301,7 +305,14 @@ export class ShopService {
       params.push(number);
       const exact=`lower(translate(coalesce(article,''),' ._/-',''))=lower($${params.length}::text)`;
       const text=filters.splice(textStart).join(' and ');
-      filters.push(`(${exact} or (${text}))`);
+      // Only general search expands the local, approved one-hop cross list.
+      const linked=target?'':` or exists (
+        select 1 from shop_product_analogs a
+        join shop_products seed on seed.id=case when a.product_id=shop_products.id then a.analog_id else a.product_id end
+        where a.verified and (a.product_id=shop_products.id or a.analog_id=shop_products.id)
+        and seed.active and seed.category=shop_products.category and seed.is_kit=shop_products.is_kit
+        and lower(translate(coalesce(seed.article,''),' ._/-',''))=lower($${params.length}::text))`;
+      filters.push(`(${exact} or (${text})${linked})`);
       priority=`(${exact}) desc, `;
     }
     const technicalPredicate=technicalFilterPredicate(technical,params);
@@ -313,15 +324,74 @@ export class ShopService {
        order by case g.angle when 'front' then 0 else 1 end,g.created_at,g.id limit 1) gallery_id
       from shop_products where ${where}
       order by ${priority}sort, name, id limit $${params.length + 1} offset $${params.length + 2}`, [...params, take, safePage * take]);
-    return {items:rows.map(p=>({...view(p),galleryId:p.gallery_id??null,fitConfirmed:!!target})),
+    const items=rows.map(p=>({...view(p),galleryId:p.gallery_id??null,fitConfirmed:!!target}));
+    const remaining=take-items.length,offset=Math.max(0,safePage*take-(total?.n??0));
+    if(originalLookup&&!target&&!inStock&&!technicalPredicate&&category!=='kit'&&category!=='traksos'&&
+        ((category&&category!=='all')||q.trim().length>=2)){
+      const archive=archivePage(category,q,offset,remaining);
+      const seeds=archive.rows.filter(safePart).map(archiveSeed);
+      const live=await originalLookup(seeds,async articles=>{
+        const local=await this.db.query('select '+this.cols+` from shop_products where active and
+          upper(translate(article,' ._/-',''))=any($1::text[]) order by price desc,id`,[articles]);
+        return local.map(view);
+      });
+      return {items,archiveMode:true,quotes:live.quotes.filter(x=>!items.some(i=>i.id===x.productId)),
+        supplierFailed:live.failed,total:(total?.n??0)+archive.total,page:safePage,limit:take,
+        technicalFilterVersion:1,inStockOnly:false,fitmentVersion:1,offersEnabled:!!shopOffers};
+    }
+    if(oeMode&&originalLookup&&target){
+      const approved=async()=>{
+        if(target.kind!=='vehicle'||technicalPredicate)return [];
+        const refs=await this.db.query<ArchivePart & {version:string}>(`select r.brand,r.article,r.category,r.name,r.xmin::text as version
+          from shop_vehicle_oe r where r.vehicle_id=$1 and ($2='' or r.category=$2)
+          and not exists(select 1 from shop_fitments f join shop_products p on p.id=f.product_id
+            where f.vehicle_id=r.vehicle_id and f.is_original and p.active and p.category=r.category
+            and upper(p.brand)=upper(r.brand) and upper(translate(p.article,' ._/-',''))=r.article)
+          order by r.category,r.article`,[target.id,category==='all'?'':category]);
+        return refs.filter(r=>safePart(r)&&(!categories||categories.includes(r.category))&&
+          (!requiredCategory||requiredCategory===r.category)&&
+          (!anyNameTerms||anyNameTerms.some(w=>r.name.toLowerCase().includes(w)))&&
+          !blockedNameTerms?.some(w=>r.name.toLowerCase().includes(w))&&
+          (nameTerms??[]).every(w=>r.name.toLowerCase().includes(w))&&
+          (numberKey(q)===r.article||terms.every(w=>[r.name,r.brand,r.article].join(' ').toLowerCase().includes(w.toLowerCase()))));
+      };
+      const refs=await approved();
+      const scopedRefs=refs.slice(offset,offset+remaining);
+
+      const confirmed=new Map<string,ReturnType<typeof view>>();
+      const live=await originalLookup([...items,...scopedRefs.map(archiveSeed)],async articles=>{
+        const local=await this.db.query(`select ${this.cols} from shop_products
+          where active and not is_kit and category=$1 and brand is not null
+          and upper(translate(article,' ._/-',''))=any($2::text[])
+          and exists(select 1 from shop_fitments f where f.${fitColumn(target)}=$3 and f.product_id=shop_products.id)
+          order by price desc,id`,[category,articles,target.id]);
+        for(const row of local)confirmed.set(row.id,view(row));
+        return [...confirmed.values()];
+      });
+      // Recheck the garage binding after network I/O, including a review revoked mid-request.
+      const valid=await this.db.query<{id:string}>(`select product_id as id from shop_fitments
+        where ${fitColumn(target)}=$1 and is_original and product_id=any($2::uuid[])`,[target.id,items.map(p=>p.id)]);
+      if(valid.length!==items.length||(scopedRefs.length&&JSON.stringify(await approved())!==JSON.stringify(refs)))throw conflict('fitment_changed','Подбор изменился. Повторите поиск.');
+      const pricedIds=new Set(live.quotes.map(x=>x.productId).filter(Boolean));
+      const sellable=items.filter(p=>p.inStock||pricedIds.has(p.id)).map(p=>({...p,oeKind:'original'}));
+      for(const p of confirmed.values()){
+        if(!technicalPredicate&&pricedIds.has(p.id)&&!items.some(x=>x.id===p.id))
+          sellable.push({...p,galleryId:null,fitConfirmed:true,oeKind:'cross'});
+      }
+      return {items:sellable,oeMode:true,
+        quotes:live.quotes.filter(x=>!x.productId&&(!technicalPredicate||x.original)),supplierFailed:live.failed,
+        total:(total?.n??0)+refs.length,page:safePage,limit:take,technicalFilterVersion:1,inStockOnly:inStock,
+        fitmentVersion:1,offersEnabled:false};
+    }
+    return {items,
       total:total?.n??0,page:safePage,limit:take,technicalFilterVersion:1,inStockOnly:inStock,
-      fitmentVersion:1,offersEnabled:!!shopOffers};
+      fitmentVersion:1,offersEnabled:!target&&!!shopOffers};
   }
 
   async availability(ids:string[],target?:ShopTarget){
     if(!shopOffers||!(await this.settings.get('shop')).enabled)return {offers:[]};
-    const allowed=target?await matchedIds(this.db,target,ids):null;
-    const offers=await shopOffers(this.db,ids.filter(id=>!allowed||allowed.has(id)));
+    if(target)return {offers:[]}; // Scoped lookup is driven only by the authorised category query.
+    const offers=await shopOffers(this.db,ids);
     return {offers};
 
   }
@@ -398,13 +468,13 @@ export class ShopService {
     const setting = await this.settings.get('shop');
     if (!setting.enabled) return { enabled: false, items: [] };
     const rows = await this.db.query<any>(
-      `select p.*, a.source from shop_product_analogs a
+      `select p.* from shop_product_analogs a
        join shop_products p on p.id=case when a.product_id=$1 then a.analog_id else a.product_id end
        join shop_products original on original.id=$1
        where (a.product_id=$1 or a.analog_id=$1) and a.verified=true and p.active=true
          and p.category=original.category and p.is_kit=original.is_kit
        order by p.price, p.name limit 30`, [id]);
-    return { enabled: true, items: rows.map((p: any) => ({ ...view(p), analogSource: p.source ?? null })),
+    return { enabled: true, items: rows.map(view),
       compatibilityConfirmed: false };
   }
 

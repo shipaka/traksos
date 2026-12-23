@@ -1,0 +1,12 @@
+{
+  "reserve": {
+    "count": 17,
+    "sha": "e5996d8d1c35018f3f144bfcc687d1571648d60fd36debf3ace2144ba8566125",
+    "size": 75202560
+  },
+  "index": {
+    "count": 12,
+    "sha": "4585c0600e50b8feff22d4fe1866eea1f6aa7bfd6323c529e366dfce484f7013",
+    "size": 61861888
+  }
+}

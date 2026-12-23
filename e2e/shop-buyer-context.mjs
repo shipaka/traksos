@@ -14,7 +14,7 @@ try {
  for(const [w,h] of [[320,568],[390,844],[568,320],[1440,900]]){
   const ctx=await browser.newContext({viewport:{width:w,height:h},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',...(w<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
   try{
-   const writes=[],errors=[];
+   const writes=[],errors=[],queries=[];
    const fits=async()=>assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'overflow '+w);
    const p=await ctx.newPage();p.on('pageerror',e=>errors.push(String(e)));
    await ctx.addInitScript(()=>{localStorage.setItem('traksos.cookie','1');localStorage.setItem('traksos.mode','client');localStorage.setItem('traksos.token','fixture-account-parts');});
@@ -34,6 +34,7 @@ try {
     if(path==='/api/shop/selection')return json({fitmentVersion:1,products:[product,other].filter(x=>url.searchParams.get('ids').split(',').includes(x.id))
       .map(x=>({...x,fitConfirmed:url.searchParams.get('vehicleId')===available&&x.id===product.id}))});
     if(path==='/api/shop/search'){
+      queries.push(url.searchParams.get('category'));
       if(url.searchParams.has('trailerId'))return json({fitmentVersion:1,items:[],total:0,limit:24});
       if(url.searchParams.has('vehicleId')){
         const items=url.searchParams.get('vehicleId')===available?[{...product,fitConfirmed:true}]:[];
@@ -61,7 +62,10 @@ try {
    await p.locator('a[href="#/shop/parts"]').click();
    await p.locator('.shop-account').getByText('Учебный клиент').waitFor();
    const add=p.getByRole('button',{name:'Добавить: '+product.name});
-   await add.waitFor();
+   const findPart=async()=>{await p.getByRole('searchbox',{name:'Поиск запчастей по названию или артикулу'}).fill('фонарь');};
+   assert.equal(await p.locator('.shop-result').count(),0);
+   assert.ok(queries.every(c=>c==='traksos'));
+
    await fits();
    if(process.env.SHOP_SHOTS)await p.screenshot({path:resolve(process.env.SHOP_SHOTS,'catalog-'+w+'.png'),fullPage:true});
    await p.getByRole('button',{name:'Грузовик',exact:true}).click();
@@ -74,6 +78,7 @@ try {
    await fits();
    assert.ok(await p.locator('.parts-types div button').first().evaluate(el=>el.offsetHeight>=48));
    await p.getByText('Искать без фильтров').click();
+   await findPart();
    await add.waitFor();
    const stock=p.getByRole('button',{name:'В наличии',exact:true});
    await stock.click();
@@ -85,6 +90,7 @@ try {
    await p.getByText('В раздел «Фонари прицепов» →').click();
    await p.getByText('Фонари прицепов · 2').waitFor();
    await p.getByText('Сбросить поиск').click();
+   await findPart();
    await add.click();
    await p.getByRole('button',{name:'Уменьшить: '+product.name}).click();
    await p.getByRole('button',{name:'Корзина, товаров: 0'}).waitFor();
@@ -92,12 +98,14 @@ try {
    const garage=p.getByLabel('Техника из гаража',{exact:true});
    await garage.selectOption('trailerId=t1');
    await p.getByText('К карточке прицепа').waitFor();
+   await findPart();
    await p.getByText(/Для этой техники пока нет подтверждённых/).waitFor();
    assert.equal(await p.locator('.shop-result').count(),0);
    await p.getByRole('button',{name:'Сменить технику'}).click();
    await garage.selectOption('vehicleId='+available);
    await p.getByText('КамАЗ 54901 2022',{exact:true}).waitFor();
    assert.ok(!p.url().includes(vin));
+   await findPart();
    await p.getByText('✓ Подходит выбранной технике').waitFor();
    assert.equal(await p.locator('.shop-result').count(),1);
    await add.click();await add.click();
