@@ -228,7 +228,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                     if (token == epoch) {
                         if(socket.isConnected) onOpened()
                         handler.removeCallbacks(timeout)
-                        handler.postDelayed(timeout, if(scania) 480000L else if(trailerRead) 150000L else if(mp3 is Mp3Operation.Faults && mp3.profile==AddressedFaultProfile.GM && !mp3.verifyRefusalIdle) 92000L else if(mp3 is Mp3Operation.Faults && mp3.precheck) 72000L else if(mp3 is Mp3Operation.Faults && mp3.verifyRefusalIdle) 47000L else if(mp3!=null) 40000L else if (j1939Pilot) (if(extra==ExtraSnapshot.EXTENDED) 780000L else if(includeParameters) 360000L else if(includeStored) 210000L else 150000L) else if (j1939Bench) 60000L else if (metadata || identityOnly) 12000L else 5000L)
+                        handler.postDelayed(timeout, if(scania) 480000L else if(trailerRead) 150000L else if(mp3 is Mp3Operation.Faults && mp3.profile==AddressedFaultProfile.GM) 92000L else if(mp3 is Mp3Operation.Faults && mp3.precheck) 72000L else if(mp3 is Mp3Operation.Faults && mp3.verifyRefusalIdle) 47000L else if(mp3!=null) 40000L else if (j1939Pilot) (if(extra==ExtraSnapshot.EXTENDED) 780000L else if(includeParameters) 360000L else if(includeStored) 210000L else 150000L) else if (j1939Bench) 60000L else if (metadata || identityOnly) 12000L else 5000L)
                     }
                 }
                 session.event("SPP_CONNECTED")
@@ -436,7 +436,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                     mp3.block.read(port,{SystemClock.elapsedRealtime()},{Thread.sleep(it)},current,report,identifyOnly=mp3.onlyIdentity)
                 }
                 is Mp3Operation.Faults -> AddressedFaultRead.read(mp3.profile,port,{SystemClock.elapsedRealtime()},{Thread.sleep(it)},current,report,mp3.precheck,mp3.checkOnly,mp3.verifyRefusalIdle,onList={codes=it},onUnrecognized={unrecognized=true},
-                    gmExtended=mp3.profile==AddressedFaultProfile.GM && !mp3.checkOnly && !mp3.verifyRefusalIdle){cleanRefusal=true}
+                    gmExtended=mp3.profile==AddressedFaultProfile.GM && !mp3.checkOnly){cleanRefusal=true}
             }
             return MiniBenchResult(if(ok) MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.FAILED,detail,addressedCleanRefusal=cleanRefusal,
                 blocks=if(mp3 is Mp3Operation.Faults)listOf(MiniScanBlock(mp3.profile.name,mp3.profile.screenName,

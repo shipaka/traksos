@@ -87,7 +87,14 @@ internal object AddressedFaultRead {
         "1023" to "*608_83_BA_F2_17_10_23", "B223" to "*608_83_BA_F2_17_B2_23",
         "A061" to "*608_83_BA_F2_17_A0_61", "7044" to "*608_83_BA_F2_17_70_44",
         "7144" to "*608_83_BA_F2_17_71_44", "1540" to "*608_83_BA_F2_17_15_40")
-    private fun gmRecord(text:String,code:String):String? {
+    fun gmRequests(reply:String):List<Pair<String,String>> {
+        val gm=AddressedFaultProfile.GM
+        if(gm.summary(reply)==null)return emptyList()
+        return gm.screenCodes(reply).map{it.removePrefix("Код ")}.mapNotNull{code->
+            gmDetails[code]?.let{code to it}
+        }.take(5)
+    }
+    fun gmRecord(text:String,code:String):String? {
         val fields=text.split(' ')
         if(fields.size!=11 || fields.take(2)!=listOf("*87","1"))return null
         val b=fields.drop(2).map{word->
@@ -106,7 +113,7 @@ internal object AddressedFaultRead {
              active:()->Boolean,progress:(String)->Unit,precheck:Boolean=false,checkOnly:Boolean=false,
              verifyRefusalIdle:Boolean=false,onList:(List<String>)->Unit={},onUnrecognized:()->Unit={},
              gmExtended:Boolean=false,onCleanRefusal:()->Unit={}):Pair<Boolean,String>{
-        require(!gmExtended || (profile==AddressedFaultProfile.GM && !checkOnly && !verifyRefusalIdle))
+        require(!gmExtended || (profile==AddressedFaultProfile.GM && !checkOnly))
         val records=mutableMapOf<String,String>()
         require(!checkOnly || precheck)
         require(!verifyRefusalIdle || !checkOnly)
@@ -346,11 +353,10 @@ internal object AddressedFaultRead {
                     })
                     if(unreadable)onUnrecognized()
                     if(decoded && gmExtended){
-                        val codes=profile.screenCodes(reply).map{it.removePrefix("Код ")}
-                        for(code in codes.filter{it in gmDetails}.take(5)){
+                        for((code,command) in gmRequests(reply)){
                             stage="подробности GM · "+code
                             progress(lines.plus(stage).joinToString("\n"))
-                            val raw=exchange(gmDetails.getValue(code),3500)
+                            val raw=exchange(command,3500)
                             if(raw=="*!"){
                                 lines.add("GM · подробности недоступны для "+code)
                                 break
