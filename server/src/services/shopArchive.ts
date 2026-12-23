@@ -11,7 +11,7 @@ import {validAutokontinentArticle} from './autokontinent.ts';
 import type {Original} from './shopOriginals.ts';
 
 const opened=new Map<string,DatabaseSync>();
-// Only open the large mixed directory for exact article queries.
+// Only open the commercial directory for exact article queries.
 function open(key:'index'|'reserve'){
   const ready=opened.get(key);
   if(ready)return ready;
@@ -54,7 +54,7 @@ export function archivePage(category:string,q:string,offset:number,limit:number)
     const hits=db.prepare('select brand,article,category,name from items where number=?').all(num) as ArchivePart[];
     const ref=open('reserve');
     const refs=ref.prepare(`select m.make brand,d.number article,s.category,'' name from makes m
-      cross join directory d join sections s on s.id=d.section_id where d.make_id=m.id and d.number=?`).all(num) as ArchivePart[];
+      cross join directory d join sections s on s.id=d.section_id where m.scope='commercial_directory' and d.make_id=m.id and d.number=?`).all(num) as ArchivePart[];
     const found=[...hits,...refs];
     const unique=[...new Map(found.reverse().map(p=>[p.brand+':'+numberKey(p.article),p])).values()].filter(p=>all||p.category===category);
     return {rows:unique.slice(offset,offset+limit),total:unique.length};

@@ -1,6 +1,7 @@
 """Pack the shop runtime index from the internal TrakSOS SQLite snapshot and trailer catalog."""
 import sqlite3,sys,re,json,hashlib,gzip,html,collections
 from pathlib import Path
+from pack_commercial import pack_reserve
 src=Path(sys.argv[1])
 dest=Path(sys.argv[2])
 dest.mkdir(exist_ok=True,parents=True)
@@ -107,11 +108,11 @@ db.execute('create table paths as select * from archive.possible12')
 db.execute('create table constraints14 as select distinct make,number,category,conditions from archive.unit_check where direct=1 order by make,number')
 db.execute('create index by_oe on constraints14(make,number)')
 db.commit()
-manifest={}
-for key,raw in [('reserve',(src/'reference.db').read_bytes()),('index',db.serialize())]:
- z=gzip.compress(raw,compresslevel=5,mtime=0)
- parts=[z[i:i+900000] for i in range(0,len(z),900000)]
- for i,chunk in enumerate(parts):(dest/f'{key}.{i}.gzpart').write_bytes(chunk)
- manifest[key]=dict(count=len(parts),sha=hashlib.sha256(raw).hexdigest(),size=len(raw))
- print(key,len(z),manifest[key],flush=True)
+manifest={'reserve':pack_reserve(dest,(src/'reference.db').read_bytes())}
+raw=db.serialize()
+z=gzip.compress(raw,compresslevel=5,mtime=0)
+parts=[z[i:i+900000] for i in range(0,len(z),900000)]
+for i,chunk in enumerate(parts):(dest/f'index.{i}.gzpart').write_bytes(chunk)
+manifest['index']=dict(count=len(parts),sha=hashlib.sha256(raw).hexdigest(),size=len(raw))
+print(manifest,flush=True)
 (dest/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
