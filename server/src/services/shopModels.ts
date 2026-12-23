@@ -16,6 +16,22 @@ export function seriesKey(value:string){
   return value.trim().toUpperCase().replace(/\s+/gu,' ').replace(/([A-ZА-Я])(?=\d)/gu,'$1 ');
 }
 
+// Keep the full label for restrictions. Only expose complete designations,
+// never expand a slash, range or omitted prefix such as "FT163, 164".
+export function seriesLabels(brand:string,series:string){
+  const label=seriesKey(series);
+  const labels=[label];
+  if(brand==='SCANIA'&&['4 (94-164)','4-SERIES','4 SERIE','4-SERIE','4 - SERIE'].includes(label))
+    labels.push('4','4 СЕРИЯ');
+  if(series.includes(',')){
+    for(const token of series.toUpperCase().split(',').map(s=>s.trim())){
+      if(/^[A-Z]{1,6}\d{1,6}[A-Z]{0,4}(?:\.\d+)?(?: \(4X4\))?$/.test(token)||
+         (brand==='IHC'&&/^\d{4} S SERIES$/.test(token)))labels.push(seriesKey(token));
+    }
+  }
+  return [...new Set(labels)];
+}
+
 type Triple=[string,string,string];
 type Catalog={index:string;groups:[string,string,Triple[]][]};
 let catalog:Map<string,Map<string,Set<string>>>|undefined;
@@ -31,11 +47,7 @@ function load(){
     const brand=makeKey(make);
     if(!map.has(brand))map.set(brand,new Map());
     const models=map.get(brand)!;
-    const label=seriesKey(series);
-    const labels=[label];
-    if(brand==='SCANIA'&&['4 (94-164)','4-SERIES','4 SERIE','4-SERIE','4 - SERIE'].includes(label))
-      labels.push('4','4 СЕРИЯ');
-    for(const k of labels){
+    for(const k of seriesLabels(brand,series)){
       if(!models.has(k))models.set(k,new Set());
       const set=models.get(k)!;
       for(const row of rows)set.add(JSON.stringify(row));

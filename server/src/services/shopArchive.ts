@@ -1,4 +1,4 @@
-import {makeKey,seriesKey,modelSearch} from './shopModels.ts';
+import {makeKey,seriesKey,seriesLabels,modelSearch} from './shopModels.ts';
 import {reviewHint} from './shopReview.ts';
 import {DatabaseSync} from 'node:sqlite';
 import {createHash} from 'node:crypto';
@@ -100,7 +100,7 @@ function candidates(make:string,model:string,category:string,q:string,vehicle:{y
   // Select the most specific series before narrowing by category or article.
   // An absent FH 12 number must not reappear via the broader FH family.
   const series=(db.prepare('select distinct series from model where make=?').all(canonical) as {series:string}[])
-    .map(r=>({name:r.series,key:seriesKey(r.series)}))
+    .flatMap(r=>seriesLabels(brand,r.series).map(key=>({name:r.series,key})))
     .filter(r=>r.key&&(r.key===card||(card.startsWith(r.key+' ')&&!(/^[A-Z]{1,3}$/.test(r.key)&&/^\d{1,2}(?: |$)/.test(card.slice(r.key.length+1))))))
     .sort((a,b)=>b.key.length-a.key.length);
   const namesForCard=series.filter(r=>r.key===series[0]?.key).map(r=>r.name);
