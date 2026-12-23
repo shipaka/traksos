@@ -83,12 +83,15 @@ internal object CdpJ1939Envelope {
             val codes = mutableListOf<CdpJ1939DtcCandidate>()
             var unresolved = 0
             for(d in body.drop(2).chunked(4)) {
-                // No DTC records / reserved padding are not a whole-vehicle verdict.
-                if(d.all { it == 0 } || d.all { it == 255 }) continue
-                if(d[3] and 128 != 0) { unresolved++; continue }
-                val spn = d[0] or (d[1] shl 8) or ((d[2] and 224) shl 11)
-                if(spn == 0x7FFFF) { unresolved++; continue }
-                codes.add(CdpJ1939DtcCandidate(spn,d[2] and 31,(d[3] and 127).takeUnless { it == 127 }))
+                val record = J1939DtcRecordBits.decode(d)
+                when(record.kind) {
+                    J1939DtcRecordBits.Kind.ZERO, J1939DtcRecordBits.Kind.FILLER -> Unit
+                    J1939DtcRecordBits.Kind.LEGACY, J1939DtcRecordBits.Kind.UNAVAILABLE -> unresolved++
+                    J1939DtcRecordBits.Kind.MODERN -> {
+                        val code = checkNotNull(record.code)
+                        codes.add(CdpJ1939DtcCandidate(checkNotNull(code.spn),code.fmi,code.occurrence))
+                    }
+                }
             }
             ecus.add(CdpJ1939EcuReply(source,payload,codes,unresolved))
         }
