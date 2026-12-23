@@ -22,12 +22,15 @@ internal object MiniScaniaRead {
         val expected=if(only==null)ScaniaS6.routeCount() else 1
         val rows=linkedMapOf<String,MiniScanBlock>()
         var listReceived=false
+        var extended:List<String>?=null
         fun publish(id:String,block:MiniScanBlock,message:String){
             rows[id]=block
             update(block,"Блок "+rows.size+"/"+expected+" · "+message)
         }
         val progress=object:ScaniaS6.Progress{
             override fun starting(address:String){
+                // An address may fail before it ever sends the DTC request.
+                extended=null
                 listReceived=false
                 publish(address,MiniScanBlock("S6_"+address,"ЭБУ "+address,emptyList(),false),
                     "Подключение к ЭБУ "+address)
@@ -41,12 +44,13 @@ internal object MiniScaniaRead {
         }
         if(only!=null)event("S6_TARGET_"+only)
         val finished=try {
-            var extended:List<String>?=null
             ScaniaS6.scan(only,{cmd->link.ask(cmd).also{raw->
-                if(only!=null && cmd=="*608_17_FF_FF")extended=records(raw)
+                if(cmd=="*608_17_FF_FF")extended=records(raw)
             }},progress){id,title,codes,identified->
+                val details=extended?.takeIf{rows->rows.map{it.substringBefore('\n')}==codes}
+                extended=null
                 listReceived=codes!=null
-                val row=MiniScanBlock("S6_"+id,title,extended ?: codes.orEmpty(),false,responded=identified)
+                val row=MiniScanBlock("S6_"+id,title,details ?: codes.orEmpty(),false,responded=identified)
                 val refused=title.endsWith("отказ открытия")
                 publish(id,row,if(refused)title else title+" · завершение связи")
                 if(refused)event("S6_"+id+"_OPEN_REFUSED")
@@ -77,7 +81,7 @@ internal object MiniScaniaRead {
                 add("Опрос прерван. Завершение связи не подтверждено.")
                 if(expected>blocks.size)add("Не опрашивались · "+(expected-blocks.size))
             }
-            blocks.forEach{add(it.title+" · "+it.summary+" "+it.codes.joinToString())}
+            blocks.forEach{add(it.title+" · "+it.summary+" "+it.codes.joinToString("\n"))}
         }.joinToString("\n")
         return MiniBenchResult(if(finished && blocks.size==expected && read>0)MiniBenchOutcome.SPP_CONNECTED
             else MiniBenchOutcome.FAILED,note,blocks=blocks)
