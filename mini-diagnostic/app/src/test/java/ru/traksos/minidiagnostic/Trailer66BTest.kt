@@ -31,6 +31,26 @@ class Trailer66BTest {
             assertTrue(r.routes().single().contains("нет RX после 606T · 35009"))
         }
     }
+    @Test fun twoAttemptsSameDevice(){
+        val routes=MiniFamilyRoutes()
+        var time=0L
+        var frame=0
+        fun emit(tx:Boolean,s:String,delay:Long=10_000L){
+            time+=delay
+            routes.feed("usb",tx,s,++frame,time)
+        }
+        for(prefix in listOf(f,e)){
+            prefix.forEachIndexed{i,s->emit(i%2==0,s)}
+            emit(true,"*607",if(prefix==f)35_018_000L else 35_009_000L)
+            emit(false,"*1")
+            emit(true,"*203")
+            emit(false,"*0 2400")
+        }
+        assertEquals(2,routes.routes().size)
+        assertTrue(routes.routes()[0].contains("66B F1") && routes.routes()[0].contains("35018"))
+        assertTrue(routes.routes()[1].contains("66B E8") && routes.routes()[1].contains("35009"))
+        assertTrue(routes.faults().isEmpty())
+    }
     @Test fun syntheticPairs(){
         for(prefix in listOf(e,f)){
             assertTrue(runTrace(prefix+replies).single().contains("123456/08"))

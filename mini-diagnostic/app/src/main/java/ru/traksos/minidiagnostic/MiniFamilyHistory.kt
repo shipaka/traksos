@@ -119,10 +119,11 @@ internal object MiniFamilyHistory {
         if(mode=="wabcoTebs"){
             val result=runCatching { TrailerIso7638.wabco { cmd->record.next(cmd) } }.getOrNull()
             val full=record.connected && record.valid && record.consumed && log.endsWith("\n") &&
-                record.terminal=="FAILED"
+                (record.terminal=="FAILED" || (result=="TRANSPORT_ACK" && record.terminal=="SPP_CONNECTED"))
             val detail=when {
                 record.terminal=="CANCELLED" -> "Проверка отменена"
                 !full -> "Обмен не подтверждён полностью"
+                result=="TRANSPORT_ACK" -> "Адаптер подтвердил обмен. Марка блока не установлена."
                 result=="NO_FRAME" -> "За 35 секунд ответ не записан"
                 result=="REFUSED" -> "Получен отказ"
                 result=="UNCLASSIFIED" -> "Получены данные без подтверждения блока"

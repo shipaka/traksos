@@ -79,6 +79,17 @@ class MiniFamilyArchiveTest {
 
     private fun parse(txt:String)=UsbParameterArchive.parse(txt.byteInputStream())
 
+    @Test fun transportAckInLiveAndLegacyJournal(){
+        for(end in listOf("SPP_CONNECTED","FAILED")){
+            var file=""
+            val log=capture("wabcoTebs","*2",end){file=it}
+            val local=BluetoothReadingReview.rows(file).joinToString(" ")
+            assertTrue(local,"Адаптер подтвердил обмен" in local && "Ошибки не запрашивались" in local)
+            val imported=parse(log)
+            assertTrue(imported.sessions.any{"Адаптер подтвердил обмен" in it})
+            assertTrue(imported.faults.isEmpty())
+        }
+    }
     @Test fun wabcoIsConnectionEvidenceOnlyEvenWithAListShapedResponse(){
         for((raw,expected) in listOf("" to "35 секунд","*!" to "Получен отказ",code to "без подтверждения блока")){
             var file=""
