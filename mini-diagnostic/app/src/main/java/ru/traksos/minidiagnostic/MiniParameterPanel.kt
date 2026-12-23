@@ -20,7 +20,7 @@ internal fun MiniParameterPanel(enabled:Boolean) {
     var page by remember { mutableStateOf(0) }
     var failed by remember { mutableStateOf(false) }
     Text("Выберите Isuzu-Mini.txt. Данные доступны до закрытия панели. Связь с машиной не требуется.")
-    MiniTextImportButton("Открыть таблицу параметров",250000,enabled,validate={true}){data->
+    MiniParameterTableButton(enabled){data->
         fields=try{MiniParameterArchive.parse(data)}catch(_:IllegalArgumentException){emptyList()}
         failed=fields.isEmpty()
         query="";tx="";rx="";page=0
