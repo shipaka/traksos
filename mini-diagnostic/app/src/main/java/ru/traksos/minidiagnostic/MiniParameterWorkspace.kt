@@ -51,7 +51,7 @@ internal class MiniParameterStore(private val dir:File) {
         val complete=File(dir,base+".csv")
         val pending=File(dir,base+".partial.csv")
         if(complete.isFile)return@synchronized complete
-        check(pending.isFile || files().size<50){"HISTORY_FULL"}
+        check(pending.isFile || files().size<MINI_PARAMETER_HISTORY_CAPACITY){"HISTORY_FULL"}
         val bytes=MiniParameterCsv.encode(r).toByteArray(Charsets.UTF_8)
         check(bytes.size<=1_048_576){"FILE_LIMIT"}
         // Checkpoints are append-only CSV snapshots. An older asynchronous write
@@ -204,7 +204,7 @@ internal fun MiniParameterWorkspace(system:TruckSystem,onDemoChange:(Boolean)->U
     fun persist(r:MiniParameterRecording){
         val id=captureId ?: return
         saved=runCatching{store.save(r,id)}.getOrNull()
-        message=if(saved!=null) "Запись сохранена в истории." else "Не удалось сохранить: проверьте место и лимит 50 записей. Данные доступны до выхода из экрана."
+        message=if(saved!=null) "Запись сохранена в истории." else "Не удалось сохранить: проверьте место и лимит $MINI_PARAMETER_HISTORY_CAPACITY записей. Данные доступны до выхода из экрана."
     }
     fun stop(){
         val active=recording?:return
@@ -482,7 +482,10 @@ internal fun MiniParameterFileActions(file:File){
     if(message.isNotEmpty())Text(message,style=MaterialTheme.typography.bodySmall)
 }
 
-// Keep all local recordings available without composing up to 50 cards at once.
+// Keep all local recordings available without composing the entire history at once.
+// Files are never evicted automatically: at the boundary a new recording is
+// refused, while an existing crash-recovery checkpoint can still be completed.
+internal const val MINI_PARAMETER_HISTORY_CAPACITY=200
 internal const val MINI_HISTORY_PAGE_SIZE=8
 internal fun miniHistoryLastPage(count:Int):Int = ((count.coerceAtLeast(1)-1)/MINI_HISTORY_PAGE_SIZE)
 
@@ -528,7 +531,7 @@ internal fun MiniParameterHistory(){
     }
     OutlinedCard(Modifier.fillMaxWidth()){
         Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-            Text(if(loaded&&!loadError)"Записи параметров · "+files.size+" / 50" else "Записи параметров",fontWeight=FontWeight.Bold)
+            Text(if(loaded&&!loadError)"Записи параметров · "+files.size+" / "+MINI_PARAMETER_HISTORY_CAPACITY else "Записи параметров",fontWeight=FontWeight.Bold)
             OutlinedButton(onClick={refresh++},enabled=loaded&&!deleting,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Обновить список")}
             if(!loaded||deleting)MiniLoadingLine()
             if(loadError)Text("Не удалось прочитать локальную историю. Повторите обновление списка.",color=MaterialTheme.colorScheme.error)
