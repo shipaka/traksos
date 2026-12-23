@@ -69,6 +69,7 @@ fun TruckOfflineDialog(vehicleLabel:String,system:TruckSystem=TruckSystem.UNKNOW
                 if(vehicleKey!=null && system!=TruckSystem.UNKNOWN)Text("Сохранение в сводку: "+system.title+" · указанный вручную источник.")
                 else Text("Без локального ID машины и выбранного блока записи не объединяются в сводку.")
                 OutlinedButton(onClick={vendorOpen=true},enabled=!processing,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)) { Text("Справочник конкретного блока") }
+                MiniParameterPanel(!processing)
                 OutlinedButton(onClick={bitsOpen=true},enabled=!processing,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)) { Text("J1939 · состояния по записи") }
                 TruckOfflineProtocol.entries.forEach { p ->
                     OutlinedButton(onClick={ protocol=p;result=null;saveStatus="" },enabled=!processing,modifier=Modifier.fillMaxWidth()) {
