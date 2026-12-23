@@ -62,17 +62,37 @@ object TruckJ1587 {
         return decodeTable(mid,data)
     }
 
+    // CDP+ 83d021ca: 1df5e, 1e290..1e348 print PID, length and
+    // decimal octets. No source MID or checksum survives this conversion.
+    // Return only records, never synthesize a source or a wire checksum.
+    internal fun cdpRecords(reply:String):List<LegacyTruckDtc>? {
+        if(reply.length !in 6..80 || !reply.startsWith("*194 "))return null
+        val fields=reply.removeSuffix(" ").substring(5).split(' ')
+        val values=fields.map { token ->
+            if(token.length !in 1..3 || token.any{it !in '0'..'9'})return null
+            token.toInt().takeIf{it<=255} ?: return null
+        }
+        if(values.first() !in 0..17 || values.size!=values.first()+1)return null
+        return records(values.drop(1))
+    }
+
     private fun decodeTable(mid:Int,b:List<Int>):LegacyTruckCapture {
+        var reason="TRUNCATED_CODE"
+        val codes=records(b){reason=it} ?: return LegacyTruckCapture.Invalid(reason)
+        return LegacyTruckCapture.Table(mid,codes)
+    }
+
+    private fun records(b:List<Int>, invalid:(String)->Unit={}):List<LegacyTruckDtc>? {
         val end = b.size
         val codes = mutableListOf<LegacyTruckDtc>()
         var i = 0
         while (i < end) {
-            if (end-i < 2) return LegacyTruckCapture.Invalid("TRUNCATED_CODE")
+            if (end-i < 2) { invalid("TRUNCATED_CODE"); return null }
             val start = i
             val identifier = b[i++]
             val flags = b[i++]
             val hasCount = (flags and 0x80) != 0
-            if (hasCount && i == end) return LegacyTruckCapture.Invalid("TRUNCATED_OCCURRENCE")
+            if (hasCount && i == end) { invalid("TRUNCATED_OCCURRENCE"); return null }
             val occurrence = if (hasCount) b[i++] else null
             val standard = (flags and 0x20) != 0
             val kind = when {
@@ -85,6 +105,6 @@ object TruckJ1587 {
         }
         // A zero-length table is only an observed empty table from this MID, never a
         // vehicle-wide result or proof that all faults have been retrieved.
-        return LegacyTruckCapture.Table(mid,codes.toList())
+        return codes.toList()
     }
 }

@@ -19,6 +19,7 @@ internal class MiniFamilyRoutes {
     private class State {
         val iso=Trailer66B()
         var chain:Chain?=null
+        var requestedMid:Int?=null
         var lastFrame:Int?=null
         var lastTime:Long?=null
         var pending:Tx?=null
@@ -40,7 +41,7 @@ internal class MiniFamilyRoutes {
             return
         }
         val prior=devices[device]
-        if(tx && prior?.chain!=null && (frame<=(prior.lastFrame ?: -1) ||
+        if(tx && prior!=null && (prior.chain!=null || prior.requestedMid!=null) && (frame<=(prior.lastFrame ?: -1) ||
             us-(prior.lastTime ?: us) !in 0L..10_000_000L))boundary(device)
         val state=devices.getOrPut(device){State()}
         state.iso.feed(tx,line,frame,us)?.let { if(observed.size<128)observed.add("USB $device · $it") }
@@ -87,6 +88,7 @@ internal class MiniFamilyRoutes {
         }
         if(cmd.startsWith("*66") || cmd.startsWith("*64") || cmd.startsWith("*65") || cmd.startsWith("*63")){
             state.chain=null
+            state.requestedMid=null
             state.route=""
             state.identified=false
             state.trailer=false
@@ -96,6 +98,9 @@ internal class MiniFamilyRoutes {
                 // CDP+ 83d021ca… dispatcher 003a6 → 10516 → 10bc8 → 1e84a.
                 // *1 precedes parsing the parameter at 1e990. Never infer a MID or DTC.
                 val (mode,value,pair)=legacy.destructured
+                val mid=value.toIntOrNull(16)
+                if(line=="*1" && mode=="_" && mid!=null && mid in 128..254 && mid!=172)
+                    state.requestedMid=mid
                 val port=if(pair.isEmpty())"проверка кабеля" else "селектор $pair"
                 val result=when(line){
                     "*1" -> "ответ адаптера, связь с ЭБУ не установлена по этой записи"
@@ -137,12 +142,17 @@ internal class MiniFamilyRoutes {
                 state.trailer=true
                 return
             }
-            val key=man[cmd]
+            val key=matchedMan[cmd] ?: man[cmd]?.takeIf{cmd.startsWith("*64B_03_83_61_") || cmd.startsWith("*64B_03_81_2A_")}
             if(key!=null){
                 val parts=cmd.split('_')
                 if(line=="*2" && parts[2] in setOf("80","81"))
                     state.chain=Chain("MAN · $key · поле ${parts[3]}",q.frame,parts[3],parts[2])
-                route("MAN · $key · "+if(line=="*2")"открытие принято адаптером" else "открытие не подтверждено")
+                route("MAN · $key · "+when(line){
+                    "*2" -> "открытие принято адаптером"
+                    "*Wrong target" -> "адаптер отклонил адрес блока"
+                    "*No respons" -> "блок не ответил при открытии"
+                    else -> "открытие не подтверждено"
+                })
                 return
             }
             val pair=sharedOpening.matchEntire(cmd) ?: return
@@ -167,6 +177,25 @@ internal class MiniFamilyRoutes {
                 state.chain=chain
                 route("$label · подтверждено эхо идентификатора")
             }
+            return
+        }
+        // One adjacent PID request only. 1e356 appends the selected MID
+        // after PID 128 + C2. Never attribute a broadcast to one ECU.
+        val mid=state.requestedMid
+        if(mid!=null){
+            boundary(device)
+            if(cmd!=MiniLegacySession.TABLE)return
+            val label="J1587 · запрос MID $mid · PID 194"
+            if(line=="*255"){route("$label · нет данных");return}
+            val codes=TruckJ1587.cdpRecords(line)
+            if(codes==null){route("$label · ответ не разобран");return}
+            val result=codes.joinToString { code ->
+                val id=if(code.fmi==null)"расширенный код" else code.kind.name
+                "$id ${code.identifier}"+(code.fmi?.let{" FMI $it"}.orEmpty())+
+                    (if(code.active)" · активная" else " · сохранённая")+
+                    (code.occurrence?.let{" · повторений $it"}.orEmpty())
+            }
+            list("$label · RX $frame · источник не указан · "+result.ifEmpty{"пустая таблица"})
             return
         }
         val chain=state.chain
@@ -311,6 +340,16 @@ internal class MiniFamilyRoutes {
             "50" to "DACU","51" to "LPOS","52" to "FLS","53" to "SRS","60" to "HMIIOM",
             "61" to "IC","62" to "SID","63" to "VS","80" to "Аудио","98" to "CCM",
             "A0" to "DDM","A1" to "PDM","A2" to "LECM","C0" to "Сигнализация","E6" to "BBM","EE" to "Тахограф")
+        // Filter catalog candidates independently of the two ambiguous
+        // observations. Neither the instrument service nor SIM2 is a driver route.
+        private val matchedMan by lazy { manReadCandidates() }
+        internal fun manReadCandidates()=man.filterKeys { cmd ->
+            val fields=cmd.split('_')
+            fields[2] in setOf("80","81") && MiniAutocomMatrix.rows.any {
+                it.make=="MAN" && it.sim=="1" && it.family=="4B" &&
+                    it.state=="serial" && it.id==fields[3]
+            }
+        }
         private val man=mapOf("*64B_03_81_10_F0_3E" to "EDC7","*64B_03_80_20_F0_01_3E" to "FFR",
             "*64B_03_81_21_F0_3E" to "ZBR2","*64B_03_81_38_F0_3E" to "ECAS2",
             "*64B_03_83_61_F0_30_3E_01" to "Приборы","*64B_03_80_98_F0_01_3E" to "Климат",

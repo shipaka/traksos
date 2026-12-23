@@ -234,4 +234,56 @@ class MiniFamilyRoutesTest {
         pair("*608_80_10_F0_04_18_02_FF_FF","*88 0")
         assertEquals(1,routes.faults().size)
     }
+    @Test fun pid194UsesOnlyAnAdjacentAddressedRead(){
+        pair("*66F_80","*1")
+        pair("*608_00_C2","*194 5 12 179 7 42 100 ")
+        val row=routes.faults().single()
+        assertTrue("MID 128" in row && "SID 12 FMI 3" in row && "повторений 7" in row)
+        assertTrue("PID 42 FMI 4" in row && "сохранённая" in row)
+        pair("*608_00_C2","*194 0")
+        assertEquals(1,routes.faults().size)
+    }
+    @Test fun rejectUnboundStaleAndBrokenTables(){
+        for(opening in listOf("*66F","*66F_00","*66F_AC","*66F_FF","*66FN80")){
+            pair(opening,"*1")
+            pair("*608_00_C2","*194 0")
+        }
+        for(reply in listOf("*255","*194 1 4","*194 2 4 128","*194 0 0","*194 2 -1 32","*194 2 256 32","*195 0")){
+            pair("*66F_80","*1")
+            pair("*608_00_C2",reply)
+        }
+        pair("*66F_80","*1")
+        send(true,"*608_00_C2",delay=11000000)
+        send(false,"*194 0",delay=11000000)
+        assertTrue(routes.faults().isEmpty())
+        pair("*66F_81","*1")
+        pair("*608_00_C2","*194 0")
+        assertTrue("пустая таблица" in routes.faults().single())
+    }
+    @Test fun manWrongTargetDoesNotStartSession(){
+        pair(manOpen,"*Wrong target")
+        pair(manList,"*88 0")
+        assertTrue("отклонил адрес" in routes.routes().single())
+        assertTrue(routes.faults().isEmpty())
+    }
+    @Test fun manAllMatchedTemplatesPreserveAddressFormatAndTester(){
+        val routesByInit=MiniFamilyRoutes.manReadCandidates()
+        assertEquals(15,routesByInit.size)
+        for((init,name) in routesByInit){
+            val target=init.split('_')[3]
+            val long=init.startsWith("*64B_03_80_")
+            val header=if(long)"80_${target}_F0_04" else "84_${target}_F0"
+            val close=if(long)"80_${target}_F0_01" else "81_${target}_F0"
+            val read="*608_${header}_18_02_FF_FF"
+            val count=routes.faults().size
+            pair(init,"*2")
+            pair(read.replace("_F0_","_F2_"),"*88 0")
+            assertEquals(count,routes.faults().size)
+            pair(init,"*2")
+            pair(read,"*88 1 1 2 3")
+            pair("*607_${close}_82","*1")
+            val row=routes.faults().last()
+            assertTrue(name in row && "0102/03" in row && "закрытие TX" in row)
+        }
+    }
 }
