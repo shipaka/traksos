@@ -117,11 +117,13 @@ internal object MiniFamilyHistory {
         val record=Recording(mode)
         runCatching { record.read(lines) }
         if(mode=="wabcoTebs"){
-            val result=runCatching { TrailerIso7638.wabco { cmd->record.next(cmd) } }.getOrNull()
+            val review=TrailerLinkReview()
+            val result=runCatching { review.run { cmd->record.next(cmd) } }.getOrNull()
             val full=record.connected && record.valid && record.consumed && log.endsWith("\n") &&
                 (record.terminal=="FAILED" || (result=="TRANSPORT_ACK" && record.terminal=="SPP_CONNECTED"))
             val detail=when {
                 record.terminal=="CANCELLED" -> "Проверка отменена"
+                result==null && record.connected && record.consumed -> review.interrupted()
                 !full -> "Обмен не подтверждён полностью"
                 result=="TRANSPORT_ACK" -> "Адаптер подтвердил обмен. Марка блока не установлена."
                 result=="NO_FRAME" -> "За 35 секунд ответ не записан"
@@ -130,7 +132,7 @@ internal object MiniFamilyHistory {
                 result=="BUSY" -> "Адаптер занят"
                 result=="ADAPTER" -> "Адаптер не подтверждён"
                 result=="SETUP_UNCONFIRMED" -> "Настройка канала не подтверждена"
-                result=="CLOSE_UNCONFIRMED" -> "Завершение связи не подтверждено"
+                result=="CLOSE_UNCONFIRMED" -> review.interrupted()
                 else -> "Обмен не подтверждён полностью"
             }
             return listOf("WABCO TEBS E · проверка связи",detail,"Ошибки не запрашивались")
