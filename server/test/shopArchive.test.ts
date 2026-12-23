@@ -54,3 +54,18 @@ test('vehicle approval is separate from public browsing, scoped to one garage re
     assert.deepEqual(calls,[article,'827601']);
   }finally{await t.close();}
 });
+
+test('general catalog searches OE and translated aliases without crossing sections',()=>{
+  const find=(section:string,query:string)=>archivePage(section,query,0,24).rows;
+  assert.ok(find('light','1062547').some(p=>p.brand==='Volvo'&&p.name.includes('Корпус фары')));
+  assert.ok(find('light','Scania корпус фары').some(p=>p.brand==='Scania'));
+  const first=find('fasteners','болты');
+  assert.ok(new Set(first.map(p=>p.brand)).size>=4);
+  const keys=new Set(first.map(p=>p.brand+':'+p.article));
+  assert.ok(archivePage('fasteners','болты',24,24).rows.every(p=>!keys.has(p.brand+':'+p.article)));
+  assert.ok(find('fasteners','болты').some(p=>p.name.toLowerCase()==='bolt'));
+  assert.ok(find('climate','радиатор печки').some(p=>p.name.toLowerCase()==='heater core'));
+  assert.ok(find('bearings','игольчатый подшипник').length);
+  assert.equal(find('fasteners','радиатор печки').length,0);
+  assert.equal(find('climate','1062547').some(p=>p.brand==='Volvo'),false);
+});

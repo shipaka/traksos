@@ -63,10 +63,32 @@ for i,(b,a,k,t) in enumerate(parts):
    c='trailer_'+('lights' if c=='light' else c)
   parts[i]=(b,a,c,t)
 print('parts',len(parts),'added',len(parts)-len(known),flush=True)
+# Promote reference numbers to general search only. Require a single DT link
+# and agreement of both catalog sections. Never create a vehicle approval here.
+from parts_terms import classify
+blocked=set(db.execute('select make,number from archive.collision'))
+seen={(b.removeprefix('Каталог '),canon(a)) for b,a,_,_ in parts}
+dt={a:(k,t) for b,a,k,t in parts if b=='Diesel Technic'}
+initial=len(parts)
+for make,num,cat,ref in db.execute("""select make,number,min(category),min(dt)
+ from archive.oe_series group by make,number
+ having count(distinct category)=1 and count(distinct dt)=1
+ and min(category) not in ('kit','traksos','other') and min(length(trim(description)))>0
+ order by make,number"""):
+ if (make,num) in seen or (make,num) in blocked or not re.fullmatch(r'[A-Z0-9]{5,16}',num) or not re.search(r'[0-9]{3}',num):continue
+ linked,title=dt.get(ref,(None,None))
+ if linked!=cat or not title:continue
+ seen.add((make,num))
+ parts.append((make,num,cat,title))
+print('general references',len(parts)-initial,flush=True)
 rows=[]
 for b,a,k,t in parts:
  b=b.removeprefix('Каталог ')
- rows.append((k,b,a,t,canon(a),lower(t+' '+b+' '+a)))
+ suggested,alias=classify(t)
+ if k=='other':k=suggested
+ words=lower(t+' '+b+' '+a)
+ if alias and alias not in words:words+=' '+alias
+ rows.append((k,b,a,t,canon(a),words))
 db.executemany('insert or ignore into items values(?,?,?,?,?,?)',sorted(rows))
 db.create_function('canon',1,canon)
 db.executescript('''insert or ignore into model select make,model,category,number from archive.review_keys;
