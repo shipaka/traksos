@@ -99,9 +99,18 @@ def prepare(folder):
             excluded['section_only'] += 1
             continue
         cat = category(name)
+        if brand == 'KLÖTZE TECHNIC' and name.endswith(' пневмокомпрессора'):
+            cat = 'air'
+        if brand == 'KURPAR':
+            for word, group in [('СТАБИЛИЗАТОР', 'suspension'), ('КАБИН', 'cabin'),
+                                ('МАСЛОЗАЛИВ', 'engine'), ('ДИФФЕРЕНЦИАЛ', 'drivetrain'),
+                                ('ВОДЯНАЯ ТРУБКА', 'cooling')]:
+                if word in name.upper():
+                    cat = group
+                    break
         counts[cat] += 1
         # Keep page-level provenance in CSV but batch by document for the admin API.
-        if brand in ('MARSHALL', 'ERQO', 'Eurosanparts', 'ALP', 'VTP') and urlsplit(url).fragment.startswith('page='):
+        if brand in ('MARSHALL', 'ERQO', 'Eurosanparts', 'ALP', 'VTP', 'KLÖTZE TECHNIC') and urlsplit(url).fragment.startswith('page='):
             url = url.split('#', 1)[0]
         grouped[brand, url].append(dict(brand=brand, article=article, name=name, category=cat))
     batches = []
