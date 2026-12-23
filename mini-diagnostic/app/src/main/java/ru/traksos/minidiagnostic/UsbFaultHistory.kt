@@ -244,11 +244,12 @@ internal class UsbFaultHistory {
     fun boundary(usb:String) { current.remove(usb) }
     fun relevant(command:String)=command in byCommand || command in lists || prefixes.keys.any { command.startsWith(it) }
     fun pair(usb:String,command:String,reply:String,frame:Int) {
+        // The entire Bluetooth session (including 17/57 details) is
+        // validated once in summarize. Never count its isolated USB pairs.
+        if(usb.startsWith("SPP №"))return
         val selected=byCommand[command]
         if(selected!=null){
             boundary(usb)
-            // SPP is assembled separately from raw chunks, not individual lines.
-            if(usb.startsWith("SPP №"))return
             if(command !in lists){
                 record("USB $usb",selected,frame,reply)
                 return
