@@ -1,7 +1,7 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {get,post,getToken,onEvent,ApiError} from '../api.ts';
 import {StaffRefreshBoundary,StaffReadError,StaffOfflineNotice,StaffWorkspaceHeader,useStaffRead,useStaffReadFocus} from './staffCabinetRefresh.tsx';
-import {uncertainStaffWrite,staffPeriod,staffCount,partialStaffAccounting,staffAnalystBreakdownConsistent} from './staffRecovery20261209.ts';
+import {uncertainStaffWrite,staffPeriod,staffCount,partialStaffAccounting,staffAnalystBreakdownConsistent,staffInvitationDeadline} from './staffRecovery20261209.ts';
 const root='/api/platform-staff/cabinet';
 type Role='accountant'|'analyst'|'advertiser';
 const names:Record<Role,string>={accountant:'Бухгалтер',analyst:'Аналитик',advertiser:'Рекламщик'};
@@ -58,12 +58,13 @@ function Session({token}:{token:string}){
   const [epoch,setEpoch]=useState(0),[pulse,setPulse]=useState(0),[invalid,setInvalid]=useState(false),[hidden,setHidden]=useState(document.visibilityState==='hidden'||!navigator.onLine);
   useLayoutEffect(()=>{
     const reset=()=>setEpoch(v=>v+1),invalidate=()=>setInvalid(true);
+    const focusRefresh=()=>{if(navigator.onLine&&document.visibilityState==='visible')setPulse(v=>v+1);};
     const visibility=()=>{setHidden(document.visibilityState==='hidden'||!navigator.onLine);reset();};
     const off=onEvent(e=>{if(e.type==='platform_staff_cabinet')reset();});
     for(const e of authEvents)window.addEventListener(e,invalidate);
-    document.addEventListener('visibilitychange',visibility);window.addEventListener('focus',reset);window.addEventListener('online',visibility);window.addEventListener('offline',visibility);
+    document.addEventListener('visibilitychange',visibility);window.addEventListener('focus',focusRefresh);window.addEventListener('online',visibility);window.addEventListener('offline',visibility);
     const timer=window.setInterval(()=>setPulse(n=>n+1),20000);
-    return()=>{off();window.clearInterval(timer);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('focus',reset);window.removeEventListener('online',visibility);window.removeEventListener('offline',visibility);
+    return()=>{off();window.clearInterval(timer);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('focus',focusRefresh);window.removeEventListener('online',visibility);window.removeEventListener('offline',visibility);
       for(const e of authEvents)window.removeEventListener(e,invalidate);};
   },[]);
   if(invalid||getToken()!==token)return null;
@@ -90,8 +91,8 @@ function Desk({token}:{token:string}){
       {access.data.canManage&&<Manage run={run} busy={busy}/>}
       {!show(access.data)&&<p className="empty">Нет действующих назначений.</p>}
       {access.data.assignments.map(a=>a.state==='invited'?<section className="card stack" key={a.id}>
-        <h2>Приглашение: {names[a.role]}</h2><p>Действует до {new Date(a.expiresAt).toLocaleString('ru-RU')}</p>
-        <button className="btn" disabled={busy} onClick={()=>void run('/'+a.id+'/accept',{},access.reload)}>Принять назначение</button>
+        <h2>Приглашение: {names[a.role]}</h2><p>{staffInvitationDeadline(a.expiresAt)}</p>
+        <button className="btn staff-accept-invitation" disabled={busy} onClick={()=>void run('/'+a.id+'/accept',{},access.reload)}>Принять назначение</button>
       </section>:a.state==='active'?<Workspace key={a.id+':'+a.role} assignment={a} busy={busy}
         leave={()=>void run('/'+a.id+'/end',{},access.reload)}/>:null)}
     </div>}
@@ -130,6 +131,7 @@ function Manage({run,busy}:{run:Run;busy:boolean}){
       <label>Должность<select className="field" disabled={busy||inviteUncertain} value={role} onChange={e=>{const v=e.currentTarget.value;if(v==='accountant'||v==='analyst'||v==='advertiser')setRole(v);}}>
         <option value="accountant">Бухгалтер</option><option value="analyst">Аналитик</option><option value="advertiser">Рекламщик</option></select></label>
       <button className="btn" type="submit" disabled={busy||inviteUncertain||data.loading||!!data.error||!data.data||!phone.trim()}>Пригласить сотрудника</button>
+      <p className="note">Несохранённые номер и роль сбрасываются при потере сети или изменении доступа. Перед новым приглашением проверьте список.</p>
       {inviteUncertain&&<div className="stack" role="alert"><p>Сверьте список назначений. Телефон получателя в списке недоступен. Повтор не выполняется автоматически.</p><button type="button" className="btn ghost" disabled={busy||data.loading||!!data.error||!data.data} onClick={()=>{setPhone('');setInviteUncertain(false);}}>Очистить черновик после сверки</button></div>}
     </form>
     {(page>1||(pages??0)>1)&&<nav className="row" aria-label="Страницы назначений платформы">
@@ -142,6 +144,7 @@ function Manage({run,busy}:{run:Run;busy:boolean}){
       {!data.data.items.length&&<p>{data.data.total?'На этой странице больше нет назначений.':'Нет назначений.'}</p>}
       {data.data.items.map(a=><div className="card stack" key={a.id}><b>{a.name} · {names[a.role]}</b>
         <span>{a.state==='active'?'Доступ действует':a.state==='expired'?'Приглашение истекло':'Ожидает принятия'}</span>
+        {a.state==='invited'&&<span className="note">{staffInvitationDeadline(a.expiresAt)}</span>}
         <button className="btn ghost" disabled={busy} onClick={()=>{
           const text=a.state==='active'?'Прекратить рабочий доступ сотрудника?':'Убрать приглашение из списка?';
           if(confirm(text))void run('/'+a.id+'/end',{},data.reload);

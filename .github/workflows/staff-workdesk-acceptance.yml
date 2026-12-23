@@ -32,6 +32,9 @@ on:
       - 'e2e/mini-web-pagination-20261211.mjs'
       - 'web/src/screens/*StaffPilot.tsx'
       - 'web/src/screens/staffCabinetRefresh.tsx'
+      - 'e2e/staff-invitation-ux-20261213.mjs'
+      - 'web/src/screens/staffRecovery20261209.ts'
+      - 'web/src/screens/staffWorkspaceDec8.css'
       - 'web/src/screens/workdeskPriorities.css'
       - '.github/workflows/staff-workdesk-acceptance.yml'
 permissions:
@@ -69,6 +72,7 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npm -w web run build
       - run: npx playwright install --with-deps chromium
+      - run: node e2e/staff-invitation-ux-20261213.mjs
       - name: Staff pilot off then on in disposable database
         shell: bash
         run: |
