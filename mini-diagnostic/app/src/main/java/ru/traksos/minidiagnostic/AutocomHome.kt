@@ -228,7 +228,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                     if (token == epoch) {
                         if(socket.isConnected) onOpened()
                         handler.removeCallbacks(timeout)
-                        handler.postDelayed(timeout, if(scania) 480000L else if(trailerRead) 150000L else if(mp3 is Mp3Operation.Faults && mp3.precheck) 72000L else if(mp3 is Mp3Operation.Faults && mp3.verifyRefusalIdle) 47000L else if(mp3!=null) 40000L else if (j1939Pilot) (if(extra==ExtraSnapshot.EXTENDED) 780000L else if(includeParameters) 360000L else if(includeStored) 210000L else 150000L) else if (j1939Bench) 60000L else if (metadata || identityOnly) 12000L else 5000L)
+                        handler.postDelayed(timeout, if(scania) 480000L else if(trailerRead) 150000L else if(mp3 is Mp3Operation.Faults && mp3.profile==AddressedFaultProfile.GM && !mp3.verifyRefusalIdle) 92000L else if(mp3 is Mp3Operation.Faults && mp3.precheck) 72000L else if(mp3 is Mp3Operation.Faults && mp3.verifyRefusalIdle) 47000L else if(mp3!=null) 40000L else if (j1939Pilot) (if(extra==ExtraSnapshot.EXTENDED) 780000L else if(includeParameters) 360000L else if(includeStored) 210000L else 150000L) else if (j1939Bench) 60000L else if (metadata || identityOnly) 12000L else 5000L)
                     }
                 }
                 session.event("SPP_CONNECTED")
@@ -435,7 +435,8 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                     if(mp3.onlyIdentity)session.event("MP3_IDENTITY_ONLY")
                     mp3.block.read(port,{SystemClock.elapsedRealtime()},{Thread.sleep(it)},current,report,identifyOnly=mp3.onlyIdentity)
                 }
-                is Mp3Operation.Faults -> AddressedFaultRead.read(mp3.profile,port,{SystemClock.elapsedRealtime()},{Thread.sleep(it)},current,report,mp3.precheck,mp3.checkOnly,mp3.verifyRefusalIdle,onList={codes=it},onUnrecognized={unrecognized=true}){cleanRefusal=true}
+                is Mp3Operation.Faults -> AddressedFaultRead.read(mp3.profile,port,{SystemClock.elapsedRealtime()},{Thread.sleep(it)},current,report,mp3.precheck,mp3.checkOnly,mp3.verifyRefusalIdle,onList={codes=it},onUnrecognized={unrecognized=true},
+                    gmExtended=mp3.profile==AddressedFaultProfile.GM && !mp3.checkOnly && !mp3.verifyRefusalIdle){cleanRefusal=true}
             }
             return MiniBenchResult(if(ok) MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.FAILED,detail,addressedCleanRefusal=cleanRefusal,
                 blocks=if(mp3 is Mp3Operation.Faults)listOf(MiniScanBlock(mp3.profile.name,mp3.profile.screenName,
@@ -1098,8 +1099,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     if(extra!=null)scan.acceptParameters(reply,readLabel)
                     else {
                         scan.accept(reply,target)
-                        if(mode=="j1939pilot" && includeStored && !includeParameters && selection!=null && selection==truck)
-                            networkHint=selection.networkSuggestion(pilotRoutes,selectionEvents,reply)
+                        if(mode=="j1939pilot" && !includeParameters && selection!=null && selection==truck)
+                            networkHint=selection.networkSuggestion(pilotRoutes,selectionEvents,reply,includeStored)
                     }
                 }
                 benchState = next; status = reply.message; lastReport = readLabel + reply.message; sppOpened=mode=="link" && reply.outcome==MiniBenchOutcome.SPP_CONNECTED; busy = false; journalRevision++
@@ -1454,7 +1455,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 runProbe("j1939pilot",pilotRoutes=plan.routes,includeStored=hd!=null || !activeOnly,selection=vehicle,
                     extra=profile,onlySelected=profile!=null && !profile.shortProfile,includeParameters=profile!=null,
                     selectionEvents=hd?.events()?.plus(listOfNotNull(origin)) ?: (vehicle.networkEvents(interest)+
-                        listOfNotNull(if(MiniFirstRead.matches(vehicle))"DIRECT_OBD_J1939" else null)+listOf("AUTO_READ_V1","AUTO_ROUTES_"+plan.routes.size)+ninePin?.events().orEmpty()+
+                        listOfNotNull(MiniIncompleteProfiles.exact(vehicle)?.event,if(MiniFirstRead.matches(vehicle))"DIRECT_OBD_J1939" else null)+listOf("AUTO_READ_V1","AUTO_ROUTES_"+plan.routes.size)+ninePin?.events().orEmpty()+
                         listOfNotNull(repeatRow?.let{"REPEAT_LINE_"+plan.routes.single().name+"_SA_"+it.id.substringAfter('/')})))
             }
             is MiniAutoRead.Blocked -> return
@@ -2140,7 +2141,22 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 },dismissButton={TextButton(onClick={chooseLine=false}){Text("Отмена")}})
 
         }
-        fun readOrSpecify(only:String?=null){
+        // A configuration is scoped to the current card and consumed on tap.
+        // Never start from a selection/recomposition or a catalog ID alone.
+        val card=remember(scan,truck,networkHint,busReady,step,tab,scan.running){
+            if(truck!=null && busReady && !scan.running)MiniAutocomMatrix.card(truck,networkHint) else null
+        }
+        var equipped by remember(card){mutableStateOf(false)}
+        fun readOrSpecify(only:String?=null,fromCard:Boolean=false){
+            if(fromCard && only==null && card!=null && busReady && card.vehicle==truck && !scan.running){
+                if(!equipped){
+                    ninePin=MiniAutocomMatrix.card(card.vehicle,networkHint)
+                    return
+                }
+                equipped=false
+                openMachine(true,card,vehicleVerified=true,cableVerified=true)
+                return
+            }
             if(only!=null && (!scaniaAvailable || truck==null || advanced || !ScaniaS6.acceptsAddress(only)))return
             if((s6 || only!=null) && truck!=null && !advanced){
                 if(s6Ready){
@@ -2443,13 +2459,45 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }
         }
         if(kind==VehicleKind.TRUCK){
-            Button(onClick={readOrSpecify()},enabled=request==null&&truck!=null&&!busy&&!lastVehicleSaving&&!journalExporting,
+            if(truck!=null && !advanced && scan.routes.isEmpty() && truck.addressedProfiles().isEmpty()){
+                val alternative=MiniIncompleteProfiles.alternative(truck)
+                if(alternative!=null){
+                    Text(alternative.note,style=MaterialTheme.typography.bodySmall)
+                    OutlinedButton(onClick={
+                        family=alternative.label
+                        yearStart=null
+                        system=TruckSystem.UNKNOWN
+                    },enabled=!busy && !scan.running && !lastVehicleSaving && request==null){
+                        Text("Выбрать "+alternative.label)
+                    }
+                }else if(!s6 && card==null && MiniVariantChoice.offer(truck,false)==null){
+                    MiniIncompleteProfiles.coverage(truck.make)?.let{Text(it,style=MaterialTheme.typography.bodySmall)}
+                }
+            }
+            if(truck!=null && !advanced)MiniIncompleteProfiles.exact(truck)?.let{
+                Text(it.note,fontWeight=FontWeight.Bold)
+            }
+            if(card!=null){
+                Text(if(networkHint.isNotEmpty())"Повторить успешное подключение" else
+                    if(truck?.make=="Shacman")"X6000 · шлюз и коробка передач" else "Подключение по комплектации",
+                    fontWeight=FontWeight.Bold)
+                if(truck?.make=="Shacman" && networkHint.isEmpty())
+                    Text("Только для варианта с J1939 на обеих сетях. CAN-H на 6 и 3, CAN-L на 14 и 11. Проверяется общий список ошибок, доступ через шлюз зависит от комплектации.")
+                Text(card.vehicleCheck+"\n"+card.cableCheck,style=MaterialTheme.typography.bodySmall)
+                Row(verticalAlignment=Alignment.CenterVertically){
+                    Checkbox(checked=equipped,onCheckedChange={equipped=it},enabled=request==null)
+                    Text("Машина и кабель соответствуют этой схеме")
+                }
+            }
+            Button(onClick={readOrSpecify(fromCard=true)},enabled=request==null&&truck!=null&&!busy&&!lastVehicleSaving&&!journalExporting,
                 modifier=Modifier.fillMaxWidth().heightIn(min=54.dp)){Text(if(advanced)"Инструменты диагностики" else "Читать машину")}
             if(truck!=null && !advanced){
                 val direct=truck.addressedProfiles().count{it.canReadList}
                 val generic=!s6 && direct==0 && scan.routes.isEmpty() &&
                     !MiniNinePinRead.canSpecifyBus(truck,false) && MiniNinePinRead.offer(truck,false)==null && MiniVariantChoice.offer(truck,false)==null
                 val access=when {
+                    card!=null && equipped -> "Автоматический опрос · сетей: "+card.lineCount
+                    card!=null -> "Подтвердите схему выше или выберите другое подключение."
                     s6 -> "Scania · до ${ScaniaS6.routeCount()} адресов · пробное чтение"
                     direct>0 -> "Адресное чтение · блоков: $direct"
                     MiniFirstRead.matches(truck) -> "Пробное чтение. Только для штатного OBD J1939 с прямым кабелем CDP+."
@@ -2465,7 +2513,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     if(bus || MiniNinePinRead.availableLines(truck,false).isNotEmpty()){
                         TextButton(onClick={if(bus)chooseBus=true else chooseLine=true},
                             enabled=busReady && request==null && !scan.running){
-                            Text(if(networkHint.isEmpty())"Настроить подключение вручную" else "Повторить по проверенным сетям")
+                            Text("Настроить подключение вручную")
                         }
                     }
                 }
@@ -2661,6 +2709,13 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                         networkPriority=it
                     }
                 }
+                if(card!=null && networkHint.isNotEmpty() && scan.focus==null){
+                    OutlinedButton(onClick={
+                        openMachine(true,card,vehicleVerified=true,cableVerified=true)
+                    },enabled=busReady && !scan.running && request==null,modifier=Modifier.fillMaxWidth()){
+                        Text("Повторить · машина и кабель те же")
+                    }
+                }
                 MiniScanPanel(scan.rows,truck.addressedProfiles(),scan.focus,scan.started,busy,
                     scanReady&&!lastVehicleSaving&&!journalExporting&&!parameterRecording,scan.notice,
                     {scan.parameterReport="";scan.focus=it},{profile->
@@ -2835,7 +2890,8 @@ private fun ScaniaBlockPicker(enabled:Boolean,close:()->Unit,read:(String)->Unit
             ScaniaS6.addresses().forEachIndexed{i,address->
                 if(i==7) Text("Дополнительные адреса из каталога · пробное чтение",fontWeight=FontWeight.Bold)
                 TextButton(onClick={read(address)},enabled=enabled,modifier=Modifier.fillMaxWidth()){
-                    Text(ScaniaS6.candidateTitle(address))
+                    val profiles=MiniAutocomMatrix.scania[address]
+                    Text(ScaniaS6.candidateTitle(address)+(if(profiles!=null && profiles>1)" · вариантов: "+profiles else ""))
                 }
             }
         }},confirmButton={TextButton(onClick=close){Text("Отмена")}})

@@ -10,6 +10,7 @@ class MiniScaniaReadTest {
         var identityRefusal=""
         var disconnect=""
         var noCodes=false
+        val replies=mutableMapOf<String,String>()
         val opened=mutableListOf<String>()
         val requested=mutableListOf<String>()
         override fun ask(cmd:String):String=when{
@@ -32,7 +33,7 @@ class MiniScaniaReadTest {
             }
             cmd=="*608_17_FF_FF" -> {
                 requested.add(address)
-                if(noCodes)"*87 0" else "*87 1 16 10 231 1 32 9 10 12 88 41"
+                replies[address] ?: if(noCodes)"*87 0" else "*87 1 16 10 231 1 32 9 10 12 88 41"
             }
             cmd=="*607" -> if(address==closeFailure)"*!" else {address="";"*1"}
             else -> error(cmd)
@@ -55,7 +56,7 @@ class MiniScaniaReadTest {
             assertFalse("Ошибок нет" in last.summary)
             assertFalse("S6_0B_ZERO_DTC" in events)
             if(empty)assertTrue("S6_00_ZERO_DTC" in events)
-            else assertEquals(listOf("Код 4106"),last.codes)
+            else assertEquals(listOf("Код 4106\nЗапись HEX 10 0A E7 01 20 09 0A 0C 58 29"),last.codes)
             scan.accept(reply,null)
             assertEquals(reply.blocks,scan.rows)
         }
@@ -94,5 +95,37 @@ class MiniScaniaReadTest {
         assertEquals(listOf("00"),single.opened)
         assertEquals(27,scan.rows.count{it.complete})
         assertEquals(27,scan.rows.distinctBy{it.id}.size)
+    }
+
+    @Test fun wholeVehicleKeepsRecordsLocalWithoutAdditionalRequests(){
+        val port=Port().apply{
+            noCodes=true
+            replies["00"]="*87 2 16 10 231 1 32 9 10 12 88 41 16 12 231 1 32 9 10 12 88 41"
+            identityRefusal="0B"
+            replies["17"]="*87 1 2 64 1 2 3 4 5 6 7 8"
+            replies["30"]="*87 1 2 64 1 2 3 4 5 6 7"
+            replies["27"]="*87 1 2 169 255 0 0 0 0 0 0 0"
+        }
+        val events=mutableListOf<String>()
+        val report=MiniScaniaRead.read(null,port,{events.add(it)}){_,_->}
+        val byId=report.blocks.associateBy{it.id}
+        assertEquals(27,byId.size)
+        assertEquals(port.opened.filterNot{it=="0B"},port.requested)
+        assertEquals(listOf("Код 4106\nЗапись HEX 10 0A E7 01 20 09 0A 0C 58 29",
+            "Код 4108\nЗапись HEX 10 0C E7 01 20 09 0A 0C 58 29"),byId.getValue("S6_00").codes)
+        for(id in listOf("S6_0B","S6_30")){
+            val row=byId.getValue(id)
+            assertFalse(row.complete)
+            assertTrue(row.codes.isEmpty())
+            assertFalse(id+"_ZERO_DTC" in events)
+        }
+        assertEquals("Код 576\nЗапись HEX 02 40 01 02 03 04 05 06 07 08",byId.getValue("S6_17").codes.single())
+        assertTrue(byId.getValue("S6_2F").complete)
+        assertTrue(byId.getValue("S6_2F").codes.isEmpty())
+        assertTrue("S6_2F_ZERO_DTC" in events)
+        assertTrue("S6_00_DTC_4108" in events)
+        assertTrue("S6_27_DTC_681" in events)
+        assertEquals("Код 681\nЗапись HEX 02 A9 FF 00 00 00 00 00 00 00",byId.getValue("S6_27").codes.single())
+        assertTrue("S6_PARTIAL" in events)
     }
 }

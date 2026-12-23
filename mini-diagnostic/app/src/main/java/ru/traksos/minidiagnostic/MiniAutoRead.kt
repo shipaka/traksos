@@ -20,12 +20,8 @@ internal sealed class MiniAutoRead {
         // four unassigned suppliers excluded). No exact_read_state export.
         // Counts identify the missing binding in the journal, never a route.
         fun candidates(make:String)=when(make){
-            "Volvo" -> 205
-            "Renault Trucks" -> 176
-            "Mercedes-Benz" -> 135
-            "Scania" -> 80
-            "MAN" -> 40
-            else -> 0
+            "Allison","ZF" -> 0 // component suppliers, not vehicle makes
+            else -> MiniAutocomMatrix.count(make)
         }
 
         fun resolve(vehicle:MiniSelectedRead,target:AddressedFaultProfile?,
