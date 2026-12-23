@@ -69,3 +69,32 @@ test('general catalog searches OE and translated aliases without crossing sectio
   assert.equal(find('fasteners','радиатор печки').length,0);
   assert.equal(find('climate','1062547').some(p=>p.brand==='Volvo'),false);
 });
+
+test('VIN sheet enforces reviewed subset, production dates and leading zeros',async()=>{
+  const t=await setup();
+  try{
+    const admin=await t.login('+79990000001'),client=await t.login('+79997111124','client');
+    const vehicle=ok(await t.api('POST','/api/vehicles',{brand:'MAN',model:'19.293',year:1995},client.token));
+    await t.db.query('update vehicles set vin=$1,engine=$2 where id=$3',['TEST1234567890123','D 2865',vehicle.id]);
+    const body={action:'preview',vehicleId:vehicle.id,category:'filtration',sheet:['51.05504-0096','51055040096','000001']};
+    const run=(b:object)=>t.api('POST','/api/admin/shop/archive',b,admin.token);
+    const p=ok(await run(body));
+    assert.deepEqual(p.missing,['000001']);
+    assert.equal(p.list.length,1);
+    assert.equal(p.list[0].rank,3);
+    const mark={...body,action:'add',articles:['51055040096'],revision:p.revision,evidence:'Учебный пример'};
+    assert.equal((await run({...mark,sheet:['000001']})).status,409);
+    assert.equal((await run({...mark,articles:['000001']})).status,400);
+    assert.equal((await run({...body,sheet:Array(101).fill('000001')})).status,400);
+    ok(await run(mark));
+    await t.db.query('update vehicles set year=1996 where id=$1',[vehicle.id]);
+    const edge=ok(await run(body));
+    assert.equal(edge.current.length,0);
+    assert.match(edge.list[0].details[0],/месяц/);
+    await t.db.query('update vehicles set year=2000 where id=$1',[vehicle.id]);
+    const late=ok(await run(body));
+    assert.equal(late.list[0].rank,-1);
+    assert.equal((await run({...mark,revision:late.revision})).status,400);
+    assert.deepEqual(ok(await run(body)).current,[]);
+  }finally{await t.close();}
+});
