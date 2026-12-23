@@ -231,7 +231,12 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
                 val cards=remember(r,format,input,source){
                     if(r.outcome==AutocomRecordedOutcome.DECODED)MiniFaultPresentation.route(format,input,source) else emptyList()
                 }
-                MiniImportedFaultCards(cards,r.details)
+                MiniImportedFaultCards(cards,r.details,when(format){
+                    AutocomRecordedFormat.J1939_DM1->TruckOfflineProtocol.DM1
+                    AutocomRecordedFormat.J1939_DM2->TruckOfflineProtocol.DM2
+                    AutocomRecordedFormat.UDS->TruckOfflineProtocol.UDS
+                    else->null
+                })
                 OutlinedButton(onClick={
                     val summary=pendingSummary?.takeIf{it.createdAt==resultTime&&it.route==route&&it.format==format&&it.origin==origin}
                         ?: MiniReportHistory.fromResult(java.util.UUID.randomUUID().toString(),resultTime,kind,route,format,origin,r)

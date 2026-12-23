@@ -24,7 +24,8 @@ import androidx.compose.ui.unit.dp
 @Composable
 internal fun MiniExpandedFaultCard(help:MiniFaultHelp,contextLine:String?=null,
     extra:@Composable ()->Unit={},image:@Composable ()->Unit={},repair:MiniRepairReference?=null,
-    materials:List<MiniRepairMaterial> = emptyList(),downloadedKey:MiniRepairKey?=null){
+    materials:List<MiniRepairMaterial> = emptyList(),downloadedKey:MiniRepairKey?=null,
+    importedCode:MiniImportedFaultCode?=null){
     var expanded by rememberSaveable(help.code,contextLine){mutableStateOf(false)}
     val context=LocalContext.current
     var copyNotice by remember(help.code,contextLine,expanded){mutableStateOf("")}
@@ -84,7 +85,8 @@ internal fun MiniExpandedFaultCard(help:MiniFaultHelp,contextLine:String?=null,
                         }
                         MiniRepairDetails(repair,materials)
                         MiniDownloadedRepairSupplement(downloadedKey,repair)
-                        if(downloadedKey==null)MiniLinkedReferenceSearch(help.code)
+                        if(importedCode!=null)MiniExactTechBaseFaultButton(importedCode)
+                        else if(downloadedKey==null)MiniLinkedReferenceSearch(help.code)
                         image()
                         MiniFaultSection("Источники и материалы"){
                             Text(help.source?:"Точная заводская инструкция или схема для этого кода не подключена.",
@@ -119,14 +121,16 @@ private fun MiniFaultSection(title:String,content:@Composable ColumnScope.()->Un
     }
 }
 @Composable
-internal fun MiniImportedFaultCards(cards:List<MiniFaultHelp>,details:List<String>){
+internal fun MiniImportedFaultCards(cards:List<MiniFaultHelp>,details:List<String>,protocol:TruckOfflineProtocol?=null){
     var showTechnical by remember(cards,details){mutableStateOf(false)}
     var page by remember(cards){mutableIntStateOf(0)}
     if(cards.isNotEmpty()){
         Text("Коды из сохранённой записи",fontWeight=FontWeight.Bold)
         val safePage=miniObservedFaultPage(page,cards.size,12)
         cards.drop(safePage*12).take(12).forEachIndexed{i,help->
-            key(safePage*12+i,help.code){MiniExpandedFaultCard(help)}
+            key(safePage*12+i,help.code,protocol){
+                MiniExpandedFaultCard(help,importedCode=MiniImportedFaultCode.fromDisplay(protocol,help.code))
+            }
         }
         MiniReferencePager(safePage,cards.size){page=it}
     }else{
