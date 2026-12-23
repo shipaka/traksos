@@ -358,13 +358,18 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             }
             if(wabco){
                 report("WABCO TEBS E · Ожидание ответа до 35 секунд")
-                val state=try { TrailerIso7638.wabco { cmd ->
+                val review=TrailerLinkReview()
+                val state=try { review.run { cmd ->
                     if(cmd=="*606T"){
                         session.event("WABCO_66B_F1_SETUP_ACK")
                         report("WABCO TEBS E · Канал настроен. Ждём подтверждение связи до 35 секунд.")
                     }
                     val rx=ask(cmd)
-                    if(cmd=="*606T")session.event("WABCO_66B_F1_"+TrailerIso7638.transport(rx))
+                    if(cmd=="*606T"){
+                        val outcome=TrailerIso7638.transport(rx)
+                        session.event("WABCO_66B_F1_"+outcome)
+                        if(outcome=="TRANSPORT_ACK")report("WABCO TEBS E · Адаптер ответил. Закрываем канал.")
+                    }
                     rx
                 } }
                     catch(e:Exception){ "INTERRUPTED" }
@@ -376,6 +381,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                     "REFUSED" -> "Получен отказ."
                     "ADAPTER","BUSY" -> "Проверьте адаптер CDP+ и его готовность."
                     "SETUP_UNCONFIRMED" -> "Адаптер не подтвердил настройку канала."
+                    "CLOSE_UNCONFIRMED","INTERRUPTED" -> review.interrupted()
                     else -> "Завершение связи не подтверждено."
                 }
                 return MiniBenchResult(if(state=="TRANSPORT_ACK")MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.FAILED,"WABCO TEBS E · $note Ошибки не прочитаны.")

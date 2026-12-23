@@ -14,7 +14,7 @@ class MiniFamilyArchiveTest {
     private val code="*87 1 16 10 231 1 32 9 10 12 88 41"
 
     // Export with the production journal. Each response is split across RX lines.
-    private fun capture(mode:String,reply:String,terminal:String="SPP_CONNECTED",onLocal:(String)->Unit={}):String {
+    private fun capture(mode:String,reply:String,terminal:String="SPP_CONNECTED",lostClose:Boolean=false,onLocal:(String)->Unit={}):String {
         val journal=AutocomLocalJournal(folder.newFolder())
         var clock=0L
         val session=journal.begin(mode,123L){clock++}
@@ -49,8 +49,13 @@ class MiniFamilyArchiveTest {
                 session.event("TX_OK")
                 clock+=35_000L
             }else exchange("*606T",reply)
-            exchange("*607","*1")
-            exchange("*203","*0 2450")
+            if(lostClose){
+                session.bytes("TX_ATTEMPT","*607\r".toByteArray())
+                session.event("TX_OK")
+            }else{
+                exchange("*607","*1")
+                exchange("*203","*0 2450")
+            }
         }else{
             fun open(){
                 exchange("*66C_6E_125_0_4F0_4F1","*2")
@@ -78,6 +83,16 @@ class MiniFamilyArchiveTest {
     }
 
     private fun parse(txt:String)=UsbParameterArchive.parse(txt.byteInputStream())
+
+    @Test fun lostCloseKeepsOnlyConfirmedTransport(){
+        var file=""
+        val log=capture("wabcoTebs","*2","FAILED",lostClose=true){file=it}
+        val local=BluetoothReadingReview.rows(file).joinToString(" ")
+        assertTrue(local,"*2" in local && "Закрытие канала" in local)
+        val imported=parse(log)
+        assertTrue(imported.sessions.toString(),imported.sessions.any{"*2" in it && "Закрытие канала" in it})
+        assertTrue(imported.faults.isEmpty())
+    }
 
     @Test fun transportAckInLiveAndLegacyJournal(){
         for(end in listOf("SPP_CONNECTED","FAILED")){
