@@ -84,7 +84,8 @@ import { InsuranceQuoteFlow } from './services/insuranceQuoteFlow.ts';
 import { PrivacyService } from './services/privacy.ts';
 import { StandingService } from './services/standing.ts';
 import {reviewShopFitment,resolveShopTarget} from './services/shopFitment.ts';
-import { ShopService } from './services/shop.ts';
+import {reviewArchive} from './services/shopArchive.ts';
+import { ShopService, SHOP_CATEGORIES } from './services/shop.ts';
 import { ShopCourierDeliveries } from './services/shopCourierDeliveries.ts';
 import { ShopCatalogService } from './services/shopCatalog.ts';
 import { registerShopProductGalleryRoutes } from './http/shopProductGalleryRoutes.ts';
@@ -1169,6 +1170,7 @@ export function createApp(d: Deps) {
   // request light configuration then load only one page of products at a time.
   r.get('/api/shop', true, (c: AuthedCtx) => shop.catalog(c.query.get('light') === '1'));
   const shopTarget=(c:AuthedCtx)=>resolveShopTarget(d.db,c.user,c.query,id=>centers.booking(c.user,id));
+  r.post('/api/admin/shop/archive',['admin'],(c:AuthedCtx)=>reviewArchive(d.db,c.user,c.body,SHOP_CATEGORIES));
   r.post('/api/admin/shop/fitments',['admin'],(c:AuthedCtx)=>reviewShopFitment(d.db,c.user,c.body));
   r.get('/api/shop/availability',true,async(c:AuthedCtx)=>{
     const ids=parse(z.array(z.string().uuid()).min(1).max(24),(c.query.get('ids')??'').split(','));

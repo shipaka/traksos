@@ -251,13 +251,13 @@ function matchSection(key:string,title:string,input:string){
 }
 
 type LivePart={brand:string;article:string;name:string;price:number;category:string;original:boolean;oeBrand:string;oeArticle:string};
-function LivePartCard({part}:{part:LivePart}){
+function LivePartCard({part,scoped}:{part:LivePart;scoped:boolean}){
   const [copy,setCopy]=useState('');
   return <article className="card shop-result shop-quote">
     <div className="shop-identity">
       <span className="quote-brand">{part.brand.length<=10?part.brand:part.brand.split(' ')[0].slice(0,8)}</span>
       <div>
-        <span className="quote-kind">{part.original?'Оригинал':'Аналог для '+part.oeBrand+' '+part.oeArticle}</span>
+        <span className="quote-kind">{part.original?(scoped?'Оригинал':'В наличии'):'Аналог для '+part.oeBrand+' '+part.oeArticle}</span>
         <b>{part.name}</b>
         <div className="note">{part.brand.length>10?part.brand+' · ':''}{part.article}</div>
       </div>
@@ -588,7 +588,7 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
   const openGroup=(id:string)=>{setSectionTerm('');setGroupId(id);setCat('all');setPanel('catalog');setTerm('');setDebouncedTerm('');setPage(0);};
   const topOfCatalog=()=>requestAnimationFrame(()=>window.scrollTo({top:0,behavior:'instant'}));
   const {visible:items,pending,uncertain}=pricedPage(pageRows,remoteEnabled,supply.data?.offers);
-  const quotes:LivePart[]=scoped&&safeSearch&&search.data?.oeMode?search.data.quotes??[]:[];
+  const quotes:LivePart[]=safeSearch&&readyForSearch&&browsingResults&&(scoped?search.data?.oeMode:search.data?.archiveMode)?search.data.quotes??[]:[];
   const found=items.length+quotes.length;
   const checking=pending&&!supply.error;
   const retryPrices=!!offerIds&&(!!supply.error||uncertain);
@@ -701,8 +701,8 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
           (lab?'Устройства':cat==='all'?'Товары':d.categories[cat])+(checking?'':' · '+found):'Подбор деталей'}</strong>
         {(term||filtered)&&<button className="btn ghost small" onClick={()=>{clearFilters();chooseJargon('');}}>Сбросить поиск</button>}
       </div>
-      {scoped&&safeSearch&&readyForSearch&&cat!=='all'&&!search.data&&!search.error&&<div className="card" role="status">
-        <strong>Ищем оригиналы и аналоги для вашей техники…</strong>
+      {browsingResults&&safeSearch&&readyForSearch&&!search.data&&!search.error&&<div className="card" role="status">
+        <strong>{scoped?'Ищем оригиналы и аналоги для вашей техники…':'Подбираем детали и проверяем цены…'}</strong>
         <progress style={{width:'100%',accentColor:'#ef6728'}} aria-label="Подбор предложений"/>
       </div>}
       {search.data?.supplierFailed&&<div className="card" role="status">
@@ -735,7 +735,7 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
         </div>
       ) : (
         <div className="shop-products">
-          {quotes.filter(x=>x.original).map(p=><LivePartCard key={JSON.stringify([p.brand,p.article])} part={p}/>)}
+          {quotes.filter(x=>x.original).map(p=><LivePartCard key={JSON.stringify([p.brand,p.article])} part={p} scoped={scoped}/>)}
           {items.map((p: any) => (
             <article key={p.id} className="card shop-result">
               <div className="shop-identity">
@@ -783,7 +783,7 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
               </div>
             </article>
           ))}
-          {quotes.filter(x=>!x.original).map(p=><LivePartCard key={JSON.stringify([p.brand,p.article])} part={p}/>)}
+          {quotes.filter(x=>!x.original).map(p=><LivePartCard key={JSON.stringify([p.brand,p.article])} part={p} scoped={scoped}/>)}
         </div>
       )}
       {safeSearch && search.data && search.data.total > search.data.limit && (
@@ -1445,6 +1445,49 @@ async function resizeImage(file: File): Promise<string> {
   }
 }
 
+function VehicleArchive(){
+  const cats=useShopPrivateLoad<any>(()=>get('/api/shop?light=1'),[]);
+  const [vehicleId,id]=useState(''),[category,choose]=useState('brakes'),[query,filter]=useState('');
+  const [data,set]=useState<any>(null),[articles,select]=useState<string[]>([]),[evidence,note]=useState('');
+  const {busy,run}=useAction();
+  function reset(){set(null);select([]);note('');}
+  async function submit(action:'preview'|'add'|'remove'){
+    const result=await run(()=>post('/api/admin/shop/archive',{
+      action,vehicleId:vehicleId.trim(),category,query:query.trim(),
+      ...(action==='preview'?{}:{revision:data.revision,evidence:evidence.trim(),articles})
+    }),action==='preview'?null:'Применяемость обновлена');
+    if(result){reset();if(action==='preview')set(result);}
+  }
+  const confirmed=new Set<string>((data?.current??[]).map((r:any)=>r.article));
+  const pending=(data?.list??[]).filter((r:any)=>!confirmed.has(r.article));
+  const ready=!busy&&evidence.trim().length>=3&&articles.length>0;
+  return <details className="card stack">
+    <summary>Заводские номера по карточке машины</summary>
+    <p className="note">Сверьте каждый номер по заводской ведомости VIN. Совпадения по модели видит только администратор.</p>
+    <fieldset className="stack" disabled={busy} style={{border:0,padding:0,minWidth:0}}>
+      <input className="field" placeholder="ID карточки автомобиля" value={vehicleId} onChange={e=>{reset();id(e.target.value)}}/>
+      <select className="field" aria-label="Узел" value={category} onChange={e=>{reset();choose(e.target.value)}}>
+        {Object.entries(cats.data?.categories??{}).filter(([k])=>!['kit','traksos'].includes(k)).map(([k,v])=><option key={k} value={k}>{String(v)}</option>)}
+      </select>
+      <input className="field" placeholder="Часть номера для уточнения" value={query} onChange={e=>{reset();filter(e.target.value)}}/>
+      <button type="button" className="btn ghost" disabled={!vehicleId.trim()} onClick={()=>submit('preview')}>Сверить по модели</button>
+      {data&&<>
+        <strong>{data.vehicle} · {data.vinEnd?'VIN …'+data.vinEnd:'Нет VIN'}</strong>
+        <span className="note">Подтверждено · {confirmed.size}　На сверку · {pending.length}{data.list.length===50?' (уточните номер для остальных)':''}</span>
+        {[...data.current,...pending].map((r:any)=><label className="card" key={r.article}>
+          <input type="checkbox" checked={articles.includes(r.article)} disabled={!articles.includes(r.article)&&articles.length>=100}
+            onChange={e=>select(e.target.checked?[...articles,r.article]:articles.filter(x=>x!==r.article))}/>
+          <b> {r.article}</b> {r.name}
+          <div className="note">{confirmed.has(r.article)?'Подтверждено · '+r.evidence:r.note||'Сверьте исполнение'}</div>
+        </label>)}
+        <input className="field" placeholder="Документ сверки или причина снятия" maxLength={400} value={evidence} onChange={e=>note(e.target.value)}/>
+        <button type="button" className="btn" disabled={!ready||!data.vinEnd||articles.some(x=>confirmed.has(x))} onClick={()=>submit('add')}>Подтвердить по VIN · {articles.length}</button>
+        <button type="button" className="btn ghost" disabled={!ready||articles.some(x=>!confirmed.has(x))} onClick={()=>submit('remove')}>Снять подтверждение</button>
+      </>}
+    </fieldset>
+  </details>;
+}
+
 export function AdminShop() {
   const {me}=useMe();
   const [tab, setTab] = useState<'orders' | 'products' | 'catalog' | 'photos' | 'settings'>('orders');
@@ -1456,7 +1499,7 @@ export function AdminShop() {
       </div>
       {tab === 'orders' && <AdminShopOrders />}
       {tab === 'products' && <AdminProducts />}
-      {tab === 'catalog' && <AdminShopCatalog />}
+      {tab === 'catalog' && <><VehicleArchive/><AdminShopCatalog /></>}
       {tab === 'photos' && <BuyerPhotoModerationQueue />}
       {tab === 'settings' && <ShopSettings />}
     </div>

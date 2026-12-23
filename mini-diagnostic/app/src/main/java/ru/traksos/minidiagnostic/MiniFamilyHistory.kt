@@ -21,6 +21,7 @@ internal object MiniFamilyHistory {
     private class Recording(private val mode:String) {
         private val frames=mutableListOf<Pair<String,String>>()
         private var position=0
+        var info=false
         var target:String?=null
         var terminal=""
         var vehicle=""
@@ -52,6 +53,10 @@ internal object MiniFamilyHistory {
                 val data=fields[2]
                 when(fields[1]){
                     "EVENT" -> when(data){
+                        "KNORR_IDENTIFY_ONLY" -> {
+                            require(mode=="knorrTebs" && !info && frames.isEmpty() && request==null)
+                            info=true
+                        }
                         "SPP_CONNECTED" -> { require(!connected); connected=true }
                         "TX_OK" -> { require(request!=null && !sent); sent=true; sentAt=time }
                         "SPP_DISCONNECTED","TX_FAILED" -> error("interrupted")
@@ -156,11 +161,17 @@ internal object MiniFamilyHistory {
         }else{
             val values=mutableListOf<Int>()
             var variant=false
-            val state=runCatching { KnorrRead.read({record.next(it)},values){variant=true} }.getOrNull()
+            val state=runCatching { KnorrRead.read({record.next(it)},values,{variant=true},object:KnorrRead.Live{
+                override fun pause(millis:Int,identifying:Boolean){}
+                override fun row(index:Int,value:Int){}
+                override fun identity(hex:String){output.add("Идентификатор блока · "+hex)}
+            },record.info) }.getOrNull()
             val done=clean && record.consumed && state in setOf("COMPLETE","EMPTY_MARKER")
+            val identified=clean && record.consumed && state=="IDENTIFIED"
             if(variant)output.add("Другой идентификатор TEBS")
             if(values.isNotEmpty())output.add("Значения записей без расшифровки · "+values.joinToString())
             output.add(when{
+                identified -> "Ошибки не запрашивались"
                 done && state=="EMPTY_MARKER" -> "Получен маркер конца списка без записей"
                 done -> "Список получен"
                 state in setOf("ACCESS_DENIED","SESSION_REFUSED","REFUSED") -> "Отказ в чтении"
@@ -169,7 +180,7 @@ internal object MiniFamilyHistory {
                 state=="ADAPTER" -> "Адаптер не подтверждён"
                 else -> "Полный список не подтверждён"
             })
-            done
+            done || identified
         }
         val status=when{
             complete -> "Обмен завершён"
