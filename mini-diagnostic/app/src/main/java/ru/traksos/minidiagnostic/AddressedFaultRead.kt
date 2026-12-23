@@ -81,13 +81,33 @@ internal enum class AddressedFaultProfile(
 
 // One selected ECU per connection. Never proceed to another route after a failure.
 internal object AddressedFaultRead {
+    // actros 40404..40630, b 145860..145994. No arbitrary service or target.
+    private val gmDetails=mapOf(
+        "4044" to "*608_83_BA_F2_17_40_44", "4144" to "*608_83_BA_F2_17_41_44",
+        "1023" to "*608_83_BA_F2_17_10_23", "B223" to "*608_83_BA_F2_17_B2_23",
+        "A061" to "*608_83_BA_F2_17_A0_61", "7044" to "*608_83_BA_F2_17_70_44",
+        "7144" to "*608_83_BA_F2_17_71_44", "1540" to "*608_83_BA_F2_17_15_40")
+    private fun gmRecord(text:String,code:String):String? {
+        val fields=text.split(' ')
+        if(fields.size!=11 || fields.take(2)!=listOf("*87","1"))return null
+        val b=fields.drop(2).map{word->
+            val x=word.toIntOrNull() ?: return null
+            if(x !in 0..255 || word!=x.toString())return null
+            x.toString(16).uppercase().padStart(2,'0')
+        }
+        if(b[0]+b[1]!=code)return null
+        return "GM · запись HEX "+b.joinToString(" ")
+    }
+
     // Socket and storage failures may both prepend markers before finish() takes 300 chars.
     fun journalDetail(text:String)=text.takeLast(300-"SPP_CLOSE_UNCONFIRMED JOURNAL_LIMIT ".length)
 
     fun read(profile:AddressedFaultProfile,port:AutocomMetadataPort,clock:()->Long,pause:(Long)->Unit,
              active:()->Boolean,progress:(String)->Unit,precheck:Boolean=false,checkOnly:Boolean=false,
              verifyRefusalIdle:Boolean=false,onList:(List<String>)->Unit={},onUnrecognized:()->Unit={},
-             onCleanRefusal:()->Unit={}):Pair<Boolean,String>{
+             gmExtended:Boolean=false,onCleanRefusal:()->Unit={}):Pair<Boolean,String>{
+        require(!gmExtended || (profile==AddressedFaultProfile.GM && !checkOnly && !verifyRefusalIdle))
+        val records=mutableMapOf<String,String>()
         require(!checkOnly || precheck)
         require(!verifyRefusalIdle || !checkOnly)
         if(!profile.canReadList && !checkOnly)return false to "Для этого блока доступна только проверка связи."
@@ -325,6 +345,25 @@ internal object AddressedFaultRead {
                         else->"Формат списка не подтверждён. Сохраните журнал."
                     })
                     if(unreadable)onUnrecognized()
+                    if(decoded && gmExtended){
+                        val codes=profile.screenCodes(reply).map{it.removePrefix("Код ")}
+                        for(code in codes.filter{it in gmDetails}.take(5)){
+                            stage="подробности GM · "+code
+                            progress(lines.plus(stage).joinToString("\n"))
+                            val raw=exchange(gmDetails.getValue(code),3500)
+                            if(raw=="*!"){
+                                lines.add("GM · подробности недоступны для "+code)
+                                break
+                            }
+                            val record=gmRecord(raw,code)
+                            if(record==null){
+                                lines.add("Ответ GM не подтверждён для "+code)
+                                error("GM_DETAIL_MISMATCH")
+                            }
+                            records["Код "+code]=record
+                            lines.add(code+" · "+record)
+                        }
+                    }
                     // Never write on ambiguous input or after a pending response.
                     if(decoded || reply=="*!" || unreadable){
                         stage="завершение"
@@ -336,7 +375,7 @@ internal object AddressedFaultRead {
         }catch(_:Exception){
             lines.add("Остановка · $stage. Проверьте журнал и связь с адаптером.")
         }
-        listReply?.let{reply->onList(profile.screenCodes(reply));profile.summary(reply,closed)?.let{lines.add(it)}}
+        listReply?.let{reply->onList(profile.screenCodes(reply).map{code->code+records[code]?.let{"\n"+it}.orEmpty()});profile.summary(reply,closed)?.let{lines.add(it)}}
         if(attempted && !closed)lines.add("Завершение не подтверждено. Повторный опрос не выполняется.")
         if(closed)lines.add("Завершение подтверждено.")
         return finish(decoded && closed)
