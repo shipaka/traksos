@@ -1,3 +1,4 @@
+import {makeKey,seriesKey,modelSearch} from './shopModels.ts';
 import {reviewHint} from './shopReview.ts';
 import {DatabaseSync} from 'node:sqlite';
 import {createHash} from 'node:crypto';
@@ -44,10 +45,11 @@ export function archivePage(category:string,q:string,offset:number,limit:number)
   const empty={rows:[] as ArchivePart[],total:0};
   const text=q.trim(),num=numberKey(text);
   if((all&&text.length<2)||['traksos','kit'].includes(category)||text.length>100||shopSearchContainsVin(text)||shopSearchContainsVin(num))return empty;
-  const plan=shopSearchPlan(text);
+  const match=modelSearch(text);
+  const plan=shopSearchPlan(match?.rest??text);
   if(plan.requiresClarification)return empty;
   const db=open('index');
-  const exact=/^[A-ZА-Я0-9+]{4,24}$/.test(num)&&/\d{3}/.test(num)&&!plan.nameTerms;
+  const exact=!match&&/^[A-ZА-Я0-9+]{4,24}$/.test(num)&&/\d{3}/.test(num)&&!plan.nameTerms;
   if(exact){
     const hits=db.prepare('select brand,article,category,name from items where number=?').all(num) as ArchivePart[];
     const ref=open('reserve');
@@ -66,8 +68,14 @@ export function archivePage(category:string,q:string,offset:number,limit:number)
   }
   if(plan.anyNameTerms?.length){filters.push('('+plan.anyNameTerms.map(()=>'instr(words,?)>0').join(' or ')+')');args.push(...plan.anyNameTerms);}
   for(const w of plan.blockedNameTerms??[]){filters.push('instr(words,?)=0');args.push(w);}
-  if(!filters.length)return empty;
-  const from=' from items where '+filters.join(' and ');
+  if(!filters.length&&!match)return empty;
+  // Match all three components of the item key, including manufacturer and section.
+  const source=match?`json_each(?) as model_row cross join items
+    on items.category=json_extract(model_row.value,'$[0]')
+    and items.brand=json_extract(model_row.value,'$[1]')
+    and items.article=json_extract(model_row.value,'$[2]')`:'items';
+  if(match)args.unshift(match.ids);
+  const from=' from '+source+(filters.length?' where '+filters.join(' and '):'');
   const total=Number(db.prepare('select count(*) n'+from).get(...args)?.n);
   // Interleave manufacturers after filtering, before taking the supplier page.
   const rows=db.prepare('select brand,article,category,name'+from+
@@ -84,25 +92,43 @@ export function safePart(p:ArchivePart){
 // The following results are for review only. Never infer fitment from a series or a cross-reference.
 function candidates(make:string,model:string,category:string,q:string,vehicle:{year?:number;engine?:string},requested:string[]){
   const db=open('index'),key=numberKey(q);
+  const card=seriesKey(model);
+  const brand=makeKey(make);
+  const canonical=(db.prepare('select distinct make from model').all() as {make:string}[])
+    .find(r=>makeKey(r.make)===brand)?.make;
+  if(!canonical||!card)return {list:[],total:0,missing:requested};
+  // Select the most specific series before narrowing by category or article.
+  // An absent FH 12 number must not reappear via the broader FH family.
+  const series=(db.prepare('select distinct series from model where make=?').all(canonical) as {series:string}[])
+    .map(r=>({name:r.series,key:seriesKey(r.series)}))
+    .filter(r=>r.key&&(r.key===card||(card.startsWith(r.key+' ')&&!(/^[A-Z]{1,3}$/.test(r.key)&&/^\d{1,2}(?: |$)/.test(card.slice(r.key.length+1))))))
+    .sort((a,b)=>b.key.length-a.key.length);
+  const namesForCard=series.filter(r=>r.key===series[0]?.key).map(r=>r.name);
   const rows=db.prepare(`select m.make brand,m.series,m.number article,m.category
-    from model m where m.make=? collate nocase and m.category=? and
-    (upper(m.series)=upper(?) or upper(?) like upper(m.series)||' %') and instr(m.number,?)>0
-    order by length(m.series) desc,m.number,m.series`).all(make,category,model,model,key) as (ArchivePart&{series:string})[];
+    from model m where m.make=? and m.category=? and m.series in (select value from json_each(?))
+    and instr(m.number,?)>0 order by m.number,m.series`).all(canonical,category,JSON.stringify(namesForCard),key) as (ArchivePart&{series:string})[];
   const seen=new Set<string>(),wanted=new Set(requested);
-  const ranked=[];
+  const best=new Map<string,ArchivePart&{series:string}&ReturnType<typeof reviewHint>>();
   for(const row of rows){
-    if(seen.has(row.article)||wanted.size&&!wanted.has(row.article)||!safePart(row))continue;
+    if((wanted.size&&!wanted.has(row.article))||!safePart(row))continue;
     seen.add(row.article);
-    ranked.push({...row,...reviewHint(row,vehicle)});
+    const candidate={...row,...reviewHint(row,vehicle)};
+    const old=best.get(row.article);
+    // Equivalent spellings must not erase a date restriction.
+    if(!old||(old.rank>=0&&(candidate.rank<0||candidate.rank>old.rank||(!old.details.length&&candidate.details.length))))
+      best.set(row.article,candidate);
   }
+  const ranked=[...best.values()];
   ranked.sort((a,b)=>b.rank-a.rank||a.article.localeCompare(b.article));
   const names=db.prepare(`select case when count(distinct i.name)=1 then min(i.name) end name
     from comparison13 r join items i on i.brand=r.brand and i.article=r.article
     where r.make=? and r.number=? and i.category=? and i.name<>''`);
+  const direct=db.prepare(`select case when count(distinct name)=1 then min(name) end name
+    from items where brand=? and number=? and category=? and name<>''`);
   const notes=db.prepare(`select conditions from constraints14 where make=? and number=? and category=?
     and instr(upper(conditions),upper(?))>0 limit 1`);
   const list=ranked.slice(0,wanted.size||50).map(r=>({...r,
-    name:String(names.get(r.brand,r.article,category)?.name??''),
+    name:String(direct.get(r.brand,r.article,category)?.name??names.get(r.brand,r.article,category)?.name??''),
     note:String(notes.get(r.brand,r.article,category,r.series)?.conditions??'')}));
   return {list,total:ranked.length,missing:requested.filter(n=>!seen.has(n))};
 }

@@ -1,3 +1,4 @@
+import {makeKey,seriesKey,modelSearch} from './shopModels.ts';
 // Магазин: товары добавляет админ вручную; клиент — корзина и заказ; админ ведёт заказы и может закрыть магазин одной кнопкой.
 
 import {fitColumn,matchedIds,type ShopTarget} from './shopFitment.ts';
@@ -252,6 +253,16 @@ export class ShopService {
     const take = Number.isFinite(limit) ? Math.max(1, Math.min(originalLookup?24:48, Math.floor(limit))) : 24;
     const params: unknown[] = [];
     const oeMode=!!target&&!!originalLookup&&((!!category&&category!=='all')||!!q.trim())&&category!=='traksos'&&category!=='kit'&&!inStock;
+    if(target?.kind==='vehicle'&&q.trim()){
+      const match=modelSearch(q);
+      if(match){
+        const v=await this.db.one<{brand:string;model:string}>('select brand,model from vehicles where id=$1',[target.id]);
+        if(!v||makeKey(v.brand)!==match.make||seriesKey(v.model??'')!==match.series)
+          return {items:[],quotes:[],total:0,page:safePage,limit:take,fitmentVersion:1,technicalFilterVersion:1,inStockOnly:inStock,oeMode};
+        // Only remove the repeated vehicle name. All authorization and OE filters below remain mandatory.
+        q=match.rest;
+      }
+    }
     const filters = ['active=true'];
     if(target){
       params.push(target.id);

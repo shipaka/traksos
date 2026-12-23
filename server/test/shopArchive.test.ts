@@ -98,3 +98,53 @@ test('VIN sheet enforces reviewed subset, production dates and leading zeros',as
     assert.deepEqual(ok(await run(body)).current,[]);
   }finally{await t.close();}
 });
+
+test('model search matches spelling variants without mixing item keys or pages',()=>{
+  const page=(query:string,offset=0)=>archivePage('all',query,offset,24);
+  const a=page('фонарь Volvo FH12');
+  assert.ok(a.total>0);
+  assert.deepEqual(a,page('Вольво FH 12 фонарь'));
+  assert.notDeepEqual(a,page('Volvo FH16 фонарь'));
+  assert.deepEqual(page('DAF XF105'),page('Даф XF 105'));
+  assert.ok(page('Скания 4 серия').total>0);
+  const bolts=page('болты МАН TGX').rows;
+  assert.ok(bolts.some(p=>p.category==='wheels'&&p.brand==='MAN'));
+  assert.ok(bolts.some(p=>p.category==='fasteners'&&p.brand==='ERQO'));
+  const fasteners=archivePage('fasteners','болты МАН TGX',0,24);
+  assert.ok(fasteners.total>0&&fasteners.rows.every(p=>p.category==='fasteners'));
+  const keys=(offset:number)=>page('MAN TGX',offset).rows.map(p=>[p.brand,p.article,p.category].join(':'));
+  assert.equal(new Set([...keys(0),...keys(24)]).size,48);
+  assert.equal(page('Volvo FH12 TEST1234567890123').total,0);
+  assert.equal(archivePage('light','MAN TGX болты',0,24).total,0);
+});
+
+test('FH12 card only reviews FH 12 numbers and scoped model queries never expand to general search',async()=>{
+  const t=await setup();
+  try{
+    const admin=await t.login('+79990000001'),client=await t.login('+79997111124','client');
+    ok(await t.api('PUT','/api/admin/settings/shop',{enabled:true},admin.token));
+    const v=ok(await t.api('POST','/api/vehicles',{brand:'Вольво',model:'FH12',year:1999},client.token));
+    await t.db.query('update vehicles set vin=$1 where id=$2',['TEST1234567890123',v.id]);
+    const preview={action:'preview',vehicleId:v.id,category:'light',sheet:['8191739','21214524','1623726']};
+    const run=(b:object)=>t.api('POST','/api/admin/shop/archive',b,admin.token);
+    const p=ok(await run(preview));
+    assert.deepEqual(p.missing,['21214524']);
+    assert.ok(p.list.some((x:any)=>x.article==='8191739'));
+    const calls:string[]=[];
+    const shop=new ShopService(t.db,null!,t.app.settings,createOriginalLookup({
+      search:async n=>{calls.push(n);return []},withCrosses:async()=>[]
+    }));
+    const search=(q:string)=>shop.search(q,'light',0,24,{},false,true,{kind:'vehicle',id:v.id});
+    await search('Volvo FH 12');
+    assert.deepEqual(calls,[]);
+    const mark={...preview,action:'add',revision:p.revision,evidence:'Учебный пример'};
+    assert.equal((await run({...mark,articles:['21214524']})).status,400);
+    ok(await run({...mark,articles:['8191739','1623726']}));
+    await search('Volvo FH16');
+    assert.deepEqual(calls,[]);
+    await search('фонарь Вольво FH12');
+    assert.deepEqual(calls,['1623726']);
+    await search('Volvo FH 12');
+    assert.deepEqual(calls,['1623726','8191739']);
+  }finally{await t.close();}
+});
