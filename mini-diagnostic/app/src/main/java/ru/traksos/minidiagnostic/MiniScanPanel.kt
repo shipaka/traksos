@@ -38,7 +38,7 @@ internal fun MiniScanPanel(rows:List<MiniScanBlock>,available:List<AddressedFaul
     }
     if(focus!=null){
         row?.codes?.forEach{code->
-            OutlinedCard(Modifier.fillMaxWidth()){Text(code,Modifier.padding(16.dp))}
+            OutlinedCard(Modifier.fillMaxWidth()){Text(miniOemCodeDisplay(code),Modifier.padding(16.dp))}
         }
         if(!busy && target!=null){
             Text(miniReadSafety,style=MaterialTheme.typography.bodySmall)
@@ -54,7 +54,7 @@ internal fun MiniScanPanel(rows:List<MiniScanBlock>,available:List<AddressedFaul
                 Column(Modifier.weight(1f)){
                     Text(title,style=MaterialTheme.typography.titleMedium)
                     Text(subtitle,color=if(warning)MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
-                    codes.take(3).forEach{code->Text(code.lineSequence().take(2).joinToString(" · "),style=MaterialTheme.typography.bodyMedium)}
+                    codes.take(3).forEach{code->Text(miniOemCodeDisplay(code).lineSequence().take(2).joinToString(" · "),style=MaterialTheme.typography.bodyMedium)}
                     if(codes.size>3)Text("Все ошибки (${codes.size})",color=MaterialTheme.colorScheme.primary)
                 }
                 Text("›",style=MaterialTheme.typography.titleLarge)
