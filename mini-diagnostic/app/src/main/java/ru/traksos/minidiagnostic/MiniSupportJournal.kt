@@ -9,6 +9,9 @@ import java.util.zip.ZipOutputStream
 
 // Local support archive. No credentials, account keys, phone numbers, Android IDs,
 // location, or automatic uploads. Transport data may contain ECU identifiers.
+internal fun miniSupportParameterFiles(files:List<File>):List<File> =
+    files.take(MINI_PARAMETER_HISTORY_CAPACITY)
+
 internal class MiniSupportJournal(private val context:Context) {
     private val trace=File(context.noBackupFilesDir,"mini-support-actions-v1.jsonl")
     companion object {
@@ -52,7 +55,7 @@ internal class MiniSupportJournal(private val context:Context) {
             val display=MiniDisplayGapStore(context).read()
             text("display-gaps.txt",display?.joinToString("\n"){it.toString()} ?: "READ_FAILED")
             val params=MiniParameterStore(File(context.noBackupFilesDir,"parameter-recordings-v1"))
-            params.files().take(50).forEach{file->
+            miniSupportParameterFiles(params.files()).forEach{file->
                 entry("parameters/"+file.name){file.inputStream().use{it.copyTo(zip)}}
             }
             if(includeOwnerTrace)synchronized(lock){
