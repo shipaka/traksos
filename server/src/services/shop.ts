@@ -25,20 +25,21 @@ export const SHOP_CATEGORIES: Record<string, string> = {
   trailer_coupling: 'Сцепные устройства', trailer_body: 'Кузов и фурнитура',
   trailer_lights: 'Фонари прицепов', trailer_air: 'Пневматика прицепов',
   trailer_wheels: 'Колёса и ступицы прицепов',
+  fasteners:'Крепёж', bearings:'Подшипники, втулки и шарниры', climate:'Отопление и кондиционер',
   seals: 'Прокладки и уплотнения', tools: 'Инструменты и дорожные товары',
 };
 /** Grouped navigation for heavy trucks and trailers; legacy categories remain valid. */
 export const SHOP_CATEGORY_GROUPS = [
   { id: 'truck', title: 'Грузовые автомобили', categories: [
     'engine', 'fuel', 'cooling', 'filtration', 'transmission', 'drivetrain', 'brakes', 'steer',
-    'suspension', 'electric', 'sensors', 'exhaust', 'hydraulic', 'cabin', 'wheels',
+    'suspension', 'electric', 'sensors', 'exhaust', 'hydraulic', 'cabin', 'climate', 'wheels',
   ] },
   { id: 'trailer', title: 'Прицепы и полуприцепы', categories: [
     'trailer_axles', 'trailer_brakes', 'trailer_ebs', 'trailer_suspension',
     'trailer_coupling', 'trailer_body', 'trailer_lights', 'trailer_air', 'trailer_wheels',
   ] },
   { id: 'universal', title: 'Универсальные запчасти и помощь в дороге', categories: [
-    'socket', 'plug', 'cable', 'light', 'fuse', 'air', 'seals', 'tools', 'kit', 'other',
+    'socket', 'plug', 'cable', 'light', 'fuse', 'air', 'fasteners', 'bearings', 'seals', 'tools', 'kit', 'other',
   ] },
 ];
 

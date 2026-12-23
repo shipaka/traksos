@@ -187,7 +187,7 @@ const categoryArt:Record<string,number>={
  truck:13,trailer:15,universal:29,trailer_axles:16,trailer_brakes:31,trailer_ebs:10,
  trailer_suspension:17,trailer_coupling:18,trailer_body:19,trailer_lights:20,
  trailer_air:21,trailer_wheels:14,socket:22,plug:23,cable:24,light:25,fuse:26,
- air:21,seals:27,tools:28,kit:29,other:30
+ fasteners:30,bearings:27,climate:2,air:21,seals:27,tools:28,kit:29,other:30
 };
 function CategoryArt({item}:{item:string}){
  const n=categoryArt[item]??30;
@@ -197,6 +197,7 @@ function CategoryArt({item}:{item:string}){
 const groupCopy:Record<string,string>={truck:'Двигатель, тормоза, подвеска',trailer:'Оси, пневматика, свет',universal:'Инструменты, крепёж, электрика'};
 const sectionLabels:Record<string,string>={truck:'Грузовик',trailer:'Прицеп',universal:'Универсальные'};
 const sectionHints:Record<string,string>={
+  fasteners:'болты гайки винты шайбы хомуты заклепки',bearings:'подшипники втулки шарниры',climate:'печка климат отопитель кондиционер',
   engine:'мотор поршень гильза турбина',fuel:'тнвд насос форсунка бак',cooling:'радиатор помпа термостат',
   filtration:'масло расходники фильтр',transmission:'коробка сцепление кпп',drivetrain:'кардан мост редуктор',
   brakes:'колодки суппорт диск барабан тормоза abs ebs',steer:'тяга гур руль',suspension:'рессора амортизатор пневмоподушка',
@@ -242,7 +243,10 @@ const sectionTypes:Record<string,string>={
   seals:'Прокладка|Сальник|Манжета|Уплотнительное кольцо|Герметик',
   tools:'Ключ|Домкрат|Головка|Съёмник|Трос|Упор|Мультиметр|Фонарь ручной',
   kit:'Набор инструмента|Набор предохранителей|Набор ламп|Ремкомплект',
-  other:'Крепёж|Хомут|Стяжка|Изолента|Очиститель',
+  fasteners:'Болт|Гайка|Винт|Шайба|Хомут|Стопорное кольцо|Заклёпка',
+  bearings:'Подшипник|Втулка|Шарнир|Роликоподшипник|Игольчатый подшипник|Шариковый подшипник',
+  climate:'Радиатор отопителя|Вентилятор отопителя|Шланг отопителя|Конденсер',
+  other:'Стяжка|Изолента|Очиститель',
 };
 const cleanSection=(value:string)=>value.toLowerCase().replace(/ё/g,'е').trim();
 function matchSection(key:string,title:string,input:string){

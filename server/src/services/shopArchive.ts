@@ -35,7 +35,9 @@ function open(key:'index'|'reserve'){
 export const numberKey=(s:string)=>s.toUpperCase().replace(/[ ._/-]/g,'');
 const lower=(s:string)=>s.toLowerCase().replace(/ё/g,'е');
 export type ArchivePart={brand:string;article:string;category:string;name:string};
-const stems:Record<string,string>={'колодки':'колодк','колодка':'колодк','фонари':'фонар','фонарь':'фонар','фильтры':'фильтр','фары':'фар','лампы':'ламп','датчики':'датчик','сцепление':'сцеплен'};
+const stems:Record<string,string>={
+  'болты':'болт','гайки':'гайк','шайбы':'шайб','винты':'винт','хомуты':'хомут','втулки':'втулк','подшипники':'подшипник',
+  'печка':'отопител','печки':'отопител','печку':'отопител','выжимной':'выжимн','фара':'фар','колодки':'колодк','колодка':'колодк','фонари':'фонар','фонарь':'фонар','фильтры':'фильтр','фары':'фар','лампы':'ламп','датчики':'датчик','сцепление':'сцеплен'};
 export function archivePage(category:string,q:string,offset:number,limit:number){
   const all=!category||category==='all';
   const empty={rows:[] as ArchivePart[],total:0};
@@ -50,8 +52,8 @@ export function archivePage(category:string,q:string,offset:number,limit:number)
     const ref=open('reserve');
     const refs=ref.prepare(`select m.make brand,d.number article,s.category,'' name from makes m
       cross join directory d join sections s on s.id=d.section_id where d.make_id=m.id and d.number=?`).all(num) as ArchivePart[];
-    const found=[...hits,...refs].filter(p=>all||p.category===category);
-    const unique=[...new Map(found.reverse().map(p=>[p.brand+':'+numberKey(p.article),p])).values()];
+    const found=[...hits,...refs];
+    const unique=[...new Map(found.reverse().map(p=>[p.brand+':'+numberKey(p.article),p])).values()].filter(p=>all||p.category===category);
     return {rows:unique.slice(offset,offset+limit),total:unique.length};
   }
   const filters:string[]=[],args:string[]=[];
@@ -66,7 +68,9 @@ export function archivePage(category:string,q:string,offset:number,limit:number)
   if(!filters.length)return empty;
   const from=' from items where '+filters.join(' and ');
   const total=Number(db.prepare('select count(*) n'+from).get(...args)?.n);
-  const rows=db.prepare('select brand,article,category,name'+from+' order by category,brand,article limit ? offset ?')
+  // Interleave manufacturers after filtering, before taking the supplier page.
+  const rows=db.prepare('select brand,article,category,name'+from+
+    ' order by row_number() over (partition by brand order by category,article),brand limit ? offset ?')
     .all(...args,limit,offset) as ArchivePart[];
   return {rows,total};
 }
