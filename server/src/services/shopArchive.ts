@@ -1,3 +1,4 @@
+import {reviewHint} from './shopReview.ts';
 import {DatabaseSync} from 'node:sqlite';
 import {createHash} from 'node:crypto';
 import {readFileSync,mkdtempSync,writeFileSync,rmSync} from 'node:fs';
@@ -81,16 +82,29 @@ export function safePart(p:ArchivePart){
   return !!p.brand&&validAutokontinentArticle(p.article)&&!shopSearchContainsVin(numberKey(p.article));
 }
 // The following results are for review only. Never infer fitment from a series or a cross-reference.
-export function suggestions(make:string,model:string,category:string,q:string){
+function candidates(make:string,model:string,category:string,q:string,vehicle:{year?:number;engine?:string},requested:string[]){
   const db=open('index'),key=numberKey(q);
-  const list=db.prepare(`select distinct m.make brand,m.number article,m.category,
-    coalesce((select case when count(distinct i.name)=1 then min(i.name) end from comparison13 r join items i on i.brand=r.brand and i.article=r.article
-          where r.make=m.make and r.number=m.number and i.category=m.category and i.name<>'' ),'') name,
-    (select conditions from constraints14 u where u.make=m.make and u.number=m.number and u.category=m.category and instr(upper(u.conditions),upper(m.series))>0 limit 1) note
+  const rows=db.prepare(`select m.make brand,m.series,m.number article,m.category
     from model m where m.make=? collate nocase and m.category=? and
     (upper(m.series)=upper(?) or upper(?) like upper(m.series)||' %') and instr(m.number,?)>0
-    order by m.number limit 50`).all(make,category,model,model,key);
-  return list;
+    order by length(m.series) desc,m.number,m.series`).all(make,category,model,model,key) as (ArchivePart&{series:string})[];
+  const seen=new Set<string>(),wanted=new Set(requested);
+  const ranked=[];
+  for(const row of rows){
+    if(seen.has(row.article)||wanted.size&&!wanted.has(row.article)||!safePart(row))continue;
+    seen.add(row.article);
+    ranked.push({...row,...reviewHint(row,vehicle)});
+  }
+  ranked.sort((a,b)=>b.rank-a.rank||a.article.localeCompare(b.article));
+  const names=db.prepare(`select case when count(distinct i.name)=1 then min(i.name) end name
+    from comparison13 r join items i on i.brand=r.brand and i.article=r.article
+    where r.make=? and r.number=? and i.category=? and i.name<>''`);
+  const notes=db.prepare(`select conditions from constraints14 where make=? and number=? and category=?
+    and instr(upper(conditions),upper(?))>0 limit 1`);
+  const list=ranked.slice(0,wanted.size||50).map(r=>({...r,
+    name:String(names.get(r.brand,r.article,category)?.name??''),
+    note:String(notes.get(r.brand,r.article,category,r.series)?.conditions??'')}));
+  return {list,total:ranked.length,missing:requested.filter(n=>!seen.has(n))};
 }
 
 import {z} from 'zod';
@@ -101,6 +115,7 @@ const batch=z.object({
   vehicleId:z.string().uuid(),category:z.string().min(1),query:z.string().max(100).default(''),
   action:z.enum(['preview','add','remove']),revision:z.string().length(64).optional(),
   evidence:z.string().trim().min(3).max(400).optional(),
+  sheet:z.array(z.string().trim().min(3).max(64)).max(100).default([]),
   articles:z.array(z.string().trim().min(3).max(64)).max(100).default([])
 }).strict();
 export async function reviewArchive(db:Db,user:AuthUser,input:unknown,categories:Record<string,string>){
@@ -111,20 +126,19 @@ export async function reviewArchive(db:Db,user:AuthUser,input:unknown,categories
     const v=await q.one('select id,brand,model,year,vin,engine,xmin::text as version from vehicles where id=$1 for update',[b.vehicleId]);
     if(!v)throw notFound('Карточка не найдена');
     const current=await q.query('select article,name,evidence from shop_vehicle_oe where vehicle_id=$1 and category=$2 order by article',[v.id,b.category]);
-    const revision=createHash('sha256').update(JSON.stringify([v.id,v.version,b.category,current])).digest('hex');
-    const list=suggestions(v.brand.trim(),v.model?.trim()||'',b.category,b.query);
-    if(b.action==='preview')return {revision,current,list,vehicle:[v.brand,v.model,v.year,v.engine].filter(Boolean).join(' '),vinEnd:v.vin?.slice(-6)};
+    const requested=[...new Set(b.sheet.map(numberKey))];
+    if(requested.some(n=>!safePart({brand:v.brand,article:n,category:b.category,name:''})||n.length<3))
+      throw bad('sheet','Проверьте номера в ведомости');
+    const preview=candidates(v.brand.trim(),v.model?.trim()||'',b.category,requested.length?'':b.query,v,requested);
+    const revision=createHash('sha256').update(JSON.stringify([v.id,v.version,b.category,current,requested,preview])).digest('hex');
+    if(b.action==='preview')return {revision,current,...preview,vehicle:[v.brand,v.model,v.year,v.engine].filter(Boolean).join(' '),vinEnd:v.vin?.slice(-6)};
     if(revision!==b.revision||!b.evidence||!b.articles.length)throw conflict('review','Сначала обновите сверку');
     const ids=[...new Set(b.articles.map(numberKey))];
     if(b.action==='add'){
       if(!v.vin?.trim())throw bad('vin','Заполните VIN в карточке');
       for(const n of ids){
-        const row=open('index').prepare(`select m.make brand,m.number article,m.category,
-          coalesce((select case when count(distinct i.name)=1 then min(i.name) end from comparison13 r join items i on i.brand=r.brand and i.article=r.article
-          where r.make=m.make and r.number=m.number and i.category=m.category and i.name<>'' ),'') name
-          from model m where m.make=? collate nocase and m.category=? and m.number=? and
-          (upper(m.series)=upper(?) or upper(?) like upper(m.series)||' %') limit 1`).get(v.brand.trim(),b.category,n,v.model?.trim()||'',v.model?.trim()||'') as ArchivePart|undefined;
-        if(!row||!safePart(row))throw bad('unknown_oe','Номер не найден для этой модели и узла: '+n);
+        const row=preview.list.find(x=>x.article===n);
+        if(!row||row.rank<0)throw bad('unknown_oe','Номер не прошёл сверку по карточке и узлу: '+n);
         await q.query(`insert into shop_vehicle_oe(vehicle_id,category,brand,article,name,evidence,reviewed_by)
           values($1,$2,$3,$4,$5,$6,$7) on conflict(vehicle_id,category,article) do update set
           evidence=excluded.evidence,reviewed_by=excluded.reviewed_by`,[v.id,b.category,row.brand,n,row.name||categories[b.category],b.evidence,user.id]);

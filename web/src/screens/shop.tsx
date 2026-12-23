@@ -1452,12 +1452,14 @@ async function resizeImage(file: File): Promise<string> {
 function VehicleArchive(){
   const cats=useShopPrivateLoad<any>(()=>get('/api/shop?light=1'),[]);
   const [vehicleId,id]=useState(''),[category,choose]=useState('brakes'),[query,filter]=useState('');
+  const [rawSheet,changeSheet]=useState('');
+  const sheet=rawSheet.split(/[;\n]/).map(s=>s.trim()).filter(Boolean);
   const [data,set]=useState<any>(null),[articles,select]=useState<string[]>([]),[evidence,note]=useState('');
   const {busy,run}=useAction();
   function reset(){set(null);select([]);note('');}
   async function submit(action:'preview'|'add'|'remove'){
     const result=await run(()=>post('/api/admin/shop/archive',{
-      action,vehicleId:vehicleId.trim(),category,query:query.trim(),
+      action,vehicleId:vehicleId.trim(),category,query:query.trim(),...(sheet.length?{sheet}:{}),
       ...(action==='preview'?{}:{revision:data.revision,evidence:evidence.trim(),articles})
     }),action==='preview'?null:'Применяемость обновлена');
     if(result){reset();if(action==='preview')set(result);}
@@ -1473,15 +1475,23 @@ function VehicleArchive(){
       <select className="field" aria-label="Узел" value={category} onChange={e=>{reset();choose(e.target.value)}}>
         {Object.entries(cats.data?.categories??{}).filter(([k])=>!['kit','traksos'].includes(k)).map(([k,v])=><option key={k} value={k}>{String(v)}</option>)}
       </select>
-      <input className="field" placeholder="Часть номера для уточнения" value={query} onChange={e=>{reset();filter(e.target.value)}}/>
-      <button type="button" className="btn ghost" disabled={!vehicleId.trim()} onClick={()=>submit('preview')}>Сверить по модели</button>
+      <input className="field" disabled={!!sheet.length} placeholder="Часть номера для уточнения" value={query} onChange={e=>{reset();filter(e.target.value)}}/>
+      <textarea className="field" rows={3} aria-label="Номера из ведомости VIN" placeholder="Заводские номера из ведомости VIN, по одному в строке" value={rawSheet}
+        onChange={e=>{reset();changeSheet(e.target.value)}}/>
+      <span className="note">{sheet.length} из 100 строк · {sheet.length>100?'Разделите список на несколько частей':'Можно разделять номера точкой с запятой'}</span>
+      <button type="button" className="btn ghost" disabled={!vehicleId.trim()||sheet.length>100} onClick={()=>submit('preview')}>Сверить с карточкой</button>
       {data&&<>
         <strong>{data.vehicle} · {data.vinEnd?'VIN …'+data.vinEnd:'Нет VIN'}</strong>
-        <span className="note">Подтверждено · {confirmed.size}　На сверку · {pending.length}{data.list.length===50?' (уточните номер для остальных)':''}</span>
+        <span className="note">Подтверждено · {confirmed.size}　На сверку · {pending.length}{data.total>data.list.length?' (уточните номер для остальных)':''}</span>
+        {data.missing?.length>0&&<div className="banner warn">Нет в этом узле для выбранной модели · {data.missing.join(', ')}</div>}
         {[...data.current,...pending].map((r:any)=><label className="card" key={r.article}>
-          <input type="checkbox" checked={articles.includes(r.article)} disabled={!articles.includes(r.article)&&articles.length>=100}
+          <input type="checkbox" checked={articles.includes(r.article)} disabled={r.rank<0||(!articles.includes(r.article)&&articles.length>=100)}
             onChange={e=>select(e.target.checked?[...articles,r.article]:articles.filter(x=>x!==r.article))}/>
           <b> {r.article}</b> {r.name}
+          {r.status&&<div className={r.rank<0?'banner warn':'note'}>{r.status}</div>}
+          {r.details?.length>0&&<div className="note">{r.details[0]}
+            {r.details.length>1&&<details><summary>Другие исполнения · {r.details.length-1}</summary>
+              {r.details.slice(1).map((text:string)=><div key={text}>{text}</div>)}</details>}</div>}
           <div className="note">{confirmed.has(r.article)?'Подтверждено · '+r.evidence:r.note||'Сверьте исполнение'}</div>
         </label>)}
         <input className="field" placeholder="Документ сверки или причина снятия" maxLength={400} value={evidence} onChange={e=>note(e.target.value)}/>
