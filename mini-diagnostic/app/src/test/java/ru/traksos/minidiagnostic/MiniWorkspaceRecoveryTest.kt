@@ -1,5 +1,6 @@
 package ru.traksos.minidiagnostic
 
+import java.io.File
 import java.nio.file.Files
 import java.util.UUID
 import org.junit.Assert.*
@@ -61,6 +62,33 @@ class MiniWorkspaceRecoveryTest {
             assertEquals(listOf(completed),store.files())
             assertTrue(store.delete(completed))
             assertTrue(store.files().isEmpty())
+        }finally{dir.deleteRecursively()}
+    }
+    @Test fun fullHistoryRefusesOnlyNewRecordingAndPreservesExistingCheckpoint(){
+        val dir=Files.createTempDirectory("mini-capacity").toFile()
+        try{
+            repeat(MINI_PARAMETER_HISTORY_CAPACITY-1){index->
+                File(dir,"params-DEMO-$index-${UUID.randomUUID()}.csv").writeText("x")
+            }
+            val r=recorder();append(r,0)
+            val store=MiniParameterStore(dir)
+            val retainedId=UUID.randomUUID().toString()
+            val pending=store.save(r.checkpoint(),retainedId,true)
+            assertEquals(MINI_PARAMETER_HISTORY_CAPACITY,store.files().size)
+
+            append(r,1)
+            assertEquals(pending,store.save(r.checkpoint(),retainedId,true))
+            val completed=store.save(r.finish(2000),retainedId)
+            assertFalse(pending.exists())
+            assertTrue(completed.isFile)
+            assertEquals(MINI_PARAMETER_HISTORY_CAPACITY,store.files().size)
+
+            val next=recorder();append(next,0)
+            val failure=assertThrows(IllegalStateException::class.java){
+                store.save(next.checkpoint(),UUID.randomUUID().toString(),true)
+            }
+            assertEquals("HISTORY_FULL",failure.message)
+            assertEquals(MINI_PARAMETER_HISTORY_CAPACITY,store.files().size)
         }finally{dir.deleteRecursively()}
     }
     @Test fun restoredModelMustBelongToCurrentCatalogue(){
