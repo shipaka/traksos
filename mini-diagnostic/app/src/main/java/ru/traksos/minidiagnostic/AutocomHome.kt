@@ -358,18 +358,27 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             }
             if(wabco){
                 report("WABCO TEBS E · Ожидание ответа до 35 секунд")
-                val state=try { TrailerIso7638.wabco { cmd -> ask(cmd) } }
+                val state=try { TrailerIso7638.wabco { cmd ->
+                    if(cmd=="*606T"){
+                        session.event("WABCO_66B_F1_SETUP_ACK")
+                        report("WABCO TEBS E · Канал настроен. Ждём подтверждение связи до 35 секунд.")
+                    }
+                    val rx=ask(cmd)
+                    if(cmd=="*606T")session.event("WABCO_66B_F1_"+TrailerIso7638.transport(rx))
+                    rx
+                } }
                     catch(e:Exception){ "INTERRUPTED" }
                 session.event("WABCO_"+state)
                 val note=when(state){
-                    "NO_FRAME" -> "За 35 секунд ответа не получено."
+                    "NO_FRAME" -> "Канал настроен. За 35 секунд подтверждение связи не пришло."
+                    "TRANSPORT_ACK" -> "Адаптер подтвердил обмен. Марка блока не установлена."
                     "UNCLASSIFIED" -> "Получены данные. Идентификация блока не подтверждена."
                     "REFUSED" -> "Получен отказ."
                     "ADAPTER","BUSY" -> "Проверьте адаптер CDP+ и его готовность."
                     "SETUP_UNCONFIRMED" -> "Адаптер не подтвердил настройку канала."
                     else -> "Завершение связи не подтверждено."
                 }
-                return MiniBenchResult(MiniBenchOutcome.FAILED,"WABCO TEBS E · $note Ошибки не прочитаны.")
+                return MiniBenchResult(if(state=="TRANSPORT_ACK")MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.FAILED,"WABCO TEBS E · $note Ошибки не прочитаны.")
             }
             if(trailerRead){
                 val values=mutableListOf<Int>()

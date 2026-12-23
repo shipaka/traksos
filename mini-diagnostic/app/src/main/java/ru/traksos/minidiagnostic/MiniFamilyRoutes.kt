@@ -17,6 +17,7 @@ internal class MiniFamilyRoutes {
         }
     }
     private class State {
+        val iso=Trailer66B()
         var chain:Chain?=null
         var lastFrame:Int?=null
         var lastTime:Long?=null
@@ -42,13 +43,22 @@ internal class MiniFamilyRoutes {
         if(tx && prior?.chain!=null && (frame<=(prior.lastFrame ?: -1) ||
             us-(prior.lastTime ?: us) !in 0L..10_000_000L))boundary(device)
         val state=devices.getOrPut(device){State()}
+        state.iso.feed(tx,line,frame,us)?.let { if(observed.size<128)observed.add("USB $device · $it") }
         if(tx){
-            if(state.pending!=null){boundary(device);return}
+            if(state.pending!=null){
+                if(state.pending?.cmd=="*606T" && line=="*607"){
+                    state.chain=null
+                    state.pending=Tx(line,frame,us)
+                    return
+                }
+                boundary(device)
+                return
+            }
             state.pending=Tx(line,frame,us)
             return
         }
         val q=state.pending
-        if(q==null || frame<=q.frame || us-q.time !in 0L..10_000_000L){
+        if(q==null || frame<=q.frame || us-q.time !in 0L..(if(q.cmd=="*606T")36_000_000L else 10_000_000L)){
             boundary(device)
             return
         }
