@@ -13,7 +13,8 @@ import androidx.compose.ui.unit.dp
 internal fun MiniScanPanel(rows:List<MiniScanBlock>,available:List<AddressedFaultProfile>,
     focus:String?,started:Boolean,busy:Boolean,enabled:Boolean,notice:String,
     select:(String?)->Unit,read:(AddressedFaultProfile?)->Unit,cancel:()->Unit,interest:TruckSystem?=null,
-    generalAllowed:Boolean=true,parametersAvailable:Boolean=false){
+    generalAllowed:Boolean=true,parametersAvailable:Boolean=false,showingPrevious:Boolean=false){
+    if(showingPrevious)Text("Предыдущее чтение · данные не обновлены",fontWeight=FontWeight.Bold,color=MaterialTheme.colorScheme.onSurfaceVariant)
     val profiles=available.filter{it.canReadList}
     val row=rows.firstOrNull{it.id==focus}
     val target=available.firstOrNull{it.name==focus}
@@ -117,8 +118,17 @@ internal class MiniScanState {
     var preferred by mutableStateOf<CdpJ1939Route?>(null)
     var routes by mutableStateOf(emptyList<CdpJ1939Route>())
     private var repeatedSource:String?=null
+    private var previousRows:List<MiniScanBlock> = emptyList()
+    var showingPrevious by mutableStateOf(false)
+        private set
+    fun retainAsPrevious(note:String){if(rows.isNotEmpty()){showingPrevious=true;notice=note}}
+    fun restorePreviousIfNoResponse(){
+        if(rows.none{it.responded} && previousRows.any{it.responded}){
+            rows=previousRows;showingPrevious=true
+        }
+    }
     fun beginLine(row:MiniScanBlock,line:CdpJ1939Route):Boolean {
-        if(running || row.id!=focus || rows.singleOrNull{it.id==focus}!=row || row.repeatLine(routes)!=line)return false
+        if(showingPrevious || running || row.id!=focus || rows.singleOrNull{it.id==focus}!=row || row.repeatLine(routes)!=line)return false
         begin(null,false)
         repeatedSource=row.id
         preferred=null
@@ -131,12 +141,15 @@ internal class MiniScanState {
     fun begin(first:AddressedFaultProfile?,all:Boolean){
         parameterReport=""
         repeatedSource=null
+        previousRows=rows
+        showingPrevious=false
         rows=if(all)emptyList() else rows.filterNot{it.id==first?.name}
         started=true
         running=true
         notice=first?.let{"Читаем · "+it.screenName} ?: "Ищем блоки…"
     }
     fun parameterOrigin(system:TruckSystem?,route:CdpJ1939Route):String? {
+        if(showingPrevious)return null
         val row=rows.singleOrNull{it.id==focus && it.networkSystem==system} ?: return null
         if(row.parameterRoute(routes)!=route)return null
         val source=row.id.substringAfter('/')
@@ -186,7 +199,9 @@ internal class MiniScanState {
         rows=rows.filterNot{old->incoming.any{it.id==old.id}}+incoming.map{
             if(reply.transportIssue)it.copy(complete=false) else it
         }
+        if(reply.outcome!=MiniBenchOutcome.SPP_CONNECTED && !reply.addressedCleanRefusal)restorePreviousIfNoResponse()
         notice=when{
+            showingPrevious -> "Новый опрос не дал ответа. Показаны сохранённые результаты предыдущего чтения; причина в журнале."
             reply.transportIssue -> "Связь прервана. Проверьте адаптер."
             reply.journalIssue -> "Не удалось сохранить журнал полностью."
             repeated!=null && rows.none{it.id==repeated && it.responded} ->

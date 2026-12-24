@@ -18,10 +18,15 @@ internal class MiniSupportJournal(private val context:Context) {
         private val lock=Any()
         private const val LIMIT=512*1024L
     }
-    fun observe(state:Map<String,String>):Boolean=synchronized(lock){
+    fun observe(state:Map<String,String>):Boolean=append(JSONObject().put("utcMs",System.currentTimeMillis())
+        .put("elapsedMs",android.os.SystemClock.elapsedRealtime()).put("state",JSONObject(state)))
+    fun action(code:String,wall:Long,elapsed:Long):Boolean {
+        if(!code.matches(Regex("[A-Z0-9_]{1,80}")))return false
+        return append(JSONObject().put("utcMs",wall).put("elapsedMs",elapsed).put("action",code))
+    }
+    private fun append(record:JSONObject):Boolean=synchronized(lock){
         runCatching {
-            val row=JSONObject().put("utcMs",System.currentTimeMillis())
-                .put("state",JSONObject(state)).toString()+"\n"
+            val row=record.toString()+"\n"
             val bytes=row.toByteArray(Charsets.UTF_8)
             check(bytes.size<=4096)
             if(trace.length()+bytes.size>LIMIT)return@synchronized false
@@ -41,9 +46,10 @@ internal class MiniSupportJournal(private val context:Context) {
                 "\nLocal observations and offline imports only; not verified ECU readings.\n"+
                 "Autocom RX/TX may contain identifiers; review before sharing. No account credentials or location exported.\n"+
                 "autocom-events.csv contains a shareable relative timeline without raw payloads or free-form detail. The entire ZIP is not anonymized.\n"+
-                "Owner trace contains screen and diagnostic context changes, not all taps; bounded to 512 KiB.\n"+
+                "Owner trace contains screen/context changes and named diagnostic/navigation actions with wall and monotonic time; not keyboard text or every tap; bounded to 512 KiB.\n"+
+                "Raw wire export contains completed sessions; any currently open link is excluded without disconnecting it.\n"+
                 "Reports, gaps and parameters reflect retained local records and their storage limits.\n")
-            entry("autocom.txt"){wire.exportTo(zip)}
+            entry("autocom.txt"){wire.exportCompletedTo(zip)}
             text("autocom-statistics.csv",wire.statistics().csv())
             entry("autocom-events.csv"){MiniSafeWireTimeline.write(zip,wire.readingFiles().asReversed())}
             text("android-process-exits.csv",MiniProcessExitReport.collect(context))

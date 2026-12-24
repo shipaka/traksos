@@ -32,7 +32,7 @@ internal sealed class MiniNinePinRead(val vehicle:MiniSelectedRead) {
     }
     private class Verified(v:MiniSelectedRead,lines:List<CdpJ1939Route>):MiniNinePinRead(v){
         override val routes=lines.toList()
-        override val vehicleCheck="Для этой машины проверены все выбранные диагностические сети J1939 и их скорости."
+        override val vehicleCheck="Для этой машины проверены все выбранные диагностические сети J1939 и их скорости."+MiniAdditionalJ1939.confirmation(v).let{if(it==null)"" else "\n"+it}
         override val cableCheck="Кабель подключает выбранные сети к CDP+ по схеме\n"+routes.joinToString("\n"){it.label}
         override val refusal="J1939_DOCUMENTS_NOT_CONFIRMED"
         override fun events()=routes.map{"J1939_ONCE_"+it.name}
@@ -42,6 +42,7 @@ internal sealed class MiniNinePinRead(val vehicle:MiniSelectedRead) {
             CdpJ1939Route.entries.filter { once(v,configured,it)!=null }
 
         fun once(v:MiniSelectedRead,configured:Boolean,line:CdpJ1939Route):MiniNinePinRead?{
+            if(MiniAdditionalJ1939.gazel(v) && line.pins!="6/14")return null
             if(configured || v.system!=null || v.addressedProfiles().isNotEmpty() ||
                 canSpecifyBus(v,false) || offer(v,false)!=null || MiniDocumentedRoute.offer(v)!=null ||
                 MiniReadModels.routes(v).isNotEmpty() || line.routeCode=="BC")return null
@@ -67,8 +68,17 @@ internal sealed class MiniNinePinRead(val vehicle:MiniSelectedRead) {
             if(canSpecifyBus(v,configured)) Cascadia(v,bus) else null
         fun offer(v:MiniSelectedRead,configured:Boolean):MiniNinePinRead? {
             if(configured || v.system!=null || v.addressedProfiles().isNotEmpty())return null
+            if(MiniAdditionalJ1939.isuzu(v))return Isuzu2021(v)
             return MiniInternationalRead.offer(v,false) ?: Paccar.offer(v)
         }
+    }
+
+    private class Isuzu2021(v:MiniSelectedRead):MiniNinePinRead(v){
+        override val vehicleCheck="США/Канада, Isuzu NQR/NRR Class 5, бензиновый двигатель PSI, 2021 модельный год. Круглый диагностический разъём: J1939 500 на C/D. Не ISO-CAN 7/9 и не фирменная сеть H/J."
+        override val cableCheck="Проверен совместимый переходник CDP+: C → 6, D → 14, питание и масса соответствуют схеме; другие пары не объединены."
+        override val refusal="ISUZU_N_GAS_NOT_CONFIRMED"
+        override val routes=listOf(CdpJ1939Route.CAN_6_14_500)
+        override fun events()=listOf("ISUZU_N_GAS_MY2021_VERIFIED","ISUZU_CD_614_500_VERIFIED")
     }
 
     /** Only the documented vehicle-side pair routed to CDP+ 6/14. Never infer

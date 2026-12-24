@@ -150,7 +150,13 @@ internal class AutocomLocalJournal(private val directory:File) {
     }
     @Synchronized fun exportTo(output:OutputStream) {
         check(active==null){"SESSION_ACTIVE"}
-        val exportFiles=files()
+        writeExport(output,files())
+    }
+    @Synchronized fun exportCompletedTo(output:OutputStream){
+        val activeName=active?.fileName
+        writeExport(output,files().filter{it.name!=activeName})
+    }
+    private fun writeExport(output:OutputStream,exportFiles:List<File>) {
         output.write("TRAKSOS AUTOCOM JOURNAL v1\nRaw adapter observations; not verified ECU diagnostics.\n".toByteArray(Charsets.UTF_8))
         for(file in exportFiles) {
             val raw=readBounded(file)
