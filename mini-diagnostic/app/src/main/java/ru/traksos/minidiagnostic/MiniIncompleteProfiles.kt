@@ -21,12 +21,22 @@ internal object MiniIncompleteProfiles {
     private const val ENGINE=" · проверенный EOBD J1939 250 (6/14)"
     private const val DEUTSCH=" · Type I J1939 250 (C/D → 6/14)"
     data class Variant(val make:String,val base:String,val years:IntRange,val nine:Boolean){
-        val label=base+if(nine)DEUTSCH else ENGINE
-        val note=if(nine)"Только чёрный Deutsch Type I, J1939 250. Переходник CDP+ соединяет C с 6 и D с 14."
+        val label=base+when {
+            make=="MAN" -> " · X200 16 контактов · J1939 250 (6/14)"
+            nine -> DEUTSCH
+            else -> ENGINE
+        }
+        val note=if(make=="MAN")
+            "Только для X200 на 16 контактов с подтверждённой диагностикой J1939 250 кбит/с на 6/14 и прямым кабелем CDP+. Читаются общие ошибки отвечающих блоков. Для 12 контактов или неизвестной схемы оставьте обычную модель."
+            else if(nine)"Только чёрный Deutsch Type I, J1939 250. Переходник CDP+ соединяет C с 6 и D с 14."
             else "Только проверенный разъём диагностики двигателя J1939 250, H на 6 и L на 14, прямой кабель CDP+. Для J1708, ISO CAN или неизвестной схемы выберите обычную модель."
-        val event=if(nine)"TYPE_I_CD_614_250" else "ENGINE_EOBD_614_250"
+        val event=if(make=="MAN")"MAN_X200_J1939_614_250" else if(nine)"TYPE_I_CD_614_250" else "ENGINE_EOBD_614_250"
     }
     val variants=buildList {
+        // MAN T18 X200-16 and the 02/2012 TGS/TGX manual establish the
+        // physical pair only. The operator selects the installed J1939 variant.
+        // Neither the year nor a partial 68_1_250_* entry selects a protocol.
+        for(model in listOf("TGX","TGS"))add(Variant("MAN",model,2012..2026,false))
         for(model in listOf("VN","VHD"))add(Variant("Volvo",model,2006..2012,true))
         for(model in listOf("FH","FH12","FH13","FH16","FM","FM9","FM11","FM12","FM13","FL","FE"))
             add(Variant("Volvo",model,2006..2013,false))
