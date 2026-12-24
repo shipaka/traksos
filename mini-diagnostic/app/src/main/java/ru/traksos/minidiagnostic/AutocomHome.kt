@@ -55,6 +55,11 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
     private var retained = false
     private var journalSession: AutocomLocalJournal.Session? = null
     @Volatile private var epoch = 0L
+    // Main-thread lifecycle events refer only to this existing session. No TX.
+    fun lifecycleEvent(code:String):Boolean {
+        val current=journalSession ?: return false
+        return runCatching { current.event(code) }.isSuccess
+    }
     fun supported(): Boolean = adapter != null
     fun enabled(): Boolean = adapter?.isEnabled == true
     fun paired(): List<BluetoothDevice> = if (adapter?.isEnabled == true)
@@ -504,6 +509,10 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                         ref?.results?.get(CdpEmissionRead.DM2),includeStored,
                         ref?.closeConfirmed==true && ref.failure==null && result.transportFailure==null)
                     scanBlocks.addAll(blocks)
+                    // Each attempted physical route gets a terminal diagnostic stage immediately,
+                    // even if a subsequent route is interrupted or the Activity is stopped.
+                    val field=CdpFieldDiagnostic.classify(result,route)
+                    MiniReadLifecycle.routeEvents(route,field,result).forEach(session::event)
                     if(extra==null && !includeParameters)onNetworkRows(blocks,routeNote+" · прочитано "+blocks.count{it.listRead})
                 }
             }
@@ -965,9 +974,9 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         snapshots = emptyList()
         val diagnostic=lastMode in listOf("j1939bench","j1939pilot","mp3snapshot","scaniaS6","knorrTebs","wabcoTebs")
         val detail=if(diagnostic)"Диагностическая проверка прервана; завершение сеанса ЭБУ не подтверждено. Автоматического повтора нет." else "Проверка прервана."
-        val close=if(lastMode=="link")MiniSppSessionOwner.stop(context,reason) else probe.stop(reason,detail)
+        val close=if(lastMode=="link")MiniSppSessionOwner.stop(context,reason) else probe.stop(reason,detail,terminal=if(reason=="BLUETOOTH_UNAVAILABLE" || reason=="FAILED")"FAILED" else null)
         journalRevision++; journalMessage=if(close.journalSaved) "Отменённый сеанс сохранён" else "Ошибка записи журнала"; benchState=benchState.cancel(); busy=false
-        lastReport = batchPrefix + status + "\n"+detail+(if(close.socketClosed)" Сокет закрыт." else "")+
+        lastReport = batchPrefix + status + "\n"+detail+" Причина: "+reason+(if(close.socketClosed)" Сокет закрыт." else "")+
             (if(diagnostic&&close.socketClosed)" На неподвижном автомобиле отсоедините адаптер." else "")+
             (if(!close.safeToContinue)"\n"+close.note() else "")
         status = lastReport
@@ -1046,7 +1055,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             if(selection!=null)lastSelectedReport=batchPrefix+message+"\nОпрос ЭБУ не начинался."
             batchPrefix=""
         }
-        if(batch!=null && !foreground){blocked("Пакет остановлен: приложение не на экране.");return}
+        if(!foreground && mode!="link"){blocked("Новая диагностика не запускается в фоне. Вернитесь в приложение.");return}
         if(MiniSppTransportFence.process.closeUnconfirmed()){
             blocked(MiniSppTransportFence.CLOSE_UNCONFIRMED);lastReport=status
             return
@@ -1189,15 +1198,20 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }
         }
     }
-    LaunchedEffect(adapterKind,foreground){
-        if(!foreground)return@LaunchedEffect
+    // Keep callbacks current after vehicle/mode recomposition; otherwise a
+    // lifecycle observer may cancel a stale scan state rather than the live one.
+    val cancelCurrentProbe by rememberUpdatedState<(String)->Unit>({reason->cancelProbe(reason)})
+    val checkCurrentHealth by rememberUpdatedState<()->MiniBluetoothHealth>({currentHealth()})
+    LaunchedEffect(adapterKind,foreground,busy,lastMode){
+        if(!foreground && !MiniReadLifecycle.keepOnBackground(lastMode,busy))return@LaunchedEffect
         while(true){
-            bluetoothHealth=currentHealth()
-            // The foreground service monitors the actual retained link, including
-            // while this Activity is stopped. Only isolated probes are screen-owned.
-            if(busy && lastMode!="link" && bluetoothHealth !in listOf(MiniBluetoothHealth.READY,MiniBluetoothHealth.UNKNOWN))cancelProbe()
-            // The retained foreground service owns all no-command reconnect attempts.
-            // There is no second retry loop in the Activity.
+            bluetoothHealth=checkCurrentHealth()
+            if(busy && lastMode!="link" && bluetoothHealth !in listOf(MiniBluetoothHealth.READY,MiniBluetoothHealth.UNKNOWN)){
+                probe.lifecycleEvent("BT_HEALTH_"+bluetoothHealth.name)
+                cancelCurrentProbe("BLUETOOTH_UNAVAILABLE")
+                return@LaunchedEffect
+            }
+            // Existing socket only; this loop never retries or sends diagnostic commands.
             delay(1000)
         }
     }
@@ -1225,24 +1239,32 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         if(busy)diagnosticView.keepScreenOn=true
         onDispose { if(busy)diagnosticView.keepScreenOn=previous }
     }
+    val clearPendingChoice by rememberUpdatedState<()->Unit>({yearStart=null})
     DisposableEffect(probe) {
         val lifecycle=(context as? ComponentActivity)?.lifecycle
         val observer=LifecycleEventObserver { _,event ->
-            if(event==Lifecycle.Event.ON_START){foreground=true;bluetoothHealth=currentHealth()}
+            if(event==Lifecycle.Event.ON_START){
+                foreground=true;bluetoothHealth=checkCurrentHealth()
+                if(MiniReadLifecycle.keepOnBackground(lastMode,busy) && !probe.lifecycleEvent("J1939_APP_RESUMED"))
+                    cancelCurrentProbe("FAILED")
+            }
             if(event==Lifecycle.Event.ON_STOP){
                 foreground=false
-                yearStart=null
-                if(lastMode!="link"&&busy){
-                    cancelProbe("APP_BACKGROUND")
-                    status=lastReport+"\n"+if(lastMode in listOf("j1939bench","j1939pilot","mp3snapshot","scaniaS6","knorrTebs","wabcoTebs"))
-                        "Диагностический сеанс прерван при сворачивании. Завершение сеанса ЭБУ не подтверждено. На неподвижном автомобиле отсоедините адаптер; автоматического повтора не будет."
-                    else "Проверка остановлена: приложение свёрнуто. Повторите вручную."
+                clearPendingChoice()
+                if(MiniReadLifecycle.keepOnBackground(lastMode,busy)){
+                    // A call or temporary backgrounding is not a link failure.
+                    // The already authorized, read-only exchange retains its own
+                    // socket, wire limits and deadline. Never start a new session here.
+                    if(!probe.lifecycleEvent("J1939_APP_BACKGROUND_CONTINUE"))cancelCurrentProbe("FAILED")
+                }else if(lastMode!="link"&&busy){
+                    cancelCurrentProbe("APP_BACKGROUND")
+                    status=lastReport+"\nПроверка остановлена при сворачивании. Автоматического повтора нет."
                     lastReport=status
                 }
             }
         }
         lifecycle?.addObserver(observer)
-        onDispose { lifecycle?.removeObserver(observer);probe.stop() }
+        onDispose { lifecycle?.removeObserver(observer);probe.stop("APP_DISPOSED","Экран уничтожен; автоматического повтора нет.") }
     }
     val exportJournal = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
         if(uri==null) { journalExporting=false }

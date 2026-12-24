@@ -16,7 +16,8 @@ internal object MiniSafeWireTimeline {
         "WABCO_TEBS_CONNECT", "KNORR_TEBS_READ", "SCANIA_S6_READ",
         "MP3_PRECHECK", "MP3_CHECK_ONLY", "MP3_IDENTITY_ONLY",
         "J1939_DM2_OPT_IN", "J1939_DM1_ONLY", "J1939_PARAMETER_SNAPSHOT_OPT_IN",
-        "J1939_FULL_STANDARD", "J1939_EXTENDED_66", "J1939_ALL_INIT_REJECTED"
+        "J1939_FULL_STANDARD", "J1939_EXTENDED_66", "J1939_ALL_INIT_REJECTED",
+        "J1939_APP_RESUMED", "J1939_APP_BACKGROUND_CONTINUE"
     )
     private val outcomes = setOf("FAILED", "CANCELLED", "LINK_LOST",
         "BLUETOOTH_UNAVAILABLE", "NOT_ATTEMPTED", "SPP_CONNECTED", "SPP_PASSIVE",
@@ -26,6 +27,9 @@ internal object MiniSafeWireTimeline {
         body in events -> body
         body.startsWith("J1939_SNAPSHOT_V1 ") -> "J1939_SNAPSHOT"
         body.startsWith("J1939_ROUTE_") -> "J1939_ROUTE"
+        body.startsWith("J1939_RESULT_") -> "J1939_RESULT"
+        body.startsWith("J1939_FAILURE_") -> "J1939_FAILURE"
+        body.startsWith("BT_HEALTH_") -> "BT_HEALTH"
         body.startsWith("J1939_SKIPPED_") -> "J1939_SKIPPED"
         body.startsWith("J1939_CANDIDATE_") -> "J1939_CANDIDATE"
         body.startsWith("CAN_NOT_ATTEMPTED_") -> "CAN_NOT_ATTEMPTED"
