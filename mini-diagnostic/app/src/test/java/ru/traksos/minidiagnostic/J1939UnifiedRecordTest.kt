@@ -22,6 +22,7 @@ class J1939UnifiedRecordTest {
             assertNull(TruckJ1939.decode(65226,3,bytes(*b)))
             assertFalse(j1939CompleteSourceList(cdp(*b)))
             assertTrue(TruckJ1939.decode(65227,3,bytes(*b))!!.explicitNoCodes)
+            assertTrue(j1939CompleteSourceList(cdp(*b), CdpEmissionRead.DM2))
         }
     }
     @Test fun allModernFieldCombinationsAgreeAcrossPaths() {

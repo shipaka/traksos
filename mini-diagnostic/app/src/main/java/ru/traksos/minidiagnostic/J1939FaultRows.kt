@@ -22,14 +22,14 @@ internal fun j1939SourceCoverage(dm1: CdpJ1939Reply?, dm2: CdpJ1939Reply?): List
 }
 
 /** Complete list of one source, not a verdict on every ECU or a closed session. */
-internal fun j1939CompleteSourceList(ecu:CdpJ1939EcuReply):Boolean =
-    ecu.unresolvedRecords==0 && CdpFieldDiagnostic.completeRecords(ecu)
+internal fun j1939CompleteSourceList(ecu:CdpJ1939EcuReply, read:CdpEmissionRead=CdpEmissionRead.DM1):Boolean =
+    ecu.unresolvedRecords==0 && CdpFieldDiagnostic.completeRecords(ecu, read)
 
 /** Keep wire order, including repeated sources and repeated DTCs. */
 internal fun j1939FaultRows(read: CdpEmissionRead, reply: CdpJ1939Reply.Data,
                             sessionComplete: Boolean = true): List<String> = buildList {
     for (ecu in reply.ecus) {
-        val complete = j1939CompleteSourceList(ecu)
+        val complete = j1939CompleteSourceList(ecu, read)
         val state = when {
             ecu.codes.isNotEmpty() -> "распознано кодов ${ecu.codes.size}" +
                 (if (complete) "" else " · список неполный") +

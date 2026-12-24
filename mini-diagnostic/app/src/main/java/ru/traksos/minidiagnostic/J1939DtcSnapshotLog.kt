@@ -23,7 +23,7 @@ internal object J1939DtcSnapshotLog {
             is CdpJ1939Reply.Data -> buildList {
                 add("$head STATE=DATA SOURCES=${reply.ecus.size} EMPTY=${reply.noDataSegments}")
                 for (ecu in reply.ecus) {
-                    val state=if(ecu.unresolvedRecords==0 && CdpFieldDiagnostic.completeRecords(ecu)) "COMPLETE" else "PARTIAL"
+                    val state=if(j1939CompleteSourceList(ecu, read)) "COMPLETE" else "PARTIAL"
                     val count = ecu.codes.size
                     val pages = ecu.codes.chunked(PAGE_SIZE).ifEmpty { listOf(emptyList()) }
                     for ((page, records) in pages.withIndex()) {
