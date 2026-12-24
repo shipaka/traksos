@@ -31,6 +31,17 @@ class MiniReadBranchTest {
         assertTrue(MiniReadBranch.OEM.resolve(actros,null,listOf(a),null,false) is MiniAutoRead.Direct)
     }
 
+    @Test fun explicitCatalogDisablesUnboundModelsAndDoesNotInventRoutes(){
+        assertFalse(miniCatalogModelAvailable(MiniReadBranch.OEM,"Hyundai","HD78"))
+        assertFalse(miniCatalogYearAvailable(MiniReadBranch.OEM,"Scania","G",2006))
+        assertTrue(miniCatalogYearAvailable(MiniReadBranch.OEM,"Scania","G",2011))
+        assertTrue(miniCatalogModelAvailable(MiniReadBranch.NETWORK,"Volvo","FH"))
+        assertEquals(MiniNetworkCoverage.CONFIRM,MiniNetworkCoverageIndex.status("Volvo","FH",2011))
+        assertEquals(MiniNetworkCoverage.UNBOUND,MiniNetworkCoverageIndex.status("Hyundai","HD78",2023))
+        assertFalse(miniCatalogYearAvailable(MiniReadBranch.NETWORK,"Hyundai","HD78",2023))
+        assertTrue(miniCatalogYearAvailable(MiniReadBranch.AUTO,"Hyundai","HD78",2023))
+    }
+
     @Test fun navigationAndGeneralReadAreIndependentOfReferenceNames(){
         assertNull(MiniReadCatalogPage.BRAND.previous())
         assertEquals(MiniReadCatalogPage.BRAND,MiniReadCatalogPage.MODEL.previous())

@@ -2807,7 +2807,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     },{cancelProbe()},if(s6)null else truck.networkInterest(networkPriority),
                     generalAllowed=readBranch!=MiniReadBranch.OEM || MiniOemCoverageIndex.status(truck.make,truck.model,truck.year).canReadAll,
                     parametersAvailable=scan.rows.singleOrNull{it.id==scan.focus}?.let{row->
-                        row.parameterRoute(scan.routes)!=null && row.networkSystem?.let{scope->MiniHdReadGuide.suggest(truck.forSystem(scope),row.faultSpns).isNotEmpty()}==true
+                        row.parameterRoute(scan.routes)!=null && row.networkSystem?.let{scope->MiniHdReadGuide.forRespondingNetwork(truck.forSystem(scope),row.faultSpns).isNotEmpty()}==true
                     }==true)
                 if(!busy && scan.focus!=null && (readBranch==MiniReadBranch.NETWORK || truck.addressedProfiles().isEmpty())){
                     val source=scan.rows.singleOrNull{it.id==scan.focus}
@@ -2827,7 +2827,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                         }
                     }
                     source?.takeIf{it.parameterRoute(scan.routes)!=null}?.networkSystem?.let{scope->
-                        val options=MiniHdReadGuide.suggest(truck.forSystem(scope),source.faultSpns)
+                        val options=MiniHdReadGuide.forRespondingNetwork(truck.forSystem(scope),source.faultSpns)
                         if(options.isNotEmpty()){
                             val match=options.first().matching
                             if(match.isNotEmpty())Text("Для SPN "+match.sorted().joinToString()+" · "+options.first().group.title)

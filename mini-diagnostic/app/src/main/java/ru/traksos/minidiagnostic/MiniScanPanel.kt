@@ -295,7 +295,7 @@ internal fun MiniHdNetworkDialog(truck:MiniSelectedRead,scan:MiniScanState,ready
     val scope=scan.networkChoice ?: return
     val vehicle=truck.forSystem(scope)
     val focus=scan.rows.singleOrNull{it.id==scan.focus && it.networkSystem==scope}
-    val suggestions=MiniHdReadGuide.suggest(vehicle,focus?.faultSpns.orEmpty())
+    val suggestions=MiniHdReadGuide.forRespondingNetwork(vehicle,focus?.faultSpns.orEmpty())
     if(suggestions.isEmpty())return
     var group by remember(vehicle,focus){mutableStateOf(suggestions.first().group)}
 
@@ -304,7 +304,7 @@ internal fun MiniHdNetworkDialog(truck:MiniSelectedRead,scan:MiniScanState,ready
     AlertDialog(onDismissRequest=close,title={Text("Параметры машины")},
         text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
             Text(vehicle.label,fontWeight=FontWeight.Bold)
-            Text("Mini запросит параметры по сети выбранного блока. Список ошибок останется от предыдущего чтения машины.")
+            Text("Mini запросит стандартные параметры по сети выбранного блока. Поддержка каждого поля зависит от ответов ЭБУ. Список ошибок останется от предыдущего чтения машины.")
             suggestions.forEach{item->
                 OutlinedButton(onClick={group=item.group},modifier=Modifier.fillMaxWidth()){
                     Column(Modifier.fillMaxWidth()){
