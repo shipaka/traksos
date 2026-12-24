@@ -168,7 +168,9 @@ final class ScaniaS6 {
             for(int n=0;n<checks && valid;n++)
                 valid=link.ask("*203").matches("\\*1 [0-9]{4}");
             List<String> codes=valid?decode(link.ask("*608_17_FF_FF")):null;
-            sink.result(addr,known?TITLE[i]:"ЭБУ "+addr+(identified?" · другая версия":" · нет идентификации"),codes,identified);
+            String label=known ? TITLE[i] : "ЭБУ "+addr+(identified?" · другая версия":" · нет идентификации");
+            if(known && valid) label=ScaniaRecordedIdentity.label(addr,first,label);
+            sink.result(addr,label,codes,identified);
             expect(link.ask("*607"),"*1");
             if(progress!=null)progress.closed(addr);
         }
