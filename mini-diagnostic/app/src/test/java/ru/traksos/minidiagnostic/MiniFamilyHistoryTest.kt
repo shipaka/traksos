@@ -6,7 +6,8 @@ import org.junit.Test
 class MiniFamilyHistoryTest {
     private class Log(mode:String){
         val data=StringBuilder("START UTC_EPOCH_MS=1 MODE=$mode\n1 EVENT SPP_CONNECTED\n")
-        private fun hex(s:String)=s.map{it.code.toString(16).padStart(2,'0')}.joinToString(" ")
+        // Match the actual AutocomLocalJournal.Session.bytes writer (uppercase HEX).
+        private fun hex(s:String)=s.toByteArray(Charsets.UTF_8).joinToString(" "){(it.toInt() and 255).toString(16).padStart(2,'0').uppercase()}
         fun pair(cmd:String,reply:String):String{
             data.append("2 TX_ATTEMPT "+hex(cmd+"\r")+"\n2 EVENT TX_OK\n")
             data.append("2 RX "+hex(reply)+"\n2 RX 0d\n")
@@ -126,7 +127,16 @@ class MiniFamilyHistoryTest {
     }
     @Test fun exportModesAreRecognized(){
         for(log in listOf(scan(),trailer("*225 255 255 255 255 255 255"))){
-            assertNotNull(AutocomJournalStats.parse(log.done().trimEnd().lineSequence()))
+            val rows=log.done().trimEnd().lines()
+            val stats=AutocomJournalStats.parse(rows.asSequence())
+            assertNotNull(stats)
+            val parsed=stats!!
+            val expectedRx=rows.filter{" RX " in it}.sumOf{it.substringAfter(" RX ").split(' ').size.toLong()}
+            val expectedTx=rows.filter{" TX_ATTEMPT " in it}.sumOf{it.substringAfter(" TX_ATTEMPT ").split(' ').size.toLong()}
+            assertTrue(expectedRx>0 && expectedTx>0)
+            assertEquals(expectedRx,parsed.capturedRxBytes)
+            assertEquals(expectedTx,parsed.attemptedTxBytes)
+            assertFalse(AutocomJournalStats(listOf(parsed),1,0,0).csv().contains("SELECTED"))
             val wrapped="TRAKSOS AUTOCOM JOURNAL v1\n--- SESSION 00000000-0000-0000-0000-000000000001.log ---\n"+log.done()
             var chunks=0
             MiniSppArchive.read(wrapped.byteInputStream(),{}){_,_,_,_,_->chunks++}
