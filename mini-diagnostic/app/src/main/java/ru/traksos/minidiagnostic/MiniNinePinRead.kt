@@ -42,7 +42,7 @@ internal sealed class MiniNinePinRead(val vehicle:MiniSelectedRead) {
             CdpJ1939Route.entries.filter { once(v,configured,it)!=null }
 
         fun once(v:MiniSelectedRead,configured:Boolean,line:CdpJ1939Route):MiniNinePinRead?{
-            if(MiniAdditionalJ1939.gazel(v) && line.pins!="6/14")return null
+            if(MiniAdditionalJ1939.requiresConfirmedDirect(v) && line.pins!="6/14")return null
             if(configured || v.system!=null || v.addressedProfiles().isNotEmpty() ||
                 canSpecifyBus(v,false) || offer(v,false)!=null || MiniDocumentedRoute.offer(v)!=null ||
                 MiniReadModels.routes(v).isNotEmpty() || line.routeCode=="BC")return null

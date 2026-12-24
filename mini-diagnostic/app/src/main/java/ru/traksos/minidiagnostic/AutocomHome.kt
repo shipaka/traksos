@@ -1021,6 +1021,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         return close.safeToContinue
     }
     fun logUnsent(vehicle:MiniSelectedRead,reason:String,explanation:String,target:AddressedFaultProfile?=null){
+        scan.restorePreviousIfNoResponse()
         scan.running=false
         scan.notice=explanation
         journalExporting=true
@@ -1486,6 +1487,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             return skip("LINK_CLOSE_FAILED","Не удалось завершить предыдущее подключение.")
         // A refused preflight never clears historical results or the open card.
         if(target==null && hd==null && repeatRow==null){system=TruckSystem.UNKNOWN;scan.focus=null}
+        scan.parameterReport=""
         when(plan){
             is MiniAutoRead.Link -> {
                 val link=plan.profile
@@ -1924,7 +1926,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 historyPart=if(historyPart==id) "" else id
             }
         }
-        if(journalCount>=900) Text("Сеансов $journalCount из 1000. Сохраните журнал.",color=MaterialTheme.colorScheme.error)
+        if(founderActive && journalCount>=900) Text("Сеансов $journalCount из 1000. Скачайте журнал в настройках.",color=MaterialTheme.colorScheme.error)
         OutlinedButton(onClick={cloudHistoryOpen=true},enabled=historyReady,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Моя техника и отчёты")}
         if(cloudHistoryOpen)MiniCloudHistoryDialog{cloudHistoryOpen=false}
         HistorySection("stats","Статистика Bluetooth")
@@ -2800,9 +2802,6 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                                 }
                             }
                         }
-                        OutlinedButton(onClick={saveJournal(false)},enabled=enabled&&!sppOpened&&ownedLink.phase!=MiniSppPhase.CONNECTED,
-                            modifier=Modifier.fillMaxWidth()){Text("Выгрузить журнал Bluetooth")}
-                        if(journalMessage.isNotBlank())Text(journalMessage)
 
                     }
                 }

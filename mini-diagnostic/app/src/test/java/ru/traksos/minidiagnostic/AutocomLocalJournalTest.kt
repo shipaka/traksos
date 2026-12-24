@@ -43,6 +43,21 @@ class AutocomLocalJournalTest {
         assertFalse(text.contains("TX_ATTEMPT"))
         assertFalse(text.contains(" RX "))
     }
+    @Test fun completedExportKeepsIdleBluetoothSessionOpen() {
+        val log=AutocomLocalJournal(folder.newFolder())
+        val first=log.begin("identity",1L){0L}
+        first.event("IDENTITY_CHECK")
+        assertTrue(log.end(first,"SPP_CONNECTED"))
+        val held=log.begin("link",2L){0L}
+        held.event("SPP_CONNECTED")
+        val text=ByteArrayOutputStream().also{log.exportCompletedTo(it)}.toString("UTF-8")
+        assertTrue(text.contains("MODE=identity"))
+        assertFalse(text.contains("MODE=link"))
+        held.event("LINK_ALIVE")
+        assertTrue(log.end(held,"USER_DISCONNECTED"))
+        assertTrue(export(log).contains("LINK_ALIVE"))
+    }
+
     @Test fun unsupportedScopeQuotaFailureKeepsHeldLinkOpen() {
         val dir = folder.newFolder()
         val j = AutocomLocalJournal(dir)

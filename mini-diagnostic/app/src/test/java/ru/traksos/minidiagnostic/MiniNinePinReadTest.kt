@@ -147,6 +147,25 @@ class MiniNinePinReadTest {
         assertNull(stale.consume(v,true,true,true,false))
     }
 
+    @Test fun additionalEquipmentUsesOnlyDocumentedOrExplicitlyConfirmedLines(){
+        val gaz=truck("ГАЗ","ГАЗель NEXT",2019)
+        val ural=truck("Урал","4320М",2020)
+        for(v in listOf(gaz,ural)){
+            assertTrue(MiniAdditionalJ1939.requiresConfirmedDirect(v))
+            assertEquals(listOf(CdpJ1939Route.CAN_6_14_250,CdpJ1939Route.CAN_6_14_500),MiniNinePinRead.availableLines(v,false))
+            assertNull(MiniNinePinRead.once(v,false,CdpJ1939Route.CAN_3_11_250))
+            assertTrue(MiniAutoRead.resolve(v,null,emptyList()) is MiniAutoRead.Blocked)
+            val choice=requireNotNull(MiniNinePinRead.once(v,false,CdpJ1939Route.CAN_6_14_250))
+            assertNull(choice.consume(v,true,false,true,false))
+        }
+        val isuzu=truck("Isuzu","NQR",2021)
+        val choice=offer(isuzu)
+        assertTrue(choice.vehicleCheck.contains("бензиновый"))
+        assertEquals(setOf(CdpJ1939Route.CAN_6_14_500),choice.consume(isuzu,true,true,true,false)!!.routes)
+        assertNull(MiniNinePinRead.offer(truck("Isuzu","NQR",2020),false))
+        assertNull(MiniNinePinRead.offer(truck("Isuzu","F series",2021),false))
+    }
+
     @Test fun allTruckFamiliesKeepTheSameNetworkRestrictions(){
         var checked=0
         for(make in TruckCatalog.candidates)for(model in make.families){

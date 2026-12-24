@@ -119,18 +119,22 @@ internal class MiniScanState {
     var routes by mutableStateOf(emptyList<CdpJ1939Route>())
     private var repeatedSource:String?=null
     private var previousRows:List<MiniScanBlock> = emptyList()
+    private var pendingTarget:String?=null
     var showingPrevious by mutableStateOf(false)
         private set
     fun retainAsPrevious(note:String){if(rows.isNotEmpty()){showingPrevious=true;notice=note}}
     fun restorePreviousIfNoResponse(){
-        if(rows.none{it.responded} && previousRows.any{it.responded}){
-            rows=previousRows;showingPrevious=true
+        val target=pendingTarget
+        fun relevant(row:MiniScanBlock)=target==null || row.id==target || row.id.startsWith(target+"/")
+        if(rows.none{relevant(it)&&it.responded} && previousRows.any{relevant(it)&&it.responded}){
+            rows=previousRows;showingPrevious=true;preferred=null
         }
     }
     fun beginLine(row:MiniScanBlock,line:CdpJ1939Route):Boolean {
         if(showingPrevious || running || row.id!=focus || rows.singleOrNull{it.id==focus}!=row || row.repeatLine(routes)!=line)return false
         begin(null,false)
         repeatedSource=row.id
+        pendingTarget=line.name
         preferred=null
         rows=rows.map {
             if(it.id.startsWith(line.name+"/"))MiniScanBlock(it.id,it.title,emptyList(),false) else it
@@ -142,6 +146,7 @@ internal class MiniScanState {
         parameterReport=""
         repeatedSource=null
         previousRows=rows
+        pendingTarget=first?.name
         showingPrevious=false
         rows=if(all)emptyList() else rows.filterNot{it.id==first?.name}
         started=true

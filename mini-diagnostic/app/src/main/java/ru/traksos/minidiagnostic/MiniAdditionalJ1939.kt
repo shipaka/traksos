@@ -12,6 +12,16 @@ package ru.traksos.minidiagnostic
 internal object MiniAdditionalJ1939 {
     fun gazel(v:MiniSelectedRead)=v.system==null && v.make=="ГАЗ" && v.model=="ГАЗель NEXT" && v.year in 2013..2026
     fun isuzu(v:MiniSelectedRead)=v.system==null && v.make=="Isuzu" && v.model in setOf("NQR","NRR","N series") && v.year==2021
-    fun confirmation(v:MiniSelectedRead):String?=if(gazel(v))
-        "Только ГАЗель NEXT с Cummins ISF 2.8 и проверенным диагностическим J1939 на 6/14. Скорость 250 или 500 должна соответствовать схеме именно этой машины; не выбирать по году или форме колодки." else null
+    // Ural factory manuals identify YMZ-536 equipment. YMZ-530 diagnostic
+    // manual §1.3 documents SAE J1939 and DLC 6/14. Exact chassis variant,
+    // cable and speed still require the operator to match the factory diagram.
+    // https://shop.uralaz.ru/docs/rukovodstva-po-ekspluatatsii/
+    // https://www.vk-sto.by/DOC/MAZ/instr_diag_yamz5340-536.pdf#page=9
+    fun ural(v:MiniSelectedRead)=v.system==null && v.make=="Урал" && v.model in setOf("4320","4320М","4320 Next","Next") && v.year in 2014..2026
+    fun requiresConfirmedDirect(v:MiniSelectedRead)=gazel(v)||ural(v)
+    fun confirmation(v:MiniSelectedRead):String?=when{
+        gazel(v) -> "Только ГАЗель NEXT с Cummins ISF 2.8 и проверенным диагностическим J1939 на 6/14. Скорость 250 или 500 должна соответствовать схеме именно этой машины; не выбирать по году или форме колодки."
+        ural(v) -> "Только исполнение Урал с ЯМЗ-536 семейства ЯМЗ-530. Проверьте по схеме конкретного шасси, что диагностический J1939 выведен на 6/14; проверьте скорость и переходник. Не распространять на другие двигатели и старые колодки."
+        else -> null
+    }
 }
