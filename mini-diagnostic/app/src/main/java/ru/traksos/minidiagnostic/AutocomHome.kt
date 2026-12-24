@@ -969,13 +969,21 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     }
     fun cancelProbe(reason:String="CANCELLED") {
         reconnect=MiniReconnectPolicy()
-        if(scan.running){scan.preferred=null;scan.running=false;scan.notice="Чтение остановлено. Завершение связи не подтверждено. На неподвижной машине отсоедините адаптер."}
+        val failed=reason=="BLUETOOTH_UNAVAILABLE" || reason=="FAILED"
+        if(scan.running){scan.preferred=null;scan.running=false;scan.notice=if(failed)
+            "Чтение прервано: "+(if(reason=="BLUETOOTH_UNAVAILABLE")"потеряна доступность Bluetooth." else "не удалось записать событие журнала.")+" Полученные ответы сохранены отдельно. Завершение связи не подтверждено."
+            else "Чтение остановлено. Завершение связи не подтверждено. На неподвижной машине отсоедините адаптер."}
         sppOpened=false
         snapshots = emptyList()
         val diagnostic=lastMode in listOf("j1939bench","j1939pilot","mp3snapshot","scaniaS6","knorrTebs","wabcoTebs")
         val detail=if(diagnostic)"Диагностическая проверка прервана; завершение сеанса ЭБУ не подтверждено. Автоматического повтора нет." else "Проверка прервана."
-        val close=if(lastMode=="link")MiniSppSessionOwner.stop(context,reason) else probe.stop(reason,detail,terminal=if(reason=="BLUETOOTH_UNAVAILABLE" || reason=="FAILED")"FAILED" else null)
-        journalRevision++; journalMessage=if(close.journalSaved) "Отменённый сеанс сохранён" else "Ошибка записи журнала"; benchState=benchState.cancel(); busy=false
+        val close=if(lastMode=="link")MiniSppSessionOwner.stop(context,reason) else probe.stop(reason,detail+" Причина: "+reason,terminal=if(failed)"FAILED" else null)
+        journalRevision++; journalMessage=if(close.journalSaved) "Сеанс сохранён" else "Ошибка записи журнала"
+        benchState=if(failed && benchState.adapter==MiniAdapterKind.AUTOCOM)
+            benchState.complete(benchState.epoch,MiniAdapterKind.AUTOCOM,MiniBenchResult(MiniBenchOutcome.FAILED,detail+" Причина: "+reason,
+                journalIssue=!close.journalSaved || reason=="FAILED",transportIssue=reason=="BLUETOOTH_UNAVAILABLE" || !close.socketClosed))
+            else benchState.cancel()
+        busy=false
         lastReport = batchPrefix + status + "\n"+detail+" Причина: "+reason+(if(close.socketClosed)" Сокет закрыт." else "")+
             (if(diagnostic&&close.socketClosed)" На неподвижном автомобиле отсоедините адаптер." else "")+
             (if(!close.safeToContinue)"\n"+close.note() else "")

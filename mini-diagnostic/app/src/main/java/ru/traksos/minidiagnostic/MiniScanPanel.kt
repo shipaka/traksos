@@ -194,7 +194,9 @@ internal class MiniScanState {
             incoming.isEmpty() && rows.isNotEmpty() ->
                 "Опрос прерван. Показаны сохранённые результаты."
             incoming.isEmpty() -> "Нет ответов от блоков. Проверьте подключение."
-            reply.outcome!=MiniBenchOutcome.SPP_CONNECTED && !reply.addressedCleanRefusal -> "Чтение не завершено. Проверьте подключение."
+            reply.outcome!=MiniBenchOutcome.SPP_CONNECTED && !reply.addressedCleanRefusal && rows.any{it.responded} ->
+                "Частичный результат: ответы блоков получены, но опрос завершён не полностью. Причины по линиям сохранены в журнале."
+            reply.outcome!=MiniBenchOutcome.SPP_CONNECTED && !reply.addressedCleanRefusal -> "Чтение не завершено. Проверьте журнал и подключение."
             else -> ""
         }
     }
