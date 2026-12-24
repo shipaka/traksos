@@ -10,7 +10,8 @@ class MiniFamilyHistoryTest {
         private fun hex(s:String)=s.toByteArray(Charsets.UTF_8).joinToString(" "){(it.toInt() and 255).toString(16).padStart(2,'0').uppercase()}
         fun pair(cmd:String,reply:String):String{
             data.append("2 TX_ATTEMPT "+hex(cmd+"\r")+"\n2 EVENT TX_OK\n")
-            data.append("2 RX "+hex(reply)+"\n2 RX 0d\n")
+            if(reply.isNotEmpty())data.append("2 RX "+hex(reply)+"\n")
+            data.append("2 RX "+hex("\r")+"\n")
             return reply
         }
         fun done(state:String="SPP_CONNECTED")=data.toString()+"3 END $state | SELECTED Выбор машины\n"
