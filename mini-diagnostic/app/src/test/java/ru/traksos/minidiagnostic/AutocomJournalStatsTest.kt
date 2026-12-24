@@ -97,4 +97,50 @@ class AutocomJournalStatsTest {
         assertFalse(success.closeUnconfirmed)
         assertEquals(10L,success.durationMs)
     }
+
+    @Test fun blockedRoutesAreNotSuccessfulConnections(){
+        val header="START UTC_EPOCH_MS=1 MODE=addressedblocked"
+        val rows=listOf(
+            "0 END NOT_ATTEMPTED NO_CONFIRMED_ADDRESSED_PROFILE Scania / R",
+            "0 END NOT_ATTEMPTED NO_SAFE_ROUTE HD_CLUES=3 Volvo / FH / 2012 / ALL",
+            "0 END NOT_ATTEMPTED WABCO_TEBS Не удалось прочитать WABCO TEBS"
+        ).map{AutocomJournalStats.parse(sequenceOf(header,it))!!}
+        val s=AutocomJournalStats(rows,3,100,0)
+        assertEquals(3,s.notAttempted)
+        assertEquals(0,s.connected)
+        assertEquals(0,s.attempts.size)
+        assertFalse(s.csv().contains("Volvo"))
+        assertNull(AutocomJournalStats.parse(sequenceOf(header,"0 EVENT SPP_CONNECTED")))
+        assertNull(AutocomJournalStats.parse(sequenceOf(header,"0 END SPP_CONNECTED")))
+        assertNull(AutocomJournalStats.parse(sequenceOf(header,"0 END NOT_ATTEMPTED ")))
+    }
+    @Test fun captureCountsAndLimitNeverExportPayload(){
+        val exact=List(4096){"FF"}.joinToString(" ")
+        val r=row(1,"1 EVENT SPP_CONNECTED\n2 TX_ATTEMPT 12 34\n3 RX $exact\n4 EVENT RX_CAPTURE_LIMIT\n5 END USER_DISCONNECTED")
+        val s=AutocomJournalStats(listOf(r),1,100,0)
+        assertEquals(4096L,r.capturedRxBytes)
+        assertEquals(2L,r.attemptedTxBytes)
+        assertTrue(r.rxLimitReached)
+        assertEquals(1,s.rxLimited)
+        assertTrue(s.csv().contains("4096,2,true"))
+        assertFalse(s.csv().contains("FF FF"))
+        assertFalse(s.csv().contains("12 34"))
+    }
+    @Test fun rejectMalformedLinkRowsButKeepReusedLinkAndSnapshot(){
+        val header="START UTC_EPOCH_MS=1 MODE=link"
+        val open="1 EVENT SPP_CONNECTED"
+        for(bad in listOf("RX Z0","RX 000","RX 00  01","RX 00 ","RX ff",
+            "TX_ATTEMPT G0","EVENT invalid","EVENT RX_CAPTURE_LIMIT",
+            "RX "+List(4097){"00"}.joinToString(" "))){
+            assertNull(bad.take(80),AutocomJournalStats.parse(sequenceOf(header,open,"2 $bad")))
+        }
+        assertNull(AutocomJournalStats.parse(sequenceOf(header,"1 RX 00")))
+        assertNull(AutocomJournalStats.parse(sequenceOf(header,"1 END SPP_CONNECTED")))
+        assertNull(AutocomJournalStats.parse(sequenceOf(header,open,"2 RX 00","3 EVENT RX_CAPTURE_LIMIT","4 RX 00")))
+        val reused=row(1,"1 TX_ATTEMPT AA\n2 RX BB\n3 EVENT J1939_SNAPSHOT_V1 STATUS=OK\n4 END COMPLETE",mode="j1939pilot")
+        assertEquals(1L,reused.capturedRxBytes)
+        assertEquals(1L,reused.attemptedTxBytes)
+        assertNull(reused.openedMs)
+        assertTrue(AutocomJournalStats(listOf(row(1,"",true)),1,0,0).csv().contains("ACTIVE,true"))
+    }
 }
