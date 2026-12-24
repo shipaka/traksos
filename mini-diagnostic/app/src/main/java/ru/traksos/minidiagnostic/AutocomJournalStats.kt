@@ -4,7 +4,8 @@ package ru.traksos.minidiagnostic
 // No device identifiers, raw payloads or free-form messages in this summary.
 internal data class AutocomJournalRow(val startedAt:Long,val mode:String,val openedMs:Long?,
     val endedMs:Long?,val outcome:String?,val active:Boolean,val closeUnconfirmed:Boolean=false,
-    val capturedRxBytes:Long=0,val attemptedTxBytes:Long=0,val rxLimitReached:Boolean=false) {
+    val capturedRxBytes:Long=0,val attemptedTxBytes:Long=0,val rxLimitReached:Boolean=false,val journalLimitReached:Boolean=false) {
+    val incomplete:Boolean get()=!active&&endedMs==null
     val durationMs:Long? get()=if(!closeUnconfirmed&&openedMs!=null&&endedMs!=null&&endedMs>=openedMs)endedMs-openedMs else null
 }
 internal data class AutocomJournalStats(val rows:List<AutocomJournalRow>,val files:Int,val bytes:Long,val unreadable:Int){
@@ -20,13 +21,14 @@ internal data class AutocomJournalStats(val rows:List<AutocomJournalRow>,val fil
     val rxLimited=rows.count{it.rxLimitReached}
     val notAttempted=rows.count{it.mode=="addressedblocked"&&it.outcome=="NOT_ATTEMPTED"}
     val activeSessions=rows.count{it.active}
-    val interrupted=rows.count{!it.active&&it.endedMs==null}
+    val interrupted=rows.count{it.incomplete}
+    val journalLimited=rows.count{it.journalLimitReached}
     val unconfirmedCloses=rows.count{it.closeUnconfirmed}
     val failedAfterOpening=attempts.count{it.openedMs!=null&&it.outcome=="FAILED"}
     val medianConnectMs:Long?=attempts.mapNotNull{it.openedMs}.sorted().let{if(it.isEmpty())null else if(it.size%2==1)it[it.size/2] else it[it.size/2-1]+(it[it.size/2]-it[it.size/2-1])/2}
     fun csv():String=buildString{
-        append("start_utc_ms,mode,connect_ms,connected_duration_ms,outcome,active,close_unconfirmed,captured_rx_bytes,attempted_tx_bytes,rx_capture_limit\n")
-        rows.forEach{r->append(listOf(r.startedAt,r.mode,r.openedMs?:"",r.durationMs?:"",r.outcome?:if(r.active)"ACTIVE" else "INCOMPLETE",r.active,r.closeUnconfirmed,r.capturedRxBytes,r.attemptedTxBytes,r.rxLimitReached).joinToString(",")).append('\n')}
+        append("start_utc_ms,mode,connect_ms,connected_duration_ms,outcome,active,close_unconfirmed,captured_rx_bytes,attempted_tx_bytes,rx_capture_limit,incomplete,journal_limit\n")
+        rows.forEach{r->append(listOf(r.startedAt,r.mode,r.openedMs?:"",r.durationMs?:"",r.outcome?:if(r.active)"ACTIVE" else "INCOMPLETE",r.active,r.closeUnconfirmed,r.capturedRxBytes,r.attemptedTxBytes,r.rxLimitReached,r.incomplete,r.journalLimitReached).joinToString(",")).append('\n')}
     }
     companion object{
         private val start=Regex("START UTC_EPOCH_MS=([0-9]{1,19}) MODE=(link|identity|metadata|passive|j1939bench|j1939pilot|mp3snapshot|scaniaS6|knorrTebs|wabcoTebs|addressedblocked)")
@@ -54,6 +56,7 @@ internal data class AutocomJournalStats(val rows:List<AutocomJournalRow>,val fil
             var finish:Long?=null
             var outcome:String?=null
             var closeUnconfirmed=false
+            var journalLimit=false
             var previous=-1L
             var rxBytes=0L
             var txBytes=0L
@@ -105,13 +108,15 @@ internal data class AutocomJournalStats(val rows:List<AutocomJournalRow>,val fil
                     // Machine-generated terminal prefix, never arbitrary free
                     // text matching. A journal-limit terminal can prepend its
                     // own fixed marker. Preserve older logs unchanged.
-                    val reason=e.groupValues[3].removePrefix("JOURNAL_LIMIT ").substringBefore(' ')
+                    val terminalDetail=e.groupValues[3]
+                    journalLimit=outcome=="FAILED"&&terminalDetail.substringBefore(' ')=="JOURNAL_LIMIT"
+                    val reason=terminalDetail.removePrefix("JOURNAL_LIMIT ").substringBefore(' ')
                     closeUnconfirmed=outcome=="FAILED"&&reason=="SPP_CLOSE_UNCONFIRMED"
                     if(open!=null&&finish<open)return null
                     if(iterator.hasNext())return null
                 }
             }
-            return AutocomJournalRow(at,h.groupValues[2],open,finish,outcome,active&&finish==null,closeUnconfirmed,rxBytes,txBytes,rxLimit)
+            return AutocomJournalRow(at,h.groupValues[2],open,finish,outcome,active&&finish==null,closeUnconfirmed,rxBytes,txBytes,rxLimit,journalLimit)
         }
     }
 }
