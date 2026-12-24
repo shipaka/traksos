@@ -348,10 +348,18 @@ def main():
         wait_for("Выберите технику")
         tap("Выбрать год")
         tap("2023")
-        hidden = ("Выбрать блок", "Записать ограничение", "J1939", "Справочник CAN",
+        hidden = ("Выбрать блок", "Записать ограничение", "Справочник CAN",
                   "Настроить подключение машины", "Ошибок нет", "Справочники и поиск ЭБУ")
         completed.append(save(output, "11-network-man", "MAN", "TGX", "2023", "Читать машину",
                               forbidden=hidden))
+        # The new explicit variant is informational before pairing; it must not
+        # imply a successful read or remove the Bluetooth permission guard.
+        reveal("X200 16 контактов")
+        completed.append(save(output, "11-network-man-x200", "X200 16 контактов", "J1939",
+                              forbidden=hidden))
+        root, _ = hierarchy()
+        if exact_clickable_enabled(root, "Выбрать MAN") is True:
+            raise RuntimeError("Unexpected unscoped MAN read action")
         back()
         wait_for("Выбрать машину")
         tap("Выбрать машину")
