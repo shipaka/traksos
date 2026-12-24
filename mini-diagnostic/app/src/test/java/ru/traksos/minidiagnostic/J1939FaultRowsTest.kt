@@ -30,7 +30,7 @@ class J1939FaultRowsTest {
 
     @Test fun noFalseZeroForIncompleteResponses() {
         for (read in listOf(CdpEmissionRead.DM1, CdpEmissionRead.DM2)) {
-            for (raw in listOf("00 FF", "00 FF FF FF FF FF", "01 FF 00 00 00 00",
+            for (raw in listOf("00 FF", "00 FF FF FF FF FF",
                 "00 FF 01 00 03 80", "00 FF 00 00 00 00 00 00 00 00")) {
                 val line = j1939FaultRows(read, data("0A $raw")).first()
                 check("отсутствие ошибок не подтверждено" in line && "нулевая" !in line)
@@ -39,6 +39,16 @@ class J1939FaultRowsTest {
             val line = j1939FaultRows(read, zero).first()
             check("нулевая запись" in line && ("ранее" in line) == (read == CdpEmissionRead.DM2))
             check("нулевая" !in j1939FaultRows(read, zero, false).first())
+        }
+    }
+
+    @Test fun currentLampDoesNotInvalidateStoredZeroButNeverClearsActiveMemory() {
+        for (shift in 0..6 step 2) {
+            val lamp = (1 shl shift).toString(16).padStart(2, '0')
+            val zero = data("0A $lamp FF 00 00 00 00 FF FF")
+            check("отсутствие ошибок не подтверждено" in j1939FaultRows(CdpEmissionRead.DM1, zero).first())
+            check("нулевая запись ранее активных ошибок" in j1939FaultRows(CdpEmissionRead.DM2, zero).first())
+            check("нулевая" !in j1939FaultRows(CdpEmissionRead.DM2, zero, false).first())
         }
     }
 

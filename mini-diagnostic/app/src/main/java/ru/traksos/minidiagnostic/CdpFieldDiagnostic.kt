@@ -100,15 +100,16 @@ internal object CdpFieldDiagnostic {
 
     // A lamp-only reply, FF placeholder, or mixed padding must never turn
     // into an all-clear. Only one explicit zero record per source qualifies.
-    fun completeRecords(ecu: CdpJ1939EcuReply): Boolean {
+    fun completeRecords(ecu: CdpJ1939EcuReply, read: CdpEmissionRead = CdpEmissionRead.DM1): Boolean {
         val bytes = ecu.bytes
         val body = if (bytes.size == 8 && bytes.takeLast(2) == listOf(255,255))
             bytes.dropLast(2) else bytes
         if (body.size < 6) return false
         if (ecu.codes.isNotEmpty()) return body.size == 2 + 4 * ecu.codes.size
-        // No lamp in the ON state (01 in any two-bit pair).
+        // DM1 zero contradicts an ON lamp. DM2 lamps describe the current
+        // state, not the previously active DTC list (same as native CAN).
         return body.size == 6 && body.drop(2).all { it == 0 } &&
-            (0..6 step 2).none { ((body[0] shr it) and 3) == 1 }
+            (read == CdpEmissionRead.DM2 || !J1939DtcRecordBits.hasOnLamp(body[0]))
     }
 
     fun allRejected(scan: CdpJ1939ScanReport): Boolean =

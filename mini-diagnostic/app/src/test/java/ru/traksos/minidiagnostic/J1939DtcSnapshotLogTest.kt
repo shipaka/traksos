@@ -38,6 +38,20 @@ class J1939DtcSnapshotLogTest {
         assertTrue(render("00 00 FF 00 00 00 00&#").contains("сегментов без данных 1"))
     }
 
+    @Test fun dm2ZeroWithCurrentLampIsCompleteForThatSourceOnly(){
+        for (shift in 0..6 step 2) {
+            val lamp = (1 shl shift).toString(16).padStart(2, '0')
+            val raw = "00 $lamp FF 00 00 00 00 FF FF&03 00 FF&#"
+            val active = rows(raw, CdpEmissionRead.DM1)
+            val stored = rows(raw, CdpEmissionRead.DM2)
+            assertTrue(active[1].contains("STATE=PARTIAL"))
+            assertTrue(stored[1].contains("STATE=COMPLETE"))
+            assertTrue(stored[2].contains("STATE=PARTIAL"))
+            assertTrue(stored[0].contains("EMPTY=1"))
+            assertTrue(requireNotNull(J1939DtcSnapshotLog.render(stored[1])).contains("не полный скан автомобиля"))
+        }
+    }
+
     @Test fun previewCapNeverLosesOriginalCountOrClaimsAllCodesShown(){
         val raw="00 00 FF "+"6E 00 03 02 ".repeat(30).trimEnd()
         val full=rows(raw).last()
