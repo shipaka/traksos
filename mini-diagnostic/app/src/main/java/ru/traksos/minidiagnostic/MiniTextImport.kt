@@ -21,6 +21,16 @@ internal object MiniTextImport {
     // No silent truncation, no replacement of malformed UTF-8.
     fun read(stream: InputStream, maxChars: Int): String {
         require(maxChars in 1..32768)
+        return bounded(stream,maxChars)
+    }
+
+    fun parameterTable(stream:InputStream):String {
+        val text=bounded(stream,100000)
+        require(text.startsWith("MINI-PARAM-1\n") || text.startsWith("MINI-PARAM-1\r\n"))
+        return text
+    }
+
+    private fun bounded(stream:InputStream,maxChars:Int):String {
         val maxBytes = maxChars * 4 + 3
         val out = ByteArrayOutputStream()
         val buffer = ByteArray(4096)
@@ -51,6 +61,18 @@ internal fun MiniTextImportButton(label: String, maxChars: Int, enabled: Boolean
 @Composable
 internal fun MiniTextImportButton(label: String, maxChars: Int, enabled: Boolean,
     validate: (String) -> Boolean, onLoaded: (String) -> Unit) {
+    LocalTextButton(label,enabled,{MiniTextImport.read(it,maxChars)},validate,onLoaded)
+}
+
+@Composable
+internal fun MiniParameterTableButton(enabled:Boolean,onLoaded:(String)->Unit) {
+    LocalTextButton("Открыть таблицу параметров",enabled,MiniTextImport::parameterTable,
+        {text -> try { MiniParameterArchive.parse(text); true } catch (_:IllegalArgumentException){ false } },onLoaded)
+}
+
+@Composable
+private fun LocalTextButton(label:String,enabled:Boolean,read:(InputStream)->String,
+    validate:(String)->Boolean,onLoaded:(String)->Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val currentLoaded by rememberUpdatedState(onLoaded)
@@ -66,7 +88,7 @@ internal fun MiniTextImportButton(label: String, maxChars: Int, enabled: Boolean
                 try {
                     val validator=currentValidator
                     val text = withContext(Dispatchers.IO) {
-                        context.contentResolver.openInputStream(uri)?.use { MiniTextImport.read(it,maxChars) }
+                        context.contentResolver.openInputStream(uri)?.use { read(it) }
                             ?: throw IllegalArgumentException("UNREADABLE")
                     }
                     val valid=withContext(Dispatchers.Default){validator(text)}
