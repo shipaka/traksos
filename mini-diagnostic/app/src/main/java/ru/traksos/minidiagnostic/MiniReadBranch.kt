@@ -2,7 +2,13 @@ package ru.traksos.minidiagnostic
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
@@ -87,6 +93,7 @@ internal fun miniReadGroups(rows:List<MiniScanBlock>):Map<String,List<MiniScanBl
  * Multiple model/year choices reuse exactly the same implementation. */
 internal data class MiniOemCoverage(val listCount:Int,val linkCount:Int,val scaniaAddresses:Int){
     val usable get()=listCount>0 || linkCount>0 || scaniaAddresses>0
+    val canReadAll get()=listCount>0 || scaniaAddresses>0
     val label get()=when {
         scaniaAddresses>0 -> "Пробное чтение · до $scaniaAddresses адресов"
         listCount>0 -> "Чтение · $listCount блоков"+if(linkCount>0)" · связь ещё с $linkCount" else ""
@@ -130,5 +137,131 @@ internal object MiniSharedEcuCandidates {
     }
     fun forModel(make:String,model:String)=groups.filter{group->
         group.references.any{it.maker==make && model in it.families}
+    }
+}
+
+
+internal enum class MiniReadCatalogPage {
+    BRAND, MODEL, YEAR;
+    fun previous():MiniReadCatalogPage?=when(this){
+        BRAND -> null
+        MODEL -> BRAND
+        YEAR -> MODEL
+    }
+}
+
+@Composable
+private fun MiniReadTiles(items:List<String>,subtitle:(String)->String={""},choose:(String)->Unit){
+    val columns=if(LocalDensity.current.fontScale>1.3f)1 else 2
+    for(chunk in items.chunked(columns)){
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(8.dp)){
+            for(item in chunk){
+                OutlinedCard(onClick={choose(item)},modifier=Modifier.weight(1f).fillMaxHeight()){
+                    Column(Modifier.fillMaxWidth().heightIn(min=64.dp).padding(10.dp),
+                        verticalArrangement=Arrangement.spacedBy(4.dp),horizontalAlignment=Alignment.CenterHorizontally){
+                        Text(item,fontWeight=FontWeight.SemiBold,textAlign=androidx.compose.ui.text.style.TextAlign.Center)
+                        val note=subtitle(item)
+                        if(note.isNotBlank())Text(note,style=MaterialTheme.typography.bodySmall,textAlign=androidx.compose.ui.text.style.TextAlign.Center)
+                    }
+                }
+            }
+            repeat(columns-chunk.size){Spacer(Modifier.weight(1f))}
+        }
+    }
+}
+
+/** Browse independently of the current vehicle. Only a year choice commits
+ * metadata; it never begins a diagnostic session. */
+@Composable
+internal fun MiniReadCatalog(branch:MiniReadBranch,close:()->Unit,select:(MiniSelectedRead)->Unit){
+    var page by rememberSaveable(branch){mutableStateOf(MiniReadCatalogPage.BRAND)}
+    var make by rememberSaveable(branch){mutableStateOf<String?>(null)}
+    var model by rememberSaveable(branch){mutableStateOf<String?>(null)}
+    val maker=TruckCatalog.candidates.firstOrNull{it.maker==make}
+    var query by remember(page,make,model){mutableStateOf("")}
+    var limit by remember(page,query,make,model){mutableIntStateOf(32)}
+    fun previous(){val parent=page.previous();if(parent==null)close() else page=parent}
+    MiniFullscreenDialog(branch.title,{previous()},showConnection=true){
+        key(page,make,model){
+            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
+                verticalArrangement=Arrangement.spacedBy(8.dp)){
+                TextButton(onClick={previous()}){Text("‹ Назад")}
+                Text(when(page){MiniReadCatalogPage.BRAND->"Марка грузовика";MiniReadCatalogPage.MODEL->"Модель · "+make.orEmpty();MiniReadCatalogPage.YEAR->"Год выпуска · "+model.orEmpty()},style=MaterialTheme.typography.headlineSmall)
+                when(page){
+                    MiniReadCatalogPage.BRAND -> {
+                        OutlinedTextField(query,{query=it.take(60)},singleLine=true,modifier=Modifier.fillMaxWidth(),label={Text("Поиск марки")})
+                        val rows=TruckCatalog.candidates.filter{it.maker.contains(query.trim(),ignoreCase=true)}
+                        val ordered=if(branch==MiniReadBranch.OEM)rows.sortedByDescending{MiniOemCoverageIndex.hasMake(it.maker)} else rows
+                        MiniReadTiles(ordered.take(limit).map{it.maker},subtitle={name->
+                            if(branch==MiniReadBranch.OEM && MiniOemCoverageIndex.hasMake(name))"Есть чтение" else ""
+                        }){name->make=name;model=null;page=MiniReadCatalogPage.MODEL}
+                        if(ordered.size>limit)OutlinedButton(onClick={limit+=32},modifier=Modifier.fillMaxWidth()){Text("Ещё марки")}
+                    }
+                    MiniReadCatalogPage.MODEL -> {
+                        OutlinedTextField(query,{query=it.take(80)},singleLine=true,modifier=Modifier.fillMaxWidth(),label={Text("Поиск модели")})
+                        val rows=maker?.families.orEmpty().filter{it.contains(query.trim(),ignoreCase=true)}
+                        val ordered=if(branch==MiniReadBranch.OEM)rows.sortedByDescending{MiniOemCoverageIndex.hasModel(make.orEmpty(),it)} else rows
+                        MiniReadTiles(ordered.take(limit),subtitle={name->
+                            if(branch==MiniReadBranch.OEM && MiniOemCoverageIndex.hasModel(make.orEmpty(),name))"Есть профиль" else ""
+                        }){name->model=name;page=MiniReadCatalogPage.YEAR}
+                        if(ordered.size>limit)OutlinedButton(onClick={limit+=32},modifier=Modifier.fillMaxWidth()){Text("Ещё модели")}
+                    }
+                    MiniReadCatalogPage.YEAR -> {
+                        val years=MiniReadModels.years(make,model)
+                        MiniReadTiles(years.map{it.toString()},subtitle={year->
+                            if(branch==MiniReadBranch.OEM)MiniOemCoverageIndex.status(make.orEmpty(),model.orEmpty(),year.toInt()).takeIf{it.usable}?.label.orEmpty() else ""
+                        }){year->MiniSelectedRead.truck(VehicleKind.TRUCK,maker,model,year.toInt(),null)?.let(select)}
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun MiniOemBlockCards(vehicle:MiniSelectedRead,enabled:Boolean,onAddress:(AddressedFaultProfile)->Unit,onScania:(String)->Unit){
+    val profiles=vehicle.addressedProfiles()
+    val scania=MiniScaniaRead.supported(vehicle)
+    var selected by remember(vehicle){mutableStateOf<String?>(null)}
+    Text("Отдельные блоки",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
+    val choices=profiles.map{it.name to it.screenName}+
+        (if(scania)ScaniaS6.addresses().map{("S6_"+it) to ScaniaS6.candidateTitle(it)} else emptyList())
+    for((id,title) in choices){
+        OutlinedCard(onClick={selected=id},enabled=enabled,modifier=Modifier.fillMaxWidth()){
+            Column(Modifier.padding(12.dp)){
+                Text(title,fontWeight=FontWeight.SemiBold)
+                val profile=profiles.firstOrNull{it.name==id}
+                Text(if(profile!=null && !profile.canReadList)"Только связь" else "Чтение ошибок",style=MaterialTheme.typography.bodySmall)
+            }
+        }
+    }
+    if(choices.isEmpty())Text("Нет подключённых профилей этой комплектации.",style=MaterialTheme.typography.bodySmall)
+    val references=remember(vehicle){MiniModelCoverageIndex.forTruck(vehicle.make,vehicle.model).named.filter{it.type==TruckReferenceType.CONTROL_UNIT_NAME}}
+    var show by remember(vehicle){mutableStateOf(false)}
+    if(references.isNotEmpty()){
+        TextButton(onClick={show=!show}){Text(if(show)"Скрыть остальные блоки" else "Остальные блоки по каталогу ("+references.size+")")}
+        if(show)references.groupBy{it.system}.forEach{(system,rows)->
+            Text(system.title,style=MaterialTheme.typography.titleSmall)
+            rows.distinctBy{it.name}.forEach{ref->
+                OutlinedButton(onClick={},enabled=false,modifier=Modifier.fillMaxWidth()){Text(ref.name+" · чтение не привязано")}
+            }
+        }
+    }
+    selected?.let{id->
+        val title=choices.firstOrNull{it.first==id}?.second
+        if(title!=null)AlertDialog(onDismissRequest={selected=null},title={Text(title)},text={
+            Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
+                Text(vehicle.label)
+                Text(miniReadSafety,style=MaterialTheme.typography.bodySmall)
+                if(id=="S6_00")Text("Вариант EMS определяется по ответу ЭБУ. Название модели или мощность двигателя не заменяют идентификацию.")
+                OutlinedButton(onClick={},enabled=false,modifier=Modifier.fillMaxWidth()){Text("Удалить ошибки")}
+                OutlinedButton(onClick={},enabled=false,modifier=Modifier.fillMaxWidth()){Text("Параметры")}
+            }
+        },confirmButton={Button(enabled=enabled,onClick={
+            selected=null
+            val profile=profiles.firstOrNull{it.name==id}
+            if(profile!=null)onAddress(profile) else if(scania && id.startsWith("S6_"))onScania(id.removePrefix("S6_"))
+        }){Text(if(profiles.firstOrNull{it.name==id}?.canReadList==false)"Проверить связь" else "Читать ошибки")}},
+            dismissButton={TextButton(onClick={selected=null}){Text("Отмена")}})
     }
 }

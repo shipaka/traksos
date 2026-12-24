@@ -834,6 +834,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var cloudHistoryOpen by remember { mutableStateOf(false) }
     var step by rememberSaveable { mutableStateOf(MiniMobileStep.ADAPTER) }
     var readBranch by rememberSaveable { mutableStateOf(MiniReadBranch.AUTO) }
+    var branchCatalog by remember { mutableStateOf<MiniReadBranch?>(null) }
     val truck=MiniSelectedRead.truck(kind,maker,family,readYear,null)
     var networkPriority by remember(kind,makerName,family,readYear,vehicleAlias,selected,adapterKind,advanced,readBranch){
         mutableStateOf<TruckSystem?>(null)
@@ -888,7 +889,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         "adapter" to (adapterKind?.name ?: "NONE"),"bluetooth" to bluetoothHealth.name,
         "linkOpen" to sppOpened.toString(),"busy" to busy.toString(),
         "outcome" to (benchState.result?.outcome?.name ?: "NONE"),
-        "mode" to lastMode,"vehicle" to kind.name,"maker" to maker?.maker.orEmpty(),
+        "mode" to lastMode,"readBranch" to readBranch.name,"vehicle" to kind.name,"maker" to maker?.maker.orEmpty(),
         "family" to family.orEmpty(),"system" to system.name,"feature" to feature.name,
         "area" to diagnosticArea.name,"demo" to (demo||parameterDemo).toString(),
         "offlineReview" to offlineOpen.toString(),"routeReview" to routeReviewOpen.toString(),
@@ -2256,7 +2257,17 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         Text("Выберите технику",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
         if(kind==VehicleKind.TRUCK && !advanced){
             MiniReadBranchPicker(readBranch,!busy&&!scan.running&&!journalExporting&&!parameterRecording&&!lastVehicleSaving&&yearStart==null){next->
-                if(next!=readBranch){readBranch=next;system=TruckSystem.UNKNOWN;yearStart=null}
+                if(next==MiniReadBranch.AUTO){readBranch=next;system=TruckSystem.UNKNOWN;yearStart=null}
+                else branchCatalog=next
+            }
+        }
+        branchCatalog?.let{chosen->
+            MiniReadCatalog(chosen,close={branchCatalog=null}){selection->
+                if(!busy && !scan.running && !journalExporting && !parameterRecording && !lastVehicleSaving){
+                    readBranch=chosen;makerName=selection.make;family=selection.model;readYear=selection.year
+                    vehicleAlias="";system=TruckSystem.UNKNOWN;yearStart=null;showVehicleReads=false
+                }
+                branchCatalog=null
             }
         }
         if(kind==VehicleKind.TRUCK){
@@ -2540,7 +2551,12 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     Text("Машина и кабель соответствуют этой схеме")
                 }
             }
-            Button(onClick={readOrSpecify(fromCard=true)},enabled=request==null&&truck!=null&&!busy&&!lastVehicleSaving&&!journalExporting,
+            val generalAllowed=advanced || readBranch==MiniReadBranch.AUTO || truck?.let{v->
+                if(readBranch==MiniReadBranch.OEM)MiniOemCoverageIndex.status(v.make,v.model,v.year).canReadAll
+                else card!=null || scan.routes.isNotEmpty() || MiniVariantChoice.offer(v,false)!=null ||
+                    MiniNinePinRead.offer(v,false)!=null || MiniNinePinRead.canSpecifyBus(v,false) || MiniNinePinRead.availableLines(v,false).isNotEmpty()
+            }==true
+            Button(onClick={readOrSpecify(fromCard=true)},enabled=generalAllowed&&request==null&&truck!=null&&!busy&&!lastVehicleSaving&&!journalExporting,
                 modifier=Modifier.fillMaxWidth().heightIn(min=54.dp)){Text(if(advanced)"Инструменты диагностики" else "Читать машину")}
             if(truck!=null && !advanced){
                 val direct=truck.addressedProfiles().count{it.canReadList}
@@ -2564,6 +2580,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 if(readBranch==MiniReadBranch.OEM){
                     val coverage=MiniOemCoverageIndex.status(truck.make,truck.model,truck.year)
                     if(coverage.usable)Text(coverage.label,style=MaterialTheme.typography.bodySmall)
+                    if(!coverage.canReadAll)Text("Общий опрос пока недоступен. Выберите доступный блок.",style=MaterialTheme.typography.bodySmall)
                     else {
                         val shared=MiniSharedEcuCandidates.forModel(truck.make,truck.model)
                         if(shared.isNotEmpty())Text("Совпадающие семейства ЭБУ по каталогу: "+shared.take(3).joinToString{it.key}+". Требуется привязка маршрута к установленному ЭБУ.",style=MaterialTheme.typography.bodySmall)
@@ -2586,7 +2603,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     }
                     if(activeOnly)Text("Архив не запрашивается. Полезно, если при его чтении пропадает связь.")
                 }
-                if(scaniaAvailable){
+                if(readBranch==MiniReadBranch.OEM){
+                    MiniOemBlockCards(truck,s6Ready && request==null,
+                        onAddress={profile->openMachine(false);startBlock(truck,MiniBlockChoice(profile.catalogSystem,profile))},
+                        onScania={address->readOrSpecify(address)})
+                }else if(scaniaAvailable){
                     ScaniaBlockAction(truck,s6Ready && request==null,scan.routes.isNotEmpty()){readOrSpecify(it)}
                 }
                 val secondary=if(readBranch!=MiniReadBranch.OEM)MiniNinePinRead.secondary(truck,scan.routes.isNotEmpty()) else null
@@ -2783,7 +2804,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     {scan.parameterReport="";scan.focus=it},{profile->
                         if(profile==null)readOrSpecify()
                         else startBlock(truck,MiniBlockChoice(profile.catalogSystem,profile))
-                    },{cancelProbe()},if(s6)null else truck.networkInterest(networkPriority))
+                    },{cancelProbe()},if(s6)null else truck.networkInterest(networkPriority),
+                    generalAllowed=readBranch!=MiniReadBranch.OEM || MiniOemCoverageIndex.status(truck.make,truck.model,truck.year).canReadAll,
+                    parametersAvailable=scan.rows.singleOrNull{it.id==scan.focus}?.let{row->
+                        row.parameterRoute(scan.routes)!=null && row.networkSystem?.let{scope->MiniHdReadGuide.suggest(truck.forSystem(scope),row.faultSpns).isNotEmpty()}==true
+                    }==true)
                 if(!busy && scan.focus!=null && (readBranch==MiniReadBranch.NETWORK || truck.addressedProfiles().isEmpty())){
                     val source=scan.rows.singleOrNull{it.id==scan.focus}
                     if(scaniaAvailable && source!=null && source.id.startsWith("S6_")){
@@ -2817,9 +2842,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     DiagnosticReportText(scan.parameterReport)
                 }
                 if(!busy && scan.focus==null){
-                    if(scaniaAvailable)ScaniaBlockAction(truck,s6Ready,scan.routes.isNotEmpty()){readOrSpecify(it)}
-                    if(scanReady && readBranch!=MiniReadBranch.NETWORK)MiniMachineOptions(truck,!lastVehicleSaving&&!journalExporting&&!parameterRecording&&!journalClearConfirm){
-                        startBlock(truck,it)
+                    if(readBranch==MiniReadBranch.OEM)MiniOemBlockCards(truck,s6Ready,
+                        onAddress={profile->startBlock(truck,MiniBlockChoice(profile.catalogSystem,profile))},onScania={address->readOrSpecify(address)})
+                    else {
+                        if(scaniaAvailable)ScaniaBlockAction(truck,s6Ready,scan.routes.isNotEmpty()){readOrSpecify(it)}
+                        if(scanReady && readBranch!=MiniReadBranch.NETWORK)MiniMachineOptions(truck,!lastVehicleSaving&&!journalExporting&&!parameterRecording&&!journalClearConfirm){startBlock(truck,it)}
                     }
                 }
             }else if(kind==VehicleKind.TRUCK && !advanced){

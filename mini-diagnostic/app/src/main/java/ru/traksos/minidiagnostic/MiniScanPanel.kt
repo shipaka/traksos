@@ -12,7 +12,8 @@ import androidx.compose.ui.unit.dp
 @Composable
 internal fun MiniScanPanel(rows:List<MiniScanBlock>,available:List<AddressedFaultProfile>,
     focus:String?,started:Boolean,busy:Boolean,enabled:Boolean,notice:String,
-    select:(String?)->Unit,read:(AddressedFaultProfile?)->Unit,cancel:()->Unit,interest:TruckSystem?=null){
+    select:(String?)->Unit,read:(AddressedFaultProfile?)->Unit,cancel:()->Unit,interest:TruckSystem?=null,
+    generalAllowed:Boolean=true,parametersAvailable:Boolean=false){
     val profiles=available.filter{it.canReadList}
     val row=rows.firstOrNull{it.id==focus}
     val target=available.firstOrNull{it.name==focus}
@@ -33,7 +34,7 @@ internal fun MiniScanPanel(rows:List<MiniScanBlock>,available:List<AddressedFaul
     } else {
         if(focus==null && !started){
             if(enabled)Text(miniReadSafety,style=MaterialTheme.typography.bodySmall)
-            Button(onClick={read(null)},enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=54.dp)){
+            Button(onClick={read(null)},enabled=enabled && generalAllowed,modifier=Modifier.fillMaxWidth().heightIn(min=54.dp)){
                 Text("Читать машину")
             }
         }
@@ -48,6 +49,11 @@ internal fun MiniScanPanel(rows:List<MiniScanBlock>,available:List<AddressedFaul
             OutlinedButton(onClick={read(target)},enabled=enabled,modifier=Modifier.fillMaxWidth()){
                 Text(if(target.canReadList)"Читать блок" else "Проверить связь")
             }
+        }
+        if(!busy){
+            OutlinedButton(onClick={},enabled=false,modifier=Modifier.fillMaxWidth()){Text("Удалить ошибки")}
+            if(!parametersAvailable)OutlinedButton(onClick={},enabled=false,modifier=Modifier.fillMaxWidth()){Text("Параметры")}
+            Text("Серые функции для этого блока пока не подключены.",style=MaterialTheme.typography.bodySmall)
         }
         return
     }
@@ -94,7 +100,7 @@ internal fun MiniScanPanel(rows:List<MiniScanBlock>,available:List<AddressedFaul
     }
     if(started && !busy){
         Text(miniReadSafety,style=MaterialTheme.typography.bodySmall)
-        OutlinedButton(onClick={read(null)},enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){
+        OutlinedButton(onClick={read(null)},enabled=enabled && generalAllowed,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){
             Text("Повторить чтение машины")
         }
     }

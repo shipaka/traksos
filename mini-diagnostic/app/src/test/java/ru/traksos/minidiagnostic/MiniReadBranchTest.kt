@@ -31,6 +31,15 @@ class MiniReadBranchTest {
         assertTrue(MiniReadBranch.OEM.resolve(actros,null,listOf(a),null,false) is MiniAutoRead.Direct)
     }
 
+    @Test fun navigationAndGeneralReadAreIndependentOfReferenceNames(){
+        assertNull(MiniReadCatalogPage.BRAND.previous())
+        assertEquals(MiniReadCatalogPage.BRAND,MiniReadCatalogPage.MODEL.previous())
+        assertEquals(MiniReadCatalogPage.MODEL,MiniReadCatalogPage.YEAR.previous())
+        assertFalse(MiniOemCoverage(0,2,0).canReadAll)
+        assertTrue(MiniOemCoverage(1,0,0).canReadAll)
+        assertTrue(MiniOemCoverage(0,0,27).canReadAll)
+    }
+
     @Test fun modelYearsReuseExistingFamilyWithoutClaimingNewRoutes(){
         val old=MiniOemCoverageIndex.status("Scania","G",2011)
         assertEquals(ScaniaS6.routeCount(),old.scaniaAddresses)
