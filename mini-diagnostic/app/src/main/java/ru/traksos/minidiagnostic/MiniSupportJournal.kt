@@ -40,10 +40,12 @@ internal class MiniSupportJournal(private val context:Context) {
             text("README.txt","TrakSOS Mini Diagnostic support export\nAPK versionCode: "+BuildConfig.VERSION_CODE+
                 "\nLocal observations and offline imports only; not verified ECU readings.\n"+
                 "Autocom RX/TX may contain identifiers; review before sharing. No account credentials or location exported.\n"+
+                "autocom-events.csv contains a shareable relative timeline without raw payloads or free-form detail. The entire ZIP is not anonymized.\n"+
                 "Owner trace contains screen and diagnostic context changes, not all taps; bounded to 512 KiB.\n"+
                 "Reports, gaps and parameters reflect retained local records and their storage limits.\n")
             entry("autocom.txt"){wire.exportTo(zip)}
             text("autocom-statistics.csv",wire.statistics().csv())
+            entry("autocom-events.csv"){MiniSafeWireTimeline.write(zip,wire.readingFiles().asReversed())}
             text("android-process-exits.csv",MiniProcessExitReport.collect(context))
             val reports=MiniReportStore(context).read()
             text("imported-reports.txt",reports.getOrNull()?.joinToString("\n\n"){r->
