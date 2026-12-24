@@ -10,17 +10,39 @@ public final class MiniParameterArchive {
     public static final class Field {
         public final String profile, name, template, offset, kind, factor, bias, id;
         private final int servicePos, service;
-        private final String echo;
+        private final String echo, limits;
         Field(String[] row,String[] a) {
             profile=row[0]; name=row[1]; template=a[2]; offset=a[7]; kind=a[8];
             factor=a[9]; bias=a[10]; id=a[15]; servicePos=Integer.parseInt(a[5]);
-            service=Integer.parseInt(a[6]);
+            limits=a[18]; service=Integer.parseInt(a[6]);
             String body=template.substring(3);
             if(body.matches("80_[A-F0-9]{2}_[A-F0-9]{2}_02_[A-F0-9]{2}_[A-F0-9]{2}"))
                 body=body.substring(12);
             if(body.matches("82_[A-F0-9]{2}_[A-F0-9]{2}_[A-F0-9]{2}_[A-F0-9]{2}"))
                 body=body.substring(9);
-            echo=body.matches("(1A|21)_[A-F0-9]{2}|22_[A-F0-9]{2}_[A-F0-9]{2}") ? body.substring(3) : "";
+            echo=body.matches("80_2A_F0_[0-9A-F]{2}_30_[0-9A-F]{2}_01(_00)+") ? body.split("_")[5] :
+                body.matches("(1A|21)_[A-F0-9]{2}|22_[A-F0-9]{2}_[A-F0-9]{2}") ? body.substring(3) : "";
+        }
+
+        private String lookup(int value){
+            String invalid="Нет однозначного диапазона";
+            boolean[] seen=new boolean[256];
+            String result=invalid;
+            java.util.regex.Matcher m=java.util.regex.Pattern.compile(
+                "\\[([0-9]{1,3}):([0-9]{1,3})/([0-9]{1,9})\\]").matcher(limits);
+            int pos=0;
+            while(m.find()){
+                if(m.start()!=pos)return invalid;
+                pos=m.end();
+                int lo=Integer.parseInt(m.group(1)),hi=Integer.parseInt(m.group(2));
+                if(hi>255 || hi<lo)return invalid;
+                for(int i=lo;i<=hi;i++){
+                    if(seen[i])return invalid;
+                    seen[i]=true;
+                }
+                if(value>=lo && value<=hi)result="Байт "+value+" → ID состояния "+m.group(3);
+            }
+            return pos==limits.length()?result:invalid;
         }
 
         // Decimal adapter payload, including positive service, no framing bytes.
@@ -66,6 +88,12 @@ public final class MiniParameterArchive {
             }
             if(span.length!=1)return "Диапазон без декодера";
             int value=bytes[start];
+            if(kind.equals("175"))return lookup(value);
+            if(kind.equals("1") && limits.matches("[0-9]{1,3}:[0-9]{1,3}")){
+                String[] bounds=limits.split(":");
+                if(value<Integer.parseInt(bounds[0]) || value>Integer.parseInt(bounds[1]))
+                    return "Байт вне диапазона "+limits;
+            }
             if(kind.equals("1") && number(factor) && number(bias)){
                 BigDecimal v=BigDecimal.valueOf(value).multiply(decimal(factor)).add(decimal(bias));
                 return "Байт "+value+" → "+v.stripTrailingZeros().toPlainString();
@@ -98,8 +126,8 @@ public final class MiniParameterArchive {
             if(row.length!=3 || row[0].length()>256 || row[1].length()>256 || row[2].length()>1600)
                 throw new IllegalArgumentException();
             String[] a=row[2].split(" ",-1);
-            if(a.length!=21 || !"D".equals(a[0]) || !a[2].matches("(08|05)(_[0-9A-Fs]{1,2}){1,20}")
-                || !a[5].matches("[12]") || !a[6].matches("[0-9]{1,3}") || Integer.parseInt(a[6])>255)
+            if(a.length!=21 || !"D".equals(a[0]) || !a[2].matches("(08|05)(_[0-9A-Fs]{1,2}){1,40}")
+                || !a[5].matches("[123]") || !a[6].matches("[0-9]{1,3}") || Integer.parseInt(a[6])>255)
                 throw new IllegalArgumentException();
             rows.add(new Field(row,a));
         }
