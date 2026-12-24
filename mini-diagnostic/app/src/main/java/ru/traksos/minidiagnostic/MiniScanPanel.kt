@@ -18,7 +18,10 @@ internal fun MiniScanPanel(rows:List<MiniScanBlock>,available:List<AddressedFaul
     val target=available.firstOrNull{it.name==focus}
     if(focus!=null) {
         Text(row?.displayTitle(rows) ?: target?.screenName.orEmpty(),style=MaterialTheme.typography.headlineSmall)
-        if(row!=null)Text(row.summary,fontWeight=FontWeight.Bold)
+        if(row!=null){
+            Text(row.readSourceLabel(),style=MaterialTheme.typography.bodySmall)
+            Text(row.summary,fontWeight=FontWeight.Bold)
+        }
     }
     if(busy){
         if(focus==null && profiles.size>1){
@@ -48,11 +51,16 @@ internal fun MiniScanPanel(rows:List<MiniScanBlock>,available:List<AddressedFaul
         }
         return
     }
-    @Composable fun item(id:String,title:String,subtitle:String,codes:List<String> = emptyList(),warning:Boolean=false){
+    @Composable fun item(block:MiniScanBlock,warning:Boolean=false){
+        val id=block.id
+        val title=block.displayTitle(rows)
+        val subtitle=block.summary
+        val codes=block.codes
         OutlinedCard(onClick={select(id)},enabled=!busy,modifier=Modifier.fillMaxWidth()){
             Row(Modifier.fillMaxWidth().padding(16.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)){
                 Column(Modifier.weight(1f)){
                     Text(title,style=MaterialTheme.typography.titleMedium)
+                    Text(block.readSourceLabel(),style=MaterialTheme.typography.labelSmall)
                     Text(subtitle,color=if(warning)MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
                     codes.take(3).forEach{code->Text(miniOemCodeDisplay(code).lineSequence().take(2).joinToString(" · "),style=MaterialTheme.typography.bodyMedium)}
                     if(codes.size>3)Text("Все ошибки (${codes.size})",color=MaterialTheme.colorScheme.primary)
@@ -71,14 +79,18 @@ internal fun MiniScanPanel(rows:List<MiniScanBlock>,available:List<AddressedFaul
     if(answered.isNotEmpty()){
         Text("Ответили блоки · ${answered.size}",style=MaterialTheme.typography.titleMedium)
         if(answered.any{it.codes.isNotEmpty()})Text("Нажмите на блок, чтобы посмотреть ошибки.")
-        answered.forEach{block->
-            item(block.id,block.displayTitle(rows),block.summary,block.codes,block.codes.isNotEmpty() || (!block.listRead && !block.linkOnly))
+        miniReadGroups(answered).forEach{(group,blocks)->
+            Text("$group · ${blocks.size}",style=MaterialTheme.typography.titleSmall,fontWeight=FontWeight.Bold)
+            blocks.forEach{block->item(block,block.codes.isNotEmpty() || (!block.listRead && !block.linkOnly))}
         }
     }
     val failed=rows.filterNot{it.responded}
     if(failed.isNotEmpty() && !busy){
         Text("Не удалось прочитать",style=MaterialTheme.typography.titleMedium)
-        failed.forEach{item(it.id,it.title,it.summary,warning=true)}
+        miniReadGroups(failed).forEach{(group,blocks)->
+            Text("$group · ${blocks.size}",style=MaterialTheme.typography.titleSmall,fontWeight=FontWeight.Bold)
+            blocks.forEach{item(it,warning=true)}
+        }
     }
     if(started && !busy){
         Text(miniReadSafety,style=MaterialTheme.typography.bodySmall)
