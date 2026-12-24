@@ -835,7 +835,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var step by rememberSaveable { mutableStateOf(MiniMobileStep.ADAPTER) }
     var readBranch by rememberSaveable { mutableStateOf(MiniReadBranch.AUTO) }
     val truck=MiniSelectedRead.truck(kind,maker,family,readYear,null)
-    var networkPriority by remember(kind,makerName,family,readYear,vehicleAlias,selected,adapterKind,advanced){
+    var networkPriority by remember(kind,makerName,family,readYear,vehicleAlias,selected,adapterKind,advanced,readBranch){
         mutableStateOf<TruckSystem?>(null)
     }
     val scan=remember(kind,makerName,family,readYear,vehicleAlias,selected,adapterKind,readBranch){
@@ -2312,11 +2312,16 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     OutlinedButton(onClick={makerMenu=true},enabled=!busy&&!lastVehicleSaving,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
                         Text(maker?.maker ?: "Выбрать марку")
                     }
-                    if(makerMenu)MiniSelectionDialog("Марка грузовика",TruckCatalog.candidates,maker,{it.maker},
+                    if(makerMenu){
+                        val options=if(readBranch==MiniReadBranch.OEM && !advanced)TruckCatalog.candidates.sortedByDescending{MiniOemCoverageIndex.hasMake(it.maker)} else TruckCatalog.candidates
+                        MiniSelectionDialog("Марка грузовика",options,maker,{item->
+                            item.maker+if(readBranch==MiniReadBranch.OEM && !advanced && MiniOemCoverageIndex.hasMake(item.maker))" · есть чтение" else ""
+                        },
                         onSelect={item->
                             if(maker!=item){makerName=item.maker;readYear=null;family=null;system=TruckSystem.UNKNOWN;vehicleAlias=""}
                             makerMenu=false
                         },onClose={makerMenu=false})
+                    }
                     Text("2. Модель / семейство",fontWeight=FontWeight.Bold)
                     if(maker?.maker=="КамАЗ")Text("Моделей: "+KamazModelReference.models.size+" · поколения отдельно. В поиске введите номер модели.",style=MaterialTheme.typography.bodySmall)
                     OutlinedButton(onClick={familyMenu=true},enabled=!busy&&!lastVehicleSaving&&maker!=null,
@@ -2324,11 +2329,16 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                         Text(family ?: if(maker==null)"Сначала выберите марку" else "Выбрать семейство")
                     }
                     maker?.let{item->
-                        if(familyMenu)MiniSelectionDialog("Модель / семейство",item.families,family,{it},
+                        if(familyMenu){
+                            val options=if(readBranch==MiniReadBranch.OEM && !advanced)item.families.sortedByDescending{MiniOemCoverageIndex.hasModel(item.maker,it)} else item.families
+                            MiniSelectionDialog("Модель / семейство",options,family,{model->
+                                model+if(readBranch==MiniReadBranch.OEM && !advanced && MiniOemCoverageIndex.hasModel(item.maker,model))" · есть профиль" else ""
+                            },
                             onSelect={model->
                                 if(family!=model){family=model;readYear=null;system=TruckSystem.UNKNOWN;vehicleAlias=""}
                                 familyMenu=false
                             },onClose={familyMenu=false})
+                        }
                     }
                 }
             }
@@ -2342,7 +2352,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 Text(readYear?.toString() ?: "Выбрать год")
             }
             if(yearPicker) MiniSelectionDialog("Год выпуска",
-                MiniReadModels.years(makerName,family),readYear,{it.toString()},
+                MiniReadModels.years(makerName,family),readYear,{year->
+                    val status=if(readBranch==MiniReadBranch.OEM && !advanced && makerName!=null && family!=null)
+                        MiniOemCoverageIndex.status(makerName.orEmpty(),family.orEmpty(),year) else null
+                    year.toString()+if(status?.usable==true)" · "+status.label else ""
+                },
                 onSelect={year->
                     yearPicker=false
                     readYear=year
@@ -2547,6 +2561,14 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     else -> "Подключение не определено. При нажатии Mini запишет причину в журнал без отправки запросов."
                 }
                 Text(access,style=MaterialTheme.typography.bodySmall)
+                if(readBranch==MiniReadBranch.OEM){
+                    val coverage=MiniOemCoverageIndex.status(truck.make,truck.model,truck.year)
+                    if(coverage.usable)Text(coverage.label,style=MaterialTheme.typography.bodySmall)
+                    else {
+                        val shared=MiniSharedEcuCandidates.forModel(truck.make,truck.model)
+                        if(shared.isNotEmpty())Text("Совпадающие семейства ЭБУ по каталогу: "+shared.take(3).joinToString{it.key}+". Требуется привязка маршрута к установленному ЭБУ.",style=MaterialTheme.typography.bodySmall)
+                    }
+                }
                 if(readBranch!=MiniReadBranch.OEM && !s6 && direct==0 && scan.routes.isEmpty()){
                     val bus=MiniNinePinRead.canSpecifyBus(truck,false)
                     if(bus || MiniNinePinRead.availableLines(truck,false).isNotEmpty()){

@@ -19,6 +19,30 @@ class MiniReadBranchTest {
         assertTrue(MiniReadBranch.entries.all{it.permits(MiniAutoRead.Blocked("NO_EXACT_BINDING"))})
     }
 
+    @Test fun modelYearsReuseExistingFamilyWithoutClaimingNewRoutes(){
+        val old=MiniOemCoverageIndex.status("Scania","G",2011)
+        assertEquals(ScaniaS6.routeCount(),old.scaniaAddresses)
+        assertEquals(old,MiniOemCoverageIndex.status("Scania","G",2015))
+        assertEquals(old,MiniOemCoverageIndex.status("Scania","R",2011))
+        assertFalse(MiniOemCoverageIndex.status("Scania","G",2006).usable)
+        val mp3=MiniOemCoverageIndex.status("Mercedes-Benz","Actros MP3",2013)
+        assertEquals(7,mp3.listCount)
+        assertEquals(2,mp3.linkCount)
+        assertEquals(mp3,MiniOemCoverageIndex.status("Mercedes-Benz","Actros MP3",2009))
+        assertTrue(MiniOemCoverageIndex.hasModel("Scania","G"))
+        assertFalse(MiniOemCoverageIndex.status("MAN","TGA",2011).usable)
+    }
+
+    @Test fun sameNamedEcuVariantAcrossBrandsIsCandidateNotLiveRoute(){
+        val group=MiniSharedEcuCandidates.groups.single{it.key=="EDC7UC31"}
+        assertTrue(group.references.map{it.maker}.containsAll(listOf("Shacman","FAW","ГАЗ")))
+        assertTrue(MiniSharedEcuCandidates.forModel("Shacman","X3000").contains(group))
+        assertEquals("EDC7UC31",MiniSharedEcuCandidates.key("Bosch EDC7UC31 (ММЗ Д245 Евро-3)"))
+        assertNull(MiniSharedEcuCandidates.key("EDC 7 C3/C32"))
+        assertNotEquals(MiniSharedEcuCandidates.key("EDC17 CV44"),MiniSharedEcuCandidates.key("EDC17 CV44 + DNOX"))
+        assertFalse(MiniOemCoverageIndex.status("Shacman","X3000",2018).usable)
+    }
+
     @Test fun groupsPreserveEverySourceAndNeverAssignAnUnknownEcu(){
         val a=MiniScanBlock(CdpJ1939Route.CAN_6_14_250.name+"/0","Двигатель",listOf("A"),true,networkSystem=TruckSystem.ENGINE)
         val b=a.copy(id=CdpJ1939Route.CAN_6_14_500.name+"/0",codes=listOf("B"))

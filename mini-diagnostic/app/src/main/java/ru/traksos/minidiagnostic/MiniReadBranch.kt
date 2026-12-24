@@ -42,8 +42,7 @@ internal fun MiniScanBlock.readSourceLabel():String {
 }
 
 internal fun MiniScanBlock.readGroup():String {
-    networkSystem?.let{return if(it==TruckSystem.UNKNOWN)"Неопознанные блоки" else it.title}
-    val profile=AddressedFaultProfile.values().firstOrNull{it.name==id}
+    val profile=AddressedFaultProfile.entries.firstOrNull{it.name==id}
     if(profile!=null)return if(profile.catalogSystem==TruckSystem.UNKNOWN)"Прочие блоки" else profile.catalogSystem.title
     if(id.startsWith("S6_") && !title.startsWith("ЭБУ ")){
         return when(id.removePrefix("S6_")){
@@ -57,7 +56,59 @@ internal fun MiniScanBlock.readGroup():String {
             else -> "Прочие блоки"
         }
     }
+    networkSystem?.let{return if(it==TruckSystem.UNKNOWN)"Неопознанные блоки" else it.title}
     return "Неопознанные блоки"
 }
 internal fun miniReadGroups(rows:List<MiniScanBlock>):Map<String,List<MiniScanBlock>> =
     rows.groupBy{it.readGroup()}
+
+
+/** Present the actual already bound route, not the number of catalog names.
+ * Multiple model/year choices reuse exactly the same implementation. */
+internal data class MiniOemCoverage(val listCount:Int,val linkCount:Int,val scaniaAddresses:Int){
+    val usable get()=listCount>0 || linkCount>0 || scaniaAddresses>0
+    val label get()=when {
+        scaniaAddresses>0 -> "Пробное чтение · до $scaniaAddresses адресов"
+        listCount>0 -> "Чтение · $listCount блоков"+if(linkCount>0)" · связь ещё с $linkCount" else ""
+        linkCount>0 -> "Только проверка связи · $linkCount"
+        else -> "Нет привязанного фирменного профиля"
+    }
+}
+internal object MiniOemCoverageIndex {
+    fun status(make:String,model:String,year:Int):MiniOemCoverage{
+        val profiles=AddressedVehicle.profiles(make,model,year)
+        return MiniOemCoverage(profiles.count{it.canReadList},profiles.count{!it.canReadList},
+            if(ScaniaS6.supports(make,model,year))ScaniaS6.routeCount() else 0)
+    }
+    private val known by lazy{
+        TruckCatalog.candidates.filter{it.maker=="Scania" || AddressedVehicle.entries.any{v->v.make==it.maker}}
+            .associate{make->make.maker to make.families.filter{model->
+                TruckReadChoice.years.any{year->status(make.maker,model,year).usable}
+            }.toSet()}
+    }
+    fun hasMake(make:String)=known[make].orEmpty().isNotEmpty()
+    fun hasModel(make:String,model:String)=model in known[make].orEmpty()
+}
+
+/** Reuse the existing model -> ECU references as candidate family keys.
+ * A name match is NOT an ECU identity or permission to send a command.
+ * Keep the original scope/source on every binding; never collapse C3/C32,
+ * CV44 and CV44+DNOX, or generic EDC7 into one physical route. */
+internal object MiniSharedEcuCandidates {
+    data class Group(val key:String,val references:List<TruckFamilyReference>)
+    private val variant=Regex("^(?:BOSCH)?(EDC[0-9]{1,2}[A-Z]{1,3}[0-9]{1,3}(?:\\+DNOX)?)(?:\\(.*\\))?$")
+    internal fun key(name:String):String? =
+        variant.matchEntire(name.uppercase(java.util.Locale.ROOT).replace(Regex("\\s+"),""))?.groupValues?.get(1)
+    val groups by lazy {
+        TruckFamilyReferenceCatalog.entries.asSequence()
+            .filter{it.type==TruckReferenceType.CONTROL_UNIT_NAME && it.system==TruckSystem.ENGINE && it.families.isNotEmpty()}
+            .mapNotNull{reference->key(reference.name)?.let{it to reference}}
+            .groupBy({it.first},{it.second})
+            .filterValues{rows->rows.map{it.maker}.distinct().size>1}
+            .map{(key,rows)->Group(key,rows)}
+            .sortedBy{it.key}
+    }
+    fun forModel(make:String,model:String)=groups.filter{group->
+        group.references.any{it.maker==make && model in it.families}
+    }
+}
