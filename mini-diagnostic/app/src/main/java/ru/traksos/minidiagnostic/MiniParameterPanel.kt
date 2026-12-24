@@ -19,7 +19,8 @@ internal fun MiniParameterPanel(enabled:Boolean) {
     var rx by remember { mutableStateOf("") }
     var page by remember { mutableStateOf(0) }
     var failed by remember { mutableStateOf(false) }
-    Text("Выберите Scania-94.txt или Isuzu-Mini.txt. Данные доступны до закрытия панели. Связь с машиной не требуется.")
+    MiniConnectionPanel(enabled)
+    Text("Выберите таблицу MINI-PARAM-1 для Scania или Isuzu. Данные доступны до закрытия панели. Связь с машиной не требуется.")
     MiniParameterTableButton(enabled){data->
         fields=try{MiniParameterArchive.parse(data)}catch(_:IllegalArgumentException){emptyList()}
         failed=fields.isEmpty()
@@ -42,8 +43,10 @@ internal fun MiniParameterPanel(enabled:Boolean) {
     OutlinedTextField(query,{query=it.take(100);page=0},label={Text("Название, ID, шаблон или профиль")},modifier=Modifier.fillMaxWidth())
     OutlinedTextField(tx,{tx=it;page=0},label={Text("TX из записи, со звёздочкой")},modifier=Modifier.fillMaxWidth())
     OutlinedTextField(rx,{rx=it},label={Text("RX со звёздочкой, байты десятичные")},modifier=Modifier.fillMaxWidth())
-    val matches=remember(query,fields){
-        fields.filter{f->listOf(f.name,f.profile,f.id,f.template).any{it.contains(query.trim(),ignoreCase=true)}}
+    var exact by remember { mutableStateOf(false) }
+    if(tx.isNotBlank()) TextButton(onClick={exact=!exact}) { Text(if(exact) "Показать и другие TX" else "Только точные совпадения TX") }
+    val matches=remember(query,fields,tx,exact){
+        fields.filter{f->(!exact || tx.isBlank() || MiniConnectionReview.sameTx(tx.trim(),f.template)) && listOf(f.name,f.profile,f.id,f.template).any{it.contains(query.trim(),ignoreCase=true)}}
     }
     val start=page*5
     Text("Найдено ${matches.size} из ${fields.size}")
@@ -62,4 +65,3 @@ internal fun MiniParameterPanel(enabled:Boolean) {
         TextButton(onClick={page++},enabled=start+5<matches.size){Text("Ещё")}
     }
 }
-
