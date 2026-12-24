@@ -83,6 +83,7 @@ internal fun MiniJournalStatistics(journal:AutocomLocalJournal,count:Int,generat
                 if(s.other>0)Text("Прочие попытки без открытия: ${s.other}",style=MaterialTheme.typography.bodySmall)
                 if(s.notAttempted>0)Text("Чтение не запускалось: ${s.notAttempted}",style=MaterialTheme.typography.bodySmall)
                 if(s.rxLimited>0)Text("Лимит записи RX достигнут в ${s.rxLimited} сеансах. Входящие данные могут быть неполными.",color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall)
+                if(s.journalLimited>0)Text("Лимит журнала достигнут в ${s.journalLimited} сеансах. Запись могла завершиться досрочно.",color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall)
                 if(s.unreadable>0)Text("Не удалось разобрать записей: ${s.unreadable}",color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall)
                 TextButton(onClick={expanded=!expanded},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
                     Text(if(expanded)"Скрыть график подключения" else "График подключения")
