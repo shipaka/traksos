@@ -1398,14 +1398,14 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                      ninePin:MiniNinePinRead?=null,vehicleVerified:Boolean=false,cableVerified:Boolean=false,repeatRow:MiniScanBlock?=null){
         if(busy || journalExporting || parameterRecording || journalClearConfirm || advanced)return
         val plan=if(repeatRow!=null){
-            if(vehicle!=truck || vehicle.system!=null || vehicle.addressedProfiles().isNotEmpty() ||
+            if(vehicle!=truck || vehicle.system!=null || (readBranch!=MiniReadBranch.NETWORK && vehicle.addressedProfiles().isNotEmpty()) ||
                 target!=null || checkOnly || hd!=null || ninePin!=null || scan.running || repeatRow.id!=scan.focus)return
             MiniAutoRead.Network(setOf(repeatRow.repeatLine(scan.routes) ?: return))
         }else if(ninePin!=null){
             if(target!=null || checkOnly || hd!=null || vehicle!=truck)return
             ninePin.consume(truck,foreground,vehicleVerified,cableVerified,scan.routes.isNotEmpty())
                 ?: return logUnsent(vehicle,ninePin.refusal,"Подключение не подтверждено. Запросы не отправлены.")
-        }else if(hd==null)MiniAutoRead.resolve(vehicle,target,scan.routes,scan.preferred,checkOnly)
+        }else if(hd==null)readBranch.resolve(vehicle,target,scan.routes,scan.preferred,checkOnly)
         else {
             val current=truck
             if(current==null || target!=null || checkOnly || hd.vehicle!=vehicle || !hd.validFor(current,scan.routes)){
@@ -2172,7 +2172,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 logUnsent(truck,"NO_OEM_READ_PROFILE","Фирменное чтение этой комплектации пока недоступно. Запросы не отправлены.")
                 return
             }
-            if(!advanced && truck!=null && readBranch==MiniReadBranch.NETWORK && truck.addressedProfiles().isNotEmpty()){
+            if(!advanced && truck!=null && readBranch==MiniReadBranch.NETWORK && truck.addressedProfiles().isNotEmpty() && scan.routes.isEmpty()){
                 openMachine(false)
                 logUnsent(truck,"NO_SEPARATE_J1939_ROUTE","Для этой комплектации доступно фирменное чтение. Отдельная сеть J1939 не подтверждена. Запросы не отправлены.")
                 return
@@ -2548,11 +2548,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     !MiniNinePinRead.canSpecifyBus(truck,false) && MiniNinePinRead.offer(truck,false)==null && MiniVariantChoice.offer(truck,false)==null
                 val access=when {
                     readBranch==MiniReadBranch.OEM && !s6 && direct==0 -> "Фирменный профиль пока не привязан. Доступные данные сохраняются в каталоге; сетевой опрос автоматически не запускается."
-                    readBranch==MiniReadBranch.NETWORK && direct>0 -> "Отдельный маршрут J1939 для этой комплектации не подтверждён."
+                    readBranch==MiniReadBranch.NETWORK && direct>0 && scan.routes.isEmpty() -> "Отдельный маршрут J1939 для этой комплектации не подтверждён."
                     card!=null && equipped -> "Автоматический опрос · сетей: "+card.lineCount
                     card!=null -> "Подтвердите схему выше или выберите другое подключение."
                     s6 -> "Scania · до ${ScaniaS6.routeCount()} адресов · пробное чтение"
-                    direct>0 -> "Адресное чтение · блоков: $direct"
+                    direct>0 && readBranch!=MiniReadBranch.NETWORK -> "Адресное чтение · блоков: $direct"
                     MiniFirstRead.matches(truck) -> "Пробное чтение. Только для штатного OBD J1939 с прямым кабелем CDP+."
                     scan.routes.isNotEmpty() -> "Автоматический опрос · сетей: "+scan.routes.size
                     MiniFirstRead.hasVariant(truck) -> "Для штатного OBD J1939 выберите в моделях вариант с прямым подключением."
@@ -2766,7 +2766,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 if(!scanReady && !busy){
                     Button(onClick={step=MiniMobileStep.ADAPTER},modifier=Modifier.fillMaxWidth()){Text("Подключить Autocom")}
                 }
-                if(!busy && scan.started && scan.focus==null && truck.addressedProfiles().isEmpty()){
+                if(!busy && scan.started && scan.focus==null && (readBranch==MiniReadBranch.NETWORK || truck.addressedProfiles().isEmpty())){
                     if(!s6)MiniNetworkPreference(scan.rows.availableSystems(),networkPriority,!journalExporting&&!parameterRecording&&!journalClearConfirm){
                         networkPriority=it
                     }
@@ -2784,7 +2784,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                         if(profile==null)readOrSpecify()
                         else startBlock(truck,MiniBlockChoice(profile.catalogSystem,profile))
                     },{cancelProbe()},if(s6)null else truck.networkInterest(networkPriority))
-                if(!busy && scan.focus!=null && truck.addressedProfiles().isEmpty()){
+                if(!busy && scan.focus!=null && (readBranch==MiniReadBranch.NETWORK || truck.addressedProfiles().isEmpty())){
                     val source=scan.rows.singleOrNull{it.id==scan.focus}
                     if(scaniaAvailable && source!=null && source.id.startsWith("S6_")){
                         val address=source.id.removePrefix("S6_")

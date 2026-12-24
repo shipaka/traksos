@@ -19,6 +19,18 @@ class MiniReadBranchTest {
         assertTrue(MiniReadBranch.entries.all{it.permits(MiniAutoRead.Blocked("NO_EXACT_BINDING"))})
     }
 
+    @Test fun dualRouteVehicleHonorsExplicitChoiceOnlyWithConfirmedNetwork(){
+        val actros=MiniSelectedRead.exact(AddressedVehicle.ACTROS_MP3_2013)
+        val a=CdpJ1939Route.CAN_6_14_250
+        val b=CdpJ1939Route.CAN_6_14_500
+        // Synthetic resolver input only; no claim that MP3 has these networks.
+        assertTrue(MiniReadBranch.AUTO.resolve(actros,null,listOf(a,b),b,false) is MiniAutoRead.Direct)
+        assertEquals(listOf(b,a),(MiniReadBranch.NETWORK.resolve(actros,null,listOf(a,b),b,false) as MiniAutoRead.Network).routes.toList())
+        assertTrue(MiniReadBranch.NETWORK.resolve(actros,null,emptyList(),null,false) is MiniAutoRead.Blocked)
+        assertTrue(MiniReadBranch.NETWORK.resolve(actros,AddressedFaultProfile.MR,listOf(a),null,false) is MiniAutoRead.Blocked)
+        assertTrue(MiniReadBranch.OEM.resolve(actros,null,listOf(a),null,false) is MiniAutoRead.Direct)
+    }
+
     @Test fun modelYearsReuseExistingFamilyWithoutClaimingNewRoutes(){
         val old=MiniOemCoverageIndex.status("Scania","G",2011)
         assertEquals(ScaniaS6.routeCount(),old.scaniaAddresses)
@@ -57,5 +69,8 @@ class MiniReadBranchTest {
         assertNotEquals(a.readSourceLabel(),b.readSourceLabel())
         assertNotEquals(oem.readSourceLabel(),scania.readSourceLabel())
         assertEquals(listOf("A","B","C","D","E"),groups.values.flatten().flatMap{it.codes})
+        assertEquals(TruckSystem.VEHICLE_CONTROL.title,MiniScanBlock("FR","FR",emptyList(),true).readGroup())
+        assertEquals(TruckSystem.BODY.title,MiniScanBlock("GM","GM",emptyList(),true).readGroup())
+        assertEquals("Обработка воздуха",MiniScanBlock("EAPU","EAPU",emptyList(),true).readGroup())
     }
 }

@@ -18,6 +18,20 @@ internal enum class MiniReadBranch(val title:String,val detail:String) {
         is MiniAutoRead.Network -> this!=OEM
         is MiniAutoRead.Direct,is MiniAutoRead.Link -> this!=NETWORK
     }
+
+    fun resolve(vehicle:MiniSelectedRead,target:AddressedFaultProfile?,confirmed:List<CdpJ1939Route>,
+                preferred:CdpJ1939Route?,checkOnly:Boolean):MiniAutoRead{
+        // If both independent routes exist, an explicit network selection
+        // wins over the automatic resolver\'s default addressed priority.
+        if(this==NETWORK && target==null && !checkOnly && vehicle.system==null && confirmed.isNotEmpty()){
+            val routes=linkedSetOf<CdpJ1939Route>()
+            if(preferred!=null && preferred in confirmed)routes.add(preferred)
+            routes.addAll(confirmed)
+            return MiniAutoRead.Network(routes)
+        }
+        val plan=MiniAutoRead.resolve(vehicle,target,confirmed,preferred,checkOnly)
+        return if(permits(plan))plan else MiniAutoRead.Blocked("READ_MODE_MISMATCH")
+    }
 }
 
 @Composable
@@ -43,8 +57,14 @@ internal fun MiniScanBlock.readSourceLabel():String {
 
 internal fun MiniScanBlock.readGroup():String {
     val profile=AddressedFaultProfile.entries.firstOrNull{it.name==id}
-    if(profile!=null)return if(profile.catalogSystem==TruckSystem.UNKNOWN)"Прочие блоки" else profile.catalogSystem.title
-    if(id.startsWith("S6_") && !title.startsWith("ЭБУ ")){
+    if(profile!=null)return when(profile){
+        AddressedFaultProfile.FR -> TruckSystem.VEHICLE_CONTROL.title
+        AddressedFaultProfile.GM -> TruckSystem.BODY.title
+        AddressedFaultProfile.EAPU -> "Обработка воздуха"
+        else -> if(profile.catalogSystem==TruckSystem.UNKNOWN)"Прочие блоки" else profile.catalogSystem.title
+    }
+    if(id.startsWith("S6_")){
+        if(title.startsWith("ЭБУ "))return "Неопознанные блоки"
         return when(id.removePrefix("S6_")){
             "00" -> TruckSystem.ENGINE.title
             "0B" -> TruckSystem.BRAKES.title
