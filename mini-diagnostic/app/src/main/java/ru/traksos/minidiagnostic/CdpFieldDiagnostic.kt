@@ -60,7 +60,7 @@ internal object CdpFieldDiagnostic {
                     codes > 0 -> CdpFieldStage.DM1_CODES
                     else -> CdpFieldStage.DM1_ZERO_RECORD
                 }
-                outcome(stage, reply.ecus.size, codes, when {
+                val mainDetail = when {
                     ref.failure == "DM1_INCOMPLETE" -> "$issue Дальнейший опрос этой линии остановлен."
                     issue != null -> issue
                     !ref.closeConfirmed -> "Закрытие сеанса не подтверждено."
@@ -70,7 +70,10 @@ internal object CdpFieldDiagnostic {
                         "Список DM1 получен. Адаптер отклонил DM2; память ранее активных ошибок не прочитана."
                     ref.failure != null -> "Список DM1 получен. Последующий опрос не завершён."
                     else -> null
-                })
+                }
+                val detail = listOfNotNull(mainDetail, storedMemoryDetail(ref, reply))
+                    .joinToString(" ").takeIf { it.isNotBlank() }
+                outcome(stage, reply.ecus.size, codes, detail)
             }
             CdpJ1939Reply.NoData -> outcome(CdpFieldStage.READ_NO_DATA)
             CdpJ1939Reply.AdapterError -> outcome(CdpFieldStage.READ_ADAPTER_ERROR)
@@ -79,6 +82,41 @@ internal object CdpFieldDiagnostic {
                 CdpFieldStage.READ_NO_REPLY else CdpFieldStage.READ_NOT_ATTEMPTED)
         }
     }
+    // Stored memory coverage is a separate observation. Never convert a missing
+    // DM2 segment/source into a zero DTC list, and never use this display detail
+    // to change route selection, transport success or the permitted wire sequence.
+    private fun storedMemoryDetail(ref: CdpJ1939ReferenceReport, dm1: CdpJ1939Reply.Data): String? {
+        return when (val dm2 = ref.results[CdpEmissionRead.DM2]) {
+            CdpJ1939Reply.NoData -> "DM2: нет данных; отсутствие ранее активных ошибок не подтверждено."
+            CdpJ1939Reply.Invalid -> "DM2: ответ не разобран; память ранее активных ошибок не подтверждена."
+            CdpJ1939Reply.AdapterError -> if (ref.steps.any {
+                it.command == CdpJ1939Envelope.request(CdpEmissionRead.DM2) && it.logicalReply == "!"
+            } && ref.failure == "READ_INVALID_OR_ADAPTER_ERROR" && ref.closeConfirmed) null
+                else "DM2: ошибка адаптера; память ранее активных ошибок не прочитана."
+            null -> if (ref.steps.any { it.command == CdpJ1939Envelope.request(CdpEmissionRead.DM2) })
+                "DM2: подтверждённый ответ не получен; это не ноль ошибок." else null
+            is CdpJ1939Reply.Data -> {
+                val activeSources = dm1.ecus.map { it.source }.toSet()
+                val storedSources = dm2.ecus.map { it.source }.toSet()
+                val partialSources = dm2.ecus.filter {
+                    it.unresolvedRecords != 0 || !completeRecords(it, CdpEmissionRead.DM2)
+                }.map { it.source }.distinct().sorted()
+                val gaps = buildList {
+                    if (dm2.noDataSegments > 0) add("сегментов без данных: ${dm2.noDataSegments}")
+                    if (dm2.ecus.isEmpty()) add("нет источников")
+                    if (partialSources.isNotEmpty()) add("неполные записи SA " + partialSources.joinToString())
+                    val missingStored = activeSources - storedSources
+                    val missingActive = storedSources - activeSources
+                    if (missingStored.isNotEmpty()) add("нет DM2 от SA " + missingStored.sorted().joinToString())
+                    if (missingActive.isNotEmpty()) add("нет DM1 от SA " + missingActive.sorted().joinToString())
+                }
+                if (gaps.isEmpty()) null else
+                    "DM2: покрытие неполное или отличается от DM1 (" + gaps.joinToString("; ") +
+                        "). Полученные коды сохранены; отсутствие ошибок у остальных источников не подтверждено."
+            }
+        }
+    }
+
     // Use the same evidence before follow-up requests and when reviewing a session.
     fun dm1Issue(reply: CdpJ1939Reply.Data): String? {
         if (reply.ecus.isEmpty()) return "Нет адресов источников."
