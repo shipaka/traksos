@@ -80,16 +80,28 @@ internal object MiniReadModels {
         val p=match(v,true) ?: match(v,false) ?: return null
         return p.group.years.first()..p.group.years.last()
     }
-    fun expand(truck:TruckCandidate):TruckCandidate {
+    fun expand(truck:TruckCandidate):TruckCandidate=MiniPilotJ1939.expand(expandKnown(truck))
+    private fun expandKnown(truck:TruckCandidate):TruckCandidate {
         val variants=profiles.filter{it.make==truck.maker}
-        if(variants.isEmpty())return MiniIncompleteProfiles.expand(MiniFirstRead.expand(truck))
+        if(variants.isEmpty()){
+            val base=MiniIncompleteProfiles.expand(MiniFirstRead.expand(truck))
+            return when {
+                base.maker=="Freightliner" && "Cascadia" in base.families ->
+                    base.copy(families=(base.families+MiniNinePinRead.NEW_CASCADIA_MODEL).distinct())
+                base.maker=="FAW" && "J7" in base.families ->
+                    base.copy(families=(base.families+MiniNinePinRead.fawModels).distinct())
+                else -> base
+            }
+        }
         return MiniIncompleteProfiles.expand(truck.copy(families=truck.families.flatMap { model ->
             listOf(model)+variants.filter{it.model==model}.map{it.label}
         }))
     }
     private fun profile(make:String?,model:String?)=profiles.singleOrNull{it.make==make && it.label==model}
     fun years(make:String?,model:String?):List<Int>{
-        val allowed=MiniIncompleteProfiles.years(make,model) ?: MiniFirstRead.years(make,model) ?: profile(make,model)?.years ?: return TruckReadChoice.years
+        val allowed=if(MiniNinePinRead.newCascadiaLabel(make,model))MiniNinePinRead.newCascadiaYears
+            else if(MiniNinePinRead.fawLabel(make,model))MiniNinePinRead.fawYears
+            else MiniPilotJ1939.years(make,model) ?: MiniIncompleteProfiles.years(make,model) ?: MiniFirstRead.years(make,model) ?: profile(make,model)?.years ?: return TruckReadChoice.years
         return TruckReadChoice.years.filter{it in allowed}
     }
     fun routes(v:MiniSelectedRead?):List<CdpJ1939Route>{

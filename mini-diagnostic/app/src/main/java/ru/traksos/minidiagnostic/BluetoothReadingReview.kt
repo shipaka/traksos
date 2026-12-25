@@ -97,8 +97,11 @@ internal object BluetoothReadingReview {
                         if(row.startsWith("EXTRA ")){out.add(row.drop(6));continue}
                         val fields=row.split(' ').associate{it.substringBefore('=') to it.substringAfter('=')}
                         val state=fields["STATUS"]
+                        if(row.startsWith("PAIRED_SERIES_END")){out.add("Топливо и воздух · "+state+" · ответов "+fields["COUNT"]+" из 10");continue}
                         if(row.startsWith("SERIES_END")){out.add("Серия · "+state+" · получено "+fields["COUNT"]);continue}
-                        val head=listOfNotNull(fields["ROUTE"],fields["SAMPLE"]?.let{"Замер $it"},fields["REQUESTED_PGN"]?.let{"PGN $it"},
+                        val head=listOfNotNull(fields["ROUTE"],fields["SAMPLE"]?.let{"Замер $it"},
+                            fields["PAIR_CYCLE"]?.let{"Цикл $it"},fields["OFFSET_MS"]?.takeIf{fields["PAIR_CYCLE"]!=null}?.let{"+$it мс"},
+                            fields["REQUESTED_PGN"]?.let{"PGN $it"},
                             fields["SA"]?.toIntOrNull()?.let{"SA "+it.toString(16).uppercase().padStart(2,'0')}).joinToString(" · ")
                         if(state=="CANDIDATE"){
                             val values=fields.mapNotNull{(key,value)->

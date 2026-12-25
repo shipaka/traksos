@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
@@ -319,7 +320,8 @@ internal fun MiniHdNetworkDialog(truck:MiniSelectedRead,scan:MiniScanState,ready
     val focus=scan.rows.singleOrNull{it.id==scan.focus && it.networkSystem==scope}
     val suggestions=MiniHdReadGuide.forRespondingNetwork(vehicle,focus?.faultSpns.orEmpty())
     if(suggestions.isEmpty())return
-    var group by remember(vehicle,focus){mutableStateOf(suggestions.first().group)}
+    var group by remember(vehicle,focus){mutableStateOf(suggestions.first{!it.group.pairedSeries}.group)}
+    var pairedConfirmed by remember(vehicle,focus,group){mutableStateOf(false)}
 
     val route=focus?.parameterRoute(scan.routes) ?: return
     val close={scan.networkChoice=null}
@@ -335,10 +337,17 @@ internal fun MiniHdNetworkDialog(truck:MiniSelectedRead,scan:MiniScanState,ready
                     }
                 }
             }
+            if(group.pairedSeries){
+                Text("До 5 циклов, по два последовательных запроса топлива и воздуха. Пауза 1 с между циклами. Одна подтверждённая линия; только одинаковый устойчивый набор адресов из DM1. Это не одновременные измерения.")
+                Row(verticalAlignment=Alignment.CenterVertically){
+                    Checkbox(checked=pairedConfirmed,onCheckedChange={pairedConfirmed=it})
+                    Text("Подтверждаю серию до 10 запросов")
+                }
+            }
             if(!ready)Text("Сначала подключите Autocom.")
             Text(miniReadSafety,style=MaterialTheme.typography.bodySmall)
         }},
-        confirmButton={Button(enabled=ready,onClick={
+        confirmButton={Button(enabled=ready && (!group.pairedSeries || pairedConfirmed),onClick={
             close()
             submit(MiniHdRequest(vehicle,group,route))
         }){Text("Читать параметры")}},

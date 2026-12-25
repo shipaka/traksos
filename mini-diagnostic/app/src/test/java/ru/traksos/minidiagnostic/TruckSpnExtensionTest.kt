@@ -6,7 +6,7 @@ import org.junit.Test
 class TruckSpnExtensionTest {
     @Test fun referenceRowsAreUniqueAndSourced() {
         val rows=TruckSpnExtension.entries
-        assertEquals(69,rows.size)
+        assertEquals(97,rows.size)
         assertEquals(rows.size,rows.map { it.spn }.distinct().size)
         assertTrue(rows.all { it.source.startsWith("https://") && it.scope.isNotBlank() })
     }
@@ -62,6 +62,24 @@ class TruckSpnExtensionTest {
         assertTrue(r.details.any{it.contains("Качество реагента DEF")})
         assertTrue(r.details.any{it.contains("IK0700079")})
         assertEquals("SA 3 DM1 240D04 CM 0",r.researchHints.single().token)
+    }
+    @Test fun newStandardSignalsHaveBoundedScopeAndUnits() {
+        assertEquals(28,TruckStandardSpnSupplement.entries.size)
+        assertEquals("об/мин", TruckSpnExtension.find(515)?.unit)
+        assertEquals("°C", TruckSpnExtension.find(3242)?.unit)
+        assertNull(TruckSpnExtension.find(793)?.unit)
+        assertTrue(TruckSpnExtension.note(793)!!.contains("не причина отказа"))
+        assertTrue(TruckStandardReference.spn(794)!!.contains("позицию уточнить"))
+        assertNull(TruckStandardReference.spn(520296)) // OEM-private interpretation not imported
+        assertNull(TruckSpnExtension.find(802)) // variant specific meaning
+    }
+    @Test fun newDmSignalDoesNotInventTemperatureOrRepair() {
+        val r=TruckOfflineReview.decode(TruckOfflineProtocol.DM1,"00 FF AA 0C 03 01 FF FF","3")
+        assertEquals(TruckReviewOutcome.RECORDS,r.outcome)
+        assertEquals(1,r.unknownCount)
+        assertTrue(r.details.any { it.contains("Температура газов на входе DPF") })
+        assertTrue(r.details.any { it.contains("Единица параметра: °C") })
+        assertTrue(r.details.any { it.contains("не причина отказа") })
     }
     @Test fun normalizedCaptureAlsoIncludesReference() {
         val r=TruckOfflineReview.decode(TruckOfflineProtocol.CAN_CAPTURE,"0 18FECA00 00 FF B3 0C 03 01 FF FF")

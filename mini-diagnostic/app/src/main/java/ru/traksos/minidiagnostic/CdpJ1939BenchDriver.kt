@@ -20,6 +20,8 @@ internal object CdpJ1939BenchDriver {
         onParameter: (CdpJ1939ParameterRead, CdpJ1939ParameterReply) -> Unit = { _, _ -> },
         extra:ExtraSnapshot?=null, groupOnly:Boolean=false,
         onDtc: (CdpEmissionRead, CdpJ1939Reply) -> Unit = { _, _ -> },
+        onExtraParameter: (Int, List<MiniJ1939Observation>) -> Unit = { _, _ -> },
+        onPairedSample:(J1939PairedSample)->Boolean={false},
         stage: (String) -> Unit = {}): CdpJ1939BenchReport {
         require(activeDm1Only || route == CdpJ1939Route.CAN_6_14_250)
         require(!(includeStored || includeParameters) || activeDm1Only)
@@ -133,7 +135,7 @@ internal object CdpJ1939BenchDriver {
                 }
             } catch(_: Exception) { fail("IO_CLOCK_OR_JOURNAL") }
         }, { transportFailure == null && active() },activeDm1Only=activeDm1Only,route=route,includeStored=includeStored,includeParameters=includeParameters,onParameter=onParameter,extra=extra,groupOnly=groupOnly,onDtc=onDtc,
-            seriesRead=seriesRead, roomForFullRead=roomForSample, nextSample={
+            seriesRead=seriesRead, roomForFullRead=roomForSample, onExtraParameter=onExtraParameter,onPairedSample=onPairedSample, nextSample={
                 // Keep cancellation responsive during the inter-sample pause.
                 var remaining = 20
                 while (remaining > 0 && usable()) {

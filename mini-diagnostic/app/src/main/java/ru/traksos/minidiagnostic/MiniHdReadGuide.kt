@@ -27,7 +27,7 @@ internal object MiniHdReadGuide {
     // Fixed standard groups only. A suggestion does not establish support for
     // any of the group's fields on a particular vehicle or software revision.
     private fun groups(system:TruckSystem)=when(system){
-        TruckSystem.ENGINE -> listOf(ExtraSnapshot.COMMON,ExtraSnapshot.INTAKE,ExtraSnapshot.INJECTION,ExtraSnapshot.FUEL)
+        TruckSystem.ENGINE -> listOf(ExtraSnapshot.COMMON,ExtraSnapshot.INTAKE,ExtraSnapshot.INJECTION,ExtraSnapshot.FUEL,ExtraSnapshot.FUEL_AIR_SERIES)
         TruckSystem.BRAKES -> listOf(ExtraSnapshot.BRAKE,ExtraSnapshot.WHEELS,ExtraSnapshot.LININGS,ExtraSnapshot.DRIVE)
         TruckSystem.TRANSMISSION -> listOf(ExtraSnapshot.GEAR)
         TruckSystem.INSTRUMENTS -> listOf(ExtraSnapshot.DRIVE,ExtraSnapshot.TACHO)

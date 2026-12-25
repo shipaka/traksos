@@ -25,7 +25,7 @@ object TruckCatalog {
         TruckCandidate("Foton", listOf("Auman", "Auman EST", "Auman D", "Aumark S", "eAUMAN", "eAUMARK", "eMILER", "Atlas", "Auman Galaxy", "Auman Latin America", "Auman R", "Auman ST", "Auman TL", "Auman GTL", "Auman TX", "Auman ETX", "Citytruck 10-16")),
         TruckCandidate("JAC", listOf("K7", "N series", "K3", "X-Series", "SPV", "N45", "N55", "N75", "N90", "N120")),
         TruckCandidate("Ford Trucks", listOf("F-MAX", "Cargo")),
-        TruckCandidate("Isuzu", listOf("F series", "Giga", "N series", "FX series", "FY series", "GX series", "H series")),
+        TruckCandidate("Isuzu", listOf("F series", "Giga", "N series", "FX series", "FY series", "GX series", "H series", "NQR")),
         TruckCandidate("Hino", listOf("500", "700", "Dutro"))
     )
     // Selection-only labels backed by the truck CAN guide. No ECU or route binding.
@@ -45,7 +45,7 @@ object TruckCatalog {
         TruckCandidate("МАЗ",listOf("5340В2","5340В3","5340В5","5340В7","5340В9","5440В3","5440В5","5440В7","5440В9","6312В3","6312В5","6312В7","6312В9","6430В7","6430В9")),
         TruckCandidate("Isuzu",listOf("ELF 400"))
     )
-    internal val sourceModels = MiniTruckRegistry.merge(MiniTruckRegistry.merge(curatedCandidates) + RussiaTruckSelection.candidates + guideModels)
+    internal val sourceModels = MiniTruckRegistry.merge(MiniTruckRegistry.merge(curatedCandidates) + RussiaTruckSelection.candidates + guideModels + MiniJ1939CivilReference.additions)
     val candidates = sourceModels.map(MiniReadModels::expand)
     // No physical profile is verified in this stage.
     fun liveReadAllowed(): Boolean = false

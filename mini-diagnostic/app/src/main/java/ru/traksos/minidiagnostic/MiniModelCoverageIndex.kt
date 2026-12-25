@@ -74,8 +74,9 @@ internal object MiniModelCoverageIndex {
     }
     fun forTruck(maker:String,model:String):MiniModelCoverage {
         val records=byMaker[maker].orEmpty()
+        val referenceModel=TruckFamilyReferenceCatalog.referenceModel(maker,model)
         return MiniModelCoverage(maker,model,
-            records.filter{model in it.families},
+            records.filter{referenceModel in it.families},
             records.count{it.families.isEmpty()},
             if(maker=="КамАЗ")KamazModelReference.documentedModelCandidates(model) else emptyList(),
             codes(maker,model))

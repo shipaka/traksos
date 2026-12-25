@@ -7,15 +7,15 @@ class MiniAllModelsCoverageTest {
     @Test fun registryPreservesEverySourceRowAndOriginalSelections(){
         assertEquals(1213,MiniTruckRegistry.observed.sumOf{it.families.size})
         assertEquals(111,MiniTruckRegistry.observed.size)
-        assertEquals(2068,TruckCatalog.sourceModels.sumOf{it.families.size})
-        assertEquals(2101,TruckCatalog.candidates.sumOf{it.families.size})
+        assertEquals(2080,TruckCatalog.sourceModels.sumOf{it.families.size})
+        assertEquals(2129,TruckCatalog.candidates.sumOf{it.families.size})
         val direct=setOf("65111 · штатный OBD J1939 напрямую","Компас 5 · штатный OBD J1939 напрямую")
         val kamaz=TruckCatalog.candidates.single{it.maker=="КамАЗ"}
         assertEquals(direct,kamaz.families.filter{it.endsWith(" · штатный OBD J1939 напрямую")}.toSet())
         assertEquals(TruckCatalog.sourceModels,TruckCatalog.candidates.map { row ->
-            row.copy(families=row.families.filterNot{MiniIncompleteProfiles.years(row.maker,it)!=null || it.endsWith(" · OBD13 напрямую") || (row.maker=="КамАЗ" && it in direct)})
+            row.copy(families=row.families.filterNot{MiniIncompleteProfiles.years(row.maker,it)!=null || it.endsWith(" · OBD13 напрямую") || (row.maker=="КамАЗ" && it in direct) || MiniNinePinRead.newCascadiaLabel(row.maker,it) || MiniNinePinRead.fawLabel(row.maker,it) || MiniPilotJ1939.exactLabel(row.maker,it)})
         })
-        assertEquals(139,TruckCatalog.candidates.size)
+        assertEquals(142,TruckCatalog.candidates.size)
         TruckCatalog.curatedCandidates.forEach{old->
             val actual=TruckCatalog.candidates.single{it.maker==old.maker}
             assertTrue(old.families.all{it in actual.families})
@@ -26,6 +26,26 @@ class MiniAllModelsCoverageTest {
         })
         assertTrue(TruckCatalog.candidates.all{it.families.map{m->m.lowercase(java.util.Locale.ROOT)}.distinct().size==it.families.size})
         assertFalse(TruckCatalog.liveReadAllowed())
+    }
+    @Test fun canonicalNqrPreservesExistingDriveReferences(){
+        val isuzu=TruckCatalog.candidates.single{it.maker=="Isuzu"}
+        assertEquals(listOf("NQR"),isuzu.families.filter{it.equals("NQR",ignoreCase=true)})
+        val refs=RussiaTruckReferencesR7.entries.filter{it.maker=="Isuzu" && "NQR" in it.families}
+        val ids=setOf("ru-r7-039","ru-r7-040","ru-r7-080")
+        assertEquals(ids,refs.map{it.id}.toSet())
+        assertTrue(refs.all{it.families==setOf("NQR")})
+        val catalog=TruckFamilyReferenceCatalog
+        for(label in listOf("NQR","Nqr")){
+            assertEquals(ids,catalog.modelReferences("Isuzu",label,TruckSystem.ENGINE).map{it.id}.toSet())
+            val coverage=MiniModelCoverageIndex.forTruck("Isuzu",label)
+            assertEquals(label,coverage.model)
+            assertEquals(ids,coverage.named.map{it.id}.toSet())
+            assertTrue(coverage.hasLinkedEvidence)
+        }
+        assertTrue(catalog.modelReferences("Isuzu","nqr",TruckSystem.ENGINE).isEmpty())
+        assertTrue(MiniModelCoverageIndex.forTruck("Isuzu","nqr").named.isEmpty())
+        assertEquals("Nqr",catalog.referenceModel("Foton","Nqr"))
+        assertTrue(catalog.modelReferences("Isuzu","NQR",TruckSystem.BRAKES).isEmpty())
     }
     @Test fun auditNeverCopiesFamilyReferencesToOtherModels(){
         val fh=MiniModelCoverageIndex.forTruck("Volvo","FH")

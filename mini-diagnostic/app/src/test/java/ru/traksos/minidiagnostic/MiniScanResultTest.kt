@@ -67,10 +67,19 @@ class MiniScanResultTest {
             blocks=listOf(MiniScanBlock(p.name,p.screenName,listOf(p.name),true))),p)
         scan.begin(mr,false)
         scan.accept(MiniBenchResult(MiniBenchOutcome.FAILED,""),mr)
+        // The failed retry must not drop stored codes; they are explicitly historical.
         assertEquals(listOf("BS"),scan.rows.single{it.id=="BS"}.codes)
-        assertFalse(scan.rows.single{it.id=="MR"}.responded)
+        assertEquals(listOf("MR"),scan.rows.single{it.id=="MR"}.codes)
+        assertTrue(scan.rows.single{it.id=="MR"}.responded)
+        assertTrue(scan.showingPrevious)
+        assertTrue("предыдущего чтения" in scan.notice)
         scan.begin(mr,true)
         assertTrue(scan.rows.isEmpty())
+        assertFalse(scan.showingPrevious)
+        scan.accept(MiniBenchResult(MiniBenchOutcome.SPP_CONNECTED,"new",
+            blocks=listOf(MiniScanBlock(mr.name,mr.screenName,listOf("new MR"),true))),mr)
+        assertEquals(listOf("new MR"),scan.rows.single().codes)
+        assertFalse(scan.showingPrevious)
     }
     @Test fun networkProgressSurvivesLaterTimeoutWithoutMixingSources(){
         val scan=MiniScanState()

@@ -158,6 +158,8 @@ class MiniNinePinReadTest {
             val choice=requireNotNull(MiniNinePinRead.once(v,false,CdpJ1939Route.CAN_6_14_250))
             assertNull(choice.consume(v,true,false,true,false))
         }
+        val actualIsuzu=TruckCatalog.candidates.single{it.maker=="Isuzu"}
+        assertEquals(listOf("NQR"),actualIsuzu.families.filter{it.equals("NQR",ignoreCase=true)})
         val isuzu=truck("Isuzu","NQR",2021)
         val choice=offer(isuzu)
         assertTrue(choice.vehicleCheck.contains("бензиновый"))

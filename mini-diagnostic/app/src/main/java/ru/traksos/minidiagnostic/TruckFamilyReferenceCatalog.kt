@@ -1162,8 +1162,12 @@ object TruckFamilyReferenceCatalog {
         TruckFamilyReference("scania-r7-85","Scania",setOf("G500 Super 2022–2024"),TruckSystem.VEHICLE_CONTROL,"CSS2",TruckReferenceType.CONTROL_UNIT_NAME,"Каталог вариантов; подтвердить VIN, номер ЭБУ и ПО. Проверять только питание и ошибки по заводской инструкции; не измерять сопротивление цепей пиропатронов обычным мультиметром.","https://www.jaltest.com/en/coverage/29464/1/6/18415/truck/scania/g-500-super-euro-6/"),
         TruckFamilyReference("scania-r7-86","Scania",setOf("G500 Super 2022–2024"),TruckSystem.VEHICLE_CONTROL,"DAS2",TruckReferenceType.CONTROL_UNIT_NAME,"Каталог вариантов; подтвердить VIN, номер ЭБУ и ПО. Проверить статус системы помощи водителю, ошибки и условия работы; не считать систему исправной по удалению кода.","https://www.jaltest.com/en/coverage/29464/1/6/18415/truck/scania/g-500-super-euro-6/")
     )
+    // Historical registry spelling for this single display family only.
+    // Normalize reference lookup, never vehicle selection or diagnostic routing.
+    internal fun referenceModel(maker:String,model:String):String =
+        if(maker=="Isuzu" && model=="Nqr")"NQR" else model
     fun modelReferences(maker: String, family: String, system: TruckSystem) =
-        entries.filter { it.maker==maker && family in it.families && it.system==system }
+        entries.filter { it.maker==maker && referenceModel(maker,family) in it.families && it.system==system }
     fun manufacturerReferences(maker: String, system: TruckSystem) =
         entries.filter { it.maker==maker && it.families.isEmpty() && it.system==system }
 

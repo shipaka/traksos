@@ -80,7 +80,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         val saved = session?.let { journal.end(it,close.terminal(outcome),close.detail(detail)) } ?: true
         return close.copy(journalSaved=saved)
     }
-    fun start(device: BluetoothDevice, listen: Boolean = false, metadata: Boolean = false, identityOnly: Boolean = false, j1939Bench: Boolean = false, j1939Pilot: Boolean = false, pilotRoutes: Set<CdpJ1939Route> = setOf(CdpJ1939Route.CAN_6_14_250), includeStored: Boolean = false, includeParameters: Boolean = false, seriesRead: CdpJ1939ParameterRead? = null, extra: ExtraSnapshot? = null, groupOnly: Boolean = false, mp3: Mp3Operation? = null, scania:Boolean=false, trailerRead:Boolean=false, wabco:Boolean=false, scaniaTarget:String?=null, selectionEvents: List<String> = emptyList(), vehicleSelection:String="", unsent:(String)->Unit={}, onOpened: () -> Unit = {}, onLinkLost: (MiniBenchResult) -> Unit = {}, progress: (String) -> Unit = {}, onNetworkRows:(List<MiniScanBlock>,String)->Unit={_,_->}, onScaniaRow:(MiniScanBlock,String)->Unit={_,_->}, onSnapshot: (J1939SnapshotPreview) -> Unit = {}, result: (MiniBenchResult) -> Unit) {
+    fun start(device: BluetoothDevice, listen: Boolean = false, metadata: Boolean = false, identityOnly: Boolean = false, j1939Bench: Boolean = false, j1939Pilot: Boolean = false, pilotRoutes: Set<CdpJ1939Route> = setOf(CdpJ1939Route.CAN_6_14_250), includeStored: Boolean = false, includeParameters: Boolean = false, seriesRead: CdpJ1939ParameterRead? = null, extra: ExtraSnapshot? = null, groupOnly: Boolean = false, mp3: Mp3Operation? = null, scania:Boolean=false, trailerRead:Boolean=false, wabco:Boolean=false, scaniaTarget:String?=null, selectionEvents: List<String> = emptyList(), vehicleSelection:String="", unsent:(String)->Unit={}, onOpened: () -> Unit = {}, onLinkLost: (MiniBenchResult) -> Unit = {}, progress: (String) -> Unit = {}, onNetworkRows:(List<MiniScanBlock>,String)->Unit={_,_->}, onScaniaRow:(MiniScanBlock,String)->Unit={_,_->}, onSnapshot: (J1939SnapshotPreview) -> Unit = {}, onLiveBatch:(J1939LiveBatch)->Unit={}, result: (MiniBenchResult) -> Unit) {
         require(scaniaTarget==null || (scania && ScaniaS6.acceptsAddress(scaniaTarget)))
         require(listOf(listen,metadata,identityOnly,j1939Bench,j1939Pilot,scania,trailerRead,mp3!=null).count { it } <= 1)
         require(extra==null || (j1939Pilot && includeParameters && seriesRead==null && pilotRoutes.size==1))
@@ -240,7 +240,8 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                 report("Bluetooth SPP подключён.")
                 if (trailerRead || scania || mp3!=null || j1939Bench || j1939Pilot) j1939BenchReceive(socket, { token == epoch }, session, j1939Pilot, pilotRoutes, includeStored, includeParameters, seriesRead, mp3, extra, groupOnly, scania, trailerRead, wabco, "KNORR_IDENTIFY_ONLY" in selectionEvents, scaniaTarget, ::report,
                     {block,note->handler.post { if(token==epoch)onScaniaRow(block,note) }},
-                    {blocks,note->handler.post { if(token==epoch)onNetworkRows(blocks,note) }}) { row ->
+                    {blocks,note->handler.post { if(token==epoch)onNetworkRows(blocks,note) }},
+                    {batch->handler.post { if(token==epoch)onLiveBatch(batch) }}) { row ->
                     handler.post { if (token == epoch) onSnapshot(row) }
                 }
                 else if (metadata || identityOnly) metadataReceive(socket, { token == epoch }, identityOnly, session, ::report)
@@ -314,7 +315,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
 
     // Separate exclusive socket; bench or explicitly confirmed documented vehicle route.
     private fun j1939BenchReceive(socket: BluetoothSocket, current: () -> Boolean,
-        session: AutocomLocalJournal.Session, pilot: Boolean, pilotRoutes: Set<CdpJ1939Route>, includeStored: Boolean, includeParameters: Boolean, seriesRead: CdpJ1939ParameterRead?, mp3: Mp3Operation?, extra:ExtraSnapshot?, groupOnly:Boolean, scania:Boolean, trailerRead:Boolean, wabco:Boolean, knorrInfo:Boolean, scaniaTarget:String?, report: (String) -> Unit, onScaniaRow:(MiniScanBlock,String)->Unit, onNetworkRows:(List<MiniScanBlock>,String)->Unit, preview: (J1939SnapshotPreview) -> Unit): MiniBenchResult {
+        session: AutocomLocalJournal.Session, pilot: Boolean, pilotRoutes: Set<CdpJ1939Route>, includeStored: Boolean, includeParameters: Boolean, seriesRead: CdpJ1939ParameterRead?, mp3: Mp3Operation?, extra:ExtraSnapshot?, groupOnly:Boolean, scania:Boolean, trailerRead:Boolean, wabco:Boolean, knorrInfo:Boolean, scaniaTarget:String?, report: (String) -> Unit, onScaniaRow:(MiniScanBlock,String)->Unit, onNetworkRows:(List<MiniScanBlock>,String)->Unit, liveBatch:(J1939LiveBatch)->Unit, preview: (J1939SnapshotPreview) -> Unit): MiniBenchResult {
         val input = socket.inputStream
         val output = socket.outputStream
         session.event(if(wabco) "WABCO_TEBS_CONNECT" else if(trailerRead) "KNORR_TEBS_READ" else if(scania) "SCANIA_S6_READ" else if(mp3 is Mp3Operation.Faults) "MP3_FAULTS_"+mp3.profile.name
@@ -467,6 +468,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             if(includeParameters) session.event("J1939_PARAMETER_SNAPSHOT_OPT_IN")
             if (extra==ExtraSnapshot.FULL) session.event("J1939_FULL_STANDARD")
             if (extra==ExtraSnapshot.EXTENDED) session.event("J1939_EXTENDED_66")
+            if(extra?.pairedSeries==true)session.event("J1939_FUEL_AIR_SERIES_OPT_IN")
             if (groupOnly) session.event("J1939_GROUP_ONLY_"+checkNotNull(extra).name)
             if (seriesRead != null) session.event("J1939_SERIES_" + seriesRead.name)
             val sampleTimes = mutableListOf<Long>()
@@ -498,6 +500,17 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                             session.stageSample(time - sampleTimes.first(), route, read, reply)
                         }
                         preview(J1939SnapshotPreview(route, read, reply, time, sampleTimes.size))
+                        liveBatch(j1939LiveBatch(route,read.pgn,(reply as? CdpJ1939ParameterReply.Data)?.readings.orEmpty(),time))
+                    }, onExtraParameter = { pgn, observations ->
+                        liveBatch(j1939LiveBatch(route,pgn,observations,SystemClock.elapsedRealtime()))
+                    }, onPairedSample={sample->
+                        val time=SystemClock.elapsedRealtime()
+                        sampleTimes.add(time)
+                        val offset=time-sampleTimes.first()
+                        val saved=session.recordPairedSample(offset,route,sample)
+                        if(saved) runCatching { liveBatch(j1939LiveBatch(route,sample.pgn,sample.reply.readings,time)
+                            .copy(pairedCycle=sample.cycle)) }
+                        saved
                     }) { command ->
                     val index=if(extra?.sweep==true) extra.keys.indexOfFirst { extra.request(it)==command } else -1
                     if(index>=0 && extra!=null)
@@ -537,7 +550,15 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                 val ref = r.reference
                 lines.add(entry.route.label)
                 if(ref!=null) lines.addAll(networkSourceRows(ref,includeStored,r.transportFailure==null))
-                if(extra!=null){
+                if(extra?.pairedSeries==true){
+                    val samples=ref?.pairedSamples.orEmpty()
+                    val completed=samples.groupBy{it.cycle}.count{(_,cycle)->cycle.size==2}
+                    lines.add("Топливо и воздух · $completed из 5 полных циклов · ответов ${samples.size} из 10")
+                    lines.add("PGN ${extra.keys.joinToString()} · последовательно, пауза между циклами 1 с. Только одинаковый устойчивый набор адресов из DM1.")
+                    if(!ref?.rejectedSources.isNullOrEmpty())lines.add("Отклонённые источники · "+ref?.rejectedSources?.sorted()?.joinToString())
+                    if(ref?.failure!=null || r.transportFailure!=null)lines.add("Серия остановлена; полученные показания сохранены, повторного опроса нет.")
+                    lines.add("Временные метки и значения — в журнале. Это не одновременные измерения.")
+                }else if(extra!=null){
                     if(groupOnly) {
                         val sent=ref?.steps.orEmpty().count { extra.permits(it.command) }
                         lines.add("Только выбранная группа · запросов $sent из ${extra.keys.size}")
@@ -650,6 +671,12 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                     }
                     val rejected = ref?.rejectedSources.orEmpty().sorted().joinToString(",").ifEmpty { "-" }
                     session.completeSeries("SERIES_END COUNT=${replies.size} PGN=${seriesRead.pgn} STATUS=$status VALID=$useful REJECTED_SA=$rejected")
+                } else if(extra?.pairedSeries==true) {
+                    val entry=scan.entries.single()
+                    val ref=entry.report.reference
+                    val count=ref?.pairedSamples.orEmpty().size
+                    val status=ref?.failure ?: entry.report.transportFailure ?: if(count==10)"COMPLETE" else "INCOMPLETE"
+                    session.completePairedSeries(status)
                 } else if(extra?.sweep==true) {
                     FullJ1939Snapshot.save(session,scan.entries.single(),extra)
                 } else if(shortSnapshot && extra!=null) {
@@ -759,6 +786,10 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var vehicleExtras by rememberSaveable { mutableStateOf(false) }
     var status by remember { mutableStateOf("Соединение не проверено") }
     var snapshots by remember { mutableStateOf(emptyList<J1939SnapshotPreview>()) }
+    var liveBatches by remember { mutableStateOf(emptyList<J1939LiveBatch>()) }
+    var liveVehicle by remember { mutableStateOf<MiniSelectedRead?>(null) }
+    var liveVehicleAlias by remember { mutableStateOf("") }
+    var liveSessionId by remember { mutableLongStateOf(0L) }
     var lastMode by remember { mutableStateOf("link") }
     var lastReport by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(initialLink.phase==MiniSppPhase.CONNECTING) }
@@ -991,7 +1022,6 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             "Чтение прервано: "+(if(reason=="BLUETOOTH_UNAVAILABLE")"потеряна доступность Bluetooth." else "не удалось записать событие журнала.")+" Полученные ответы сохранены отдельно. Завершение связи не подтверждено."
             else "Чтение остановлено. Завершение связи не подтверждено. На неподвижной машине отсоедините адаптер."}
         sppOpened=false
-        snapshots = emptyList()
         val diagnostic=lastMode in listOf("j1939bench","j1939pilot","mp3snapshot","scaniaS6","knorrTebs","wabcoTebs")
         val detail=if(diagnostic)"Диагностическая проверка прервана; завершение сеанса ЭБУ не подтверждено. Автоматического повтора нет." else "Проверка прервана."
         val close=if(lastMode=="link")MiniSppSessionOwner.stop(context,reason) else probe.stop(reason,detail+" Причина: "+reason,terminal=if(failed)"FAILED" else null)
@@ -1102,7 +1132,13 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             return
         }
         reconnect=MiniReconnectPolicy()
-        snapshots = emptyList()
+        if(mode!="link"){
+            snapshots = emptyList()
+            liveBatches = emptyList()
+            liveVehicle=selection
+            liveVehicleAlias=vehicleAlias.trim()
+            liveSessionId++
+        }
         lastMode = mode
         if(mode!="link"){lastReadBranch = readBranch;lastSelectedRead = selection}
         lastReport = ""
@@ -1141,8 +1177,12 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             },
             onSnapshot = { row ->
                 if (busy && benchState.epoch == token && mode == "j1939pilot" && includeParameters) {
-                    snapshots = snapshots.filter { it.route == row.route && it.read != row.read } + row
+                    snapshots = J1939LiveHistory.append(snapshots,row)
                 }
+            },
+            onLiveBatch = { batch ->
+                if(busy && benchState.epoch==token && mode=="j1939pilot" && includeParameters)
+                    liveBatches=J1939LiveHistory.append(liveBatches,batch)
             },
             progress = { message ->
                 if (busy && benchState.epoch == token) status = (batch?.progressLabel()?.plus("\n") ?: "")+readLabel + message
@@ -1672,10 +1712,12 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     if(extraMode==ExtraSnapshot.COMMON) Text("Один маршрут · 4 группы после DM1. Обороты, температуры, масло и питание по адресам ответивших блоков. Вход после замка не подтверждает зажигание.")
                     if(extraMode==ExtraSnapshot.POWER) Text("Один запрос VEP1 после чтения ошибок. Показания только от адресов из DM1. Положение ключа неизвестно. Для Actros MP3 с K-Line выберите отдельный снимок.")
                     if(extraMode==ExtraSnapshot.STANDARD) Text("АКБ и ЭБУ в В, моточасы, температура воздуха и давление. Только J1939. Для MP3 с K-Line выберите отдельный снимок Actros.")
+                    if(extraMode?.pairedSeries==true)Text("До 5 циклов: расход топлива и впуск последовательно, всего до 10 запросов, пауза между циклами 1 с. Только одинаковые устойчивые адреса из DM1. При отказе, изменении источников, обрыве или нехватке журнала цикл остановится. Не одновременно.")
                     Text("Разовый снимок выбранного профиля или серия до 5 чтений одной группы с паузой 1 с. Для серии выберите один подтверждённый маршрут.")
                     Row(verticalAlignment=Alignment.CenterVertically) {
                         RadioButton(selected=seriesChoice==null,onClick={seriesChoice=null})
-                        Text(if(groupOnly || extraMode?.shortProfile==true) "Только выбранный профиль · один снимок" else "Основные группы один раз")
+                        Text(if(extraMode?.pairedSeries==true) "Только выбранный профиль · до 5 циклов"
+                            else if(groupOnly || extraMode?.shortProfile==true) "Только выбранный профиль · один снимок" else "Основные группы один раз")
                     }
                     for (group in CdpJ1939ParameterRead.entries) {
                         Row(verticalAlignment=Alignment.CenterVertically) {
@@ -1903,7 +1945,10 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             Card(Modifier.fillMaxWidth()){
                 Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
                     SelectionContainer{DiagnosticReportText(status)}
-                    if (busy && lastMode=="j1939pilot" && step == MiniMobileStep.ADAPTER) J1939SnapshotPanel(snapshots)
+                    if (lastMode=="j1939pilot" && step == MiniMobileStep.ADAPTER) {
+                        liveVehicle?.let{Text("Снимок: "+it.label)}
+                        J1939SnapshotPanel(snapshots,liveBatches,busy,liveSessionId)
+                    }
                     if(journalMessage.isNotBlank())Text(journalMessage)
                 }
             }
@@ -2075,9 +2120,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 if(busy && lastMode=="j1939pilot"){
                     Text(status)
                     OutlinedButton(onClick={cancelProbe()},modifier=Modifier.fillMaxWidth()){Text("Отменить чтение")}
-                    J1939SnapshotPanel(snapshots)
+                    J1939SnapshotPanel(snapshots,liveBatches,true,liveSessionId)
                 } else {
                     if(lastMode=="j1939pilot" && lastReport.isNotBlank()){
+                        liveVehicle?.let{Text("Снимок: "+it.label)}
+                        J1939SnapshotPanel(snapshots,liveBatches,false,liveSessionId)
                         Text("Последний сеанс J1939",fontWeight=FontWeight.Bold)
                         DiagnosticReportText(lastReport)
                     }
@@ -2376,7 +2423,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                         if(familyMenu){
                             val options=if(readBranch==MiniReadBranch.OEM && !advanced)item.families.sortedByDescending{MiniOemCoverageIndex.hasModel(item.maker,it)} else item.families
                             MiniSelectionDialog("Модель / семейство",options,family,{model->
-                                model+if(readBranch==MiniReadBranch.OEM && !advanced && MiniOemCoverageIndex.hasModel(item.maker,model))" · есть профиль" else ""
+                                model+(if(readBranch==MiniReadBranch.OEM && !advanced && MiniOemCoverageIndex.hasModel(item.maker,model))" · есть профиль" else "")+
+                                    MiniJ1939CivilReference.selectionNote(item.maker,model)
                             },
                             onSelect={model->
                                 if(family!=model){family=model;readYear=null;system=TruckSystem.UNKNOWN;vehicleAlias=""}
@@ -2384,6 +2432,12 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                             },onClose={familyMenu=false})
                         }
                     }
+                }
+            }
+            val civilReference=MiniJ1939CivilReference.text(makerName,family)
+            if(civilReference.isNotBlank()){
+                OutlinedCard(Modifier.fillMaxWidth()){
+                    Text(civilReference,modifier=Modifier.padding(12.dp),style=MaterialTheme.typography.bodySmall)
                 }
             }
             Text("3. Год выпуска",fontWeight=FontWeight.Bold)
@@ -2675,8 +2729,9 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 if(busy){
                     Text(status)
                     OutlinedButton(onClick={cancelProbe()},modifier=Modifier.fillMaxWidth()){Text("Отменить чтение")}
-                    J1939SnapshotPanel(snapshots)
+                    J1939SnapshotPanel(snapshots,liveBatches,true,liveSessionId)
                 }else if(lastSelectedReport.isNotBlank()){
+                    if(lastMode=="j1939pilot" && selection==liveVehicle && liveVehicleAlias==vehicleAlias.trim()) J1939SnapshotPanel(snapshots,liveBatches,false,liveSessionId)
                     Text("Результат последней попытки · не активное соединение",fontWeight=FontWeight.Bold)
                     DiagnosticReportText(lastSelectedReport)
                 }
@@ -2873,6 +2928,10 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                             }
                         }
                     }
+                }
+                if(liveVehicle?.let{truck.make==it.make && truck.model==it.model && truck.year==it.year}==true &&
+                    liveVehicleAlias==vehicleAlias.trim() && (snapshots.isNotEmpty() || liveBatches.isNotEmpty())) {
+                    J1939SnapshotPanel(snapshots,liveBatches,busy && lastMode=="j1939pilot",liveSessionId)
                 }
                 if(!busy && scan.parameterReport.isNotBlank()){
                     Text("Параметры машины · ошибки выше относятся к предыдущему чтению",fontWeight=FontWeight.Bold)

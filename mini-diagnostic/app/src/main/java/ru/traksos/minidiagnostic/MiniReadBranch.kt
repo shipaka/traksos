@@ -175,6 +175,7 @@ private fun MiniReadTiles(items:List<String>,subtitle:(String)->String={""},avai
  * metadata; it never begins a diagnostic session. */
 @Composable
 internal fun MiniReadCatalog(branch:MiniReadBranch,close:()->Unit,select:(MiniSelectedRead)->Unit){
+    var showSpecialEquipment by rememberSaveable(branch){mutableStateOf(false)}
     var page by rememberSaveable(branch){mutableStateOf(MiniReadCatalogPage.BRAND)}
     var make by rememberSaveable(branch){mutableStateOf<String?>(null)}
     var model by rememberSaveable(branch){mutableStateOf<String?>(null)}
@@ -190,6 +191,7 @@ internal fun MiniReadCatalog(branch:MiniReadBranch,close:()->Unit,select:(MiniSe
                 Text(when(page){MiniReadCatalogPage.BRAND->"Марка грузовика";MiniReadCatalogPage.MODEL->"Модель · "+make.orEmpty();MiniReadCatalogPage.YEAR->"Год выпуска · "+model.orEmpty()},style=MaterialTheme.typography.headlineSmall)
                 when(page){
                     MiniReadCatalogPage.BRAND -> {
+                        if(branch!=MiniReadBranch.OEM)OutlinedButton(onClick={showSpecialEquipment=true},modifier=Modifier.fillMaxWidth()){Text("Справка: спецтехника")}
                         OutlinedTextField(query,{query=it.take(60)},singleLine=true,modifier=Modifier.fillMaxWidth(),label={Text("Поиск марки")})
                         val rows=TruckCatalog.candidates.filter{it.maker.contains(query.trim(),ignoreCase=true)}
                         val eligible=remember(rows,branch){rows.associate{it.maker to miniCatalogMakeAvailable(branch,it)}}
@@ -205,7 +207,10 @@ internal fun MiniReadCatalog(branch:MiniReadBranch,close:()->Unit,select:(MiniSe
                         val eligible=remember(rows,make,branch){rows.associateWith{miniCatalogModelAvailable(branch,make.orEmpty(),it)}}
                         val ordered=rows.sortedByDescending{eligible[it]==true}
                         MiniReadTiles(ordered.take(limit),subtitle={name->
-                            if(eligible[name]==true)"Есть профиль" else "Пока нет подключения"
+                            if(branch==MiniReadBranch.NETWORK && MiniPilotJ1939.pilot(make,name))"Пилот · проверить комплектацию"
+                            else if(eligible[name]==true)"Есть профиль"
+                            else if(branch==MiniReadBranch.NETWORK)MiniPilotJ1939.reference(make,name) ?: "Пока нет подключения"
+                            else "Пока нет подключения"
                         },available={eligible[it]==true}){name->model=name;page=MiniReadCatalogPage.YEAR}
                         if(ordered.size>limit)OutlinedButton(onClick={limit+=32},modifier=Modifier.fillMaxWidth()){Text("Ещё модели")}
                     }
@@ -213,6 +218,8 @@ internal fun MiniReadCatalog(branch:MiniReadBranch,close:()->Unit,select:(MiniSe
                         val years=MiniReadModels.years(make,model)
                         MiniReadTiles(years.map{it.toString()},subtitle={year->
                             if(branch==MiniReadBranch.OEM)MiniOemCoverageIndex.status(make.orEmpty(),model.orEmpty(),year.toInt()).label
+                            else if(MiniPilotJ1939.pilot(make,model) && MiniNetworkCoverageIndex.status(make.orEmpty(),model.orEmpty(),year.toInt())==MiniNetworkCoverage.CONFIRM)
+                                "Пилот · подтвердить комплектацию и кабель"
                             else MiniNetworkCoverageIndex.status(make.orEmpty(),model.orEmpty(),year.toInt()).label
                         },available={miniCatalogYearAvailable(branch,make.orEmpty(),model.orEmpty(),it.toInt())}){year->MiniSelectedRead.truck(VehicleKind.TRUCK,maker,model,year.toInt(),null)?.let(select)}
                     }
@@ -220,6 +227,7 @@ internal fun MiniReadCatalog(branch:MiniReadBranch,close:()->Unit,select:(MiniSe
             }
         }
     }
+    if(showSpecialEquipment)MiniSpecialEquipmentDialog{showSpecialEquipment=false}
 }
 
 @Composable
@@ -294,7 +302,7 @@ internal object MiniNetworkCoverageIndex {
     // Only the makes represented by the existing documented route families
     // are eligible; generic manual-line selection never establishes a binding.
     private val eligibleMakes=setOf("Volvo","Renault Trucks","Mack","КамАЗ","MAN","Freightliner",
-        "Kenworth","Peterbilt","International","Shacman","ГАЗ","Isuzu","Урал")
+        "Kenworth","Peterbilt","International","Shacman","ГАЗ","Isuzu","Урал","FAW","SITRAK")
     private val known by lazy {
         TruckCatalog.candidates.filter{it.maker in eligibleMakes}.associate{make->
             make.maker to make.families.filter{model->

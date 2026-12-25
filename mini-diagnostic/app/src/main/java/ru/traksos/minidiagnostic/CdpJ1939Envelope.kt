@@ -47,10 +47,10 @@ internal object CdpJ1939Envelope {
         if (groupOnly && (!includeParameters || extra==null || extra.shortProfile)) return null
         val allowed = command == RESET_OR_CLOSE || command == route.initCommand ||
             CdpEmissionRead.entries.any {
-                (!groupOnly || it==CdpEmissionRead.DM1 || it==CdpEmissionRead.DM2) &&
+                ((!groupOnly && extra?.pairedSeries!=true) || it==CdpEmissionRead.DM1 || it==CdpEmissionRead.DM2) &&
                     (it!=CdpEmissionRead.DM2 || includeStored) && request(it)==command
             } || (includeParameters && (extra?.permits(command)==true ||
-                (!groupOnly && CdpJ1939ParameterRead.entries.any { it.command==command })))
+                (!groupOnly && extra?.pairedSeries!=true && CdpJ1939ParameterRead.entries.any { it.command==command })))
         return if (allowed) (command + "\r").toByteArray(Charsets.US_ASCII) else null
     }
 
@@ -105,12 +105,13 @@ internal fun interface CdpJ1939ReferencePort {
     fun exchange(frame: ByteArray, timeoutMs: Long): String?
 }
 internal data class CdpJ1939ReferenceStep(val command: String, val logicalReply: String?)
+internal data class J1939PairedSample(val cycle:Int,val pgn:Int,val reply:CdpJ1939ParameterReply.Data)
 internal data class CdpJ1939ReferenceReport(val steps: List<CdpJ1939ReferenceStep>,
     val results: Map<CdpEmissionRead,CdpJ1939Reply>, val failure: String?, val closeConfirmed: Boolean,
     val parameters: Map<CdpJ1939ParameterRead,CdpJ1939ParameterReply> = emptyMap(),
     val series: List<CdpJ1939ParameterReply> = emptyList(),
     val rejectedSources: Set<Int> = emptySet(), val additional:List<String> = emptyList(),
-    val fullSummary:List<String> = emptyList())
+    val fullSummary:List<String> = emptyList(), val pairedSamples:List<J1939PairedSample> = emptyList())
 internal object CdpJ1939ReferenceSession {
     // 3200/3201 firmware dispatcher and reply literals establish ACKs 1/2.
     // This is static evidence, not a physical validation of a truck or cable.
@@ -121,6 +122,8 @@ internal object CdpJ1939ReferenceSession {
         extra:ExtraSnapshot?=null, groupOnly:Boolean=false,
         roomForFullRead: () -> Boolean = { true },
         onDtc: (CdpEmissionRead, CdpJ1939Reply) -> Unit = { _, _ -> },
+        onExtraParameter: (Int, List<MiniJ1939Observation>) -> Unit = { _, _ -> },
+        onPairedSample:(J1939PairedSample)->Boolean={false},
         onParameter: (CdpJ1939ParameterRead, CdpJ1939ParameterReply) -> Unit = { _, _ -> }): CdpJ1939ReferenceReport {
         require(!(includeStored || includeParameters) || activeDm1Only)
         require(seriesRead == null || includeParameters)
@@ -129,6 +132,7 @@ internal object CdpJ1939ReferenceSession {
         var full:FullJ1939Snapshot?=null
         val additional=mutableListOf<String>()
         val series = mutableListOf<CdpJ1939ParameterReply>()
+        val paired = mutableListOf<J1939PairedSample>()
         var rejectedSources: Set<Int> = emptySet()
         val steps = mutableListOf<CdpJ1939ReferenceStep>()
         val results = linkedMapOf<CdpEmissionRead,CdpJ1939Reply>()
@@ -174,6 +178,7 @@ internal object CdpJ1939ReferenceSession {
                     }
                 }
                 val dm1=results[CdpEmissionRead.DM1] as? CdpJ1939Reply.Data
+                if(extra?.pairedSeries==true && failure==null && dm1==null)failure="PAIRED_DM1_REQUIRED"
                 if(includeParameters && failure==null && dm1!=null) {
                     val sources=dm1.ecus.map{it.source}.toSet()
                     var baseline: Set<Int>? = null
@@ -214,7 +219,42 @@ internal object CdpJ1939ReferenceSession {
                             failure="PARAMETER_INVALID_OR_ADAPTER_ERROR"; break
                         }
                     }
-                    if(extra!=null && failure==null){
+                    if(extra?.pairedSeries==true && failure==null){
+                        // No automatic loop, retries, or route changes. Two existing
+                        // read-only PGNs, with matching, stable source addresses across
+                        // both groups and all cycles. Source is not verified ECU identity.
+                        var pairBaseline:Set<Int>?=null
+                        cycles@for(cycle in 1..5){
+                            if(!active() || (cycle>1 && !nextSample())) {failure="PAIRED_STOPPED";break}
+                            for(pgn in extra.keys){
+                                if(!active()){failure="CANCELLED";break@cycles}
+                                if(!roomForFullRead()){failure="PAIRED_JOURNAL_LIMIT";break@cycles}
+                                val raw=step(extra.request(pgn),10000)
+                                if(raw==null){failure="PAIRED_NO_RESPONSE";break@cycles}
+                                val decoded=CdpJ1939ParameterParser.parsePaired(pgn,raw,sources)
+                                if(decoded !is CdpJ1939ParameterReply.Data){
+                                    failure=if(decoded==CdpJ1939ParameterReply.NoData)"PAIRED_NO_DATA" else "PAIRED_INVALID"
+                                    break@cycles
+                                }
+                                val matched=decoded.readings.map{it.source}.toSet()
+                                if(decoded.unassociatedSources.isNotEmpty() || decoded.noDataSegments!=0 ||
+                                    matched.isEmpty() || (pairBaseline!=null && pairBaseline!=matched)){
+                                    rejectedSources=matched+decoded.unassociatedSources
+                                    failure="PAIRED_SOURCE_UNCONFIRMED";break@cycles
+                                }
+                                if(!active()){failure="CANCELLED";break@cycles}
+                                val sample=J1939PairedSample(cycle,pgn,decoded)
+                                // The owner persists each accepted reply immediately;
+                                // a failed journal reservation or write stops the loop.
+                                val saved=try{onPairedSample(sample)}catch(_:Exception){false}
+                                if(!saved){
+                                    failure="PAIRED_JOURNAL_LIMIT";break@cycles
+                                }
+                                pairBaseline=matched
+                                paired.add(sample)
+                            }
+                        }
+                    } else if(extra!=null && failure==null){
                         if(extra.sweep) full=FullJ1939Snapshot(sources,extra)
                         if(extra.requiresEngineSource && 0 !in sources){
                             additional.add("Нет SA 00 в DM1. Опрос двигателя пропущен.")
@@ -230,7 +270,10 @@ internal object CdpJ1939ReferenceSession {
                             val raw=step(extra.request(pgn),10000)
                             if(raw==null){additional.add("$label · ответ не получен, опрос остановлен");failure="EXTRA_NO_RESPONSE";break}
                             val group=full?.let { FullJ1939Snapshot.Group() }
-                            val values=extra.decode(pgn,raw,sources,group)
+                            val values=extra.decode(pgn,raw,sources,group) { observations ->
+                                // Presentation cannot influence the established request or close sequence.
+                                if(active()) try { onExtraParameter(pgn,observations) } catch (_: Exception) { }
+                            }
                             if(values==null){additional.add("$label · отказ или неверный формат, опрос остановлен");failure="EXTRA_INVALID";break}
                             if(group!=null) full?.accept(pgn,group)
                             additional.addAll(values)
@@ -242,6 +285,6 @@ internal object CdpJ1939ReferenceSession {
             if(initAttempted) closed = step(CdpJ1939Envelope.RESET_OR_CLOSE,2200) == "1"
         }
         if(initAttempted && !closed && failure == null) failure = "CLOSE_UNCONFIRMED"
-        return CdpJ1939ReferenceReport(steps.toList(),results.toMap(),failure,closed,parameters.toMap(),series.toList(),rejectedSources,additional.toList(),full?.summary().orEmpty())
+        return CdpJ1939ReferenceReport(steps.toList(),results.toMap(),failure,closed,parameters.toMap(),series.toList(),rejectedSources,additional.toList(),full?.summary().orEmpty(),paired.toList())
     }
 }
