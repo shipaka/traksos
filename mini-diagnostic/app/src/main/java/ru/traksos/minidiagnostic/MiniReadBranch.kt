@@ -1,6 +1,8 @@
 package ru.traksos.minidiagnostic
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -183,16 +185,32 @@ internal enum class MiniReadCatalogPage {
 /** Browse independently of the current vehicle; exact model/year selection
  * commits metadata only, never begins a diagnostic session. */
 @Composable
-internal fun MiniReadCatalog(branch:MiniReadBranch,close:()->Unit,onGeneric:(()->Unit)?=null,select:(MiniSelectedRead)->Unit){
+internal fun MiniReadCatalog(branch:MiniReadBranch,close:()->Unit,onGeneric:(()->Unit)?=null,
+    guided:Boolean=false,initial:MiniSelectedRead?=null,select:(MiniSelectedRead)->Unit){
     var showSpecialEquipment by rememberSaveable(branch){mutableStateOf(false)}
-    var make by rememberSaveable(branch){mutableStateOf<String?>(null)}
+    var make by rememberSaveable(branch){mutableStateOf<String?>(initial?.make)}
+    var resume by rememberSaveable(branch){mutableStateOf(initial!=null)}
     val maker=MiniTruckPicker.candidates.firstOrNull{it.maker==make}
     var query by remember{mutableStateOf("")}
     var limit by remember(query){mutableIntStateOf(32)}
     if(maker!=null){
-        MiniSeriesSelectionDialog(maker,branch,onClose={make=null}){model,year->
+        MiniSeriesSelectionDialog(maker,branch,
+            initialModel=initial?.model?.takeIf{resume},initialYear=initial?.year?.takeIf{resume},
+            guided=guided,resumeAtSelection=resume,onClose={make=null;resume=false}){model,year->
             // Commit the original catalog key, not the presentation group.
             MiniSelectedRead.truck(VehicleKind.TRUCK,maker,model,year,null)?.let(select)
+        }
+    }else if(guided)MiniFullscreenDialog("Выберите марку",close,showConnection=false){
+        Column(Modifier.weight(1f).fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+            OutlinedTextField(query,{query=it.take(60)},singleLine=true,modifier=Modifier.fillMaxWidth(),label={Text("Поиск марки")})
+            val rows=remember(query,branch){MiniTruckPicker.candidates.filter{miniMakeTerms(it.maker).contains(query.trim(),ignoreCase=true)}
+                .sortedByDescending{miniCatalogMakeAvailable(branch,it)}}
+            LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)){
+                if(rows.isEmpty())item{Text("Нет совпадений")}
+                items(rows,key={it.maker}){item->
+                    MiniGuidedChoiceRow(item.maker,miniCatalogMakeAvailable(branch,item)){make=item.maker;resume=false}
+                }
+            }
         }
     }else MiniFullscreenDialog(branch.title,close,showConnection=true){
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -225,20 +243,20 @@ internal fun MiniReadCatalog(branch:MiniReadBranch,close:()->Unit,onGeneric:(()-
 }
 
 @Composable
-internal fun MiniOemBlockCards(vehicle:MiniSelectedRead,enabled:Boolean,onAddress:(AddressedFaultProfile)->Unit,onScania:(String)->Unit){
+internal fun MiniOemBlockCards(vehicle:MiniSelectedRead,enabled:Boolean,onAddress:(AddressedFaultProfile)->Unit,onScania:(String)->Unit,inlineIndex:Boolean=true){
     val profiles=vehicle.addressedProfiles()
     val scania=MiniScaniaRead.supported(vehicle)
     var selected by remember(vehicle){mutableStateOf<String?>(null)}
     val choices=profiles.map{it.name to it.screenName}+
         (if(scania)ScaniaS6.addresses().map{("S6_"+it) to ScaniaS6.candidateTitle(it)} else emptyList())
-    var blocksOpen by remember(vehicle){mutableStateOf(false)}
+    var blocksOpen by remember(vehicle,inlineIndex){mutableStateOf(!inlineIndex)}
     if(choices.isEmpty()){
         Text("Отдельные блоки",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
         Text("Нет подключённых профилей этой комплектации.",style=MaterialTheme.typography.bodySmall)
     }else{
         // Browsing is available offline; only the individual read controls
         // retain the original adapter/operation admission.
-        WorkshopDisclosure("Отдельные блоки · "+choices.size,blocksOpen){blocksOpen=!blocksOpen}
+        if(inlineIndex)WorkshopDisclosure("Отдельные блоки · "+choices.size,blocksOpen){blocksOpen=!blocksOpen}
         if(!enabled)Text("Подключите адаптер для чтения отдельных блоков.",style=MaterialTheme.typography.bodySmall)
     }
     if(blocksOpen)for((id,title) in choices){
