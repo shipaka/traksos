@@ -24,6 +24,7 @@ internal data class AutocomJournalStats(val rows:List<AutocomJournalRow>,val fil
     val interrupted=rows.count{it.incomplete}
     val journalLimited=rows.count{it.journalLimitReached}
     val unconfirmedCloses=rows.count{it.closeUnconfirmed}
+    val noEcuData=rows.count{it.openedMs!=null && it.outcome=="SPP_NO_ECU_DATA" && it.mode!="link"}
     val failedAfterOpening=attempts.count{it.openedMs!=null&&it.outcome=="FAILED"}
     val medianConnectMs:Long?=attempts.mapNotNull{it.openedMs}.sorted().let{if(it.isEmpty())null else if(it.size%2==1)it[it.size/2] else it[it.size/2-1]+(it[it.size/2]-it[it.size/2-1])/2}
     fun csv():String=buildString{
@@ -31,7 +32,7 @@ internal data class AutocomJournalStats(val rows:List<AutocomJournalRow>,val fil
         rows.forEach{r->append(listOf(r.startedAt,r.mode,r.openedMs?:"",r.durationMs?:"",r.outcome?:if(r.active)"ACTIVE" else "INCOMPLETE",r.active,r.closeUnconfirmed,r.capturedRxBytes,r.attemptedTxBytes,r.rxLimitReached,r.incomplete,r.journalLimitReached).joinToString(",")).append('\n')}
     }
     companion object{
-        private val start=Regex("START UTC_EPOCH_MS=([0-9]{1,19}) MODE=(link|identity|metadata|passive|j1939bench|j1939pilot|mp3snapshot|scaniaS6|knorrTebs|wabcoTebs|addressedblocked)")
+        private val start=Regex("START UTC_EPOCH_MS=([0-9]{1,19}) MODE=(link|identity|metadata|passive|j1939bench|j1939pilot|mp3snapshot|scaniaS6|knorrTebs|wabcoTebs|btBench|addressedblocked)")
         private val timed=Regex("([0-9]{1,19}) (EVENT|TX_ATTEMPT|RX|END) (.+)")
         private val opened=Regex("([0-9]{1,19}) EVENT SPP_CONNECTED")
         private val end=Regex("([0-9]{1,19}) END ([A-Z0-9_]{1,64})(?: (.*))?")
@@ -104,6 +105,7 @@ internal data class AutocomJournalStats(val rows:List<AutocomJournalRow>,val fil
                     if(finish!=null)return null
                     finish=e.groupValues[1].toLongOrNull()?:return null
                     outcome=e.groupValues[2]
+                    if(outcome=="SPP_NO_ECU_DATA" && (open==null || h.groupValues[2]=="link"))return null
                     if(h.groupValues[2]=="link"&&outcome in setOf("SPP_CONNECTED","SPP_PASSIVE")&&open==null)return null
                     // Machine-generated terminal prefix, never arbitrary free
                     // text matching. A journal-limit terminal can prepend its

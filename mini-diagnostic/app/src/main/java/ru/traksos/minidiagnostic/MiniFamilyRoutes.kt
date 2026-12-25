@@ -47,10 +47,11 @@ internal class MiniFamilyRoutes {
         if(tx && prior!=null && (prior.chain!=null || prior.requestedMid!=null) && (frame<=(prior.lastFrame ?: -1) ||
             us-(prior.lastTime ?: us) !in 0L..10_000_000L))boundary(device)
         val state=devices.getOrPut(device){State()}
+        val exactTrailerTimeoutClose=tx && state.pending?.cmd=="*606T" && state.iso.acceptsTimeoutClose(line)
         state.iso.feed(tx,line,frame,us)?.let { if(observed.size<128)observed.add("USB $device · $it") }
         if(tx){
             if(state.pending!=null){
-                if(state.pending?.cmd=="*606T" && line=="*607"){
+                if(state.pending?.cmd=="*606T" && (line=="*607" || exactTrailerTimeoutClose)){
                     state.chain=null
                     state.pending=Tx(line,frame,us)
                     return

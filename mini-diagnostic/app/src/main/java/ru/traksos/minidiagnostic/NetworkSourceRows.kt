@@ -22,9 +22,9 @@ internal fun networkSourceRows(ref:CdpJ1939ReferenceReport,stored:Boolean,transp
         val reply=replies.single()
         val unresolved=reply.unresolvedRecords
         if(unresolved>0)return "распознано кодов ${reply.codes.size}, не разобрано $unresolved · частично"
-        // A two-byte lamp report, padding, or an active lamp with an empty
-        // record is not a confirmed zero (including stored DTC memory).
-        val sourceComplete=j1939CompleteSourceList(reply)
+        // DM1 zero contradicts an ON lamp. DM2 lamp state is current,
+        // not evidence of a previously-active code. Same rule as journal.
+        val sourceComplete=j1939CompleteSourceList(reply,read)
         if(!sourceComplete || !complete || (data as? CdpJ1939Reply.Data)?.noDataSegments!=0)
             return if(reply.codes.isEmpty()) "не подтверждено" else "кодов ${reply.codes.size} (частично)"
         return "кодов ${reply.codes.size}"
@@ -32,7 +32,7 @@ internal fun networkSourceRows(ref:CdpJ1939ReferenceReport,stored:Boolean,transp
     fun coverage(read:CdpEmissionRead,reply:CdpJ1939Reply?):String {
         if(reply !is CdpJ1939Reply.Data) return "${read.name} · ${status(read,reply)} · число ошибок неизвестно"
         val groups=reply.ecus.groupBy { it.source }
-        val full=groups.values.count { it.size==1 && j1939CompleteSourceList(it.single()) }
+        val full=groups.values.count { it.size==1 && j1939CompleteSourceList(it.single(),read) }
         val absent=sources.count { it !in groups }
         val allObservedComplete=groups.isNotEmpty() && full==groups.size && absent==0 &&
             reply.noDataSegments==0 && complete

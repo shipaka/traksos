@@ -49,10 +49,11 @@ internal object CdpRecordedSelection {
                     else->out.add("HeavyDuty · подготовка не подтверждена")
                 }
             } else if(tx=="*652_9_8") {
-                val selected=if(!overlap && at(i-3,true)==null && at(i-2,true)=="*650" && rx(i-1)=="1")
+                val linked=!overlap && at(i-3,true)==null && at(i-2,true)=="*650" && rx(i-1)=="1"
+                val selected=if(linked)
                     rx(i+1)?.let(CdpHeavyDutyDetection::selection) as? CdpHeavyDutyDecision.Detected else null
                 if(selected==null) {
-                    out.add("HeavyDuty · нет однозначного результата выбора")
+                    out.add(if(linked && rx(i+1)=="1")"HeavyDuty · выбор принят адаптером, название протокола не получено" else "HeavyDuty · нет однозначного результата выбора")
                     continue
                 }
                 val p=selected.protocol
@@ -64,6 +65,8 @@ internal object CdpRecordedSelection {
                 }
                 out.add("HeavyDuty · $family · CAN ${p.idBits} бит · "+
                     (p.bitrateKbps?.let{"$it кбит/с"}?:"скорость не указана"))
+            } else if(tx=="*652" && !overlap && at(i-2,true)=="*650" && rx(i-1)=="1" && rx(i+1)=="1"){
+                out.add("HeavyDuty · отдельный выбор 652 принят адаптером, название протокола не получено")
             } else {
                 val route=CdpJ1939Route.entries.find{it.initCommand==tx}?:continue
                 val status=when(if(overlap)null else rx(i+1)){

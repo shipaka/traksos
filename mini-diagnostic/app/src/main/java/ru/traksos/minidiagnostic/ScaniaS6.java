@@ -128,6 +128,8 @@ final class ScaniaS6 {
     interface Progress {
         void starting(String address);
         void closed(String address);
+        // Forward only exact no-data marker, never an identity payload.
+        default void noData(String address) {}
     }
     static void scan(String only,Link link,Sink sink){scan(only,link,null,sink);}
     static void scan(String only,Link link,Progress progress,Sink sink){
@@ -148,6 +150,7 @@ final class ScaniaS6 {
             }
             expect(opened,"*256");
             String first=link.ask("*608_1A_80");
+            if("*255".equals(first) && progress!=null)progress.noData(addr);
             boolean identified=hasIdentity(first);
             boolean known=identified && match(i,first);
             boolean valid=identified;
@@ -167,7 +170,12 @@ final class ScaniaS6 {
             int checks=(i==0 || i==1 || i==5)?2:1;
             for(int n=0;n<checks && valid;n++)
                 valid=link.ask("*203").matches("\\*1 [0-9]{4}");
-            List<String> codes=valid?decode(link.ask("*608_17_FF_FF")):null;
+            List<String> codes=null;
+            if(valid){
+                String response=link.ask("*608_17_FF_FF");
+                if("*255".equals(response) && progress!=null)progress.noData(addr);
+                codes=decode(response);
+            }
             String label=known ? TITLE[i] : "ЭБУ "+addr+(identified?" · другая версия":" · нет идентификации");
             if(known && valid) label=ScaniaRecordedIdentity.label(addr,first,label);
             sink.result(addr,label,codes,identified);

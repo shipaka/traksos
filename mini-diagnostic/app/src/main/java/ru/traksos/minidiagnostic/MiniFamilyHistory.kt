@@ -3,7 +3,7 @@ package ru.traksos.minidiagnostic
 /** Decode only a local, single-session recording. The readers below receive
  * a memory-only link that matches requests to actual confirmed transmissions. */
 internal object MiniFamilyHistory {
-    private val header=Regex("START UTC_EPOCH_MS=[0-9]{1,19} MODE=(scaniaS6|knorrTebs|wabcoTebs)")
+    private val header=Regex("START UTC_EPOCH_MS=[0-9]{1,19} MODE=(scaniaS6|knorrTebs|wabcoTebs|btBench)")
     private val byteText=Regex("[0-9A-Fa-f]{2}")
 
     private fun ascii(hex:String):String {
@@ -23,6 +23,8 @@ internal object MiniFamilyHistory {
         private var position=0
         var info=false
         var target:String?=null
+        var btProfile:CdpBtBenchProfile?=null
+        var isolatedConfirmed=false
         var terminal=""
         var vehicle=""
         var valid=false
@@ -53,6 +55,10 @@ internal object MiniFamilyHistory {
                 val data=fields[2]
                 when(fields[1]){
                     "EVENT" -> when(data){
+                        "BT_BENCH_ISOLATED_CONFIRMED" -> {
+                            require(mode=="btBench" && !isolatedConfirmed && !connected && request==null && frames.isEmpty())
+                            isolatedConfirmed=true
+                        }
                         "KNORR_IDENTIFY_ONLY" -> {
                             require(mode=="knorrTebs" && !info && frames.isEmpty() && request==null)
                             info=true
@@ -62,6 +68,10 @@ internal object MiniFamilyHistory {
                         "SPP_DISCONNECTED","TX_FAILED" -> error("interrupted")
                         else -> {
                             require(data.matches(Regex("[A-Z0-9_]{1,64}")))
+                            if(data.startsWith("BT_BENCH_PROFILE_")){
+                                require(mode=="btBench" && isolatedConfirmed && !connected && btProfile==null && request==null && frames.isEmpty())
+                                btProfile=CdpBtBenchProfile.entries.singleOrNull{data=="BT_BENCH_PROFILE_"+it.name} ?: error("unknown bench profile")
+                            }
                             if(data.startsWith("S6_TARGET_")){
                                 val address=data.removePrefix("S6_TARGET_")
                                 require(mode=="scaniaS6" && connected && target==null && request==null && frames.isEmpty() && ScaniaS6.acceptsAddress(address))
@@ -74,8 +84,8 @@ internal object MiniFamilyHistory {
                         val cmd=ascii(data)
                         // The recorded trailer check can go straight to close
                         // after 35 s without bytes. Never infer a reply or an ECU.
-                        if(mode=="wabcoTebs" && request=="*606T" && sent && response.isEmpty() &&
-                            cmd=="*607\r" && time-sentAt>=35_000L){
+                        if((mode=="wabcoTebs" || (mode=="btBench" && btProfile?.next=="*606T")) && request=="*606T" && sent && response.isEmpty() &&
+                            cmd==(if(mode=="btBench")btProfile?.closing+"\r" else "*607\r") && time-sentAt>=35_000L){
                             frames.add("*606T" to "")
                             request=null
                             sent=false
@@ -116,17 +126,25 @@ internal object MiniFamilyHistory {
             ?: return listOf("Некорректная запись","Ожидался один сеанс.")
         val record=Recording(mode)
         runCatching { record.read(lines) }
+        if(mode=="btBench"){
+            val profile=record.btProfile
+            if(profile==null || !record.isolatedConfirmed)return listOf("Bluetooth · стенд","Выбор изолированного профиля не подтверждён.")
+            val result=runCatching{CdpBluetoothBenchCheck.run(profile,true,{cmd,_->record.next(cmd)})}.getOrNull()
+            val full=record.connected && record.valid && record.consumed && log.endsWith("\n") &&
+                result!=null && record.terminal==result.outcome.name
+            return if(full)result!!.lines(profile) else listOf(profile.title,"Изолированная проверка не подтверждена полностью. Ошибки не запрашивались; результат ЭБУ неизвестен.")
+        }
         if(mode=="wabcoTebs"){
             val review=TrailerLinkReview()
             val result=runCatching { review.run { cmd->record.next(cmd) } }.getOrNull()
             val full=record.connected && record.valid && record.consumed && log.endsWith("\n") &&
-                (record.terminal=="FAILED" || (result=="TRANSPORT_ACK" && record.terminal=="SPP_CONNECTED"))
+                (record.terminal=="FAILED" || (result in setOf("NO_FRAME","REFUSED","UNCLASSIFIED") && record.terminal=="SPP_NO_ECU_DATA") || (result=="TRANSPORT_ACK" && record.terminal=="SPP_CONNECTED"))
             val detail=when {
                 record.terminal=="CANCELLED" -> "Проверка отменена"
                 result==null && record.connected && record.consumed -> review.interrupted()
                 !full -> "Обмен не подтверждён полностью"
                 result=="TRANSPORT_ACK" -> "Адаптер подтвердил обмен. Марка блока не установлена."
-                result=="NO_FRAME" -> "За 35 секунд ответ не записан"
+                result=="NO_FRAME" -> "За 35 секунд ответ не записан; адаптер подтвердил закрытие. Это не ноль ошибок."
                 result=="REFUSED" -> "Получен отказ"
                 result=="UNCLASSIFIED" -> "Получены данные без подтверждения блока"
                 result=="BUSY" -> "Адаптер занят"
@@ -142,8 +160,14 @@ internal object MiniFamilyHistory {
         val name=if(mode=="scaniaS6")"Scania" else "Knorr TEBS"
         val complete=if(mode=="scaniaS6"){
             val blocks=mutableListOf<Triple<String,List<String>?,Boolean>>()
+            val noData=mutableSetOf<String>()
+            val closed=mutableSetOf<String>()
             val replayed=runCatching {
-                ScaniaS6.scan(record.target,{record.next(it)}){id,title,codes,identified->
+                ScaniaS6.scan(record.target,{record.next(it)},object:ScaniaS6.Progress{
+                    override fun starting(address:String){}
+                    override fun noData(address:String){noData.add(address)}
+                    override fun closed(address:String){closed.add(address)}
+                }){id,title,codes,identified->
                     blocks.add(Triple(if(title.startsWith("ЭБУ "))title else "$id · $title",codes,identified))
                 }
             }.isSuccess
@@ -160,7 +184,8 @@ internal object MiniFamilyHistory {
                 }
                 output.add("$label · $note")
             }
-            done
+            if(noData.isNotEmpty())output.add("Адаптер вернул *255 · адресов ${noData.size}; данные ЭБУ не получены, это не ноль ошибок.")
+            done || (record.connected && log.endsWith("\n") && record.valid && record.consumed && replayed && record.terminal=="SPP_NO_ECU_DATA" && noData.isNotEmpty() && noData==closed && blocks.size==closed.size)
         }else{
             val values=mutableListOf<Int>()
             var variant=false

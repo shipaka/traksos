@@ -75,6 +75,11 @@ internal object CdpContextualExchange {
             return result(if(opening||closing)CdpExchangeMeaning.SESSION_REPLY else CdpExchangeMeaning.UNKNOWN)
         }
         val fields=rx.drop(1).split(' ')
+        // Exact preparation/selection ACKs from the isolated bench: no protocol name.
+        if(tx in setOf("*650","*652","*652_9_8") && rx=="*1")return result(CdpExchangeMeaning.SESSION_REPLY,
+            "Подготовка/выбор приняты адаптером; протокол и DTC не определены")
+        if(tx=="*607_01_20" && rx=="*1")return result(CdpExchangeMeaning.SESSION_REPLY,
+            "Ответ на отдельный вариант завершения; не равнозначен 607 вне этого контекста")
         val sid=addressed?.service() ?: request.matchEntire(tx)?.groupValues?.get(1)?.toInt(16)
         if(fields.firstOrNull()=="127" && sid!=null){
             val values=fields.map{byte(it)?:return result(CdpExchangeMeaning.UNKNOWN)}

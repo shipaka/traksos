@@ -7,8 +7,8 @@ class MiniAllModelsCoverageTest {
     @Test fun registryPreservesEverySourceRowAndOriginalSelections(){
         assertEquals(1213,MiniTruckRegistry.observed.sumOf{it.families.size})
         assertEquals(111,MiniTruckRegistry.observed.size)
-        assertEquals(2080,TruckCatalog.sourceModels.sumOf{it.families.size})
-        assertEquals(2129,TruckCatalog.candidates.sumOf{it.families.size})
+        assertEquals(2085,TruckCatalog.sourceModels.sumOf{it.families.size})
+        assertEquals(2134,TruckCatalog.candidates.sumOf{it.families.size})
         val direct=setOf("65111 · штатный OBD J1939 напрямую","Компас 5 · штатный OBD J1939 напрямую")
         val kamaz=TruckCatalog.candidates.single{it.maker=="КамАЗ"}
         assertEquals(direct,kamaz.families.filter{it.endsWith(" · штатный OBD J1939 напрямую")}.toSet())

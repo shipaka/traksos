@@ -36,7 +36,7 @@ class LiveNetworkGroupsTest {
     }
     @Test fun bothMemoryTypesNeverSummarizePartialAsZero(){
         val zero=data("0A 00 FF 00 00 00 00")
-        for (raw in listOf("0A 00 FF", "0A 00 FF FF FF FF FF", "0A 01 FF 00 00 00 00",
+        for (raw in listOf("0A 00 FF", "0A 00 FF FF FF FF FF",
                 "0A 00 FF 6E 00 03 82", "0A 00 FF 00 00 00 00&#")) {
             for ((dm1,dm2) in listOf(data(raw) to zero,zero to data(raw))) {
                 val rows=networkSourceRows(report(dm1,dm2),true,true)
@@ -46,6 +46,18 @@ class LiveNetworkGroupsTest {
                 assertTrue(raw,affected.contains("не подтверждено")||affected.contains("частично"))
                 assertTrue(rows.any{it.contains("чтение не полностью подтверждено")})
             }
+        }
+    }
+    @Test fun currentLampDistinguishesActiveAndStoredZero(){
+        val zero=data("0A 00 FF 00 00 00 00")
+        for (shift in 0..6 step 2){
+            val lamp=(1 shl shift).toString(16).padStart(2,'0')
+            val lit=data("0A $lamp FF 00 00 00 00")
+            val active=networkSourceRows(report(lit,zero),true,true)
+            assertTrue(active.any{it.contains("DM1 не подтверждено · DM2 кодов 0")})
+            val stored=networkSourceRows(report(zero,lit),true,true)
+            assertTrue(stored.any{it.contains("DM1 кодов 0 · DM2 кодов 0")})
+            assertTrue(stored.count{it.contains("только ответившие адреса")}==2)
         }
     }
     @Test fun missingResponseReasonsAreIndependent(){

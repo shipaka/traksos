@@ -76,6 +76,7 @@ internal fun MiniJournalStatistics(journal:AutocomLocalJournal,count:Int,generat
                     }
                 }
                 Text("Обрывы после открытия: ${s.drops} · отменено до открытия: ${s.cancelled}",style=MaterialTheme.typography.bodySmall)
+                if(s.noEcuData>0)Text("Связь с адаптером есть, данных ЭБУ нет: ${s.noEcuData}",style=MaterialTheme.typography.bodySmall)
                 if(s.failedAfterOpening>0)Text("Ошибок после открытия SPP: ${s.failedAfterOpening}",color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall)
                 if(s.unconfirmedCloses>0)Text("Сеансы без подтверждения закрытия сокета: ${s.unconfirmedCloses}",color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall)
                 if(s.interrupted>0)Text("Записи без окончания (неактивные): ${s.interrupted}",color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall)
