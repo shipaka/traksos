@@ -178,6 +178,65 @@ def reveal(label, *, exact=False):
         time.sleep(.5)
     raise RuntimeError(f"Unable to reveal scroll target {label!r}")
 
+QUICK_TRUCK_SEARCH = "Найти грузовик по модели"
+
+
+def quick_truck_search_action(root):
+    """Choose one small viewport-relative step on the normal vehicle screen.
+
+    The SAE entry increased this scroll layout. A long fling can jump over
+    the existing quick-search button; the lower vehicle tiles prove that we
+    have passed it. Never swipe another app, a dialog or a different catalog.
+    """
+    selected = largest_app_scroll_viewport(root)
+    if selected is None:
+        return None
+    viewport, (left, top, right, bottom) = selected
+    app_labels = {value for node in viewport.iter("node")
+                  if node.get("package") == PACKAGE and point(node)
+                  for value in (node.get("text"), node.get("content-desc")) if value}
+    position = exact_action_point(root, QUICK_TRUCK_SEARCH)
+    if (QUICK_TRUCK_SEARCH in app_labels and position is not None and
+            left < position[0] < right and top < position[1] < bottom):
+        return ("ready", *position)
+    if QUICK_TRUCK_SEARCH in app_labels:
+        # A visible but disabled/ambiguous control is a failure, not a tap.
+        return None
+    lower = {"Тягач / грузовик", "1. Марка грузовика", "2. Модель / семейство",
+             "3. Год выпуска", "Читать машину"}
+    upper = {"Выберите технику", "Способ диагностики",
+             "Поиск ответивших блоков на явно подтверждённых линиях, без выбора машины."}
+    if not app_labels.intersection(lower | upper):
+        return None
+    span = bottom-top
+    if span < 24 or right-left < 24:
+        return None
+    # Slow, overlapping 22% steps avoid Compose fling skipping a small tile.
+    x, center = (left+right)//2, (top+bottom)//2
+    step = max(4, span*22//100)
+    start, end = center+step//2, center-step//2
+    if app_labels.intersection(lower):
+        start, end = end, start
+    return ("swipe", x, start, end)
+
+
+def reveal_quick_truck_search(*, click=False):
+    for attempt in range(13):
+        root, raw = hierarchy()
+        action = quick_truck_search_action(root)
+        if not action:
+            raise RuntimeError("Vehicle quick-search not safely actionable")
+        if action[0] == "ready":
+            if click:
+                adb("shell", "input", "tap", str(action[1]), str(action[2]))
+            return root, raw
+        if attempt < 12:
+            _, x, start, end = action
+            adb("shell", "input", "swipe", str(x), str(start), str(x), str(end), "650")
+            time.sleep(.5)
+    raise RuntimeError("Unable to reveal vehicle quick-search action")
+
+
 def tap(label, *, exact=False):
     root, _ = reveal(label, exact=exact)
     if exact:
@@ -353,12 +412,13 @@ def main():
         back()
         wait_for("Выберите технику")
         # Plain vehicle selection must not offer technical actions before pairing.
-        tap("Найти грузовик по модели")
+        reveal_quick_truck_search(click=True)
         tap("Марка или модель")
         adb("shell", "input", "text", "TGX")
         wait_for("MAN · TGX")
         tap("MAN · TGX")
-        wait_for("Выберите технику")
+        # The vehicle scroll position survives closing the model dialog.
+        reveal_quick_truck_search()
         tap("Выбрать год")
         tap("2023")
         hidden = ("Выбрать блок", "Записать ограничение", "Справочник CAN",
@@ -371,13 +431,14 @@ def main():
         wait_for("Выберите технику")
         # Offline only. Search by model, verify the exact selection and exercise
         # the system card without pairing a device or starting a CAN session.
-        tap("Найти грузовик по модели")
+        reveal_quick_truck_search(click=True)
         completed.append(save(output, "11a-quick-selection", "Поиск грузовика", "Марка или модель"))
         tap("Марка или модель")
         adb("shell", "input", "text", "HD78")
         completed.append(save(output, "11b-search-hd78", "Hyundai · HD78"))
         tap("Hyundai · HD78")
-        wait_for("Выберите технику")
+        # The vehicle scroll position survives closing the model dialog.
+        reveal_quick_truck_search()
         tap("Выбрать год")
         wait_for("Год выпуска", "2023")
         tap("2023", exact=True)

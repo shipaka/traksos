@@ -137,5 +137,65 @@ class ExactActionTests(unittest.TestCase):
         self.assertIsNone(ui.exact_action_point(self.tree()[0], "Читать машину"))
 
 
+class VehicleQuickSearchTests(unittest.TestCase):
+    # These viewport dimensions and anchor texts are from exact-head
+    # Android35 visual artifact 17828899228 (11-vehicle/failure XML).
+    def tree(self, *, lower=False, ready=False, enabled=True, duplicate=False, foreign=False):
+        pkg = "com.android.systemui" if foreign else ui.PACKAGE
+        titles = ["Тягач / грузовик", "1. Марка грузовика", "Читать машину"] if lower else [
+            "Выберите технику", "Способ диагностики", "SAE J1939 · без марки и модели"]
+        nodes = "".join(f'<node package="{pkg}" text="{title}" bounds="[48,480][970,564]"/>'
+                        for title in titles)
+        button = (f'<node package="{pkg}" clickable="true" enabled="{str(enabled).lower()}" bounds="[48,1200][1032,1350]">'
+                  f'<node package="{pkg}" text="{ui.QUICK_TRUCK_SEARCH}" bounds="[215,1240][865,1310]"/></node>')
+        if ready:
+            nodes += button * (2 if duplicate else 1)
+        raw = (f'<hierarchy><node scrollable="true" package="{pkg}" bounds="[0,276][1080,1650]">'
+               + nodes + '</node></hierarchy>').encode()
+        return ET.fromstring(raw), raw
+
+    def test_slow_overlap_and_reverse_after_overshoot(self):
+        top, bottom, target = self.tree(), self.tree(lower=True), self.tree(ready=True)
+        with patch.object(ui, "hierarchy", side_effect=[top,bottom,target]), \
+             patch.object(ui, "adb") as adb, patch.object(ui.time, "sleep"):
+            self.assertEqual(ui.reveal_quick_truck_search(click=True)[1],target[1])
+        self.assertEqual(adb.call_args_list, [
+            call("shell", "input", "swipe", "540", "1114", "540", "812", "650"),
+            call("shell", "input", "swipe", "540", "812", "540", "1114", "650"),
+            call("shell", "input", "tap", "540", "1275")])
+
+    def test_generic_brand_screen_does_not_look_like_vehicle_picker(self):
+        raw = (f'<hierarchy><node scrollable="true" package="{ui.PACKAGE}" bounds="[0,448][1080,1824]">'
+               f'<node package="{ui.PACKAGE}" text="Марка грузовика" bounds="[48,663][629,759]"/>'
+               f'<node package="{ui.PACKAGE}" text="SAE J1939 · без марки и модели" bounds="[216,831][864,891]"/>'
+               '</node></hierarchy>').encode()
+        with patch.object(ui,"hierarchy",return_value=(ET.fromstring(raw),raw)), patch.object(ui,"adb") as adb:
+            with self.assertRaisesRegex(RuntimeError, "not safely actionable"):
+                ui.reveal_quick_truck_search(click=True)
+            adb.assert_not_called()
+
+    def test_return_from_dialog_requires_control_but_does_not_click(self):
+        target = self.tree(ready=True)
+        with patch.object(ui, "hierarchy", return_value=target), patch.object(ui,"adb") as adb:
+            self.assertEqual(ui.reveal_quick_truck_search()[1],target[1])
+        adb.assert_not_called()
+
+    def test_disabled_duplicate_foreign_do_not_swipe_or_tap(self):
+        for state in [self.tree(ready=True,enabled=False), self.tree(ready=True,duplicate=True),
+                      self.tree(foreign=True)]:
+            with patch.object(ui,"hierarchy",return_value=state), patch.object(ui,"adb") as adb:
+                with self.assertRaisesRegex(RuntimeError, "not safely actionable"):
+                    ui.reveal_quick_truck_search(click=True)
+                adb.assert_not_called()
+
+    def test_missing_target_stays_bounded(self):
+        with patch.object(ui,"hierarchy",return_value=self.tree()) as h, \
+             patch.object(ui,"adb") as adb, patch.object(ui.time,"sleep"):
+            with self.assertRaisesRegex(RuntimeError, "Unable to reveal"):
+                ui.reveal_quick_truck_search(click=True)
+        self.assertEqual(h.call_count,13)
+        self.assertEqual(adb.call_count,12)
+
+
 if __name__ == "__main__":
     unittest.main()
