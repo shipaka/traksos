@@ -31,6 +31,8 @@ object LegacyTrailerReferenceExport {
         types.map { (code,label) -> field(edition,"display_fault_type_only",code,label,source) }
 
     fun rows():List<TruckReferenceExportRow> = buildList {
+        addAll(lookupRows(DisplayReferenceEdition.HALDEX_ITCM_9A_US_2020,listOf("9A")))
+        addAll(lookupRows(DisplayReferenceEdition.WABCO_IABS_4005004300_TABS0047,listOf("SPN 64 FMI 5")))
         addAll(lookupRows(DisplayReferenceEdition.HALDEX_GEN1_2005,HaldexEarlyReference.exportKeys()))
         addAll(lookupRows(DisplayReferenceEdition.HALDEX_GEN2_INFO1,HaldexExpandedReference.gen2ExportKeys()))
         addAll(lookupRows(DisplayReferenceEdition.HALDEX_GEN3_INFO1,LegacyDisplayReference.exportKeys()))

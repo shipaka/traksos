@@ -15,7 +15,21 @@ internal object MiniFaultPresentation {
         else -> SAFE
     }
     fun j1939(spn:Int?,fmi:Int,system:TruckSystem?=null,status:String="Статус не установлен"):MiniFaultHelp{
-        val label=spn?.takeIf{it in 0..524287}?.let(TruckStandardReference::spn)
+        // J1939-73 Sep 2006 Appendix F: 520192..524287 proprietary.
+        // Jul 2013 §5.7.1.9 expands it to 516096..524287; without
+        // an ECU revision, do not claim a standard interpretation in that band.
+        // 0 is not a named standard parameter here; all-ones is unavailable
+        // per the existing conservative J1939DtcRecordBits decoder.
+        val label=spn?.takeIf{it in 1..516095}?.let(TruckStandardReference::spn)
+        val title=label?.let{ if(TruckOemSpnReference.has(spn)) "$it (название из OEM-источника)" else it } ?: when(spn){
+            null -> "Параметр не расшифрован (номер SPN не определён)"
+            0 -> "Параметр не расшифрован (SPN 0; назначение не подтверждено)"
+            524287 -> "Параметр не расшифрован (SPN недоступен)"
+            in 516096..520191 -> "Параметр может быть фирменным; нужна редакция SAE и расшифровка производителя ЭБУ"
+            in 520192..524286 -> "Фирменный SPN; нужна расшифровка производителя ЭБУ"
+            in 1..516095 -> "Параметр не расшифрован в общем справочнике"
+            else -> "Параметр не расшифрован (SPN вне допустимого диапазона)"
+        }
         val mode=TruckStandardReference.j1939Fmi(fmi)
         val plain=if(label==null || mode==null) UNKNOWN else when(fmi){
             0,1,15,16,17,18 -> "Блок сообщил, что измеряемое значение вышло за допустимый диапазон. Это не доказывает неисправность самого датчика."
@@ -26,9 +40,9 @@ internal object MiniFaultPresentation {
             else -> UNKNOWN
         }
         val safetySystem=system?:TruckSystem.UNKNOWN
-        val source=spn?.let{TruckSpnExtension.note(it)}
+        val source=spn?.takeIf{label!=null}?.let{TruckSpnExtension.note(it)}
         return MiniFaultHelp("SPN "+(spn?.toString()?:"не определён")+" / FMI "+fmi,
-            label?:"Параметр не расшифрован",TruckStandardReference.j1939FmiDisplay(fmi)?:"Характер неисправности не расшифрован",
+            title,TruckStandardReference.j1939FmiDisplay(fmi)?:"Характер неисправности не расшифрован",
             plain,next(safetySystem),source,status)
     }
     fun unknown(code:String,status:String,system:TruckSystem?=null,meaning:String="Точная расшифровка для этого ЭБУ пока не найдена.")=

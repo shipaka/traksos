@@ -81,4 +81,42 @@ class J1939FaultRowsTest {
             check(lines.any{it.startsWith("SPN 110 FMI 3 OC 2")})
         }
     }
+    @Test fun genericLiveReportShowsSameReferenceForDm1AndDm2WithoutLosingRawOrder() {
+        val codes=listOf(CdpJ1939DtcCandidate(100,5,2),CdpJ1939DtcCandidate(500000,20,null),
+            CdpJ1939DtcCandidate(516096,21,1),CdpJ1939DtcCandidate(520192,22,3),
+            CdpJ1939DtcCandidate(0,3,1),CdpJ1939DtcCandidate(524287,31,1),
+            CdpJ1939DtcCandidate(100,5,2))
+        val reply=CdpJ1939Reply.Data(listOf(CdpJ1939EcuReply(1,emptyList(),codes,0)),0)
+        for (read in listOf(CdpEmissionRead.DM1,CdpEmissionRead.DM2)) {
+            val rows=j1939FaultRows(read,reply,false)
+            check(rows.first().contains("сеанс не подтверждён"))
+            val raw=rows.filter{it.startsWith("SPN ")}
+            check(raw==codes.map{"SPN ${it.spn} FMI ${it.fmi} OC ${it.occurrences?:"?"} (кандидат)"})
+            val help=rows.filter{it.startsWith("Справка SPN/FMI (не диагноз):")}
+            check(help.size==codes.size)
+            for ((code, line) in codes.zip(help)) {
+                val card=MiniFaultPresentation.j1939(code.spn,code.fmi)
+                check(card.title in line && card.meaning in line)
+            }
+            check(help[0].contains("масла") && help[0].contains("обрыв"))
+            check(help[1].contains("общем справочнике") && help[1].contains("редакция SAE для ЭБУ неизвестна"))
+            check(help[2].contains("может быть фирменным"))
+            check(help[3].contains("производителя ЭБУ") && help[3].contains("Зарезервировано SAE"))
+            check(help[4].contains("SPN 0") && help[5].contains("SPN недоступен"))
+            check(help.last()==help.first())
+            for ((candidate, note) in raw.zip(help)) {
+                // Adjacent raw/reference pair, including repeated candidates.
+                check(rows.windowed(2).any{it[0]==candidate&&it[1]==note})
+            }
+        }
+    }
+    @Test fun zeroAndPartialRecordsDoNotInventReferenceRows() {
+        for(read in listOf(CdpEmissionRead.DM1,CdpEmissionRead.DM2)) {
+            val zero=j1939FaultRows(read,data("0A 00 FF 00 00 00 00 FF FF"))
+            check(zero.none{it.startsWith("Справка SPN/FMI")})
+            val partial=j1939FaultRows(read,data("0A 00 FF 01 00 03 80"))
+            check(partial.none{it.startsWith("Справка SPN/FMI")})
+            check(partial.first().contains("отсутствие ошибок не подтверждено"))
+        }
+    }
 }

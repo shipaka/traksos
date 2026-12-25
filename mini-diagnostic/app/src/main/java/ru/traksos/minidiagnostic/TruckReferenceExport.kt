@@ -151,6 +151,9 @@ object TruckReferenceExport {
                 BulletinFamily.YUCHAI_CE108_REFERENCE,
                 BulletinFamily.YUCHAI_DELPHI_REFERENCE,
                 BulletinFamily.YUCHAI_ECI_REFERENCE -> "manufacturer_dtc_spn_fmi"
+                BulletinFamily.DETROIT_DT12_DDC_SVC_0140_2017, BulletinFamily.HINO_L_2022_24_WABCO_807 -> "manufacturer_spn_fmi"
+                BulletinFamily.FUSO_FE_FG_EEC_C1006210, BulletinFamily.FUSO_FE_FG_DUONIC_C1005630 -> "manufacturer_display_pair"
+                BulletinFamily.DTNA_MERITOR_WABCO_ESC_FL809 -> "manufacturer_sid_fmi"
                 else -> "literal"
             }
     fun rows(): List<TruckReferenceExportRow> {
