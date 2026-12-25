@@ -312,10 +312,49 @@ def tap(label, *, exact=False):
     _, _, (x, y) = sorted(candidates)[0]
     adb("shell", "input", "tap", str(x), str(y))
 
+def selected_vehicle_action(root, expected, year):
+    """Resolve an already selected vehicle or one safe scroll to its read button.
+
+    A selected title can be clipped at the bottom of the normal ScrollView
+    while the year control is visible and the read button is below the fold.
+    Never treat instructions containing the read label as a clickable button.
+    """
+    def visible(node, label):
+        return (node.get("package") == PACKAGE and point(node) and
+                label in (node.get("text"), node.get("content-desc")))
+
+    summary = [node for node in root.iter("node") if visible(node, expected)]
+    year_pos = exact_action_point(root, year)
+    if (len(summary) != 1 or year_pos is None or
+            exact_clickable_enabled(root, year) is not True):
+        return None
+    if (exact_clickable_enabled(root, "Читать машину") is True and
+            exact_action_point(root, "Читать машину") is not None):
+        return ("ready",)
+    # A visible but non-actionable read button is not a scrolling problem.
+    if any(visible(node, "Читать машину") for node in root.iter("node")):
+        return None
+    selected = largest_app_scroll_viewport(root)
+    if not selected:
+        return None
+    viewport, (left, top, right, bottom) = selected
+    viewport_nodes = list(viewport.iter("node"))
+    if (summary[0] not in viewport_nodes or not any(visible(n, year) for n in viewport_nodes) or
+            not left < year_pos[0] < right or not top < year_pos[1] < bottom):
+        return None
+    span = bottom-top
+    if span < 24 or right-left < 24:
+        return None
+    x, center = (left+right)//2, (top+bottom)//2
+    step = max(4, span*22//100)
+    return ("swipe", x, center+step//2, center-step//2)
+
+
 def choose_vehicle_variant_if_shown(make, model, year):
     # Some exact search choices share a series; never substitute their sibling.
     expected = f"{make} · {model} · {year}"
     deadline = time.monotonic() + 35
+    scrolls = 0
     while time.monotonic() < deadline:
         root, _ = hierarchy()
         labels = [node.get("text", "") for node in root.iter("node") if node.get("package") == PACKAGE]
@@ -323,17 +362,20 @@ def choose_vehicle_variant_if_shown(make, model, year):
             reveal(model, exact=True)
             tap(model, exact=True)
             return
-        # A long catalog keeps its scroll position; the top heading may be off-screen.
-        # Accept the exact resolved selection and actual enabled controls instead.
-        if (labels.count(expected) == 1 and
-                exact_action_point(root, year) is not None and
-                exact_action_point(root, "Читать машину") is not None):
+        action = selected_vehicle_action(root, expected, year)
+        if action and action[0] == "ready":
             return
-        if "Выберите технику" in labels:
+        if action and action[0] == "swipe":
+            if scrolls == 4:
+                break
+            _, x, start, end = action
+            adb("shell", "input", "swipe", str(x), str(start), str(x), str(end), "650")
+            scrolls += 1
+        elif "Выберите технику" in labels and not any(
+                re.fullmatch(r"[^·]+ · [^·]+ · [0-9]{4}", label) for label in labels):
             return  # the next exact screen assertion still verifies make/model/year
         time.sleep(.5)
     raise RuntimeError(f"Vehicle year did not resolve to a selection for {model!r}")
-
 
 def back():
     adb("shell", "input", "keyevent", "4")

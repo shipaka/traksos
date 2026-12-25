@@ -796,6 +796,7 @@ def catalog_master(evidence, door_title):
     finally:
         adb("shell","cmd","connectivity","airplane-mode","disable")
     wait_default_network("online")
+    restore_fixture_reverse_after_radio(evidence,"catalog-online")
     back()
     wait_for("База ошибок")
     back()
@@ -824,6 +825,51 @@ def wait_default_network(expected, attempts=12):
         if attempt+1<attempts:
             time.sleep(.8)
     raise RuntimeError(f"Android test network did not stabilize as {expected}")
+
+
+# This reverse listener exists only in the disposable native HTTPS fixture.
+# A radio transition can lose its ADB transport even when Android reports
+# a default network. Do not repair the app, repeat an HTTP request, or accept
+# a different local/remote binding as equivalent.
+FIXTURE_REVERSE_PORT="tcp:18443"
+
+def fixture_reverse_state(output):
+    """Parse only the exact fixture mapping; malformed or duplicate is unsafe."""
+    matches=[]
+    for line in output.splitlines():
+        fields=line.split()
+        if not fields:
+            continue
+        if len(fields) not in (2,3):
+            return "ambiguous"
+        local,remote=fields[-2:]
+        if local==FIXTURE_REVERSE_PORT:
+            matches.append(remote)
+    if not matches:
+        return "missing"
+    if matches==[FIXTURE_REVERSE_PORT]:
+        return "exact"
+    return "ambiguous"
+
+def inspect_fixture_reverse():
+    return fixture_reverse_state(adb("reverse","--list",timeout=8).decode(errors="replace"))
+
+def require_fixture_reverse():
+    if inspect_fixture_reverse()!="exact":
+        raise RuntimeError("Native HTTPS fixture reverse listener absent or ambiguous")
+
+def restore_fixture_reverse_after_radio(evidence,phase):
+    """Only call after verified network restoration; repair missing test binding once."""
+    before=inspect_fixture_reverse()
+    after=before
+    if before=="missing":
+        adb("reverse","--no-rebind",FIXTURE_REVERSE_PORT,FIXTURE_REVERSE_PORT,timeout=8)
+        after=inspect_fixture_reverse()
+    # Persist only state, not emulator serials, keys or other mappings.
+    with (evidence/"fixture-reverse-events.jsonl").open("a",encoding="utf-8") as fp:
+        fp.write(json.dumps({"phase":phase,"before":before,"after":after})+"\n")
+    if after!="exact":
+        raise RuntimeError("Native HTTPS fixture reverse listener did not recover exactly")
 
 ZOOM_OPEN="Увеличить схему"
 ZOOM_TITLE="Увеличенная схема"
@@ -964,6 +1010,7 @@ def prove_offline(evidence):
         adb("shell","cmd","connectivity","airplane-mode","disable")
     # The separate driver scenario must not be satisfied by a broken network.
     wait_default_network("online")
+    restore_fixture_reverse_after_radio(evidence,"reader-online")
 
 def main():
     devices=[s.split() for s in adb("devices").decode().splitlines()[1:] if s.strip()]
@@ -984,6 +1031,7 @@ def main():
         field("Actros MP4","Модель из ТехБазы",evidence)
         field("A16","ЭБУ, например A16",evidence)
         field("40F0E3","Точный код",evidence)
+        require_fixture_reverse()
         tap_live_fault_action()
         save_loaded(evidence,"master-fault-exact",DOOR_VECTOR)
         field("A99","ЭБУ, например A16",evidence)
