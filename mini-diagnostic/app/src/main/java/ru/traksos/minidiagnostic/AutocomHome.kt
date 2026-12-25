@@ -3084,23 +3084,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                         Text("Повторить · машина и кабель те же")
                     }
                 }
-                val engineAnnotationContext=MiniScaniaEngineChoice.context(truck,vehicleAlias,
-                    scan.rows.singleOrNull{it.id==scan.focus},benchState.epoch.toLong())
-                // State is confined to this engine result and is discarded on leaving
-                // it, changing vehicles, or starting a new diagnostic session.
-                if(engineAnnotationContext!=null && !scan.showingPrevious){
-                    var annotation by remember(engineAnnotationContext){mutableStateOf<MiniScaniaEngineAnnotation?>(null)}
-                    var enginePicker by remember(engineAnnotationContext){mutableStateOf(false)}
-                    val variant=MiniScaniaEngineChoice.selected(engineAnnotationContext,annotation)
-                    OutlinedButton(onClick={enginePicker=true},enabled=!busy&&!journalExporting&&!parameterRecording,
-                        modifier=Modifier.fillMaxWidth()){
-                        Text("Вариант двигателя · "+variant.title)
-                    }
-                    Text("Укажите по маркировке или подтверждённым данным. Примеры из записей не подтверждают комплектацию выбранного года. Выбор не меняет чтение или расшифровку без точного номера ЭБУ.",
-                        style=MaterialTheme.typography.bodySmall)
-                    if(enginePicker)MiniSelectionDialog("Вариант двигателя · справочно",MiniScaniaEngineChoice.options,variant,
-                        {it.title},{chosen->annotation=MiniScaniaEngineAnnotation(engineAnnotationContext,chosen);enginePicker=false},{enginePicker=false})
-                }
+                MiniScaniaEngineSelector(truck,vehicleAlias,scan.rows,scan.focus,benchState.epoch.toLong(),
+                    scan.showingPrevious,!busy&&!journalExporting&&!parameterRecording)
                 MiniScanPanel(scan.rows,if(readBranch==MiniReadBranch.NETWORK)emptyList() else truck.addressedProfiles(),scan.focus,scan.started,busy,
                     scanReady&&!lastVehicleSaving&&!journalExporting&&!parameterRecording,scan.notice,
                     {ownerAction(if(it==null)"BACK_TO_BLOCKS" else "OPEN_BLOCK");scan.parameterReport="";scan.focus=it},{profile->
