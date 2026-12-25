@@ -113,6 +113,18 @@ async function run(width,height){
   assert.ok(keepsCardOnZoom,'zoom must not close the selected card');
   assert.equal(await link.getAttribute('href'),'#/explore/sto/'+second.id);
   const retry=dialog.getByRole('button',{name:'Повторить загрузку карты',exact:true});
+  // Emulate the 131px wrapped retry footer observed on the hosted 568×320
+  // landscape browser, independently of local browser/font wrapping.
+  if(width===568&&height===320){
+    await p.addStyleTag({content:'.tr-network-viewport[data-basemap-warning="true"] .tr-network-attribution{box-sizing:border-box;min-height:131px}'});
+    stage='measured-landscape-retry-footer';
+    await p.waitForFunction(()=>{
+      const area=document.querySelector('.tr-network-viewport'),footer=document.querySelector('.tr-network-attribution');
+      if(!area||!footer)return false;
+      const measured=footer.getBoundingClientRect().height;
+      return measured>=131&&parseFloat(getComputedStyle(area).getPropertyValue('--tr-network-footer-height'))===Math.ceil(measured);
+    });
+  }
   stage='card-above-retry-footer';
   await p.waitForFunction(()=>{
     const footer=document.querySelector('.tr-network-attribution');
@@ -121,6 +133,14 @@ async function run(width,height){
     const b=footer.getBoundingClientRect(),a=panel.getBoundingClientRect();
     return a.bottom<=b.top+1;
   });
+  if(width===568&&height===320){
+    const geometry=await card.evaluate(e=>{
+      const r=e.getBoundingClientRect(),footer=e.parentElement.querySelector('.tr-network-attribution').getBoundingClientRect();
+      return {cardHeight:r.height,cardBottom:r.bottom,footerTop:footer.top,footerHeight:footer.height,scrollHeight:e.scrollHeight,overflowY:getComputedStyle(e).overflowY};
+    });
+    assert.ok(geometry.cardHeight>=44&&geometry.footerHeight>=131&&geometry.cardBottom<=geometry.footerTop+1);
+    assert.ok(geometry.scrollHeight>geometry.cardHeight&&geometry.overflowY==='auto','short card remains independently scrollable');
+  }
   stage='retry-hit-target';
   assert.ok(await retry.evaluate(e=>{const r=e.getBoundingClientRect();const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return hit===e||e.contains(hit);}),width+'x'+height+' retry must be clickable with card open');
   await retry.click();

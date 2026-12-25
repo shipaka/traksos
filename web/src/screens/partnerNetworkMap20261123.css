@@ -219,6 +219,12 @@
   max-height:max(44px,calc(100% - var(--tr-network-footer-height,108px) - 23px));
   touch-action:pan-y;
 }
+@media(max-height:420px){
+  .tr-network-viewport[data-basemap-warning="true"] .tr-network-partner{
+    top:4px;
+    max-height:max(44px,calc(100% - var(--tr-network-footer-height,108px) - 8px));
+  }
+}
 .tr-network-attribution:has(.tr-network-feed-partial){z-index:7}
 
 /* The retry/footer is above the directory in stacking order so recovery stays
