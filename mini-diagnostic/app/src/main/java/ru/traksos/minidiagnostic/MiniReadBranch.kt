@@ -7,7 +7,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -17,7 +16,7 @@ import androidx.compose.ui.unit.dp
 internal enum class MiniReadBranch(val title:String,val detail:String) {
     AUTO("Автоматически","Фирменный профиль или подтверждённая сеть"),
     OEM("Фирменное чтение","Ошибки доступных блоков по профилям производителя"),
-    NETWORK("J1939","Ошибки ответивших блоков на подтверждённых сетях");
+    NETWORK("SAE J1939","Ошибки ответивших блоков на подтверждённых сетях");
 
     fun permits(plan:MiniAutoRead):Boolean=when(plan){
         is MiniAutoRead.Blocked -> true
@@ -157,86 +156,45 @@ internal enum class MiniReadCatalogPage {
     }
 }
 
-@Composable
-private fun MiniReadTiles(items:List<String>,subtitle:(String)->String={""},available:(String)->Boolean={true},choose:(String)->Unit){
-    val columns=if(LocalDensity.current.fontScale>1.3f)1 else 2
-    for(chunk in items.chunked(columns)){
-        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(8.dp)){
-            for(item in chunk){
-                OutlinedCard(onClick={choose(item)},enabled=available(item),modifier=Modifier.weight(1f).fillMaxHeight()){
-                    Column(Modifier.fillMaxWidth().heightIn(min=64.dp).padding(10.dp),
-                        verticalArrangement=Arrangement.spacedBy(4.dp),horizontalAlignment=Alignment.CenterHorizontally){
-                        Text(item,fontWeight=FontWeight.SemiBold,textAlign=androidx.compose.ui.text.style.TextAlign.Center,
-                            color=if(available(item))MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha=.45f))
-                        val note=subtitle(item)
-                        if(note.isNotBlank())Text(note,style=MaterialTheme.typography.bodySmall,textAlign=androidx.compose.ui.text.style.TextAlign.Center)
-                    }
-                }
-            }
-            repeat(columns-chunk.size){Spacer(Modifier.weight(1f))}
-        }
-    }
-}
-
-/** Browse independently of the current vehicle. Only a year choice commits
- * metadata; it never begins a diagnostic session. */
+/** Browse independently of the current vehicle; exact model/year selection
+ * commits metadata only, never begins a diagnostic session. */
 @Composable
 internal fun MiniReadCatalog(branch:MiniReadBranch,close:()->Unit,onGeneric:(()->Unit)?=null,select:(MiniSelectedRead)->Unit){
     var showSpecialEquipment by rememberSaveable(branch){mutableStateOf(false)}
-    var page by rememberSaveable(branch){mutableStateOf(MiniReadCatalogPage.BRAND)}
     var make by rememberSaveable(branch){mutableStateOf<String?>(null)}
-    var model by rememberSaveable(branch){mutableStateOf<String?>(null)}
     val maker=TruckCatalog.candidates.firstOrNull{it.maker==make}
-    var query by remember(page,make,model){mutableStateOf("")}
-    var limit by remember(page,query,make,model){mutableIntStateOf(32)}
-    fun previous(){val parent=page.previous();if(parent==null)close() else page=parent}
-    MiniFullscreenDialog(branch.title,{previous()},showConnection=true){
-        key(page,make,model){
-            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
-                verticalArrangement=Arrangement.spacedBy(8.dp)){
-                TextButton(onClick={previous()}){Text("‹ Назад")}
-                Text(when(page){MiniReadCatalogPage.BRAND->"Марка грузовика";MiniReadCatalogPage.MODEL->"Модель · "+make.orEmpty();MiniReadCatalogPage.YEAR->"Год выпуска · "+model.orEmpty()},style=MaterialTheme.typography.headlineSmall)
-                when(page){
-                    MiniReadCatalogPage.BRAND -> {
-                        if(branch!=MiniReadBranch.OEM)onGeneric?.let{open->
-                            OutlinedButton(onClick=open,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){
-                                Text(MiniGenericJ1939.title)
-                            }
+    var query by remember{mutableStateOf("")}
+    var limit by remember(query){mutableIntStateOf(32)}
+    if(maker!=null){
+        MiniSeriesSelectionDialog(maker,branch,onClose={make=null}){model,year->
+            // Commit the original catalog key, not the presentation group.
+            MiniSelectedRead.truck(VehicleKind.TRUCK,maker,model,year,null)?.let(select)
+        }
+    }else MiniFullscreenDialog(branch.title,close,showConnection=true){
+        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement=Arrangement.spacedBy(8.dp)){
+            TextButton(onClick=close){Text("‹ Назад")}
+            Text("Марка грузовика",style=MaterialTheme.typography.headlineSmall)
+            if(branch!=MiniReadBranch.OEM)onGeneric?.let{open->
+                OutlinedButton(onClick=open,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text(MiniGenericJ1939.title)}
+            }
+            if(branch!=MiniReadBranch.OEM)OutlinedButton(onClick={showSpecialEquipment=true},modifier=Modifier.fillMaxWidth()){Text("Справка: спецтехника")}
+            OutlinedTextField(query,{query=it.take(60)},singleLine=true,modifier=Modifier.fillMaxWidth(),label={Text("Поиск марки")})
+            val rows=TruckCatalog.candidates.filter{miniMakeTerms(it.maker).contains(query.trim(),ignoreCase=true)}
+            val eligible=remember(rows,branch){rows.associate{it.maker to miniCatalogMakeAvailable(branch,it)}}
+            val ordered=rows.sortedByDescending{eligible[it.maker]==true}
+            ordered.take(limit).forEach{item->
+                OutlinedCard(onClick={make=item.maker},enabled=eligible[item.maker]==true,modifier=Modifier.fillMaxWidth()){
+                    Row(Modifier.fillMaxWidth().heightIn(min=52.dp).padding(horizontal=14.dp,vertical=9.dp),verticalAlignment=Alignment.CenterVertically){
+                        Column(Modifier.weight(1f)){
+                            Text(item.maker,fontWeight=FontWeight.SemiBold)
+                            Text(if(eligible[item.maker]!=true)"Пока нет подключения" else if(branch==MiniReadBranch.NETWORK && item.maker=="Scania")"SAE · эксперимент, сверить схему" else if(branch==MiniReadBranch.NETWORK)"Подключение / пилотные профили" else "Есть профиль подключения",style=MaterialTheme.typography.bodySmall)
                         }
-                        if(branch!=MiniReadBranch.OEM)OutlinedButton(onClick={showSpecialEquipment=true},modifier=Modifier.fillMaxWidth()){Text("Справка: спецтехника")}
-                        OutlinedTextField(query,{query=it.take(60)},singleLine=true,modifier=Modifier.fillMaxWidth(),label={Text("Поиск марки")})
-                        val rows=TruckCatalog.candidates.filter{it.maker.contains(query.trim(),ignoreCase=true)}
-                        val eligible=remember(rows,branch){rows.associate{it.maker to miniCatalogMakeAvailable(branch,it)}}
-                        val ordered=rows.sortedByDescending{eligible[it.maker]==true}
-                        MiniReadTiles(ordered.take(limit).map{it.maker},subtitle={name->
-                            if(eligible[name]==true)"Есть профиль подключения" else "Пока нет подключения"
-                        },available={eligible[it]==true}){name->make=name;model=null;page=MiniReadCatalogPage.MODEL}
-                        if(ordered.size>limit)OutlinedButton(onClick={limit+=32},modifier=Modifier.fillMaxWidth()){Text("Ещё марки")}
-                    }
-                    MiniReadCatalogPage.MODEL -> {
-                        OutlinedTextField(query,{query=it.take(80)},singleLine=true,modifier=Modifier.fillMaxWidth(),label={Text("Поиск модели")})
-                        val rows=maker?.families.orEmpty().filter{it.contains(query.trim(),ignoreCase=true)}
-                        val eligible=remember(rows,make,branch){rows.associateWith{miniCatalogModelAvailable(branch,make.orEmpty(),it)}}
-                        val ordered=rows.sortedByDescending{eligible[it]==true}
-                        MiniReadTiles(ordered.take(limit),subtitle={name->
-                            if(branch==MiniReadBranch.NETWORK && MiniPilotJ1939.pilot(make,name))"Пилот · проверить комплектацию"
-                            else if(eligible[name]==true)"Есть профиль"
-                            else if(branch==MiniReadBranch.NETWORK)MiniPilotJ1939.reference(make,name) ?: "Пока нет подключения"
-                            else "Пока нет подключения"
-                        },available={eligible[it]==true}){name->model=name;page=MiniReadCatalogPage.YEAR}
-                        if(ordered.size>limit)OutlinedButton(onClick={limit+=32},modifier=Modifier.fillMaxWidth()){Text("Ещё модели")}
-                    }
-                    MiniReadCatalogPage.YEAR -> {
-                        val years=MiniReadModels.years(make,model)
-                        MiniReadTiles(years.map{it.toString()},subtitle={year->
-                            if(branch==MiniReadBranch.OEM)MiniOemCoverageIndex.status(make.orEmpty(),model.orEmpty(),year.toInt()).label
-                            else if(MiniPilotJ1939.pilot(make,model) && MiniNetworkCoverageIndex.status(make.orEmpty(),model.orEmpty(),year.toInt())==MiniNetworkCoverage.CONFIRM)
-                                "Пилот · подтвердить комплектацию и кабель"
-                            else MiniNetworkCoverageIndex.status(make.orEmpty(),model.orEmpty(),year.toInt()).label
-                        },available={miniCatalogYearAvailable(branch,make.orEmpty(),model.orEmpty(),it.toInt())}){year->MiniSelectedRead.truck(VehicleKind.TRUCK,maker,model,year.toInt(),null)?.let(select)}
+                        Text(if(eligible[item.maker]==true)"›" else "—")
                     }
                 }
             }
+            if(ordered.size>limit)OutlinedButton(onClick={limit+=32},modifier=Modifier.fillMaxWidth()){Text("Ещё марки")}
         }
     }
     if(showSpecialEquipment)MiniSpecialEquipmentDialog{showSpecialEquipment=false}
@@ -303,6 +261,7 @@ internal object MiniNetworkCoverageIndex {
     fun status(make:String,model:String,year:Int):MiniNetworkCoverage{
         val vehicle=MiniSelectedRead.truck(VehicleKind.TRUCK,TruckCandidate(make,listOf(model)),model,year,null)
             ?: return MiniNetworkCoverage.UNBOUND
+        if(vehicle.make=="Scania")return if(MiniSelectedSae.scania(vehicle))MiniNetworkCoverage.CONFIRM else MiniNetworkCoverage.UNBOUND
         if(MiniReadModels.routes(vehicle).isNotEmpty())return MiniNetworkCoverage.BOUND
         if(MiniAdditionalJ1939.requiresConfirmedDirect(vehicle) || MiniIncompleteProfiles.alternative(vehicle)!=null || MiniFirstRead.hasVariant(vehicle) ||
             MiniDocumentedRoute.offer(vehicle)!=null || MiniNinePinRead.offer(vehicle,false)!=null ||
@@ -313,7 +272,7 @@ internal object MiniNetworkCoverageIndex {
 
     // Only the makes represented by the existing documented route families
     // are eligible; generic manual-line selection never establishes a binding.
-    private val eligibleMakes=setOf("Volvo","Renault Trucks","Mack","КамАЗ","MAN","Freightliner",
+    private val eligibleMakes=setOf("Scania","Volvo","Renault Trucks","Mack","КамАЗ","MAN","Freightliner",
         "Kenworth","Peterbilt","International","Shacman","ГАЗ","Isuzu","Урал","FAW","SITRAK")
     private val known by lazy {
         TruckCatalog.candidates.filter{it.maker in eligibleMakes}.associate{make->

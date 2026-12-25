@@ -202,7 +202,7 @@ def quick_truck_search_action(root):
     if QUICK_TRUCK_SEARCH in app_labels:
         # A visible but disabled/ambiguous control is a failure, not a tap.
         return None
-    lower = {"Тягач / грузовик", "1. Марка грузовика", "2. Модель / семейство",
+    lower = {"Тягач / грузовик", "1. Марка грузовика", "2. Модель / семейство", "2. Серия / модель",
              "3. Год выпуска", "Читать машину"}
     upper = {"Выберите технику", "Способ диагностики",
              "Поиск ответивших блоков на явно подтверждённых линиях, без выбора машины."}
@@ -258,6 +258,22 @@ def tap(label, *, exact=False):
         raise RuntimeError(f"No visible tap target: {label}")
     _, _, (x, y) = sorted(candidates)[0]
     adb("shell", "input", "tap", str(x), str(y))
+
+def choose_vehicle_variant_if_shown(model):
+    # Some exact search choices share a series; never substitute their sibling.
+    deadline = time.monotonic() + 35
+    while time.monotonic() < deadline:
+        root, _ = hierarchy()
+        labels = [node.get("text", "") for node in root.iter("node") if node.get("package") == PACKAGE]
+        if any(label.startswith("Комплектация · ") for label in labels):
+            reveal(model, exact=True)
+            tap(model, exact=True)
+            return
+        if "Выберите технику" in labels:
+            return
+        time.sleep(.5)
+    raise RuntimeError(f"Vehicle year did not resolve to a selection for {model!r}")
+
 
 def back():
     adb("shell", "input", "keyevent", "4")
@@ -414,15 +430,49 @@ def main():
         tap("Фирменное чтение")
         completed.append(save(output, "11-oem-brands", "Марка грузовика", "Поиск марки", "Scania"))
         tap("Scania")
-        completed.append(save(output, "11-oem-models", "Модель · Scania", "Поиск модели"))
-        back()
-        wait_for("Марка грузовика")
-        back()
+        completed.append(save(output, "11-oem-models", "Модель / серия · Scania", "Поиск серии или модели"))
+        reveal("G-серия", exact=True)
+        tap("G-серия", exact=True)
+        wait_for("Год выпуска · G-серия", "2023")
+        root, _ = hierarchy()
+        if exact_action_point(root, "2023") is not None:
+            raise RuntimeError("Unsupported OEM Scania G 2023 year must remain inactive")
+        reveal("2011", exact=True)
+        tap("2011", exact=True)
+        completed.append(save(output, "11-oem-scania-g-variants", "Комплектация · G-серия / 2011", "Выберите точную модель"))
+        reveal("G", exact=True)
+        tap("G", exact=True)
         wait_for("Выберите технику")
-        tap("J1939")
+        reveal("Читать машину", exact=True)
+        completed.append(save(output, "11-oem-scania-g-exact", "Scania · G · 2011", "Читать машину",
+                              exact_labels=("Scania · G · 2011",), enabled_actions=("2011", "Читать машину")))
+        back()
+        wait_for("Выбрать машину")
+        tap("Выбрать машину")
+        wait_for("Выберите технику")
+        tap("Автоматически")
+        tap("SAE J1939",exact=True)
         completed.append(save(output, "11-j1939-brands", "Марка грузовика", "Поиск марки", "Volvo"))
-        back()
+        reveal("Scania", exact=True)
+        tap("Scania", exact=True)
+        reveal("G-серия", exact=True)
+        tap("G-серия", exact=True)
+        reveal("2011", exact=True)
+        tap("2011", exact=True)
+        completed.append(save(output, "11-sae-scania-g-variants", "Комплектация · G-серия / 2011", "Эксперимент · подтвердить схему и кабель"))
+        reveal("G", exact=True)
+        tap("G", exact=True)
         wait_for("Выберите технику")
+        reveal("Читать машину", exact=True)
+        completed.append(save(output, "11-sae-scania-g-exact", "Scania · G · 2011", "Читать машину",
+                              exact_labels=("Scania · G · 2011",), enabled_actions=("2011", "Читать машину")))
+        reveal("Scania · SAE J1939 отдельно")
+        completed.append(save(output, "11-sae-scania-g-route", "Scania · SAE J1939 отдельно", "Фирменное чтение и SAE J1939 независимы"))
+        back()
+        wait_for("Выбрать машину")
+        tap("Выбрать машину")
+        wait_for("Выберите технику")
+        tap("Автоматически")
         # Plain vehicle selection must not offer technical actions before pairing.
         reveal_quick_truck_search(click=True)
         tap("Марка или модель")
@@ -434,6 +484,7 @@ def main():
         tap("Выбрать год")
         wait_for("Год выпуска","2023")
         tap("2023",exact=True)
+        choose_vehicle_variant_if_shown("TGX")
         hidden = ("Выбрать блок", "Записать ограничение", "Справочник CAN",
                   "Настроить подключение машины", "Ошибок нет", "Справочники и поиск ЭБУ")
         reveal("Читать машину",exact=True)
@@ -457,6 +508,7 @@ def main():
         tap("Выбрать год")
         wait_for("Год выпуска", "2023")
         tap("2023", exact=True)
+        choose_vehicle_variant_if_shown("HD78")
         reveal("Читать машину", exact=True)
         completed.append(save(output, "11c-vehicle-actions", "Hyundai · HD78 · 2023", "Читать машину",
                               forbidden=hidden,exact_labels=("Hyundai · HD78 · 2023",),

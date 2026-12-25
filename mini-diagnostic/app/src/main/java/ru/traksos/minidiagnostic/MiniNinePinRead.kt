@@ -7,6 +7,7 @@ internal sealed class MiniNinePinRead(val vehicle:MiniSelectedRead) {
     abstract val refusal:String
     protected abstract val routes:List<CdpJ1939Route>
     val lineCount get()=routes.size
+    val candidateLines get()=routes.toList()
     abstract fun events():List<String>
     private var pending=true
 
