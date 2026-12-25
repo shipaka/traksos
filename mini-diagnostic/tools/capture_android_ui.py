@@ -312,8 +312,9 @@ def tap(label, *, exact=False):
     _, _, (x, y) = sorted(candidates)[0]
     adb("shell", "input", "tap", str(x), str(y))
 
-def choose_vehicle_variant_if_shown(model):
+def choose_vehicle_variant_if_shown(make, model, year):
     # Some exact search choices share a series; never substitute their sibling.
+    expected = f"{make} · {model} · {year}"
     deadline = time.monotonic() + 35
     while time.monotonic() < deadline:
         root, _ = hierarchy()
@@ -322,8 +323,14 @@ def choose_vehicle_variant_if_shown(model):
             reveal(model, exact=True)
             tap(model, exact=True)
             return
-        if "Выберите технику" in labels:
+        # A long catalog keeps its scroll position; the top heading may be off-screen.
+        # Accept the exact resolved selection and actual enabled controls instead.
+        if (labels.count(expected) == 1 and
+                exact_action_point(root, year) is not None and
+                exact_action_point(root, "Читать машину") is not None):
             return
+        if "Выберите технику" in labels:
+            return  # the next exact screen assertion still verifies make/model/year
         time.sleep(.5)
     raise RuntimeError(f"Vehicle year did not resolve to a selection for {model!r}")
 
@@ -535,7 +542,7 @@ def main():
         tap("Выбрать год")
         wait_for("Год выпуска","2023")
         tap("2023",exact=True)
-        choose_vehicle_variant_if_shown("TGX")
+        choose_vehicle_variant_if_shown("MAN", "TGX", "2023")
         hidden = ("Выбрать блок", "Записать ограничение", "Справочник CAN",
                   "Настроить подключение машины", "Ошибок нет", "Справочники и поиск ЭБУ")
         reveal("Читать машину",exact=True)
@@ -559,7 +566,7 @@ def main():
         tap("Выбрать год")
         wait_for("Год выпуска", "2023")
         tap("2023", exact=True)
-        choose_vehicle_variant_if_shown("HD78")
+        choose_vehicle_variant_if_shown("Hyundai", "HD78", "2023")
         reveal("Читать машину", exact=True)
         completed.append(save(output, "11c-vehicle-actions", "Hyundai · HD78 · 2023", "Читать машину",
                               forbidden=hidden,exact_labels=("Hyundai · HD78 · 2023",),

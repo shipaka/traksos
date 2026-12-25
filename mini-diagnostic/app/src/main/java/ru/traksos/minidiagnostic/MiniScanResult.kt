@@ -4,7 +4,8 @@ data class MiniScanBlock(
     val id:String, val title:String, val codes:List<String>, val complete:Boolean,
     val refused:Boolean=false, val linkOnly:Boolean=false, val responded:Boolean=complete || codes.isNotEmpty(),
     val networkSystem:TruckSystem?=null, val faultSpns:Set<Int> = emptySet(),
-    val activeResult:String?=null, val storedResult:String?=null, val readNote:String?=null
+    val activeResult:String?=null, val storedResult:String?=null, val readNote:String?=null,
+    val oemReference:String?=null
 ) {
     val summary get()=when {
         refused -> "Отказ в чтении"

@@ -265,3 +265,24 @@ class CatalogYearScrollTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class VehicleVariantResolutionTest(unittest.TestCase):
+    def tree(self, label="MAN · TGX · 2023", *, enabled=True, pkg=ui.PACKAGE):
+        raw = f'<hierarchy><node package="{pkg}" text="{label}" bounds="[48,1458][393,1518]"/>'
+        for text, y in (("2023", 1284), ("Читать машину", 1548)):
+            raw += (f'<node package="{pkg}" clickable="true" enabled="{str(enabled).lower()}" bounds="[48,{y}][1032,{y+100}]">'
+                    f'<node package="{pkg}" text="{text}" bounds="[384,{y+10}][697,{y+70}]"/></node>')
+        raw += '</hierarchy>'
+        return ET.fromstring(raw),raw.encode()
+
+    def test_scrolled_selected_vehicle_stops_without_top_heading(self):
+        with patch.object(ui, "hierarchy", return_value=self.tree()), patch.object(ui, "tap") as tap:
+            ui.choose_vehicle_variant_if_shown("MAN", "TGX", "2023")
+            tap.assert_not_called()
+
+    def test_sibling_disabled_foreign_not_accepted(self):
+        for state in (self.tree("MAN · TGS · 2023"), self.tree(enabled=False), self.tree(pkg="android")):
+            with patch.object(ui, "hierarchy", return_value=state), patch.object(ui.time, "monotonic", side_effect=[0, 0, 36]), patch.object(ui.time, "sleep"):
+                with self.assertRaisesRegex(RuntimeError, "did not resolve"):
+                    ui.choose_vehicle_variant_if_shown("MAN", "TGX", "2023")
