@@ -1,0 +1,143 @@
+make	selector_keys	OEM_OFFER	SAE_PROFILE	SAE_CONDITIONAL	SOURCE_ONLY	UNKNOWN
+Agrale	1	0	0	0	0	1
+Albach	1	0	0	0	0	1
+Alexander Dennis	1	0	0	0	0	1
+Am General	1	0	0	0	0	1
+Ambertruck	4	0	0	0	0	4
+Austin	2	0	0	0	0	2
+Avia	10	0	0	0	5	5
+BAW	6	0	0	0	3	3
+BMC	5	0	0	0	0	5
+BYD	1	0	0	0	0	1
+Bedford	14	0	0	0	0	14
+Beiben	12	0	0	0	2	10
+Bucher	2	0	0	0	0	2
+Caterpillar	3	0	0	0	0	3
+Changan	2	0	0	0	0	2
+Chenglong	1	0	0	0	1	0
+Chevrolet	39	0	0	0	0	39
+Chrysler	1	0	0	0	0	1
+Citroën	2	0	0	0	0	2
+DAF	71	0	0	0	9	62
+Daewoo	5	0	0	0	0	5
+Daimler	2	0	0	0	0	2
+Daimlerchrysler	3	0	0	0	0	3
+Dayun	2	0	0	0	2	0
+De Soto	1	0	0	0	0	1
+Demag	7	0	0	0	0	7
+Dennis Eagle	2	0	0	0	0	2
+Dodge	16	0	0	0	0	16
+Dongfeng	30	0	0	0	2	28
+Eder Gmbh	1	0	0	0	0	1
+Erf	2	0	0	0	0	2
+Etalmobil	1	0	0	0	0	1
+FAW	21	0	0	2	2	17
+Faun	1	0	0	0	0	1
+Faun Umwelttechnik	1	0	0	0	0	1
+Fiat	18	0	0	0	0	18
+Foden	3	0	0	0	0	3
+Ford	41	0	0	0	0	41
+Ford Trucks	8	0	0	0	2	6
+Fordson	1	0	0	0	0	1
+Forland	3	0	0	0	0	3
+Foton	37	0	0	0	4	33
+Freightliner	10	0	0	2	0	8
+GMC	11	0	0	0	0	11
+Ginaf	3	0	0	0	0	3
+Grove	1	0	0	0	0	1
+HOWO	19	0	0	0	0	19
+Haller Benelux	1	0	0	0	0	1
+Hanomag	1	0	0	0	0	1
+Hino	25	0	0	0	3	22
+Hongyan	1	0	0	0	1	0
+Hummer	3	0	0	0	0	3
+Hydrema	1	0	0	0	0	1
+Hyundai	27	0	0	0	0	27
+IVECO	99	0	0	0	5	94
+International	22	0	0	10	0	12
+Isuzu	60	0	0	2	13	45
+JAC	28	0	0	0	10	18
+JBC	2	0	0	0	0	2
+JCB	7	0	0	0	0	7
+JMC	8	0	0	0	3	5
+Kenworth	47	0	0	3	0	44
+Kia	5	0	0	0	0	5
+Krismar	2	0	0	0	0	2
+LDV	2	0	0	0	0	2
+Lamar	1	0	0	0	0	1
+Land Rover	4	0	0	0	0	4
+Leyland	4	0	0	0	0	4
+Leyland Daf	5	0	0	0	0	5
+Liebherr	5	0	0	0	0	5
+Lincoln	1	0	0	0	0	1
+MAN	43	0	0	0	5	38
+Mack	27	0	2	10	0	15
+Magirus-Deutz	1	0	0	0	0	1
+Maxus	4	0	0	0	0	4
+Mazda	3	0	0	0	0	3
+Mecalac	3	0	0	0	0	3
+Mercedes-Benz	248	1	0	0	13	234
+Mitsubishi	1	0	0	0	0	1
+Mitsubishi Fuso	17	0	0	0	0	17
+Monza	2	0	0	0	0	2
+Multicar	1	0	0	0	0	1
+Nissan	11	0	0	0	0	11
+Opel	2	0	0	0	0	2
+P & H	1	0	0	0	0	1
+Pegaso	1	0	0	0	0	1
+Peterbilt	5	0	0	3	0	2
+Peugeot	3	0	0	0	0	3
+Ram	6	0	0	0	0	6
+Renault Trucks	45	0	4	4	0	37
+SDAC	8	0	0	0	0	8
+SITRAK	14	0	0	1	2	11
+SRM Shineray	4	0	0	0	0	4
+Sany	1	0	0	0	0	1
+Saurer	1	0	0	0	0	1
+Saxas	2	0	0	0	0	2
+Scania	343	70	0	0	4	269
+Scania-Vabis	7	0	0	0	0	7
+Schmidt	1	0	0	0	0	1
+Schwing	2	0	0	0	0	2
+Setra	1	0	0	0	0	1
+Shacman	25	0	0	1	2	22
+Sinotruk	2	0	0	0	0	2
+Sisu	7	0	0	0	0	7
+Sollers	7	0	0	0	0	7
+Spier	1	0	0	0	0	1
+Spierings	4	0	0	0	0	4
+Sterling	3	0	0	0	0	3
+Steyr	2	0	0	0	0	2
+Stx	3	0	0	0	0	3
+Tadano	4	0	0	0	0	4
+Tadano Faun	1	0	0	0	0	1
+Tatra	8	0	0	0	1	7
+Terberg	4	0	0	0	0	4
+Terex	3	0	0	0	0	3
+Tesla	1	0	0	0	0	1
+Thwaites	1	0	0	0	0	1
+Toyota	10	0	0	0	0	10
+Tsd	1	0	0	0	0	1
+Ud	7	0	0	0	0	7
+Vauxhall	1	0	0	0	0	1
+Volkswagen	7	0	0	0	0	7
+Volta Trucks	1	0	0	0	0	1
+Volvo	136	0	25	19	4	88
+Wacker Neuson	3	0	0	0	0	3
+Wecon	1	0	0	0	0	1
+Western Star	13	0	0	0	0	13
+White	1	0	0	0	0	1
+Wvt	1	0	0	0	0	1
+Xcmg	4	0	0	0	3	1
+Yaxing	1	0	0	0	0	1
+Zil	14	0	0	0	0	14
+Zoeller-Kipper	1	0	0	0	0	1
+БАЗ	5	0	0	0	0	5
+Валдай	6	0	0	0	0	6
+ГАЗ	27	0	0	1	4	22
+КамАЗ	89	0	2	2	6	79
+КрАЗ	11	0	0	0	0	11
+МАЗ	83	0	0	0	6	77
+МЗКТ	7	0	0	0	0	7
+УАЗ	5	0	0	0	0	5
+Урал	21	0	0	4	0	17
