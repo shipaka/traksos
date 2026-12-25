@@ -162,8 +162,22 @@ try{await Promise.all([[320,568],[390,844],[568,320],[1440,900]].map(async([widt
   await p.waitForFunction(w=>matchMedia('(min-width: 900px)').matches===(w>=900),from);
   assert.equal(await action.getAttribute('href'),'#/explore/sto/'+north.id);
   assert.equal(await action.evaluate(focused),true);
-  const markerOffset=await dialog.locator('.tr-network-marker').evaluateAll((markers,id)=>{const marker=markers.find(m=>m.getAttribute('aria-label')==='СТО '+id);if(!marker)return null;const surface=marker.parentElement.closest('.tr-network-viewport');return [parseFloat(marker.style.left)-surface.clientWidth/2,parseFloat(marker.style.top)-surface.clientHeight/2];},north.name);
+  // The media query settles before ResizeObserver's React size update may
+  // commit the marker coordinates. Poll the actual selected marker against
+  // the current viewport, retaining the exact original tolerance.
+  const centered=await p.waitForFunction(id=>{
+   const surface=document.querySelector('.tr-network-dialog .tr-network-viewport');
+   const marker=Array.from(surface?.querySelectorAll('.tr-network-marker')??[]).find(m=>m.getAttribute('aria-label')==='СТО '+id);
+   if(!marker)return false;
+   const offset=[parseFloat(marker.style.left)-surface.clientWidth/2,parseFloat(marker.style.top)-surface.clientHeight/2];
+   return offset.every(n=>Math.abs(n)<2)?offset:false;
+  },north.name,{timeout:6000});
+  const markerOffset=await centered.jsonValue();
   assert.ok(markerOffset&&markerOffset.every(n=>Math.abs(n)<2),'selected station stays at map center');
+  assert.equal(await action.getAttribute('href'),'#/explore/sto/'+north.id,'selected station must not change while resize settles');
+  assert.equal(await action.evaluate(focused),true,'resize settling must not steal keyboard focus');
+  assert.equal(await dialog.evaluate(el=>window.__qaMapBeforeResize===el),true,'same map instance survives return resize');
+  assert.equal(loads,requestCount,'return resize must not re-read the map feed');
   if(out)await p.screenshot({path:out+'/partner-after-resize-'+to+'-'+from+'.png'});
   await p.setViewportSize({width:to,height:h});
   await p.waitForFunction(w=>matchMedia('(min-width: 900px)').matches===(w>=900),to);
