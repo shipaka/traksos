@@ -51,9 +51,16 @@ object DemoReports {
             val d=DisplayReferenceLookup.find(e.edition,e.code)
             if(d?.exactPair!=true || d.component==null || d.condition==null) null
             else DemoReportFault(e.code,d.component,d.condition,false,true)
-        }.ifEmpty { synthetic }
-        val faults=candidates.shuffled(random).take(random.nextInt(minOf(2,candidates.size),minOf(3,candidates.size)+1))
-            .mapIndexed { i,f -> f.copy(active=i==0 || random.nextBoolean()) }
+        }
+        // A downgraded/ambiguous manual reference is never promoted merely to
+        // fill a demo. If only one exact example remains, keep that example
+        // and fill the clearly simulated report with explicitly DEMO rows.
+        val sample=when(candidates.size){
+            0 -> synthetic.shuffled(random).take(random.nextInt(2,4))
+            1 -> (candidates+synthetic.shuffled(random).take(random.nextInt(1,3))).shuffled(random)
+            else -> candidates.shuffled(random).take(random.nextInt(2,minOf(3,candidates.size)+1))
+        }
+        val faults=sample.mapIndexed { i,f -> f.copy(active=i==0 || random.nextBoolean()) }
         return DemoReport(id,dateMs,target.id,target.maker,target.model,sampleParts[target.id],
             "DEMO-"+target.id.uppercase(java.util.Locale.ROOT),targetId==null,electrical.canErrors,electrical.supplyMv,electrical.minimumMv,faults)
     }

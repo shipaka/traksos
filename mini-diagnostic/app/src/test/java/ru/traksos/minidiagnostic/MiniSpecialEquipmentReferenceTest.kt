@@ -6,7 +6,7 @@ import org.junit.Test
 class MiniSpecialEquipmentReferenceTest {
     @Test fun exactSourceRowsStayReferenceOnly(){
         val rows=MiniSpecialEquipmentReference.entries
-        assertEquals(19,rows.size)
+        assertEquals(27,rows.size)
         assertEquals(rows.size,rows.map{it.make to it.model}.distinct().size)
         assertTrue(rows.all{it.source.startsWith("https://") && it.scope.isNotBlank()})
         assertTrue(rows.none{it.make.contains("bus",ignoreCase=true)})
@@ -16,7 +16,7 @@ class MiniSpecialEquipmentReferenceTest {
     }
 
     @Test fun searchesExactModelsAndEngineWithoutSelectingTruck(){
-        assertEquals(19,MiniSpecialEquipmentReference.search("").size)
+        assertEquals(27,MiniSpecialEquipmentReference.search("").size)
         assertEquals(1,MiniSpecialEquipmentReference.search("CatERpillar C7.1").size)
         assertEquals(1,MiniSpecialEquipmentReference.search("  perkins 1106D ").size)
         assertEquals(1,MiniSpecialEquipmentReference.search("Develon dx225lc-3").size)

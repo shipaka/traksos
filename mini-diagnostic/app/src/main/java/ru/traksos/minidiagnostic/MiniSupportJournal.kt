@@ -48,10 +48,12 @@ internal class MiniSupportJournal(private val context:Context) {
                 "autocom-events.csv contains a shareable relative timeline without raw payloads or free-form detail. The entire ZIP is not anonymized.\n"+
                 "Owner trace contains screen/context changes and named diagnostic/navigation actions with wall and monotonic time; not keyboard text or every tap; bounded to 512 KiB.\n"+
                 "Raw wire export contains completed sessions; any currently open link is excluded without disconnecting it.\n"+
+                "scania-dtc-redecoded.csv contains derived, scope-checked DTC text for completed local files, no raw identity or alias; activity is unknown. Original wire data is unchanged.\n"+
                 "Reports, gaps and parameters reflect retained local records and their storage limits.\n")
             entry("autocom.txt"){wire.exportCompletedTo(zip)}
             text("autocom-statistics.csv",wire.statistics().csv())
             entry("autocom-events.csv"){MiniSafeWireTimeline.write(zip,wire.readingFiles().asReversed())}
+            entry("scania-dtc-redecoded.csv"){MiniScaniaHistoryExport.write(zip,wire.readingFiles().asReversed())}
             text("android-process-exits.csv",MiniProcessExitReport.collect(context))
             val reports=MiniReportStore(context).read()
             text("imported-reports.txt",reports.getOrNull()?.joinToString("\n\n"){r->

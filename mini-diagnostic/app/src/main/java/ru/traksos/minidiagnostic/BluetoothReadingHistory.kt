@@ -116,9 +116,14 @@ internal fun BluetoothReadingHistory(journal:AutocomLocalJournal,revision:Long,e
                     OutlinedTextField(query,{query=it.take(60)},singleLine=true,label={Text("Код, параметр, PGN или SA")})
                     key(query){
                         LazyColumn(verticalArrangement=Arrangement.spacedBy(8.dp)){
-                            item{Text(data.first());Text("Архив · источник не подтверждает модель блока",style=MaterialTheme.typography.bodySmall)}
+                            item{Text(data.first());Text(
+                                if(data.first().startsWith("Scania"))"Перерасшифровано по текущему справочнику. Сохранённые данные не изменены; активность OEM не установлена."
+                                else "Архив · источник не подтверждает модель блока",style=MaterialTheme.typography.bodySmall)}
                             if(filtered.isEmpty())item{Text("Совпадений нет")}
                             items(filtered){line->
+                                if(line.contains(MiniScaniaFaultReference.ambiguityTitle))
+                                    Text(MiniScaniaFaultReference.ambiguityTitle,color=MaterialTheme.colorScheme.error,
+                                        fontWeight=androidx.compose.ui.text.font.FontWeight.Bold)
                                 Text(line)
                                 val hits=remember(line){ReadingProfileMatch.links(line)}
                                 if(hits.isNotEmpty()) TextButton(onClick={options=hits}){Text("Сопоставить с каталогом")}

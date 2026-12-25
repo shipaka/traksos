@@ -5,10 +5,10 @@ import org.junit.Test
 
 class MiniKnorrTebs4RepairTest {
     private val edition=DisplayReferenceEdition.KNORR_TEBS4
-    @Test fun all125ExistingCodesHaveRepairCards() {
+    @Test fun all129DisplayCodesHaveRepairCards() {
         val keys=KnorrTebs4Reference.exportKeys()
-        assertEquals(125,keys.size)
-        assertEquals(125,keys.toSet().size)
+        assertEquals(129,keys.size)
+        assertEquals(129,keys.toSet().size)
         for(key in keys){
             val card=MiniKnorrTebs4Repair.lookup(edition,key)
             assertNotNull(key,card)
@@ -29,4 +29,18 @@ class MiniKnorrTebs4RepairTest {
         assertNull(MiniKnorrTebs4Repair.lookup(edition,"033"))
         assertNull(MiniKnorrTebs4Repair.lookup(DisplayReferenceEdition.KNORR_G2_TD2077,"33"))
     }
+    @Test fun wheelCircuitRepairCardsRetainBothManualsWithoutMeasurements() {
+        for(key in 141..144){
+            val code=key.toString()
+            val card=MiniFullRepairCatalog.display(edition,code)!!
+            assertTrue(card.measurements.isEmpty())
+            assertTrue(card.checks.any{it.contains("целостность")&&it.contains("замыкание на плюс")})
+            assertTrue(card.checks.any{it.contains("RU указывает только")})
+            assertTrue(card.materials.any{it.url==KnorrTebs4Reference.CROSS_CHECK && it.title.contains("127–128")})
+            assertTrue(card.materials.any{it.url==KnorrTebs4Reference.WHEEL_CIRCUIT_RU && it.title.contains("61")})
+            assertFalse(card.originalPageReviewed)
+            assertNull(MiniKnorrTebs4Repair.lookup(DisplayReferenceEdition.KNORR_G2_TD2077,code))
+        }
+    }
+
 }

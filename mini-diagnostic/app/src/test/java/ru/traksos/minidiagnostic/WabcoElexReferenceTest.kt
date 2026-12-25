@@ -22,8 +22,13 @@ class WabcoElexReferenceTest {
             assertNull(WabcoElexReference.lookup(code))
         assertNull(DisplayReferenceLookup.find(DisplayReferenceEdition.WABCO_E,"2483503"))
         val e=DisplayReferenceLookup.find(DisplayReferenceEdition.WABCO_E_OEM_EXACT,"002/05")!!
-        assertTrue(e.exactPair)
-        assertTrue(e.condition!!.contains("Обрыв"))
+        assertFalse(e.exactPair)
+        assertEquals("Датчик скорости колеса B",e.component)
+        assertTrue(e.condition!!.contains("Противоречие"))
+        assertTrue(e.condition!!.contains("обрыв питающей цепи"))
+        assertTrue(e.condition!!.contains("постоянное потребление тока"))
+        assertTrue(e.source!!.contains("8150101363.pdf#page=50"))
+        assertTrue(e.source!!.contains("8150101363.pdf#page=51"))
         val a=WabcoEExactReference.lookup("001/07")!!
         assertFalse(a.exactPair)
         assertTrue(a.condition!!.contains("возможная причина"))
