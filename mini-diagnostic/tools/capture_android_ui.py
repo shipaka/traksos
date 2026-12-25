@@ -338,7 +338,20 @@ def main():
         tap("Подключение")
         completed.append(save(output, "10b-home-connection", "Подключение", "Выбрать машину"))
         tap("Выбрать машину")
-        completed.append(save(output, "11-vehicle", "Выберите технику"))
+        completed.append(save(output, "11-vehicle", "Выберите технику", "Фирменное чтение", "J1939"))
+        # Open each explicit catalog without selecting hardware or beginning TX.
+        tap("Фирменное чтение")
+        completed.append(save(output, "11-oem-brands", "Марка грузовика", "Поиск марки", "Scania"))
+        tap("Scania")
+        completed.append(save(output, "11-oem-models", "Модель · Scania", "Поиск модели"))
+        back()
+        wait_for("Марка грузовика")
+        back()
+        wait_for("Выберите технику")
+        tap("J1939")
+        completed.append(save(output, "11-j1939-brands", "Марка грузовика", "Поиск марки", "Volvo"))
+        back()
+        wait_for("Выберите технику")
         # Plain vehicle selection must not offer technical actions before pairing.
         tap("Найти грузовик по модели")
         tap("Марка или модель")
@@ -348,7 +361,7 @@ def main():
         wait_for("Выберите технику")
         tap("Выбрать год")
         tap("2023")
-        hidden = ("Выбрать блок", "Записать ограничение", "J1939", "Справочник CAN",
+        hidden = ("Выбрать блок", "Записать ограничение", "Справочник CAN",
                   "Настроить подключение машины", "Ошибок нет", "Справочники и поиск ЭБУ")
         completed.append(save(output, "11-network-man", "MAN", "TGX", "2023", "Читать машину",
                               forbidden=hidden))

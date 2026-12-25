@@ -14,8 +14,9 @@ internal object J1939SnapshotLog {
         }
 
     fun rows(route: CdpJ1939Route, read: CdpJ1939ParameterRead,
-             reply: CdpJ1939ParameterReply?): List<String> {
-        val prefix = "ROUTE=${route.name} REQUESTED_PGN=${read.pgn}"
+             reply: CdpJ1939ParameterReply?): List<String> = rows(route,read.pgn,reply)
+    fun rows(route:CdpJ1939Route,pgn:Int,reply:CdpJ1939ParameterReply?):List<String> {
+        val prefix = "ROUTE=${route.name} REQUESTED_PGN=$pgn"
         return when (reply) {
             null -> listOf("$prefix STATUS=NOT_OBSERVED")
             CdpJ1939ParameterReply.Invalid -> listOf("$prefix STATUS=INVALID")
@@ -28,12 +29,12 @@ internal object J1939SnapshotLog {
                 }
                 for (obs in reply.readings) {
                     val context = "$prefix SA=${obs.source}"
-                    if (obs.pgn != read.pgn || obs.values.isEmpty()) {
+                    if (obs.pgn != pgn || obs.values.isEmpty()) {
                         add("$context STATUS=INVALID")
                         continue
                     }
                     val values = obs.values.map { (id, value) ->
-                        val signal = signals[read.pgn to id]
+                        val signal = signals[pgn to id]
                         if (signal == null) "UNKNOWN_FIELD" else {
                             val unit = units[id].orEmpty().filterNot { it.isISOControl() }
                                 .replace(' ', '_').take(32).ifEmpty { "?" }

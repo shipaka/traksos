@@ -150,7 +150,13 @@ internal class AutocomLocalJournal(private val directory:File) {
     }
     @Synchronized fun exportTo(output:OutputStream) {
         check(active==null){"SESSION_ACTIVE"}
-        val exportFiles=files()
+        writeExport(output,files())
+    }
+    @Synchronized fun exportCompletedTo(output:OutputStream){
+        val activeName=active?.fileName
+        writeExport(output,files().filter{it.name!=activeName})
+    }
+    private fun writeExport(output:OutputStream,exportFiles:List<File>) {
         output.write("TRAKSOS AUTOCOM JOURNAL v1\nRaw adapter observations; not verified ECU diagnostics.\n".toByteArray(Charsets.UTF_8))
         for(file in exportFiles) {
             val raw=readBounded(file)
@@ -237,6 +243,34 @@ internal class AutocomLocalJournal(private val directory:File) {
             stagedCount = 0
             return saved
         }
+        // Paired queries are journaled immediately (not in the 5-entry single-PGN
+        // staging buffer). Keep the number of committed responses for cancellation.
+        private var pairedCount=0
+        private var pairedRoute:CdpJ1939Route?=null
+        private var pairedFinished=false
+        private var pairedLastOffset=-1L
+        @Synchronized fun recordPairedSample(offset:Long,route:CdpJ1939Route,sample:J1939PairedSample):Boolean {
+            if(closed || fault!=null || pairedFinished || pairedCount>=10)return false
+            if(sample.cycle!=pairedCount/2+1 || sample.pgn!=ExtraSnapshot.FUEL_AIR_SERIES.keys[pairedCount%2] ||
+                offset<0 || offset<pairedLastOffset || (pairedRoute!=null && pairedRoute!=route))return false
+            val saved=snapshot(J1939SnapshotLog.rows(route,sample.pgn,sample.reply).map {
+                "PAIR_CYCLE=${sample.cycle} OFFSET_MS=$offset $it"
+            })
+            if(saved){
+                pairedCount++
+                pairedLastOffset=offset
+                pairedRoute=route
+            }
+            return saved
+        }
+        @Synchronized fun completePairedSeries(status:String):Boolean {
+            if(closed || fault!=null || pairedFinished)return false
+            require(status.matches(Regex("[A-Z0-9_]{1,64}")))
+            val actual=if(status=="COMPLETE" && pairedCount!=10)"INCOMPLETE" else status
+            val saved=snapshot(listOf("PAIRED_SERIES_END COUNT=$pairedCount STATUS=$actual"))
+            if(saved)pairedFinished=true
+            return saved
+        }
         @Synchronized fun roomForSample(): Boolean =
             !closed && fault==null && MAX_BYTES - size >= 96 * 1024
 
@@ -272,6 +306,10 @@ internal class AutocomLocalJournal(private val directory:File) {
             if (fault==null && stagedCount != 0) {
                 try { completeSeries("SERIES_END COUNT=$stagedCount STATUS=INTERRUPTED") }
                 catch (_: Exception) { if(fault==null)fault=Fault.STORAGE }
+            }
+            if(fault==null && pairedCount!=0 && !pairedFinished){
+                try { completePairedSeries("INTERRUPTED") }
+                catch(_:Exception){if(fault==null)fault=Fault.STORAGE}
             }
             closed=true
             if (fault==Fault.STORAGE)return false

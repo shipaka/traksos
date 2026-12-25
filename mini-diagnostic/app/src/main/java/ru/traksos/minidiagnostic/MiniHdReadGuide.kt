@@ -7,7 +7,7 @@ internal data class MiniHdRequest(val vehicle:MiniSelectedRead,val group:ExtraSn
         val system=vehicle.system ?: return false
         return current.system==null && current.forSystem(system)==vehicle && route in routes &&
             current.addressedProfiles().isEmpty() &&
-            MiniHdReadGuide.suggest(vehicle).any{it.group==group}
+            MiniHdReadGuide.forRespondingNetwork(vehicle).any{it.group==group}
     }
 
     fun events()=vehicle.journalEvents()+listOf("HD_NETWORK_V1","HD_GROUP_"+group.name)
@@ -27,7 +27,7 @@ internal object MiniHdReadGuide {
     // Fixed standard groups only. A suggestion does not establish support for
     // any of the group's fields on a particular vehicle or software revision.
     private fun groups(system:TruckSystem)=when(system){
-        TruckSystem.ENGINE -> listOf(ExtraSnapshot.COMMON,ExtraSnapshot.INTAKE,ExtraSnapshot.INJECTION,ExtraSnapshot.FUEL)
+        TruckSystem.ENGINE -> listOf(ExtraSnapshot.COMMON,ExtraSnapshot.INTAKE,ExtraSnapshot.INJECTION,ExtraSnapshot.FUEL,ExtraSnapshot.FUEL_AIR_SERIES)
         TruckSystem.BRAKES -> listOf(ExtraSnapshot.BRAKE,ExtraSnapshot.WHEELS,ExtraSnapshot.LININGS,ExtraSnapshot.DRIVE)
         TruckSystem.TRANSMISSION -> listOf(ExtraSnapshot.GEAR)
         TruckSystem.INSTRUMENTS -> listOf(ExtraSnapshot.DRIVE,ExtraSnapshot.TACHO)
@@ -37,6 +37,20 @@ internal object MiniHdReadGuide {
         TruckSystem.VEHICLE_CONTROL -> listOf(ExtraSnapshot.DRIVE,ExtraSnapshot.POWER)
         TruckSystem.BODY -> listOf(ExtraSnapshot.PTO,ExtraSnapshot.BODY)
         TruckSystem.UNKNOWN -> emptyList()
+    }
+
+    // This is a read-only proposal after a responding ECU and independently
+    // confirmed network. Standard decoder/PGNs do not depend on vehicle make.
+    // Existing source and route guards in MiniHdRequest/parameterOrigin remain.
+    fun forRespondingNetwork(vehicle:MiniSelectedRead,spns:Set<Int> = emptySet()):List<MiniHdSuggestion>{
+        val system=vehicle.system ?: return emptyList()
+        val scoped=suggest(vehicle,spns)
+        val standard=groups(system).mapNotNull{group->
+            val fields=MiniJ1939Parameters.signals.filter{it.pgn in group.keys}.map{it.spn}.toSet()
+            if(fields.isEmpty())null else MiniHdSuggestion(group,fields.intersect(spns))
+        }
+        return (scoped+standard.filter{candidate->scoped.none{it.group==candidate.group}})
+            .sortedByDescending{it.matching.size}
     }
 
     fun suggest(vehicle:MiniSelectedRead,spns:Set<Int> = emptySet()):List<MiniHdSuggestion>{

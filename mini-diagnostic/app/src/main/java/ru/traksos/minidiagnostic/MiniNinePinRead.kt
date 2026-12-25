@@ -30,18 +30,56 @@ internal sealed class MiniNinePinRead(val vehicle:MiniSelectedRead) {
         OPEN("J1939 Open · 250 кбит/с",CdpJ1939Route.CAN_6_14_250),
         HIGH("H1939 · 500 кбит/с",CdpJ1939Route.CAN_6_14_500)
     }
+    // DTNA SS 3142-FTL pp.1,3: built from 9/9/2019, J1939 500; TSB 54-366 Fig.19: C+, D-.
+    // https://static.nhtsa.gov/odi/tsbs/2024/MC-10252340-0001.pdf
+    // https://static.nhtsa.gov/odi/tsbs/2024/MC-11010169-0001.pdf#page=15
+    private class NewCascadia(v:MiniSelectedRead):MiniNinePinRead(v){
+        override val vehicleCheck="Пилот · США/Канада. New Cascadia P4 (не 5-е поколение), выпущен не ранее 09.09.2019. Cummins diesel, Eaton Endurant/UltraShift или Allison, Bendix side radar и RP1226 (6TS/786). Штатный круглый зелёный диагностический разъём 9-pin, J1939 500 на C/D. Не 16-pin и не UDS H/J."
+        override val cableCheck="Совместимый с CDP+ переходник соединяет C (+) с 6 и D (-) с 14. Другие пары не объединены."
+        override val refusal="CASCADIA_P4_NOT_CONFIRMED"
+        override val routes=listOf(CdpJ1939Route.CAN_6_14_500)
+        override fun events()=listOf("CASCADIA_P4_500_VERIFIED","CASCADIA_P4_CD_614_VERIFIED")
+    }
+    // CA6SM4 engine maintenance manual V2.0 (03/2021), §§6.8, 7.4.1 pp.89,97–98:
+    // CAN2 is J1939 250 at 3H/11L on DLC, labeled communication; CAN1 6/14 is ISO15765-4 500 diagnosis.
+    // FAW OEM 08.11.2023 https://www.fawtrucks-global.com/EN/INDUSTRY%20NEWS/584.html
+    // Actual DM1/DM2 response, chassis wiring and cable still require confirmation.
+    private class FawLNG(v:MiniSelectedRead):MiniNinePinRead(v){
+        override val vehicleCheck="Пилот · Китайское исполнение FAW "+v.model.substringBefore(" · ")+", LNG, 530 л.с., семейство CA6SM4 (J7: CA6SM4-53E61). По схеме именно этого шасси сеть J1939 CAN2 на диагностической колодке: 3H/11L, 250 кбит/с. Ответы DM1/DM2 ещё не подтверждены. CAN1 6/14 (ISO15765-4 500) сюда не относится. Не дизель."
+        override val cableCheck="Совместимый с CDP+ прямой кабель соединяет 3 с 3 и 11 с 11; питание и масса соответствуют схеме. Пары не объединены."
+        override val refusal="FAW_CA6SM4_NOT_CONFIRMED"
+        override val routes=listOf(CdpJ1939Route.CAN_3_11_250)
+        override fun events()=listOf("FAW_CA6SM4_LNG_VERIFIED","FAW_CAN2_311_250_VERIFIED")
+    }
+    private class Pilot(v:MiniSelectedRead,private val profile:MiniPilotJ1939.Profile):MiniNinePinRead(v){
+        override val vehicleCheck="Пилот · "+profile.check
+        override val cableCheck=profile.cable
+        override val refusal="J1939_PILOT_NOT_CONFIRMED"
+        override val routes=listOf(profile.route)
+        override fun events()=listOf("J1939_PILOT_"+profile.event,"J1939_PILOT_LINE_"+profile.route.name)
+    }
     private class Verified(v:MiniSelectedRead,lines:List<CdpJ1939Route>):MiniNinePinRead(v){
         override val routes=lines.toList()
-        override val vehicleCheck="Для этой машины проверены все выбранные диагностические сети J1939 и их скорости."
+        override val vehicleCheck="Для этой машины проверены все выбранные диагностические сети J1939 и их скорости."+MiniAdditionalJ1939.confirmation(v).let{if(it==null)"" else "\n"+it}
         override val cableCheck="Кабель подключает выбранные сети к CDP+ по схеме\n"+routes.joinToString("\n"){it.label}
         override val refusal="J1939_DOCUMENTS_NOT_CONFIRMED"
         override fun events()=routes.map{"J1939_ONCE_"+it.name}
     }
     companion object {
+        const val NEW_CASCADIA_MODEL="Cascadia · P4 Cummins · J1939 500 C/D"
+        // Conservative model-year picker. Build date and hardware are separately confirmed.
+        val newCascadiaYears=2020..2024
+        fun newCascadiaLabel(make:String?,model:String?)=make=="Freightliner" && model==NEW_CASCADIA_MODEL
+        val fawModels=listOf("J7 · LNG CA6SM4-53E61 · J1939 CAN2","J6V · LNG CA6SM4 · J1939 CAN2")
+        // The OEM announcement describes these 530 hp variants in 2023 only.
+        val fawYears=2023..2023
+        fun fawLabel(make:String?,model:String?)=make=="FAW" && fawModels.any{it==model}
         fun availableLines(v:MiniSelectedRead,configured:Boolean)=
             CdpJ1939Route.entries.filter { once(v,configured,it)!=null }
 
         fun once(v:MiniSelectedRead,configured:Boolean,line:CdpJ1939Route):MiniNinePinRead?{
+            if(MiniPilotJ1939.pilot(v.make,v.model))return null
+            if(MiniAdditionalJ1939.requiresConfirmedDirect(v) && line.pins!="6/14")return null
             if(configured || v.system!=null || v.addressedProfiles().isNotEmpty() ||
                 canSpecifyBus(v,false) || offer(v,false)!=null || MiniDocumentedRoute.offer(v)!=null ||
                 MiniReadModels.routes(v).isNotEmpty() || line.routeCode=="BC")return null
@@ -67,8 +105,21 @@ internal sealed class MiniNinePinRead(val vehicle:MiniSelectedRead) {
             if(canSpecifyBus(v,configured)) Cascadia(v,bus) else null
         fun offer(v:MiniSelectedRead,configured:Boolean):MiniNinePinRead? {
             if(configured || v.system!=null || v.addressedProfiles().isNotEmpty())return null
+            if(newCascadiaLabel(v.make,v.model))
+                return if(v.year in newCascadiaYears)NewCascadia(v) else null
+            if(fawLabel(v.make,v.model))return if(v.year in fawYears)FawLNG(v) else null
+            if(MiniPilotJ1939.exactLabel(v.make,v.model))return MiniPilotJ1939.offer(v)?.let{Pilot(v,it)}
+            if(MiniAdditionalJ1939.isuzu(v))return Isuzu2021(v)
             return MiniInternationalRead.offer(v,false) ?: Paccar.offer(v)
         }
+    }
+
+    private class Isuzu2021(v:MiniSelectedRead):MiniNinePinRead(v){
+        override val vehicleCheck="США/Канада, Isuzu NQR/NRR Class 5, бензиновый двигатель PSI, 2021 модельный год. Круглый диагностический разъём: J1939 500 на C/D. Не ISO-CAN 7/9 и не фирменная сеть H/J."
+        override val cableCheck="Проверен совместимый переходник CDP+: C → 6, D → 14, питание и масса соответствуют схеме; другие пары не объединены."
+        override val refusal="ISUZU_N_GAS_NOT_CONFIRMED"
+        override val routes=listOf(CdpJ1939Route.CAN_6_14_500)
+        override fun events()=listOf("ISUZU_N_GAS_MY2021_VERIFIED","ISUZU_CD_614_500_VERIFIED")
     }
 
     /** Only the documented vehicle-side pair routed to CDP+ 6/14. Never infer

@@ -82,7 +82,7 @@ internal fun MiniConnectionUi.clientView():MiniConnectionUi {
         retainedLink -> hint
         tone==MiniConnectionTone.ERROR && hint.contains("журнал",ignoreCase=true) -> "Не удалось сохранить журнал. Откройте историю."
         tone==MiniConnectionTone.ERROR && hint in listOf("Bluetooth выключен","Нет разрешения Bluetooth","Bluetooth недоступен","Сопряжение потеряно") -> hint
-        tone==MiniConnectionTone.ERROR -> "Проверьте питание адаптера и Bluetooth"
+        tone==MiniConnectionTone.ERROR -> "Адаптер не отвечает · проверьте питание и Bluetooth"
         tone==MiniConnectionTone.WORKING || tone==MiniConnectionTone.OPEN -> "Проверяем адаптер"
         historical && hint.contains("завершена") -> "Проверка завершена"
         historical && hint.contains("остановлена") -> "Проверка остановлена"

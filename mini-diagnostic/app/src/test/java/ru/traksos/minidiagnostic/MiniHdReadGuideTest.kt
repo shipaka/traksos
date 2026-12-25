@@ -38,6 +38,23 @@ class MiniHdReadGuideTest {
         assertFalse(events.any{it.startsWith("SEL_ECU_")})
     }
 
+    @Test fun commonParametersAreOfferedOnRespondingNetworkWithoutBrandCatalog(){
+        val vehicle=truck("Hyundai","HD78")
+        val engine=vehicle.forSystem(TruckSystem.ENGINE)
+        assertTrue(MiniHdReadGuide.suggest(engine).isEmpty())
+        val suggestions=MiniHdReadGuide.forRespondingNetwork(engine,setOf(190))
+        assertEquals(ExtraSnapshot.COMMON,suggestions.first().group)
+        assertTrue(suggestions.none{it.group==ExtraSnapshot.SCANIA || it.group.sweep})
+        assertTrue(MiniHdReadGuide.forRespondingNetwork(vehicle.forSystem(TruckSystem.UNKNOWN)).isEmpty())
+        val request=MiniHdRequest(engine,ExtraSnapshot.COMMON,line)
+        assertTrue(request.validFor(vehicle,listOf(line)))
+        assertFalse(request.validFor(vehicle,emptyList()))
+        assertFalse(request.validFor(truck("Hyundai","HD78",2019),listOf(line)))
+        assertFalse(request.copy(group=ExtraSnapshot.SCANIA).validFor(vehicle,listOf(line)))
+        val mp3=MiniSelectedRead.exact(AddressedVehicle.ACTROS_MP3_2013)
+        assertFalse(MiniHdRequest(mp3.forSystem(TruckSystem.ENGINE),ExtraSnapshot.COMMON,line).validFor(mp3,listOf(line)))
+    }
+
     @Test fun dataIsScopedToFiveMakesAndNeverChangesActros(){
         val rows=MINI_HD_ROWS.trim().lines().map{it.split('|')}
         assertEquals(setOf("MAN","Scania","Volvo","Renault Trucks","Mercedes-Benz"),rows.map{it[0]}.toSet())

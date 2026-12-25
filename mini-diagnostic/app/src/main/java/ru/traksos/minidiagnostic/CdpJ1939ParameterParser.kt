@@ -18,7 +18,15 @@ internal sealed interface CdpJ1939ParameterReply {
 }
 internal object CdpJ1939ParameterParser {
     private val byte = Regex("[0-9A-Fa-f]{2}")
-    fun parse(read: CdpJ1939ParameterRead, reply: String, dm1Sources: Set<Int>): CdpJ1939ParameterReply {
+    fun parse(read: CdpJ1939ParameterRead, reply: String, dm1Sources: Set<Int>): CdpJ1939ParameterReply =
+        parsePgn(read.pgn,reply,dm1Sources)
+
+    // Restricted additional PGNs were already allowed by ExtraSnapshot.FUEL and INTAKE.
+    fun parsePaired(pgn:Int,reply:String,dm1Sources:Set<Int>):CdpJ1939ParameterReply {
+        if(pgn !in ExtraSnapshot.FUEL_AIR_SERIES.keys) return CdpJ1939ParameterReply.Invalid
+        return parsePgn(pgn,reply,dm1Sources)
+    }
+    private fun parsePgn(pgn:Int,reply:String,dm1Sources:Set<Int>):CdpJ1939ParameterReply {
         if(reply.length !in 1..16384 || reply.any{it.code !in 32..126}) return CdpJ1939ParameterReply.Invalid
         if(dm1Sources.isEmpty() || dm1Sources.any{it !in 0..253}) return CdpJ1939ParameterReply.Invalid
         val text=reply.trim()
@@ -40,7 +48,7 @@ internal object CdpJ1939ParameterParser {
             if(source !in dm1Sources) { other.add(source); continue }
             // Reconstruct context for the existing decoder; no observed priority
             // or CAN identifier is asserted. Source association is not ECU identity.
-            val id=(read.pgn shl 8) or source
+            val id=(pgn shl 8) or source
             val observation=MiniJ1939Parameters.decode(id,true,v.drop(1).map{it.toByte()}.toByteArray(),source)
                 ?: return CdpJ1939ParameterReply.Invalid
             readings.add(observation)

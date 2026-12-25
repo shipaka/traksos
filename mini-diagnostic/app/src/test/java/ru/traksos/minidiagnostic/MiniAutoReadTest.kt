@@ -132,6 +132,23 @@ class MiniAutoReadTest {
         }
     }
 
+    @Test fun failedRetryKeepsPriorCodesAndDoesNotAuthorizeParameters(){
+        val scan=MiniScanState()
+        val line=CdpJ1939Route.CAN_6_14_250
+        val old=MiniScanBlock(line.name+"/0","Двигатель",listOf("SPN 110 FMI 3"),true,networkSystem=TruckSystem.ENGINE,activeResult="1")
+        scan.rows=listOf(old);scan.routes=listOf(line);scan.focus=old.id
+        scan.begin(null,true)
+        scan.accept(MiniBenchResult(MiniBenchOutcome.FAILED,"power lost",transportIssue=true),null)
+        assertEquals(listOf(old),scan.rows)
+        assertTrue(scan.showingPrevious)
+        assertNull(scan.parameterOrigin(TruckSystem.ENGINE,line))
+        scan.begin(null,true)
+        val new=old.copy(codes=listOf("SPN 190 FMI 2"))
+        scan.accept(MiniBenchResult(MiniBenchOutcome.SPP_CONNECTED,"ok",blocks=listOf(new)),null)
+        assertEquals(listOf(new),scan.rows)
+        assertFalse(scan.showingPrevious)
+    }
+
     @Test fun onlyRespondingSystemsAndStableNumbers(){
         val a=MiniScanBlock("busB/11","Тормоза",emptyList(),true,networkSystem=TruckSystem.BRAKES)
         val b=a.copy(id="busA/11",codes=listOf("42"))

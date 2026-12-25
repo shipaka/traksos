@@ -1,7 +1,7 @@
 package ru.traksos.minidiagnostic
 
 data class TruckSpnReference(val spn: Int, val label: String, val system: TruckSystem,
-    val source: String, val scope: String)
+    val source: String, val scope: String, val unit: String? = null)
 
 // Parameter labels from public technical publications, not manufacturer-specific DTC diagnoses.
 // Keep wheel positions and equipment-specific conclusions out of generic output.
@@ -100,11 +100,11 @@ object TruckSpnExtension {
         defBulletin(3364,"Качество реагента DEF"),
         defBulletin(3516,"Датчик качества реагента DEF / концентрация"),
         defBulletin(4094,"Превышение предела NOx в связи с качеством DEF")
-    )
+    ) + TruckStandardSpnSupplement.entries
     private val bySpn = entries.associateBy { it.spn }
     init { require(bySpn.size==entries.size) }
     fun find(spn: Int): TruckSpnReference? = bySpn[spn]
     fun note(spn: Int?): String? = spn?.let(::find)?.let {
-        "Справочный параметр: "+it.scope+" Источник: "+it.source
+        "Справочный параметр: "+it.scope+(it.unit?.let { u -> " Единица параметра: "+u+"." } ?: "")+" Источник: "+it.source
     }
 }

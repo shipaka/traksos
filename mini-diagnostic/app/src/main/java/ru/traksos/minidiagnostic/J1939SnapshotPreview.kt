@@ -1,8 +1,16 @@
 package ru.traksos.minidiagnostic
 
 import android.os.SystemClock
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import java.util.Locale
+import kotlin.math.abs
+import kotlin.math.max
 import androidx.compose.runtime.*
 import kotlinx.coroutines.delay
 
@@ -53,27 +61,193 @@ internal data class J1939SnapshotPreview(
     }
 }
 
-@Composable
-internal fun J1939SnapshotPanel(rows: List<J1939SnapshotPreview>) {
-    if (rows.isEmpty()) return
-    var now by remember { mutableStateOf(SystemClock.elapsedRealtime()) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(1000)
-            now = SystemClock.elapsedRealtime()
+
+private val liveCatalog by lazy {
+    TruckSystem.values().flatMap { MiniParameterCatalog.groups(it) }
+        .flatMap { group -> group.graphs.flatMap { graph -> graph.channels.map { it.id to Triple(group.title, graph.title, it) } } }
+        .toMap()
+}
+private val liveSpns by lazy { MiniJ1939Parameters.signals.groupBy { it.pgn to it.channel } }
+
+internal fun j1939LiveBatch(route: CdpJ1939Route, pgn:Int, observations:List<MiniJ1939Observation>, receivedMs:Long): J1939LiveBatch {
+    val values=observations.filter { it.pgn==pgn }.flatMap { observation ->
+        observation.values.map { (id,value) ->
+            val meta=liveCatalog[id]
+            val fallback=HdSignalBindings.metadata[id]
+            val key=J1939LiveKey(route.label,observation.source,pgn,id)
+            val title=meta?.let { (_,graph,channel) -> if(graph==channel.title) graph else "$graph · ${channel.title}" } ?: fallback?.let{ (graph,channel,_) -> if(graph==channel) graph else "$graph · $channel" } ?: id
+            J1939LiveValue(J1939LiveField(key,title,meta?.first ?: fallback?.first ?: "PGN $pgn",
+                liveSpns[pgn to id]?.singleOrNull()?.spn,meta?.third?.unit ?: fallback?.third.orEmpty()),value)
         }
     }
-    if (rows.last().sample > 0) Text("Серия · ${rows.last().sample} из 5 · ${rows.last().route.label}\nПредварительные значения")
-    else Text("Разовый снимок · ${rows.last().route.label}\nПредварительные значения. Повторного опроса нет.")
-    for (row in rows.asReversed()) {
-        var details by remember(row.route, row.read) { mutableStateOf(false) }
-        val body = remember(row, details) { row.body(details) }
-        if (row.reply is CdpJ1939ParameterReply.Data && row.reply.readings.isNotEmpty()) {
-            TextButton(onClick = { details = !details }) {
-                Text(if (details) "Свернуть · PGN ${row.read.pgn}" else "Все источники и формулы · PGN ${row.read.pgn}")
-            }
-            if (details) Text("Расчёт Mini для J1939. Байты считаются с 1. Недоступные коды не пересчитываются.")
+    return J1939LiveBatch(route.label,pgn,receivedMs,values)
+}
+private fun liveValue(value:Double?,unit:String):String =
+    if(value==null) "недоступно" else (String.format(Locale.ROOT,"%.3f",value)+" "+unit).trimEnd()
+private fun liveSource(field:J1939LiveField):String =
+    "${field.key.route} · источник 0x"+field.key.source.toString(16).uppercase().padStart(2,'0')+
+        " · PGN ${field.key.pgn} · SPN "+(field.spn?.toString()?:"—")
+
+@Composable
+internal fun J1939SnapshotPanel(rows: List<J1939SnapshotPreview>, batches:List<J1939LiveBatch>, active:Boolean,sessionId:Long) {
+    if (rows.isEmpty() && batches.isEmpty()) return
+    var now by remember { mutableStateOf(SystemClock.elapsedRealtime()) }
+    LaunchedEffect(active) {
+        now=SystemClock.elapsedRealtime()
+        while (active) {
+            delay(1000)
+            now=SystemClock.elapsedRealtime()
         }
-        Text("${row.read.title} · PGN ${row.read.pgn} · ${row.age(now)}\n$body")
+    }
+    val sessionStart=minOf(batches.firstOrNull()?.timeMs ?: Long.MAX_VALUE,rows.firstOrNull()?.receivedMs ?: Long.MAX_VALUE)
+    var favorites by remember(sessionId) { mutableStateOf(emptySet<J1939LiveKey>()) }
+    var selectedOnly by remember(sessionId) { mutableStateOf(false) }
+    var graphs by remember(sessionId) { mutableStateOf(false) }
+    var sort by remember(sessionId) { mutableStateOf(J1939LiveSort.NAME) }
+    var sortOpen by remember { mutableStateOf(false) }
+    var listPage by remember(sessionId,sort,selectedOnly) { mutableIntStateOf(0) }
+    var rawExpanded by remember(sessionId) { mutableStateOf(false) }
+    val series=remember(batches,sort){ J1939LiveHistory.sorted(J1939LiveHistory.series(batches),sort) }
+    val shown=if(selectedOnly)series.filter { it.field.key in favorites } else series
+    val latest=rows.lastOrNull()
+    if(batches.lastOrNull()?.pairedCycle!=null) {
+        Text("Топливо и воздух · цикл ${batches.last().pairedCycle} из 5 · до 10 последовательных ответов")
+        Text("Запросы не одновременные. Сравнение по времени получения, только одинаковые адреса источников.")
+    } else if(latest!=null && latest.sample>0) Text("Серия · ${latest.sample} из 5 · ${latest.route.label}")
+    else Text("Разовый снимок · повторного опроса нет")
+    Text(if(active) "Предварительные значения из полученных ответов" else "Чтение завершено или прервано. Показаны сохранённые значения, не текущие.",
+        style=MaterialTheme.typography.bodySmall)
+    Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
+        FilterChip(selected=!selectedOnly,onClick={selectedOnly=false},label={Text("Все · ${series.size}")})
+        FilterChip(selected=selectedOnly,onClick={selectedOnly=true},label={Text("Избранное · ${favorites.size}")})
+    }
+    Box {
+        OutlinedButton(onClick={sortOpen=true}){Text("Сортировка: ${sort.title}")}
+        DropdownMenu(expanded=sortOpen,onDismissRequest={sortOpen=false}){
+            J1939LiveSort.entries.forEach { option ->
+                DropdownMenuItem(text={Text(option.title)},onClick={sort=option;sortOpen=false})
+            }
+        }
+    }
+    OutlinedButton(onClick={graphs=!graphs},enabled=favorites.isNotEmpty(),modifier=Modifier.fillMaxWidth()){
+        Text(if(graphs) "Скрыть графики" else "Графики избранных")
+    }
+    if(graphs){
+        val picked=series.filter{it.field.key in favorites}
+        if(picked.isEmpty()) Text("Выберите параметры в списке.")
+        else picked.forEach { J1939LivePlot(it,sessionStart,batches.last().timeMs) }
+    }
+    if(shown.isEmpty()) Text(if(selectedOnly) "Нет избранных параметров" else "Нет подтверждённых параметров")
+    val pageSize=40
+    val currentPage=listPage.coerceAtMost(((shown.size-1).coerceAtLeast(0))/pageSize)
+    if(shown.size>pageSize) {
+        Text("Параметры ${currentPage*pageSize+1}–${minOf((currentPage+1)*pageSize,shown.size)} из ${shown.size}")
+        Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
+            TextButton(onClick={listPage=currentPage-1},enabled=currentPage>0){Text("Назад")}
+            TextButton(onClick={listPage=currentPage+1},enabled=(currentPage+1)*pageSize<shown.size){Text("Далее")}
+        }
+    }
+    shown.drop(currentPage*pageSize).take(pageSize).forEach { signal ->
+        val field=signal.field
+        val point=signal.latest
+        val value=point?.value
+        Column(Modifier.fillMaxWidth().padding(vertical=4.dp)){
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
+                Text(field.title,Modifier.weight(1f),fontWeight=FontWeight.SemiBold)
+                TextButton(onClick={
+                    favorites=if(field.key in favorites)favorites-field.key else favorites+field.key
+                }){Text(if(field.key in favorites)"Убрать ★" else "В избранное")}
+            }
+            Text(liveValue(value,field.unit),style=MaterialTheme.typography.titleMedium)
+            Text(liveSource(field),style=MaterialTheme.typography.labelSmall)
+            if(point!=null)Text("Отсчёт +${(point.timeMs-sessionStart).coerceAtLeast(0)} мс"+
+                (if(active)" · ${(now-point.timeMs).coerceAtLeast(0)/1000} с назад" else ""),style=MaterialTheme.typography.labelSmall)
+        }
+        HorizontalDivider()
+    }
+    // Failures and association status remain visible in every list mode, while
+    // the raw readout never defeats the "Избранное" filter unless requested.
+    val latestRows=rows.distinctByLast { it.route to it.read }.asReversed()
+    for(row in latestRows){
+        val status=when(val reply=row.reply){
+            CdpJ1939ParameterReply.Invalid -> "Формат ответа не распознан"
+            CdpJ1939ParameterReply.NoData -> "Нет данных"
+            CdpJ1939ParameterReply.AdapterError -> "Ошибка адаптера"
+            is CdpJ1939ParameterReply.Data -> listOfNotNull(
+                "Нет подтверждённых источников".takeIf{reply.readings.isEmpty()},
+                "Без совпадения с DM1: ${reply.unassociatedSources.size}".takeIf{reply.unassociatedSources.isNotEmpty()},
+                "Пустых сегментов: ${reply.noDataSegments}".takeIf{reply.noDataSegments>0}
+            ).joinToString(" · ")
+        }
+        if(status.isNotBlank())Text("${row.route.label} · PGN ${row.read.pgn}: $status",
+            style=MaterialTheme.typography.bodySmall)
+    }
+    if(latestRows.isNotEmpty())TextButton(onClick={rawExpanded=!rawExpanded}){
+        Text(if(rawExpanded)"Скрыть исходные ответы и формулы" else "Исходные ответы и формулы")
+    }
+    if(rawExpanded)for (row in latestRows) {
+        key(row.route,row.read){
+            var details by remember { mutableStateOf(false) }
+            val body = remember(row, details) { row.body(details) }
+            if (row.reply is CdpJ1939ParameterReply.Data && row.reply.readings.isNotEmpty()) {
+                TextButton(onClick = { details = !details }) {
+                    Text(if (details) "Свернуть · PGN ${row.read.pgn}" else "Все источники и формулы · PGN ${row.read.pgn}")
+                }
+                if (details) Text("Расчёт Mini для J1939. Байты считаются с 1. Недоступные коды не пересчитываются.")
+            }
+            Text("${row.read.title} · PGN ${row.read.pgn} · ${row.age(now)}\n$body")
+        }
+    }
+}
+private fun <T,K> List<T>.distinctByLast(key:(T)->K):List<T> = asReversed().distinctBy(key).asReversed()
+
+@Composable
+private fun J1939LivePlot(series:J1939LiveSeries,from:Long,last:Long){
+    val numbers=series.points.mapNotNull{it.value}
+    val lower=numbers.minOrNull()?:0.0
+    val upper=numbers.maxOrNull()?:1.0
+    val margin=max((upper-lower)*0.12,max(abs(upper)*0.005,0.01))
+    val lo=lower-margin;val hi=upper+margin
+    val to=max(from+1000L,last)
+    val color=MaterialTheme.colorScheme.primary
+    val grid=MaterialTheme.colorScheme.outlineVariant
+    OutlinedCard(Modifier.fillMaxWidth()){
+        Column(Modifier.padding(10.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
+            Text(series.field.title,fontWeight=FontWeight.Bold)
+            Text(liveSource(series.field),style=MaterialTheme.typography.labelSmall)
+            Text("Единица: "+series.field.unit.ifBlank{"не указана"})
+            if(numbers.isEmpty())Text("Нет доступных отсчётов")
+            else {
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)){
+                    Column(Modifier.height(112.dp),verticalArrangement=Arrangement.SpaceBetween){
+                        Text(liveValue(hi,""),style=MaterialTheme.typography.labelSmall)
+                        Text(liveValue(lo,""),style=MaterialTheme.typography.labelSmall)
+                    }
+                    Canvas(Modifier.weight(1f).height(112.dp)){
+                        for(i in 0..4){
+                            val y=size.height*i/4
+                            val x=size.width*i/4
+                            drawLine(grid,Offset(0f,y),Offset(size.width,y),1.dp.toPx())
+                            drawLine(grid,Offset(x,0f),Offset(x,size.height),1.dp.toPx())
+                        }
+                        fun pt(p:J1939LivePoint)=Offset(((p.timeMs-from).toDouble()/(to-from)*size.width).toFloat(),
+                            ((hi-p.value!!)/(hi-lo)*size.height).toFloat())
+                        series.points.zipWithNext().filter{J1939LiveHistory.numericUnit(series.field.unit) &&
+                            J1939LiveHistory.connects(it.first,it.second)}.forEach{
+                            drawLine(color,pt(it.first),pt(it.second),2.dp.toPx())
+                        }
+                        series.points.filter{it.value!=null}.forEach{drawCircle(color,3.dp.toPx(),pt(it))}
+                    }
+                }
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
+                    Text("+0 мс",style=MaterialTheme.typography.labelSmall)
+                    Text("+${to-from} мс",style=MaterialTheme.typography.labelSmall)
+                }
+                if(numbers.size==1)Text("Один отсчёт. Линия не строится.")
+                else if(!J1939LiveHistory.numericUnit(series.field.unit))Text("Дискретные/неопределённые единицы: только точки.")
+            }
+            if(series.points.any{it.value==null} || series.points.zipWithNext().any{!J1939LiveHistory.connects(it.first,it.second)})
+                Text("Разрыв означает отсутствие данных или интервал более 2,5 с. Не ноль.",style=MaterialTheme.typography.bodySmall)
+        }
     }
 }

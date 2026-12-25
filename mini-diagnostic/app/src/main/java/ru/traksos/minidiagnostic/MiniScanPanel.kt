@@ -6,19 +6,25 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 @Composable
 internal fun MiniScanPanel(rows:List<MiniScanBlock>,available:List<AddressedFaultProfile>,
     focus:String?,started:Boolean,busy:Boolean,enabled:Boolean,notice:String,
-    select:(String?)->Unit,read:(AddressedFaultProfile?)->Unit,cancel:()->Unit,interest:TruckSystem?=null){
+    select:(String?)->Unit,read:(AddressedFaultProfile?)->Unit,cancel:()->Unit,interest:TruckSystem?=null,
+    generalAllowed:Boolean=true,parametersAvailable:Boolean=false,showingPrevious:Boolean=false){
+    if(showingPrevious)Text("Предыдущее чтение · данные не обновлены",fontWeight=FontWeight.Bold,color=MaterialTheme.colorScheme.onSurfaceVariant)
     val profiles=available.filter{it.canReadList}
     val row=rows.firstOrNull{it.id==focus}
     val target=available.firstOrNull{it.name==focus}
     if(focus!=null) {
         Text(row?.displayTitle(rows) ?: target?.screenName.orEmpty(),style=MaterialTheme.typography.headlineSmall)
-        if(row!=null)Text(row.summary,fontWeight=FontWeight.Bold)
+        if(row!=null){
+            Text(row.readSourceLabel(),style=MaterialTheme.typography.bodySmall)
+            Text(row.summary,fontWeight=FontWeight.Bold)
+        }
     }
     if(busy){
         if(focus==null && profiles.size>1){
@@ -30,7 +36,7 @@ internal fun MiniScanPanel(rows:List<MiniScanBlock>,available:List<AddressedFaul
     } else {
         if(focus==null && !started){
             if(enabled)Text(miniReadSafety,style=MaterialTheme.typography.bodySmall)
-            Button(onClick={read(null)},enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=54.dp)){
+            Button(onClick={read(null)},enabled=enabled && generalAllowed,modifier=Modifier.fillMaxWidth().heightIn(min=54.dp)){
                 Text("Читать машину")
             }
         }
@@ -46,13 +52,23 @@ internal fun MiniScanPanel(rows:List<MiniScanBlock>,available:List<AddressedFaul
                 Text(if(target.canReadList)"Читать блок" else "Проверить связь")
             }
         }
+        if(!busy){
+            OutlinedButton(onClick={},enabled=false,modifier=Modifier.fillMaxWidth()){Text("Удалить ошибки")}
+            if(!parametersAvailable)OutlinedButton(onClick={},enabled=false,modifier=Modifier.fillMaxWidth()){Text("Параметры")}
+            Text("Серые функции для этого блока пока не подключены.",style=MaterialTheme.typography.bodySmall)
+        }
         return
     }
-    @Composable fun item(id:String,title:String,subtitle:String,codes:List<String> = emptyList(),warning:Boolean=false){
+    @Composable fun item(block:MiniScanBlock,warning:Boolean=false){
+        val id=block.id
+        val title=block.displayTitle(rows)
+        val subtitle=block.summary
+        val codes=block.codes
         OutlinedCard(onClick={select(id)},enabled=!busy,modifier=Modifier.fillMaxWidth()){
             Row(Modifier.fillMaxWidth().padding(16.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)){
                 Column(Modifier.weight(1f)){
                     Text(title,style=MaterialTheme.typography.titleMedium)
+                    Text(block.readSourceLabel(),style=MaterialTheme.typography.labelSmall)
                     Text(subtitle,color=if(warning)MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
                     codes.take(3).forEach{code->Text(miniOemCodeDisplay(code).lineSequence().take(2).joinToString(" · "),style=MaterialTheme.typography.bodyMedium)}
                     if(codes.size>3)Text("Все ошибки (${codes.size})",color=MaterialTheme.colorScheme.primary)
@@ -71,18 +87,22 @@ internal fun MiniScanPanel(rows:List<MiniScanBlock>,available:List<AddressedFaul
     if(answered.isNotEmpty()){
         Text("Ответили блоки · ${answered.size}",style=MaterialTheme.typography.titleMedium)
         if(answered.any{it.codes.isNotEmpty()})Text("Нажмите на блок, чтобы посмотреть ошибки.")
-        answered.forEach{block->
-            item(block.id,block.displayTitle(rows),block.summary,block.codes,block.codes.isNotEmpty() || (!block.listRead && !block.linkOnly))
+        miniReadGroups(answered).forEach{(group,blocks)->
+            Text("$group · ${blocks.size}",style=MaterialTheme.typography.titleSmall,fontWeight=FontWeight.Bold)
+            blocks.forEach{block->item(block,block.codes.isNotEmpty() || (!block.listRead && !block.linkOnly))}
         }
     }
     val failed=rows.filterNot{it.responded}
     if(failed.isNotEmpty() && !busy){
         Text("Не удалось прочитать",style=MaterialTheme.typography.titleMedium)
-        failed.forEach{item(it.id,it.title,it.summary,warning=true)}
+        miniReadGroups(failed).forEach{(group,blocks)->
+            Text("$group · ${blocks.size}",style=MaterialTheme.typography.titleSmall,fontWeight=FontWeight.Bold)
+            blocks.forEach{item(it,warning=true)}
+        }
     }
     if(started && !busy){
         Text(miniReadSafety,style=MaterialTheme.typography.bodySmall)
-        OutlinedButton(onClick={read(null)},enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){
+        OutlinedButton(onClick={read(null)},enabled=enabled && generalAllowed,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){
             Text("Повторить чтение машины")
         }
     }
@@ -99,10 +119,23 @@ internal class MiniScanState {
     var preferred by mutableStateOf<CdpJ1939Route?>(null)
     var routes by mutableStateOf(emptyList<CdpJ1939Route>())
     private var repeatedSource:String?=null
+    private var previousRows:List<MiniScanBlock> = emptyList()
+    private var pendingTarget:String?=null
+    var showingPrevious by mutableStateOf(false)
+        private set
+    fun retainAsPrevious(note:String){if(rows.isNotEmpty()){showingPrevious=true;notice=note}}
+    fun restorePreviousIfNoResponse(){
+        val target=pendingTarget
+        fun relevant(row:MiniScanBlock)=target==null || row.id==target || row.id.startsWith(target+"/")
+        if(rows.none{relevant(it)&&it.responded} && previousRows.any{relevant(it)&&it.responded}){
+            rows=previousRows;showingPrevious=true;preferred=null
+        }
+    }
     fun beginLine(row:MiniScanBlock,line:CdpJ1939Route):Boolean {
-        if(running || row.id!=focus || rows.singleOrNull{it.id==focus}!=row || row.repeatLine(routes)!=line)return false
+        if(showingPrevious || running || row.id!=focus || rows.singleOrNull{it.id==focus}!=row || row.repeatLine(routes)!=line)return false
         begin(null,false)
         repeatedSource=row.id
+        pendingTarget=line.name
         preferred=null
         rows=rows.map {
             if(it.id.startsWith(line.name+"/"))MiniScanBlock(it.id,it.title,emptyList(),false) else it
@@ -113,12 +146,16 @@ internal class MiniScanState {
     fun begin(first:AddressedFaultProfile?,all:Boolean){
         parameterReport=""
         repeatedSource=null
+        previousRows=rows
+        pendingTarget=first?.name
+        showingPrevious=false
         rows=if(all)emptyList() else rows.filterNot{it.id==first?.name}
         started=true
         running=true
         notice=first?.let{"Читаем · "+it.screenName} ?: "Ищем блоки…"
     }
     fun parameterOrigin(system:TruckSystem?,route:CdpJ1939Route):String? {
+        if(showingPrevious)return null
         val row=rows.singleOrNull{it.id==focus && it.networkSystem==system} ?: return null
         if(row.parameterRoute(routes)!=route)return null
         val source=row.id.substringAfter('/')
@@ -168,7 +205,9 @@ internal class MiniScanState {
         rows=rows.filterNot{old->incoming.any{it.id==old.id}}+incoming.map{
             if(reply.transportIssue)it.copy(complete=false) else it
         }
+        if(reply.outcome!=MiniBenchOutcome.SPP_CONNECTED && !reply.addressedCleanRefusal)restorePreviousIfNoResponse()
         notice=when{
+            showingPrevious -> "Новый опрос не дал ответа. Показаны сохранённые результаты предыдущего чтения; причина в журнале."
             reply.transportIssue -> "Связь прервана. Проверьте адаптер."
             reply.journalIssue -> "Не удалось сохранить журнал полностью."
             repeated!=null && rows.none{it.id==repeated && it.responded} ->
@@ -176,7 +215,9 @@ internal class MiniScanState {
             incoming.isEmpty() && rows.isNotEmpty() ->
                 "Опрос прерван. Показаны сохранённые результаты."
             incoming.isEmpty() -> "Нет ответов от блоков. Проверьте подключение."
-            reply.outcome!=MiniBenchOutcome.SPP_CONNECTED && !reply.addressedCleanRefusal -> "Чтение не завершено. Проверьте подключение."
+            reply.outcome!=MiniBenchOutcome.SPP_CONNECTED && !reply.addressedCleanRefusal && rows.any{it.responded} ->
+                "Частичный результат: ответы блоков получены, но опрос завершён не полностью. Причины по линиям сохранены в журнале."
+            reply.outcome!=MiniBenchOutcome.SPP_CONNECTED && !reply.addressedCleanRefusal -> "Чтение не завершено. Проверьте журнал и подключение."
             else -> ""
         }
     }
@@ -277,16 +318,17 @@ internal fun MiniHdNetworkDialog(truck:MiniSelectedRead,scan:MiniScanState,ready
     val scope=scan.networkChoice ?: return
     val vehicle=truck.forSystem(scope)
     val focus=scan.rows.singleOrNull{it.id==scan.focus && it.networkSystem==scope}
-    val suggestions=MiniHdReadGuide.suggest(vehicle,focus?.faultSpns.orEmpty())
+    val suggestions=MiniHdReadGuide.forRespondingNetwork(vehicle,focus?.faultSpns.orEmpty())
     if(suggestions.isEmpty())return
-    var group by remember(vehicle,focus){mutableStateOf(suggestions.first().group)}
+    var group by remember(vehicle,focus){mutableStateOf(suggestions.first{!it.group.pairedSeries}.group)}
+    var pairedConfirmed by remember(vehicle,focus,group){mutableStateOf(false)}
 
     val route=focus?.parameterRoute(scan.routes) ?: return
     val close={scan.networkChoice=null}
     AlertDialog(onDismissRequest=close,title={Text("Параметры машины")},
         text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
             Text(vehicle.label,fontWeight=FontWeight.Bold)
-            Text("Mini запросит параметры по сети выбранного блока. Список ошибок останется от предыдущего чтения машины.")
+            Text("Mini запросит стандартные параметры по сети выбранного блока. Поддержка каждого поля зависит от ответов ЭБУ. Список ошибок останется от предыдущего чтения машины.")
             suggestions.forEach{item->
                 OutlinedButton(onClick={group=item.group},modifier=Modifier.fillMaxWidth()){
                     Column(Modifier.fillMaxWidth()){
@@ -295,10 +337,17 @@ internal fun MiniHdNetworkDialog(truck:MiniSelectedRead,scan:MiniScanState,ready
                     }
                 }
             }
+            if(group.pairedSeries){
+                Text("До 5 циклов, по два последовательных запроса топлива и воздуха. Пауза 1 с между циклами. Одна подтверждённая линия; только одинаковый устойчивый набор адресов из DM1. Это не одновременные измерения.")
+                Row(verticalAlignment=Alignment.CenterVertically){
+                    Checkbox(checked=pairedConfirmed,onCheckedChange={pairedConfirmed=it})
+                    Text("Подтверждаю серию до 10 запросов")
+                }
+            }
             if(!ready)Text("Сначала подключите Autocom.")
             Text(miniReadSafety,style=MaterialTheme.typography.bodySmall)
         }},
-        confirmButton={Button(enabled=ready,onClick={
+        confirmButton={Button(enabled=ready && (!group.pairedSeries || pairedConfirmed),onClick={
             close()
             submit(MiniHdRequest(vehicle,group,route))
         }){Text("Читать параметры")}},
