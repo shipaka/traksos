@@ -30,6 +30,19 @@ public class ScaniaRecordedIdentityTest {
         check("1E","CUV 1.00",packet(130,24,"Hella",91,"CUV 1.00"));
         check("27","COO7x",packet(161,52,"Scania CV AB",119,"COO7x"));
     }
+    @Test public void fieldAccIdentityRequiresExactAddressLengthAndBoundary() {
+        String exact=packet(117,92," ACC ");
+        assertTrue(ScaniaRecordedIdentity.acc("19",exact));
+        assertEquals("ACC · климат",MiniRecordedGroups.identity("19",exact));
+        assertFalse(ScaniaRecordedIdentity.acc("17",exact));
+        assertFalse(ScaniaRecordedIdentity.acc("19",packet(116,92," ACC ")));
+        assertFalse(ScaniaRecordedIdentity.acc("19",packet(118,92," ACC ")));
+        assertFalse(ScaniaRecordedIdentity.acc("19",packet(117,93,"ACCX")));
+        assertFalse(ScaniaRecordedIdentity.acc("19",packet(117,90," ACC ")));
+        assertFalse(ScaniaRecordedIdentity.acc("19","*255"));
+        assertFalse(ScaniaRecordedIdentity.acc("19",null));
+        assertEquals("",MiniRecordedGroups.identity("19",packet(117,92," XYZ ")));
+    }
     @Test public void differentVersionsAndMalformedFrames() {
         for (String rx:new String[]{null,"*!", "*90 128 256",packet(161,119,"COO7x"),
                 packet(161,52,"Scania CV AB",119,"COO6x")})

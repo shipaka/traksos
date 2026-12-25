@@ -228,5 +228,40 @@ class SelectedVehicleContractTests(unittest.TestCase):
                 self.verify(root,expected)
 
 
+
+class CatalogYearScrollTests(unittest.TestCase):
+    def tree(self, years, *, disabled=(), foreign=False, heading=True):
+        package="com.android.systemui" if foreign else ui.PACKAGE
+        title=(f'<node package="{package}" text="Год выпуска · G-серия" bounds="[269,324][1032,396]"/>' if heading else "")
+        rows=""
+        for i,year in enumerate(years):
+            top=759+135*i
+            enabled=str(year not in disabled).lower()
+            rows+=(f'<node package="{package}" clickable="true" enabled="{enabled}" bounds="[48,{top}][1032,{top+120}]">'
+                   f'<node package="{package}" text="{year}" bounds="[90,{top+8}][204,{top+100}]"/></node>')
+        raw=(f'<hierarchy>{title}<node package="{package}" scrollable="true" bounds="[48,759][1032,1800]">{rows}</node></hierarchy>').encode()
+        return ET.fromstring(raw),raw
+
+    def test_exact_35_overshoot_recovers_upward(self):
+        # Android35 #2228 artifact viewport and descending 1996–1990 labels.
+        old=self.tree(range(1996,1989,-1),disabled=range(1996,1989,-1))
+        found=self.tree(range(2014,2007,-1))
+        self.assertEqual(ui.catalog_year_action(old[0],"2011"),("swipe",540,1165,1393))
+        with patch.object(ui,"hierarchy",side_effect=[old,found]), patch.object(ui,"adb") as adb, patch.object(ui.time,"sleep"):
+            ui.tap_catalog_year("2011")
+        self.assertEqual(adb.call_args_list,[
+            call("shell","input","swipe","540","1165","540","1393","650"),
+            call("shell","input","tap","147","1218"),
+        ])
+
+    def test_newest_years_scroll_toward_old_and_disabled_stays_inactive(self):
+        newest=self.tree(range(2026,2019,-1),disabled=range(2026,2019,-1))
+        self.assertEqual(ui.catalog_year_action(newest[0],"2011"),("swipe",540,1393,1165))
+        self.assertIsNone(ui.catalog_year_action(newest[0],"2023"))
+        self.assertIsNone(ui.catalog_year_action(self.tree(range(2026,2019,-1),foreign=True)[0],"2011"))
+        self.assertIsNone(ui.catalog_year_action(self.tree(range(2026,2019,-1),heading=False)[0],"2011"))
+        self.assertIsNone(ui.catalog_year_action(self.tree([2022,2023,2021])[0],"2011"))
+
+
 if __name__ == "__main__":
     unittest.main()

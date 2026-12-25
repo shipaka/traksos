@@ -84,6 +84,7 @@ internal fun MiniScanBlock.readGroup():String {
             "2F" -> TruckSystem.SUSPENSION.title
             "30" -> "Обработка воздуха"
             "1E" -> "Видимость"
+            "19" -> "Климат"
             "27" -> "Координатор"
             else -> "Прочие блоки"
         }

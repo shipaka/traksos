@@ -178,6 +178,7 @@ final class ScaniaS6 {
             }
             String label=known ? TITLE[i] : "ЭБУ "+addr+(identified?" · другая версия":" · нет идентификации");
             if(known && valid) label=ScaniaRecordedIdentity.label(addr,first,label);
+            else if(valid && ScaniaRecordedIdentity.acc(addr,first)) label="Климат ACC";
             sink.result(addr,label,codes,identified);
             expect(link.ask("*607"),"*1");
             if(progress!=null)progress.closed(addr);

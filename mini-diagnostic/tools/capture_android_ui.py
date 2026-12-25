@@ -178,6 +178,59 @@ def reveal(label, *, exact=False):
         time.sleep(.5)
     raise RuntimeError(f"Unable to reveal scroll target {label!r}")
 
+
+def catalog_year_action(root, label):
+    """Navigate only the app-owned descending year list, including recovery
+    after the fast Android 35 LazyColumn scroll has passed the target."""
+    if not re.fullmatch(r"[0-9]{4}", label):
+        return None
+    if not any(n.get("package")==PACKAGE and
+               n.get("text","").startswith("Год выпуска ·") and point(n)
+               for n in root.iter("node")):
+        return None
+    selected=largest_app_scroll_viewport(root)
+    if selected is None:
+        return None
+    viewport,(left,top,right,bottom)=selected
+    years=[int(n.get("text")) for n in viewport.iter("node")
+           if n.get("package")==PACKAGE and point(n)
+           and re.fullmatch(r"[0-9]{4}",n.get("text",""))]
+    if not years or years!=sorted(set(years),reverse=True):
+        return None
+    target=int(label)
+    pos=exact_action_point(root,label)
+    if pos and target in years and left<pos[0]<right and top<pos[1]<bottom:
+        return ("ready",*pos)
+    # A visible disabled, duplicate, or ambiguous year must never be tapped.
+    if min(years)<=target<=max(years):
+        return None
+    span=bottom-top
+    if span<24 or right-left<24:
+        return None
+    x,center=(left+right)//2,(top+bottom)//2
+    step=max(4,span*22//100)
+    start,end=center+step//2,center-step//2
+    # Descending years: older entries lie below, newer entries above.
+    if target>max(years):
+        start,end=end,start
+    return ("swipe",x,start,end)
+
+def tap_catalog_year(label):
+    for attempt in range(33):
+        root,_=hierarchy()
+        action=catalog_year_action(root,label)
+        if not action:
+            raise RuntimeError(f"Catalog year not safely actionable: {label!r}")
+        if action[0]=="ready":
+            adb("shell","input","tap",str(action[1]),str(action[2]))
+            return
+        if attempt<32:
+            _,x,start,end=action
+            adb("shell","input","swipe",str(x),str(start),str(x),str(end),"650")
+            time.sleep(.5)
+    raise RuntimeError(f"Unable to reveal catalog year {label!r}")
+
+
 QUICK_TRUCK_SEARCH = "Найти грузовик по модели"
 
 
@@ -437,8 +490,7 @@ def main():
         root, _ = hierarchy()
         if exact_action_point(root, "2023") is not None:
             raise RuntimeError("Unsupported OEM Scania G 2023 year must remain inactive")
-        reveal("2011", exact=True)
-        tap("2011", exact=True)
+        tap_catalog_year("2011")
         completed.append(save(output, "11-oem-scania-g-variants", "Комплектация · G-серия / 2011", "Выберите точную модель"))
         reveal("G", exact=True)
         tap("G", exact=True)
@@ -457,8 +509,7 @@ def main():
         tap("Scania", exact=True)
         reveal("G-серия", exact=True)
         tap("G-серия", exact=True)
-        reveal("2011", exact=True)
-        tap("2011", exact=True)
+        tap_catalog_year("2011")
         completed.append(save(output, "11-sae-scania-g-variants", "Комплектация · G-серия / 2011", "Эксперимент · подтвердить схему и кабель"))
         reveal("G", exact=True)
         tap("G", exact=True)
