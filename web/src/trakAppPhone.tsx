@@ -8,7 +8,7 @@ export function TrakAppPhone({className = ''}:{className?:string}) {
     <div className="traksos-app-phone-screen">
       <span className="traksos-app-phone-camera"/>
       <div className="traksos-app-phone-brand">
-        <img className="traksos-app-phone-icon" src="/icon-192.png?v=approved-20261120" alt="" width="24" height="24" decoding="async" loading="lazy"/>
+        <img className="traksos-app-phone-icon" src="/icon-192.png?v=approved-20261120" alt="" width="24" height="24" decoding="async" loading="eager"/>
         <img className="traksos-app-phone-mark" src={APPROVED_VISUALS.logo} width="274" height="46" alt=""/>
       </div>
       <strong className="traksos-app-phone-title">Рабочий стол</strong>

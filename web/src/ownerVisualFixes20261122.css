@@ -1736,13 +1736,14 @@ html.traksos-browser .guest-app .auth-entry-options > button:active {
 #public-home .traksos-app-preview-copy .traksos-app-preview-link:focus-visible{outline:2px solid #fff;outline-offset:3px}
 #public-home .traksos-app-phone{
   min-width:0;isolation:isolate;border-color:#536676;
+  padding:4px!important;border-width:2px!important;border-radius:20px!important;
   box-shadow:0 12px 30px #040d145a,0 0 0 1px #ffc87e63;
 }
 #public-home .traksos-app-phone-screen{
   box-sizing:border-box;position:relative;min-width:0;min-height:0;
-  display:grid;grid-template-rows:3px auto auto auto auto 1fr 3px;align-items:center;justify-items:stretch;
-  justify-content:stretch;gap:5px;padding:7px 6px 5px;
-  background:linear-gradient(160deg,#203f50 0,#10232e 37%,#071721 100%);
+  display:grid;grid-template-rows:4px auto auto auto auto minmax(0,1fr) 4px;align-items:center;justify-items:stretch;
+  justify-content:stretch;gap:6px;padding:8px 7px 6px;
+  background:linear-gradient(160deg,#071820,#102b38 45%,#071820);
 }
 #public-home .traksos-app-phone-camera,#public-home .traksos-app-phone-home{justify-self:center}
 #public-home .traksos-app-phone-brand{
@@ -1752,27 +1753,27 @@ html.traksos-browser .guest-app .auth-entry-options > button:active {
   width:100%!important;max-width:24px!important;height:auto!important;box-shadow:none;
   object-fit:contain!important;border-radius:4px;
 }
-#public-home .traksos-app-phone-brand .traksos-app-phone-mark{width:100%;height:auto;object-fit:contain}
-#public-home .traksos-app-phone-title{font-size:clamp(10px,1.25vw,17px);color:#fff;line-height:1.15}
+#public-home .traksos-app-phone-brand .traksos-app-phone-mark{width:100%;height:auto;object-fit:contain;display:block;mix-blend-mode:lighten}
+#public-home .traksos-app-phone-title{font-size:clamp(14px,1.3vw,17px);color:#fff;line-height:1.15}
 #public-home .traksos-app-phone-order{
   display:grid;grid-template-columns:6px minmax(0,1fr) auto;align-items:center;gap:4px;padding:5px 4px;
-  color:#fff;background:#1a3b48;border:1px solid #45656d;border-radius:6px;font-size:10px;line-height:1.13;
+  color:#fff;background:#1a3b48;border:1px solid #45656d;border-radius:6px;font-size:11px;line-height:1.13;
 }
 #public-home .traksos-app-phone-order>i:first-child{width:5px;height:5px;margin-left:1px;background:#ffc785;border-radius:50%}
 #public-home .traksos-app-phone-order b,#public-home .traksos-app-phone-order small{display:block;color:inherit;font-size:inherit;line-height:inherit}
-#public-home .traksos-app-phone-order small{color:#c4dbe3;font-size:8px;margin-top:3px}
+#public-home .traksos-app-phone-order small{color:#c4dbe3;font-size:9px;margin-top:3px}
 #public-home .traksos-app-phone-arrow{font-style:normal;color:#ffca87}
-#public-home .traksos-app-phone-section{font-size:9px;color:#ffe0b0;font-weight:700}
+#public-home .traksos-app-phone-section{font-size:11px;color:#ffe0b0;font-weight:700}
 #public-home .traksos-app-phone-services{min-height:0;align-self:stretch;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:4px}
 #public-home .traksos-app-phone-services>span{
-  min-width:0;display:grid;place-content:center;justify-items:center;gap:3px;padding:3px 1px;
+  min-width:0;display:grid;place-content:center;justify-items:center;gap:4px;padding:4px 2px;
   overflow-wrap:anywhere;text-align:center;border:1px solid #385764;border-radius:6px;
-  color:#f3f8fa;font-size:clamp(6.5px,.72vw,10px);line-height:1.12;background:linear-gradient(150deg,#284452,#132630);
+  color:#f3f8fa;font-size:clamp(10px,.85vw,12px);line-height:1.15;background:linear-gradient(150deg,#284452,#132630);
 }
-#public-home .traksos-app-phone-services svg{width:15px;height:15px;color:#ffc57f}
+#public-home .traksos-app-phone-services svg{width:clamp(24px,2.4vw,30px)!important;height:clamp(24px,2.4vw,30px)!important;color:#ffc57f}
 @media(min-width:900px){
   html.traksos-browser .guest-app.guest-home #public-home .owner20-bottom .owner20-bottom-app{
-    display:grid!important;grid-template-columns:minmax(0,1fr) clamp(150px,13vw,186px)!important;
+    display:grid!important;grid-template-columns:minmax(0,1fr) clamp(186px,21vw,240px)!important;
     align-items:center!important;gap:clamp(24px,6vw,92px);
     min-height:0!important;height:auto!important;
     padding:20px clamp(132px,13vw,218px) 20px clamp(24px,4vw,70px)!important;
@@ -1791,7 +1792,7 @@ html.traksos-browser .guest-app .auth-entry-options > button:active {
 @media(max-width:899px){
   html.traksos-browser .guest-app.guest-home #public-home .public-landing .public-app-card,
   html.traksos-browser .guest-app.guest-home #public-home.public-landing .public-app-card{
-    display:grid!important;grid-template-columns:minmax(0,1fr) clamp(106px,32vw,134px)!important;
+    display:grid!important;grid-template-columns:minmax(0,1fr) clamp(180px,35vw,220px)!important;
     grid-template-rows:auto!important;align-items:center!important;gap:10px!important;
     min-height:0!important;height:auto!important;padding:14px!important;
   }
@@ -1805,18 +1806,56 @@ html.traksos-browser .guest-app .auth-entry-options > button:active {
   #public-home .public-app-card .traksos-app-preview-copy p{font-size:12px!important}
   #public-home .public-app-card .traksos-app-preview-copy .traksos-app-preview-link{font-size:12px;padding:6px 7px;gap:3px}
   #public-home .public-app-card .traksos-app-preview-kicker,#public-home .public-app-card .traksos-app-preview-store{font-size:10px}
-  #public-home .traksos-app-phone-screen{gap:4px;padding:5px 4px}
-  #public-home .traksos-app-phone-order{font-size:8px}
-  #public-home .traksos-app-phone-order small{font-size:7px}
-  #public-home .traksos-app-phone-services svg{width:12px;height:12px}
 }
 /* Phone-width portrait: preserve a full line for the release copy and
    the 44px app action; the preview below remains comfortably readable. */
-@media(max-width:430px) and (orientation:portrait){
+@media(max-width:560px){
   html.traksos-browser .guest-app.guest-home #public-home.public-landing .public-app-card{
     grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto!important;gap:14px!important;
   }
   html.traksos-browser .guest-app.guest-home #public-home.public-landing .public-app-card>.traksos-app-phone.public-app-phone{
-    grid-column:1;grid-row:2;width:clamp(126px,35vw,144px)!important;
+    grid-column:1;grid-row:2;width:clamp(178px,54vw,215px)!important;
   }
+}
+
+/* Reflow the existing rich desktop home before its approved 1200+ width. */
+@media(min-width:900px) and (max-width:1199px){
+ html.traksos-browser .guest-app.guest-home #public-home.owner20-home .owner20-top{height:auto!important;min-height:66px;flex-wrap:wrap;padding:10px clamp(14px,2vw,24px)!important}
+ html.traksos-browser .guest-app.guest-home #public-home.owner20-home .owner20-hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;height:auto!important;min-height:0!important;padding:16px 2% 20px;align-items:start}
+ html.traksos-browser .guest-app.guest-home #public-home.owner20-home .owner20-photo{position:relative!important;inset:auto!important;grid-column:1/-1;height:251px;min-width:0}
+ html.traksos-browser .guest-app.guest-home #public-home.owner20-home .owner20-photo::after{left:50%!important;top:0!important;transform:translateX(-50%);width:365px!important;height:251px!important}
+ html.traksos-browser .guest-app.guest-home #public-home.owner20-home :is(.owner20-lead,.owner20-map){position:relative!important;inset:auto!important;width:100%!important;max-width:none!important;height:auto!important;min-width:0}
+ html.traksos-browser .guest-app.guest-home #public-home.owner20-home .owner20-lead h1{overflow-wrap:anywhere}
+ html.traksos-browser .guest-app.guest-home #public-home.owner20-home .owner20-hero-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px!important}
+ html.traksos-browser .guest-app.guest-home #public-home.owner20-home .owner20-hero-links>a{width:100%!important;min-width:0;height:auto!important;min-height:72px;padding:8px;gap:8px}
+ html.traksos-browser .guest-app.guest-home #public-home.owner20-home .owner20-hero-links>a>span:last-child{min-width:0;overflow-wrap:anywhere}
+ html.traksos-browser .guest-app.guest-home #public-home.owner20-home .owner20-map-inner{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center;height:auto!important}
+ html.traksos-browser .guest-app.guest-home #public-home.owner20-home :is(.owner20-map-shape,.owner20-map-legend){width:100%!important;min-width:0;height:auto!important;overflow-wrap:anywhere}
+ html.traksos-browser .guest-app.guest-home #public-home.owner20-home .owner20-map-footer-open{position:static!important;inset:auto!important;max-width:100%;min-height:44px;white-space:normal;margin-top:8px}
+ html.traksos-browser .guest-app.guest-home #public-home.owner20-home :is(.owner20-quick,.owner20-features,.owner20-bottom){grid-template-columns:repeat(2,minmax(0,1fr))!important;height:auto!important;min-height:0!important;gap:12px!important}
+ html.traksos-browser .guest-app.guest-home #public-home.owner20-home .owner20-quick>a{min-width:0;display:grid;grid-template-columns:32px minmax(0,1fr) clamp(90px,12vw,130px);align-items:center;min-height:96px;padding:12px!important;gap:10px!important}
+ html.traksos-browser .guest-app.guest-home #public-home.owner20-home .owner20-quick>a.owner20-quick-trakbot{grid-template-columns:56px minmax(0,1fr);grid-column:span 2}
+ html.traksos-browser .guest-app.guest-home #public-home.owner20-home .owner20-quick>a>.owner20-quick-copy{min-width:0;max-width:none!important;overflow-wrap:anywhere}
+ html.traksos-browser .guest-app.guest-home #public-home.owner20-home .owner20-quick>a>.owner20-quick-copy>b{font-size:14px!important}
+ html.traksos-browser .guest-app.guest-home #public-home.owner20-home .owner20-quick>a>.owner20-quick-copy>small{display:block!important;font-size:12px!important;line-height:1.28}
+ html.traksos-browser .guest-app.guest-home #public-home.owner20-home .owner20-quick>a>.tr-service-illustration{position:relative!important;inset:auto!important;width:100%!important;height:auto!important;aspect-ratio:5/3;background-size:400% 100%!important;background-position:var(--owner-scene-x,0%) center!important}
+ html.traksos-browser .guest-app.guest-home #public-home.owner20-home .owner20-features .owner20-feature{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,42%);grid-template-areas:'title artwork' 'copy artwork' 'cta artwork';gap:10px;align-items:center;height:auto!important;min-height:150px;padding:14px!important;min-width:0}
+ html.traksos-browser .guest-app.guest-home #public-home.owner20-home .owner20-features .owner20-feature:last-child{grid-column:span 2}
+ html.traksos-browser .guest-app.guest-home #public-home.owner20-home .owner20-features .owner20-feature-title{grid-area:title;max-width:none!important;min-width:0;font-size:15px!important}
+ html.traksos-browser .guest-app.guest-home #public-home.owner20-home .owner20-features .owner20-feature p{grid-area:copy;max-width:none!important;margin:0!important;min-width:0;overflow-wrap:anywhere;font-size:12px}
+ html.traksos-browser .guest-app.guest-home #public-home.owner20-home .owner20-features .owner20-feature-cta{grid-area:cta;position:relative!important;inset:auto!important;justify-self:start;max-width:100%!important;white-space:normal;overflow-wrap:anywhere;min-height:40px;padding:7px 10px}
+ html.traksos-browser .guest-app.guest-home #public-home.owner20-home .owner20-features .traksos-feature-art{grid-area:artwork;position:relative;inset:auto;min-width:0;aspect-ratio:512/300;align-self:center;z-index:2}
+ html.traksos-browser .guest-app.guest-home #public-home.owner20-home .owner20-features .traksos-feature-art>img{object-fit:contain;object-position:center!important}
+ html.traksos-browser .guest-app.guest-home #public-home.owner20-home .owner20-bottom .owner20-bottom-card{min-width:0;height:auto!important;min-height:158px;padding:14px!important}
+ html.traksos-browser .guest-app.guest-home #public-home.owner20-home .owner20-bottom .owner20-bottom-card:not(.owner20-bottom-app)>span{position:relative!important;inset:auto!important;display:inline-flex;max-width:100%;white-space:normal;margin-top:8px}
+ html.traksos-browser .guest-app.guest-home #public-home.owner20-home .owner20-bottom .owner20-bottom-why{grid-column:1/-1}
+}
+@media(min-width:1040px) and (max-width:1199px){
+ html.traksos-browser .guest-app.guest-home #public-home.owner20-home :is(.owner20-quick,.owner20-features,.owner20-bottom){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ html.traksos-browser .guest-app.guest-home #public-home.owner20-home .owner20-bottom .owner20-bottom-why{grid-column:auto}
+}
+
+@media (min-width:900px) and (max-width:1199px){
+  html.traksos-browser .guest-app.guest-home #public-home.owner20-home .owner20-bottom .owner20-bottom-app{padding-inline:clamp(24px,4vw,70px)!important;}
+  html.traksos-browser .guest-app.guest-home>.trakbot-dock{position:relative!important;inset:auto!important;margin:10px 14px calc(16px + env(safe-area-inset-bottom)) auto!important;}
 }

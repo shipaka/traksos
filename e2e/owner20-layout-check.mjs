@@ -490,4 +490,87 @@ try {
   }finally{await ctx.close();}
  }
  console.log('Approved 20 Nov PC: 6 desktop widths, 5+5+4 content, no overflow, 12 working service routes, real screenshots');
+ // #225: real narrow-browser guest layout and shared preview, including
+ // hidden SVG duplicates which used to shadow the visible icon gradients.
+ // Keep the existing desktop route/visual assertions above unchanged.
+ for(const [width,height] of [[320,740],[360,780],[390,844],[412,892],[430,932],[568,320],[899,850],[900,700],[980,850],[1040,850],[1199,850],[1200,850],[1536,864]]){
+  const narrow=width<900;
+  const ctx=await browser.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',
+    ...(narrow?{isMobile:true,hasTouch:true}:{})});
+  const page=await ctx.newPage();const errors=[];page.on('pageerror',error=>errors.push(error.message));
+  try{
+   await page.goto(BASE+'/#/',{waitUntil:'domcontentloaded'});
+   const home=page.locator(narrow?'#public-home.public-landing':'#public-home.owner20-home');
+   await home.waitFor();const phone=home.locator('.traksos-app-phone');
+   await phone.scrollIntoViewIfNeeded();
+   const result=await home.evaluate(async root=>{
+    const phone=root.querySelector('.traksos-app-phone'),screen=phone.querySelector('.traksos-app-phone-screen');
+    const icons=[...phone.querySelectorAll('svg.traksos-service-icon')];
+    const images=[...phone.querySelectorAll('img')];await Promise.all(images.map(image=>image.decode()));
+    const allIds=[...document.querySelectorAll('svg.traksos-service-icon [id]')].map(node=>node.id);
+    const ownReferences=icons.every(svg=>{
+     const local=new Set([...svg.querySelectorAll('[id]')].map(node=>node.id));
+     return [...svg.querySelectorAll('[fill],[stroke]')].every(node=>['fill','stroke'].every(attr=>{
+      const match=(node.getAttribute(attr)||'').match(/^url\(#(.+)\)$/);return !match||local.has(match[1]);
+     }));
+    });
+    const main=document.querySelector('main.public-landing'),footer=document.querySelector('.site-footer'),dock=document.querySelector('.trakbot-dock');
+    const rect=node=>node.getBoundingClientRect();
+    const inside=(a,b)=>a.left>=b.left-1&&a.right<=b.right+1&&a.top>=b.top-1&&a.bottom<=b.bottom+1;
+    const cardBodies=[...root.querySelectorAll('.owner20-feature,.owner20-quick>a')].every(card=>
+     [...card.children].filter(child=>{const style=getComputedStyle(child),box=rect(child);return box.width>0&&box.height>0&&style.display!=='none'&&style.visibility!=='hidden'&&style.position!=='absolute';}).every(child=>inside(rect(child),rect(card))));
+    const cols=selector=>{const node=root.querySelector(selector);return node?getComputedStyle(node).gridTemplateColumns.split(' ').length:0;};
+    return {client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,
+      phoneWidth:rect(phone).width,screenFits:screen.scrollHeight<=screen.clientHeight+1,
+      icons:icons.length,iconSize:Math.min(...icons.map(icon=>rect(icon).width)),
+      images:images.every(image=>image.naturalWidth>0),ownReferences,uniqueIds:new Set(allIds).size===allIds.length,cardBodies,
+      labels:[...phone.querySelectorAll('.traksos-app-phone-services > span')].every(node=>node.scrollWidth<=node.clientWidth+1&&parseFloat(getComputedStyle(node).fontSize)>=10),
+      cols:cols('.owner20-features'),quickCols:cols('.owner20-quick'),
+      mainPadding:main?parseFloat(getComputedStyle(main).paddingBottom):null,footerPadding:parseFloat(getComputedStyle(footer).paddingBottom),
+      dockMargin:parseFloat(getComputedStyle(dock).marginBottom),dockPosition:getComputedStyle(dock).position,
+      mapLinkColor:root.querySelector('.public-map-open-link')?getComputedStyle(root.querySelector('.public-map-open-link')).color:null};
+   });
+   if(result.scroll>result.client+1||!result.screenFits||result.phoneWidth<178||result.icons!==4||result.iconSize<24||
+      !result.images||!result.ownReferences||!result.uniqueIds||!result.cardBodies||!result.labels||errors.length)
+     throw Error(width+': guest responsive layout, phone or SVG references regressed '+JSON.stringify(result));
+   if(narrow&&(result.mainPadding!==24||result.footerPadding!==16||result.dockMargin!==16||result.mapLinkColor!=='rgb(131, 216, 237)'))
+     throw Error(width+': obsolete guest bottom reserve or map link returned '+JSON.stringify(result));
+   if(!narrow){
+     const columns=width<1040?2:width<1200?3:5;
+     if(result.cols!==columns||result.quickCols!==columns||(width<1200&&result.dockPosition!=='relative'))
+      throw Error(width+': intermediate rich home does not reflow '+JSON.stringify(result));
+   }
+   await page.screenshot({path:'e2e/shots/owner20-pc/guest-responsive-phone-'+width+'.png',animations:'disabled'});
+  }finally{await ctx.close();}
+ }
+ console.log('Guest responsive: 13 widths, no horizontal overflow, phone and gradient identities correct, guest spacing only');
+ // Android Chrome desktop-site mode can expose a wide CSS viewport while
+ // keeping touch input. Exercise that combination independently of the width.
+ {
+  const ctx=await browser.newContext({viewport:{width:980,height:850},locale:'ru-RU',isMobile:true,hasTouch:true,serviceWorkers:'block',
+   userAgent:'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36'});
+  const page=await ctx.newPage();
+  try{
+   await page.goto(BASE+'/#/',{waitUntil:'domcontentloaded'});
+   const home=page.locator('#public-home.owner20-home');await home.waitFor();
+   const geometry=await home.evaluate(root=>({
+    touch:navigator.maxTouchPoints>0,viewport:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,
+    phones:[...root.querySelectorAll('.traksos-app-phone')].filter(el=>el.getBoundingClientRect().width>0).length,
+    columns:getComputedStyle(root.querySelector('.owner20-features')).gridTemplateColumns.split(' ').length}));
+   if(!geometry.touch||geometry.viewport<900||geometry.scroll>geometry.viewport+1||geometry.phones!==1||geometry.columns!==2)
+    throw Error('Android desktop-site fixture regressed '+JSON.stringify(geometry));
+   const service=home.locator('.owner20-quick-van[href="#/explore/van"]');
+   await service.tap();await page.waitForURL('**/#/explore/van');
+   await page.getByRole('dialog',{name:'Вход по номеру телефона'}).waitFor();
+   await page.goBack();await home.waitFor();
+   await home.locator('.traksos-app-preview-link[href="#/company"]').tap();await page.waitForURL('**/#/company');
+   await page.goBack();await home.waitFor();
+   for(const target of [page.locator('.site-footer a[href="#/company"]').first(),page.locator('.trakbot-dock-launcher')]){
+    await target.scrollIntoViewIfNeeded();
+    const hit=await target.evaluate(node=>{const r=node.getBoundingClientRect();return node.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));});
+    if(!hit)throw Error('Desktop-site touch guest footer/dock hit target obscured');
+   }
+  }finally{await ctx.close();}
+ }
+ console.log('Android desktop-site touch fixture: real service and company routes; Back and footer/dock hit targets');
 }finally{await browser.close();}
