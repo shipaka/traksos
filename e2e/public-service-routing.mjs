@@ -206,7 +206,7 @@ try {
     page.on('pageerror',error=>errors.push(error.message));
     await page.goto(BASE+'/#/',{waitUntil:'domcontentloaded'});
     const desktop=width>=900;
-    const landing=desktop?'.owner20-home':'.public-landing';
+    const landing='.owner20-home';
     await page.locator(landing).waitFor({state:'visible'});
     const publicGlyphs={};
     const glyphSelectors=desktop?[
@@ -215,8 +215,8 @@ try {
       ['service','.owner20-quick a[href="#/explore/sto"] svg'],
       ['insurer','.owner20-feature-insurance svg'],
     ]:[
-      ['service','.public-service-sto .public-service-icon svg'],
-      ['insurer','.public-service-insurance .public-service-icon svg'],
+      ['service','.owner20-quick-sto svg'],
+      ['insurer','.owner20-feature-insurance svg'],
     ];
     for(const [key,selector] of glyphSelectors){
       publicGlyphs[key]=await page.locator(selector).first().evaluate(canonicalGlyph);
@@ -328,53 +328,54 @@ try {
       // "Возможности" menu: the old 4-link bottom tabbar is NOT allowed.
       check(await page.locator('.track-guest-tabbar').count()===0,
         'Retired unstyled guest tabbar returned below the legal footer');
-      check(await page.locator('.public-landing-region').getByText('TrakSOS — вся Россия').count()===1,
+      check(await page.locator('.owner20-region-menu').getByText('TrakSOS — вся Россия').count()===1,
         'Mobile landing incorrectly claims SPb-only platform');
-      check(await page.locator('.guest-header-actions a[href="#/login"]').count()===1,
+      check(await page.locator('.owner20-signin').count()===1,
         'Mobile first-screen sign-in is missing');
-      check(await page.locator('.guest-header-actions a[href="#/register"]').count()===1,
+      check(await page.locator('.owner20-mobile-register').count()===1,
         'Mobile first-screen registration is missing');
       for(const key of ['sos','air','sto','ecu','parts','insurance']){
-        await guestAuth(page,key,'.public-service-tile.public-service-'+key,landing);
+        await guestAuth(page,key,({sos:'.owner20-alert',air:'.owner20-broadcast',sto:'.owner20-quick-sto',ecu:'.owner20-feature-ecu',parts:'.owner20-feature-parts',insurance:'.owner20-feature-insurance'})[key],landing);
       }
       // The secondary insurance CTA must use the same contextual login as the main tile.
-      await guestAuth(page,'insurance','.public-track-insurance',landing);
+      await guestAuth(page,'insurance','.owner20-feature-insurance',landing);
       check(await page.getByRole('dialog',{name:'Вход по номеру телефона'}).getByText('Вы выбрали: Страхование',{exact:true}).isVisible(),
         'Secondary mobile insurance CTA lost its selected-service context');
       for(const [key,selector] of [
-        ['parts','.public-track-parts'],['inspection','.public-track-inspection']
+        ['parts','.owner20-feature-parts'],['inspection','.owner20-feature-inspection']
       ]) {
         await guestAuth(page,key,selector,landing);
       }
 
-      await guestTechBaseAfterClosingAuth(page,'.public-track-techbase',landing);
+      await guestTechBaseAfterClosingAuth(page,'.owner20-feature-tech',landing);
 
       // Browser entry actions stay on the first screen in the header; the
       // hero leads to services without duplicate auth or an old guest guide.
       await page.goto(BASE+'/#/');
-      const hero=page.locator('.public-actions');
-      const services=hero.getByRole('button',{name:'Посмотреть услуги',exact:true});
+      const hero=page.locator('.owner20-hero-links');
+      await page.locator('.owner20-compact-menu summary').click();
+      const services=page.locator('.owner20-compact-menu').getByRole('button',{name:'Сервисы',exact:true});
       await services.press('Enter');
       check(new URL(page.url()).hash==='#/' &&
         await page.locator('#public-services').evaluate(el=>document.activeElement===el),
         'Mobile hero must reveal the actual services without unrelated navigation');
       check(await hero.locator('a[href="#/login"], a[href="#/register"], a[href="#/explore/guide"]').count()===0,
         'Mobile hero duplicates header auth or opens an obsolete guest guide');
-      const signin=page.locator('.guest-header-actions').getByRole('link',{name:'Войти',exact:true});
+      const signin=page.locator('.owner20-signin');
       check(await signin.getAttribute('href')==='#/login','First-screen sign-in path changed');
       await signin.click();
       await page.waitForURL('**/#/login');
       await page.getByRole('heading',{name:'Вход по номеру телефона'}).waitFor();
       await page.goto(BASE+'/#/');
-      const register=page.locator('.guest-header-actions').getByRole('link',{name:'Зарегистрироваться',exact:true});
+      const register=page.locator('.owner20-mobile-register');
       await register.click();
       await page.waitForURL('**/#/register');
       await page.getByRole('heading',{name:'Регистрация в TrakSOS'}).waitFor();
 
       await page.goto(BASE+'/#/');
-      const menu=page.locator('.guest-mobile-catalog');
+      const menu=page.locator('.owner20-compact-menu');
       await menu.locator('summary').click();
-      const links=menu.getByRole('navigation',{name:'Возможности TrakSOS'});
+      const links=menu.locator('nav');
       for(const key of ['van','tow','sto','ecu','consult','parts','insurance'])
         check(await links.locator('a[href="'+target(key)+'"]').count()===1,
           'Mobile catalogue missing '+key);
@@ -822,7 +823,7 @@ try {
     const failures=[];
     restrictedPage.on('pageerror',e=>failures.push(e.message));
     await restrictedPage.goto(BASE+'/#/',{waitUntil:'domcontentloaded'});
-    await restrictedPage.locator('main.public-landing').waitFor({state:'visible',timeout:15000});
+    await restrictedPage.locator('main.owner20-home').waitFor({state:'visible',timeout:15000});
     check(failures.length===0,'Denied motion or sandbox preference storage blanked the guest app: '+failures.join('; '));
     check(await restrictedPage.getByRole('link',{name:'Войти',exact:true}).count()===1,
       'Login must remain reachable when the motion preference cannot be read');

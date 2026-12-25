@@ -7,6 +7,7 @@ import { ApprovedServiceIllustration } from '../approvedServiceIllustration.tsx'
 import { TrakAppPhone } from '../trakAppPhone.tsx';
 import { FeatureArtwork } from '../featureArtwork20261122.tsx';
 import {useGuestPartnerMap} from './guestPartnerMapScope20261211.tsx';
+import {SiteQuickSearch} from './siteQuickSearch.tsx';
 import './ownerDesktopHome20261120.css';
 
 function dismissOnMouseLeave(event: import('react').MouseEvent<HTMLDetailsElement>) {
@@ -111,10 +112,13 @@ export function OwnerDesktopHome20261120({ overlayBackground = false }: { overla
           }}>Сервисы</button>
           <a href="#/explore/air">Эфир</a><a href="#/explore/club">Клуб TrakSOS</a>
           <a href="#/join">Партнёрам</a><a href="#/login">Поддержка</a>
+          <div className="owner20-mobile-menu-services">{[...primary,...features].filter(item=>item[2]!=='trakbot').map(([title,,key])=><a key={key} href={route(key)} onClick={e=>{closeDetails(e.currentTarget);rememberAllowed(key);}}>{title}</a>)}</div>
         </nav>
       </details>
       <details className="owner20-region" onMouseLeave={dismissOnMouseLeave}><summary>⌖ Доступность по регионам</summary><div className="owner20-region-menu"><b>TrakSOS — вся Россия</b><p>Регистрация и личный кабинет доступны по всей России.</p><small>Выездные услуги зависят от партнёров в вашем регионе. После входа выберите услугу и укажите адрес заявки.</small><a href="#/login" onClick={e=>closeDetails(e.currentTarget)}>Войти для проверки доступности →</a></div></details>
       <a href="#/login" className="owner20-signin"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2.2a7 7 0 0 1 14 0V21"/></svg><span>Войти</span></a>
+      <div className="owner20-mobile-search"><SiteQuickSearch authenticated={false}/></div>
+      <a href="#/register" className="owner20-mobile-register">Зарегистрироваться</a>
     </header>
     <section className="owner20-hero" aria-labelledby="owner20-heading">
       <div className="owner20-photo" aria-hidden="true"/>

@@ -22,7 +22,7 @@ try {
       const page = await context.newPage();
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
-      const landing = width >= 900 ? '.owner20-home' : '.public-landing';
+      const landing = '.owner20-home';
       const open = async path => {
         await page.goto(BASE + '/#/' + path, {waitUntil:'domcontentloaded'});
         try {

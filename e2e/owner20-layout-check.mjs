@@ -500,7 +500,7 @@ try {
   const page=await ctx.newPage();const errors=[];page.on('pageerror',error=>errors.push(error.message));
   try{
    await page.goto(BASE+'/#/',{waitUntil:'domcontentloaded'});
-   const home=page.locator(narrow?'#public-home.public-landing':'#public-home.owner20-home');
+   const home=page.locator('#public-home.owner20-home');
    await home.waitFor();const phone=home.locator('.traksos-app-phone');
    await phone.scrollIntoViewIfNeeded();
    const result=await home.evaluate(async root=>{
@@ -514,7 +514,7 @@ try {
       const match=(node.getAttribute(attr)||'').match(/^url\(#(.+)\)$/);return !match||local.has(match[1]);
      }));
     });
-    const main=document.querySelector('main.public-landing'),footer=document.querySelector('.site-footer'),dock=document.querySelector('.trakbot-dock');
+    const main=document.querySelector('main.owner20-home'),footer=document.querySelector('.site-footer'),dock=document.querySelector('.trakbot-dock');
     const rect=node=>node.getBoundingClientRect();
     const inside=(a,b)=>a.left>=b.left-1&&a.right<=b.right+1&&a.top>=b.top-1&&a.bottom<=b.bottom+1;
     const cardBodies=[...root.querySelectorAll('.owner20-feature,.owner20-quick>a')].every(card=>
@@ -528,12 +528,12 @@ try {
       cols:cols('.owner20-features'),quickCols:cols('.owner20-quick'),
       mainPadding:main?parseFloat(getComputedStyle(main).paddingBottom):null,footerPadding:parseFloat(getComputedStyle(footer).paddingBottom),
       dockMargin:parseFloat(getComputedStyle(dock).marginBottom),dockPosition:getComputedStyle(dock).position,
-      mapLinkColor:root.querySelector('.public-map-open-link')?getComputedStyle(root.querySelector('.public-map-open-link')).color:null};
+      mapLinkColor:root.querySelector('.owner20-map-footer-open')?getComputedStyle(root.querySelector('.owner20-map-footer-open')).color:null};
    });
    if(result.scroll>result.client+1||!result.screenFits||result.phoneWidth<178||result.icons!==4||result.iconSize<24||
       !result.images||!result.ownReferences||!result.uniqueIds||!result.cardBodies||!result.labels||errors.length)
      throw Error(width+': guest responsive layout, phone or SVG references regressed '+JSON.stringify(result));
-   if(narrow&&(result.mainPadding!==24||result.footerPadding!==16||result.dockMargin!==16||result.mapLinkColor!=='rgb(131, 216, 237)'))
+   if(narrow&&(result.mainPadding!==24||result.footerPadding!==18||result.dockMargin!==16||result.mapLinkColor!=='rgb(255, 153, 77)'||result.cols!==1||result.quickCols!==1))
      throw Error(width+': obsolete guest bottom reserve or map link returned '+JSON.stringify(result));
    if(!narrow){
      const columns=width<1040?2:width<1200?3:5;

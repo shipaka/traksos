@@ -42,8 +42,8 @@ try {
         }
       });
     }else{
-      await page.locator('.public-landing').waitFor({ timeout: 15000 });
-      await page.locator('.public-service-tile').first().waitFor();
+      await page.locator('.owner20-home').waitFor({ timeout: 15000 });
+      await page.locator('.owner20-quick>a').first().waitFor();
     }
     await page.evaluate(async () => { await document.fonts.ready; });
     await page.screenshot({ path: `${OUT}/${target.name}-viewport.png` });

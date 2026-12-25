@@ -110,35 +110,23 @@ try{
     p.on('pageerror',e=>guestErrors.push(e.message));
     await p.goto(BASE+'/#/',{waitUntil:'domcontentloaded'});
     if(width<900){
-      const home=p.locator('main.public-landing');
+      const home=p.locator('main.owner20-home');
       await home.waitFor({state:'visible'});
-      const art=home.locator('.public-hero-visual');
+      const art=home.locator('.owner20-photo');
       await art.waitFor({state:'visible'});
-      const info=await art.evaluate(el=>({
-        photo:getComputedStyle(el).backgroundImage,
-        fit:getComputedStyle(el).backgroundSize,
-        w:el.getBoundingClientRect().width,
-        h:el.getBoundingClientRect().height
-      }));
-      if(info.w<100||info.h<100||
-         !info.photo.includes('tracksos-approved-hero-owner-20261119-retouched')||
-         info.photo.includes('tracksos-approved-scenic-hero'))
-        throw Error('Approved mobile browser photo replaced by obsolete asset '+JSON.stringify(info));
-      if(await home.locator('.public-service-tiles>a').count()!==6)
-        throw Error('Mobile public catalog must retain six clickable services');
-      await p.getByRole('button',{name:'Следующее фото'}).click();
-      if(!await p.getByRole('heading',{name:/Эвакуация грузовиков/}).count())
-        throw Error('Mobile hero did not advance to the tow slide');
-      await p.getByRole('button',{name:'Следующее фото'}).click();
-      if(!await p.getByRole('heading',{name:/Ремонт и запись в СТО/}).count())
-        throw Error('Mobile hero did not advance to the station slide');
-      await p.getByRole('button',{name:/Показать фото 1:/}).click();
+      const info=await art.evaluate(el=>({photo:getComputedStyle(el,'::after').backgroundImage,w:el.offsetWidth,h:el.offsetHeight}));
+      if(info.w<100||info.h<100||!info.photo.includes('tracksos-approved-hero-owner-20261119-retouched'))
+        throw Error('Approved mobile truck photo missing '+JSON.stringify(info));
+      if(await home.locator('.owner20-quick>a').count()!==5||await home.locator('.owner20-features>a').count()!==5)
+        throw Error('Shared home must retain five quick and five featured services');
+      if(await home.locator('.owner20-alert[href="#/explore/sos"]').count()!==1)
+        throw Error('Shared home emergency CTA missing');
       await checkOverflow(p,'mobile guest');
       await p.screenshot({path:'e2e/shots/approved-truck/public-'+width+'.png',fullPage:true});
-      const header=p.locator('.guest-header-actions');
+      const header=p.locator('.owner20-top');
       const registration=header.getByRole('link',{name:'Зарегистрироваться',exact:true});
       await registration.waitFor({state:'visible'});
-      if(await home.locator('.public-actions').getByRole('button',{name:'Зарегистрироваться',exact:true}).count())
+      if(await home.locator('.owner20-hero-links').getByRole('button',{name:'Зарегистрироваться',exact:true}).count())
         throw Error('Mobile hero duplicates the registration already visible in the header');
       await registration.click();
       await p.waitForURL('**/#/register');
