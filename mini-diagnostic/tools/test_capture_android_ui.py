@@ -470,5 +470,84 @@ class ScaniaExpandedOfflineBlockTests(unittest.TestCase):
             self.assertEqual(ui.reveal_s6_engine()[1],first[1])
         self.assertEqual(adb.call_args_list,[call("shell","input","swipe","540","1114","540","812","650")])
 
+
+class ScaniaSaeRouteViewportTests(unittest.TestCase):
+    def tree(self, *, card=None, note=None, warning=None, summary="Scania · G · 2011",
+             active=False, foreign=False, duplicate=False):
+        root=ET.Element("hierarchy")
+        app=ET.SubElement(root,"node",package=ui.PACKAGE,bounds="[0,0][1080,1920]")
+        if foreign:
+            ET.SubElement(root,"node",package="com.android.systemui",bounds="[0,0][1080,1920]")
+        for i,label in enumerate(("Нужно разрешение","Autocom / Delphi · нет связи","Связь не подтверждена")):
+            ET.SubElement(app,"node",package=ui.PACKAGE,text=label,bounds=f"[10,{50+i*40}][900,{85+i*40}]")
+        view=ET.SubElement(app,"node",package=ui.PACKAGE,scrollable="true",bounds="[0,276][1080,1650]")
+        if summary:
+            ET.SubElement(view,"node",package=ui.PACKAGE,text=summary,bounds="[48,312][372,372]")
+        if warning:
+            ET.SubElement(view,"node",package=ui.PACKAGE,text=ui.SAE_EXPERIMENT_NOTE,bounds=warning)
+        if card:
+            owner=ET.SubElement(view,"node",package=ui.PACKAGE,clickable="true",enabled="true" if active else "false",bounds=card[0])
+            ET.SubElement(owner,"node",package=ui.PACKAGE,text=ui.SAE_ROUTE_LABEL,bounds=card[1])
+            if duplicate:
+                ET.SubElement(owner,"node",package=ui.PACKAGE,text=ui.SAE_ROUTE_LABEL,bounds=card[1])
+        if note:
+            ET.SubElement(view,"node",package=ui.PACKAGE,text=ui.SAE_ROUTE_NOTE,bounds=note)
+        return root, ET.tostring(root, encoding="utf-8")
+
+    def test_exact_android35_clipped_vs_prior_green_pair(self):
+        # #2233 failed viewport/card/label and #2232 prior green bounds.
+        clipped=self.tree(card=("[48,1583][1032,1653]","[255,1625][826,1650]"),warning="[48,1457][1032,1553]")
+        prior=self.tree(card=("[48,954][1032,1098]","[255,996][826,1056]"),note="[48,1128][1032,1272]",warning="[48,828][1032,924]")
+        self.assertEqual(ui.sae_route_action(clipped[0]),("swipe",540,1114,812))
+        self.assertEqual(ui.sae_route_action(prior[0]),("ready",))
+        self.assertIs(ui.exact_clickable_enabled(prior[0],ui.SAE_ROUTE_LABEL),False)
+        with patch.object(ui,"hierarchy",side_effect=[clipped,prior]),patch.object(ui,"adb") as adb,patch.object(ui.time,"sleep"):
+            self.assertEqual(ui.reveal_sae_route_note()[1],prior[1])
+        self.assertEqual(adb.call_args_list,[call("shell","input","swipe","540","1114","540","812","650")])
+
+    def test_anchors_and_clipped_note_move_only_one_safe_step(self):
+        upper=self.tree(warning="[48,1493][1032,1589]")
+        overshot=self.tree(note="[48,276][1032,420]",summary=None)
+        clipped_note=self.tree(card=("[48,1280][1032,1424]","[255,1322][826,1382]"),note="[48,1454][1032,1650]")
+        self.assertEqual(ui.sae_route_action(upper[0]),("swipe",540,1114,812))
+        self.assertIsNone(ui.sae_route_action(overshot[0]))
+        self.assertEqual(ui.sae_route_action(overshot[0],scania_context=True),("swipe",540,812,1114))
+        self.assertEqual(ui.sae_route_action(clipped_note[0]),("swipe",540,1114,812))
+
+    def test_reject_active_wrong_vehicle_foreign_duplicate_or_unanchored(self):
+        card=("[48,954][1032,1098]","[255,996][826,1056]")
+        note="[48,1128][1032,1272]"
+        for tree in (self.tree(card=card,note=note,active=True),
+                     self.tree(card=card,note=note,foreign=True),
+                     self.tree(card=card,note=note,duplicate=True),
+                     self.tree(card=card,note=note,summary="MAN · TGX · 2023"),
+                     self.tree(),self.tree(card=card,note="[48,600][1032,744]")):
+            with self.subTest(xml=tree[1]):
+                self.assertIsNone(ui.sae_route_action(tree[0]))
+        bad=self.tree(card=card,note=note,active=True)
+        with patch.object(ui,"hierarchy",return_value=bad),patch.object(ui,"adb") as adb,patch.object(ui.time,"sleep"):
+            with self.assertRaises(RuntimeError):
+                ui.reveal_sae_route_note()
+        adb.assert_not_called()
+
+    def test_missing_independence_stops_after_nine_swipes_without_tap(self):
+        clipped=self.tree(card=("[48,1583][1032,1653]","[255,1625][826,1650]"),warning="[48,1457][1032,1553]")
+        with patch.object(ui,"hierarchy",return_value=clipped),patch.object(ui,"adb") as adb,patch.object(ui.time,"sleep"):
+            with self.assertRaisesRegex(RuntimeError,"Unable to fully reveal"):
+                ui.reveal_sae_route_note()
+        self.assertEqual(adb.call_args_list,[call("shell","input","swipe","540","1114","540","812","650")]*9)
+
+    def test_save_uses_same_fully_visible_hierarchy_and_preserves_labels(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        prior=self.tree(card=("[48,954][1032,1098]","[255,996][826,1056]"),note="[48,1128][1032,1272]")
+        with TemporaryDirectory() as tmp,patch.object(ui,"adb",return_value=b"\x89PNG\r\n\x1a\n"),patch.object(ui,"wait_for") as fallback:
+            output=Path(tmp)
+            self.assertEqual(ui.save(output,"sae",ui.SAE_ROUTE_LABEL,"Фирменное чтение и SAE J1939 независимы",exact_labels=(ui.SAE_ROUTE_LABEL,ui.SAE_ROUTE_NOTE),reveal_contract=lambda:prior),"sae")
+            self.assertEqual((output/"sae.xml").read_bytes(),prior[1])
+            fallback.assert_not_called()
+            with self.assertRaisesRegex(RuntimeError,"Missing screen labels"):
+                ui.save(output,"bad",ui.SAE_ROUTE_LABEL,"Фирменное чтение и SAE J1939 независимы",reveal_contract=lambda:self.tree(card=("[48,954][1032,1098]","[255,996][826,1056]")))
+
 if __name__ == "__main__":
     unittest.main()
