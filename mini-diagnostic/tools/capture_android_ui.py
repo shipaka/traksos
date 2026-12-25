@@ -756,7 +756,21 @@ def selected_vehicle_action(root, expected, year):
                     not inside(pos) or exact_clickable_enabled(root,value) is not True):
                 return None
             positions.extend((point(owners[0])[1], pos[1]))
-        if positions != sorted(set(positions)) or year_pos[1] < top+span*3//4:
+        if positions != sorted(set(positions)):
+            return None
+        # The exact read safety notice follows the selected year and can fill
+        # the remaining viewport, leaving the summary/read button below it.
+        # This is a second positive anchor, not permission to scroll a form
+        # with just an arbitrary high year. Main da91 Android35 reproduced it.
+        safety_text = ("Перед чтением остановите машину, включите стояночный тормоз, выключите двигатель. "
+                       "Проверьте подключение и зажигание по инструкции. Отключите другие сканеры.")
+        notices = [n for n in viewport_nodes if visible(n, safety_text)]
+        safety_at_bottom = False
+        if len(notices) == 1 and inside(point(notices[0])):
+            _, notice_top, _, notice_bottom = bounds(notices[0])
+            safety_at_bottom = (year_pos[1] < notice_top and
+                                bottom-span//12 <= notice_bottom <= bottom)
+        if year_pos[1] < top+span*3//4 and not safety_at_bottom:
             return None
     x, center = (left+right)//2, (top+bottom)//2
     step = max(4, span*22//100)
@@ -852,9 +866,57 @@ def assert_guided_viewport(root, actions):
             raise RuntimeError(f"Guided action clipped or outside viewport: {title!r}")
 
 
+def assert_guided_hero_balance(root, actions, *, review=False):
+    """Portrait product acceptance: reject the earlier tiny top-stack design.
+    Existing exact enabled and unclipped action checks are still required.
+    Relative geometry, not one device's pixel coordinates, is the contract.
+    """
+    required=("Читать машину","Дополнительно") if review else tuple(actions)
+    assert_guided_viewport(root,required)
+    outer=bounds(root.findall("node")[0])
+    left,top,right,bottom=outer
+    height=bottom-top
+    width=right-left
+    # Short landscape or unusually tall windows use the regular access/scroll
+    # contract; this visual proportion is intended for ordinary phones.
+    if height < width*1.35 or height > width*2.35:
+        return
+    parents={child:parent for parent in root.iter("node") for child in parent}
+    boxes=[]
+    for label in required:
+        matches=[n for n in root.iter("node") if n.get("package")==PACKAGE and point(n)
+                 and label in (n.get("text"),n.get("content-desc"))]
+        if len(matches)!=1:
+            raise RuntimeError(f"Hero action must be unique: {label!r}")
+        node=matches[0]
+        while node is not None and node.get("clickable")!="true":
+            node=parents.get(node)
+        b=bounds(node) if node is not None else None
+        if not b:
+            raise RuntimeError(f"Hero action has no bounds: {label!r}")
+        boxes.append(b)
+    if len(boxes)!=2 or boxes[0][3]>boxes[1][1]:
+        raise RuntimeError("Hero actions must be separate, ordered and nonoverlapping")
+    first,second=boxes
+    if review:
+        c=(first[1]+first[3])/2
+        if not (.50*height <= c-top <= .83*height and
+                first[3]-first[1]>=.09*height and first[2]-first[0]>=.76*width):
+            raise RuntimeError("Review CTA is not a prominent lower-middle portrait action")
+    else:
+        area=sum(b[3]-b[1] for b in boxes)
+        center=(first[1]+second[3])/2
+        if not (area>=.50*height and .41*height<=center-top<=.67*height):
+            raise RuntimeError("Mode panels do not occupy a balanced portrait viewport")
+
+
 def guided_ready(*expected, actions=()):
     root,raw=wait_for(*expected)
     assert_guided_viewport(root,actions)
+    if tuple(actions)==("Фирменная диагностика","Универсальная SAE J1939"):
+        assert_guided_hero_balance(root,actions)
+    elif tuple(actions)==("Читать машину",) and "Проверка машины" in expected:
+        assert_guided_hero_balance(root,actions,review=True)
     return root,raw
 
 
