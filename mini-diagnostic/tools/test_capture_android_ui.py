@@ -634,6 +634,34 @@ class GuidedViewportContractTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):ui.assert_guided_viewport(root,actions)
 
 
+    def hero(self, *, old=False, review=False, clipped=False, overlap=False):
+        root=ET.Element("hierarchy")
+        app=ET.SubElement(root,"node",package=ui.PACKAGE,bounds="[0,72][960,1920]")
+        def button(label,box):
+            owner=ET.SubElement(app,"node",package=ui.PACKAGE,clickable="true",enabled="true",bounds=box)
+            ET.SubElement(owner,"node",package=ui.PACKAGE,text=label,bounds=box)
+        button("‹ Назад","[24,84][168,232]")
+        if review:
+            button("Читать машину","[48,636][912,804]" if old else "[48,1240][912,1460]")
+            button("Дополнительно","[260,840][700,984]" if old else "[260,1480][700,1624]")
+        else:
+            button("Фирменная диагностика","[48,307][912,593]" if old else "[48,430][912,1000]")
+            button("Универсальная SAE J1939","[48,629][912,915]" if old else
+                   "[48,1040][912,1930]" if clipped else "[48,980][912,1550]" if overlap else "[48,1040][912,1610]")
+        return root
+
+    def test_portrait_hero_requires_large_balanced_mode_panels_not_old_top_rows(self):
+        actions=("Фирменная диагностика","Универсальная SAE J1939")
+        ui.assert_guided_hero_balance(self.hero(),actions)
+        for root in (self.hero(old=True),self.hero(clipped=True),self.hero(overlap=True)):
+            with self.assertRaises(RuntimeError):ui.assert_guided_hero_balance(root,actions)
+
+    def test_portrait_review_requires_one_prominent_read_and_subordinate_more(self):
+        ui.assert_guided_hero_balance(self.hero(review=True),("Читать машину",),review=True)
+        with self.assertRaises(RuntimeError):
+            ui.assert_guided_hero_balance(self.hero(review=True,old=True),("Читать машину",),review=True)
+
+
 class GuidedSaeTechnicalTransitionTests(unittest.TestCase):
     def review(self, *, vehicle="Scania · G · 2011", mode="Универсальная SAE J1939"):
         root=ET.Element("hierarchy")

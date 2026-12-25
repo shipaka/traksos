@@ -136,4 +136,31 @@ class MiniGuidedClientTest {
         assertEquals(original.toSet(),ordered.toSet())
         assertFalse(ordered.single{it.year==2023}.available)
     }
+    @Test fun heroPanelsOccupyBalancedUsefulPortraitHeight(){
+        val normal=miniGuidedHeroLayout(535f,360f,1f)
+        assertFalse(normal.compact)
+        assertTrue((2*normal.panelHeight+normal.gap)/535f in .68f..0.82f)
+        assertTrue(normal.panelArt>90f)
+        assertTrue(normal.reviewHeight/535f in .42f..0.46f)
+        assertTrue(normal.readHeight in 70f..78f)
+    }
+    @Test fun narrowLargeFontKeepsPanelFootprintButReducesArtwork(){
+        val normal=miniGuidedHeroLayout(535f,360f,1f)
+        val narrow=miniGuidedHeroLayout(535f,320f,1.3f)
+        assertTrue(narrow.compact)
+        assertEquals(normal.panelHeight,narrow.panelHeight,0.01f)
+        assertTrue(narrow.panelArt<normal.panelArt)
+        assertTrue(narrow.reviewArt<=122f)
+        assertTrue(narrow.readHeight>=60f)
+    }
+    @Test fun heroSizingIsBoundedForShortAndTallWindows(){
+        val short=miniGuidedHeroLayout(260f,320f,1.6f)
+        assertTrue(short.compact)
+        assertTrue(short.panelHeight>=132f && short.panelArt>=56f)
+        assertTrue(short.readHeight>=60f)
+        val tall=miniGuidedHeroLayout(1200f,600f,1f)
+        assertEquals(260f,tall.panelHeight,0.01f)
+        assertTrue(tall.reviewHeight<=320f && tall.readHeight<=78f)
+    }
+
 }
