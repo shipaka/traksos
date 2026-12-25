@@ -387,6 +387,66 @@ class VehicleVariantResolutionTest(unittest.TestCase):
                     ui.choose_vehicle_variant_if_shown("Hyundai","HD78","2023")
                 adb.assert_not_called();tap.assert_not_called()
 
+
+    def safety_at_fold(self, *, make="Hyundai", model="HD78", year="2023",
+                       pkg=ui.PACKAGE, year_enabled=True, warning=True,
+                       notice_top=1433, notice_bottom=1625, duplicate=False,
+                       wrong_summary=False, read_disabled=False):
+        # Actual da91 Android35 failure: year center y1295 (only 11px above
+        # former 75% threshold), followed by exact visible safety paragraph.
+        root=ET.Element("hierarchy")
+        view=ET.SubElement(root,"node",package=pkg,scrollable="true",bounds="[0,276][1080,1650]")
+        def field(heading,value,y,enabled=True):
+            ET.SubElement(view,"node",package=pkg,text=heading,bounds=f"[84,{y}][479,{y+60}]")
+            owner=ET.SubElement(view,"node",package=pkg,clickable="true",enabled=str(enabled).lower(),
+                                bounds=f"[84,{y+72}][996,{y+216}]")
+            ET.SubElement(owner,"node",package=pkg,text=value,bounds=f"[461,{y+114}][619,{y+174}]")
+        field("1. Марка грузовика",make,695)
+        field("2. Серия / модель",model,923)
+        field("3. Год выпуска",year,1151,year_enabled)
+        safety=("Перед чтением остановите машину, включите стояночный тормоз, выключите двигатель. "
+                "Проверьте подключение и зажигание по инструкции. Отключите другие сканеры.")
+        if warning:
+            for _ in range(2 if duplicate else 1):
+                ET.SubElement(view,"node",package=pkg,text=safety,bounds=f"[48,{notice_top}][1032,{notice_bottom}]")
+        if wrong_summary:
+            ET.SubElement(view,"node",package=pkg,text="Hyundai · HD65 · 2023",bounds="[48,1626][478,1650]")
+        if read_disabled:
+            owner=ET.SubElement(view,"node",package=pkg,clickable="true",enabled="false",bounds="[48,1580][1032,1650]")
+            ET.SubElement(owner,"node",package=pkg,text="Читать машину",bounds="[384,1599][697,1650]")
+        return root,ET.tostring(root)
+
+    def test_exact_safety_paragraph_at_fold_scrolls_then_requires_real_read(self):
+        expected="Hyundai · HD78 · 2023"
+        hidden=self.safety_at_fold()
+        shown=self.tree(expected)
+        self.assertEqual(ui.selected_vehicle_action(hidden[0],expected,"2023"),("swipe",540,1114,812))
+        with patch.object(ui,"hierarchy",side_effect=[hidden,shown]),patch.object(ui,"adb") as adb, \
+             patch.object(ui.time,"sleep"),patch.object(ui,"tap") as tap:
+            ui.choose_vehicle_variant_if_shown("Hyundai","HD78","2023")
+        adb.assert_called_once_with("shell","input","swipe","540","1114","540","812","650")
+        tap.assert_not_called()
+        with self.assertRaises(RuntimeError):
+            ui.assert_screen_contract(hidden[0],"read",exact_labels=(expected,),enabled_actions=("2023","Читать машину"))
+        ui.assert_screen_contract(shown[0],"read",exact_labels=(expected,),enabled_actions=("2023","Читать машину"))
+
+    def test_safety_anchor_does_not_weaken_identity_order_or_disabled_guards(self):
+        expected="Hyundai · HD78 · 2023"
+        cases=(self.safety_at_fold(warning=False),self.safety_at_fold(notice_bottom=1500),
+               self.safety_at_fold(notice_top=1100),self.safety_at_fold(duplicate=True),
+               self.safety_at_fold(make="MAN"),self.safety_at_fold(model="HD65"),
+               self.safety_at_fold(year="2022"),self.safety_at_fold(year_enabled=False),
+               self.safety_at_fold(pkg="android"),self.safety_at_fold(wrong_summary=True),
+               self.safety_at_fold(read_disabled=True))
+        for state in cases:
+            self.assertIsNone(ui.selected_vehicle_action(state[0],expected,"2023"))
+            with patch.object(ui,"hierarchy",return_value=state),patch.object(ui,"adb") as adb, \
+                 patch.object(ui.time,"monotonic",side_effect=[0,0,36]),patch.object(ui.time,"sleep"),patch.object(ui,"tap") as tap:
+                with self.assertRaisesRegex(RuntimeError,"did not resolve"):
+                    ui.choose_vehicle_variant_if_shown("Hyundai","HD78","2023")
+                adb.assert_not_called();tap.assert_not_called()
+
+
 class ScaniaExpandedOfflineBlockTests(unittest.TestCase):
     def tree(self, *, index=None, cards=(), summary=None, foreign=False, active=False,
              reverse_order=False, wrong_title=False, base_y=288):

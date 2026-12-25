@@ -756,7 +756,21 @@ def selected_vehicle_action(root, expected, year):
                     not inside(pos) or exact_clickable_enabled(root,value) is not True):
                 return None
             positions.extend((point(owners[0])[1], pos[1]))
-        if positions != sorted(set(positions)) or year_pos[1] < top+span*3//4:
+        if positions != sorted(set(positions)):
+            return None
+        # The exact read safety notice follows the selected year and can fill
+        # the remaining viewport, leaving the summary/read button below it.
+        # This is a second positive anchor, not permission to scroll a form
+        # with just an arbitrary high year. Main da91 Android35 reproduced it.
+        safety_text = ("Перед чтением остановите машину, включите стояночный тормоз, выключите двигатель. "
+                       "Проверьте подключение и зажигание по инструкции. Отключите другие сканеры.")
+        notices = [n for n in viewport_nodes if visible(n, safety_text)]
+        safety_at_bottom = False
+        if len(notices) == 1 and inside(point(notices[0])):
+            _, notice_top, _, notice_bottom = bounds(notices[0])
+            safety_at_bottom = (year_pos[1] < notice_top and
+                                bottom-span//12 <= notice_bottom <= bottom)
+        if year_pos[1] < top+span*3//4 and not safety_at_bottom:
             return None
     x, center = (left+right)//2, (top+bottom)//2
     step = max(4, span*22//100)
