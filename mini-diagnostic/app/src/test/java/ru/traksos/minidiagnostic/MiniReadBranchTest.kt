@@ -4,6 +4,15 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class MiniReadBranchTest {
+    @Test fun compactModeRowsRetainEveryIndependentBranchAndOrder(){
+        val all=MiniReadBranch.entries.toList()
+        assertEquals(all,miniReadBranchRows(1).flatten())
+        assertEquals(all,miniReadBranchRows(2).flatten())
+        assertEquals(listOf(1,1,1),miniReadBranchRows(1).map{it.size})
+        assertEquals(listOf(listOf(MiniReadBranch.AUTO),listOf(MiniReadBranch.OEM,MiniReadBranch.NETWORK)),miniReadBranchRows(2))
+        assertEquals(all.size,miniReadBranchRows(2).flatten().distinct().size)
+    }
+
     @Test fun explicitBranchesNeverFallBackToAnotherProtocol(){
         val network=MiniAutoRead.Network(setOf(CdpJ1939Route.CAN_6_14_250))
         val direct=MiniAutoRead.Direct(listOf(AddressedFaultProfile.MR))

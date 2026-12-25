@@ -295,7 +295,7 @@ internal fun MiniOfflineKnowledgePanel(){
             Text("По умолчанию с сервера. Для офлайна — отдельная загрузка по марке.")
             OutlinedButton(onClick={open=true},modifier=Modifier.fillMaxWidth()){Text(maker?:"Выбрать марку")}
             DropdownMenu(expanded=open,onDismissRequest={open=false},modifier=Modifier.heightIn(max=320.dp)){
-                TruckCatalog.candidates.forEach{item->DropdownMenuItem(text={Text(item.maker)},onClick={maker=item.maker;open=false})}
+                MiniTruckPicker.candidates.forEach{item->DropdownMenuItem(text={Text(item.maker)},onClick={maker=item.maker;open=false})}
             }
             Button(onClick={},enabled=false,modifier=Modifier.fillMaxWidth()){Text("Загрузить вспомогательную базу")}
             Text("Загрузка станет доступна после подключения подписанных пакетов и серверного API. Сейчас скачивание не имитируется.",style=MaterialTheme.typography.bodySmall)

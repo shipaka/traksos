@@ -263,8 +263,6 @@ class CatalogYearScrollTests(unittest.TestCase):
         self.assertIsNone(ui.catalog_year_action(self.tree([2022,2023,2021])[0],"2011"))
 
 
-if __name__ == "__main__":
-    unittest.main()
 
 
 class VehicleVariantResolutionTest(unittest.TestCase):
@@ -388,3 +386,89 @@ class VehicleVariantResolutionTest(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError,"did not resolve"):
                     ui.choose_vehicle_variant_if_shown("Hyundai","HD78","2023")
                 adb.assert_not_called();tap.assert_not_called()
+
+class ScaniaExpandedOfflineBlockTests(unittest.TestCase):
+    def tree(self, *, index=None, cards=(), summary=None, foreign=False, active=False,
+             reverse_order=False, wrong_title=False, base_y=288):
+        root=ET.Element("hierarchy")
+        app=ET.SubElement(root,"node",package=ui.PACKAGE,bounds="[0,0][1080,1920]")
+        if foreign:
+            ET.SubElement(root,"node",package="com.android.systemui",bounds="[0,0][1080,1920]")
+        for i, label in enumerate(("Нужно разрешение","Autocom / Delphi · нет связи","Связь не подтверждена")):
+            ET.SubElement(app,"node",package=ui.PACKAGE,text=label,bounds=f"[10,{50+i*40}][900,{85+i*40}]")
+        view=ET.SubElement(app,"node",package=ui.PACKAGE,scrollable="true",bounds="[0,276][1080,1650]")
+        if summary is not None:
+            ET.SubElement(view,"node",package=ui.PACKAGE,text=summary,bounds="[48,994][372,1054]")
+        if index:
+            symbol,y1,y2=index
+            owner=ET.SubElement(view,"node",package=ui.PACKAGE,clickable="true",enabled="true",
+                                bounds=f"[48,{y1-42}][1032,{y2+3}]")
+            ET.SubElement(owner,"node",package=ui.PACKAGE,text=ui.S6_INDEX,bounds=f"[90,{y1}][923,{y2}]")
+            ET.SubElement(owner,"node",package=ui.PACKAGE,text=symbol,bounds=f"[953,{y1}][990,{y2}]")
+        for i,label in enumerate(reversed(cards) if reverse_order else cards):
+            y=base_y+i*198
+            owner=ET.SubElement(view,"node",package=ui.PACKAGE,clickable="true",
+                                enabled="true" if active else "false",bounds=f"[48,{y-24}][1032,{y+144}]")
+            ET.SubElement(owner,"node",package=ui.PACKAGE,text=label,bounds=f"[84,{y}][772,{y+72}]")
+            ET.SubElement(owner,"node",package=ui.PACKAGE,text="Чтение ошибок",bounds=f"[84,{y+72}][360,{y+120}]")
+        if wrong_title:
+            ET.SubElement(view,"node",package=ui.PACKAGE,text="По каталогу · Чужой блок · FF",bounds="[84,288][772,360]")
+        return root, ET.tostring(root)
+
+    def test_clipped_disclosure_reveals_before_tap(self):
+        # Actual #2232 compact viewport: 0,276..1080,1650 and label clipped 1630..1650.
+        clipped=self.tree(index=("+",1630,1650),summary="Scania · G · 2011")
+        shown=self.tree(index=("+",1328,1400),summary="Scania · G · 2011")
+        self.assertEqual(ui.s6_index_action(clipped[0]),("swipe",540,1114,812))
+        self.assertEqual(ui.s6_index_action(shown[0]),("tap",506,1364))
+        with patch.object(ui,"hierarchy",side_effect=[clipped,shown]), patch.object(ui,"adb") as adb, patch.object(ui.time,"sleep"):
+            ui.open_s6_block_index()
+        self.assertEqual(adb.call_args_list,[
+            call("shell","input","swipe","540","1114","540","812","650"),
+            call("shell","input","tap","506","1364")])
+
+    def test_actual_bottom_order_reverses_without_tapping_disabled_card(self):
+        # Same seven last cards and bounds as actual #2232 failure.
+        later=self.tree(cards=ui.S6_BLOCK_LABELS[-7:])
+        first=self.tree(cards=ui.S6_BLOCK_LABELS[:4],base_y=450)
+        self.assertEqual(ui.s6_engine_action(later[0]),("swipe",540,812,1114))
+        self.assertEqual(ui.s6_engine_action(first[0]),("ready",))
+        self.assertIs(ui.exact_clickable_enabled(first[0],ui.S6_ENGINE),False)
+        with patch.object(ui,"hierarchy",side_effect=[later,first]), patch.object(ui,"adb") as adb, patch.object(ui.time,"sleep"):
+            self.assertEqual(ui.reveal_s6_engine()[1],first[1])
+        self.assertEqual(adb.call_args_list,[call("shell","input","swipe","540","812","540","1114","650")])
+
+    def test_open_index_with_no_block_scrolls_forward_but_closed_never_does(self):
+        expanded=self.tree(index=("−",1200,1272))
+        collapsed=self.tree(index=("+",1200,1272))
+        self.assertEqual(ui.s6_engine_action(expanded[0]),("swipe",540,1114,812))
+        self.assertIsNone(ui.s6_engine_action(collapsed[0]))
+        self.assertIsNone(ui.s6_index_action(expanded[0]))
+
+    def test_wrong_active_foreign_duplicate_or_unordered_list_is_rejected(self):
+        for tree in (
+            self.tree(cards=ui.S6_BLOCK_LABELS[-3:],active=True),
+            self.tree(cards=ui.S6_BLOCK_LABELS[-3:],reverse_order=True),
+            self.tree(cards=(ui.S6_BLOCK_LABELS[-1],ui.S6_BLOCK_LABELS[-1])),
+            self.tree(cards=ui.S6_BLOCK_LABELS[-3:],foreign=True),
+            self.tree(cards=ui.S6_BLOCK_LABELS[-3:],summary="MAN · TGX · 2023"),
+            self.tree(cards=ui.S6_BLOCK_LABELS[-3:],wrong_title=True),
+        ):
+            with self.subTest(xml=tree[1]):
+                self.assertIsNone(ui.s6_engine_action(tree[0]))
+        bad=self.tree(cards=ui.S6_BLOCK_LABELS[-3:],active=True)
+        with patch.object(ui,"hierarchy",return_value=bad),patch.object(ui,"adb") as adb,patch.object(ui.time,"sleep"):
+            with self.assertRaises(RuntimeError):
+                ui.reveal_s6_engine()
+        adb.assert_not_called()
+
+    def test_transition_waits_without_gesture_and_requires_real_disabled_engine(self):
+        collapsed=self.tree(index=("+",1200,1272))
+        expanded=self.tree(index=("−",1200,1272))
+        first=self.tree(cards=ui.S6_BLOCK_LABELS[:2],base_y=450)
+        with patch.object(ui,"hierarchy",side_effect=[collapsed,expanded,first]),patch.object(ui,"adb") as adb,patch.object(ui.time,"sleep"):
+            self.assertEqual(ui.reveal_s6_engine()[1],first[1])
+        self.assertEqual(adb.call_args_list,[call("shell","input","swipe","540","1114","540","812","650")])
+
+if __name__ == "__main__":
+    unittest.main()

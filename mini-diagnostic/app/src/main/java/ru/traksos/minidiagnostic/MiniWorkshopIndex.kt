@@ -42,6 +42,7 @@ internal data class MiniTruckPick(val make:String,val model:String){
     fun exact(query:String)=normalized==compactModel(query)
     companion object {
         val all by lazy { TruckCatalog.candidates.flatMap { c -> c.families.map{MiniTruckPick(c.maker,it)} } }
+        val picker by lazy { MiniTruckPicker.candidates.flatMap { c -> c.families.map{MiniTruckPick(c.maker,it)} } }
     }
 }
 
