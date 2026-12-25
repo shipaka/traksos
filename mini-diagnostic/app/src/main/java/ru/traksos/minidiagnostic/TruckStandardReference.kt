@@ -74,5 +74,25 @@ object TruckStandardReference {
         3031 to "Температура реагента AdBlue (DEF)",
         3216 to "NOx на входе системы нейтрализации"
     )
+    internal fun hasBaseSpn(n: Int) = n in spnLabels
+    // Explicit reference for every valid five-bit FMI. Older tables reserve 20/21.
+    enum class FmiStatus { DEFINED, REVISION_DEPENDENT, RESERVED }
+    data class FmiReference(val label: String, val status: FmiStatus)
+    fun fmiReference(n: Int): FmiReference? = when(n) {
+        20 -> FmiReference("Смещение данных вверх (в редакциях с назначенным FMI 20)", FmiStatus.REVISION_DEPENDENT)
+        21 -> FmiReference("Смещение данных вниз (в редакциях с назначенным FMI 21)", FmiStatus.REVISION_DEPENDENT)
+        in 22..30 -> FmiReference("Зарезервировано SAE; вид отказа не определён", FmiStatus.RESERVED)
+        else -> j1939Fmi(n)?.let { FmiReference(it, FmiStatus.DEFINED) }
+    }
+    // Rendering is not confirmed interpretation: keep unversioned j1939Fmi unchanged.
+    fun j1939FmiDisplay(n: Int): String? = fmiReference(n)?.let { ref ->
+        when(ref.status) {
+            FmiStatus.REVISION_DEPENDENT -> ref.label +
+                "; редакция SAE для ЭБУ неизвестна, характер неисправности не расшифрован"
+            FmiStatus.RESERVED, FmiStatus.DEFINED -> ref.label
+        }
+    }
+    // SAE J1939-73 Sep 2006 Appendix A.1.2.21–24 (UNECE WP29-140-06e p127).
+    // For unspecified and older versions use j1939Fmi; never apply to J1587.
     fun spn(n: Int): String? = spnLabels[n] ?: TruckSpnExtension.find(n)?.label
 }

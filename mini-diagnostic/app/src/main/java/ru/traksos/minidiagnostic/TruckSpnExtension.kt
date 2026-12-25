@@ -33,7 +33,7 @@ object TruckSpnExtension {
             "; только название параметра, не описание DTC или подтверждение доступа к сигналу.")
     private fun defBulletin(n:Int,label:String)=TruckSpnReference(n,label,TruckSystem.AFTERTREATMENT,DEF_BULLETIN,
         "Navistar IK0700079, ред. 14 (2019), стр. 1; обозначение SPN в бюллетене, применимость конкретного двигателя требует проверки. Не переносить заводские номера FC.")
-    val entries = listOf(
+    private val sourceEntries = listOf(
         trans(161,"Частота вращения первичного вала КПП"),
         trans(162,"Запрошенный диапазон КПП"),
         trans(163,"Текущий диапазон КПП"),
@@ -101,6 +101,14 @@ object TruckSpnExtension {
         defBulletin(3516,"Датчик качества реагента DEF / концентрация"),
         defBulletin(4094,"Превышение предела NOx в связи с качеством DEF")
     ) + TruckStandardSpnSupplement.entries
+    private val sourceIds = sourceEntries.map { it.spn }.toSet()
+    private val existingEntries = sourceEntries + TruckSpnSignalCrossReference.entries.filterNot {
+        it.spn in sourceIds || TruckStandardReference.hasBaseSpn(it.spn)
+    }
+    private val existingIds = existingEntries.map { it.spn }.toSet()
+    val entries = existingEntries + TruckCanboatSpnReference.entries.filterNot {
+        it.spn in existingIds || TruckStandardReference.hasBaseSpn(it.spn)
+    }
     private val bySpn = entries.associateBy { it.spn }
     init { require(bySpn.size==entries.size) }
     fun find(spn: Int): TruckSpnReference? = bySpn[spn]

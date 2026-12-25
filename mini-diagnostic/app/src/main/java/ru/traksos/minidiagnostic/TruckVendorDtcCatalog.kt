@@ -39,7 +39,10 @@ enum class TruckVendorFamily(val title: String, val source: String, val scope: S
         "IK0700072, ред. 2, 03.11.2015; ISX15 CM2350 X101 с SCR до февраля 2014. Код не подтверждает отказ форсунки."),
     CUMMINS_ISX15_2013_ECM("Cummins ISX15 / International 2013 — IK0800426",
         "https://static.nhtsa.gov/odi/tsbs/2014/SB-10052398-9623.pdf",
-        "IK0800426, ред. 2, 02.06.2014; 2013 LoneStar, ProStar, TranStar и 9900i с ISX15. При множественных кодах возможна общая проблема питания ECM.")
+        "IK0800426, ред. 2, 02.06.2014; 2013 LoneStar, ProStar, TranStar и 9900i с ISX15. При множественных кодах возможна общая проблема питания ECM."),
+    CUMMINS_B67_INJECTOR_IK1201447("Cummins B6.7 CM2350/CM2450 — форсунки IK1201447",
+        "https://static.nhtsa.gov/odi/tsbs/2020/MC-10174782-0001.pdf",
+        "IK1201447 ред. 1 от 20.04.2020, B6.7 CM2350/CM2450. Точные подтверждённые SPN/FMI и FC; не автоматический профиль всех Cummins.")
 }
 data class TruckVendorDtc(val family: TruckVendorFamily,val spn:Int,val fmi:Int,val sid:Int?,val description:String)
 
@@ -395,7 +398,7 @@ object TruckVendorDtcCatalog {
         TruckVendorDtc(TruckVendorFamily.EATON_FULLER_ADVANTAGE,751,12,null,"FC 85: Несовместимый селектор."),
         TruckVendorDtc(TruckVendorFamily.EATON_FULLER_ADVANTAGE,781,12,null,"FC 99: Несоответствие направления движения."),
         TruckVendorDtc(TruckVendorFamily.EATON_FULLER_ADVANTAGE,781,14,null,"FC 99: Несоответствие направления движения.")
-    ) + EndurantXdReference.entries + EndurantHdReference.entries + CumminsAllisonReference.vendorEntries
+    ) + EndurantXdReference.entries + EndurantHdReference.entries + CumminsAllisonReference.vendorEntries + AsianTruckOemBulletins.vendorEntries
     fun lookup(family:TruckVendorFamily,spn:Int,fmi:Int,sid:Int?):TruckVendorDtc? =
         entries.singleOrNull { it.family==family && it.spn==spn && it.fmi==fmi && it.sid==sid }
 }

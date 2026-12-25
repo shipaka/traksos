@@ -1,0 +1,10 @@
+CANboat v8.3.0 signal-number metadata — modified selection and Russian short parameter labels for TrakSOS Mini.
+
+Copyright (C) 2009-2026, Kees Verruijt, Harlingen, The Netherlands.
+Licensed under the Apache License, Version 2.0 (see Apache-2.0-CANboat.txt in this directory).
+Pinned source commit f014e1fbb039a84b43e1830dd3921abd2a89d436, source blob 9cbdbf9a75823d29ada7619813364631012d394f:
+https://github.com/canboat/canboat/blob/f014e1fbb039a84b43e1830dd3921abd2a89d436/docs/canboat-j1939.json
+Publisher documentation: https://canboat.github.io/canboat/definitions.html
+Copyright notice and licensing: https://github.com/canboat/canboat/blob/f014e1fbb039a84b43e1830dd3921abd2a89d436/LICENSE
+
+TrakSOS changes: selected 106 unambiguous new signal identifiers, authored short Russian names, scoped each to the source PGN, mapped explicit units where present; omitted encoding, value ranges, source addresses, descriptions, proprietary records and all uncertain/conflicting parameters. These are generic reference labels from an open implementation, not a complete SAE Digital Annex, OEM repair database or compatibility claim.

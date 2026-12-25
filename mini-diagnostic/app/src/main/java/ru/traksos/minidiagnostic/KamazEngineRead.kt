@@ -37,7 +37,7 @@ object KamazEngineReport {
     fun describe(code: ImportedEngineDtc): String =
         "SPN " + code.spn + " / FMI " + code.fmi + "\n" +
             (TruckStandardReference.spn(code.spn) ?: "Параметр отсутствует в справочнике") + "\n" +
-            (TruckStandardReference.j1939Fmi(code.fmi) ?: "Тип отказа требует уточнения")
+            (TruckStandardReference.j1939FmiDisplay(code.fmi) ?: "Тип отказа требует уточнения")
 }
 
 @Composable

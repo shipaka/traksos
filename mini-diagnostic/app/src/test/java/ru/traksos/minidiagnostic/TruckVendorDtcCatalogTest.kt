@@ -4,7 +4,7 @@ import org.junit.Test
 class TruckVendorDtcCatalogTest {
     @Test fun exactKeysAreUniqueAndSourced() {
         val rows=TruckVendorDtcCatalog.entries
-        assertEquals(2073,rows.size)
+        assertEquals(2079,rows.size) // 2073 existing + six exact B6.7 injector aliases.
         assertEquals(rows.size,rows.map { listOf(it.family,it.spn,it.fmi,it.sid) }.distinct().size)
         assertTrue(rows.all { it.family.source.startsWith("https://") })
     }

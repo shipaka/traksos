@@ -27,6 +27,18 @@ class MiniModelWorkshopIndexTest {
         assertEquals(TruckSystem.TRANSMISSION,xd.system)
         assertNull(MiniModelWorkshopIndex.systemFor("vendor:UNKNOWN"))
     }
+    @Test fun asianOemBulletinsAreNavigationOnlyAndExplicitlyTagged(){
+        val families=AsianTruckOemBulletins.entries.map{it.family}.toSet()
+        assertEquals(18,families.size)
+        assertTrue(families.all{MiniModelWorkshopIndex.systemFor("bulletin:"+it.name)!=null})
+        assertEquals(TruckSystem.ENGINE,MiniModelWorkshopIndex.systemFor("vendor:CUMMINS_B67_INJECTOR_IK1201447"))
+        assertEquals(TruckSystem.AFTERTREATMENT,MiniModelWorkshopIndex.systemFor("bulletin:HINO_J08_2015_17_FUEL_SB16019"))
+        assertEquals(TruckSystem.VEHICLE_CONTROL,MiniModelWorkshopIndex.systemFor("bulletin:ISUZU_N_2022_FMS_SB22J001"))
+        val keys=families.map{"bulletin:"+it.name}.toSet()+ "vendor:CUMMINS_B67_INJECTOR_IK1201447"
+        assertTrue(MiniModelWorkshopIndex.modelLinked("Hino","500").intersect(keys).isEmpty())
+        assertTrue(MiniModelWorkshopIndex.modelLinked("Isuzu","NQR").intersect(keys).isEmpty())
+        assertTrue(MiniModelWorkshopIndex.modelLinked("Dongfeng","D310").intersect(keys).isEmpty())
+    }
     @Test fun modelSuggestionsOnlyUseExplicitScope(){
         val daf=MiniModelWorkshopIndex.modelLinked("DAF","XF 105")
         assertTrue("bulletin:DAF_XF105_AUTOCOM_ENGINE" in daf)

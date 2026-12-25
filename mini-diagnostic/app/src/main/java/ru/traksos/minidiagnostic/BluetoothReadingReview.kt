@@ -85,6 +85,7 @@ internal object BluetoothReadingReview {
                 "EVENT"->when{
                     data=="TX_OK"->sent=true
                     data.startsWith("MP3_SNAPSHOT_")->block=Mp3Snapshot.values().find{it.name==data.removePrefix("MP3_SNAPSHOT_")}
+                    pilot && data==MiniGenericJ1939.journalEvent->out.add(MiniGenericJ1939.journalLabel)
                     pilot && data.startsWith("J1939_CANDIDATE_")->CdpJ1939Route.entries.find{it.name==data.removePrefix("J1939_CANDIDATE_")}?.let{out.add("Кандидат по DM1 · "+it.label)}
                     pilot && data.startsWith("J1939_SKIPPED_")->CdpJ1939Route.entries.find{it.name==data.removePrefix("J1939_SKIPPED_")}?.let{out.add("Пропущена вторая скорость · "+it.label)}
                     data.startsWith("J1939_ROUTE_")->out.add("Маршрут "+data.removePrefix("J1939_ROUTE_"))

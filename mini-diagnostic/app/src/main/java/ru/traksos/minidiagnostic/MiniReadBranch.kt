@@ -41,7 +41,7 @@ internal enum class MiniReadBranch(val title:String,val detail:String) {
 }
 
 @Composable
-internal fun MiniReadBranchPicker(branch:MiniReadBranch,enabled:Boolean,onSelect:(MiniReadBranch)->Unit){
+internal fun MiniReadBranchPicker(branch:MiniReadBranch,enabled:Boolean,onGeneric:(()->Unit)?=null,onSelect:(MiniReadBranch)->Unit){
     Text("Способ диагностики",style=MaterialTheme.typography.titleMedium)
     MiniReadBranch.entries.forEach{option->
         if(option==branch)FilledTonalButton(onClick={onSelect(option)},enabled=enabled,
@@ -50,6 +50,13 @@ internal fun MiniReadBranchPicker(branch:MiniReadBranch,enabled:Boolean,onSelect
             modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(option.title)}
     }
     Text(branch.detail,style=MaterialTheme.typography.bodySmall)
+    onGeneric?.let{open->
+        OutlinedButton(onClick=open,enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){
+            Text(MiniGenericJ1939.title)
+        }
+        Text("Поиск ответивших блоков на явно подтверждённых линиях, без выбора машины.",
+            style=MaterialTheme.typography.bodySmall)
+    }
 }
 
 /** The grouping is presentation only. The block key remains the complete
@@ -174,7 +181,7 @@ private fun MiniReadTiles(items:List<String>,subtitle:(String)->String={""},avai
 /** Browse independently of the current vehicle. Only a year choice commits
  * metadata; it never begins a diagnostic session. */
 @Composable
-internal fun MiniReadCatalog(branch:MiniReadBranch,close:()->Unit,select:(MiniSelectedRead)->Unit){
+internal fun MiniReadCatalog(branch:MiniReadBranch,close:()->Unit,onGeneric:(()->Unit)?=null,select:(MiniSelectedRead)->Unit){
     var showSpecialEquipment by rememberSaveable(branch){mutableStateOf(false)}
     var page by rememberSaveable(branch){mutableStateOf(MiniReadCatalogPage.BRAND)}
     var make by rememberSaveable(branch){mutableStateOf<String?>(null)}
@@ -191,6 +198,11 @@ internal fun MiniReadCatalog(branch:MiniReadBranch,close:()->Unit,select:(MiniSe
                 Text(when(page){MiniReadCatalogPage.BRAND->"Марка грузовика";MiniReadCatalogPage.MODEL->"Модель · "+make.orEmpty();MiniReadCatalogPage.YEAR->"Год выпуска · "+model.orEmpty()},style=MaterialTheme.typography.headlineSmall)
                 when(page){
                     MiniReadCatalogPage.BRAND -> {
+                        if(branch!=MiniReadBranch.OEM)onGeneric?.let{open->
+                            OutlinedButton(onClick=open,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){
+                                Text(MiniGenericJ1939.title)
+                            }
+                        }
                         if(branch!=MiniReadBranch.OEM)OutlinedButton(onClick={showSpecialEquipment=true},modifier=Modifier.fillMaxWidth()){Text("Справка: спецтехника")}
                         OutlinedTextField(query,{query=it.take(60)},singleLine=true,modifier=Modifier.fillMaxWidth(),label={Text("Поиск марки")})
                         val rows=TruckCatalog.candidates.filter{it.maker.contains(query.trim(),ignoreCase=true)}

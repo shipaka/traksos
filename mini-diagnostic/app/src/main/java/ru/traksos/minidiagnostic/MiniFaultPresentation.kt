@@ -28,7 +28,7 @@ internal object MiniFaultPresentation {
         val safetySystem=system?:TruckSystem.UNKNOWN
         val source=spn?.let{TruckSpnExtension.note(it)}
         return MiniFaultHelp("SPN "+(spn?.toString()?:"не определён")+" / FMI "+fmi,
-            label?:"Параметр не расшифрован",mode?:"Характер неисправности не расшифрован",
+            label?:"Параметр не расшифрован",TruckStandardReference.j1939FmiDisplay(fmi)?:"Характер неисправности не расшифрован",
             plain,next(safetySystem),source,status)
     }
     fun unknown(code:String,status:String,system:TruckSystem?=null,meaning:String="Точная расшифровка для этого ЭБУ пока не найдена.")=
