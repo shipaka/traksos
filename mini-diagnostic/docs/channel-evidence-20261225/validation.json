@@ -1,0 +1,47 @@
+{
+  "baseline_commit": "de6bae493a40a2bfb6f8f774ed36ae0f051e2c2d",
+  "new_source_observations": 122,
+  "files": {
+    "baseline-de6-catalog.tsv": {
+      "rows": 2325,
+      "columns": 14,
+      "sha256": "e4e07f64964d9b5189491f620fac260374b2db5e3bd7e07a84caa96564d8e7c9"
+    },
+    "baseline-de6-physical-review.tsv": {
+      "rows": 13,
+      "columns": 9,
+      "sha256": "bd706f2b9dedf67e729cb581ac134eb218a445c47cc92f626329a87de63fb1d2"
+    },
+    "baseline-de6-priority.tsv": {
+      "rows": 142,
+      "columns": 7,
+      "sha256": "704b7728d95330c35c5f51557c7e3bf34b9832432206440e299cfc660d18926a"
+    },
+    "baseline-de6-sources.tsv": {
+      "rows": 209,
+      "columns": 8,
+      "sha256": "b6e7c797ea57c5b221a04729e84b9d0a722458a6f9fac21b4665cec61867f8e0"
+    },
+    "delta-asia.tsv": {
+      "rows": 27,
+      "columns": 16,
+      "sha256": "8f591a93497f6adb62eb9f4674692eb10e52a855da5d862145ad8aefa4c4d6b0"
+    },
+    "delta-europe.tsv": {
+      "rows": 31,
+      "columns": 15,
+      "sha256": "e3fb63cbcace4edf47f0673d3f0dded922d090cc69d81d05d003461d92926771"
+    },
+    "delta-priority.tsv": {
+      "rows": 11,
+      "columns": 11,
+      "sha256": "665bbdb069141723d3a46fca6b54e9cffb5545ac333227f6347228ea78246b2c"
+    },
+    "delta-trailer.tsv": {
+      "rows": 53,
+      "columns": 13,
+      "sha256": "a485e63714327b8cc8310bce45257a41a8021918046b395541dc6072ce52dad5"
+    }
+  },
+  "live_gate_changes": 0
+}

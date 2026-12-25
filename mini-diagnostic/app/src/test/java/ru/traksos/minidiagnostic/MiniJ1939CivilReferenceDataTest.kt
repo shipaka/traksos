@@ -14,7 +14,7 @@ class MiniJ1939CivilReferenceDataTest {
             assertEquals(" · SAE: справка",MiniJ1939CivilReference.selectionNote(make,model))
             assertTrue(MiniJ1939CivilReference.text(make,model).contains("не подтверждает подключение"))
         }
-        assertEquals(87,MiniJ1939CivilReference.entries.size)
+        assertEquals(93,MiniJ1939CivilReference.entries.size)
         val liebherr=MiniJ1939CivilReference.entries.filter{it.make=="КамАЗ" &&
             (it.sources.any{url->url.contains("liebherr-diesel-engines-for-kamaz.pdf")} ||
                 it.sources.any{url->url.contains("elektricheskaya-skhema-KAMAZ-54901.pdf")})}
@@ -102,6 +102,26 @@ class MiniJ1939CivilReferenceDataTest {
         }
         assertFalse(MiniJ1939CivilReference.additions.any{it.maker=="Volvo"})
     }
+    @Test fun exactChannelEvidenceOnlyAndSourceConflict(){
+        val fm=MiniJ1939CivilReference.forModel("Volvo","FM4").single()
+        assertTrue(fm.finding.contains("контакт6 провод7018") && fm.finding.contains("контакт14 провод7019"))
+        assertTrue(fm.limitation.contains("скорость") && fm.limitation.contains("DM1/DM2"))
+        assertTrue(MiniJ1939CivilReference.text("Volvo","FMX").isBlank())
+        assertTrue(MiniJ1939CivilReference.forModel("Volvo","FH4").single().finding.contains("отдельные DoIP RX/TX"))
+        assertTrue(MiniJ1939CivilReference.forModel("Mercedes-Benz","Actros 5").single().finding.contains("Только 963 V2B/V2F"))
+        assertTrue(MiniJ1939CivilReference.text("Mercedes-Benz","Actros L").isBlank())
+        for((model,pair) in listOf("ZZ331 T7S 430" to "H6/L14","ZZ425 420" to "H11/L12","ZZ425 N7 / NX" to "H11/L12")){
+            val row=MiniJ1939CivilReference.forModel("HOWO",model).single()
+            assertTrue(row.finding.contains(pair) && row.limitation.contains("Телематическая пара не доказывает"))
+            assertTrue(MiniJ1939CivilReference.text("HOWO",model).contains("не подтверждает подключение"))
+        }
+        assertTrue(MiniJ1939CivilReference.text("HOWO","ZZ425").isBlank())
+        assertTrue(MiniJ1939CivilReference.forModel("Dongfeng","KC").single().finding.contains("ISO15031 ИЛИ SAE J1939"))
+        assertTrue(MiniJ1939CivilReference.forModel("Dongfeng","GX").single().finding.contains("ISO27145 500"))
+        assertTrue(MiniJ1939CivilReference.forModel("Dongfeng","DFH4180").single().limitation.contains("не является SAE DM1/DM2"))
+        assertTrue(MiniJ1939CivilReference.forModel("JAC","HFC1035K").single().limitation.contains("Не применять"))
+    }
+
     @Test fun isuzuDeepReferenceAppearsInNormalModelPicker() {
         for(model in listOf("Elf","NQR","F series","Forward","Giga")){
             assertTrue(MiniJ1939CivilReference.forModel("Isuzu",model).isNotEmpty())

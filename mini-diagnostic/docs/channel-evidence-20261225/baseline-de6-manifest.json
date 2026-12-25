@@ -1,0 +1,30 @@
+{
+  "base": "de6bae493a40a2bfb6f8f774ed36ae0f051e2c2d",
+  "exact_source_blobs": {
+    "mini-diagnostic/app/src/main/java/ru/traksos/minidiagnostic/ScaniaRecordedIdentity.java": "1beac592e719cef46922c014484e20fbfc51f0f4",
+    "mini-diagnostic/app/src/main/java/ru/traksos/minidiagnostic/MiniInternationalRead.kt": "6f9beb9beb99b5ad3ade289c5e5378e3a1abf9f2",
+    "mini-diagnostic/app/src/main/java/ru/traksos/minidiagnostic/ScaniaS6.java": "56be7793d0406dd53398e206428cc7372086ca92",
+    "mini-diagnostic/app/src/main/java/ru/traksos/minidiagnostic/MiniVehicleSeriesCatalog.kt": "65f19e6f3e3b789e743eb3824e0eb07d426049d1",
+    "mini-diagnostic/app/src/main/java/ru/traksos/minidiagnostic/AddressedFaultRead.kt": "72faa3087d2d5b1280fa21d561cbf3663b716dfd",
+    "mini-diagnostic/app/src/main/java/ru/traksos/minidiagnostic/KwpVehicleRouteReference.kt": "f013ec7ee27b37b652e8517f55bc29bbb768a6b0",
+    "mini-diagnostic/app/src/main/java/ru/traksos/minidiagnostic/IvecoWorkshopR1.kt": "199c1a2bd1d66860330cef38cdccfb04dc068bb7",
+    "mini-diagnostic/app/src/main/java/ru/traksos/minidiagnostic/KamazModelReference.kt": "b0f3e07d6b3ad2e05b9017608b477320a8142a26",
+    "mini-diagnostic/app/src/main/java/ru/traksos/minidiagnostic/VolvoModelReference.kt": "812b8ee58de6180a132332d873146a1000289630",
+    "mini-diagnostic/app/src/main/java/ru/traksos/minidiagnostic/TruckReadChoice.kt": "02678e92d340bf9940d26b8320443d95028d4904",
+    "mini-diagnostic/app/src/main/java/ru/traksos/minidiagnostic/RussiaTruckSelection.kt": "9dc0acd2980487138633bb7f61acfa62cae0403a",
+    "mini-diagnostic/app/src/main/java/ru/traksos/minidiagnostic/MiniTruckRegistry.kt": "73af47a4d68132097b4f27748be982ff9e3650e0",
+    "mini-diagnostic/app/src/main/java/ru/traksos/minidiagnostic/MiniSelectedSae.kt": "f6411a7e7624d6af8d77df898e1277497f1d1a18",
+    "mini-diagnostic/app/src/main/java/ru/traksos/minidiagnostic/MiniAdditionalJ1939.kt": "00140190075378d3139f2459e6acb42849b3f652",
+    "mini-diagnostic/app/src/main/java/ru/traksos/minidiagnostic/MiniNinePinRead.kt": "26cc6dbfd4a5837e1f18e8d1f4a9d3686634fb5d",
+    "mini-diagnostic/app/src/main/java/ru/traksos/minidiagnostic/MiniFirstRead.kt": "97745c885b0b139b92a38543f447a2a7ad02ed3a",
+    "mini-diagnostic/app/src/main/java/ru/traksos/minidiagnostic/MiniAutocomMatrix.kt": "e402a4e1a85ec2f2d65d6a99f3ce24f935717d84",
+    "mini-diagnostic/app/src/main/java/ru/traksos/minidiagnostic/MiniIsuzuJ1939Reference.kt": "f8acbf35d2d8e753a3eeedaff88716572f7106d7",
+    "mini-diagnostic/app/src/main/java/ru/traksos/minidiagnostic/MiniJ1939CivilReference.kt": "90271fd08a9f2187fa7bc058f581e089eaa39188",
+    "mini-diagnostic/app/src/main/java/ru/traksos/minidiagnostic/MiniIncompleteProfiles.kt": "23e80793aa58cc23659edaea5866176197c9f6d3",
+    "mini-diagnostic/app/src/main/java/ru/traksos/minidiagnostic/MiniDocumentedRoute.kt": "6cee8bda869f5774f55565cbe20629963225c11b",
+    "mini-diagnostic/app/src/main/java/ru/traksos/minidiagnostic/MiniPilotJ1939.kt": "aaa19405997e765466620482a7bda3a9385e383b",
+    "mini-diagnostic/app/src/main/java/ru/traksos/minidiagnostic/MiniSelectedRead.kt": "1fb89fbdd9e1fe6a9a2744efcf7fb3d10827e60b",
+    "mini-diagnostic/app/src/main/java/ru/traksos/minidiagnostic/TruckCatalog.kt": "ac0ff4b75628174480433714829e23e91f80b093"
+  },
+  "note": "MiniReadBranch.kt exact fetched blob df0b75db92bfaf84a3c6e3b2634d5295db40a4ac; coverage classes extracted unchanged. No runtime patch. Remaining compiler dependencies from existing prior app build; selector/Java classes rebuilt exact. No APK or vehicle run."
+}
