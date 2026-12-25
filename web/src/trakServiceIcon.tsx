@@ -1,16 +1,15 @@
 /** One scalable TrakSOS service icon system. Existing approved photography and TrakBot are untouched. */
-import type {ReactNode} from 'react';
+import {useId, type ReactNode} from 'react';
 
 export type TrakServiceIconKind = 'van'|'master'|'tow'|'sto'|'service'|'insurance'|'insurer'|
   'consult'|'parts'|'tech'|'ecu'|'inspection'|'courier'|'orders';
 
 /** Chrome/amber glyphs for small navigation and full-size service tiles; no bitmap backplate. */
 export function TrakServiceIcon({kind,size=48}:{kind:TrakServiceIconKind;size?:number}) {
-  // Keep the markup literally identical for each public/partner role alias.
-  // Shared SVG definitions intentionally have the same IDs and colour stops;
-  // it is safe for duplicate instances because their definitions are identical.
+  // Keep alias geometry identical while each SVG owns its paint servers.
+  // A hidden sidebar instance must not shadow the visible public glyph's gradients.
   const canonical=kind==='master'?'van':kind==='service'?'sto':kind==='insurer'?'insurance':kind;
-  const prefix=canonical;
+  const prefix=canonical+'-'+useId().replace(/[^a-zA-Z0-9_-]/g,'_');
   const metal='trMetal'+prefix, gold='trGold'+prefix, glass='trGlass'+prefix;
   const m='url(#'+metal+')', g='url(#'+gold+')', v='url(#'+glass+')';
   const edge='#d3e2ef';

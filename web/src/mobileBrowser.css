@@ -73,9 +73,27 @@
     overscroll-behavior: contain;
   }
   html.traksos-compact-guest .guest-app.guest-home .desktop-content > main.public-landing {
-    padding: 10px 12px calc(104px + env(safe-area-inset-bottom)) !important;
+    padding: 10px 12px 24px !important;
     min-width: 0 !important;
     gap: 12px !important;
+  }
+  /* Native welcome keeps its own spacing; guest browser has no fixed bottom tabs. */
+  html.traksos-native.traksos-compact-guest .guest-app.guest-home .desktop-content > main.public-landing {
+    padding-bottom: calc(104px + env(safe-area-inset-bottom)) !important;
+  }
+  html.traksos-browser .guest-app.guest-home .desktop-content > .site-footer {
+    padding-bottom: 16px !important;
+  }
+  html.traksos-browser .guest-app.guest-home .public-landing .public-map-open-link {
+    color: #83d8ed;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  html.traksos-browser .guest-app.guest-home .public-landing .public-map-open-link:focus-visible {
+    outline: 2px solid #ffc785; outline-offset: 3px; border-radius: 4px;
   }
   /* Show the original, unmodified local photography in its own area;
      the title and real action buttons are never overlaid on the truck. */

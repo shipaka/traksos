@@ -10,6 +10,29 @@ const browser=await chromium.launch(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ?
 const fail=(message)=>{throw new Error(message)};
 const check=(condition,message)=>{if(!condition)fail(message)};
 const target=(key)=>'#/explore/'+key;
+// Compare exact geometry, stops and paint references after renaming each SVG's
+// private IDs. First prove every referenced paint server belongs to this SVG
+// and is unique in the document (including offscreen/hidden siblings).
+const canonicalGlyph=el=>{
+  const copy=el.cloneNode(true), map=new Map();
+  for(const node of el.querySelectorAll('[id]')){
+    const id=node.id;
+    if(map.has(id)||document.querySelectorAll('[id="'+CSS.escape(id)+'"]').length!==1)
+      throw Error('Duplicate service pictogram paint ID: '+id);
+    map.set(id,'paint'+map.size);
+  }
+  for(const node of copy.querySelectorAll('*')){
+    for(const attr of [...node.attributes]){
+      if(attr.name==='id'){node.setAttribute('id',map.get(attr.value));continue;}
+      node.setAttribute(attr.name,attr.value.replace(/url\(#([^)]*)\)/g,(_,id)=>{
+        if(!map.has(id))throw Error('External or missing service pictogram paint reference: '+id);
+        return 'url(#'+map.get(id)+')';
+      }));
+    }
+  }
+  return copy.innerHTML;
+};
+
 
 async function guestAuth(page,key,selector,landing) {
   await page.goto(BASE+'/#/',{waitUntil:'domcontentloaded'});
@@ -196,7 +219,7 @@ try {
       ['insurer','.public-service-insurance .public-service-icon svg'],
     ];
     for(const [key,selector] of glyphSelectors){
-      publicGlyphs[key]=await page.locator(selector).first().evaluate(el=>el.innerHTML);
+      publicGlyphs[key]=await page.locator(selector).first().evaluate(canonicalGlyph);
     }
 
     if(desktop){
@@ -381,7 +404,7 @@ try {
       check(await symbol.count()===1,
         key+': partner choice lacks canonical vector service symbol');
       if(publicGlyphs[key]) {
-        const glyph=await symbol.evaluate(el=>el.innerHTML);
+        const glyph=await symbol.evaluate(canonicalGlyph);
         check(glyph===publicGlyphs[key],
           key+': partner icon no longer matches exact '+(desktop?'PC':'mobile/Android')+' public service pictogram');
       }

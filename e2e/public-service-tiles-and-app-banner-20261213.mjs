@@ -7,7 +7,7 @@ const rev=process.env.QA_BUILD_REV??process.env.TRAKSOS_BUILD_REV??'unknown',bas
 const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml','.json':'application/json'};
 const b=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,args:['--disable-dev-shm-usage']});
 const records=[];
-try{for(const [width,height] of [[320,568],[360,780],[390,844],[430,932],[568,320],[900,700],[1024,768],[1363,936],[1440,900],[1536,864]]){
+try{for(const [width,height] of [[320,568],[360,780],[390,844],[430,932],[568,320],[900,700],[1024,768],[1040,768],[1199,840],[1200,840],[1363,936],[1440,900],[1536,864]]){
  const desk=width>=900,ctx=await b.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',...(desk?{}:{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent})});
  const page=await ctx.newPage();page.setDefaultTimeout(7500);const errors=[],writes=[],m={width,height,desk,errors,writes};
  try{
@@ -30,16 +30,23 @@ try{for(const [width,height] of [[320,568],[360,780],[390,844],[430,932],[568,32
   const routes=['van','tow','sto','consult'];
   m.quick=await cards.evaluateAll(links=>links.map(a=>{
    const r=a.getBoundingClientRect(),img=a.querySelector('.tr-service-illustration'),i=img?.getBoundingClientRect(),s=img?getComputedStyle(img):null;
-   const cs=getComputedStyle(a);
-   return {route:a.getAttribute('href'),x:r.x,w:r.width,h:r.height,border:cs.borderLeftWidth,
+   const cs=getComputedStyle(a),copy=a.querySelector(".owner20-quick-copy")?.getBoundingClientRect();
+   return {route:a.getAttribute('href'),x:r.x,y:r.y,w:r.width,h:r.height,border:cs.borderLeftWidth,
      background:s?.backgroundImage,size:s?.backgroundSize,position:s?.backgroundPosition,
-     covers:!!i&&i.width>=r.width-2&&i.height>=r.height-2,text:a.querySelector('b')?.innerText};
+     covers:!!i&&i.width>=r.width-2&&i.height>=r.height-2,contained:!!i&&i.x>=r.x&&i.y>=r.y&&i.right<=r.right+1&&i.bottom<=r.bottom+1,copyClear:!!i&&!!copy&&(copy.right<=i.left+1||copy.bottom<=i.top+1||i.right<=copy.left+1||i.bottom<=copy.top+1),iw:i?.width??0,ih:i?.height??0,text:a.querySelector('b')?.innerText};
   }));
   assert.deepEqual(m.quick.slice(0,4).map(x=>x.route),routes.map(x=>'#/explore/'+x));
   if(!baseline){
    assert.ok(m.quick.every(x=>x.border==='1px'&&x.text));
-   for(let i=1;i<5;i++)assert.ok(m.quick[i].x-(m.quick[i-1].x+m.quick[i-1].w)>=5);
-   assert.ok(m.quick.slice(0,4).every(x=>x.covers&&x.background?.includes('traksos-service-scenes-desktop-hq.webp')&&x.size==='400% auto'));
+   // 900–1199: intentional two/three-column reflow, no overlapping cards
+   // or cropped label. At 1200+ retain the exact approved wide photo tiles.
+   for(let i=0;i<5;i++)for(let j=i+1;j<5;j++){
+    const a=m.quick[i],b=m.quick[j];
+    assert.ok(a.x+a.w+5<=b.x||b.x+b.w+5<=a.x||a.y+a.h+5<=b.y||b.y+b.h+5<=a.y,JSON.stringify({a,b}));
+   }
+   assert.ok(m.quick.slice(0,4).every(x=>x.background?.includes('traksos-service-scenes-desktop-hq.webp')));
+   if(width>=1200)assert.ok(m.quick.slice(0,4).every(x=>x.covers&&x.size==='400% auto'));
+   else assert.ok(m.quick.slice(0,4).every(x=>x.contained&&x.copyClear&&x.iw>=90&&x.ih>=50&&x.size==='400% 100%'),JSON.stringify(m.quick));
    assert.equal(new Set(m.quick.slice(0,4).map(x=>x.position)).size,4);
   }
   await cards.first().scrollIntoViewIfNeeded();await shot('services');
