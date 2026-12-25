@@ -125,3 +125,29 @@ test('research partitions preserve every exact row and enforce runtime byte limi
   assert.throws(()=>partitionMiniResearchExport(bytes,undefined,10),/row exceeds/);
   assert.throws(()=>partitionMiniResearchExport(bytes,'0'.repeat(64)),/checksum/);
 });
+
+test('new manufacturer bulletin pairs retain exact namespace and reject generic substitution',()=>{
+  const eec={...row,family:'bulletin:FUSO_FE_FG_EEC_C1006210',format:'manufacturer_display_pair',code:'SPN 3361 FMI 18'};
+  const duonic={...eec,family:'bulletin:FUSO_FE_FG_DUONIC_C1005630',code:'SPN 520744 FMI 31'};
+  const esc={...row,family:'bulletin:DTNA_MERITOR_WABCO_ESC_FL809',format:'manufacturer_sid_fmi',code:'SID 88 FMI 13'};
+  for(const schema of [1,2]){
+    const rows=[esc,duonic,eec].map(r=>schema===2?{...r,repair:null}:r);
+    const bytes=encode(rows,{schema});
+    const result=parseMiniResearchExport(bytes);
+    const index=createMiniReferenceIndex(result);
+    assert.deepEqual(result.rows,rows);
+    assert.equal(index.lookup(eec.family,'spn_fmi',eec.code),undefined);
+    assert.equal(index.lookup(esc.family,'sid_fmi',esc.code),undefined);
+    assert.equal(index.lookup(duonic.family,eec.format,eec.code),undefined);
+  }
+  for(const bad of [
+    {...eec,family:'bulletin:FUSO_OTHER'},
+    {...eec,code:'SPN 524288 FMI 18'},
+    {...eec,code:'SPN 3361 FMI 32'},
+    {...eec,code:'SID 89 FMI 13'},
+    {...esc,family:'bulletin:WABCO_OTHER'},
+    {...esc,code:'SID 256 FMI 13'},
+    {...esc,code:'SID 88 FMI 32'},
+    {...esc,code:'SPN 88 FMI 13'},
+  ])assert.throws(()=>parseMiniReferenceSnapshot(encode([bad])),/invalid manufacturer/);
+});
