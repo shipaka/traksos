@@ -154,6 +154,13 @@ object TruckReferenceExport {
                 BulletinFamily.DETROIT_DT12_DDC_SVC_0140_2017, BulletinFamily.HINO_L_2022_24_WABCO_807 -> "manufacturer_spn_fmi"
                 BulletinFamily.FUSO_FE_FG_EEC_C1006210, BulletinFamily.FUSO_FE_FG_DUONIC_C1005630 -> "manufacturer_display_pair"
                 BulletinFamily.DTNA_MERITOR_WABCO_ESC_FL809 -> "manufacturer_sid_fmi"
+                BulletinFamily.COMMERCIAL_ISB67_B101_NA,
+                BulletinFamily.COMMERCIAL_ISB_B67_MV_DURASTAR_NA,
+                BulletinFamily.COMMERCIAL_X15_X114B_NA,
+                BulletinFamily.COMMERCIAL_VOLVO_D11H_D16H_NA,
+                BulletinFamily.COMMERCIAL_VOLVO_VN_US_2015,
+                BulletinFamily.COMMERCIAL_VOLVO_US10_US20 -> "manufacturer_spn_fmi"
+                BulletinFamily.COMMERCIAL_ISUZU_4HK1_MEX_2020 -> "literal"
                 else -> "literal"
             }
     fun rows(): List<TruckReferenceExportRow> {

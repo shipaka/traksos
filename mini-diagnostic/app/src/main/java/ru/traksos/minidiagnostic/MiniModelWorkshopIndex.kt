@@ -11,6 +11,13 @@ internal data class MiniWorkshopParameter(
 internal object MiniModelWorkshopIndex {
     private val systems:Map<String,TruckSystem> = buildMap {
         // Scoped OEM bulletin navigation only; no ECU detection or model applicability.
+        put("COMMERCIAL_ISB67_B101_NA",TruckSystem.ENGINE)
+        put("COMMERCIAL_ISB_B67_MV_DURASTAR_NA",TruckSystem.AFTERTREATMENT)
+        put("COMMERCIAL_X15_X114B_NA",TruckSystem.ENGINE)
+        put("COMMERCIAL_VOLVO_D11H_D16H_NA",TruckSystem.ENGINE)
+        put("COMMERCIAL_VOLVO_VN_US_2015",TruckSystem.ENGINE)
+        put("COMMERCIAL_VOLVO_US10_US20",TruckSystem.ENGINE)
+        put("COMMERCIAL_ISUZU_4HK1_MEX_2020",TruckSystem.ENGINE)
         put("CUMMINS_B67_INJECTOR_IK1201447",TruckSystem.ENGINE)
         put("CUMMINS_B67_ISB67_BREATHER_TSB140017",TruckSystem.ENGINE)
         put("CUMMINS_B67_ISB67_INJECTOR_TSB160006",TruckSystem.ENGINE)

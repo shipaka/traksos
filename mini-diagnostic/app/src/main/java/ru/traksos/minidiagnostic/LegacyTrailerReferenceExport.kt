@@ -54,6 +54,13 @@ object LegacyTrailerReferenceExport {
         addAll(lookupRows(DisplayReferenceEdition.WABCO_CD_BULLETIN,WabcoCdBulletinReference.exportKeys()))
         addAll(lookupRows(DisplayReferenceEdition.WABCO_CAN_ROUTER,WabcoRouterReference.exportKeys()))
         addAll(lookupRows(DisplayReferenceEdition.WABCO_ELEX,WabcoElexReference.exportKeys()))
+        for(edition in listOf(DisplayReferenceEdition.HALDEX_PLC_SELECT_2M_NA_2021,DisplayReferenceEdition.HALDEX_PLC_SELECT_PLUS_2M_AUX_NA_2021))
+            addAll(lookupRows(edition,TrailerOptiTirePlcReference.keys(edition)))
+        val opti=DisplayReferenceEdition.WABCO_OPTITIRE_SMARTBOARD_2020
+        for(key in TrailerOptiTirePlcReference.keys(opti)) {
+            val row=checkNotNull(DisplayReferenceLookup.find(opti,key))
+            add(field(opti,"display_component_only",key,checkNotNull(row.component),checkNotNull(row.source)))
+        }
         for((edition,family) in listOf(
             DisplayReferenceEdition.WABCO_D to EcuFamily.WABCO_TEBS_D,
             DisplayReferenceEdition.WABCO_E to EcuFamily.WABCO_TEBS_E)) {

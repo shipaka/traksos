@@ -6,7 +6,7 @@ import org.junit.Test
 class LegacyTrailerReferenceExportTest {
     @Test fun existingFamiliesAndUncertaintyArePreserved() {
         val rows=LegacyTrailerReferenceExport.rows()
-        assertEquals(31,rows.map{it.family}.distinct().size)
+        assertEquals(34,rows.map{it.family}.distinct().size)
         assertEquals(rows.size,rows.distinctBy{Triple(it.family,it.format,it.code)}.size)
         assertEquals(HaldexEarlyReference.count,rows.count{it.family=="trailer:HALDEX_GEN1_2005"})
         assertEquals(KnorrTebs4Reference.count,rows.count{it.family=="trailer:KNORR_TEBS4"})

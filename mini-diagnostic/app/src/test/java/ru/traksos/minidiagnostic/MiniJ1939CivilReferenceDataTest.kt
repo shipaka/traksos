@@ -14,7 +14,7 @@ class MiniJ1939CivilReferenceDataTest {
             assertEquals(" · SAE: справка",MiniJ1939CivilReference.selectionNote(make,model))
             assertTrue(MiniJ1939CivilReference.text(make,model).contains("не подтверждает подключение"))
         }
-        assertEquals(81,MiniJ1939CivilReference.entries.size)
+        assertEquals(87,MiniJ1939CivilReference.entries.size)
         val liebherr=MiniJ1939CivilReference.entries.filter{it.make=="КамАЗ" &&
             (it.sources.any{url->url.contains("liebherr-diesel-engines-for-kamaz.pdf")} ||
                 it.sources.any{url->url.contains("elektricheskaya-skhema-KAMAZ-54901.pdf")})}

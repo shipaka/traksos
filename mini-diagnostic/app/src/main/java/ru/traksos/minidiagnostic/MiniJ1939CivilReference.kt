@@ -267,7 +267,7 @@ internal object MiniJ1939CivilReference {
         e("Hino","700","Годы точной дизельной конфигурации не установлены","Гражданский грузовик E13C",
             "Руководство по обслуживанию для E13C.","Нет подтверждения SAE на DLC РФ, контактов и скорости.",
             "https://mm-h.ru/upload/iblock/920/cyxilpyfz15osne249aalz5zunal321q.pdf#page=201")
-    )+MiniIsuzuJ1939Reference.entries
+    )+MiniIsuzuJ1939Reference.entries+MiniCivilOemReferenceNext.entries
     // Only missing labels from the pre-existing source catalog. Preserve the
     // canonical maker spelling Xcmg; merging is case-insensitive for models.
     val additions=listOf(

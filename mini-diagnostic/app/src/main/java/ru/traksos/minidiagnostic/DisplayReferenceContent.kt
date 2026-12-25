@@ -38,7 +38,7 @@ fun DisplayReferenceContent(targetId:String?=null) {
             Text("U-ABS Standard и Premium имеют CAN-диагностику по руководству производителя. U-ABS Basic не имеет электронной CAN-диагностики.",color=MaterialTheme.colorScheme.error)
             Text("Для полного набора функций Info Centre 2 производитель указывает ПО U-ABS A650 или новее. Это не подтверждение совместимости адаптера TrakSOS.")
         }
-        val scope=ReeferAlarmReference.scope(e).ifBlank { HeaterReference.scope(e) }
+        val scope=ReeferAlarmReference.scope(e).ifBlank { HeaterReference.scope(e) }.ifBlank { TrailerOptiTirePlcReference.scope(e) }
         if(scope.isNotBlank()) Text(scope)
         val placeholder=when(e) {
             DisplayReferenceEdition.WEBASTO_AT2000STC_F -> "Например F01"
@@ -63,6 +63,9 @@ fun DisplayReferenceContent(targetId:String?=null) {
             DisplayReferenceEdition.WABCO_E_OEM_EXACT -> "Например 002/05"
             DisplayReferenceEdition.WABCO_CAN_ROUTER -> "Например 18312 или 7805"
             DisplayReferenceEdition.WABCO_ELEX -> "Например 1552-03 или 2483503"
+            DisplayReferenceEdition.WABCO_OPTITIRE_SMARTBOARD_2020 -> "Только номер поля, например 639"
+            DisplayReferenceEdition.HALDEX_PLC_SELECT_2M_NA_2021 -> "Например 23"
+            DisplayReferenceEdition.HALDEX_PLC_SELECT_PLUS_2M_AUX_NA_2021 -> "Например 31"
             DisplayReferenceEdition.WABCO_E_HUMBAUR -> "Например 251/05"
             DisplayReferenceEdition.KNORR_G2_TD2077 -> "Шесть символов, например 002400"
             DisplayReferenceEdition.KNORR_G22_PRESSURE -> "Например 00ED00, 00F300 или 00F500"
