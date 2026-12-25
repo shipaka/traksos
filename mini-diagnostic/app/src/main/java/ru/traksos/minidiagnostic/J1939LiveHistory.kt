@@ -56,6 +56,33 @@ internal object J1939LiveHistory {
         return series.sortedWith(comparator)
     }
 
+    // Only compatible measurements share a vertical axis. Even equal-unit values
+    // from distinct route/source addresses stay separate (different physical ECUs).
+    fun comparisonGroups(series: List<J1939LiveSeries>): List<List<J1939LiveSeries>> =
+        series.groupBy { s ->
+            val f=s.field
+            listOf(f.key.route, f.key.source, f.unit, if (numericUnit(f.unit)) null else f.key)
+        }.values.flatMap { it.chunked(6) }
+
+    // Export the retained transport observations, not synthetic interpolation or
+    // an inferred DTC reason. An absent observation remains an empty value.
+    fun retainedCsv(series: List<J1939LiveSeries>, from:Long): String = buildString {
+        appendLine("route,source_hex,pgn,spn,channel,title,group,unit,offset_ms,value,status")
+        fun quoted(s:String):String {
+            // Every string cell is quoted and spreadsheet formula prefixes escaped.
+            val safe=if(s.firstOrNull() in listOf('=', '+', '-', '@', '\t', '\r')) "'"+s else s
+            return "\""+safe.replace("\"", "\"\"")+"\""
+        }
+        for (s in series) for (point in s.points) {
+            val f=s.field
+            val value=point.value?.takeIf{it.isFinite()}
+            appendLine(listOf(quoted(f.key.route),"0x"+f.key.source.toString(16).uppercase().padStart(2,'0'),
+                f.key.pgn.toString(),f.spn?.toString().orEmpty(),quoted(f.key.channel),quoted(f.title),
+                quoted(f.group),quoted(f.unit),(point.timeMs-from).coerceAtLeast(0).toString(),
+                value?.toString().orEmpty(),if(value!=null)"AVAILABLE" else "UNAVAILABLE").joinToString(","))
+        }
+    }
+
     fun connects(before: J1939LivePoint, after: J1939LivePoint): Boolean =
         before.value != null && after.value != null && before.value.isFinite() && after.value.isFinite() &&
             after.timeMs > before.timeMs && after.timeMs - before.timeMs <= MAX_CONTINUITY_MS

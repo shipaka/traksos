@@ -1,6 +1,14 @@
 package ru.traksos.minidiagnostic
 
 import android.os.SystemClock
+import android.content.Context
+import android.content.Intent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -103,6 +111,31 @@ internal fun J1939SnapshotPanel(rows: List<J1939SnapshotPreview>, batches:List<J
     var favorites by remember(sessionId) { mutableStateOf(emptySet<J1939LiveKey>()) }
     var selectedOnly by remember(sessionId) { mutableStateOf(false) }
     var graphs by remember(sessionId) { mutableStateOf(false) }
+    var compareGraphs by remember(sessionId) { mutableStateOf(false) }
+    val context=LocalContext.current
+    val exportScope=rememberCoroutineScope()
+    var pendingCsv by remember { mutableStateOf<String?>(null) }
+    var exporting by remember { mutableStateOf(false) }
+    var exportMessage by remember(sessionId) { mutableStateOf("") }
+    val localCsvContract=remember { object:ActivityResultContracts.CreateDocument("text/csv"){
+        override fun createIntent(context:Context,input:String):Intent =
+            super.createIntent(context,input).putExtra(Intent.EXTRA_LOCAL_ONLY,true)
+    } }
+    val csvPicker=rememberLauncherForActivityResult(localCsvContract){ target ->
+        val csv=pendingCsv
+        pendingCsv=null
+        if(target==null){exporting=false;exportMessage="Сохранение отменено."}
+        else if(csv==null){exporting=false;exportMessage="Запись не сохранилась. Повторите экспорт."}
+        else exportScope.launch {
+            val success=withContext(Dispatchers.IO){runCatching{
+                context.contentResolver.openOutputStream(target,"wt")?.use { out ->
+                    out.write(csv.toByteArray(Charsets.UTF_8))
+                } ?: error("NO_OUTPUT")
+            }.isSuccess}
+            exportMessage=if(success) "CSV сохранён в выбранный файл." else "Не удалось сохранить CSV. Повторите экспорт."
+            exporting=false
+        }
+    }
     var sort by remember(sessionId) { mutableStateOf(J1939LiveSort.NAME) }
     var sortOpen by remember { mutableStateOf(false) }
     var listPage by remember(sessionId,sort,selectedOnly) { mutableIntStateOf(0) }
@@ -135,8 +168,34 @@ internal fun J1939SnapshotPanel(rows: List<J1939SnapshotPreview>, batches:List<J
     if(graphs){
         val picked=series.filter{it.field.key in favorites}
         if(picked.isEmpty()) Text("Выберите параметры в списке.")
-        else picked.forEach { J1939LivePlot(it,sessionStart,batches.last().timeMs) }
+        else {
+            Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
+                FilterChip(selected=!compareGraphs,onClick={compareGraphs=false},label={Text("По отдельности")})
+                FilterChip(selected=compareGraphs,onClick={compareGraphs=true},label={Text("Сравнить")})
+            }
+            if(compareGraphs){
+                Text("Общая шкала времени. На одном графике только совпадающие маршрут, источник и единица. Разные единицы — по отдельности.",style=MaterialTheme.typography.bodySmall)
+                J1939LiveHistory.comparisonGroups(picked).forEach { group ->
+                    if(group.size==1)J1939LivePlot(group.single(),sessionStart,batches.last().timeMs)
+                    else J1939LiveComparisonPlot(group,sessionStart,batches.last().timeMs)
+                }
+            }else picked.forEach { J1939LivePlot(it,sessionStart,batches.last().timeMs) }
+        }
     }
+    OutlinedButton(onClick={
+        val csv=J1939LiveHistory.retainedCsv(shown,sessionStart)
+        if(csv.toByteArray(Charsets.UTF_8).size>2_097_152)exportMessage="Слишком большой файл. Выберите меньше параметров."
+        else {
+            pendingCsv=csv;exporting=true;exportMessage=""
+            runCatching{csvPicker.launch("traksos-j1939-parameters-${System.currentTimeMillis()}.csv")}.onFailure{
+                pendingCsv=null;exporting=false;exportMessage="Не удалось открыть сохранение файла."
+            }
+        }
+    },enabled=!active && shown.isNotEmpty() && !exporting,modifier=Modifier.fillMaxWidth()){
+        Text(if(selectedOnly) "Сохранить избранные параметры в CSV" else "Сохранить параметры в CSV")
+    }
+    Text("Сохраняются только полученные отсчёты и пропуски в пределах последних ${J1939LiveHistory.CAPACITY} ответов. Интернет не нужен.",style=MaterialTheme.typography.bodySmall)
+    if(exportMessage.isNotEmpty())Text(exportMessage,style=MaterialTheme.typography.bodySmall)
     if(shown.isEmpty()) Text(if(selectedOnly) "Нет избранных параметров" else "Нет подтверждённых параметров")
     val pageSize=40
     val currentPage=listPage.coerceAtMost(((shown.size-1).coerceAtLeast(0))/pageSize)
@@ -248,6 +307,68 @@ private fun J1939LivePlot(series:J1939LiveSeries,from:Long,last:Long){
             }
             if(series.points.any{it.value==null} || series.points.zipWithNext().any{!J1939LiveHistory.connects(it.first,it.second)})
                 Text("Разрыв означает отсутствие данных или интервал более 2,5 с. Не ноль.",style=MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+// Compatible measured series share one scale and timing; samples of each series
+// retain their own timestamps. No resampling, zero-fill or cross-gap joins.
+@Composable
+private fun J1939LiveComparisonPlot(series: List<J1939LiveSeries>, from:Long,last:Long){
+    val numbers=series.flatMap{it.points.mapNotNull{p->p.value}}
+    val lower=numbers.minOrNull()?:0.0
+    val upper=numbers.maxOrNull()?:1.0
+    val margin=max((upper-lower)*0.12,max(abs(upper)*0.005,0.01))
+    val lo=lower-margin;val hi=upper+margin
+    val to=max(from+1000L,last)
+    val scheme=MaterialTheme.colorScheme
+    val colors=listOf(scheme.primary,scheme.tertiary,scheme.secondary,
+        androidx.compose.ui.graphics.Color(0xFFBB7500),androidx.compose.ui.graphics.Color(0xFF008C75),
+        androidx.compose.ui.graphics.Color(0xFFB05EAE))
+    OutlinedCard(Modifier.fillMaxWidth()){
+        Column(Modifier.padding(10.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
+            Text("Сравнение · ${series.first().field.unit}",fontWeight=FontWeight.Bold)
+            Text(liveSource(series.first().field).substringBefore(" · PGN"),style=MaterialTheme.typography.labelSmall)
+            series.forEachIndexed { index,item ->
+                Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){
+                    Canvas(Modifier.size(18.dp)){drawCircle(colors[index],5.dp.toPx())}
+                    Column(Modifier.weight(1f)){
+                        Text("${index+1}. ${item.field.title}",fontWeight=FontWeight.SemiBold)
+                        Text("PGN ${item.field.key.pgn} · SPN ${item.field.spn?:"—"} · ${liveValue(item.latest?.value,item.field.unit)}",style=MaterialTheme.typography.labelSmall)
+                    }
+                }
+            }
+            if(numbers.isEmpty())Text("Нет доступных отсчётов")
+            else {
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)){
+                    Column(Modifier.height(160.dp),verticalArrangement=Arrangement.SpaceBetween){
+                        Text(liveValue(hi,""),style=MaterialTheme.typography.labelSmall)
+                        Text(liveValue(lo,""),style=MaterialTheme.typography.labelSmall)
+                    }
+                    Canvas(Modifier.weight(1f).height(160.dp)){
+                        for(i in 0..4){
+                            val y=size.height*i/4;val x=size.width*i/4
+                            drawLine(scheme.outlineVariant,Offset(0f,y),Offset(size.width,y),1.dp.toPx())
+                            drawLine(scheme.outlineVariant,Offset(x,0f),Offset(x,size.height),1.dp.toPx())
+                        }
+                        fun pt(p:J1939LivePoint)=Offset(((p.timeMs-from).toDouble()/(to-from)*size.width).toFloat(),
+                            ((hi-p.value!!)/(hi-lo)*size.height).toFloat())
+                        series.forEachIndexed { index,item ->
+                            item.points.zipWithNext().filter{J1939LiveHistory.connects(it.first,it.second)}.forEach{
+                                drawLine(colors[index],pt(it.first),pt(it.second),2.dp.toPx())
+                            }
+                            item.points.filter{it.value!=null}.forEach{drawCircle(colors[index],3.dp.toPx(),pt(it))}
+                        }
+                    }
+                }
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
+                    Text("+0 мс",style=MaterialTheme.typography.labelSmall)
+                    Text("+${to-from} мс",style=MaterialTheme.typography.labelSmall)
+                }
+                if(series.any{it.points.count{p->p.value!=null}==1})Text("Один отсчёт — только точка, без линии.")
+                if(series.any{it.points.any{p->p.value==null} || it.points.zipWithNext().any{pair->!J1939LiveHistory.connects(pair.first,pair.second)}})
+                    Text("Разрывы — пропуск данных или интервал более 2,5 с. Не ноль.",style=MaterialTheme.typography.bodySmall)
+            }
         }
     }
 }

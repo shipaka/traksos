@@ -2,6 +2,7 @@ package ru.traksos.minidiagnostic
 
 enum class MiniBenchOutcome(val title:String) {
     SPP_CONNECTED("SPP-соединение проверено, закрыто"),
+    SPP_NO_ECU_DATA("Связь с адаптером подтверждена; данные ЭБУ не получены"),
     SPP_PASSIVE("Пассивный приём завершён, сокет закрыт"),
     BLE_VERSION("Стендовая версия BLE прочитана"),
     BLE_ROUND_TRIP("Виртуальный обмен BLE проверен"),
@@ -39,7 +40,7 @@ data class MiniBenchState(val adapter:MiniAdapterKind?=null,val epoch:Long=0,
     fun complete(token:Long,kind:MiniAdapterKind,reply:MiniBenchResult):MiniBenchState {
         if(token!=epoch || kind!=adapter || phase!=MiniBenchPhase.RUNNING)return this
         val valid=when(reply.outcome) {
-            MiniBenchOutcome.SPP_CONNECTED,MiniBenchOutcome.SPP_PASSIVE -> kind==MiniAdapterKind.AUTOCOM
+            MiniBenchOutcome.SPP_CONNECTED,MiniBenchOutcome.SPP_NO_ECU_DATA,MiniBenchOutcome.SPP_PASSIVE -> kind==MiniAdapterKind.AUTOCOM
             MiniBenchOutcome.BLE_VERSION,MiniBenchOutcome.BLE_ROUND_TRIP,MiniBenchOutcome.BLE_CAN_SAMPLE,MiniBenchOutcome.BLE_CAN_BATCH,MiniBenchOutcome.BLE_CAN_WINDOW,MiniBenchOutcome.BLE_CAN_KLINE_WINDOW -> kind==MiniAdapterKind.TRAKSOS
             MiniBenchOutcome.FAILED,MiniBenchOutcome.CANCELLED -> true
         }

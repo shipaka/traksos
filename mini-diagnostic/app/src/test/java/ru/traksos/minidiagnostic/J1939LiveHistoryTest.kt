@@ -60,4 +60,35 @@ class J1939LiveHistoryTest {
         assertEquals(listOf("c","b","d","a"),J1939LiveHistory.sorted(s,J1939LiveSort.SPN).map{it.field.key.channel})
         assertEquals(listOf("a","b","c","d"),J1939LiveHistory.sorted(s,J1939LiveSort.NAME).map{it.field.key.channel})
     }
+    @Test fun compatibleComparisonsNeverMixUnitsRoutesSourcesOrDiscreteMetadata() {
+        fun item(f:J1939LiveField)=J1939LiveSeries(f,listOf(J1939LivePoint(100,0.0)))
+        val a=item(field(unit="бар",channel="fuel"))
+        val b=item(field(unit="бар",pgn=65270,channel="air"))
+        val c=item(field(unit="кПа",channel="other"))
+        val d=item(field(unit="бар",source=3,channel="differentECU"))
+        val e=item(field(unit="бар",route="B",channel="differentRoute"))
+        val f=item(field(unit="код",channel="status1"));val g=item(field(unit="код",channel="status2"))
+        assertEquals(listOf(listOf(a,b),listOf(c),listOf(d),listOf(e),listOf(f),listOf(g)),
+            J1939LiveHistory.comparisonGroups(listOf(a,b,c,d,e,f,g)))
+        assertEquals(listOf(6,1),J1939LiveHistory.comparisonGroups((1..7).map{item(field(unit="бар",channel="c$it"))}).map{it.size})
+    }
+    @Test fun csvRetainsActualZeroMissingAndTimingWithoutInterpolation() {
+        val a=field(unit="бар",channel="fuel")
+        val s=J1939LiveHistory.series(listOf(batch(1000,a to 0.0),batch(1750),batch(9000,a to 2.5),batch(9100,a to Double.NaN)))
+        val csv=J1939LiveHistory.retainedCsv(s,1000)
+        val lines=csv.lines().filter{it.isNotBlank()}
+        assertEquals(5,lines.size)
+        assertTrue(lines[1].endsWith(",0,0.0,AVAILABLE"))
+        assertTrue(lines[2].endsWith(",750,,UNAVAILABLE"))
+        assertTrue(lines[3].endsWith(",8000,2.5,AVAILABLE"))
+        assertTrue(lines[4].endsWith(",8100,,UNAVAILABLE"))
+        assertFalse(J1939LiveHistory.connects(s.single().points.first(),s.single().points.last()))
+    }
+    @Test fun csvUnknownSpnAndUnsafeTitleAreNotMisrepresented() {
+        val a=field(channel="abc").copy(title="=formula,quoted",spn=null)
+        val csv=J1939LiveHistory.retainedCsv(listOf(J1939LiveSeries(a,listOf(J1939LivePoint(0,42.0)))),0)
+        assertTrue(csv.contains("61444,,"))
+        assertTrue(csv.contains("'=formula,quoted"))
+        assertEquals(2,csv.lines().count{it.isNotBlank()})
+    }
 }

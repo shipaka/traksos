@@ -24,7 +24,7 @@ internal object CdpReplyParser {
             }
             return CdpReply.Parameter(tokens[1].toInt(16),bytes)
         }
-        if(s=="*121" || s=="*255") return CdpReply.AdapterStatus(s.drop(1),null)
+        if(s in setOf("*121","*255","*256")) return CdpReply.AdapterStatus(s.drop(1),null)
         if(tokens.size==2 && tokens[0] in listOf("*80","*88") &&
             tokens[1].matches(Regex("[0-9]{1,5}")))
             return CdpReply.AdapterStatus(tokens[0].drop(1),tokens[1].toInt())
@@ -32,7 +32,8 @@ internal object CdpReplyParser {
             "*Wrong cable!" -> "WRONG_CABLE"
             "*Unsupported voltage" -> "UNSUPPORTED_VOLTAGE"
             "*No answer to init!", "*No response to ECU init" -> "INIT_NO_RESPONSE"
-            "*No respons to 5baud!" -> "KLINE_NO_RESPONSE"
+            "*No respons" -> "ECU_NO_RESPONSE"
+            "*No respons to 5baud!", "*No answer to 5baud init!" -> "KLINE_NO_RESPONSE"
             "*KW1 & KW2 error", "*Timeout waiting for KW1&KW2" -> "KWP_INIT_ERROR"
             "*Keep alive message error" -> "KEEPALIVE_ERROR"
             "*ArbId error" -> "ARBITRATION_ID_ERROR"

@@ -6,15 +6,15 @@ import org.junit.Test
 class MiniJ1939CivilReferenceDataTest {
     @Test fun addedLabelsAreDistinctAndHaveOnlySourceNotes(){
         val additions=MiniJ1939CivilReference.additions.flatMap { row -> row.families.map{row.maker to it} }
-        assertEquals(12,additions.size)
-        assertEquals(12,additions.distinct().size)
+        assertEquals(17,additions.size)
+        assertEquals(17,additions.distinct().size)
         for((make,model) in additions){
             val rows=MiniJ1939CivilReference.forModel(make,model)
             assertFalse(rows.isEmpty())
             assertEquals(" · SAE: справка",MiniJ1939CivilReference.selectionNote(make,model))
             assertTrue(MiniJ1939CivilReference.text(make,model).contains("не подтверждает подключение"))
         }
-        assertEquals(52,MiniJ1939CivilReference.entries.size)
+        assertEquals(73,MiniJ1939CivilReference.entries.size)
         assertTrue(MiniJ1939CivilReference.entries.all{it.sources.isNotEmpty() &&
             it.sources.all{url->url.startsWith("https://")} && it.limitation.isNotBlank()})
     }

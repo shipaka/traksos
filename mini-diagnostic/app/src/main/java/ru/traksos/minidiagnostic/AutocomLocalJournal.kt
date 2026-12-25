@@ -98,7 +98,7 @@ internal class AutocomLocalJournal(private val directory:File) {
         AutocomJournalStats(rows.sortedBy{it.startedAt},snapshot.first.size,bytes,snapshot.first.size-rows.size)
     }
     @Synchronized fun begin(mode:String,wallTime:Long,monotonic:()->Long):Session {
-        require(mode in setOf("link","identity","metadata","passive","j1939bench","j1939pilot","mp3snapshot","scaniaS6","knorrTebs","wabcoTebs","addressedblocked"))
+        require(mode in setOf("link","identity","metadata","passive","j1939bench","j1939pilot","mp3snapshot","scaniaS6","knorrTebs","wabcoTebs","btBench","addressedblocked"))
         check(active==null){"SESSION_ACTIVE"}
         val session=createSession(mode,wallTime,monotonic)
         active=session

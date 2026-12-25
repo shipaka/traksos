@@ -210,6 +210,7 @@ internal class MiniScanState {
             showingPrevious -> "Новый опрос не дал ответа. Показаны сохранённые результаты предыдущего чтения; причина в журнале."
             reply.transportIssue -> "Связь прервана. Проверьте адаптер."
             reply.journalIssue -> "Не удалось сохранить журнал полностью."
+            reply.outcome==MiniBenchOutcome.SPP_NO_ECU_DATA -> "Адаптер ответил, но данных ЭБУ нет. Это не ноль ошибок. Причина в журнале."
             repeated!=null && rows.none{it.id==repeated && it.responded} ->
                 "Выбранный блок не ответил при повторном опросе линии."
             incoming.isEmpty() && rows.isNotEmpty() ->

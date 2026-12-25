@@ -23,6 +23,8 @@ internal object MiniScaniaRead {
         val rows=linkedMapOf<String,MiniScanBlock>()
         var listReceived=false
         var extended:List<String>?=null
+        val noData=mutableSetOf<String>()
+        val closed=mutableSetOf<String>()
         fun publish(id:String,block:MiniScanBlock,message:String){
             rows[id]=block
             update(block,"Блок "+rows.size+"/"+expected+" · "+message)
@@ -36,7 +38,12 @@ internal object MiniScaniaRead {
                     "Подключение к ЭБУ "+address)
                 event("S6_"+address+"_START")
             }
+            override fun noData(address:String){
+                noData.add(address)
+                event("S6_"+address+"_ADAPTER_NO_DATA_255")
+            }
             override fun closed(address:String){
+                closed.add(address)
                 val row=rows.getValue(address).copy(complete=listReceived)
                 publish(address,row,row.title+" · "+row.summary)
                 event(ScaniaS6.outcome(address,if(listReceived)row.codes else null,row.responded))
@@ -50,7 +57,7 @@ internal object MiniScaniaRead {
                 val details=extended?.takeIf{rows->rows.map{it.substringBefore('\n')}==codes}
                 extended=null
                 listReceived=codes!=null
-                val row=MiniScanBlock("S6_"+id,title,details ?: codes.orEmpty(),false,responded=identified)
+                val row=MiniScanBlock("S6_"+id,title,details ?: codes.orEmpty(),false,responded=identified,readNote=if(id in noData && codes==null)CdpReadObservation.NO_DATA.label else null)
                 val refused=title.endsWith("отказ открытия")
                 publish(id,row,if(refused)title else title+" · завершение связи")
                 if(refused)event("S6_"+id+"_OPEN_REFUSED")
@@ -83,7 +90,10 @@ internal object MiniScaniaRead {
             }
             blocks.forEach{add(it.title+" · "+it.summary+" "+it.codes.joinToString("\n"))}
         }.joinToString("\n")
+        val allClosedNoData=finished && blocks.size==expected && read==0 &&
+            blocks.all{it.id.removePrefix("S6_") in noData && it.id.removePrefix("S6_") in closed}
         return MiniBenchResult(if(finished && blocks.size==expected && read>0)MiniBenchOutcome.SPP_CONNECTED
-            else MiniBenchOutcome.FAILED,note,blocks=blocks)
+            else if(allClosedNoData)MiniBenchOutcome.SPP_NO_ECU_DATA else MiniBenchOutcome.FAILED,
+            note+if(allClosedNoData)"\nАдаптер ответил на команды и подтвердил закрытие. Это не ошибка Bluetooth и не ноль DTC." else "",blocks=blocks)
     }
 }

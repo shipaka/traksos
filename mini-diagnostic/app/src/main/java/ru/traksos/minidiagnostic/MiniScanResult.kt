@@ -4,10 +4,11 @@ data class MiniScanBlock(
     val id:String, val title:String, val codes:List<String>, val complete:Boolean,
     val refused:Boolean=false, val linkOnly:Boolean=false, val responded:Boolean=complete || codes.isNotEmpty(),
     val networkSystem:TruckSystem?=null, val faultSpns:Set<Int> = emptySet(),
-    val activeResult:String?=null, val storedResult:String?=null
+    val activeResult:String?=null, val storedResult:String?=null, val readNote:String?=null
 ) {
     val summary get()=when {
         refused -> "Отказ в чтении"
+        readNote!=null && !complete -> readNote
         !responded -> "Ответ не подтверждён"
         linkOnly -> "Есть связь · ошибки не читались"
         activeResult!=null -> buildList {
@@ -67,24 +68,32 @@ private val miniSourceRoles=mapOf(
 )
 internal fun miniScanSystem(source:Int)=miniSourceRoles[source]?.system ?: TruckSystem.UNKNOWN
 
-private fun List<CdpJ1939EcuReply>.readStatus(closed:Boolean):String {
+private fun List<CdpJ1939EcuReply>.readStatus(read:CdpEmissionRead,confirmed:Boolean):String {
     val reply=singleOrNull() ?: return if(isEmpty())"нет ответа" else "неоднозначный ответ"
-    if(reply.unresolvedRecords!=0 || !CdpFieldDiagnostic.completeRecords(reply))
+    if(!j1939CompleteSourceList(reply,read))
         return if(reply.codes.isEmpty())"не расшифрованы" else "неполный ответ, кодов ${reply.codes.size}"
-    if(!closed && reply.codes.isEmpty())return "результат не подтверждён"
+    if(!confirmed && reply.codes.isEmpty())return "результат не подтверждён"
     return if(reply.codes.isEmpty())"нет" else reply.codes.size.toString()
 }
 
 internal fun miniScanRows(route:CdpJ1939Route,active:CdpJ1939Reply?,stored:CdpJ1939Reply?,
                          includeStored:Boolean,closed:Boolean):List<MiniScanBlock>{
-    val now=(active as? CdpJ1939Reply.Data)?.ecus.orEmpty()
-    val past=(stored.takeIf{includeStored} as? CdpJ1939Reply.Data)?.ecus.orEmpty()
+    val activeData=active as? CdpJ1939Reply.Data
+    val storedData=stored.takeIf{includeStored} as? CdpJ1939Reply.Data
+    val now=activeData?.ecus.orEmpty()
+    val past=storedData?.ecus.orEmpty()
+    // Group-level missing segments and session closure are separate from
+    // valid per-source lists. A partial DM2 is never an all-clear.
+    val activeConfirmed=closed && activeData?.noDataSegments==0
+    val storedConfirmed=closed && storedData?.noDataSegments==0
     return (now+past).map{it.source}.distinct().map { source ->
         val system=miniScanSystem(source)
         val a=now.filter{it.source==source}
         val b=past.filter{it.source==source}
-        val complete=closed && a.size==1 && (!includeStored || b.size==1) &&
-            (a+b).all{it.unresolvedRecords==0 && CdpFieldDiagnostic.completeRecords(it)}
+        val complete=activeConfirmed && a.size==1 &&
+            a.all{j1939CompleteSourceList(it,CdpEmissionRead.DM1)} &&
+            (!includeStored || (storedConfirmed && b.size==1 &&
+                b.all{j1939CompleteSourceList(it,CdpEmissionRead.DM2)}))
         val codes=listOf("Активная" to a,"Сохранённая" to b).flatMap{(state,records)->
             records.flatMap{ecu->ecu.codes.map{code->
                 val help=MiniFaultPresentation.j1939(code.spn,code.fmi,system)
@@ -94,7 +103,8 @@ internal fun miniScanRows(route:CdpJ1939Route,active:CdpJ1939Reply?,stored:CdpJ1
         MiniScanBlock("${route.name}/$source",miniSourceRoles[source]?.title ?: "Блок №$source",
             codes,complete,responded=true,networkSystem=system,
             faultSpns=(a+b).flatMap{ecu->ecu.codes.map{it.spn}}.toSet(),
-            activeResult=a.readStatus(closed),storedResult=if(includeStored)b.readStatus(closed) else null)
+            activeResult=a.readStatus(CdpEmissionRead.DM1,activeConfirmed),
+            storedResult=if(includeStored)b.readStatus(CdpEmissionRead.DM2,storedConfirmed) else null)
     }
 }
 
