@@ -266,12 +266,24 @@ def launch():
     adb("shell", "am", "force-stop", PACKAGE)
     adb("shell", "am", "start", "-n", PACKAGE + "/.MainActivity")
 
-def save(output, name, *expected, forbidden=()):
-    root, raw = wait_for(*expected)
+def assert_screen_contract(root, name, *, forbidden=(), exact_labels=(), enabled_actions=()):
     observed = labels(root)
     for word in forbidden:
         if word in observed:
             raise RuntimeError(f"Unexpected label {word!r} in {name}")
+    for label in exact_labels:
+        matches = [node for node in root.iter("node") if node.get("package")==PACKAGE and
+                   point(node) and label in (node.get("text"),node.get("content-desc"))]
+        if len(matches)!=1:
+            raise RuntimeError(f"Missing unique exact visible label {label!r} in {name}")
+    for label in enabled_actions:
+        if exact_clickable_enabled(root,label) is not True:
+            raise RuntimeError(f"Missing unique enabled action {label!r} in {name}")
+
+
+def save(output, name, *expected, forbidden=(), exact_labels=(), enabled_actions=()):
+    root, raw = wait_for(*expected)
+    assert_screen_contract(root,name,forbidden=forbidden,exact_labels=exact_labels,enabled_actions=enabled_actions)
     png = adb("exec-out", "screencap", "-p")
     if not png.startswith(b"\x89PNG\r\n\x1a\n"):
         raise RuntimeError("Invalid screenshot")
@@ -420,11 +432,14 @@ def main():
         # The vehicle scroll position survives closing the model dialog.
         reveal_quick_truck_search()
         tap("Выбрать год")
-        tap("2023")
+        wait_for("Год выпуска","2023")
+        tap("2023",exact=True)
         hidden = ("Выбрать блок", "Записать ограничение", "Справочник CAN",
                   "Настроить подключение машины", "Ошибок нет", "Справочники и поиск ЭБУ")
-        completed.append(save(output, "11-network-man", "MAN", "TGX", "2023", "Читать машину",
-                              forbidden=hidden))
+        reveal("Читать машину",exact=True)
+        completed.append(save(output, "11-network-man", "MAN · TGX · 2023", "Читать машину",
+                              forbidden=hidden,exact_labels=("MAN · TGX · 2023",),
+                              enabled_actions=("2023","Читать машину")))
         back()
         wait_for("Выбрать машину")
         tap("Выбрать машину")
@@ -443,7 +458,9 @@ def main():
         wait_for("Год выпуска", "2023")
         tap("2023", exact=True)
         reveal("Читать машину", exact=True)
-        completed.append(save(output, "11c-vehicle-actions", "Читать машину"))
+        completed.append(save(output, "11c-vehicle-actions", "Hyundai · HD78 · 2023", "Читать машину",
+                              forbidden=hidden,exact_labels=("Hyundai · HD78 · 2023",),
+                              enabled_actions=("2023","Читать машину")))
         tap("Читать машину", exact=True)
         # A failed whole-vehicle read logs its reason without a second action.
         completed.append(save(output, "11ca-reading", "Hyundai · HD78 · 2023", "Читать машину",

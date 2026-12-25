@@ -2545,7 +2545,13 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }
             val civilReference=MiniJ1939CivilReference.text(makerName,family)
             if(civilReference.isNotBlank()){
-                OutlinedCard(Modifier.fillMaxWidth()){
+                // Reference research is not evidence that the selected vehicle can be read.
+                // Keep the warning visible and the long source notes available on demand.
+                var civilReferenceOpen by remember(makerName,family){mutableStateOf(false)}
+                WorkshopDisclosure("SAE J1939: справка, не подтверждение связи",civilReferenceOpen){
+                    civilReferenceOpen=!civilReferenceOpen
+                }
+                if(civilReferenceOpen)OutlinedCard(Modifier.fillMaxWidth()){
                     Text(civilReference,modifier=Modifier.padding(12.dp),style=MaterialTheme.typography.bodySmall)
                 }
             }
@@ -2752,6 +2758,12 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 else card!=null || scan.routes.isNotEmpty() || MiniVariantChoice.offer(v,false)!=null ||
                     MiniNinePinRead.offer(v,false)!=null || MiniNinePinRead.canSpecifyBus(v,false) || MiniNinePinRead.availableLines(v,false).isNotEmpty()
             }==true
+            // The chosen vehicle identity stays next to the read action even
+            // when the model selector has scrolled out of view.
+            if(truck!=null && !advanced){
+                Text(listOf(truck.make,truck.model,truck.year.toString()).joinToString(" · "),
+                    fontWeight=FontWeight.Bold,style=MaterialTheme.typography.titleSmall)
+            }
             Button(onClick={readOrSpecify(fromCard=true)},enabled=generalAllowed&&request==null&&truck!=null&&!busy&&!lastVehicleSaving&&!journalExporting,
                 modifier=Modifier.fillMaxWidth().heightIn(min=54.dp)){Text(if(advanced)"Инструменты диагностики" else "Читать машину")}
             if(truck!=null && !advanced){

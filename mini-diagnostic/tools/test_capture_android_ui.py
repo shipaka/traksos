@@ -197,5 +197,36 @@ class VehicleQuickSearchTests(unittest.TestCase):
         self.assertEqual(adb.call_count,12)
 
 
+class SelectedVehicleContractTests(unittest.TestCase):
+    def tree(self, summary, *, enabled=True, duplicate=False, foreign=False, hidden=False):
+        pkg="com.android.systemui" if foreign else ui.PACKAGE
+        node=(f'<node package="{pkg}" text="{summary}" bounds="[48,1340][1032,1400]"/>')
+        button=(f'<node package="{pkg}" clickable="true" enabled="{str(enabled).lower()}" bounds="[48,1458][1032,1620]">'
+                f'<node package="{pkg}" text="Читать машину" bounds="[384,1509][697,1569]"/></node>')
+        year=(f'<node package="{pkg}" clickable="true" enabled="true" bounds="[48,1190][1032,1334]">'
+              f'<node package="{pkg}" text="2023" bounds="[491,1230][589,1290]"/></node>')
+        raw=(f'<hierarchy><node package="{pkg}" scrollable="true" bounds="[0,276][1080,1650]">'
+             +year+node+button+(button if duplicate else "")+
+             ('<node text="Ошибок нет" bounds="[48,1200][200,1240]"/>' if hidden else '')+'</node></hierarchy>')
+        return ET.fromstring(raw)
+
+    def verify(self,root,expected):
+        ui.assert_screen_contract(root,"read",forbidden=("Ошибок нет",),exact_labels=(expected,),
+                                  enabled_actions=("2023","Читать машину"))
+
+    def test_exact_model_year_and_enabled_action_for_both_normal_paths(self):
+        for expected in ("MAN · TGX · 2023","Hyundai · HD78 · 2023"):
+            self.verify(self.tree(expected),expected)
+
+    def test_mismatch_unowned_disabled_duplicate_and_hidden_fail_closed(self):
+        expected="MAN · TGX · 2023"
+        for root in (self.tree("MAN · TGX · 2022"),self.tree("MAN · TGS · 2023"),
+                     self.tree("MAN · TGX · 2023 / справка"),self.tree(expected,enabled=False),
+                     self.tree(expected,duplicate=True),self.tree(expected,foreign=True),
+                     self.tree(expected,hidden=True)):
+            with self.assertRaises(RuntimeError):
+                self.verify(root,expected)
+
+
 if __name__ == "__main__":
     unittest.main()
