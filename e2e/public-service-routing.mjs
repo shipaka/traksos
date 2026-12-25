@@ -189,7 +189,13 @@ try {
       await second.locator('input[type=tel]').fill('+79996669900');
       await second.locator('input[type=password]').fill('TestPassword123');
       await second.getByRole('button',{name:'Войти',exact:true}).click();
-      await page.waitForURL(u=>u.hash==='#'+destination);
+      // The service opens by hash in an already running document. Do not
+      // wait for unrelated artwork/network resources to finish the load event:
+      // prove the exact route, the authenticated client shell and dismissed login.
+      await page.waitForFunction(expected=>location.hash==='#'+expected,destination);
+      await page.locator('.app.role-client').waitFor({state:'visible'});
+      await second.waitFor({state:'hidden'});
+      check(new URL(page.url()).hash==='#'+destination,'Authenticated service route changed after rendering');
       check(await page.evaluate(()=>sessionStorage.getItem('traksos.pendingLandingAction'))===null,
         'Successful sign-in must consume the service intent');
       check(writes.filter(([m,p])=>m==='POST'&&p==='/api/auth/login').length===1 &&

@@ -2020,3 +2020,28 @@ html.traksos-browser .guest-app .auth-entry-options > button:active {
  html.traksos-browser .guest-app.guest-home #public-home.owner20-home .owner20-hero .owner20-hero-links a{min-height:64px;padding:8px;}
  html.traksos-browser .guest-app.guest-home #public-home.owner20-home .owner20-lead h1{font-size:24px;line-height:1.13;}
 }
+
+/* The laptop breakpoint must not switch back to the old cropped sprite.
+   Keep the same photo, full hero backdrop and existing map placement. */
+@media (min-width:1200px) and (max-width:1280px){
+ html.traksos-browser .guest-app.guest-home #public-home.owner20-home .owner20-photo{
+  background:linear-gradient(90deg,#08151d 0%,#0a1b24 38%,#142a35 77%,#09171f 100%)!important;
+ }
+ html.traksos-browser .guest-app.guest-home #public-home.owner20-home .owner20-photo::after{
+  content:"";position:absolute;top:0!important;left:34%!important;transform:none!important;
+  width:auto!important;height:324px!important;aspect-ratio:439/324;
+  background-image:url('/owner20-photo-background-approved-retouched.webp')!important;
+  background-size:349.8861% 100%!important;background-position:49.68095% 0!important;background-repeat:no-repeat!important;
+  mask-image:linear-gradient(90deg,transparent 0%,#000 20%,#000 96%,transparent 100%),linear-gradient(180deg,transparent,#000 5%,#000 95%,transparent)!important;
+  mask-composite:intersect!important;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 20%,#000 96%,transparent 100%),linear-gradient(180deg,transparent,#000 5%,#000 95%,transparent)!important;
+  -webkit-mask-composite:source-in!important;
+ }
+}
+/* Closed compact navigation has no computed offscreen boxes or focus targets;
+   open state retains the original semantic details/summary controls. */
+html.traksos-browser .guest-app.guest-home #public-home.owner20-home .owner20-compact-menu:not([open])>nav{display:none!important}
+/* Do not squeeze the decorative tagline into a column through the header. */
+@media (min-width:1200px) and (max-width:1399px){
+ html.traksos-browser .guest-app.guest-home #public-home.owner20-home .owner20-tagline{display:none!important}
+}
