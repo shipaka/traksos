@@ -5,7 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -19,18 +19,42 @@ import androidx.compose.ui.unit.dp
 @Composable
 internal fun MiniVehicleTiles(selected:VehicleKind,enabled:Boolean,onSelect:(VehicleKind)->Unit){
     VehicleKind.entries.chunked(miniAdaptiveColumns()).forEach{pair->
-        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(10.dp)){
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(6.dp)){
             pair.forEach{kind->
                 val chosen=kind==selected
                 OutlinedCard(onClick={onSelect(kind)},enabled=enabled,
                     modifier=Modifier.weight(1f).fillMaxHeight(),
                     border=androidx.compose.foundation.BorderStroke(if(chosen)2.dp else 1.dp,if(chosen)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant)){
-                    MiniIllustratedTile(if(kind==VehicleKind.TRUCK)"ТЯГАЧ" else "ПРИЦЕП",
-                        kind.title,status=if(chosen)"Выбрано" else "Выбрать",
-                        art=if(kind==VehicleKind.TRUCK)"TRUCK" else "TRAILER",selected=chosen)
+                    Column(Modifier.fillMaxWidth().heightIn(min=56.dp).padding(horizontal=8.dp,vertical=6.dp),
+                        horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){
+                        Text(kind.title,style=MaterialTheme.typography.titleSmall,fontWeight=FontWeight.SemiBold,
+                            textAlign=androidx.compose.ui.text.style.TextAlign.Center)
+                        Text(if(chosen)"Выбрано" else "Выбрать",style=MaterialTheme.typography.labelSmall,
+                            color=if(chosen)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
             }
         }
+    }
+}
+
+@Composable
+internal fun MiniVehicleReadInstruction(show:Boolean,yearSelected:Boolean){
+    if(!show)return
+    if(!yearSelected)Text("Выберите год и нажмите «Читать машину».",fontWeight=FontWeight.Medium)
+    // Safety stays in the normal flow before the physical read action.
+    Text(miniReadSafety,style=MaterialTheme.typography.bodySmall)
+}
+
+@Composable
+internal fun MiniVehicleCivilReference(make:String?,model:String?){
+    val text=MiniJ1939CivilReference.text(make,model)
+    if(text.isBlank())return
+    // Research remains available but does not interrupt the vehicle fields.
+    var open by remember(make,model){mutableStateOf(false)}
+    WorkshopDisclosure("SAE J1939: справка, не подтверждение связи",open){open=!open}
+    if(open)OutlinedCard(Modifier.fillMaxWidth()){
+        Text(text,modifier=Modifier.padding(12.dp),style=MaterialTheme.typography.bodySmall)
     }
 }
 

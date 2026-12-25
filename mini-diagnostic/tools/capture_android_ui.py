@@ -561,7 +561,9 @@ def main():
         tap("Подключение")
         completed.append(save(output, "10b-home-connection", "Подключение", "Выбрать машину"))
         tap("Выбрать машину")
-        completed.append(save(output, "11-vehicle", "Выберите технику", "Фирменное чтение", "J1939"))
+        completed.append(save(output, "11-vehicle", "Выберите технику", "Фирменное чтение", "J1939",
+                              "Найти грузовик по модели", exact_labels=("Фирменное чтение","SAE J1939","Найти грузовик по модели"),
+                              enabled_actions=("Фирменное чтение","SAE J1939","Найти грузовик по модели")))
         # Open each explicit catalog without selecting hardware or beginning TX.
         tap("Фирменное чтение")
         completed.append(save(output, "11-oem-brands", "Марка грузовика", "Поиск марки", "Scania"))
@@ -581,6 +583,15 @@ def main():
         reveal("Читать машину", exact=True)
         completed.append(save(output, "11-oem-scania-g-exact", "Scania · G · 2011", "Читать машину",
                               exact_labels=("Scania · G · 2011",), enabled_actions=("2011", "Читать машину")))
+        reveal("Отдельные блоки · 27",exact=True)
+        completed.append(save(output,"11-oem-block-index-compact","Отдельные блоки · 27",
+                              forbidden=("Двигатель EMS S6 · 00",),enabled_actions=("Отдельные блоки · 27",)))
+        tap("Отдельные блоки · 27",exact=True)
+        reveal("Двигатель EMS S6 · 00")
+        root,_=wait_for("Двигатель EMS S6 · 00")
+        if exact_clickable_enabled(root,"Двигатель EMS S6 · 00") is not False:
+            raise RuntimeError("Offline OEM block must remain disabled even when index is open")
+        completed.append(save(output,"11-oem-block-index-expanded","Двигатель EMS S6 · 00"))
         back()
         wait_for("Выбрать машину")
         tap("Выбрать машину")

@@ -2515,8 +2515,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         if(kind==VehicleKind.TRUCK){
             FilledTonalButton(onClick={quickTruck=true},enabled=!busy&&!lastVehicleSaving,
                 modifier=Modifier.fillMaxWidth().heightIn(min=50.dp)){Text("Найти грузовик по модели")}
-            if(quickTruck) MiniSelectionDialog("Поиск грузовика",MiniTruckPick.all,
-                MiniTruckPick.all.firstOrNull{it.make==makerName && it.model==family},{it.title},
+            if(quickTruck) MiniSelectionDialog("Поиск грузовика",MiniTruckPick.picker,
+                MiniTruckPick.picker.firstOrNull{it.make==makerName && it.model==family},{it.title},
                 onSelect={pick->
                     if(pick.make!=makerName || pick.model!=family){
                         makerName=pick.make;family=pick.model;vehicleAlias="";system=TruckSystem.UNKNOWN
@@ -2526,22 +2526,26 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 },onClose={quickTruck=false})
         }
         lastVehicle?.let{previous->
+            val canRestore=MiniTruckPicker.canRestore(previous)
             OutlinedCard(Modifier.fillMaxWidth()){
                 Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
                     Text("Последний выбор",style=MaterialTheme.typography.titleSmall,fontWeight=FontWeight.Bold)
                     Text(listOfNotNull(previous.maker,previous.model,previous.year?.toString()).joinToString(" · ")+(if(previous.localAlias.isNotBlank())" · "+previous.localAlias else ""))
-                    Text("Проверьте, что сейчас подключена та же машина.",style=MaterialTheme.typography.bodySmall)
+                    Text(if(canRestore)"Проверьте, что сейчас подключена та же машина." else
+                        "Этот сохранённый выбор вне грузового меню. Выберите другую машину.",style=MaterialTheme.typography.bodySmall)
                     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
                         OutlinedButton(onClick={
-                            kind=previous.kind;system=TruckSystem.UNKNOWN;readYear=previous.year
+                            kind=previous.kind;system=TruckSystem.UNKNOWN;readYear=previous.year.takeIf{canRestore}
                             if(kind==VehicleKind.TRUCK){
-                                makerName=previous.maker;family=previous.model;vehicleAlias=previous.localAlias
+                                makerName=previous.maker.takeIf{canRestore};family=previous.model.takeIf{canRestore}
+                                vehicleAlias=if(canRestore)previous.localAlias else ""
                                 trailerMakerName=null;trailerModel=null
+                                if(!canRestore){yearStart=null;makerMenu=true}
                             }else{
                                 trailerMakerName=previous.maker;trailerModel=previous.model
                                 makerName=null;family=null;vehicleAlias=""
                             }
-                        },enabled=!busy&&!lastVehicleSaving,modifier=Modifier.weight(1f)){Text("Выбрать")}
+                        },enabled=!busy&&!lastVehicleSaving,modifier=Modifier.weight(1f)){Text(if(canRestore)"Выбрать" else "Выбрать марку")}
                         TextButton(onClick={
                             lastVehicleSaving=true
                             journalScope.launch{try{
@@ -2560,22 +2564,22 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }
         if (kind == VehicleKind.TRUCK) {
             OutlinedCard(Modifier.fillMaxWidth()){
-                Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-                    Text("1. Марка грузовика",fontWeight=FontWeight.Bold)
+                Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
+                    Text("1. Марка грузовика",style=MaterialTheme.typography.labelLarge,fontWeight=FontWeight.SemiBold)
                     OutlinedButton(onClick={makerMenu=true},enabled=!busy&&!lastVehicleSaving,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
                         Text(maker?.maker ?: "Выбрать марку")
                     }
                     if(makerMenu){
-                        val options=if(readBranch==MiniReadBranch.OEM && !advanced)TruckCatalog.candidates.sortedByDescending{MiniOemCoverageIndex.hasMake(it.maker)} else TruckCatalog.candidates
-                        MiniSelectionDialog("Марка грузовика",options,maker,{item->
+                        val options=if(readBranch==MiniReadBranch.OEM && !advanced)MiniTruckPicker.candidates.sortedByDescending{MiniOemCoverageIndex.hasMake(it.maker)} else MiniTruckPicker.candidates
+                        MiniSelectionDialog("Марка грузовика",options,options.firstOrNull{it.maker==makerName},{item->
                             item.maker+if(readBranch==MiniReadBranch.OEM && !advanced && MiniOemCoverageIndex.hasMake(item.maker))" · есть чтение" else ""
                         },
                         onSelect={item->
-                            if(maker!=item){makerName=item.maker;readYear=null;family=null;system=TruckSystem.UNKNOWN;vehicleAlias=""}
+                            if(makerName!=item.maker){makerName=item.maker;readYear=null;family=null;system=TruckSystem.UNKNOWN;vehicleAlias=""}
                             makerMenu=false
                         },onClose={makerMenu=false})
                     }
-                    Text("2. Серия / модель",fontWeight=FontWeight.Bold)
+                    Text("2. Серия / модель",style=MaterialTheme.typography.labelLarge,fontWeight=FontWeight.SemiBold)
                     val series=remember(maker,family){maker?.let{MiniVehicleSeriesCatalog.groupFor(it.maker,it.families,family)}}
                     OutlinedButton(onClick={familyMenu=true},enabled=!busy&&!lastVehicleSaving&&maker!=null,
                         modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
@@ -2583,42 +2587,27 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     }
                     if(family!=null && series?.title!=family)Text("Комплектация: $family",style=MaterialTheme.typography.bodySmall)
                     maker?.let{item->
-                        if(familyMenu)MiniSeriesSelectionDialog(item,if(advanced)MiniReadBranch.AUTO else readBranch,
+                        if(familyMenu)MiniSeriesSelectionDialog(MiniTruckPicker.visibleCandidate(item),if(advanced)MiniReadBranch.AUTO else readBranch,
                             initialModel=family,initialYear=readYear,onClose={familyMenu=false}){model,year->
                             if(family!=model || readYear!=year){family=model;readYear=year;system=TruckSystem.UNKNOWN;vehicleAlias="";showVehicleReads=false}
                             yearStart=null;familyMenu=false
                         }
                     }
+                    Text("3. Год выпуска",style=MaterialTheme.typography.labelLarge,fontWeight=FontWeight.SemiBold)
+                    OutlinedButton(onClick={yearPicker=true},enabled=!busy&&!lastVehicleSaving&&family!=null,
+                        modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+                        Text(readYear?.toString() ?: "Выбрать год")
+                    }
+                    if(yearPicker)maker?.let{item->
+                        MiniSeriesSelectionDialog(item,if(advanced)MiniReadBranch.AUTO else readBranch,
+                            initialModel=family,initialYear=readYear,startAtYear=true,onClose={yearPicker=false}){model,year->
+                            if(family!=model || readYear!=year){family=model;readYear=year;system=TruckSystem.UNKNOWN;vehicleAlias="";showVehicleReads=false}
+                            yearStart=null;yearPicker=false
+                        }
+                    }
                 }
             }
-            val civilReference=MiniJ1939CivilReference.text(makerName,family)
-            if(civilReference.isNotBlank()){
-                // Reference research is not evidence that the selected vehicle can be read.
-                // Keep the warning visible and the long source notes available on demand.
-                var civilReferenceOpen by remember(makerName,family){mutableStateOf(false)}
-                WorkshopDisclosure("SAE J1939: справка, не подтверждение связи",civilReferenceOpen){
-                    civilReferenceOpen=!civilReferenceOpen
-                }
-                if(civilReferenceOpen)OutlinedCard(Modifier.fillMaxWidth()){
-                    Text(civilReference,modifier=Modifier.padding(12.dp),style=MaterialTheme.typography.bodySmall)
-                }
-            }
-            Text("3. Год выпуска",fontWeight=FontWeight.Bold)
-            if(!advanced && family!=null){
-                Text("Выберите год и нажмите «Читать машину».",fontWeight=FontWeight.Medium)
-                Text(miniReadSafety,style=MaterialTheme.typography.bodySmall)
-            }
-            OutlinedButton(onClick={yearPicker=true},enabled=!busy&&!lastVehicleSaving&&family!=null,
-                modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
-                Text(readYear?.toString() ?: "Выбрать год")
-            }
-            if(yearPicker)maker?.let{item->
-                MiniSeriesSelectionDialog(item,if(advanced)MiniReadBranch.AUTO else readBranch,
-                    initialModel=family,initialYear=readYear,startAtYear=true,onClose={yearPicker=false}){model,year->
-                    if(family!=model || readYear!=year){family=model;readYear=year;system=TruckSystem.UNKNOWN;vehicleAlias="";showVehicleReads=false}
-                    yearStart=null;yearPicker=false
-                }
-            }
+            MiniVehicleReadInstruction(!advanced && family!=null,readYear!=null)
             if(advanced){
             if(truck!=null)MiniTechnicalInfo(truck,!busy&&!lastVehicleSaving)
             if(truck?.addressedProfiles()?.isNotEmpty()==true){
@@ -2815,6 +2804,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }
             Button(onClick={readOrSpecify(fromCard=true)},enabled=generalAllowed&&request==null&&truck!=null&&!busy&&!lastVehicleSaving&&!journalExporting,
                 modifier=Modifier.fillMaxWidth().heightIn(min=54.dp)){Text(if(advanced)"Инструменты диагностики" else "Читать машину")}
+            MiniVehicleCivilReference(makerName,family)
             if(truck!=null && !advanced){
                 val direct=truck.addressedProfiles().count{it.canReadList}
                 val generic=!s6 && direct==0 && scan.routes.isEmpty() &&
@@ -2860,7 +2850,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 }
                 if(readBranch==MiniReadBranch.OEM){
                     val coverage=MiniOemCoverageIndex.status(truck.make,truck.model,truck.year)
-                    if(coverage.usable)Text(coverage.label,style=MaterialTheme.typography.bodySmall)
+                    if(coverage.usable && !s6)Text(coverage.label,style=MaterialTheme.typography.bodySmall)
                     if(!coverage.canReadAll)Text("Общий опрос пока недоступен. Выберите доступный блок.",style=MaterialTheme.typography.bodySmall)
                     else {
                         val shared=MiniSharedEcuCandidates.forModel(truck.make,truck.model)

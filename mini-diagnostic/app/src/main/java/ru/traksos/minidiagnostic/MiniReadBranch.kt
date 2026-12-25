@@ -39,22 +39,45 @@ internal enum class MiniReadBranch(val title:String,val detail:String) {
     }
 }
 
+/** Presentation only; each independent reading mode remains one explicit action. */
+internal fun miniReadBranchRows(columns:Int):List<List<MiniReadBranch>> =
+    if(columns<2)MiniReadBranch.entries.map{listOf(it)}
+    else listOf(listOf(MiniReadBranch.AUTO),listOf(MiniReadBranch.OEM,MiniReadBranch.NETWORK))
+
+@Composable
+private fun MiniReadBranchButton(option:MiniReadBranch,selected:Boolean,enabled:Boolean,
+    modifier:Modifier,onClick:()->Unit){
+    val padding=PaddingValues(horizontal=10.dp,vertical=8.dp)
+    if(selected)FilledTonalButton(onClick=onClick,enabled=enabled,modifier=modifier.heightIn(min=48.dp),
+        contentPadding=padding){Text("✓ "+option.title,textAlign=androidx.compose.ui.text.style.TextAlign.Center)}
+    else OutlinedButton(onClick=onClick,enabled=enabled,modifier=modifier.heightIn(min=48.dp),
+        contentPadding=padding){Text(option.title,textAlign=androidx.compose.ui.text.style.TextAlign.Center)}
+}
+
 @Composable
 internal fun MiniReadBranchPicker(branch:MiniReadBranch,enabled:Boolean,onGeneric:(()->Unit)?=null,onSelect:(MiniReadBranch)->Unit){
-    Text("Способ диагностики",style=MaterialTheme.typography.titleMedium)
-    MiniReadBranch.entries.forEach{option->
-        if(option==branch)FilledTonalButton(onClick={onSelect(option)},enabled=enabled,
-            modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("✓ "+option.title)}
-        else OutlinedButton(onClick={onSelect(option)},enabled=enabled,
-            modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(option.title)}
-    }
-    Text(branch.detail,style=MaterialTheme.typography.bodySmall)
-    onGeneric?.let{open->
-        OutlinedButton(onClick=open,enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){
-            Text(MiniGenericJ1939.title)
+    Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(4.dp)){
+        Text("Способ диагностики",style=MaterialTheme.typography.titleMedium)
+        miniReadBranchRows(miniAdaptiveColumns()).forEach{options->
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(6.dp)){
+                options.forEach{option->
+                    MiniReadBranchButton(option,option==branch,enabled,Modifier.weight(1f).fillMaxHeight()){
+                        onSelect(option)
+                    }
+                }
+            }
         }
-        Text("Поиск ответивших блоков на явно подтверждённых линиях, без выбора машины.",
-            style=MaterialTheme.typography.bodySmall)
+        Text(branch.detail,style=MaterialTheme.typography.bodySmall)
+        onGeneric?.let{open->
+            // No-vehicle network entry is visually secondary and distinct from
+            // the SAE vehicle catalog; the callback and safety gate are unchanged.
+            OutlinedButton(onClick=open,enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),
+                contentPadding=PaddingValues(horizontal=10.dp,vertical=8.dp)){
+                Text(MiniGenericJ1939.title,textAlign=androidx.compose.ui.text.style.TextAlign.Center)
+            }
+            Text("Поиск ответивших блоков на явно подтверждённых линиях, без выбора машины.",
+                style=MaterialTheme.typography.bodySmall)
+        }
     }
 }
 
@@ -163,7 +186,7 @@ internal enum class MiniReadCatalogPage {
 internal fun MiniReadCatalog(branch:MiniReadBranch,close:()->Unit,onGeneric:(()->Unit)?=null,select:(MiniSelectedRead)->Unit){
     var showSpecialEquipment by rememberSaveable(branch){mutableStateOf(false)}
     var make by rememberSaveable(branch){mutableStateOf<String?>(null)}
-    val maker=TruckCatalog.candidates.firstOrNull{it.maker==make}
+    val maker=MiniTruckPicker.candidates.firstOrNull{it.maker==make}
     var query by remember{mutableStateOf("")}
     var limit by remember(query){mutableIntStateOf(32)}
     if(maker!=null){
@@ -181,7 +204,7 @@ internal fun MiniReadCatalog(branch:MiniReadBranch,close:()->Unit,onGeneric:(()-
             }
             if(branch!=MiniReadBranch.OEM)OutlinedButton(onClick={showSpecialEquipment=true},modifier=Modifier.fillMaxWidth()){Text("Справка: спецтехника")}
             OutlinedTextField(query,{query=it.take(60)},singleLine=true,modifier=Modifier.fillMaxWidth(),label={Text("Поиск марки")})
-            val rows=TruckCatalog.candidates.filter{miniMakeTerms(it.maker).contains(query.trim(),ignoreCase=true)}
+            val rows=MiniTruckPicker.candidates.filter{miniMakeTerms(it.maker).contains(query.trim(),ignoreCase=true)}
             val eligible=remember(rows,branch){rows.associate{it.maker to miniCatalogMakeAvailable(branch,it)}}
             val ordered=rows.sortedByDescending{eligible[it.maker]==true}
             ordered.take(limit).forEach{item->
@@ -206,19 +229,27 @@ internal fun MiniOemBlockCards(vehicle:MiniSelectedRead,enabled:Boolean,onAddres
     val profiles=vehicle.addressedProfiles()
     val scania=MiniScaniaRead.supported(vehicle)
     var selected by remember(vehicle){mutableStateOf<String?>(null)}
-    Text("Отдельные блоки",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
     val choices=profiles.map{it.name to it.screenName}+
         (if(scania)ScaniaS6.addresses().map{("S6_"+it) to ScaniaS6.candidateTitle(it)} else emptyList())
-    for((id,title) in choices){
+    var blocksOpen by remember(vehicle){mutableStateOf(false)}
+    if(choices.isEmpty()){
+        Text("Отдельные блоки",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
+        Text("Нет подключённых профилей этой комплектации.",style=MaterialTheme.typography.bodySmall)
+    }else{
+        // Browsing is available offline; only the individual read controls
+        // retain the original adapter/operation admission.
+        WorkshopDisclosure("Отдельные блоки · "+choices.size,blocksOpen){blocksOpen=!blocksOpen}
+        if(!enabled)Text("Подключите адаптер для чтения отдельных блоков.",style=MaterialTheme.typography.bodySmall)
+    }
+    if(blocksOpen)for((id,title) in choices){
         OutlinedCard(onClick={selected=id},enabled=enabled,modifier=Modifier.fillMaxWidth()){
-            Column(Modifier.padding(12.dp)){
+            Column(Modifier.padding(horizontal=12.dp,vertical=8.dp)){
                 Text(title,fontWeight=FontWeight.SemiBold)
                 val profile=profiles.firstOrNull{it.name==id}
                 Text(if(profile!=null && !profile.canReadList)"Только связь" else "Чтение ошибок",style=MaterialTheme.typography.bodySmall)
             }
         }
     }
-    if(choices.isEmpty())Text("Нет подключённых профилей этой комплектации.",style=MaterialTheme.typography.bodySmall)
     val references=remember(vehicle){MiniModelCoverageIndex.forTruck(vehicle.make,vehicle.model).named.filter{it.type==TruckReferenceType.CONTROL_UNIT_NAME}}
     var show by remember(vehicle){mutableStateOf(false)}
     if(references.isNotEmpty()){
