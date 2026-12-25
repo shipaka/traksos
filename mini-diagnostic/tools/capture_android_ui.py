@@ -313,38 +313,75 @@ def tap(label, *, exact=False):
     adb("shell", "input", "tap", str(x), str(y))
 
 def selected_vehicle_action(root, expected, year):
-    """Resolve an already selected vehicle or one safe scroll to its read button.
+    """Resolve an exact vehicle or reveal its read action in the same viewport.
 
-    A selected title can be clipped at the bottom of the normal ScrollView
-    while the year control is visible and the read button is below the fold.
-    Never treat instructions containing the read label as a clickable button.
+    Android can clip the selected summary or even the year control at the
+    bottom of a normal ScrollView. Never accept a screen without a real read
+    action; before any scroll, require an exact summary OR the independently
+    selected make, model and year controls in their ordered vehicle form.
     """
     def visible(node, label):
         return (node.get("package") == PACKAGE and point(node) and
                 label in (node.get("text"), node.get("content-desc")))
 
-    summary = [node for node in root.iter("node") if visible(node, expected)]
-    year_pos = exact_action_point(root, year)
-    if (len(summary) != 1 or year_pos is None or
-            exact_clickable_enabled(root, year) is not True):
+    # Mixed-root overlays are not the normal app form.
+    if any(n.get("package") != PACKAGE for n in root.findall("node")):
         return None
-    if (exact_clickable_enabled(root, "Читать машину") is True and
+    parts = expected.rsplit(" · ", 2)
+    if len(parts) != 3 or parts[2] != year or not re.fullmatch(r"[0-9]{4}", year):
+        return None
+    make, model, _ = parts
+    nodes = list(root.iter("node"))
+    summaries = [n for n in nodes if n.get("package") == PACKAGE and point(n) and
+                 re.fullmatch(r"[^·]+ · [^·]+ · [0-9]{4}", n.get("text", ""))]
+    summary = [n for n in nodes if visible(n, expected)]
+    if len(summary) > 1 or (summaries and (len(summaries) != 1 or summaries[0] not in summary)):
+        return None
+    year_pos = exact_action_point(root, year)
+    if year_pos is None or exact_clickable_enabled(root, year) is not True:
+        return None
+    # If vehicle-field headings are visible, their selected controls must
+    # agree with the requested vehicle even when the summary is visible.
+    fields = (("1. Марка грузовика",), make), (("2. Серия / модель", "2. Модель / семейство"), model)
+    for headings, value in fields:
+        if any(visible(n, h) for n in nodes for h in headings):
+            if exact_action_point(root, value) is None or exact_clickable_enabled(root, value) is not True:
+                return None
+    if (len(summary) == 1 and exact_clickable_enabled(root, "Читать машину") is True and
             exact_action_point(root, "Читать машину") is not None):
         return ("ready",)
     # A visible but non-actionable read button is not a scrolling problem.
-    if any(visible(node, "Читать машину") for node in root.iter("node")):
+    if any(visible(node, "Читать машину") for node in nodes):
         return None
     selected = largest_app_scroll_viewport(root)
     if not selected:
         return None
     viewport, (left, top, right, bottom) = selected
     viewport_nodes = list(viewport.iter("node"))
-    if (summary[0] not in viewport_nodes or not any(visible(n, year) for n in viewport_nodes) or
-            not left < year_pos[0] < right or not top < year_pos[1] < bottom):
+    def inside(pos):
+        return pos is not None and left < pos[0] < right and top < pos[1] < bottom
+    if not any(visible(n, year) for n in viewport_nodes) or not inside(year_pos):
         return None
     span = bottom-top
     if span < 24 or right-left < 24:
         return None
+    if summary:
+        if summary[0] not in viewport_nodes:
+            return None
+    else:
+        # Summary lies below the fold only if the three exact selected fields
+        # visibly occupy the ordered vehicle form and the year is near its bottom.
+        positions = []
+        for headings, value in (*fields, (("3. Год выпуска",), year)):
+            owners = [n for n in viewport_nodes if any(visible(n,h) for h in headings)]
+            values = [n for n in viewport_nodes if visible(n,value)]
+            pos = exact_action_point(root,value)
+            if (len(owners) != 1 or len(values) != 1 or not inside(point(owners[0])) or
+                    not inside(pos) or exact_clickable_enabled(root,value) is not True):
+                return None
+            positions.extend((point(owners[0])[1], pos[1]))
+        if positions != sorted(set(positions)) or year_pos[1] < top+span*3//4:
+            return None
     x, center = (left+right)//2, (top+bottom)//2
     step = max(4, span*22//100)
     return ("swipe", x, center+step//2, center-step//2)
@@ -371,9 +408,6 @@ def choose_vehicle_variant_if_shown(make, model, year):
             _, x, start, end = action
             adb("shell", "input", "swipe", str(x), str(start), str(x), str(end), "650")
             scrolls += 1
-        elif "Выберите технику" in labels and not any(
-                re.fullmatch(r"[^·]+ · [^·]+ · [0-9]{4}", label) for label in labels):
-            return  # the next exact screen assertion still verifies make/model/year
         time.sleep(.5)
     raise RuntimeError(f"Vehicle year did not resolve to a selection for {model!r}")
 
