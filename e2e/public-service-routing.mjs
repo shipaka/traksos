@@ -144,23 +144,48 @@ try {
     const ctx=await browser.newContext({viewport:{width,height},hasTouch,isMobile:width<500,locale:'ru-RU',serviceWorkers:'block'});
     try {
       const page=await ctx.newPage();
-      const writes=[];
+      const writes=[],unexpectedReads=[];
       let signedIn=false;
+      const token='CI-TOW-SEARCH-LOGIN';
+      const bearer='Bearer '+token;
       const user={id:'ci-search-tow-customer',name:'Учебный клиент',phone:'+79996669900',roles:['client'],owner_id:null,performer:null};
+      // The synthetic identity is not a real database session. Every protected
+      // read must belong to this exact simulated bearer, never the CI server.
+      const privateReads=new Map([
+        ['/api/me',user],
+        ['/api/me/offers',[]],
+        ['/api/me/notifications',{unread:0,items:[],nextBefore:null}],
+        ['/api/vehicles',[]],
+        ['/api/me/mini-trailers',{items:[]}],
+        ['/api/services',[]],
+      ]);
+      const publicReads=new Set(['/api/health','/api/legal','/api/pricing','/api/public/techbase']);
       await page.route('**/api/**',route=>{
-        const path=new URL(route.request().url()).pathname;
-        const method=route.request().method();
+        const request=route.request(),path=new URL(request.url()).pathname;
+        const method=request.method(),authorization=request.headers().authorization;
         if(!['GET','HEAD'].includes(method)){
           writes.push([method,path]);
           if(method==='POST'&&path==='/api/auth/login'){
             signedIn=true;
-            return route.fulfill({json:{token:'CI-TOW-SEARCH-LOGIN',user}});
+            return route.fulfill({json:{token,user}});
           }
-          if(signedIn&&method==='POST'&&path==='/api/auth/realtime-ticket')
+          if(signedIn&&authorization===bearer&&method==='POST'&&path==='/api/auth/realtime-ticket')
             return route.fulfill({status:503,json:{error:'CI_NO_SOCKET'}});
           return route.fulfill({status:400,json:{error:'unexpected_write'}});
         }
-        if(path==='/api/me')return route.fulfill(signedIn?{json:user}:{status:401,json:{error:'unauthorized'}});
+        if(privateReads.has(path)){
+          return route.fulfill(signedIn&&authorization===bearer?{json:privateReads.get(path)}:{status:401,json:{error:'unauthorized'}});
+        }
+        if(authorization===bearer){
+          if(!publicReads.has(path)){
+            unexpectedReads.push(path);
+            return route.fulfill({status:503,json:{error:'unmodelled_authenticated_read'}});
+          }
+          // Preserve the actual public data while removing the fake credential.
+          const headers={...request.headers()};
+          delete headers.authorization;
+          return route.continue({headers});
+        }
         return route.continue();
       });
       const openGuestService=async()=>{
@@ -188,13 +213,22 @@ try {
       const second=await openGuestService();
       await second.locator('input[type=tel]').fill('+79996669900');
       await second.locator('input[type=password]').fill('TestPassword123');
+      // Actual authenticated reads must finish with the same simulated
+      // identity, not merely flash an authenticated shell before a 401 logout.
+      const protectedReadProof=['/api/me/offers','/api/me/notifications'].map(path=>
+        page.waitForResponse(response=>new URL(response.url()).pathname===path&&
+          response.request().headers().authorization===bearer&&response.status()===200));
       await second.getByRole('button',{name:'Войти',exact:true}).click();
       // The service opens by hash in an already running document. Do not
       // wait for unrelated artwork/network resources to finish the load event:
       // prove the exact route, the authenticated client shell and dismissed login.
       await page.waitForFunction(expected=>location.hash==='#'+expected,destination);
+      await Promise.all(protectedReadProof);
       await page.locator('.app.role-client').waitFor({state:'visible'});
       await second.waitFor({state:'hidden'});
+      check(await page.evaluate(()=>localStorage.getItem('traksos.token'))===token,
+        'Authenticated fixture session was lost after account reads');
+      check(unexpectedReads.length===0,'Unmodelled authenticated GET: '+JSON.stringify(unexpectedReads));
       check(new URL(page.url()).hash==='#'+destination,'Authenticated service route changed after rendering');
       check(await page.evaluate(()=>sessionStorage.getItem('traksos.pendingLandingAction'))===null,
         'Successful sign-in must consume the service intent');
