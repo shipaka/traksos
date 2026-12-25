@@ -684,9 +684,57 @@ def assert_screen_contract(root, name, *, forbidden=(), exact_labels=(), enabled
             raise RuntimeError(f"Missing unique enabled action {label!r} in {name}")
 
 
+
+def assert_guided_viewport(root, actions):
+    """The customer flow must show its primary controls without scrolling.
+    One app-owned Back control only; no offscreen or clipped primary buttons.
+    """
+    top_nodes=root.findall("node")
+    if len(top_nodes)!=1 or top_nodes[0].get("package")!=PACKAGE:
+        raise RuntimeError("Guided screen is not one app window")
+    outer=bounds(top_nodes[0])
+    if not outer:
+        raise RuntimeError("Guided screen has no visible app bounds")
+    viewport=largest_app_scroll_viewport(root)
+    box=viewport[1] if viewport else outer
+    left,top,right,bottom=box
+    owners={child:parent for parent in root.iter("node") for child in parent}
+    def owner(node):
+        while node is not None and node.get("package")==PACKAGE:
+            if node.get("clickable")=="true":
+                return node
+            node=owners.get(node)
+        return None
+    back_owners=set()
+    for node in root.iter("node"):
+        if node.get("package")!=PACKAGE or not point(node):
+            continue
+        if node.get("text")=="‹ Назад" or node.get("content-desc")=="Назад":
+            card=owner(node)
+            if card is not None and card.get("enabled")=="true":
+                back_owners.add(card)
+    if len(back_owners)!=1:
+        raise RuntimeError("Guided screen must show exactly one enabled Back control")
+    for title in actions:
+        nodes=[n for n in root.iter("node") if n.get("package")==PACKAGE and point(n)
+               and title in (n.get("text"),n.get("content-desc"))]
+        if len(nodes)!=1 or exact_clickable_enabled(root,title) is not True:
+            raise RuntimeError(f"Missing unique guided action {title!r}")
+        card=owner(nodes[0])
+        b=bounds(card) if card is not None else None
+        label_box=bounds(nodes[0])
+        if not b or not label_box or any(x[0]<left or x[1]<top or x[2]>right or x[3]>bottom for x in (b,label_box)):
+            raise RuntimeError(f"Guided action clipped or outside viewport: {title!r}")
+
+
+def guided_ready(*expected, actions=()):
+    root,raw=wait_for(*expected)
+    assert_guided_viewport(root,actions)
+    return root,raw
+
+
 def save(output, name, *expected, forbidden=(), exact_labels=(), enabled_actions=(), reveal_contract=None):
-    # The optional contract returns the same fresh, fully visible hierarchy
-    # that satisfied its viewport checks. Do not reacquire a clipped label.
+    # Reuse the exact fresh hierarchy which passed the viewport contract.
     root, raw = reveal_contract() if reveal_contract else wait_for(*expected)
     if not all(word in labels(root) for word in expected):
         raise RuntimeError(f"Missing screen labels {expected!r} in {name}")
@@ -728,6 +776,9 @@ def main():
                               forbidden=("VCI", "ECU", "Общая диагностика", "Параметры", "Отчёты")))
         if args.legacy_smoke:
             tap("Диагностика")
+            completed.append(save(output,"legacy-01-guided-mode","Диагностика","Фирменная диагностика","Универсальная SAE J1939",
+                                  enabled_actions=("Фирменная диагностика","Универсальная SAE J1939"),forbidden=("Автоматически","Найти грузовик по модели")))
+            back();wait_for("Подключение","База ошибок");tap("Подключение")
             completed.append(save(output, "legacy-02-connection", "Подключение",
                                   "Выбрать машину",
                                   forbidden=("Разрешить Bluetooth","Нет разрешения Bluetooth")))
@@ -804,7 +855,13 @@ def main():
         completed.append(save(output, "08c-history-parameters", "Записи параметров"))
         tap("Настройки")
         completed.append(save(output, "09-settings", "Адаптер и Bluetooth"))
+        tap("Главная");wait_for("Подключение","База ошибок")
         tap("Диагностика")
+        direct_modes=("Фирменная диагностика","Универсальная SAE J1939")
+        completed.append(save(output,"10-direct-guided-mode","Диагностика",*direct_modes,enabled_actions=direct_modes,
+                              forbidden=("Автоматически","Найти грузовик по модели","Разрешить Bluetooth","Без марки и модели"),
+                              reveal_contract=lambda:guided_ready("Диагностика",*direct_modes,actions=direct_modes)))
+        back();wait_for("Подключение","База ошибок");tap("Подключение")
         completed.append(save(output, "10-connection", "Подключение", "Выбрать машину",
                               "Разрешить Bluetooth","Выбрать адаптер вручную"))
         root,_=wait_for("Разрешить Bluetooth","Найти Bluetooth-адаптер")
@@ -816,108 +873,130 @@ def main():
         tap("Подключение")
         completed.append(save(output, "10b-home-connection", "Подключение", "Выбрать машину"))
         tap("Выбрать машину")
-        completed.append(save(output, "11-vehicle", "Выберите технику", "Фирменное чтение", "J1939",
-                              "Найти грузовик по модели", exact_labels=("Фирменное чтение","SAE J1939","Найти грузовик по модели"),
-                              enabled_actions=("Фирменное чтение","SAE J1939","Найти грузовик по модели")))
-        # Open each explicit catalog without selecting hardware or beginning TX.
-        tap("Фирменное чтение")
-        completed.append(save(output, "11-oem-brands", "Марка грузовика", "Поиск марки", "Scania"))
-        tap("Scania")
-        completed.append(save(output, "11-oem-models", "Модель / серия · Scania", "Поиск серии или модели"))
-        reveal("G-серия", exact=True)
-        tap("G-серия", exact=True)
-        wait_for("Год выпуска · G-серия", "2023")
-        root, _ = hierarchy()
-        if exact_action_point(root, "2023") is not None:
+        modes=("Фирменная диагностика","Универсальная SAE J1939")
+        client_hidden=("Автоматически","Найти грузовик по модели","Bluetooth","Способ диагностики",
+                       "Разрешить Bluetooth","Справочники и поиск ЭБУ","Технический раздел")
+        completed.append(save(output,"11-vehicle","Диагностика",*modes,
+                              exact_labels=modes,enabled_actions=modes,
+                              forbidden=client_hidden+("Без марки и модели","Выбрать марку","Читать машину"),
+                              reveal_contract=lambda:guided_ready("Диагностика",*modes,actions=modes)))
+        tap(modes[0],exact=True)
+        completed.append(save(output,"11-oem-choice",modes[0],"Грузовик","Прицеп / полуприцеп",
+                              enabled_actions=("Грузовик","Прицеп / полуприцеп"),
+                              forbidden=client_hidden+("Без марки и модели","Поиск марки"),
+                              reveal_contract=lambda:guided_ready(modes[0],"Грузовик","Прицеп / полуприцеп",actions=("Грузовик","Прицеп / полуприцеп"))))
+        tap("Грузовик",exact=True)
+        completed.append(save(output,"11-oem-brands","Выберите марку","Поиск марки","Scania",
+                              forbidden=client_hidden+("Годы выбора","Выбрать год"),
+                              reveal_contract=lambda:guided_ready("Выберите марку","Поиск марки","Scania")))
+        tap("Scania",exact=True)
+        completed.append(save(output,"11-oem-models","Модель / серия · Scania","Поиск серии или модели",
+                              forbidden=client_hidden+("Серий / моделей:","Вариантов:"),
+                              reveal_contract=lambda:guided_ready("Модель / серия · Scania","Поиск серии или модели")))
+        reveal("G-серия",exact=True)
+        tap("G-серия",exact=True)
+        completed.append(save(output,"11-oem-years","Год выпуска · G-серия","2023",
+                              forbidden=client_hidden+("Годы выбора · профиль","Поиск серии или модели"),
+                              reveal_contract=lambda:guided_ready("Год выпуска · G-серия","2023")))
+        root,_=hierarchy()
+        if exact_action_point(root,"2023") is not None:
             raise RuntimeError("Unsupported OEM Scania G 2023 year must remain inactive")
         tap_catalog_year("2011")
-        completed.append(save(output, "11-oem-scania-g-variants", "Комплектация · G-серия / 2011", "Выберите точную модель"))
-        reveal("G", exact=True)
-        tap("G", exact=True)
-        wait_for("Выберите технику")
-        reveal("Читать машину", exact=True)
-        completed.append(save(output, "11-oem-scania-g-exact", "Scania · G · 2011", "Читать машину",
-                              exact_labels=("Scania · G · 2011",), enabled_actions=("2011", "Читать машину")))
-        reveal("Отдельные блоки · 27",exact=True)
-        completed.append(save(output,"11-oem-block-index-compact","Отдельные блоки · 27",
-                              forbidden=("Двигатель EMS S6 · 00",),enabled_actions=("Отдельные блоки · 27",)))
-        open_s6_block_index()
-        reveal_s6_engine()
-        root,_=wait_for("Двигатель EMS S6 · 00")
+        completed.append(save(output,"11-oem-scania-g-variants","Комплектация · G-серия / 2011","Поиск точного варианта",
+                              forbidden=client_hidden+("Выберите точную модель. Серия",),
+                              reveal_contract=lambda:guided_ready("Комплектация · G-серия / 2011","Поиск точного варианта")))
+        reveal("G",exact=True)
+        tap("G",exact=True)
+        review_hidden=client_hidden+("Выбрать год","Поиск марки","Двигатель EMS S6 · 00",
+                                    "По каталогу ·","До 27 адресов","SAE J1939: справка")
+        completed.append(save(output,"11-oem-scania-g-exact","Проверка машины","Scania · G · 2011",modes[0],"Читать машину","Отдельные блоки",
+                              exact_labels=("Scania · G · 2011",),enabled_actions=("Читать машину","Отдельные блоки"),forbidden=review_hidden,
+                              reveal_contract=lambda:guided_ready("Проверка машины","Scania · G · 2011","Читать машину",actions=("Читать машину",))))
+        # Explicit adapter setup returns to exactly the selected review, both
+        # through existing Choose vehicle and system Back, without starting TX.
+        tap("Подключить адаптер",exact=True)
+        completed.append(save(output,"11-oem-review-adapter","Подключение","Выбрать машину","Разрешить Bluetooth"))
+        tap("Выбрать машину",exact=True);wait_for("Проверка машины","Scania · G · 2011","Читать машину")
+        tap("Подключить адаптер",exact=True);wait_for("Подключение","Выбрать машину")
+        back();wait_for("Проверка машины","Scania · G · 2011")
+        # Main read opens explicit safety preflight. Cancel without starting TX.
+        tap("Читать машину",exact=True)
+        completed.append(save(output,"11-oem-preflight","Перед чтением","Начать чтение","Отмена",
+                              enabled_actions=("Начать чтение","Отмена")))
+        tap("Отмена",exact=True)
+        wait_for("Проверка машины","Scania · G · 2011")
+        tap("Отдельные блоки",exact=True)
+        root,_=wait_for("Блоки машины","Двигатель EMS S6 · 00")
         if exact_clickable_enabled(root,"Двигатель EMS S6 · 00") is not False:
-            raise RuntimeError("Offline OEM block must remain disabled even when index is open")
-        completed.append(save(output,"11-oem-block-index-expanded","Двигатель EMS S6 · 00"))
+            raise RuntimeError("Offline OEM engine card must remain disabled in separate block list")
+        completed.append(save(output,"11-oem-block-index-expanded","Блоки машины","Двигатель EMS S6 · 00",
+                              forbidden=client_hidden+("Читать машину",)))
         back()
-        wait_for("Выбрать машину")
-        tap("Выбрать машину")
-        wait_for("Выберите технику")
-        tap("Автоматически")
-        tap("SAE J1939",exact=True)
-        completed.append(save(output, "11-j1939-brands", "Марка грузовика", "Поиск марки", "Volvo"))
-        reveal("Scania", exact=True)
-        tap("Scania", exact=True)
-        reveal("G-серия", exact=True)
-        tap("G-серия", exact=True)
+        wait_for("Проверка машины","Читать машину")
+        # Back walks the actual stack, not a jump to a long vehicle form.
+        back(); wait_for("Комплектация · G-серия / 2011")
+        back(); wait_for("Год выпуска · G-серия")
+        back(); wait_for("Модель / серия · Scania")
+        back(); wait_for("Выберите марку")
+        back(); wait_for(modes[0],"Грузовик")
+        back(); wait_for(*modes)
+        tap(modes[1],exact=True)
+        completed.append(save(output,"11-sae-choice",modes[1],"По марке и модели","Без марки и модели",
+                              enabled_actions=("По марке и модели","Без марки и модели"),
+                              forbidden=client_hidden+("Прицеп / полуприцеп","Поиск марки"),
+                              reveal_contract=lambda:guided_ready(modes[1],"По марке и модели","Без марки и модели",actions=("По марке и модели","Без марки и модели"))))
+        tap("По марке и модели",exact=True)
+        completed.append(save(output,"11-j1939-brands","Выберите марку","Поиск марки","Volvo",
+                              forbidden=client_hidden+("Без марки и модели",),
+                              reveal_contract=lambda:guided_ready("Выберите марку","Поиск марки","Volvo")))
+        reveal("Scania",exact=True);tap("Scania",exact=True)
+        reveal("G-серия",exact=True);tap("G-серия",exact=True)
         tap_catalog_year("2011")
-        completed.append(save(output, "11-sae-scania-g-variants", "Комплектация · G-серия / 2011", "Эксперимент · подтвердить схему и кабель"))
-        reveal("G", exact=True)
-        tap("G", exact=True)
-        wait_for("Выберите технику")
-        reveal("Читать машину", exact=True)
-        completed.append(save(output, "11-sae-scania-g-exact", "Scania · G · 2011", "Читать машину",
-                              exact_labels=("Scania · G · 2011",), enabled_actions=("2011", "Читать машину")))
-        completed.append(save(output, "11-sae-scania-g-route", SAE_ROUTE_LABEL, "Фирменное чтение и SAE J1939 независимы",
-                              exact_labels=(SAE_ROUTE_LABEL, SAE_ROUTE_NOTE), reveal_contract=reveal_sae_route_note))
-        back()
-        wait_for("Выбрать машину")
-        tap("Выбрать машину")
-        wait_for("Выберите технику")
+        completed.append(save(output,"11-sae-scania-g-variants","Комплектация · G-серия / 2011","Поиск точного варианта",
+                              forbidden=client_hidden+("Эксперимент · подтвердить схему и кабель",),
+                              reveal_contract=lambda:guided_ready("Комплектация · G-серия / 2011","Поиск точного варианта")))
+        reveal("G",exact=True);tap("G",exact=True)
+        completed.append(save(output,"11-sae-scania-g-exact","Проверка машины","Scania · G · 2011",modes[1],"Читать машину",
+                              exact_labels=("Scania · G · 2011",),enabled_actions=("Читать машину",),
+                              forbidden=review_hidden+("Отдельные блоки",modes[0]),
+                              reveal_contract=lambda:guided_ready("Проверка машины","Scania · G · 2011","Читать машину",actions=("Читать машину",))))
+        # Technical form is deliberately reachable only by the secondary link;
+        # exercise its existing exact-selection/offline guards separately.
+        tap("Настройки подключения",exact=True)
+        wait_for("Настройки подключения","Найти грузовик по модели")
+        completed.append(save(output,"11-sae-scania-g-route",SAE_ROUTE_LABEL,"Фирменное чтение и SAE J1939 независимы",
+                              exact_labels=(SAE_ROUTE_LABEL,SAE_ROUTE_NOTE),reveal_contract=reveal_sae_route_note))
+        back();wait_for("Проверка машины","Читать машину")
+        tap("Настройки подключения",exact=True);wait_for("Настройки подключения","Найти грузовик по модели")
         tap("Автоматически")
-        # Plain vehicle selection must not offer technical actions before pairing.
         reveal_quick_truck_search(click=True)
         tap("Марка или модель")
-        adb("shell", "input", "text", "TGX")
-        wait_for("MAN · TGX")
-        tap("MAN · TGX")
-        # The vehicle scroll position survives closing the model dialog.
+        adb("shell","input","text","TGX")
+        wait_for("MAN · TGX");tap("MAN · TGX")
         reveal_quick_truck_search()
         tap("Выбрать год")
-        wait_for("Год выпуска","2023")
-        tap("2023",exact=True)
-        choose_vehicle_variant_if_shown("MAN", "TGX", "2023")
-        hidden = ("Выбрать блок", "Записать ограничение", "Справочник CAN",
-                  "Настроить подключение машины", "Ошибок нет", "Справочники и поиск ЭБУ")
+        wait_for("Год выпуска","2023");tap("2023",exact=True)
+        choose_vehicle_variant_if_shown("MAN","TGX","2023")
+        hidden=("Выбрать блок","Записать ограничение","Справочник CAN",
+                "Настроить подключение машины","Ошибок нет","Справочники и поиск ЭБУ")
         reveal("Читать машину",exact=True)
-        completed.append(save(output, "11-network-man", "MAN · TGX · 2023", "Читать машину",
-                              forbidden=hidden,exact_labels=("MAN · TGX · 2023",),
-                              enabled_actions=("2023","Читать машину")))
-        back()
-        wait_for("Выбрать машину")
-        tap("Выбрать машину")
-        wait_for("Выберите технику")
-        # Offline only. Search by model, verify the exact selection and exercise
-        # the system card without pairing a device or starting a CAN session.
+        completed.append(save(output,"11-network-man","MAN · TGX · 2023","Читать машину",
+                              forbidden=hidden,exact_labels=("MAN · TGX · 2023",),enabled_actions=("2023","Читать машину")))
+        # Explicit technical form remains open; select the next exact vehicle.
         reveal_quick_truck_search(click=True)
-        completed.append(save(output, "11a-quick-selection", "Поиск грузовика", "Марка или модель"))
-        tap("Марка или модель")
-        adb("shell", "input", "text", "HD78")
-        completed.append(save(output, "11b-search-hd78", "Hyundai · HD78"))
-        tap("Hyundai · HD78")
-        # The vehicle scroll position survives closing the model dialog.
-        reveal_quick_truck_search()
-        tap("Выбрать год")
-        wait_for("Год выпуска", "2023")
-        tap("2023", exact=True)
-        choose_vehicle_variant_if_shown("Hyundai", "HD78", "2023")
-        reveal("Читать машину", exact=True)
-        completed.append(save(output, "11c-vehicle-actions", "Hyundai · HD78 · 2023", "Читать машину",
-                              forbidden=hidden,exact_labels=("Hyundai · HD78 · 2023",),
-                              enabled_actions=("2023","Читать машину")))
-        tap("Читать машину", exact=True)
-        # A failed whole-vehicle read logs its reason without a second action.
-        completed.append(save(output, "11ca-reading", "Hyundai · HD78 · 2023", "Читать машину",
-                              "Подключить Autocom", "Причина сохранена в журнале",
-                              forbidden=hidden + ("Прямое чтение", "По блокам")))
+        completed.append(save(output,"11a-quick-selection","Поиск грузовика","Марка или модель"))
+        tap("Марка или модель");adb("shell","input","text","HD78")
+        completed.append(save(output,"11b-search-hd78","Hyundai · HD78"))
+        tap("Hyundai · HD78");reveal_quick_truck_search()
+        tap("Выбрать год");wait_for("Год выпуска","2023");tap("2023",exact=True)
+        choose_vehicle_variant_if_shown("Hyundai","HD78","2023")
+        reveal("Читать машину",exact=True)
+        completed.append(save(output,"11c-vehicle-actions","Hyundai · HD78 · 2023","Читать машину",
+                              forbidden=hidden,exact_labels=("Hyundai · HD78 · 2023",),enabled_actions=("2023","Читать машину")))
+        tap("Читать машину",exact=True)
+        completed.append(save(output,"11ca-reading","Hyundai · HD78 · 2023","Читать машину",
+                              "Подключить Autocom","Причина сохранена в журнале",
+                              forbidden=hidden+("Прямое чтение","По блокам")))
         # No hardware attached. Exercise the existing technical tools separately.
         tap("Настройки")
         reveal("Технический раздел")
@@ -979,6 +1058,26 @@ def main():
         completed.append(save(output, "13-history-narrow-large-font", "Моя техника"))
         tap("Главная")
         wait_for("Подключение")
+        tap("Диагностика")
+        completed.append(save(output,"14-guided-narrow-mode","Диагностика",*modes,
+                              enabled_actions=modes,forbidden=client_hidden+("Без марки и модели",),
+                              reveal_contract=lambda:guided_ready("Диагностика",*modes,actions=modes)))
+        tap(modes[0],exact=True)
+        completed.append(save(output,"14a-guided-narrow-choice",modes[0],"Грузовик","Прицеп / полуприцеп",
+                              enabled_actions=("Грузовик","Прицеп / полуприцеп"),forbidden=client_hidden,
+                              reveal_contract=lambda:guided_ready(modes[0],"Грузовик","Прицеп / полуприцеп",actions=("Грузовик","Прицеп / полуприцеп"))))
+        tap("Грузовик",exact=True);reveal("Scania",exact=True);tap("Scania",exact=True)
+        completed.append(save(output,"14b-guided-narrow-series","Модель / серия · Scania",
+                              forbidden=client_hidden+("Вариантов:",),
+                              reveal_contract=lambda:guided_ready("Модель / серия · Scania")))
+        reveal("G-серия",exact=True);tap("G-серия",exact=True)
+        completed.append(save(output,"14c-guided-narrow-year","Год выпуска · G-серия",
+                              forbidden=client_hidden+("Годы выбора · профиль",),
+                              reveal_contract=lambda:guided_ready("Год выпуска · G-серия")))
+        tap_catalog_year("2011");reveal("G",exact=True);tap("G",exact=True)
+        completed.append(save(output,"14d-guided-narrow-review","Проверка машины","Scania · G · 2011","Читать машину",
+                              enabled_actions=("Читать машину",),forbidden=review_hidden,
+                              reveal_contract=lambda:guided_ready("Проверка машины","Scania · G · 2011","Читать машину",actions=("Читать машину",))))
         (output / "result.json").write_text(json.dumps({
             "status": "passed", "screens": completed, "apiLevel": sdk,
             "scope": "Android 35 emulator; offline UI only; visual approval required"

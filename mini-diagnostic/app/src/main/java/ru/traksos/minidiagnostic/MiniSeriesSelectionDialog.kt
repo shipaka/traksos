@@ -29,12 +29,18 @@ private fun MiniSeriesRow(title:String,subtitle:String="",enabled:Boolean=true,s
 @Composable
 internal fun MiniSeriesSelectionDialog(maker:TruckCandidate,branch:MiniReadBranch,
     initialModel:String?=null,initialYear:Int?=null,startAtYear:Boolean=false,
+    guided:Boolean=false,resumeAtSelection:Boolean=false,
     onClose:()->Unit,onSelect:(String,Int)->Unit){
     val groups=remember(maker){MiniVehicleSeriesCatalog.groups(maker.maker,maker.families)}
     var groupId by rememberSaveable(maker.maker,branch,initialModel,startAtYear){
-        mutableStateOf(if(startAtYear)groups.firstOrNull{initialModel in it.exactModels}?.id else null)
+        mutableStateOf(if(startAtYear||resumeAtSelection)groups.firstOrNull{initialModel in it.exactModels}?.id else null)
     }
-    var year by rememberSaveable(maker.maker,branch,initialModel,startAtYear){mutableStateOf<Int?>(null)}
+    var year by rememberSaveable(maker.maker,branch,initialModel,startAtYear,resumeAtSelection){
+        val g=groups.firstOrNull{initialModel in it.exactModels}
+        val variants=if(resumeAtSelection&&initialYear!=null&&g!=null)MiniVehicleSeriesCatalog.variants(maker.maker,g,initialYear,
+            {MiniReadModels.years(maker.maker,it)},{m,y->miniCatalogModelAvailable(branch,maker.maker,m)&&miniCatalogYearAvailable(branch,maker.maker,m,y)}) else emptyList()
+        mutableStateOf(initialYear.takeIf{variants.size>1})
+    }
     var query by remember(groupId,year){mutableStateOf("")}
     val group=groups.firstOrNull{it.id==groupId}
     val yearScope=group?.let{if(startAtYear)MiniVehicleSeriesCatalog.exactOnly(it,initialModel) ?: it else it}
@@ -47,33 +53,39 @@ internal fun MiniSeriesSelectionDialog(maker:TruckCandidate,branch:MiniReadBranc
     val groupAvailability=remember(maker,branch,groups){groups.associate{g->g.id to g.exactModels.any{model->
         canModel[model]==true && MiniVehicleSeriesCatalog.validYears(maker.maker,model,yearsFor[model].orEmpty()).any{y->available(model,y)}
     }}}
-    MiniFullscreenDialog(when{group==null->"Модель / серия · ${maker.maker}";year==null->"Год выпуска · ${if(startAtYear && yearScope?.exactModels?.size==1)yearScope.exactModels.single() else group.title}";else->"Комплектация · ${group.title} / $year"},onClose={previous()},showConnection=true){
+    MiniFullscreenDialog(when{group==null->"Модель / серия · ${maker.maker}";year==null->"Год выпуска · ${if(startAtYear && yearScope?.exactModels?.size==1)yearScope.exactModels.single() else group.title}";else->"Комплектация · ${group.title} / $year"},onClose={previous()},showConnection=!guided){
         Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal=16.dp,vertical=8.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-            TextButton(onClick={previous()}){Text("‹ Назад")}
+            if(!guided)TextButton(onClick={previous()}){Text("‹ Назад")}
             when {
                 group==null -> {
                     OutlinedTextField(query,{query=it.take(100)},singleLine=true,modifier=Modifier.fillMaxWidth(),label={Text("Поиск серии или модели")})
                     val rows=remember(groups,query,groupAvailability){groups.filter{MiniVehicleSeriesCatalog.matches(it,query)}.sortedByDescending{groupAvailability[it.id]==true}}
-                    Text("Серий / моделей: ${rows.size}",style=MaterialTheme.typography.labelMedium)
+                    if(!guided)Text("Серий / моделей: ${rows.size}",style=MaterialTheme.typography.labelMedium)
                     LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)){
                         if(rows.isEmpty())item{Text("Нет совпадений")}
-                        items(rows,key={it.id}){row->MiniSeriesRow(row.title,
-                            if(groupAvailability[row.id]==true)"Вариантов: ${row.exactModels.size}" else "Подключение не определено",
-                            enabled=groupAvailability[row.id]==true,selected=initialModel in row.exactModels){groupId=row.id;year=null}}
+                        items(rows,key={it.id}){row->
+                            if(guided)MiniGuidedChoiceRow(row.title,groupAvailability[row.id]==true,initialModel in row.exactModels){groupId=row.id;year=null}
+                            else MiniSeriesRow(row.title,
+                                if(groupAvailability[row.id]==true)"Вариантов: ${row.exactModels.size}" else "Подключение не определено",
+                                enabled=groupAvailability[row.id]==true,selected=initialModel in row.exactModels){groupId=row.id;year=null}
+                        }
                     }
                 }
                 year==null -> {
                     val rows=remember(maker,branch,group){MiniVehicleSeriesCatalog.years(maker.maker,yearScope ?: group,{yearsFor[it].orEmpty()},::available)}
-                    Text("Годы выбора · профиль зависит от точной комплектации",style=MaterialTheme.typography.bodySmall)
+                    if(!guided)Text("Годы выбора · профиль зависит от точной комплектации",style=MaterialTheme.typography.bodySmall)
                     LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)){
                         if(rows.isEmpty())item{Text("Нет годов в каталоге")}
-                        items(rows,key={it.year}){row->MiniSeriesRow(row.year.toString(),enabled=row.available,selected=row.year==initialYear){
-                            val variants=MiniVehicleSeriesCatalog.variants(maker.maker,yearScope ?: group,row.year,{yearsFor[it].orEmpty()},::available)
-                            // Even when only one viable profile exists, if other
-                            // exact labels fit the year the user chooses the variant.
-                            if(variants.size==1 && variants.single().available)commit(variants.single().model,row.year)
-                            else if(variants.any{it.available})year=row.year
-                        }}
+                        items(rows,key={it.year}){row->
+                            val choose={
+                                val variants=MiniVehicleSeriesCatalog.variants(maker.maker,yearScope ?: group,row.year,{yearsFor[it].orEmpty()},::available)
+                                // Only an exact model commits, never a series name.
+                                if(variants.size==1 && variants.single().available)commit(variants.single().model,row.year)
+                                else if(variants.any{it.available})year=row.year
+                            }
+                            if(guided)MiniGuidedChoiceRow(row.year.toString(),row.available,row.year==initialYear,choose)
+                            else MiniSeriesRow(row.year.toString(),enabled=row.available,selected=row.year==initialYear,onClick=choose)
+                        }
                     }
                 }
                 else -> {
@@ -81,7 +93,7 @@ internal fun MiniSeriesSelectionDialog(maker:TruckCandidate,branch:MiniReadBranc
                     val rows=remember(maker,branch,group,selectedYear){MiniVehicleSeriesCatalog.variants(maker.maker,group,selectedYear,{yearsFor[it].orEmpty()},::available)}
                     OutlinedTextField(query,{query=it.take(100)},singleLine=true,modifier=Modifier.fillMaxWidth(),label={Text("Поиск точного варианта")})
                     val shown=rows.filter{it.model.contains(query.trim(),true)}
-                    Text("Выберите точную модель. Серия не заменяет идентификатор профиля.",style=MaterialTheme.typography.bodySmall)
+                    if(!guided)Text("Выберите точную модель. Серия не заменяет идентификатор профиля.",style=MaterialTheme.typography.bodySmall)
                     LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)){
                         if(shown.isEmpty())item{Text("Нет подходящих вариантов")}
                         items(shown,key={it.model}){row->
@@ -90,7 +102,8 @@ internal fun MiniSeriesSelectionDialog(maker:TruckCandidate,branch:MiniReadBranc
                                 MiniReadBranch.OEM->MiniOemCoverageIndex.status(maker.maker,row.model,selectedYear).label
                                 MiniReadBranch.NETWORK->if(maker.maker=="Scania")"Эксперимент · подтвердить схему и кабель" else MiniNetworkCoverageIndex.status(maker.maker,row.model,selectedYear).label
                             }
-                            MiniSeriesRow(row.model,note,enabled=row.available,selected=row.model==initialModel){commit(row.model,selectedYear)}
+                            if(guided)MiniGuidedChoiceRow(row.model,row.available,row.model==initialModel){commit(row.model,selectedYear)}
+                            else MiniSeriesRow(row.model,note,enabled=row.available,selected=row.model==initialModel){commit(row.model,selectedYear)}
                         }
                     }
                 }

@@ -549,5 +549,30 @@ class ScaniaSaeRouteViewportTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError,"Missing screen labels"):
                 ui.save(output,"bad",ui.SAE_ROUTE_LABEL,"Фирменное чтение и SAE J1939 независимы",reveal_contract=lambda:self.tree(card=("[48,954][1032,1098]","[255,996][826,1056]")))
 
+class GuidedViewportContractTests(unittest.TestCase):
+    def tree(self, *, clipped=False, duplicate_back=False, foreign=False, compact_back=False):
+        root=ET.Element("hierarchy")
+        app=ET.SubElement(root,"node",package=ui.PACKAGE,bounds="[0,0][960,1920]")
+        if foreign:ET.SubElement(root,"node",package="com.android.systemui",bounds="[0,0][960,1920]")
+        for _ in range(2 if duplicate_back else 1):
+            b=ET.SubElement(app,"node",package=ui.PACKAGE,clickable="true",enabled="true",bounds="[20,80][200,200]")
+            ET.SubElement(b,"node",package=ui.PACKAGE,text="‹" if compact_back else "‹ Назад",
+                attrib={"content-desc":"Назад" if compact_back else ""},bounds="[35,100][180,180]")
+        view=ET.SubElement(app,"node",package=ui.PACKAGE,scrollable="true",bounds="[0,220][960,1700]")
+        for i,title in enumerate(("Фирменная диагностика","Универсальная SAE J1939")):
+            y=1550 if clipped and i else 300+i*250
+            b=ET.SubElement(view,"node",package=ui.PACKAGE,clickable="true",enabled="true",bounds=f"[30,{y}][930,{y+200}]")
+            ET.SubElement(b,"node",package=ui.PACKAGE,text=title,bounds=f"[100,{y+20}][860,{y+170}]")
+        return root
+    def test_normal_and_narrow_one_back_and_two_fully_visible_modes(self):
+        actions=("Фирменная диагностика","Универсальная SAE J1939")
+        ui.assert_guided_viewport(self.tree(),actions)
+        ui.assert_guided_viewport(self.tree(compact_back=True),actions)
+    def test_clipped_foreign_or_duplicate_back_cannot_pass(self):
+        actions=("Фирменная диагностика","Универсальная SAE J1939")
+        for root in (self.tree(clipped=True),self.tree(duplicate_back=True),self.tree(foreign=True)):
+            with self.assertRaises(RuntimeError):ui.assert_guided_viewport(root,actions)
+
+
 if __name__ == "__main__":
     unittest.main()
