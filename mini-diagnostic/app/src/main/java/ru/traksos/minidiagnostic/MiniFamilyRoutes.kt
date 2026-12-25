@@ -5,7 +5,8 @@ package ru.traksos.minidiagnostic
 internal class MiniFamilyRoutes {
     private data class Tx(val cmd:String, val frame:Int, val time:Long)
     // Import only. Keep the matching frame numbers, never the identity payload.
-    private class Chain(val label:String,val opening:Int,val address:String?=null,val format:String?=null){
+    private class Chain(val label:String,val opening:Int,val address:String?=null,val format:String?=null,
+        val observeCloseOnly:Boolean=false){
         val rows=mutableListOf<Int>()
         var identity:Int?=null
         fun closes(cmd:String):Boolean {
@@ -20,6 +21,10 @@ internal class MiniFamilyRoutes {
         val iso=Trailer66B()
         var chain:Chain?=null
         var requestedMid:Int?=null
+        var legacyOpening:Int?=null
+        // Only exact, recorded no-selector MID136/163/232 demo prefix.
+        // Negative means direct adjacent PID194 only; never authorizes TX.
+        var legacyPrefix=-1
         var lastFrame:Int?=null
         var lastTime:Long?=null
         var pending:Tx?=null
@@ -84,8 +89,11 @@ internal class MiniFamilyRoutes {
         }
         if(cmd.startsWith("*607") || cmd=="*20A"){
             val chain=state.chain
-            if(chain!=null && chain.closes(cmd) && line=="*1"){
-                for(i in chain.rows)endings[i]=" · закрытие TX ${q.frame} / RX $frame"
+            if(chain!=null && chain.closes(cmd)){
+                if(line=="*1"){
+                    for(i in chain.rows)endings[i]=" · закрытие TX ${q.frame} / RX $frame"
+                    if(chain.observeCloseOnly)route("${chain.label} · закрытие TX ${q.frame} / RX $frame принято адаптером; список ЭБУ не получен")
+                }else if(chain.observeCloseOnly)route("${chain.label} · закрытие не подтверждено; список ЭБУ не получен")
             }
             boundary(device)
             return
@@ -93,6 +101,8 @@ internal class MiniFamilyRoutes {
         if(cmd.startsWith("*66") || cmd.startsWith("*64") || cmd.startsWith("*65") || cmd.startsWith("*63")){
             state.chain=null
             state.requestedMid=null
+            state.legacyOpening=null
+            state.legacyPrefix=-1
             state.route=""
             state.recordedFamily=""
             state.scaniaAddress=""
@@ -106,8 +116,11 @@ internal class MiniFamilyRoutes {
                 // *1 precedes parsing the parameter at 1e990. Never infer a MID or DTC.
                 val (mode,value,pair)=legacy.destructured
                 val mid=value.toIntOrNull(16)
-                if(line=="*1" && mode=="_" && mid!=null && mid in 128..254 && mid!=172)
+                if(line=="*1" && mode=="_" && mid!=null && mid in 128..254 && mid!=172){
                     state.requestedMid=mid
+                    state.legacyOpening=q.frame
+                    if(pair.isEmpty() && mid in setOf(136,163,232))state.legacyPrefix=0
+                }
                 val port=if(pair.isEmpty())"проверка кабеля" else "селектор $pair"
                 val result=when(line){
                     "*1" -> "ответ адаптера, связь с ЭБУ не установлена по этой записи"
@@ -165,6 +178,27 @@ internal class MiniFamilyRoutes {
                 })
                 return
             }
+            // The 25 Dec isolated Bluetooth capture has the long F191
+            // form, not the shorter 668 form in the research catalogue.
+            // Match only the two exact existing bench constants; do not
+            // infer model identity or physical pin mapping from a command.
+            val fh4=when(cmd){
+                CdpBtBenchProfile.VOLVO_FH4_ENGINE.opening -> "18DAF210"
+                CdpBtBenchProfile.VOLVO_FH4_EBS.opening -> "18DAF228"
+                else -> null
+            }
+            if(fh4!=null){
+                val label="Совпадение команды стендового профиля Volvo FH4 · $fh4 · 500 кбит/с"
+                route(label+" · не идентификация машины")
+                if(echoMatches("22_F1_91",line)){
+                    state.chain=Chain(label,q.frame).also{it.identity=q.frame}
+                    route("$label · подтверждено эхо F191 в записи; физическая применимость не установлена")
+                }else {
+                    route("$label · "+CdpReadObservation.exact(line).label)
+                    if(line=="*255")state.chain=Chain(label,q.frame,observeCloseOnly=true)
+                }
+                return
+            }
             val pair=sharedOpening.matchEntire(cmd) ?: return
             val address=pair.groupValues[1]
             if(address!=pair.groupValues[2])return
@@ -189,23 +223,53 @@ internal class MiniFamilyRoutes {
             }
             return
         }
-        // One adjacent PID request only. 1e356 appends the selected MID
-        // after PID 128 + C2. Never attribute a broadcast to one ECU.
+        // One adjacent PID request, or the exact four observed demo
+        // intermediate exchanges for MID136/163/232 on the same connection.
+        // F3 payload shape is not a trusted identity; no source MID survives
+        // the adapter conversion (1e356). Never generate any of these TX.
         val mid=state.requestedMid
         if(mid!=null){
-            boundary(device)
-            if(cmd!="*608_00_C2")return
+            val prefix=state.legacyPrefix
+            if(prefix==0 && cmd=="*605T215" && line=="*215"){
+                state.legacyPrefix=1;return
+            }
+            if(prefix==1 && cmd=="*605R03" && line=="*3"){
+                state.legacyPrefix=2;return
+            }
+            if(prefix==2 && cmd=="*608_00_F3"){
+                val bytes=ScaniaS6.payload(line,"*243 ")
+                if(bytes!=null && bytes.size==32 && (bytes[0].toInt() and 255)==31){
+                    state.legacyPrefix=3;return
+                }
+            }
+            if(prefix==3 && cmd=="*203" && line=="*1"){
+                state.legacyPrefix=4;return
+            }
+            val opening=state.legacyOpening
+            state.requestedMid=null
+            state.legacyOpening=null
+            state.legacyPrefix=-1
+            if(cmd!="*608_00_C2" || prefix in 1..3 || opening==null){boundary(device);return}
             val label="J1587 · запрос MID $mid · PID 194"
-            if(line=="*255"){route("$label · нет данных");return}
+            val context=if(prefix==4)" · совпал префикс демо, не подтверждение физической связи" else ""
+            if(line=="*255"){
+                route("$label$context · нет данных, не ноль ошибок")
+                state.chain=Chain(label+context,opening,observeCloseOnly=true)
+                return
+            }
             val codes=TruckJ1587.cdpRecords(line)
-            if(codes==null){route("$label · ответ не разобран");return}
+            if(codes==null){route("$label$context · ответ не разобран");boundary(device);return}
             val result=codes.joinToString { code ->
                 val id=if(code.fmi==null)"расширенный код" else code.kind.name
                 "$id ${code.identifier}"+(code.fmi?.let{" FMI $it"}.orEmpty())+
                     (if(code.active)" · активная" else " · сохранённая")+
                     (code.occurrence?.let{" · повторений $it"}.orEmpty())
             }
-            list("$label · RX $frame · источник не указан · "+result.ifEmpty{"пустая таблица"})
+            // Close evidence only from the same adjacent session. Never
+            // treat an imported empty table as a vehicle-wide clean result.
+            val chain=Chain(label,opening)
+            state.chain=chain
+            evidence(chain,"$label$context · источник не указан · "+result.ifEmpty{"пустая таблица"})
             return
         }
         val chain=state.chain
@@ -251,6 +315,10 @@ internal class MiniFamilyRoutes {
                 }
             }else if(chain.identity!=null){
                 if(cmd=="*608_19_02_FF"){
+                    if(line=="*255" && chain.label.startsWith("Совпадение команды стендового профиля Volvo FH4")){
+                        route("${chain.label} · нет данных, не ноль ошибок")
+                        boundary(device);return
+                    }
                     report(chain.label,line)?.let{evidence(chain,it);return}
                 }else if(cmd.startsWith("*608_") && echoMatches(cmd.removePrefix("*608_"),line)){
                     chain.identity=q.frame

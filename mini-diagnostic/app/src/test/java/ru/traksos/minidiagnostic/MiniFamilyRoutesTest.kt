@@ -266,4 +266,79 @@ class MiniFamilyRoutesTest {
         assertTrue("отклонил адрес" in routes.routes().single())
         assertTrue(routes.faults().isEmpty())
     }
+    @Test fun exactLongFh4BenchRefusalIsVisibleAndDoesNotBecomeFaults(){
+        for(profile in listOf(CdpBtBenchProfile.VOLVO_FH4_ENGINE,CdpBtBenchProfile.VOLVO_FH4_EBS)){
+            pair(profile.opening,"*255")
+            pair("*607","*1")
+            pair("*608_19_02_FF",uds)
+        }
+        assertTrue(routes.faults().isEmpty())
+        assertEquals(2,routes.routes().count{"данных ЭБУ нет, не ноль ошибок" in it})
+        assertEquals(2,routes.routes().count{"закрытие TX" in it && "список ЭБУ не получен" in it})
+        assertTrue(routes.routes().any{"18DAF210" in it})
+        assertTrue(routes.routes().any{"18DAF228" in it})
+        val review=CdpTranscriptReview.review("TX "+CdpBtBenchProfile.VOLVO_FH4_ENGINE.opening+"\nRX *255\nTX *607\nRX *1")!!
+        assertTrue(review.protocolNotes.any{"18DAF210" in it && "не ноль ошибок" in it})
+    }
+    @Test fun longFh4OnlyExactOpeningAndF191EchoBindOfflineUds(){
+        val long=CdpBtBenchProfile.VOLVO_FH4_ENGINE.opening
+        for(bad in listOf(long.replace("18DAF210","18DAF211"),long.replace("_500_","_250_"),long.replace("_050_","_051_"))){
+            pair(bad,"*98 241 145 65")
+            pair("*608_19_02_FF",uds)
+        }
+        assertTrue(routes.routes().isEmpty())
+        pair(long,"*98 241 144 65")
+        pair("*608_19_02_FF",uds)
+        assertTrue(routes.faults().isEmpty())
+        // Synthetic positive fixture; the actual bench exchange was *255.
+        pair(long,"*98 241 145 65")
+        pair("*608_19_02_FF",uds)
+        pair("*607","*1")
+        assertTrue(routes.faults().single().contains("010203"))
+        assertTrue(routes.faults().single().contains("закрытие TX"))
+        pair(long,"*98 241 145 65")
+        pair("*608_19_02_FF","*255")
+        assertEquals(1,routes.faults().size)
+        assertTrue(routes.routes().any{"нет данных, не ноль ошибок" in it})
+    }
+    private val f3Shape="*243 31 "+List(31){"1"}.joinToString(" ")
+    private fun prefix(mid:String,table:String,close:String?=null){
+        pair("*66F_$mid","*1")
+        pair("*605T215","*215")
+        pair("*605R03","*3")
+        pair("*608_00_F3",f3Shape)
+        pair("*203","*1")
+        pair("*608_00_C2",table)
+        if(close!=null)pair("*607",close)
+    }
+    @Test fun observedDemoPrefixAllowsOnlyBoundTableAndHonestClose(){
+        // F3 values here are deliberately synthetic; real private payload not stored.
+        prefix("88","*194 0","*94")
+        prefix("A3","*194 0","*1")
+        prefix("E8","*255","*25")
+        assertEquals(2,routes.faults().size)
+        assertTrue(routes.faults().all{"совпал префикс демо" in it && "источник не указан" in it && "пустая таблица" in it})
+        assertTrue(routes.faults().first().contains("MID 136") && routes.faults().first().contains("закрытие не подтверждено"))
+        assertTrue(routes.faults().last().contains("MID 163") && routes.faults().last().contains("закрытие TX"))
+        assertTrue(routes.routes().any{"MID 232" in it && "не ноль ошибок" in it})
+        assertTrue(routes.routes().any{"MID 232" in it && "закрытие не подтверждено" in it})
+        val transcript="TX *66F_88\nRX *1\nTX *605T215\nRX *215\nTX *605R03\nRX *3\nTX *608_00_F3\nRX $f3Shape\nTX *203\nRX *1\nTX *608_00_C2\nRX *194 0\nTX *607\nRX *94"
+        assertTrue(CdpTranscriptReview.review(transcript)!!.protocolNotes.any{"MID 136" in it && "закрытие не подтверждено" in it})
+    }
+    @Test fun demoPrefixRejectsWrongMidOrderShapeDeviceAndTime(){
+        prefix("80","*194 0")
+        pair("*66F_88_1C","*1");pair("*605T215","*215");pair("*605R03","*3");pair("*608_00_F3",f3Shape);pair("*608_00_C2","*194 0")
+        pair("*66F_88","*1");pair("*605R03","*3");pair("*608_00_C2","*194 0")
+        pair("*66F_88","*1");pair("*605T215","*215");pair("*608_00_C2","*194 0")
+        pair("*66F_88","*1");pair("*605T215","*215");pair("*605R03","*3");pair("*608_00_F3",f3Shape.replace("243 31","243 30"));pair("*608_00_C2","*194 0")
+        pair("*66F_88","*1");pair("*605T215","*215");pair("*605R03","*3");pair("*608_00_F3",f3Shape,"B");pair("*608_00_C2","*194 0")
+        pair("*66F_88","*1");pair("*605T215","*215");pair("*605R03","*3");pair("*608_00_F3",f3Shape);pair("*203","*1")
+        send(true,"*608_00_C2",delay=11_000_000L);send(false,"*194 0",delay=11_000_000L)
+        pair("*66F_88","*1");pair("*605T215","*215");pair("*605R03","*3");pair("*608_00_F3",f3Shape);pair("*608_00_C2","*194 0")
+        pair("*66F_88","*1");pair("*605T215","*215");pair("*605R03","*3");pair("*608_00_F3",f3Shape);pair("*203","*0 2400");pair("*608_00_C2","*194 0")
+        assertTrue(routes.faults().isEmpty())
+        // Existing direct adjacent path remains valid without a demo prefix.
+        pair("*66F_80","*1");pair("*608_00_C2","*194 0");pair("*607","*1")
+        assertTrue(routes.faults().single().contains("MID 128"))
+    }
 }
