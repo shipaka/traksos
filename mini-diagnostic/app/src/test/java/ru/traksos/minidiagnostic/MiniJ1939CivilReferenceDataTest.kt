@@ -14,7 +14,7 @@ class MiniJ1939CivilReferenceDataTest {
             assertEquals(" · SAE: справка",MiniJ1939CivilReference.selectionNote(make,model))
             assertTrue(MiniJ1939CivilReference.text(make,model).contains("не подтверждает подключение"))
         }
-        assertEquals(27,MiniJ1939CivilReference.entries.size)
+        assertEquals(52,MiniJ1939CivilReference.entries.size)
         assertTrue(MiniJ1939CivilReference.entries.all{it.sources.isNotEmpty() &&
             it.sources.all{url->url.startsWith("https://")} && it.limitation.isNotBlank()})
     }
@@ -29,4 +29,81 @@ class MiniJ1939CivilReferenceDataTest {
         assertTrue(MiniJ1939CivilReference.text("JAC","N90X").contains("не равна прежнему ISF3.8"))
         assertTrue(MiniJ1939CivilReference.text("JAC","N90").contains("ОТТС 05.11.2021–17.05.2024"))
     }
+
+    @Test fun ivecoExistingExactLabelsSeparateLegacyAndModernDlc(){
+        for(model in listOf("Eurocargo","Stralis","Trakker","EuroTrakker","Eurotrakker")){
+            val row=MiniJ1939CivilReference.forModel("IVECO",model).single()
+            assertTrue(row.finding.contains("30-pin"))
+            assertTrue(row.limitation.contains("DM1/DM2"))
+            assertTrue(row.limitation.contains("ISO 27145"))
+            assertEquals(" · SAE: справка",MiniJ1939CivilReference.selectionNote("IVECO",model))
+            assertTrue(MiniJ1939CivilReference.text("IVECO",model).contains("не подтверждает подключение"))
+        }
+        for(model in listOf("Eurocargo","Stralis","Trakker")){
+            val row=MiniJ1939CivilReference.forModel("IVECO",model).single()
+            assertTrue(row.finding.contains("H1/L9"))
+            assertTrue(row.finding.contains("H6/L14"))
+            assertTrue(row.finding.contains("99331070"))
+        }
+        val legacy=MiniJ1939CivilReference.forModel("IVECO","EuroTrakker").single()
+        assertTrue(legacy.finding.contains("H21/L22"))
+        assertTrue(legacy.finding.contains("L1/K2"))
+        assertFalse(legacy.finding.contains("ECB2"))
+        assertFalse(MiniJ1939CivilReference.forModel("IVECO","Trakker").single().finding.contains("Cursor 8/10/13"))
+        for(model in listOf("EuroTrakker II","Trakker 380","EuroCargo 120E18","Stralis Hi-Way","S-Way","T-Way","X-Way","EuroStar","EuroTech")){
+            assertTrue(MiniJ1939CivilReference.forModel("IVECO",model).isEmpty())
+        }
+        assertTrue(MiniJ1939CivilReference.forModel("DAF","Eurocargo").isEmpty())
+        assertFalse(MiniJ1939CivilReference.additions.any{it.maker=="IVECO"})
+    }
+
+    @Test fun europeReferenceRowsDoNotEnableOrTransferRoutes(){
+        for((make,model) in listOf("Scania" to "PGR","Scania" to "NTG","Scania" to "T","Scania" to "S",
+                "Volvo" to "FH4","MAN" to "TGX","MAN" to "TGA","Mercedes-Benz" to "Actros MP4",
+                "Mercedes-Benz" to "Actros MP5","Mercedes-Benz" to "Atego 2","Mercedes-Benz" to "Atego 3","Mercedes-Benz" to "Axor 2")){
+            val row=MiniJ1939CivilReference.forModel(make,model).single()
+            assertTrue(row.limitation.contains("DM1/DM2"))
+            assertTrue(MiniJ1939CivilReference.text(make,model).contains("не подтверждает подключение"))
+        }
+        assertTrue(MiniJ1939CivilReference.forModel("MAN","TGX").single().finding.contains("ISO 27145 on CAN"))
+        assertFalse(MiniJ1939CivilReference.forModel("MAN","TGL").single().finding.contains("ISO 27145 on CAN"))
+        assertTrue(MiniJ1939CivilReference.forModel("Scania","NTG").single().finding.contains("green CAN C479"))
+        assertTrue(MiniJ1939CivilReference.forModel("Volvo","FH4").single().finding.contains("H6 (7018) / L14 (7019)"))
+        for((make,model) in listOf("Scania" to "4 series","Scania" to "R450","Volvo" to "FH12","Volvo" to "FH5",
+                "Volvo" to "FMX","Mercedes-Benz" to "Actros MP3","Mercedes-Benz" to "Atego 1","Mercedes-Benz" to "Axor 1",
+                "MAN" to "eTGX","MAN" to "TGE")){
+            assertTrue(MiniJ1939CivilReference.forModel(make,model).isEmpty())
+        }
+        assertFalse(MiniJ1939CivilReference.additions.any{it.maker in setOf("Scania","Volvo","MAN","Mercedes-Benz")})
+    }
+
+    @Test fun volvoVn4ReferenceIsGenerationSpecificAndNotRoute(){
+        for(model in listOf("VN","VNL")){
+            val row=MiniJ1939CivilReference.forModel("Volvo",model).single()
+            assertTrue(row.configuration.contains("североамериканское новое поколение VN(4)"))
+            assertTrue(row.period.contains("17.11.2025"))
+            assertTrue(row.finding.contains("3/11 не назначены"))
+            assertTrue(row.finding.contains("H6/L14 ISO15765-4"))
+            assertTrue(row.finding.contains("H2/L10 FMSnet"))
+            assertTrue(row.finding.contains("FECA DM1"))
+            assertTrue(row.limitation.contains("DM2"))
+            assertTrue(row.limitation.contains("Не изменяет более ранние профили"))
+            assertTrue(MiniJ1939CivilReference.text("Volvo",model).contains("не подтверждает подключение"))
+        }
+        assertFalse(MiniJ1939CivilReference.forModel("Volvo","FH4").single().finding.contains("H2/L10"))
+        for(model in listOf("VNM","VHD","VAH","VN4","VNL 760","FH12","FMX")){
+            assertTrue(MiniJ1939CivilReference.forModel("Volvo",model).isEmpty())
+        }
+        assertFalse(MiniJ1939CivilReference.additions.any{it.maker=="Volvo"})
+    }
+    @Test fun isuzuDeepReferenceAppearsInNormalModelPicker() {
+        for(model in listOf("Elf","NQR","F series","Forward","Giga")){
+            assertTrue(MiniJ1939CivilReference.forModel("Isuzu",model).isNotEmpty())
+            assertEquals(" · SAE: справка",MiniJ1939CivilReference.selectionNote("Isuzu",model))
+            assertTrue(MiniJ1939CivilReference.text("Isuzu",model).contains("не подтверждает подключение"))
+        }
+        assertTrue(MiniJ1939CivilReference.forModel("Isuzu","Unknown").isEmpty())
+        assertTrue(MiniJ1939CivilReference.forModel("Other","NQR").isEmpty())
+    }
+
 }

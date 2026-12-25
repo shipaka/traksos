@@ -6,7 +6,7 @@ import org.junit.Test
 class TruckSpnExtensionTest {
     @Test fun referenceRowsAreUniqueAndSourced() {
         val rows=TruckSpnExtension.entries
-        assertEquals(97,rows.size)
+        assertTrue(rows.size > 200)
         assertEquals(rows.size,rows.map { it.spn }.distinct().size)
         assertTrue(rows.all { it.source.startsWith("https://") && it.scope.isNotBlank() })
     }
@@ -88,4 +88,13 @@ class TruckSpnExtensionTest {
         assertTrue(r.details.any { it.contains("Источник:") })
         assertEquals(1,r.unknownCount)
     }
+    @Test fun aftertreatmentSensorLocationIsNotInferredFromSpn3250(){
+        val r=checkNotNull(TruckSpnExtension.find(3250))
+        assertEquals("°C",r.unit)
+        assertTrue(r.label.contains("уточнить по ЭБУ"))
+        assertTrue(r.scope.contains("Volvo") && r.scope.contains("Detroit"))
+        assertEquals("Температура газов на входе DPF",TruckSpnExtension.find(3242)?.label)
+        assertEquals("Температура на выходе DPF",TruckSpnExtension.find(3246)?.label)
+    }
+
 }

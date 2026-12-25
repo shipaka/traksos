@@ -13,6 +13,16 @@ class TruckStandardReferenceTest {
         assertNull(TruckStandardReference.j1939Fmi(-1))
         assertNull(TruckStandardReference.spn(524287))
     }
+    @Test fun allFiveBitFmiValuesHaveExplicitReferenceStatus() {
+        val refs = (0..31).map { TruckStandardReference.fmiReference(it)!! }
+        assertEquals(21, refs.count { it.status == TruckStandardReference.FmiStatus.DEFINED })
+        assertEquals(2, refs.count { it.status == TruckStandardReference.FmiStatus.REVISION_DEPENDENT })
+        assertEquals(9, refs.count { it.status == TruckStandardReference.FmiStatus.RESERVED })
+        assertNull(TruckStandardReference.fmiReference(-1))
+        assertNull(TruckStandardReference.fmiReference(32))
+        assertNull(TruckStandardReference.j1939Fmi(20))
+        assertNull(TruckStandardReference.j1587Fmi(21))
+    }
     @Test fun referenceDoesNotChangeUnknownDiagnosisCount() {
         val r=TruckOfflineReview.decode(TruckOfflineProtocol.DM1,"00FF64000301FFFF","3")
         assertEquals(TruckReviewOutcome.RECORDS,r.outcome)

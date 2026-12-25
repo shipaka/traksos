@@ -57,7 +57,7 @@ object TruckOfflineReview {
                 val rows=dm.codes.map {
                     val id=it.spn?.let { n -> "SPN "+n } ?: "SPN старого формата (не определён)"
                     val parameter=it.spn?.let(TruckStandardReference::spn)
-                    val mode=TruckStandardReference.j1939Fmi(it.fmi)
+                    val mode=TruckStandardReference.j1939FmiDisplay(it.fmi)
                     id+(parameter?.let { label -> " ("+label+")" }?:"")+" / FMI "+it.fmi+
                         (mode?.let { label -> " ("+label+")" }?:"")+" / повторов: "+(it.occurrence?.toString()?:"неизвестно")+
                         " / "+hex(it.raw)+(TruckSpnExtension.note(it.spn)?.let { note -> "\n"+note }?:"")
@@ -189,7 +189,7 @@ object TruckOfflineReview {
                     val label=code.spn?.let { TruckStandardReference.spn(it) }
                     details.add("SPN "+(code.spn?.toString()?:"старый формат")+
                         (label?.let { " ("+it+")" }?:"")+" / FMI "+code.fmi+
-                        (TruckStandardReference.j1939Fmi(code.fmi)?.let { " ("+it+")" }?:"")+
+                        (TruckStandardReference.j1939FmiDisplay(code.fmi)?.let { " ("+it+")" }?:"")+
                         " / повторов: "+(code.occurrence?.toString()?:"неизвестно")+" / "+hex(code.raw))
                     TruckSpnExtension.note(code.spn)?.let { details.add(it) }
                 }

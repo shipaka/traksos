@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "origin": "TrakSOS editorial / Hino manufacturer bulletin observations (NHTSA IDs; North American scope only, not universal code definitions)",
+  "origin": "TrakSOS editorial / Hino OEM bulletin observations (NHTSA; North America only, not universal code definitions)",
   "records": [
     {
       "protocol": "OEM",

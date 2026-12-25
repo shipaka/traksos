@@ -81,6 +81,10 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         return close.copy(journalSaved=saved)
     }
     fun start(device: BluetoothDevice, listen: Boolean = false, metadata: Boolean = false, identityOnly: Boolean = false, j1939Bench: Boolean = false, j1939Pilot: Boolean = false, pilotRoutes: Set<CdpJ1939Route> = setOf(CdpJ1939Route.CAN_6_14_250), includeStored: Boolean = false, includeParameters: Boolean = false, seriesRead: CdpJ1939ParameterRead? = null, extra: ExtraSnapshot? = null, groupOnly: Boolean = false, mp3: Mp3Operation? = null, scania:Boolean=false, trailerRead:Boolean=false, wabco:Boolean=false, scaniaTarget:String?=null, selectionEvents: List<String> = emptyList(), vehicleSelection:String="", unsent:(String)->Unit={}, onOpened: () -> Unit = {}, onLinkLost: (MiniBenchResult) -> Unit = {}, progress: (String) -> Unit = {}, onNetworkRows:(List<MiniScanBlock>,String)->Unit={_,_->}, onScaniaRow:(MiniScanBlock,String)->Unit={_,_->}, onSnapshot: (J1939SnapshotPreview) -> Unit = {}, onLiveBatch:(J1939LiveBatch)->Unit={}, result: (MiniBenchResult) -> Unit) {
+        val genericRead=MiniGenericJ1939.journalEvent in selectionEvents
+        require(!genericRead || (j1939Pilot && vehicleSelection.startsWith(MiniGenericJ1939.journalLabel)
+            && MiniGenericJ1939.canStart(pilotRoutes,seriesRead!=null || extra!=null,null)
+            && selectionEvents.none{it.startsWith("SEL_") || it=="SELECTED_READ_V1"}))
         require(scaniaTarget==null || (scania && ScaniaS6.acceptsAddress(scaniaTarget)))
         require(listOf(listen,metadata,identityOnly,j1939Bench,j1939Pilot,scania,trailerRead,mp3!=null).count { it } <= 1)
         require(extra==null || (j1939Pilot && includeParameters && seriesRead==null && pilotRoutes.size==1))
@@ -238,7 +242,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                 }
                 session.event("SPP_CONNECTED")
                 report("Bluetooth SPP подключён.")
-                if (trailerRead || scania || mp3!=null || j1939Bench || j1939Pilot) j1939BenchReceive(socket, { token == epoch }, session, j1939Pilot, pilotRoutes, includeStored, includeParameters, seriesRead, mp3, extra, groupOnly, scania, trailerRead, wabco, "KNORR_IDENTIFY_ONLY" in selectionEvents, scaniaTarget, ::report,
+                if (trailerRead || scania || mp3!=null || j1939Bench || j1939Pilot) j1939BenchReceive(socket, { token == epoch }, session, j1939Pilot, pilotRoutes, genericRead, includeStored, includeParameters, seriesRead, mp3, extra, groupOnly, scania, trailerRead, wabco, "KNORR_IDENTIFY_ONLY" in selectionEvents, scaniaTarget, ::report,
                     {block,note->handler.post { if(token==epoch)onScaniaRow(block,note) }},
                     {blocks,note->handler.post { if(token==epoch)onNetworkRows(blocks,note) }},
                     {batch->handler.post { if(token==epoch)onLiveBatch(batch) }}) { row ->
@@ -315,7 +319,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
 
     // Separate exclusive socket; bench or explicitly confirmed documented vehicle route.
     private fun j1939BenchReceive(socket: BluetoothSocket, current: () -> Boolean,
-        session: AutocomLocalJournal.Session, pilot: Boolean, pilotRoutes: Set<CdpJ1939Route>, includeStored: Boolean, includeParameters: Boolean, seriesRead: CdpJ1939ParameterRead?, mp3: Mp3Operation?, extra:ExtraSnapshot?, groupOnly:Boolean, scania:Boolean, trailerRead:Boolean, wabco:Boolean, knorrInfo:Boolean, scaniaTarget:String?, report: (String) -> Unit, onScaniaRow:(MiniScanBlock,String)->Unit, onNetworkRows:(List<MiniScanBlock>,String)->Unit, liveBatch:(J1939LiveBatch)->Unit, preview: (J1939SnapshotPreview) -> Unit): MiniBenchResult {
+        session: AutocomLocalJournal.Session, pilot: Boolean, pilotRoutes: Set<CdpJ1939Route>, genericRead:Boolean, includeStored: Boolean, includeParameters: Boolean, seriesRead: CdpJ1939ParameterRead?, mp3: Mp3Operation?, extra:ExtraSnapshot?, groupOnly:Boolean, scania:Boolean, trailerRead:Boolean, wabco:Boolean, knorrInfo:Boolean, scaniaTarget:String?, report: (String) -> Unit, onScaniaRow:(MiniScanBlock,String)->Unit, onNetworkRows:(List<MiniScanBlock>,String)->Unit, liveBatch:(J1939LiveBatch)->Unit, preview: (J1939SnapshotPreview) -> Unit): MiniBenchResult {
         val input = socket.inputStream
         val output = socket.outputStream
         session.event(if(wabco) "WABCO_TEBS_CONNECT" else if(trailerRead) "KNORR_TEBS_READ" else if(scania) "SCANIA_S6_READ" else if(mp3 is Mp3Operation.Faults) "MP3_FAULTS_"+mp3.profile.name
@@ -486,7 +490,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                         // Persist immediately after the validated read, not only
                         // once all routes, stored reads and close have succeeded.
                         session.snapshot(J1939DtcSnapshotLog.rows(route,read,reply))
-                        if(extra==null && !includeParameters){
+                        if(genericRead || (extra==null && !includeParameters)){
                             if(read==CdpEmissionRead.DM1)activeReply=reply
                             val stored=reply.takeIf{read==CdpEmissionRead.DM2}
                             val pending=miniScanRows(route,activeReply,stored,includeStored,false)
@@ -526,7 +530,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                     // even if a subsequent route is interrupted or the Activity is stopped.
                     val field=CdpFieldDiagnostic.classify(result,route)
                     MiniReadLifecycle.routeEvents(route,field,result).forEach(session::event)
-                    if(extra==null && !includeParameters)onNetworkRows(blocks,routeNote+" · прочитано "+blocks.count{it.listRead})
+                    if(genericRead || (extra==null && !includeParameters))onNetworkRows(blocks,routeNote+" · прочитано "+blocks.count{it.listRead})
                 }
             }
             for(line in pilotRoutes) {
@@ -848,6 +852,14 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var extraMode by remember { mutableStateOf<ExtraSnapshot?>(null) }
     var groupOnly by remember { mutableStateOf(false) }
     var j1939PilotConfirm by remember { mutableStateOf(false) }
+    var genericOpen by remember { mutableStateOf(false) }
+    var genericConfirm by remember { mutableStateOf(false) }
+    var lastGenericRead by remember { mutableStateOf(false) }
+    var genericScan by remember { mutableStateOf(MiniScanState()) }
+    var genericReport by remember { mutableStateOf("") }
+    var genericSnapshots by remember { mutableStateOf(emptyList<J1939SnapshotPreview>()) }
+    var genericBatches by remember { mutableStateOf(emptyList<J1939LiveBatch>()) }
+    var genericSessionId by remember { mutableLongStateOf(0L) }
     var kwpVehicleSearchOpen by remember { mutableStateOf(false) }
     var confirmedRoutes by remember { mutableStateOf(emptyList<CdpJ1939Route>()) }
     var includeStoredPilot by remember { mutableStateOf(false) }
@@ -1018,7 +1030,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         ownerAction("CANCEL_OR_FAILURE_"+reason)
         reconnect=MiniReconnectPolicy()
         val failed=reason=="BLUETOOTH_UNAVAILABLE" || reason=="FAILED"
-        if(scan.running){scan.restorePreviousIfNoResponse();scan.preferred=null;scan.running=false;scan.notice=if(failed)
+        val stoppingScan=if(lastGenericRead)genericScan else scan
+        if(stoppingScan.running){stoppingScan.restorePreviousIfNoResponse();stoppingScan.preferred=null;stoppingScan.running=false;stoppingScan.notice=if(failed)
             "Чтение прервано: "+(if(reason=="BLUETOOTH_UNAVAILABLE")"потеряна доступность Bluetooth." else "не удалось записать событие журнала.")+" Полученные ответы сохранены отдельно. Завершение связи не подтверждено."
             else "Чтение остановлено. Завершение связи не подтверждено. На неподвижной машине отсоедините адаптер."}
         sppOpened=false
@@ -1031,11 +1044,17 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 journalIssue=!close.journalSaved || reason=="FAILED",transportIssue=reason=="BLUETOOTH_UNAVAILABLE" || !close.socketClosed))
             else benchState.cancel()
         busy=false
-        lastReport = batchPrefix + status + "\n"+detail+" Причина: "+reason+(if(close.socketClosed)" Сокет закрыт." else "")+
+        val cancelledReport = batchPrefix + status + "\n"+detail+" Причина: "+reason+(if(close.socketClosed)" Сокет закрыт." else "")+
             (if(diagnostic&&close.socketClosed)" На неподвижном автомобиле отсоедините адаптер." else "")+
             (if(!close.safeToContinue)"\n"+close.note() else "")
-        status = lastReport
-        if(diagnostic&&lastSelectedRead!=null)lastSelectedReport=lastReport
+        status = cancelledReport
+        if(lastGenericRead){
+            genericScan.rows=genericScan.rows.map{it.copy(complete=false)}
+            genericReport=MiniGenericJ1939.journalLabel+"\n"+cancelledReport
+        }else{
+            lastReport=cancelledReport
+            if(diagnostic&&lastSelectedRead!=null)lastSelectedReport=lastReport
+        }
         batchPrefix=""
     }
     fun disconnectLink(reason: String = "USER_DISCONNECTED"):Boolean {
@@ -1084,17 +1103,21 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }finally{journalExporting=false}
         }
     }
-    fun runProbe(mode: String, extra:ExtraSnapshot?=null, onlySelected:Boolean=false, mp:Mp3Operation?=null, pilotRoutes: Set<CdpJ1939Route> = setOf(CdpJ1939Route.CAN_6_14_250), includeStored: Boolean = false, includeParameters: Boolean = false, seriesRead: CdpJ1939ParameterRead? = null, selection: MiniSelectedRead? = null, selectionEvents: List<String> = emptyList(), batch: MiniAddressedBatch? = null, scaniaTarget:String?=null) {
+    fun runProbe(mode: String, extra:ExtraSnapshot?=null, onlySelected:Boolean=false, mp:Mp3Operation?=null, pilotRoutes: Set<CdpJ1939Route> = setOf(CdpJ1939Route.CAN_6_14_250), includeStored: Boolean = false, includeParameters: Boolean = false, seriesRead: CdpJ1939ParameterRead? = null, selection: MiniSelectedRead? = null, selectionEvents: List<String> = emptyList(), batch: MiniAddressedBatch? = null, scaniaTarget:String?=null, genericRead:Boolean=false) {
         if (busy || journalExporting || journalClearConfirm || manualPicker || adapterPicker || usbProbeOpen){
             if(scan.running && selection!=null && !journalExporting)logUnsent(selection,"WORKSPACE_BUSY",
                 "Чтение не началось. Завершите предыдущую операцию.",(mp as? Mp3Operation.Faults)?.profile)
             return
         }
+        require(genericRead==(MiniGenericJ1939.journalEvent in selectionEvents))
+        require(!genericRead || (mode=="j1939pilot" && genericOpen && batch==null && mp==null &&
+            MiniGenericJ1939.canStart(pilotRoutes,seriesRead!=null || extra!=null,selection) &&
+            pilotRoutes==confirmedRoutes.toSet()))
         require(batch==null || (mp is Mp3Operation.Faults && mp.profile==batch.current && !mp.checkOnly && selection==batch.selection))
         ownerAction("START_"+mode.uppercase(java.util.Locale.ROOT))
         networkHint=emptyList()
         batchPrefix=batch?.reportPrefix().orEmpty()
-        if(mode!="link"){
+        if(mode!="link" && !genericRead){
         lastReadAlias=vehicleAlias.trim()
         lastSelectedRead=selection
         lastSelectedReport=""
@@ -1111,12 +1134,17 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             if(mode in setOf("knorrTebs","wabcoTebs"))blockedTrailer(message,mode)
             if(scan.running && selection!=null)logUnsent(selection,"TRANSPORT_NOT_READY",
                 "Не удалось начать чтение. Проверьте подключение адаптера.",(mp as? Mp3Operation.Faults)?.profile)
-            if(selection!=null)lastSelectedReport=batchPrefix+message+"\nОпрос ЭБУ не начинался."
+            if(genericRead){
+                val notice=message+"\nОпрос ЭБУ не начинался."
+                genericScan.notice=notice
+                genericScan.retainAsPrevious(notice)
+                genericReport=MiniGenericJ1939.journalLabel+"\n"+notice
+            }else if(selection!=null)lastSelectedReport=batchPrefix+message+"\nОпрос ЭБУ не начинался."
             batchPrefix=""
         }
         if(!foreground && mode!="link"){blocked("Новая диагностика не запускается в фоне. Вернитесь в приложение.");return}
         if(MiniSppTransportFence.process.closeUnconfirmed()){
-            blocked(MiniSppTransportFence.CLOSE_UNCONFIRMED);lastReport=status
+            blocked(MiniSppTransportFence.CLOSE_UNCONFIRMED);if(!genericRead)lastReport=status
             return
         }
         val ownerPhase=MiniSppSessionOwner.state.value.phase
@@ -1132,7 +1160,15 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             return
         }
         reconnect=MiniReconnectPolicy()
-        if(mode!="link"){
+        if(genericRead){
+            // A new generic attempt may be on a different physical truck.
+            // Never restore another generic attempt as current data.
+            genericScan=MiniScanState().apply { routes=pilotRoutes.toList();begin(null,true) }
+            genericReport=""
+            genericSnapshots=emptyList()
+            genericBatches=emptyList()
+            genericSessionId++
+        }else if(mode!="link"){
             snapshots = emptyList()
             liveBatches = emptyList()
             liveVehicle=selection
@@ -1140,8 +1176,9 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             liveSessionId++
         }
         lastMode = mode
-        if(mode!="link"){lastReadBranch = readBranch;lastSelectedRead = selection}
-        lastReport = ""
+        lastGenericRead=genericRead
+        if(mode!="link" && !genericRead){lastReadBranch = readBranch;lastSelectedRead = selection}
+        if(!genericRead)lastReport = ""
         journalMessage = ""
         sppOpened=false
         busy = true
@@ -1152,7 +1189,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             return
         }
         val readLabel = if(mode in setOf("knorrTebs","wabcoTebs"))trailerLabel(mode)+"\n" else if(mode=="j1939pilot") {
-            (selection?.label ?: readChoice.label)+" · "+(extra?.name ?: seriesRead?.name ?: if(includeParameters) "BASE" else "DM1")+
+            (if(genericRead)MiniGenericJ1939.journalLabel else selection?.label ?: readChoice.label)+" · "+(extra?.name ?: seriesRead?.name ?: if(includeParameters) "BASE" else "DM1")+
                 (if(includeStored) " + DM2" else "")+"\n"
         } else selection?.let { it.label+"\n" }.orEmpty()
         val token = benchState.epoch
@@ -1164,9 +1201,14 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             },
             onOpened = { if(busy && benchState.epoch==token) sppOpened=true },
             onNetworkRows={blocks,note->
-                if(busy && benchState.epoch==token && mode=="j1939pilot" && extra==null && scan.running){
-                    scan.updateNetwork(blocks,note)
-                    status=readLabel+note
+                if(busy && benchState.epoch==token && mode=="j1939pilot"){
+                    if(genericRead && genericScan.running){
+                        genericScan.updateNetwork(blocks,note)
+                        status=readLabel+note
+                    }else if(!genericRead && extra==null && scan.running){
+                        scan.updateNetwork(blocks,note)
+                        status=readLabel+note
+                    }
                 }
             },
             onScaniaRow={row,note->
@@ -1177,12 +1219,15 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             },
             onSnapshot = { row ->
                 if (busy && benchState.epoch == token && mode == "j1939pilot" && includeParameters) {
-                    snapshots = J1939LiveHistory.append(snapshots,row)
+                    if(genericRead)genericSnapshots=J1939LiveHistory.append(genericSnapshots,row)
+                    else snapshots = J1939LiveHistory.append(snapshots,row)
                 }
             },
             onLiveBatch = { batch ->
-                if(busy && benchState.epoch==token && mode=="j1939pilot" && includeParameters)
-                    liveBatches=J1939LiveHistory.append(liveBatches,batch)
+                if(busy && benchState.epoch==token && mode=="j1939pilot" && includeParameters){
+                    if(genericRead)genericBatches=J1939LiveHistory.append(genericBatches,batch)
+                    else liveBatches=J1939LiveHistory.append(liveBatches,batch)
+                }
             },
             progress = { message ->
                 if (busy && benchState.epoch == token) status = (batch?.progressLabel()?.plus("\n") ?: "")+readLabel + message
@@ -1190,7 +1235,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             val next = benchState.complete(token, MiniAdapterKind.AUTOCOM, reply)
             if (next != benchState) {
                 ownerAction("FINISH_"+reply.outcome.name)
-                if(scan.running){
+                if(genericRead){
+                    genericScan.accept(reply,null)
+                    genericScan.running=false
+                    genericReport=readLabel+reply.message
+                }else if(scan.running){
                     val target=(mp as? Mp3Operation.Faults)?.profile
                     if(extra!=null)scan.acceptParameters(reply,readLabel)
                     else {
@@ -1199,7 +1248,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                             networkHint=selection.networkSuggestion(pilotRoutes,selectionEvents,reply,includeStored)
                     }
                 }
-                benchState = next; status = reply.message; lastReport = readLabel + reply.message; sppOpened=mode=="link" && reply.outcome==MiniBenchOutcome.SPP_CONNECTED; busy = false; journalRevision++
+                benchState = next; status = reply.message; if(!genericRead)lastReport = readLabel + reply.message; sppOpened=mode=="link" && reply.outcome==MiniBenchOutcome.SPP_CONNECTED; busy = false; journalRevision++
                 if(batch!=null){
                     val finished=batch.finish(reply,foreground && selected==device)
                     lastReport=finished.report
@@ -1211,7 +1260,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                             selection=nextBatch.selection,selectionEvents=nextBatch.selection.journalEvents(nextBatch.current),batch=nextBatch)
                     }
                 }else if(selection!=null)lastSelectedReport=lastReport
-                if(scan.running && !busy)scan.running=false
+                if(!genericRead && scan.running && !busy)scan.running=false
                 if(mode=="link" && reply.outcome==MiniBenchOutcome.SPP_CONNECTED && tab==MiniMobileTab.DIAGNOSTICS && step==MiniMobileStep.ADAPTER){
                     diagnosticArea=MiniDiagnosticArea.GENERAL
                     step=MiniMobileStep.VEHICLE
@@ -1221,7 +1270,31 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }
         }
     }
+    fun openGenericNetwork(fresh:Boolean=true){
+        if(busy || scan.running || journalExporting || parameterRecording || journalClearConfirm || lastVehicleSaving)return
+        if(fresh){
+            genericScan=MiniScanState()
+            genericReport=""
+            genericSnapshots=emptyList()
+            genericBatches=emptyList()
+            genericSessionId++
+        }
+        genericOpen=true
+        genericConfirm=true
+        lastGenericRead=true
+        branchCatalog=null
+        selectedRead=null
+        readChoice=TruckReadChoice.automatic
+        confirmedRoutes=MiniGenericJ1939.freshRoutes()
+        includeStoredPilot=false
+        seriesChoice=null
+        includeParameterPilot=false
+        extraMode=null
+        groupOnly=false
+        j1939PilotConfirm=true
+    }
     fun openSelectedNetwork(selection:MiniSelectedRead,choice:TruckReadChoice,profile:ExtraSnapshot?=null) {
+        genericConfirm=false
         selectedRead=selection
         readChoice=choice
         confirmedRoutes=emptyList()
@@ -1648,13 +1721,14 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             mpChoice?.let{ mpPicker=false;runProbe("mp3snapshot",mp=Mp3Operation.Snapshot(it,mpCheckOnly)) }
         }){Text(if(mpCheckOnly)"Проверить связь" else "Подтверждаю · прочитать")}},
         dismissButton={TextButton(onClick={mpPicker=false}){Text("Отмена")}})
-    if (j1939PilotConfirm) MiniFullscreenDialog("Чтение J1939",{
-        j1939PilotConfirm=false;groupOnly=false;extraMode=null
+    if (j1939PilotConfirm) MiniFullscreenDialog(if(genericConfirm)MiniGenericJ1939.title else "Чтение J1939",{
+        j1939PilotConfirm=false;genericConfirm=false;groupOnly=false;extraMode=null
     },showConnection=true) {
         var chooseGroup by remember { mutableStateOf(false) }
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement=Arrangement.spacedBy(8.dp)){
-                Text(selectedRead?.label ?: readChoice.label,fontWeight=FontWeight.Bold)
+                Text(if(genericConfirm)MiniGenericJ1939.journalLabel else selectedRead?.label ?: readChoice.label,fontWeight=FontWeight.Bold)
+                if(genericConfirm)Text("Марка, модель и год не определяются. Только поиск ответивших SAE J1939 блоков на выбранных линиях. Ни один маршрут заранее не отмечен.")
                 Text("1 · Маршрут CAN",style=MaterialTheme.typography.titleMedium,color=MaterialTheme.colorScheme.primary)
                 if(sppOpened) Text("После подтверждения Mini закроет соединение ожидания и заново подключится к выбранному адаптеру для чтения.")
                 Text("Это только J1939, не поиск всех протоколов. Выберите маршруты, контакты и скорости которых подтверждены документацией грузовика и штатного кабеля. На Actros MP2/MP3 разъём может использовать K-Line; наличие 16 контактов не подтверждает CAN. Неподвижный автомобиль, стояночный тормоз включён, двигатель выключен, зажигание по инструкции, другие сканеры отключены.")
@@ -1736,11 +1810,20 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 })
                 Text(listOfNotNull("DM1",if(includeStoredPilot)"DM2" else null,
                     if(includeParameterPilot) extraMode?.title ?: seriesChoice?.title ?: "Базовые параметры" else null).joinToString(" · "))
-                Button(modifier=Modifier.fillMaxWidth().heightIn(min=54.dp),enabled=confirmedRoutes.isNotEmpty() && ((seriesChoice==null && extraMode==null) || confirmedRoutes.size==1),onClick = {
+                Button(modifier=Modifier.fillMaxWidth().heightIn(min=54.dp),enabled=if(genericConfirm)MiniGenericJ1939.canStart(confirmedRoutes,seriesChoice!=null || extraMode!=null,selectedRead)
+                    else confirmedRoutes.isNotEmpty() && ((seriesChoice==null && extraMode==null) || confirmedRoutes.size==1),onClick = {
             val routes=confirmedRoutes.toSet()
+            val generic=genericConfirm
             j1939PilotConfirm=false
+            genericConfirm=false
             val released=if(sppOpened && !busy && !parameterRecording && !journalExporting) disconnectLink() else !sppOpened
-            if(!released && selectedRead!=null){
+            if(!released && generic){
+                val notice=status+"\nОпрос ЭБУ не начинался."
+                genericScan.notice=notice
+                genericScan.retainAsPrevious(notice)
+                genericReport=MiniGenericJ1939.journalLabel+"\n"+notice
+            }
+            if(!released && !generic && selectedRead!=null){
                 lastReadAlias=vehicleAlias.trim()
                 lastSelectedRead=selectedRead
                 lastReadScope="Вся сеть J1939"
@@ -1750,11 +1833,36 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 val selection=selectedRead
                 runProbe("j1939pilot",pilotRoutes=routes,includeStored=includeStoredPilot,includeParameters=includeParameterPilot,
                     seriesRead=seriesChoice,extra=extraMode,onlySelected=groupOnly && extraMode?.shortProfile==false,selection=selection,
-                    selectionEvents=selection?.journalEvents().orEmpty())
+                    selectionEvents=if(generic)MiniGenericJ1939.events(routes) else selection?.journalEvents().orEmpty(),genericRead=generic)
             }
             groupOnly=false;extraMode=null
         }) { Text("Начать поиск") }
         }
+    }
+    if(genericOpen && !j1939PilotConfirm)MiniScrollableDialog(MiniGenericJ1939.title,
+        onClose={if(busy && lastGenericRead)cancelProbe() else genericOpen=false},
+        canClose=!busy,showConnection=true){
+        Text("Поиск всей сети SAE. Результат относится только к текущей попытке и подтверждённым маршрутам; марка, модель и год неизвестны.")
+        val genericReady=adapterKind==MiniAdapterKind.AUTOCOM && selectedAdapterReady() && allowed() &&
+            !busy && !journalExporting && !parameterRecording && !journalClearConfirm && foreground
+        if(!genericReady && !busy){
+            OutlinedButton(onClick={genericOpen=false;step=MiniMobileStep.ADAPTER},modifier=Modifier.fillMaxWidth()){
+                Text("Проверить подключение Autocom")
+            }
+        }
+        MiniScanPanel(genericScan.rows,emptyList(),genericScan.focus,genericScan.started,busy&&lastGenericRead,
+            genericReady,genericScan.notice,{genericScan.focus=it},{openGenericNetwork(false)},{cancelProbe()},
+            showingPrevious=genericScan.showingPrevious)
+        if(genericScan.focus!=null)TextButton(onClick={genericScan.focus=null}){Text("К списку блоков")}
+        J1939SnapshotPanel(genericSnapshots,genericBatches,busy&&lastGenericRead,genericSessionId)
+        if(busy && lastGenericRead) Text(status)
+        if(genericReport.isNotBlank()){
+            var details by remember(genericSessionId){mutableStateOf(false)}
+            TextButton(onClick={details=!details}){Text(if(details)"Скрыть отчёт" else "Полный отчёт SAE")}
+            if(details)SelectionContainer{DiagnosticReportText(genericReport)}
+            if(!genericScan.started)Text(genericReport,style=MaterialTheme.typography.bodySmall)
+        }
+        if(journalMessage.isNotBlank())Text(journalMessage,style=MaterialTheme.typography.bodySmall)
     }
     if (j1939BenchConfirm) AlertDialog(
         onDismissRequest = { j1939BenchConfirm = false },
@@ -1941,11 +2049,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 }
             }
         }
-        if(advanced && (lastMode=="j1939pilot" || lastMode=="mp3snapshot")){
+        if(advanced && !lastGenericRead && (lastMode=="j1939pilot" || lastMode=="mp3snapshot")){
             Card(Modifier.fillMaxWidth()){
                 Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
                     SelectionContainer{DiagnosticReportText(status)}
-                    if (lastMode=="j1939pilot" && step == MiniMobileStep.ADAPTER) {
+                    if (!lastGenericRead && lastMode=="j1939pilot" && step == MiniMobileStep.ADAPTER) {
                         liveVehicle?.let{Text("Снимок: "+it.label)}
                         J1939SnapshotPanel(snapshots,liveBatches,busy,liveSessionId)
                     }
@@ -2117,12 +2225,12 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             if(advanced){
             if(step!=MiniMobileStep.ADAPTER && kind==VehicleKind.TRUCK &&
                 !(step==MiniMobileStep.SYSTEM && diagnosticArea==MiniDiagnosticArea.GENERAL)){
-                if(busy && lastMode=="j1939pilot"){
+                if(busy && !lastGenericRead && lastMode=="j1939pilot"){
                     Text(status)
                     OutlinedButton(onClick={cancelProbe()},modifier=Modifier.fillMaxWidth()){Text("Отменить чтение")}
                     J1939SnapshotPanel(snapshots,liveBatches,true,liveSessionId)
                 } else {
-                    if(lastMode=="j1939pilot" && lastReport.isNotBlank()){
+                    if(!lastGenericRead && lastMode=="j1939pilot" && lastReport.isNotBlank()){
                         liveVehicle?.let{Text("Снимок: "+it.label)}
                         J1939SnapshotPanel(snapshots,liveBatches,false,liveSessionId)
                         Text("Последний сеанс J1939",fontWeight=FontWeight.Bold)
@@ -2335,14 +2443,15 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         if(tab==MiniMobileTab.DIAGNOSTICS && step==MiniMobileStep.VEHICLE){
         Text("Выберите технику",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
         if(kind==VehicleKind.TRUCK && !advanced){
-            MiniReadBranchPicker(readBranch,!busy&&!scan.running&&!journalExporting&&!parameterRecording&&!lastVehicleSaving&&yearStart==null){next->
+            MiniReadBranchPicker(readBranch,!busy&&!scan.running&&!journalExporting&&!parameterRecording&&!lastVehicleSaving&&yearStart==null,
+                onGeneric={openGenericNetwork()}){next->
                 ownerAction("MODE_"+next.name)
                 if(next==MiniReadBranch.AUTO){readBranch=next;system=TruckSystem.UNKNOWN;yearStart=null}
                 else branchCatalog=next
             }
         }
         branchCatalog?.let{chosen->
-            MiniReadCatalog(chosen,close={branchCatalog=null}){selection->
+            MiniReadCatalog(chosen,close={branchCatalog=null},onGeneric={openGenericNetwork()}){selection->
                 if(!busy && !scan.running && !journalExporting && !parameterRecording && !lastVehicleSaving){
                     readBranch=chosen;makerName=selection.make;family=selection.model;readYear=selection.year
                     vehicleAlias="";system=TruckSystem.UNKNOWN;yearStart=null;showVehicleReads=false
@@ -2726,7 +2835,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         val selectedAttempt:@Composable (MiniSelectedRead?)->Unit={selection->
             if(selection!=null&&selection==lastSelectedRead && lastReadAlias==vehicleAlias.trim() && (advanced || lastReadBranch==readBranch)){
                 if(lastReadScope.isNotBlank())Text(lastReadScope,fontWeight=FontWeight.Bold)
-                if(busy){
+                if(busy && !lastGenericRead){
                     Text(status)
                     OutlinedButton(onClick={cancelProbe()},modifier=Modifier.fillMaxWidth()){Text("Отменить чтение")}
                     J1939SnapshotPanel(snapshots,liveBatches,true,liveSessionId)
@@ -2931,7 +3040,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 }
                 if(liveVehicle?.let{truck.make==it.make && truck.model==it.model && truck.year==it.year}==true &&
                     liveVehicleAlias==vehicleAlias.trim() && (snapshots.isNotEmpty() || liveBatches.isNotEmpty())) {
-                    J1939SnapshotPanel(snapshots,liveBatches,busy && lastMode=="j1939pilot",liveSessionId)
+                    J1939SnapshotPanel(snapshots,liveBatches,busy && !lastGenericRead && lastMode=="j1939pilot",liveSessionId)
                 }
                 if(!busy && scan.parameterReport.isNotBlank()){
                     Text("Параметры машины · ошибки выше относятся к предыдущему чтению",fontWeight=FontWeight.Bold)
