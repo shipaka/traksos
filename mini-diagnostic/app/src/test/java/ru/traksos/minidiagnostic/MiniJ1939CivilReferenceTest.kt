@@ -69,9 +69,18 @@ class MiniJ1939CivilReferenceTest {
         assertTrue(MiniJ1939CivilReference.text("Shacman","X6000").contains("UDS on CAN"))
         assertTrue(MiniJ1939CivilReference.text("SITRAK","C7H").contains("H11=KC/L12=KD"))
         for((make,model) in listOf("Foton" to "eAUMAN","Foton" to "Aumark S","КамАЗ" to "Компас 5",
-            "Shacman" to "F2000","HOWO" to "C7H","SITRAK" to "C9H","JMC" to "N800","ГАЗ" to "Газель NN")) {
+            "Shacman" to "F2000","HOWO" to "C7H","SITRAK" to "C9H","JMC" to "N800")) {
             assertTrue("$make/$model",MiniJ1939CivilReference.forModel(make,model).isEmpty())
         }
+        // A new narrow, secondary diagram reference changes the prior negative
+        // only for Gazelle NN, not NEXT or other variants; it does not authorize a route.
+        assertTrue(MiniJ1939CivilReference.forModel("ГАЗ","Газель NN").any{it in MiniCivilOemReferenceNext.entries})
+        assertTrue(MiniJ1939CivilReference.forModel("ГАЗ","Газель NEXT").none{it in MiniCivilOemReferenceNext.entries})
+        val row=TruckCatalog.candidates.single{it.maker=="ГАЗ"}
+        val model=row.families.single{it.equals("Газель NN",ignoreCase=true)}
+        val v=requireNotNull(MiniSelectedRead.truck(VehicleKind.TRUCK,row,model,2023,null))
+        assertTrue(MiniReadModels.routes(v).isEmpty())
+        assertEquals(MiniNetworkCoverage.UNBOUND,MiniNetworkCoverageIndex.status(v.make,v.model,v.year))
         assertFalse(TruckCatalog.liveReadAllowed())
     }
     @Test fun fiveAddedExactLabelsRemainReferenceOnlyAcrossAllYears() {

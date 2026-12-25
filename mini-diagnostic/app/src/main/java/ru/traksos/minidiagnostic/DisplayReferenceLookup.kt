@@ -41,6 +41,9 @@ enum class DisplayReferenceEdition(val title:String) {
     EBERSPACHER_AIRTRONIC2_LIN("Eberspächer Airtronic 2 · TP7 LIN"),
     HALDEX_ITCM_9A_US_2020("Haldex ITCM US panel PN N-4299-AL · bulletin L56009W"),
     WABCO_IABS_4005004300_TABS0047("WABCO iABS Premium PN4005004300 tabs3-0047 · TP19118"),
+    WABCO_OPTITIRE_SMARTBOARD_2020("WABCO OptiTire · SmartBoard 09.2020"),
+    HALDEX_PLC_SELECT_2M_NA_2021("Haldex PLC Select 2M · Северная Америка, L20293 11.2021"),
+    HALDEX_PLC_SELECT_PLUS_2M_AUX_NA_2021("Haldex PLC Select Plus 2M AUX · Северная Америка, L20293 11.2021"),
 }
 data class DisplayLookup(val component:String?,val condition:String?,val source:String?,val exactPair:Boolean)
 object DisplayReferenceLookup {
@@ -52,6 +55,7 @@ object DisplayReferenceLookup {
         if(edition==DisplayReferenceEdition.THERMO_KING_ALARMS_NA || edition==DisplayReferenceEdition.CARRIER_ADVANCE_REV_D || edition==DisplayReferenceEdition.CARRIER_APX_REV_D) return ReeferAlarmReference.lookup(edition,code)
         if(HeaterReference.supports(edition)) return HeaterReference.lookup(edition,code)
         val s=code.trim()
+        if(TrailerOptiTirePlcReference.supports(edition)) return TrailerOptiTirePlcReference.lookup(edition,s)
         if(edition in setOf(DisplayReferenceEdition.WABCO_VCS2_READER,DisplayReferenceEdition.WABCO_D_READER,DisplayReferenceEdition.WABCO_E_READER)) return WabcoCodeReaderReference.lookup(edition,s)
         if(edition==DisplayReferenceEdition.SORL_ABS_TESTER_36302900020) return SorlTrailerTesterReference.lookup(s)
         if(edition==DisplayReferenceEdition.WABCO_CD_BULLETIN) return WabcoCdBulletinReference.lookup(s)

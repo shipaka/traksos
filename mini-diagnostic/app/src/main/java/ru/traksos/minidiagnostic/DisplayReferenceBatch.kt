@@ -18,7 +18,7 @@ internal object DisplayReferenceBatch {
     fun sourceClass(edition:DisplayReferenceEdition)=when(edition){
         DisplayReferenceEdition.KNORR_G2_TD2077,DisplayReferenceEdition.WABCO_CD_BULLETIN,
         DisplayReferenceEdition.HALDEX_TPMS2->DisplayBatchSourceClass.PRELIMINARY
-        DisplayReferenceEdition.WABCO_CAN_ROUTER,DisplayReferenceEdition.WABCO_ELEX,
+        DisplayReferenceEdition.WABCO_CAN_ROUTER,DisplayReferenceEdition.WABCO_ELEX,DisplayReferenceEdition.WABCO_OPTITIRE_SMARTBOARD_2020,
         DisplayReferenceEdition.HALDEX_SOFT_DOCKING_GEN3,DisplayReferenceEdition.HALDEX_CAN_HUB,
         DisplayReferenceEdition.THERMO_KING_ALARMS_NA,DisplayReferenceEdition.CARRIER_ADVANCE_REV_D,DisplayReferenceEdition.CARRIER_APX_REV_D,
         DisplayReferenceEdition.WEBASTO_AT2000STC_F,

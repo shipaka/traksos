@@ -27,6 +27,21 @@ class MiniModelWorkshopIndexTest {
         assertEquals(TruckSystem.TRANSMISSION,xd.system)
         assertNull(MiniModelWorkshopIndex.systemFor("vendor:UNKNOWN"))
     }
+    @Test fun commercialEngineBulletinsHaveExplicitManualNavigationOnly(){
+        val expected=mapOf(
+            "COMMERCIAL_ISB67_B101_NA" to TruckSystem.ENGINE,
+            "COMMERCIAL_ISB_B67_MV_DURASTAR_NA" to TruckSystem.AFTERTREATMENT,
+            "COMMERCIAL_X15_X114B_NA" to TruckSystem.ENGINE,
+            "COMMERCIAL_VOLVO_D11H_D16H_NA" to TruckSystem.ENGINE,
+            "COMMERCIAL_VOLVO_VN_US_2015" to TruckSystem.ENGINE,
+            "COMMERCIAL_VOLVO_US10_US20" to TruckSystem.ENGINE,
+            "COMMERCIAL_ISUZU_4HK1_MEX_2020" to TruckSystem.ENGINE)
+        expected.forEach{(key,system)->assertEquals(system,MiniModelWorkshopIndex.systemFor("bulletin:"+key))}
+        val keys=expected.keys.map{"bulletin:"+it}.toSet()
+        assertEquals(18,MiniModelWorkshopIndex.bundled.filter{it.key in keys}.sumOf{it.rows.size})
+        assertTrue(MiniModelWorkshopIndex.modelLinked("Isuzu","NQR").intersect(keys).isEmpty())
+        assertTrue(MiniModelWorkshopIndex.modelLinked("Volvo","FH4").intersect(keys).isEmpty())
+    }
     @Test fun asianOemBulletinsAreNavigationOnlyAndExplicitlyTagged(){
         val families=AsianTruckOemBulletins.entries.map{it.family}.toSet()
         assertEquals(18,families.size)
