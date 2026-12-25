@@ -140,7 +140,7 @@ export function OwnerDesktopHome20261120({ overlayBackground = false }: { overla
               <span className="owner20-map-expand-label">Развернуть карту</span>
             </button>
           </div>
-          <div className="owner20-map-legend"><p><i className="teal"/>Пример зоны покрытия</p><p><i/>Планируемое расширение</p><small>Доступность услуг зависит от региона и партнёрской сети.</small></div>
+          <div className="owner20-map-legend"><p><i className="teal"/>Пример зоны покрытия (не реальные исполнители)</p><p><i/>Планируемое расширение</p><small>Доступность услуг зависит от региона и партнёрской сети.</small></div>
         </div>
         <button type="button" className="owner20-map-footer-open" onClick={event=>partnerMap.show(event.currentTarget)}>Подробнее о покрытии →</button>
       </aside>

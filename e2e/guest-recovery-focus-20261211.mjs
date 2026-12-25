@@ -37,7 +37,7 @@ async function map(p){
     return step===1?r.fulfill(fixtureError):r.fulfill({json:{source:'verified_stationary_opt_in',points:step===0?[point,broken]:[point]}});
   });
   await p.goto(base+'/#/');
-  await p.getByRole('button',{name:p.viewportSize().width<900?'Открыть карту партнёров':'Развернуть карту партнёров',exact:true}).click();
+  await p.getByRole('button',{name:'Развернуть карту партнёров',exact:true}).click();
   const d=p.getByRole('dialog',{name:'Карта партнёров TrakSOS'});
   const part=d.getByRole('button',{name:'Повторить загрузку точек',exact:true});
   await part.waitFor();assert.equal(await d.locator('.tr-network-marker').count(),1);

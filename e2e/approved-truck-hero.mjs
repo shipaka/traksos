@@ -114,8 +114,8 @@ try{
       await home.waitFor({state:'visible'});
       const art=home.locator('.owner20-photo');
       await art.waitFor({state:'visible'});
-      const info=await art.evaluate(el=>({photo:getComputedStyle(el,'::after').backgroundImage,w:el.offsetWidth,h:el.offsetHeight}));
-      if(info.w<100||info.h<100||!info.photo.includes('tracksos-approved-hero-owner-20261119-retouched'))
+      const info=await art.evaluate(el=>({photo:getComputedStyle(el,'::after').backgroundImage,w:parseFloat(getComputedStyle(el,'::after').width),h:parseFloat(getComputedStyle(el,'::after').height)}));
+      if(info.w<100||info.h<100||!info.photo.includes('owner20-photo-background-approved-retouched.webp')||Math.abs(info.w/info.h-439/324)>0.02)
         throw Error('Approved mobile truck photo missing '+JSON.stringify(info));
       if(await home.locator('.owner20-quick>a').count()!==5||await home.locator('.owner20-features>a').count()!==5)
         throw Error('Shared home must retain five quick and five featured services');

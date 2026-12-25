@@ -273,10 +273,10 @@ try {
     // esbuild fingerprints CSS-loaded WebP filenames on production builds. Match
     // the approved basename with or without its generated content hash; the
     // original static path is separately checked below through a real fetch.
-    const approvedHeroUrl = /tracksos-approved-hero-owner-20261119(?:-[A-Za-z0-9]+)?\.webp/;
+    const approvedHeroUrl = /owner20-photo-background-approved-retouched\.webp/;
     assert(approvedHeroUrl.test(data.heroCss ?? '') &&
       !/tracksos-approved-(?:scenic-hero|truck|scania-r520)/.test(data.heroCss ?? ''),
-      width + 'px: owner-approved 19 Nov hero is not active; computed background=' + data.heroCss);
+      width + 'px: approved 617 photographic hero is not active; computed background=' + data.heroCss);
     assert(!/tracksos-approved-map|tracksos-road-atmosphere/.test(data.mapCss ?? '') &&
       data.mapCss?.includes('owner20-artwork-sprite-retouched'),
       width + 'px: retired pre-17 Nov map/road art returned to active layout');
@@ -284,7 +284,7 @@ try {
     // Validate only active owner-approved artwork. The old 19 Nov alternate
     // wordmark was intentionally removed; never request or decode its 404 HTML.
     for (const name of [
-      'tracksos-approved-hero-owner-20261119-retouched.webp',
+      'owner20-photo-background-approved-retouched.webp',
       'traksos-brand-logo-approved-618.png'
     ]) {
       const check = await page.evaluate(async (asset) => {
@@ -294,7 +294,7 @@ try {
         const logo = asset === 'traksos-brand-logo-approved-618.png';
         if (blob.size < (logo ? 16000 : 50000)) return false;
         const img = await createImageBitmap(blob).catch(() => null);
-        return !!img && (logo ? img.width === 274 && img.height === 46 : img.width >= 800);
+        return !!img && (logo ? img.width === 274 && img.height === 46 : img.width === 1536 && img.height === 324);
       }, name);
       assert(check, width + 'px: approved image cannot be loaded: ' + name);
     }

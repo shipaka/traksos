@@ -112,6 +112,8 @@
   display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;
   padding:7px 12px;background:#0b1f2ad9;
   color:#d0e0e6;font-size:10px;pointer-events:none}
+.tr-network-external-map{pointer-events:auto;color:#ffbd6e;text-decoration:underline;min-height:24px;display:inline-flex;align-items:center}
+.tr-network-external-map:focus-visible{outline:2px solid #ffbd6e;outline-offset:2px}
 .owner20-map-open{
   position:absolute;z-index:6;inset:0;display:block;width:100%;height:100%;padding:0;border:0;
   text-align:left;background:transparent;color:inherit;cursor:zoom-in;

@@ -96,7 +96,11 @@ async function run(width,height,scenario){
    await page.keyboard.press('Tab');assert(await retry.evaluate(e=>document.activeElement===e));
    assetFailure=false;firstHealth.go();
    await page.keyboard.press('Enter');
-   await page.locator('input').first().waitFor();assert.equal(new URL(page.url()).hash,'#/login');
+   const login=page.locator('main.auth-desktop-layout').filter({has:page.getByRole('heading',{name:'Вход по номеру телефона',exact:true})});
+   await login.locator('input[type=tel]').waitFor({state:'visible'});
+   await login.locator('input[type=password]').waitFor({state:'visible'});
+   assert.equal(await login.locator('input[type=tel]').isEnabled(),true);
+   assert.equal(new URL(page.url()).hash,'#/login');
    assert.equal(revCalls,1);assert.deepEqual(writes,[]);
    console.log('PASS startup',width,height,scenario);
    return;

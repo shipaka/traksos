@@ -34,7 +34,7 @@ try{await Promise.all([[320,568],[390,844],[568,320],[1440,900]].map(async([widt
  };
  try{
   await p.goto(base+'/#/');
-  await p.getByRole('button',{name:width<900?'Открыть карту партнёров':'Развернуть карту партнёров',exact:true}).click();
+  await p.getByRole('button',{name:'Развернуть карту партнёров',exact:true}).click();
   const dialog=p.getByRole('dialog',{name:'Карта партнёров TrakSOS'});
   const zoom=dialog.getByRole('button',{name:'Показать Россию',exact:true});
   await zoom.waitFor();assert.ok(await zoom.evaluate(centerHit));
@@ -134,7 +134,7 @@ try{await Promise.all([[320,568],[390,844],[568,320],[1440,900]].map(async([widt
  });
  const p=await c.newPage();p.setDefaultTimeout(6000);
  await p.addInitScript(()=>localStorage.setItem('traksos.cookie','1'));
- const opener=w=>p.getByRole('button',{name:w<900?'Открыть карту партнёров':'Развернуть карту партнёров',exact:true});
+ const opener=w=>p.getByRole('button',{name:'Развернуть карту партнёров',exact:true});
  const dialog=p.getByRole('dialog',{name:'Карта партнёров TrakSOS'});
  const list=dialog.getByRole('group',{name:'Список подтверждённых СТО'});
  const search=list.getByRole('searchbox',{name:'Поиск по названию'});
@@ -213,7 +213,7 @@ await Promise.all([[320,568],[390,844],[568,320],[1440,900]].map(async([width,he
  const shot=label=>out?p.screenshot({path:out+'/continuity-'+label+'-'+width+'.png'}):undefined;
  try{
   await p.goto(base+'/#/');
-  await p.getByRole('button',{name:width<900?'Открыть карту партнёров':'Развернуть карту партнёров',exact:true}).click();
+  await p.getByRole('button',{name:'Развернуть карту партнёров',exact:true}).click();
   const map=p.getByRole('dialog',{name:'Карта партнёров TrakSOS'});
   const surface=map.locator('.tr-network-viewport');
   const actualWidth=await surface.evaluate(el=>el.clientWidth);
@@ -284,7 +284,7 @@ try{await Promise.all([[720,320],[740,360],[844,390],[900,360]].map(async([width
   });
   const p=await c.newPage();p.setDefaultTimeout(7000);
   await p.goto(base+'/#/');
-  const opener=p.getByRole('button',{name:width<900?'Открыть карту партнёров':'Развернуть карту партнёров',exact:true});
+  const opener=p.getByRole('button',{name:'Развернуть карту партнёров',exact:true});
   await opener.press('Enter');
   const dialog=p.getByRole('dialog',{name:'Карта партнёров TrakSOS'});
   const close=dialog.getByRole('button',{name:'Закрыть карту',exact:true});
@@ -332,7 +332,7 @@ try{await Promise.all([[320,568],[568,320],[1440,900]].map(async([width,height])
  const p=await c.newPage();p.setDefaultTimeout(8500);
  try{
    await p.goto(base+'/#/');
-   await p.getByRole('button',{name:width<900?'Открыть карту партнёров':'Развернуть карту партнёров',exact:true}).click();
+   await p.getByRole('button',{name:'Развернуть карту партнёров',exact:true}).click();
    const dialog=p.getByRole('dialog',{name:'Карта партнёров TrakSOS'});
    const select=dialog.getByRole('combobox',{name:'Специализация СТО'});
    const trigger=n=>dialog.getByRole('button',{name:'Показать партнёров ('+n+')',exact:true});

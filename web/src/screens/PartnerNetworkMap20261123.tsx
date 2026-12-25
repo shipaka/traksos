@@ -633,7 +633,10 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
                 {points.length>0?' Список СТО доступен.':''}</span>
               <button type="button" ref={retryTileButton} aria-disabled={retryingTiles} onClick={retryFailedTiles}>Повторить загрузку карты</button>
             </div>}
-          Карта © OpenStreetMap contributors ·
+          <span>Карта © OpenStreetMap contributors · <a className="tr-network-external-map"
+            href="https://yandex.ru/maps/2/saint-petersburg/?ll=30.314130%2C59.938630&z=10"
+            target="_blank" rel="noopener noreferrer"
+            aria-label="Санкт-Петербург в Яндекс Картах, ориентир, не наличие исполнителей">Яндекс: СПб (ориентир) ↗</a></span>
           <span>жёлтые точки: подтверждённые СТО, не текущий GPS мастеров</span></div>
       </div>
     </section>

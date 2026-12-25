@@ -77,7 +77,7 @@ try {
         if(new URL(req.url()).pathname.startsWith('/api/') && !['GET','HEAD'].includes(req.method())) writes.push(req.url());
       });
       await page.goto(BASE+'/#/',{waitUntil:'domcontentloaded'});
-      const sos=page.locator('.public-guest-sos');
+      const sos=page.locator('#public-home.owner20-home .owner20-alert[href="#/explore/sos"]');
       await sos.waitFor();
       check(await sos.evaluate(el=>{
         const r=el.getBoundingClientRect();
@@ -373,6 +373,19 @@ try {
       await page.getByRole('heading',{name:'Регистрация в TrakSOS'}).waitFor();
 
       await page.goto(BASE+'/#/');
+      const mobileCoverage=page.getByRole('button',{name:'Подробнее о покрытии →'});
+      await mobileCoverage.click();
+      const mobileMap=page.getByRole('dialog',{name:'Карта партнёров TrakSOS'});
+      await mobileMap.waitFor({state:'visible'});
+      const externalMap=mobileMap.getByRole('link',{name:/Санкт-Петербург в Яндекс Картах.*ориентир, не наличие исполнителей/});
+      check(await externalMap.count()===1&&await externalMap.isVisible()&&
+        await externalMap.getAttribute('href')==='https://yandex.ru/maps/2/saint-petersburg/?ll=30.314130%2C59.938630&z=10'&&
+        await externalMap.getAttribute('target')==='_blank'&&
+        await externalMap.getAttribute('rel')==='noopener noreferrer',
+        'Shared mobile map lost the explicitly labelled external geographic reference');
+      await mobileMap.getByRole('button',{name:'Закрыть карту'}).click();
+      await mobileMap.waitFor({state:'detached'});
+      check(await mobileCoverage.evaluate(el=>document.activeElement===el),'Mobile map did not restore trigger focus');
       const menu=page.locator('.owner20-compact-menu');
       await menu.locator('summary').click();
       const links=menu.locator('nav');
@@ -558,13 +571,13 @@ try {
              {id:'map-west-fixture',kind:'service',name:'Западная тестовая СТО',lat:59.93,lng:30.3}]}});
       });
       await page.goto(BASE+'/#/',{waitUntil:'domcontentloaded'});
-      const trigger=page.getByRole('button',{name:'Открыть карту партнёров'});
+      const trigger=page.getByRole('button',{name:'Развернуть карту партнёров',exact:true});
       await trigger.waitFor();
       const originalMapUrl=page.url();
-      const mapToggle=page.locator('.public-map-partners');
+      const mapToggle=trigger;
       check(await trigger.getAttribute('aria-expanded')==='false','Closed map trigger must announce collapsed');
       check(calls===0,'The map feed was requested before opening the dialog');
-      check(await page.getByText('Значки условные:',{exact:false}).isVisible(),
+      check(await page.getByText('Пример зоны покрытия (не реальные исполнители)',{exact:true}).isVisible(),
         'Demo map was no longer marked as an illustration');
       check((await trigger.boundingBox()).height>=44,'Map trigger below 44px');
       await trigger.tap();
@@ -672,7 +685,7 @@ try {
       return route.fulfill({json:{}});
     });
     await page.goto(BASE+'/#/',{waitUntil:'domcontentloaded'});
-    await page.getByRole('button',{name:'Открыть карту партнёров'}).click();
+    await page.getByRole('button',{name:'Развернуть карту партнёров',exact:true}).click();
     const dialog=page.getByRole('dialog',{name:'Карта партнёров TrakSOS'});
     await dialog.getByRole('button',{name:'Показать партнёров (1)'}).click();
     await dialog.getByRole('button',{name:'СТО для проверки перехода',exact:true}).click();

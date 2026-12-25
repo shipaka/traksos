@@ -36,7 +36,7 @@ async function run(width,height){
     await received;
   };
   await p.goto(base+'/#/');
-  await p.getByRole('button',{name:width<900?'Открыть карту партнёров':'Развернуть карту партнёров',exact:true}).click();
+  await p.getByRole('button',{name:'Развернуть карту партнёров',exact:true}).click();
   const dialog=p.getByRole('dialog',{name:'Карта партнёров TrakSOS'}), bounds=dialog.locator('.tr-network-viewport');
   // Preserve both exact status messages consumed by public-service-routing.
   const tileNotice=dialog.locator('.tr-network-tile-status');
