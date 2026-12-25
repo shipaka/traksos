@@ -330,9 +330,13 @@ for (const file of ['web/src/finalCanon.css','web/src/trackPhotos.css']) {
 }
 
 const landing = await read('web/src/screens/login.tsx');
-expect(landing.includes("!native.isApp && window.matchMedia('(min-width: 900px)').matches") &&
-  !landing.includes("useState(() => window.matchMedia('(min-width: 900px)').matches)"),
-  'native WebView must never switch unauthenticated users to the desktop 617 landing');
+expect(landing.includes('if (!intent) return native.isApp ? nativeLanding : <OwnerDesktopHome20261120 />;') &&
+  landing.includes('const nativeLanding = (') &&
+  landing.includes('const showOverlay = !native.isApp && !!intent;') &&
+  landing.includes('<OwnerDesktopHome20261120 overlayBackground />') &&
+  !landing.includes('const mobileLanding = (') &&
+  !landing.includes("window.matchMedia('(min-width: 900px)')"),
+  'native WebView keeps its own welcome and every browser width shares one desktop-family home and modal auth');
 const catalogue = await read('web/src/guestCatalog.ts');
 const roleCss = await read('web/src/roleShared20261119.css');
 const currentCss = await read('web/src/currentApproved20261119.css');
@@ -369,7 +373,8 @@ const heroVisualE2E = await read('e2e/approved-truck-hero.mjs');
 expect(currentCss.includes(approvedPhoto) && approvedHeroLayer.includes(approvedPhoto)
   && !currentCss.includes('tracksos-approved-scenic-hero.webp'),
   'guest home has one approved Nov 19 truck image, with no legacy image fallback');
-expect(heroVisualE2E.includes("tracksos-approved-hero-owner-20261119-retouched") &&
+expect(landing.includes("tracksos-approved-hero-owner-20261119-retouched.webp") &&
+  heroVisualE2E.includes("Object.defineProperty(window,'TrakSOSNative'") &&
   heroVisualE2E.includes("owner20-photo-background-approved-retouched.webp") &&
   heroVisualE2E.includes("main.approved-pc.approved-pc-client") &&
   heroVisualE2E.includes("main.client-dashboard .and19-workspace.and19-client") &&
@@ -432,14 +437,14 @@ for (const name of ['autumn.webp','spring.webp','summer.webp','winter.webp']) {
 }
 const brandedAppPhone=await read('web/src/trakAppPhone.tsx');
 const desktopAppLanding=await read('web/src/screens/ownerDesktopHome20261120.tsx');
-expect(landing.includes('<TrakAppPhone className="public-app-phone"/>') &&
-       desktopAppLanding.includes('<TrakAppPhone/>') &&
+expect(desktopAppLanding.includes('<TrakAppPhone/>') &&
+       landing.includes('native.isApp ? nativeLanding : <OwnerDesktopHome20261120 />') &&
        shell.includes('<TrakAppPhone className="track-sidebar-app-phone"/>') &&
        brandedAppPhone.includes('/icon-192.png?v=approved-20261120') &&
        brandedAppPhone.includes('className="traksos-app-phone-mark" src={APPROVED_VISUALS.logo}') &&
        shell.includes('src={APPROVED_VISUALS.logo}') &&
        !shell.includes('tracksos-approved-logo-owner-20261119.webp'),
-       'mobile and desktop promo share one real TrakSOS phone with the approved launcher icon');
+       'one shared browser promo and signed-in sidebar use the approved TrakSOS phone and launcher icon');
 const demo = await read('web/src/screens/adminTestCenter.tsx');
 expect(!demo.includes('Открыть старый учебный тренажёр') &&
   !demo.includes('setFallback(true)'),
@@ -500,12 +505,24 @@ expect((await read('web/index.html')).includes('icon-192.png?v=approved-20261120
   'updated icon reaches Android launcher, cached browser favicons and PWA manifest');
 expect(!css.includes('tracksos-approved-map.webp') && css.includes('public-map-static'), 'pre-17 Nov map bitmap is excluded from active website');
 expect(!css.includes("url('../public/truck-scene.svg')"), 'old cartoon truck is not the active hero image');
-expect(landing.includes('public-map-static'), 'public map does not depend on network services');
-expect(!landing.includes('openstreetmap.org/export/embed'), 'no third-party iframe is required for offline public map');
-expect(landing.includes('Пример расположения услуг.'), 'demo map explicitly labels fictional service markers');
-expect(landing.includes('yandex.ru/maps/'), 'guest static map opens real Yandex Maps on click');
-expect(landing.includes('TrakSOS — вся Россия') && landing.includes('Выездная помощь зависит от подключения партнёров в регионе.'),
-  'federal platform reach and honest regional partner coverage are shown');
+const partnerMapSource=await read('web/src/screens/PartnerNetworkMap20261123.tsx');
+expect(ownerPcHeader.includes('className="owner20-map-source"') &&
+  [pcHeroSource,guestVisualFixes].every(source=>source.includes('.owner20-map-source') &&
+    source.includes('owner20-artwork-sprite-retouched.webp')),
+  'public shared demo map uses bundled artwork at every width, independent of network services');
+expect(!landing.includes('openstreetmap.org/export/embed') && !ownerPcHeader.includes('openstreetmap.org/export/embed'),
+  'no third-party iframe is required for offline public map');
+expect(ownerPcHeader.includes('owner20-map-demo-tag">ДЕМО') &&
+  ownerPcHeader.includes('Пример зоны покрытия (не реальные исполнители)') &&
+  ownerPcHeader.includes('Доступность услуг зависит от региона и партнёрской сети.'),
+  'demo map explicitly labels fictional coverage, never actual performers');
+expect(partnerMapSource.includes('href="https://yandex.ru/maps/2/saint-petersburg/?ll=30.314130%2C59.938630&z=10"') &&
+  partnerMapSource.includes('aria-label="Санкт-Петербург в Яндекс Картах, ориентир, не наличие исполнителей"'),
+  'user can open the same real Yandex Maps region from the partner map, without misrepresenting availability');
+expect(ownerPcHeader.includes('TrakSOS — вся Россия') &&
+  ownerPcHeader.includes('Выездные услуги зависят от партнёров в вашем регионе.') &&
+  landing.includes('Выездная помощь зависит от подключения партнёров в регионе.'),
+  'federal platform reach and honest regional partner coverage are shown in browser and native app');
 expect(shell.includes("import './roleShared20261119.css';") && !shell.includes("import './finalCanon.css';"), 'the obsolete 14 Nov public CSS was physically removed');
 expect(!roleCss.includes('.public-landing'), 'old guest-home selectors absent from retained role styles');
 expect(shell.includes('guest-site-nav'), 'the guest PC has horizontal navigation, not an alternative sidebar');
@@ -537,16 +554,18 @@ expect(shell.includes('guest-mobile-catalog') && shell.includes('guest-nav-group
   'guest catalogue links work on mobile and desktop');
 // A guest now enters the approved auth sheet, not a stale guided tour.
 // Keep the primary registration action and verify the new secondary destination.
-expect(landing.includes("if(native.isApp){go('register');return;}") &&
-  landing.includes("const HERO_ACTIONS = ['Зарегистрироваться','Узнать об эвакуации','Узнать о СТО']") &&
-  landing.includes("const BROWSER_HERO_ACTIONS = ['Посмотреть услуги',HERO_ACTIONS[1],HERO_ACTIONS[2]]") &&
-  landing.includes('BROWSER_HERO_ACTIONS.map((label,index)') &&
-  landing.includes('aria-hidden={heroSlide!==index||undefined}>{label}</span>') &&
-  landing.includes("getElementById('public-services')") &&
-  landing.includes('href="#/login">Войти в TrakSOS</a>') &&
-  unifiedShell.includes('<a href="#/login">Войти</a><a href="#/register" className="register">Зарегистрироваться</a>') &&
-  !landing.includes('href="#/explore/guide">Как это работает</a>'),
-  'approved first screen keeps native registration and browser header sign-in/registration; browser hero opens services');
+expect(landing.includes('className="tr-native-welcome-actions"') &&
+  landing.includes('href="#/login" className="tr-native-welcome-login"') &&
+  landing.includes('href="#/register" className="tr-native-welcome-register"') &&
+  ownerPcHeader.includes('href="#/login" className="owner20-signin"') &&
+  ownerPcHeader.includes('href="#/register" className="owner20-mobile-register"') &&
+  ownerPcHeader.includes("getElementById('public-services')") &&
+  ownerPcHeader.includes('services?.focus({preventScroll:true})') &&
+  ownerPcHeader.includes('<SiteQuickSearch authenticated={false}/>') &&
+  ownerPcHeader.includes('id="public-services" tabIndex={-1}') &&
+  !landing.includes('href="#/explore/guide">Как это работает</a>') &&
+  !ownerPcHeader.includes('href="#/explore/guide"'),
+  'native welcome preserves first-screen registration; shared browser header has sign-in, registration, search and real service navigation');
 expect(ownerPcHeader.includes("['Специалисты ЭБУ'") &&
   !/^\s*\[(?:[^\n]*?,)?\s*'ЭБУ',/m.test(ownerPcHeader) &&
   ownerPcHeader.includes('aria-label="Развернуть карту партнёров"') &&
@@ -559,13 +578,13 @@ expect(ownerPcHeader.includes("['Специалисты ЭБУ'") &&
 // shell. The resize/browser suite separately exercises both entry points.
 const guestMapScope = await read('web/src/screens/guestPartnerMapScope20261211.tsx');
 expect(shell.includes("<GuestPartnerMapScope key={route.join('/')}>{guestShell}</GuestPartnerMapScope>") &&
-  landing.includes('useGuestPartnerMap()') &&
-  landing.includes('data-guest-partner-map-primary aria-haspopup="dialog"') &&
-  landing.includes('onClick={event=>partnerMap.show(event.currentTarget)}') &&
+  ownerPcHeader.includes('useGuestPartnerMap()') &&
+  ownerPcHeader.includes('data-guest-partner-map-primary aria-haspopup="dialog"') &&
+  ownerPcHeader.includes('onClick={event=>partnerMap.show(event.currentTarget)}') &&
   guestMapScope.includes("import {PartnerNetworkMap} from './PartnerNetworkMap20261123.tsx'") &&
   guestMapScope.includes('{open&&<PartnerNetworkMap onClose={()=>setOpen(false)}/>}') &&
   guestMapScope.includes('inert={open||undefined}'),
-  '617 and mobile guest home open one real partner map outside the responsive shell');
+  'all browser sizes share the real partner map outside the responsive shell');
 expect(ownerPcHeader.includes("['TrakBot · ИИ','Наш технический помощник','trakbot']") &&
   ownerPcHeader.includes('requestTrakBotOpen(event.currentTarget)') &&
   ownerPcHeader.includes('className="owner20-quick-trakbot"') &&
@@ -593,14 +612,15 @@ expect(landing.includes("roles.includes('moderator') return '#/as/moderator'") |
        landing.includes("roles.includes('moderator')) return '#/as/moderator'"),
        'moderator enters the restricted cabinet instead of the administrator panel');
 expect(!landing.includes('public-bottom-auth'), 'no duplicate sign-in/register controls at page end');
-expect(landing.includes('RuStore') && !landing.includes('Google Play'), 'only RuStore is promoted');
+expect(ownerPcHeader.includes('Скоро в RuStore') && ownerPcHeader.includes('Ссылка на скачивание появится после публикации.') && ![landing,ownerPcHeader].some(source=>source.includes('Google Play')), 'only RuStore is promoted; no unconfirmed download');
 expect(native.includes('BundledWeb(this)'), 'APK loads bundled web interface');
 expect(labels.includes('Шиномонтаж') && labels.includes('Эвакуатор') && labels.includes('Электрик'), 'truck services remain present');
 
-const publicStart = landing.indexOf('const mobileLanding = (');
-const publicEnd = landing.indexOf('\n  // Native Android is designed for thumb interaction:', publicStart);
-expect(publicStart >= 0 && publicEnd > publicStart, 'browser auth still preserves the existing mobile guest landing');
-const publicPart = landing.slice(publicStart, publicEnd);
+const publicStart=landing.indexOf('const nativeLanding = (');
+const publicEnd=landing.indexOf('if (!intent) return native.isApp ? nativeLanding : <OwnerDesktopHome20261120 />;',publicStart);
+expect(publicStart>=0 && publicEnd>publicStart && !landing.includes('const mobileLanding = ('),
+  'browser mobile and PC use the same home; separate native welcome remains');
+const publicPart=landing.slice(publicStart,publicEnd)+ownerPcHeader;
 for (const word of ['Аптека', 'Химчистка', 'Авиабилеты', 'Покупка авиабилетов', 'Магазин лекарств']) {
   expect(!publicPart.includes(word), 'no unrelated public services: ' + word);
 }

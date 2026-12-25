@@ -31,7 +31,7 @@ async function run(width,height){
  });
  try{
   await page.goto(new URL('/#/',base).href);
-  await page.getByRole('button',{name:width<900?'Открыть карту партнёров':'Развернуть карту партнёров',exact:true}).click();
+  await page.getByRole('button',{name:'Развернуть карту партнёров',exact:true}).click();
   const map=page.getByRole('dialog',{name:'Карта партнёров TrakSOS'});
   await map.getByText('Получаем подтверждённые точки партнёров…',{exact:true}).waitFor();
   const start=Date.now();

@@ -9,13 +9,13 @@ const context = await browser.newContext({ viewport: { width: 390, height: 844 }
 try {
   const page = await context.newPage();
   await page.goto(base + '/#/', { waitUntil: 'load' });
-  await page.locator('.public-landing').waitFor({ timeout: 15000 });
+  await page.locator('.owner20-home').waitFor({ timeout: 15000 });
   await page.waitForFunction(() =>
     navigator.serviceWorker?.controller?.state === 'activated', null, { timeout: 20000 });
   // Give the precache one turn to finalize before shutting off connectivity.
   await context.setOffline(true);
   await page.reload({ waitUntil: 'domcontentloaded', timeout: 15000 });
-  await page.locator('.public-landing').waitFor({ timeout: 15000 });
+  await page.locator('.owner20-home').waitFor({ timeout: 15000 });
   await page.getByRole('link', { name: 'Зарегистрироваться' }).first().waitFor();
   const hasApiCache = await page.evaluate(async () => {
     try { await fetch('/api/health', { cache: 'no-store' }); return true; }

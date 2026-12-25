@@ -112,6 +112,8 @@
   display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;
   padding:7px 12px;background:#0b1f2ad9;
   color:#d0e0e6;font-size:10px;pointer-events:none}
+.tr-network-external-map{pointer-events:auto;color:#ffbd6e;text-decoration:underline;min-height:24px;display:inline-flex;align-items:center}
+.tr-network-external-map:focus-visible{outline:2px solid #ffbd6e;outline-offset:2px}
 .owner20-map-open{
   position:absolute;z-index:6;inset:0;display:block;width:100%;height:100%;padding:0;border:0;
   text-align:left;background:transparent;color:inherit;cursor:zoom-in;
@@ -217,4 +219,33 @@
   max-height:max(44px,calc(100% - var(--tr-network-footer-height,108px) - 23px));
   touch-action:pan-y;
 }
+@media(max-height:420px){
+  .tr-network-viewport[data-basemap-warning="true"] .tr-network-partner{
+    top:4px;
+    max-height:max(44px,calc(100% - var(--tr-network-footer-height,108px) - 8px));
+  }
+}
 .tr-network-attribution:has(.tr-network-feed-partial){z-index:7}
+
+/* The retry/footer is above the directory in stacking order so recovery stays
+   available. Reserve its measured height for the list too, not only the
+   selected card. A short viewport scrolls the directory itself; its search,
+   close and real partner rows must never sit under the retry button. */
+.tr-network-viewport[data-basemap-warning="true"] .tr-network-partner-list,
+.tr-network-viewport:has(.tr-network-attribution .tr-network-feed-partial) .tr-network-partner-list{
+  top:4px;transform:translateX(-50%);
+  max-height:max(44px,calc(100% - var(--tr-network-footer-height,108px) - 8px));
+  overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
+}
+.tr-network-viewport[data-basemap-warning="true"] .tr-network-partner-list>.tr-network-cluster-head,
+.tr-network-viewport[data-basemap-warning="true"] .tr-network-partner-list>.tr-network-list-search,
+.tr-network-viewport[data-basemap-warning="true"] .tr-network-partner-list>.tr-network-list-count,
+.tr-network-viewport:has(.tr-network-attribution .tr-network-feed-partial) .tr-network-partner-list>.tr-network-cluster-head,
+.tr-network-viewport:has(.tr-network-attribution .tr-network-feed-partial) .tr-network-partner-list>.tr-network-list-search,
+.tr-network-viewport:has(.tr-network-attribution .tr-network-feed-partial) .tr-network-partner-list>.tr-network-list-count{
+  flex-shrink:0;
+}
+.tr-network-viewport[data-basemap-warning="true"] .tr-network-partner-list .tr-network-cluster-options,
+.tr-network-viewport:has(.tr-network-attribution .tr-network-feed-partial) .tr-network-partner-list .tr-network-cluster-options{
+  min-height:44px;
+}

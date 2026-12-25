@@ -15,9 +15,10 @@ try {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(BASE + '/#/');
-    const landing = page.locator(width >= 900 ? '.owner20-home' : '.public-home');
+    const landing = page.locator('#public-home.owner20-home');
     await landing.waitFor();
-    const entry = page.locator(width >= 900 ? '.owner20-signin' : '.guest-header-actions a[href="#/login"]');
+    if(await page.locator('main.public-landing').count())throw Error(width + ': retired/native browser landing mounted');
+    const entry = landing.locator('.owner20-signin[href="#/login"]');
     await entry.click();
     await page.waitForURL('**/#/login');
     const dialog = page.getByRole('dialog', { name: 'Вход по номеру телефона' });

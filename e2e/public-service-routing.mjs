@@ -77,7 +77,7 @@ try {
         if(new URL(req.url()).pathname.startsWith('/api/') && !['GET','HEAD'].includes(req.method())) writes.push(req.url());
       });
       await page.goto(BASE+'/#/',{waitUntil:'domcontentloaded'});
-      const sos=page.locator('.public-guest-sos');
+      const sos=page.locator('#public-home.owner20-home .owner20-alert[href="#/explore/sos"]');
       await sos.waitFor();
       check(await sos.evaluate(el=>{
         const r=el.getBoundingClientRect();
@@ -144,23 +144,48 @@ try {
     const ctx=await browser.newContext({viewport:{width,height},hasTouch,isMobile:width<500,locale:'ru-RU',serviceWorkers:'block'});
     try {
       const page=await ctx.newPage();
-      const writes=[];
+      const writes=[],unexpectedReads=[];
       let signedIn=false;
+      const token='CI-TOW-SEARCH-LOGIN';
+      const bearer='Bearer '+token;
       const user={id:'ci-search-tow-customer',name:'Учебный клиент',phone:'+79996669900',roles:['client'],owner_id:null,performer:null};
+      // The synthetic identity is not a real database session. Every protected
+      // read must belong to this exact simulated bearer, never the CI server.
+      const privateReads=new Map([
+        ['/api/me',user],
+        ['/api/me/offers',[]],
+        ['/api/me/notifications',{unread:0,items:[],nextBefore:null}],
+        ['/api/vehicles',[]],
+        ['/api/me/mini-trailers',{items:[]}],
+        ['/api/services',[]],
+      ]);
+      const publicReads=new Set(['/api/health','/api/legal','/api/pricing','/api/public/techbase']);
       await page.route('**/api/**',route=>{
-        const path=new URL(route.request().url()).pathname;
-        const method=route.request().method();
+        const request=route.request(),path=new URL(request.url()).pathname;
+        const method=request.method(),authorization=request.headers().authorization;
         if(!['GET','HEAD'].includes(method)){
           writes.push([method,path]);
           if(method==='POST'&&path==='/api/auth/login'){
             signedIn=true;
-            return route.fulfill({json:{token:'CI-TOW-SEARCH-LOGIN',user}});
+            return route.fulfill({json:{token,user}});
           }
-          if(signedIn&&method==='POST'&&path==='/api/auth/realtime-ticket')
+          if(signedIn&&authorization===bearer&&method==='POST'&&path==='/api/auth/realtime-ticket')
             return route.fulfill({status:503,json:{error:'CI_NO_SOCKET'}});
           return route.fulfill({status:400,json:{error:'unexpected_write'}});
         }
-        if(path==='/api/me')return route.fulfill(signedIn?{json:user}:{status:401,json:{error:'unauthorized'}});
+        if(privateReads.has(path)){
+          return route.fulfill(signedIn&&authorization===bearer?{json:privateReads.get(path)}:{status:401,json:{error:'unauthorized'}});
+        }
+        if(authorization===bearer){
+          if(!publicReads.has(path)){
+            unexpectedReads.push(path);
+            return route.fulfill({status:503,json:{error:'unmodelled_authenticated_read'}});
+          }
+          // Preserve the actual public data while removing the fake credential.
+          const headers={...request.headers()};
+          delete headers.authorization;
+          return route.continue({headers});
+        }
         return route.continue();
       });
       const openGuestService=async()=>{
@@ -188,8 +213,23 @@ try {
       const second=await openGuestService();
       await second.locator('input[type=tel]').fill('+79996669900');
       await second.locator('input[type=password]').fill('TestPassword123');
+      // Actual authenticated reads must finish with the same simulated
+      // identity, not merely flash an authenticated shell before a 401 logout.
+      const protectedReadProof=['/api/me/offers','/api/me/notifications'].map(path=>
+        page.waitForResponse(response=>new URL(response.url()).pathname===path&&
+          response.request().headers().authorization===bearer&&response.status()===200));
       await second.getByRole('button',{name:'Войти',exact:true}).click();
-      await page.waitForURL(u=>u.hash==='#'+destination);
+      // The service opens by hash in an already running document. Do not
+      // wait for unrelated artwork/network resources to finish the load event:
+      // prove the exact route, the authenticated client shell and dismissed login.
+      await page.waitForFunction(expected=>location.hash==='#'+expected,destination);
+      await Promise.all(protectedReadProof);
+      await page.locator('.app.role-client').waitFor({state:'visible'});
+      await second.waitFor({state:'hidden'});
+      check(await page.evaluate(()=>localStorage.getItem('traksos.token'))===token,
+        'Authenticated fixture session was lost after account reads');
+      check(unexpectedReads.length===0,'Unmodelled authenticated GET: '+JSON.stringify(unexpectedReads));
+      check(new URL(page.url()).hash==='#'+destination,'Authenticated service route changed after rendering');
       check(await page.evaluate(()=>sessionStorage.getItem('traksos.pendingLandingAction'))===null,
         'Successful sign-in must consume the service intent');
       check(writes.filter(([m,p])=>m==='POST'&&p==='/api/auth/login').length===1 &&
@@ -206,7 +246,7 @@ try {
     page.on('pageerror',error=>errors.push(error.message));
     await page.goto(BASE+'/#/',{waitUntil:'domcontentloaded'});
     const desktop=width>=900;
-    const landing=desktop?'.owner20-home':'.public-landing';
+    const landing='.owner20-home';
     await page.locator(landing).waitFor({state:'visible'});
     const publicGlyphs={};
     const glyphSelectors=desktop?[
@@ -215,8 +255,8 @@ try {
       ['service','.owner20-quick a[href="#/explore/sto"] svg'],
       ['insurer','.owner20-feature-insurance svg'],
     ]:[
-      ['service','.public-service-sto .public-service-icon svg'],
-      ['insurer','.public-service-insurance .public-service-icon svg'],
+      ['service','.owner20-quick-sto svg'],
+      ['insurer','.owner20-feature-insurance svg'],
     ];
     for(const [key,selector] of glyphSelectors){
       publicGlyphs[key]=await page.locator(selector).first().evaluate(canonicalGlyph);
@@ -328,53 +368,67 @@ try {
       // "Возможности" menu: the old 4-link bottom tabbar is NOT allowed.
       check(await page.locator('.track-guest-tabbar').count()===0,
         'Retired unstyled guest tabbar returned below the legal footer');
-      check(await page.locator('.public-landing-region').getByText('TrakSOS — вся Россия').count()===1,
+      check(await page.locator('.owner20-region-menu').getByText('TrakSOS — вся Россия').count()===1,
         'Mobile landing incorrectly claims SPb-only platform');
-      check(await page.locator('.guest-header-actions a[href="#/login"]').count()===1,
+      check(await page.locator('.owner20-signin').count()===1,
         'Mobile first-screen sign-in is missing');
-      check(await page.locator('.guest-header-actions a[href="#/register"]').count()===1,
+      check(await page.locator('.owner20-mobile-register').count()===1,
         'Mobile first-screen registration is missing');
       for(const key of ['sos','air','sto','ecu','parts','insurance']){
-        await guestAuth(page,key,'.public-service-tile.public-service-'+key,landing);
+        await guestAuth(page,key,({sos:'.owner20-alert',air:'.owner20-broadcast',sto:'.owner20-quick-sto',ecu:'.owner20-feature-ecu',parts:'.owner20-feature-parts',insurance:'.owner20-feature-insurance'})[key],landing);
       }
       // The secondary insurance CTA must use the same contextual login as the main tile.
-      await guestAuth(page,'insurance','.public-track-insurance',landing);
+      await guestAuth(page,'insurance','.owner20-feature-insurance',landing);
       check(await page.getByRole('dialog',{name:'Вход по номеру телефона'}).getByText('Вы выбрали: Страхование',{exact:true}).isVisible(),
         'Secondary mobile insurance CTA lost its selected-service context');
       for(const [key,selector] of [
-        ['parts','.public-track-parts'],['inspection','.public-track-inspection']
+        ['parts','.owner20-feature-parts'],['inspection','.owner20-feature-inspection']
       ]) {
         await guestAuth(page,key,selector,landing);
       }
 
-      await guestTechBaseAfterClosingAuth(page,'.public-track-techbase',landing);
+      await guestTechBaseAfterClosingAuth(page,'.owner20-feature-tech',landing);
 
       // Browser entry actions stay on the first screen in the header; the
       // hero leads to services without duplicate auth or an old guest guide.
       await page.goto(BASE+'/#/');
-      const hero=page.locator('.public-actions');
-      const services=hero.getByRole('button',{name:'Посмотреть услуги',exact:true});
+      const hero=page.locator('.owner20-hero-links');
+      await page.locator('.owner20-compact-menu summary').click();
+      const services=page.locator('.owner20-compact-menu').getByRole('button',{name:'Сервисы',exact:true});
       await services.press('Enter');
       check(new URL(page.url()).hash==='#/' &&
         await page.locator('#public-services').evaluate(el=>document.activeElement===el),
         'Mobile hero must reveal the actual services without unrelated navigation');
       check(await hero.locator('a[href="#/login"], a[href="#/register"], a[href="#/explore/guide"]').count()===0,
         'Mobile hero duplicates header auth or opens an obsolete guest guide');
-      const signin=page.locator('.guest-header-actions').getByRole('link',{name:'Войти',exact:true});
+      const signin=page.locator('.owner20-signin');
       check(await signin.getAttribute('href')==='#/login','First-screen sign-in path changed');
       await signin.click();
       await page.waitForURL('**/#/login');
       await page.getByRole('heading',{name:'Вход по номеру телефона'}).waitFor();
       await page.goto(BASE+'/#/');
-      const register=page.locator('.guest-header-actions').getByRole('link',{name:'Зарегистрироваться',exact:true});
+      const register=page.locator('.owner20-mobile-register');
       await register.click();
       await page.waitForURL('**/#/register');
       await page.getByRole('heading',{name:'Регистрация в TrakSOS'}).waitFor();
 
       await page.goto(BASE+'/#/');
-      const menu=page.locator('.guest-mobile-catalog');
+      const mobileCoverage=page.getByRole('button',{name:'Подробнее о покрытии →'});
+      await mobileCoverage.click();
+      const mobileMap=page.getByRole('dialog',{name:'Карта партнёров TrakSOS'});
+      await mobileMap.waitFor({state:'visible'});
+      const externalMap=mobileMap.getByRole('link',{name:/Санкт-Петербург в Яндекс Картах.*ориентир, не наличие исполнителей/});
+      check(await externalMap.count()===1&&await externalMap.isVisible()&&
+        await externalMap.getAttribute('href')==='https://yandex.ru/maps/2/saint-petersburg/?ll=30.314130%2C59.938630&z=10'&&
+        await externalMap.getAttribute('target')==='_blank'&&
+        await externalMap.getAttribute('rel')==='noopener noreferrer',
+        'Shared mobile map lost the explicitly labelled external geographic reference');
+      await mobileMap.getByRole('button',{name:'Закрыть карту'}).click();
+      await mobileMap.waitFor({state:'detached'});
+      check(await mobileCoverage.evaluate(el=>document.activeElement===el),'Mobile map did not restore trigger focus');
+      const menu=page.locator('.owner20-compact-menu');
       await menu.locator('summary').click();
-      const links=menu.getByRole('navigation',{name:'Возможности TrakSOS'});
+      const links=menu.locator('nav');
       for(const key of ['van','tow','sto','ecu','consult','parts','insurance'])
         check(await links.locator('a[href="'+target(key)+'"]').count()===1,
           'Mobile catalogue missing '+key);
@@ -557,13 +611,17 @@ try {
              {id:'map-west-fixture',kind:'service',name:'Западная тестовая СТО',lat:59.93,lng:30.3}]}});
       });
       await page.goto(BASE+'/#/',{waitUntil:'domcontentloaded'});
-      const trigger=page.getByRole('button',{name:'Открыть карту партнёров'});
+      const trigger=page.getByRole('button',{name:'Развернуть карту партнёров',exact:true});
       await trigger.waitFor();
       const originalMapUrl=page.url();
-      const mapToggle=page.locator('.public-map-partners');
+      // The modal intentionally makes the guest shell inert and aria-hidden.
+      // Inspect the same opener's DOM attribute while it is excluded from ARIA.
+      const mapToggle=page.locator('#public-home.owner20-home [data-guest-partner-map-primary]');
+      check(await mapToggle.count()===1&&await trigger.evaluate(el=>el.matches('[data-guest-partner-map-primary]')),
+        'Map opener must be the single canonical shared-home control');
       check(await trigger.getAttribute('aria-expanded')==='false','Closed map trigger must announce collapsed');
       check(calls===0,'The map feed was requested before opening the dialog');
-      check(await page.getByText('Значки условные:',{exact:false}).isVisible(),
+      check(await page.getByText('Пример зоны покрытия (не реальные исполнители)',{exact:true}).isVisible(),
         'Demo map was no longer marked as an illustration');
       check((await trigger.boundingBox()).height>=44,'Map trigger below 44px');
       await trigger.tap();
@@ -571,6 +629,9 @@ try {
       const close=dialog.getByRole('button',{name:'Закрыть карту'});
       await dialog.getByText('Данные сети временно недоступны.',{exact:false}).waitFor();
       check(await mapToggle.getAttribute('aria-expanded')==='true','Open map trigger must announce expanded');
+      check(await mapToggle.evaluate(el=>!!el.closest('[inert][aria-hidden="true"]')),
+        'Background map trigger must be inert and hidden from assistive technology while the modal is open');
+      check(await trigger.count()===0,'Inert background map trigger remained accessible');
       check(page.url()===originalMapUrl,'Opening map changed the guest route');
       check(await dialog.locator('.tr-network-marker').count()===0,'Error state has fictitious map points');
       await dialog.getByRole('button',{name:'Повторить загрузку'}).tap();
@@ -601,6 +662,10 @@ try {
       const list=dialog.getByRole('group',{name:'Список подтверждённых СТО'});
       const search=list.getByRole('searchbox',{name:'Поиск по названию'});
       await search.waitFor();
+      check(await list.evaluate(el=>{
+        const footer=el.closest('.tr-network-viewport')?.querySelector('.tr-network-attribution');
+        return !!footer&&el.getBoundingClientRect().bottom<=footer.getBoundingClientRect().top+1;
+      }),'Partner directory overlaps the measured map-retry footer');
       await search.fill('несуществующая');
       await list.getByText('СТО с таким названием не найдены.').waitFor();
       await search.fill('Западная-тестовая');
@@ -671,7 +736,7 @@ try {
       return route.fulfill({json:{}});
     });
     await page.goto(BASE+'/#/',{waitUntil:'domcontentloaded'});
-    await page.getByRole('button',{name:'Открыть карту партнёров'}).click();
+    await page.getByRole('button',{name:'Развернуть карту партнёров',exact:true}).click();
     const dialog=page.getByRole('dialog',{name:'Карта партнёров TrakSOS'});
     await dialog.getByRole('button',{name:'Показать партнёров (1)'}).click();
     await dialog.getByRole('button',{name:'СТО для проверки перехода',exact:true}).click();
@@ -822,7 +887,7 @@ try {
     const failures=[];
     restrictedPage.on('pageerror',e=>failures.push(e.message));
     await restrictedPage.goto(BASE+'/#/',{waitUntil:'domcontentloaded'});
-    await restrictedPage.locator('main.public-landing').waitFor({state:'visible',timeout:15000});
+    await restrictedPage.locator('main.owner20-home').waitFor({state:'visible',timeout:15000});
     check(failures.length===0,'Denied motion or sandbox preference storage blanked the guest app: '+failures.join('; '));
     check(await restrictedPage.getByRole('link',{name:'Войти',exact:true}).count()===1,
       'Login must remain reachable when the motion preference cannot be read');

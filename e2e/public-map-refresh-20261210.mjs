@@ -17,7 +17,7 @@ try{await Promise.all([[320,568],[390,844],[568,320],[1440,900]].map(async([widt
  await c.route('**/api/public/partner-map',r=>r.fulfill({json:{source:'verified_stationary_opt_in',points}}));
  const p=await c.newPage();p.setDefaultTimeout(10000);
  const dialog=p.getByRole('dialog',{name:'Карта партнёров TrakSOS'});
- const open=()=>p.getByRole('button',{name:width<900?'Открыть карту партнёров':'Развернуть карту партнёров',exact:true}).click();
+ const open=()=>p.getByRole('button',{name:'Развернуть карту партнёров',exact:true}).click();
  const close=()=>dialog.getByRole('button',{name:'Закрыть карту',exact:true}).click();
  const listTrigger=dialog.getByRole('button',{name:'Показать партнёров (2)',exact:true});
  try{

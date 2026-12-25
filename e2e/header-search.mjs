@@ -28,11 +28,11 @@ async function mobile(){
  page.on('pageerror',error=>errors.push(error.message));
  try{
    await page.goto(BASE+'/#/',{waitUntil:'domcontentloaded'});
-   await page.locator('.public-landing').waitFor({state:'visible'});
-   const catalogue=page.locator('.guest-mobile-catalog summary');
+   await page.locator('.owner20-home').waitFor({state:'visible'});
+   const catalogue=page.locator('.owner20-compact-menu summary');
    await catalogue.waitFor({state:'visible'});
    await catalogue.click();
-   const nav=page.locator('.guest-mobile-catalog nav[aria-label="Возможности TrakSOS"]');
+   const nav=page.locator('.owner20-compact-menu nav');
    const parts=nav.locator('a[href="#/explore/parts"]');
    await parts.waitFor({state:'visible'});
    await parts.click();

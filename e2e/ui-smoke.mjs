@@ -145,11 +145,11 @@ try {
       await context.close();
       continue;
     }
-    await page.locator('.public-landing').waitFor({ timeout: 15000 });
+    await page.locator('.owner20-home').waitFor({ timeout: 15000 });
     assert(await page.locator('.track-guest-tabbar').count() === 0,
       width + 'px: retired, unstyled guest menu returned below legal footer');
-    assert(await page.locator('.guest-header-actions a[href="#/login"]').count() === 1 &&
-      await page.locator('.guest-header-actions a[href="#/register"]').count() === 1,
+    assert(await page.locator('.owner20-signin').count() === 1 &&
+      await page.locator('.owner20-mobile-register').count() === 1,
       width + 'px: guest entry actions missing after bottom-nav cleanup');
     // TrakBot is opt-in and does not interrupt the public landing.
     const botLauncher = page.getByRole('button', { name: 'Открыть TrakBot' });
@@ -193,9 +193,9 @@ try {
 
 
     const data = await page.evaluate(() => {
-      const hero = document.querySelector('.public-hero-visual');
-      const map = document.querySelector('.public-map-static');
-      const header = document.querySelector('.guest-header-actions');
+      const hero = document.querySelector('.owner20-photo');
+      const map = document.querySelector('.owner20-map-source');
+      const header = document.querySelector('.owner20-top');
       const heroCss = hero && [getComputedStyle(hero).backgroundImage, getComputedStyle(hero,'::after').backgroundImage].join(' | ');
       const mapCss = map && getComputedStyle(map).backgroundImage;
       return {
@@ -218,10 +218,10 @@ try {
         }).sort((a, b) => (b.right - document.documentElement.clientWidth) -
                            (a.right - document.documentElement.clientWidth)).slice(0, 15),
         heroCss, mapCss,
-        loginCount: header?.querySelectorAll('a[href="#/login"]').length ?? 0,
-        registerCount: header?.querySelectorAll('a[href="#/register"]').length ?? 0,
-        serviceTiles: document.querySelectorAll('.public-service-tile').length,
-        tileIcons: document.querySelectorAll('.public-service-tile .public-service-icon svg').length,
+        loginCount: header?.querySelectorAll('.owner20-signin').length ?? 0,
+        registerCount: header?.querySelectorAll('.owner20-mobile-register').length ?? 0,
+        serviceTiles: document.querySelectorAll('.owner20-quick>a:not(.owner20-quick-trakbot),.owner20-features>a').length,
+        tileIcons: document.querySelectorAll('.owner20-quick>a:not(.owner20-quick-trakbot) .owner20-quick-icon svg,.owner20-feature .owner20-feature-title svg').length,
       };
     });
     if (data.scrollWidth > data.clientWidth + 2) {
@@ -237,7 +237,7 @@ try {
       ' offenders=' + JSON.stringify(data.overflowSources.slice(0, 5)));
     assert(data.loginCount === 1 && data.registerCount === 1,
       width + 'px: duplicated/missing login or registration buttons');
-    assert(data.serviceTiles === 6, width + 'px: unexpected public services count');
+    assert(data.serviceTiles === 9, width + 'px: unexpected public services count');
     if (width >= 1200) {
       const benefits = await page.locator('.public-why-strip .public-benefit').allTextContents();
       assert(benefits.length === 3, 'approved desktop footer requires exactly 3 benefit columns');
@@ -269,22 +269,22 @@ try {
       assert(layout.benefits && layout.promo && layout.benefits.top >= layout.promo.bottom - 15,
         width + 'px: benefits must start below elevated RuStore promo: ' + JSON.stringify(layout));
     }
-    assert(data.tileIcons === 6, width + 'px: technical icon missing from a public tile');
+    assert(data.tileIcons === 9, width + 'px: technical icon missing from a public tile');
     // esbuild fingerprints CSS-loaded WebP filenames on production builds. Match
     // the approved basename with or without its generated content hash; the
     // original static path is separately checked below through a real fetch.
-    const approvedHeroUrl = /tracksos-approved-hero-owner-20261119(?:-[A-Za-z0-9]+)?\.webp/;
+    const approvedHeroUrl = /owner20-photo-background-approved-retouched\.webp/;
     assert(approvedHeroUrl.test(data.heroCss ?? '') &&
       !/tracksos-approved-(?:scenic-hero|truck|scania-r520)/.test(data.heroCss ?? ''),
-      width + 'px: owner-approved 19 Nov hero is not active; computed background=' + data.heroCss);
+      width + 'px: approved 617 photographic hero is not active; computed background=' + data.heroCss);
     assert(!/tracksos-approved-map|tracksos-road-atmosphere/.test(data.mapCss ?? '') &&
-      data.mapCss?.includes('gradient'),
+      data.mapCss?.includes('owner20-artwork-sprite-retouched'),
       width + 'px: retired pre-17 Nov map/road art returned to active layout');
 
     // Validate only active owner-approved artwork. The old 19 Nov alternate
     // wordmark was intentionally removed; never request or decode its 404 HTML.
     for (const name of [
-      'tracksos-approved-hero-owner-20261119-retouched.webp',
+      'owner20-photo-background-approved-retouched.webp',
       'traksos-brand-logo-approved-618.png'
     ]) {
       const check = await page.evaluate(async (asset) => {
@@ -294,7 +294,7 @@ try {
         const logo = asset === 'traksos-brand-logo-approved-618.png';
         if (blob.size < (logo ? 16000 : 50000)) return false;
         const img = await createImageBitmap(blob).catch(() => null);
-        return !!img && (logo ? img.width === 274 && img.height === 46 : img.width >= 800);
+        return !!img && (logo ? img.width === 274 && img.height === 46 : img.width === 1536 && img.height === 324);
       }, name);
       assert(check, width + 'px: approved image cannot be loaded: ' + name);
     }
@@ -303,7 +303,7 @@ try {
     // above the same public page; no intermediate feature preview is allowed.
     if (width === 390 || width === 1672) {
       for (const id of ['sos', 'air', 'sto', 'ecu', 'parts', 'insurance']) {
-        const link = page.locator('.public-service-' + id);
+        const link = page.locator(({sos:'.owner20-alert',air:'.owner20-broadcast',sto:'.owner20-quick-sto',ecu:'.owner20-feature-ecu',parts:'.owner20-feature-parts',insurance:'.owner20-feature-insurance'})[id]);
         assert(await link.getAttribute('href') === '#/explore/' + id,
           width + 'px: public tile ' + id + ' changed its approved destination');
         await link.click();
@@ -311,7 +311,7 @@ try {
         await modal.waitFor({timeout:10000});
         assert(new URL(page.url()).hash === '#/explore/' + id,
           width + 'px: public ' + id + ' lost its service URL');
-        assert(await page.locator('.public-landing').isVisible() &&
+        assert(await page.locator('.owner20-home').isVisible() &&
           await page.locator('.guest-explore-hero:visible').count()===0,
           width + 'px: service returned old intermediate page '+id);
         assert(await modal.getByText('Вы выбрали:',{exact:false}).isVisible(),
@@ -319,14 +319,14 @@ try {
         await modal.getByRole('button',{name:'Закрыть окно'}).click();
         assert(await page.evaluate(()=>sessionStorage.getItem('traksos.pendingLandingAction'))===null,
           width + 'px: cancelled '+id+' remains selected for unrelated future login');
-        await page.locator('.public-service-tiles').waitFor();
+        await page.locator('.owner20-quick').waitFor();
         assert(new URL(page.url()).hash === '#/',
           width + 'px: returning from ' + id + ' failed');
       }
     }
 
     if (width === 390 || width === 1672) {
-      const link = page.locator('.public-track-techbase');
+      const link = page.locator('.owner20-feature-tech');
       assert(await link.getAttribute('href') === '#/explore/tech',
         width + 'px: TechBase feature must be a working direct link');
       await link.click();
@@ -334,24 +334,25 @@ try {
       assert(new URL(page.url()).hash === '#/explore/tech',
         width + 'px: TechBase must open without login');
       await page.getByRole('link',{name:'На главную',exact:true}).click();
-      await page.locator('.public-service-tiles').waitFor();
+      await page.locator('.owner20-quick').waitFor();
     }
 
     // Browser entry actions stay in the mobile header without duplicate hero controls.
-    await page.locator('.guest-header-actions').getByRole('link', { name: 'Войти', exact: true }).click();
+    await page.locator('.owner20-signin').click();
     await page.getByRole('heading', { name: 'Вход по номеру телефона' }).waitFor();
     assert(await page.getByText('Помогите — нужна помощь').count() === 0,
       width + 'px: legacy help button is still displayed');
     await page.goto(BASE + '/#/');
-    const heroActions=page.locator('.public-actions');
-    const services=heroActions.getByRole('button',{name:'Посмотреть услуги',exact:true});
+    const heroActions=page.locator('.owner20-hero-links');
+    await page.locator('.owner20-compact-menu summary').click();
+    const services=page.locator('.owner20-compact-menu').getByRole('button',{name:'Сервисы',exact:true});
     await services.click();
     assert(new URL(page.url()).hash==='#/' &&
       await page.locator('#public-services').evaluate(el=>document.activeElement===el),
       width+'px: public hero must focus services without a fake navigation');
     assert(await heroActions.getByRole('button',{name:'Зарегистрироваться',exact:true}).count()===0,
       width+'px: hero duplicates browser registration');
-    await page.locator('.guest-header-actions').getByRole('link',{name:'Зарегистрироваться',exact:true}).click();
+    await page.locator('.owner20-mobile-register').click();
     await page.getByRole('heading', { name: 'Регистрация в TrakSOS' }).waitFor();
     for (const name of ['Владелец / автопарк','Водитель автопарка']) {
       assert(await page.getByRole('button', { name }).isVisible(),

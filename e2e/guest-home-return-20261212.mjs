@@ -45,10 +45,8 @@ try{for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
  const login=p.getByRole('link',{name:'Войти',exact:true}).or(p.getByRole('button',{name:'Войти',exact:true}));
  const dialog=p.getByRole('dialog',{name:'Вход по номеру телефона'});
  await p.goto(base+'/#/');
- const sourceSelector=width>=900?[
+ const sourceSelector=[
    '.owner20-alert[href="#/explore/sos"]','.owner20-feature-tech[href="#/explore/tech"]','.owner20-feature-parts[href="#/explore/parts"]',
- ]:[
-   '.public-guest-sos[href="#/explore/sos"]','.public-track-techbase[href="#/explore/tech"]','.public-track-parts[href="#/explore/parts"]',
  ];
  for(const [i,selector] of sourceSelector.entries()){
   const source=p.locator('#public-home '+selector);await source.waitFor();await source.press('Enter');
@@ -57,13 +55,13 @@ try{for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
   if(i===0){await p.goForward();await dialog.waitFor();await p.goBack();await dialog.waitFor({state:'hidden'});await visibleFocus(source);}
  }
  console.log('PASS home SOS, TechBase and Parts restore source after Back or Escape',width,height);
- const partnerDetails=p.locator('#public-home .owner20-topnav details:has(a[href="#/join"])');
- const joinOpener=width>=900?partnerDetails.locator('summary'):p.getByRole('button',{name:'Хотим работать',exact:true});
+ const partnerDetails=p.locator(width>=900?'#public-home .owner20-topnav details:has(a[href="#/join"])':'#public-home .owner20-compact-menu');
+ const joinOpener=partnerDetails.locator('summary');
  const partnerDialog=p.getByRole('dialog',{name:'Работать с TrakSOS',exact:true});
  for(const close of ['Escape','Back','button']){
   await joinOpener.waitFor();
-  if(width<900||!await partnerDetails.evaluate(el=>el.open))await joinOpener.press('Enter');
-  if(width>=900)await partnerDetails.getByRole('link',{name:'Хотим работать',exact:true}).press('Enter');
+  if(!await partnerDetails.evaluate(el=>el.open))await joinOpener.press('Enter');
+  await partnerDetails.getByRole('link',{name:width>=900?'Хотим работать':'Партнёрам',exact:true}).press('Enter');
   await partnerDialog.waitFor();await partnerDialog.getByRole('button',{name:'Закрыть окно'}).waitFor();
   if(close==='Escape')await p.keyboard.press('Escape');
   else if(close==='Back')await p.goBack();
@@ -79,7 +77,7 @@ try{for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
   await p.evaluate(()=>window.qaReleasePartnerReturn());
  }
  await partnerDialog.waitFor({state:'hidden'});await joinOpener.waitFor();
- if(width>=900)assert.equal(await partnerDetails.evaluate(el=>el.open),false,'direct entry must not open the partner menu');
+ assert.equal(await partnerDetails.evaluate(el=>el.open),false,'direct entry must not open the partner menu');
  assert.equal(await joinOpener.evaluate(e=>e===document.activeElement),false,'direct entry has no remembered opener');
  console.log('PASS partner signup Escape, Back, close and direct entry without submission',width,height);
  await policy.focus();await p.keyboard.press('Enter');

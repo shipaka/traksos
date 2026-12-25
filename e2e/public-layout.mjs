@@ -29,244 +29,51 @@ async function verifyPage(page, label) {
 }
 
 async function verifyMobileBrowserHome(page,suffix,width,mobile){
-  await page.getByRole('heading', { name: /TrakSOS.*помощь.*в пути/i }).waitFor();
-  const mobileActions=page.locator('.public-actions');
-  const heroServices=mobileActions.getByRole('button', { name:'Посмотреть услуги', exact:true });
-  check(await heroServices.isVisible(),'First slide does not lead to the services');
-  check(await mobileActions.locator('a[href="#/login"],a[href="#/register"]').count()===0&&
-    await mobileActions.getByRole('button',{name:'Зарегистрироваться',exact:true}).count()===0,
-    'Browser hero repeats guest registration or sign-in');
-  check(await page.locator('.guest-header-actions a[href="#/login"]').isVisible()&&
-    await page.locator('.guest-header-actions a[href="#/register"]').isVisible(),'Mobile header must retain sign-in and registration');
-  const image = await page.locator('.public-hero-visual').evaluate(async el => {
-    const bg = [getComputedStyle(el).backgroundImage, getComputedStyle(el,'::after').backgroundImage].join(' | ');
-    const match = bg.match(/url\(["']?([^"')]+)["']?\)/);
-    if (!match) return { ok: false, bg };
-    const img = new Image();
-    img.src = match[1];
-    await img.decode().catch(() => {});
-    return { ok: img.naturalWidth > 0, width: img.naturalWidth, height: img.naturalHeight };
+  const home=page.locator('#public-home.owner20-home');await home.waitFor();
+  await home.getByRole('heading',{name:/Помощь в дороге.*Сервис и поддержка/i}).waitFor();
+  check(await page.locator('main.public-landing').count()===0,'Retired browser mobile layout returned');
+  const actions=home.locator('.owner20-hero-links');
+  check(await actions.locator('a').count()===2 && await actions.locator('.owner20-alert[href="#/explore/sos"]').isVisible() && await actions.locator('.owner20-broadcast[href="#/explore/air"]').isVisible(),suffix+': shared SOS/Air hero missing');
+  check(await actions.locator('a[href="#/login"],a[href="#/register"]').count()===0,'Hero duplicates entry actions');
+  const header=home.locator('.owner20-top');
+  check(await header.locator('.owner20-signin').isVisible()&&await header.locator('.owner20-mobile-register').isVisible(),suffix+': mobile login/registration missing');
+  check(await header.locator('.owner20-mobile-search').isVisible(),suffix+': mobile search missing');
+  check(await page.evaluate(()=>document.documentElement.classList.contains('traksos-browser')),suffix+': Chrome must use browser styling');
+  const geometry=await home.evaluate(async root=>{
+    const photo=root.querySelector('.owner20-photo'),lead=root.querySelector('.owner20-lead'),title=lead.querySelector('h1'),paragraph=lead.querySelector('p'),sos=lead.querySelector('.owner20-alert'),air=lead.querySelector('.owner20-broadcast');
+    const r=photo.getBoundingClientRect(), l=lead.getBoundingClientRect(), t=title.getBoundingClientRect(), p=paragraph.getBoundingClientRect(), s=sos.getBoundingClientRect(), a=air.getBoundingClientRect();const style=getComputedStyle(photo,'::after');
+    const img=new Image();img.src=style.backgroundImage.match(/url\(["']?([^"')]+)["']?\)/)?.[1]??'';await img.decode().catch(()=>{});
+    const overlap=(x,y)=>x.left<y.right-1&&x.right>y.left+1&&x.top<y.bottom-1&&x.bottom>y.top+1;
+    const contains=(x,y)=>x.left<=y.left+1&&x.right>=y.right-1&&x.top<=y.top+1&&x.bottom>=y.bottom-1;
+    return {image:img.src,naturalWidth:img.naturalWidth,naturalHeight:img.naturalHeight,width:parseFloat(style.width),height:parseFloat(style.height),scale:style.backgroundSize,position:style.backgroundPosition,transform:style.transform,underLead:contains(r,l),underControls:contains(r,s)&&contains(r,a),overlap:overlap(t,p)||overlap(t,s)||overlap(t,a)||overlap(p,s)||overlap(p,a)||overlap(s,a),sosBottom:s.bottom,viewport:innerHeight,touch:Math.min(s.height,a.height),sosHit:sos.contains(document.elementFromPoint((s.left+s.right)/2,(s.top+s.bottom)/2))};
   });
-  check(image.ok, 'Hero image failed to load: ' + JSON.stringify(image));
-  if (mobile && width <= 430) {
-    const phoneCard=await page.locator('.public-app-card').evaluate(card=>{
-      const phone=card.querySelector('.public-app-phone').getBoundingClientRect();
-      const bounds=card.getBoundingClientRect();
-      const copy=[...card.children].filter(el=>!el.classList.contains('public-app-phone')).map(el=>el.getBoundingClientRect());
-      return {within:phone.left>=bounds.left-1&&phone.right<=bounds.right+1&&phone.bottom<=bounds.bottom+1,
-        separate:copy.every(r=>r.bottom<=phone.top+1&&r.width>=bounds.width-40)};
-    });
-    check(phoneCard.within&&phoneCard.separate,suffix+': HOME-01 phone overlaps or compresses copy '+JSON.stringify(phoneCard));
-    const heroGeometry = await page.evaluate(() => {
-      const hero = document.querySelector('.public-brand-hero')?.getBoundingClientRect();
-      const visual = document.querySelector('.public-hero-visual')?.getBoundingClientRect();
-      const copy = document.querySelector('.public-hero-copy')?.getBoundingClientRect();
-      const paragraph = document.querySelector('.public-hero-copy > p')?.getBoundingClientRect();
-      const actions = document.querySelector('.public-actions')?.getBoundingClientRect();
-      const carousel = document.querySelector('.public-hero-carousel')?.getBoundingClientRect();
-      if (!hero || !visual || !paragraph || !actions || !carousel || !copy) return null;
-      return {heroWidth:hero.width,heroHeight:hero.height,
-        pictureWidth:visual.width,pictureHeight:visual.height,pictureBottom:visual.bottom,
-        paragraphTop:paragraph.top,actionsTop:actions.top,copyBottom:copy.bottom,
-        carouselTop:carousel.top,carouselHeight:carousel.height };
-    });
-    check(await page.evaluate(() => document.documentElement.classList.contains('traksos-browser')),
-      suffix + ': regular Chrome must activate mobile browser styling');
-    check(heroGeometry && heroGeometry.pictureWidth <= heroGeometry.heroWidth + 2 &&
-      // The artwork stays at its original 2:1 aspect ratio. At 320px
-      // the available 238px width gives a correct 119px tall photograph.
-      heroGeometry.pictureHeight >= heroGeometry.pictureWidth / 2 - 3 &&
-      heroGeometry.pictureHeight < heroGeometry.heroHeight,
-      suffix + ': browser truck artwork must have a dedicated uncropped photo area: ' + JSON.stringify(heroGeometry));
-    check(await page.locator('.guest-header-actions a[href="#/login"]').isVisible() &&
-      await page.locator('.guest-header-actions a[href="#/register"]').isVisible(),
-      suffix + ': both entry actions must be visible in the mobile header');
-    check(heroGeometry.actionsTop >= heroGeometry.paragraphTop-2,
-      suffix + ': banner actions overlap its paragraph: ' + JSON.stringify(heroGeometry));
-    check(heroGeometry.copyBottom < heroGeometry.carouselTop-2,
-      suffix + ': carousel controls overlap text and actions: ' + JSON.stringify(heroGeometry));
-    check(heroGeometry.carouselHeight>=44,
-      suffix + ': hero carousel too small for touch: '+JSON.stringify(heroGeometry));
+  check(geometry.naturalWidth===1536&&geometry.naturalHeight===324&&geometry.image.endsWith('owner20-photo-background-approved-retouched.webp')&&Math.abs(geometry.width/geometry.height-439/324)<.02&&Math.abs(parseFloat(geometry.scale)-349.8861)<.02&&Math.abs(parseFloat(geometry.position)-49.68095)<.02&&geometry.transform==='none',suffix+': approved photo crop distorted or replaced '+JSON.stringify(geometry));
+  check(geometry.underLead&&geometry.underControls&&!geometry.overlap&&geometry.touch>=44,suffix+': hero backdrop/text/actions misaligned '+JSON.stringify(geometry));
+  if(mobile&&width<=430)check(geometry.sosBottom<=geometry.viewport&&geometry.sosHit,suffix+': SOS not usable in first viewport '+JSON.stringify(geometry));
+  check(await page.locator('.track-guest-tabbar').count()===0,'Retired guest tabbar returned');
+  const catalogue=header.locator('.owner20-compact-menu');await catalogue.locator('summary').click();
+  for(const key of ['van','tow','sto','consult','parts','insurance','ecu','tech','inspection'])
+    check(await catalogue.locator('.owner20-mobile-menu-services a[href="#/explore/'+key+'"]').isVisible(),suffix+': service missing '+key);
+  await catalogue.getByRole('button',{name:'Сервисы',exact:true}).press('Enter');
+  check(new URL(page.url()).hash==='#/'&&await page.locator('#public-services').evaluate(el=>document.activeElement===el),suffix+': services focus/path changed');
+  const services=home.locator('.owner20-quick>a');check(await services.count()===5&&await home.locator('.owner20-features>a').count()===5&&await home.locator('.owner20-bottom>.owner20-bottom-card').count()===4,suffix+': shared approved service rows incomplete');
+  await verifyPage(page,suffix+':home');
+  if(width===320||width===390){
+    const opener=page.getByRole('button',{name:'Развернуть карту партнёров',exact:true});const dialog=page.getByRole('dialog',{name:'Карта партнёров TrakSOS'});
+    await page.route('**/api/public/partner-map',route=>route.fulfill({json:{source:'verified_stationary_opt_in',points:[]}}));
+    await page.route('https://tile.openstreetmap.org/**',route=>route.abort());
+    try{for(const escape of [false,true]){await opener.click();await dialog.getByText(/Пока нет СТО, разрешивших/).waitFor();if(escape)await page.keyboard.press('Escape');else await dialog.getByRole('button',{name:'Закрыть карту',exact:true}).click();await dialog.waitFor({state:'detached'});await verifyPage(page,suffix+(escape?':map-escape-return':':map-return'));}}finally{await page.unroute('**/api/public/partner-map');await page.unroute('https://tile.openstreetmap.org/**');}
   }
-  // Keep the approved cover, then show the matching atlas panel for each
-  // topic without changing CTA placement or decreasing its tap affordance.
-  if (width < 900) {
-    const hero=page.locator('.public-brand-hero');
-    const dots=hero.getByRole('button',{name:/Показать фото/});
-    const next=hero.getByRole('button',{name:'Следующее фото',exact:true});
-    const prev=hero.getByRole('button',{name:'Предыдущее фото',exact:true});
-    const frame=hero.locator('.public-hero-visual');
-    await next.scrollIntoViewIfNeeded();
-    const waitForPhoto=fragment=>page.waitForFunction(name=>{
-      const el=document.querySelector('.public-brand-hero .public-hero-visual');
-      return el&&getComputedStyle(el).backgroundImage.includes(name);
-    },fragment);
-    const readFrame=async()=>frame.evaluate(async e=>{
-      const im=e.querySelector('img'), style=getComputedStyle(e);
-      const atlas=new Image();
-      atlas.src=style.backgroundImage.match(/url\(["']?([^"')]+)/)?.[1]??'';
-      await atlas.decode();
-      return {bg:atlas.src,width:atlas.naturalWidth,position:style.backgroundPositionX,
-        size:style.backgroundSize,shown:getComputedStyle(im).visibility,
-        geometry:[e.offsetWidth,e.offsetHeight],
-        cta:[...e.parentElement.querySelector('.public-actions').children].map(a=>[a.offsetLeft,a.offsetTop,a.offsetWidth,a.offsetHeight])};
-    });
-    await page.evaluate(()=>document.fonts.ready);
-    const original=await readFrame();
-    check(original.bg.endsWith('/tracksos-approved-hero-owner-20261119-retouched.webp')&&original.shown==='visible',
-      suffix+': cover must keep the original approved truck image');
-    for(const dot of await dots.all()){
-      const target=await dot.boundingBox();
-      check(target&&target.width>=24&&target.height>=24,suffix+': tiny photo selector');
-    }
-    for(const control of [prev,next]){
-      const box=await control.boundingBox();
-      check(box&&box.width>=44&&box.height>=44,suffix+': arrow tap target below 44px');
-    }
-    await next.click();
-    await hero.getByRole('heading',{name:/Эвакуация грузовиков/i}).waitFor();
-    await waitForPhoto('traksos-service-scenes-desktop-hq.webp');
-    const tow=await readFrame();
-    await dots.nth(2).focus();await page.keyboard.press('Enter');
-    await hero.getByRole('heading',{name:/Ремонт и запись в СТО/i}).waitFor();
-    const sto=await readFrame();
-    for(const [data,wantedPosition] of [[tow,100/3],[sto,200/3]]){
-      check(data.bg.endsWith('/traksos-service-scenes-desktop-hq.webp')&&data.width===2816&&data.shown==='hidden'&&
-        /^400%(?:\s+auto)?$/.test(data.size)&&Math.abs(parseFloat(data.position)-wantedPosition)<.02,
-        suffix+': wrong panel or an overlaid cover '+JSON.stringify(data));
-      check(JSON.stringify(data.geometry)===JSON.stringify(original.geometry)&&JSON.stringify(data.cta)===JSON.stringify(original.cta),
-        suffix+': a new photo moved the hero buttons '+JSON.stringify({original:original.cta,switched:data.cta}));
-    }
-    check(await dots.nth(2).getAttribute('aria-pressed')==='true',suffix+': selected photo state not exposed');
-    await next.click();
-    await hero.getByRole('heading',{name:/TrakSOS.*помощь.*в пути/i}).waitFor();
-    await waitForPhoto('tracksos-approved-hero-owner-20261119-retouched.webp');
-    check((await readFrame()).bg===original.bg,suffix+': next did not wrap to the approved cover');
-  }
-  await verifyPage(page, suffix + ':home');
-  // Preserve the post-close layout regression from the superseded map PR #781.
-  // Map behavior itself is covered in public-service-routing.mjs.
-  if (width === 320 || width === 390) {
-    const opener = page.getByRole('button', { name: 'Открыть карту партнёров', exact: true });
-    const dialog = page.getByRole('dialog', { name: 'Карта партнёров TrakSOS' });
-    await page.route('**/api/public/partner-map', route => route.fulfill({
-      json: { source: 'verified_stationary_opt_in', points: [] }
-    }));
-    await page.route('https://tile.openstreetmap.org/**', route => route.abort());
-    try {
-      await opener.click();
-      await dialog.getByText(/Пока нет СТО, разрешивших/).waitFor();
-      await dialog.getByRole('button', { name: 'Закрыть карту', exact: true }).click();
-      await dialog.waitFor({ state: 'detached' });
-      await verifyPage(page, suffix + ':map-return');
-      await opener.click();
-      await dialog.getByText(/Пока нет СТО, разрешивших/).waitFor();
-      await page.keyboard.press('Escape');
-      await dialog.waitFor({ state: 'detached' });
-      await verifyPage(page, suffix + ':map-escape-return');
-    } finally {
-      await page.unroute('**/api/public/partner-map');
-      await page.unroute('https://tile.openstreetmap.org/**');
-    }
-  }
-  // Regression for the 20 Nov owner screenshot: benefits/insurance were
-  // inline text and enormous icons even while the overall page did not scroll.
-  if (width < 900) {
-    const publicLegibility = await page.evaluate(() => {
-      const errors = [];
-      const bounds = el => el?.getBoundingClientRect();
-      const benefits = [...document.querySelectorAll('.public-why-strip > article.public-benefit')];
-      if (benefits.length !== 3) errors.push('wrong number of benefit cards');
-      for (const [i, item] of benefits.entries()) {
-        const box = bounds(item);
-        const icon = bounds(item.querySelector('.public-benefit-icon svg'));
-        const title = bounds(item.querySelector('b'));
-        const detail = bounds(item.querySelector('small'));
-        if (!box || !icon || !title || !detail) {
-          errors.push('benefit ' + i + ' missing layout element'); continue;
-        }
-        if (icon.width > 50 || icon.height > 50)
-          errors.push('benefit ' + i + ' huge icon ' + icon.width + 'x' + icon.height);
-        if (detail.top < title.bottom - 2)
-          errors.push('benefit ' + i + ' title and description overlap');
-        if (detail.left < title.left - 2 || detail.right > box.right + 2 ||
-            title.right > box.right + 2 || icon.right > title.left + 2)
-          errors.push('benefit ' + i + ' columns overlap or overflow');
-        if (box.height < 95 || box.width < 200)
-          errors.push('benefit ' + i + ' tiny card');
-      }
-      const insurance = document.querySelector('.public-track-insurance');
-      const insuranceText = bounds(insurance?.querySelector('span'));
-      const insuranceLabel = bounds(insurance?.querySelector('span b'));
-      const insuranceDetail = bounds(insurance?.querySelector('span small'));
-      const insuranceAction = bounds(insurance?.querySelector(':scope > strong'));
-      const insuranceBox = bounds(insurance);
-      if (!insuranceBox || !insuranceText || !insuranceLabel || !insuranceDetail || !insuranceAction)
-        errors.push('insurance CTA incomplete');
-      else if (insuranceDetail.top < insuranceLabel.bottom - 2 ||
-               insuranceAction.top < insuranceText.bottom - 2 ||
-               insuranceAction.right > insuranceBox.right + 2)
-        errors.push('insurance CTA text concatenated/overlapping');
-      const extras = [...document.querySelectorAll('.public-track-extras-grid > a.public-track-extra')];
-      if (extras.length !== 3) errors.push('missing service links');
-      for (const [i, link] of extras.entries()) {
-        const b = bounds(link.querySelector('b'));
-        const s = bounds(link.querySelector('small'));
-        if (!b || !s || s.top < b.bottom - 2)
-          errors.push('service link ' + i + ' inline/overlapping');
-      }
-      const map = document.querySelector('.public-map-static');
-      if (!map || !getComputedStyle(map).backgroundImage.includes('radial-gradient') ||
-          !getComputedStyle(map, '::after').content.includes('демонстрационная'))
-        errors.push('blank or unlabelled mobile demo map');
-      const logo = document.querySelector('.top .guest-approved-mark img');
-      if (!logo || getComputedStyle(logo).mixBlendMode !== 'screen')
-        errors.push('public brand crop with exposed dark background');
-      return { count: benefits.length, issues: errors };
-    });
-    check(publicLegibility.count === 3 && !publicLegibility.issues.length,
-      suffix + ': owner-reported mobile text/icon/branding defect: ' + JSON.stringify(publicLegibility));
-  }
-  if (mobile && width <= 430) {
-    // 22 Nov owner approval: entry actions live on the FIRST screen.
-    // The former unstyled four-link guest bar was below legal documents,
-    // repeated registration, and must not return in the mobile browser/APK.
-    check(await page.locator('.track-guest-tabbar').count()===0,
-      suffix + ': obsolete guest bottom navigation returned');
-    const visibleCatalogue=page.locator('.guest-mobile-catalog > summary');
-    check(await visibleCatalogue.isVisible(),
-      suffix + ': mobile service catalogue is unreachable');
-
-    check(await page.locator('.guest-header-actions a[href="#/login"]').isVisible() &&
-      await page.locator('.guest-header-actions a[href="#/register"]').isVisible(),
-      suffix + ': approved first-screen entry links are missing');
-
-  }
-  // The latest 19 Nov public six tiles are the only approved public row.
-  if(width<900){
-    // A collapsed browser bot must be reachable without covering the
-    // truck or signup controls; it lives below the actual page content.
-    const layout=await page.evaluate(()=>{
-      const hero=document.querySelector('.public-brand-hero')?.getBoundingClientRect();
-      const dock=document.querySelector('.guest-app.guest-home > .trakbot-dock')?.getBoundingClientRect();
-      const launcher=document.querySelector('.guest-app.guest-home > .trakbot-dock .trakbot-dock-launcher');
-      return hero&&dock&&launcher?{
-        heroBottom:hero.bottom,dockTop:dock.top,mode:getComputedStyle(launcher.closest('.trakbot-dock')).position
-      }:null;
-    });
-    check(layout && layout.mode!=='fixed' && layout.dockTop>layout.heroBottom+8,
-      suffix+': collapsed TrakBot overlays approved public photo and actions: '+JSON.stringify(layout));
-    const launcher=page.getByRole('button',{name:'Открыть TrakBot'});
-    await launcher.click();
-    await page.getByRole('dialog',{name:'TrakBot — личный помощник'}).waitFor();
-    await page.getByRole('button',{name:'Закрыть TrakBot'}).last().click();
-  }
-  const services = page.locator('.public-service-tiles > a');
-  check(await services.count() === 6, suffix + ': six approved service cards required');
-  const labels = await services.locator('b').allTextContents();
-  check(JSON.stringify(labels) === JSON.stringify([
-    'SOS', 'Эфир', 'СТО', 'ЭБУ', 'Запчасти', 'Страхование'
-  ]), suffix + ': service card order changed: ' + JSON.stringify(labels));
+  const phone=await home.locator('.owner20-bottom-app').evaluate(card=>{const box=card.getBoundingClientRect(),phone=card.querySelector('.traksos-app-phone').getBoundingClientRect();return {within:phone.left>=box.left-1&&phone.right<=box.right+1&&phone.bottom<=box.bottom+1,visible:phone.width>=178};});
+  check(phone.within&&phone.visible,suffix+': approved app phone not contained');
+  const legibility=await home.evaluate(root=>{
+    const issues=[];for(const [i,card] of [...root.querySelectorAll('.owner20-quick>a,.owner20-feature')].entries()){
+      const box=card.getBoundingClientRect();for(const el of card.querySelectorAll('b,small,p,.owner20-feature-cta')){const r=el.getBoundingClientRect();if(r.width&&r.height&&(r.left<box.left-2||r.right>box.right+2||r.top<box.top-2||r.bottom>box.bottom+2))issues.push(i+':'+el.tagName+' overflows');}
+    }const map=root.querySelector('.owner20-map-source'),tag=root.querySelector('.owner20-map-demo-tag');if(!map||!getComputedStyle(map).backgroundImage.includes('owner20-artwork-sprite-retouched')||!tag||!tag.textContent.includes('ДЕМО'))issues.push('missing honest demo map');return issues;
+  });check(!legibility.length,suffix+': mobile card/map text geometry '+JSON.stringify(legibility));
+  const bot=await page.evaluate(()=>{const home=document.querySelector('#public-home'),dock=document.querySelector('.trakbot-dock');return {homeBottom:home.getBoundingClientRect().bottom,dockTop:dock.getBoundingClientRect().top,position:getComputedStyle(dock).position};});
+  check(bot.position!=='fixed'&&bot.dockTop>bot.homeBottom-1,suffix+': TrakBot covers browser guest content');
+  const launcher=page.getByRole('button',{name:'Открыть TrakBot'});await launcher.click();await page.getByRole('dialog',{name:'TrakBot — личный помощник'}).waitFor();await page.getByRole('button',{name:'Закрыть TrakBot'}).last().click();
 }
 
 async function run(width, height, mobile, nativePreview = false) {
@@ -367,7 +174,7 @@ async function run(width, height, mobile, nativePreview = false) {
         suffix + ': browser signup must be an accessible overlay');
       check(await page.locator('.auth-desktop-showcase:visible,.guest-partner-mobile-preview:visible').count() === 0,
         suffix + ': duplicate cinematic illustration returned inside registration');
-      check(await page.locator(width >= 900 ? '.owner20-home' : '.public-home').isVisible(),
+      check(await page.locator('.owner20-home').isVisible(),
         suffix + ': opening signup must preserve the approved guest page beneath');
     }
     check(await page.locator('.guest-partner-role[aria-pressed="true"]').count()===0,
@@ -398,8 +205,8 @@ async function run(width, height, mobile, nativePreview = false) {
     await page.screenshot({ path: OUT + '/login-' + suffix + '.png', fullPage: true });
 
     // Guest auth return/re-entry regression for the approved final design.
-    const entryActions = page.locator(nativePreview ? '.tr-native-welcome-actions' : '.guest-header-actions');
-    const mainTitle = nativePreview ? page.locator('#tr-native-welcome-title') : page.getByRole('heading', { name: /TrakSOS.*помощь.*в пути/i });
+    const entryActions = page.locator(nativePreview ? '.tr-native-welcome-actions' : '.owner20-top');
+    const mainTitle = nativePreview ? page.locator('#tr-native-welcome-title') : page.getByRole('heading', { name: /Помощь в дороге.*Сервис и поддержка/i });
     const returnedHome = async (context) => {
       await mainTitle.waitFor();
       check(new URL(page.url()).hash === '#/', context + ': stale auth URL after Back');
@@ -440,8 +247,8 @@ async function run(width, height, mobile, nativePreview = false) {
       check(await services.locator('nav a:visible').count()===6,suffix+': native service list incomplete');
       await verifyPage(page,suffix+':native-services');
     }else{
-      await page.locator('.guest-mobile-catalog > summary').click();
-      await page.getByRole('navigation',{name:'Возможности TrakSOS'}).getByRole('link',{name:'О платформе'}).click();
+      await page.locator('.owner20-compact-menu > summary').click();
+      await page.locator('.owner20-compact-menu nav').getByRole('link',{name:'О платформе'}).click();
       await page.getByRole('heading',{name:'Компания TrakSOS'}).waitFor();
       await verifyPage(page, suffix + ':company');
     }

@@ -24,8 +24,8 @@ try{for(const [width,height] of [[320,568],[360,780],[390,844],[430,932],[568,32
  const shot=s=>process.env.QA_SHOTS?page.screenshot({path:process.env.QA_SHOTS+'/'+width+'-'+s+'.png',animations:'disabled'}):Promise.resolve();
  let home=()=>page.goto(base+'/#/');
  await home();
- const app=page.locator(desk?'.owner20-bottom-app':'.public-app-card');await app.waitFor();
- if(desk){
+ const app=page.locator('.owner20-bottom-app');await app.waitFor();
+ {
   const cards=page.locator('.owner20-quick>a');assert.equal(await cards.count(),5);
   const routes=['van','tow','sto','consult'];
   m.quick=await cards.evaluateAll(links=>links.map(a=>{
@@ -44,7 +44,7 @@ try{for(const [width,height] of [[320,568],[360,780],[390,844],[430,932],[568,32
     const a=m.quick[i],b=m.quick[j];
     assert.ok(a.x+a.w+5<=b.x||b.x+b.w+5<=a.x||a.y+a.h+5<=b.y||b.y+b.h+5<=a.y,JSON.stringify({a,b}));
    }
-   assert.ok(m.quick.slice(0,4).every(x=>x.background?.includes('traksos-service-scenes-desktop-hq.webp')));
+   assert.ok(m.quick.slice(0,4).every(x=>x.background?.includes(desk?'traksos-service-scenes-desktop-hq.webp':'traksos-service-scenes-shared.webp')));
    if(width>=1200)assert.ok(m.quick.slice(0,4).every(x=>x.covers&&x.size==='400% auto'));
    else assert.ok(m.quick.slice(0,4).every(x=>x.contained&&x.copyClear&&x.iw>=90&&x.ih>=50&&x.size==='400% 100%'),JSON.stringify(m.quick));
    assert.equal(new Set(m.quick.slice(0,4).map(x=>x.position)).size,4);
@@ -89,7 +89,7 @@ try{for(const [width,height] of [[320,568],[360,780],[390,844],[430,932],[568,32
   await info.press('Enter');await page.waitForFunction(()=>location.hash==='#/company');
   await page.goBack();await app.waitFor();check(await measure());
  }else await shot('app');
- if(desk){
+ {
   for(const key of ['van','tow','sto','consult']){
    await home();const link=page.locator('.owner20-quick>a[href="#/explore/'+key+'"]');
    await link.press('Enter');await page.waitForFunction(k=>location.hash==='#/explore/'+k,key);

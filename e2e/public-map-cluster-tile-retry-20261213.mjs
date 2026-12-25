@@ -15,7 +15,39 @@ async function run(width,height){
  const c=await b.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:width===1440?'no-preference':'reduce',
    ...(width<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
  const writes=[],errors=[], p=await c.newPage();p.on('pageerror',e=>errors.push(String(e)));p.setDefaultTimeout(7500);
- let points=[], failTiles=true, tileReads=0, feedReads=0;
+ let points=[], failTiles=true, tileReads=0, feedReads=0, stage='setup-to-tile-outage';
+ // Failure-only snapshot from fixture DOM; no storage, headers, or unrelated page data.
+ const mapFailureSnapshot=()=>p.evaluate(()=>{
+   const area=document.querySelector('.tr-network-viewport');
+   const footer=document.querySelector('.tr-network-attribution');
+   const card=document.querySelector('.tr-network-partner');
+   const retry=document.querySelector('.tr-network-basemap-retry button');
+   const metrics=e=>{
+     if(!e)return null;
+     const r=e.getBoundingClientRect(),s=getComputedStyle(e);
+     return {rect:{x:r.x,y:r.y,width:r.width,height:r.height,top:r.top,bottom:r.bottom},
+       client:{width:e.clientWidth,height:e.clientHeight},scrollHeight:e.scrollHeight,
+       style:{display:s.display,position:s.position,top:s.top,bottom:s.bottom,maxHeight:s.maxHeight,overflowY:s.overflowY}};
+   };
+   const tiles=[...(area?.querySelectorAll('.tr-network-tiles img')??[])].map(img=>{
+     // Only numeric map tile coordinates, never a URL, query, or token.
+     const key=(img.dataset.tileId??'').match(/(?:^|\/)(\d+\/\d+\/\d+)\.png(?:$|[?#])/)?.[1]??null;
+     const left=parseFloat(img.style.left),top=parseFloat(img.style.top);
+     const visible=!!area&&left<area.clientWidth&&left+256>0&&top<area.clientHeight&&top+256>0;
+     return {key,visible,left,top,complete:img.complete,naturalWidth:img.naturalWidth,
+       retrying:img.dataset.retrying==='true',failed:img.dataset.failed==='true',ready:img.dataset.ready==='true'};
+   });
+   const active=document.activeElement;
+   const href=card?.querySelector('a')?.getAttribute('href');
+   return {viewport:{innerWidth,innerHeight,visualWidth:visualViewport?.width,visualHeight:visualViewport?.height,dpr:devicePixelRatio},
+     area:metrics(area),footer:metrics(footer),card:metrics(card),retry:metrics(retry),
+     footerHeight:area?getComputedStyle(area).getPropertyValue('--tr-network-footer-height'):null,
+     basemapWarning:area?.dataset.basemapWarning??null,
+     selected:href&&/^#\/explore\/sto\/fixture-[abc]$/.test(href)?href:null,
+     retryDisabled:retry?.getAttribute('aria-disabled')??null,
+     focus:{inArea:!!area?.contains(active),onRetry:active===retry,onCard:!!card?.contains(active),tag:active?.tagName??null},
+     tileCount:tiles.length,retryingCount:tiles.filter(t=>t.retrying).length,tiles};
+ });
  try{
   await c.addInitScript(()=>localStorage.setItem('traksos.cookie','1'));
   await c.route('**/*',async r=>{
@@ -36,7 +68,7 @@ async function run(width,height){
     await received;
   };
   await p.goto(base+'/#/');
-  await p.getByRole('button',{name:width<900?'Открыть карту партнёров':'Развернуть карту партнёров',exact:true}).click();
+  await p.getByRole('button',{name:'Развернуть карту партнёров',exact:true}).click();
   const dialog=p.getByRole('dialog',{name:'Карта партнёров TrakSOS'}), bounds=dialog.locator('.tr-network-viewport');
   // Preserve both exact status messages consumed by public-service-routing.
   const tileNotice=dialog.locator('.tr-network-tile-status');
@@ -81,6 +113,19 @@ async function run(width,height){
   assert.ok(keepsCardOnZoom,'zoom must not close the selected card');
   assert.equal(await link.getAttribute('href'),'#/explore/sto/'+second.id);
   const retry=dialog.getByRole('button',{name:'Повторить загрузку карты',exact:true});
+  // Emulate the 131px wrapped retry footer observed on the hosted 568×320
+  // landscape browser, independently of local browser/font wrapping.
+  if(width===568&&height===320){
+    await p.addStyleTag({content:'.tr-network-viewport[data-basemap-warning="true"] .tr-network-attribution{box-sizing:border-box;min-height:131px}'});
+    stage='measured-landscape-retry-footer';
+    await p.waitForFunction(()=>{
+      const area=document.querySelector('.tr-network-viewport'),footer=document.querySelector('.tr-network-attribution');
+      if(!area||!footer)return false;
+      const measured=footer.getBoundingClientRect().height;
+      return measured>=131&&parseFloat(getComputedStyle(area).getPropertyValue('--tr-network-footer-height'))===Math.ceil(measured);
+    });
+  }
+  stage='card-above-retry-footer';
   await p.waitForFunction(()=>{
     const footer=document.querySelector('.tr-network-attribution');
     const panel=document.querySelector('.tr-network-partner');
@@ -88,13 +133,25 @@ async function run(width,height){
     const b=footer.getBoundingClientRect(),a=panel.getBoundingClientRect();
     return a.bottom<=b.top+1;
   });
+  if(width===568&&height===320){
+    const geometry=await card.evaluate(e=>{
+      const r=e.getBoundingClientRect(),footer=e.parentElement.querySelector('.tr-network-attribution').getBoundingClientRect();
+      return {cardHeight:r.height,cardBottom:r.bottom,footerTop:footer.top,footerHeight:footer.height,scrollHeight:e.scrollHeight,overflowY:getComputedStyle(e).overflowY};
+    });
+    assert.ok(geometry.cardHeight>=44&&geometry.footerHeight>=131&&geometry.cardBottom<=geometry.footerTop+1);
+    assert.ok(geometry.scrollHeight>geometry.cardHeight&&geometry.overflowY==='auto','short card remains independently scrollable');
+  }
+  stage='retry-hit-target';
   assert.ok(await retry.evaluate(e=>{const r=e.getBoundingClientRect();const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return hit===e||e.contains(hit);}),width+'x'+height+' retry must be clickable with card open');
   await retry.click();
+  stage='failed-tile-retry-settled';
   await p.waitForFunction(()=>document.querySelector('.tr-network-tiles img[data-retrying="true"]')===null);
+  stage='retry-remains-available';
   await retry.waitFor();
   if(screenshots&&[390,568,1440].includes(width))await p.screenshot({path:screenshots+'/'+width+'-retry.png'});
   const reads=feedReads;
   const beforeRetry=tileReads;
+  stage='successful-tile-retry-and-focus';
   failTiles=false;
   await retry.click();await retry.waitFor({state:'hidden'});
   assert.ok(tileReads>beforeRetry);
@@ -119,7 +176,15 @@ async function run(width,height){
   await sd.getByRole('searchbox').waitFor();
   assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
   results.push({width,height,stillSecond,focusAfter,keyboardOpened,keptCardFocus,keepsCardOnZoom,tileRetry:true});
- }catch(e){results.push({width,height,error:String(e),errors,writes});}
+ }catch(e){
+   let mapFailure=null,snapshotError=null;
+   try{mapFailure=await mapFailureSnapshot();}catch(snapshotException){snapshotError=String(snapshotException);}
+   if(screenshots){
+     try{await p.screenshot({path:screenshots+'/'+width+'-cluster-failure.png',timeout:3000});}
+     catch(screenshotException){snapshotError=[snapshotError,String(screenshotException)].filter(Boolean).join('; ');}
+   }
+   results.push({width,height,stage,error:String(e),errors,writes,tileReads,feedReads,mapFailure,snapshotError});
+ }
  finally{await c.close();}
 }
 try{await Promise.all([[320,568],[390,844],[568,320],[1440,900]].map(x=>run(...x)));}

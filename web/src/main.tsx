@@ -730,16 +730,8 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef, inbox={count
   const mobileShell = useMobileWorkspace();
   const [openGuestGroup, setOpenGuestGroup] = useState<string | null>(null);
   const [mobileCatalogOpen, setMobileCatalogOpen] = useState(false);
-  // Desktop guest home owns its approved header, never mount the legacy one simultaneously.
-  const [standaloneDesktopHome, setStandaloneDesktopHome] = useState(() => !native.isApp && window.matchMedia('(min-width: 900px)').matches);
-  useEffect(() => {
-    if (native.isApp) return;
-    const media = window.matchMedia('(min-width: 900px)');
-    const sync = () => setStandaloneDesktopHome(media.matches);
-    media.addEventListener('change', sync);
-    sync();
-    return () => media.removeEventListener('change', sync);
-  }, []);
+  // Browser guest home owns the same approved header at every width.
+  const standaloneDesktopHome = !native.isApp;
   const showRoleTourMenu = useRoleTourMenuVisible(me?.id);
   const isAuthEntry = !me && ['login', 'register', 'join', 'reset', 'activate'].includes(route[0] ?? '');
   const isGuestServiceLogin = !me && !native.isApp && route[0] === 'explore' && !(route.length === 2 && route[1] === 'tech');

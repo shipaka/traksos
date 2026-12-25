@@ -80,14 +80,15 @@ try {
      ]);
      const rect=(selector)=>{const r=document.querySelector(selector)?.getBoundingClientRect();return r&&{x:r.x,y:r.y,w:r.width,h:r.height};};
      return {
-       photo:pick(photo,'::after'),map:pick(map),renderedScenes,
+       photo:pick(photo,'::after'),photoStyle:{w:parseFloat(getComputedStyle(photo,'::after').width),h:parseFloat(getComputedStyle(photo,'::after').height),size:getComputedStyle(photo,'::after').backgroundSize,position:getComputedStyle(photo,'::after').backgroundPosition,transform:getComputedStyle(photo,'::after').transform},map:pick(map),renderedScenes,
        logo:logo?.querySelector('img')?.getAttribute('src')||'',sprite,approvedHero,approvedLogo,
        head:rect('.owner20-top'),hero:rect('.owner20-hero'),
        quick:rect('.owner20-quick'),features:rect('.owner20-features'),
        bottom:rect('.owner20-bottom'),bottomFirst:rect('.owner20-bottom-air'),appBanner:rect('.owner20-bottom-app'),coverage:rect('.owner20-map'),
      };
    });
-   const expectedHero=width>=1281?'owner20-photo-background-approved-retouched.webp':'owner20-artwork-sprite-retouched.webp';
+   const expectedHero='owner20-photo-background-approved-retouched.webp';
+   if(width<=1280 && (Math.abs(art.photoStyle.w/art.photoStyle.h-439/324)>.02 || Math.abs(parseFloat(art.photoStyle.size)-349.8861)>.02 || Math.abs(parseFloat(art.photoStyle.position)-49.68095)>.02 || art.photoStyle.transform!=='none'))throw Error(width+': approved photograph is distorted or includes baked side matte '+JSON.stringify(art.photoStyle));
    if(!art.photo.includes(expectedHero) ||
       !art.map.includes('owner20-artwork-sprite-retouched.webp') ||
       !art.logo.includes('traksos-brand-logo-approved-618.png') ||
@@ -500,7 +501,7 @@ try {
   const page=await ctx.newPage();const errors=[];page.on('pageerror',error=>errors.push(error.message));
   try{
    await page.goto(BASE+'/#/',{waitUntil:'domcontentloaded'});
-   const home=page.locator(narrow?'#public-home.public-landing':'#public-home.owner20-home');
+   const home=page.locator('#public-home.owner20-home');
    await home.waitFor();const phone=home.locator('.traksos-app-phone');
    await phone.scrollIntoViewIfNeeded();
    const result=await home.evaluate(async root=>{
@@ -514,7 +515,7 @@ try {
       const match=(node.getAttribute(attr)||'').match(/^url\(#(.+)\)$/);return !match||local.has(match[1]);
      }));
     });
-    const main=document.querySelector('main.public-landing'),footer=document.querySelector('.site-footer'),dock=document.querySelector('.trakbot-dock');
+    const main=document.querySelector('main.owner20-home'),footer=document.querySelector('.site-footer'),dock=document.querySelector('.trakbot-dock');
     const rect=node=>node.getBoundingClientRect();
     const inside=(a,b)=>a.left>=b.left-1&&a.right<=b.right+1&&a.top>=b.top-1&&a.bottom<=b.bottom+1;
     const cardBodies=[...root.querySelectorAll('.owner20-feature,.owner20-quick>a')].every(card=>
@@ -528,12 +529,12 @@ try {
       cols:cols('.owner20-features'),quickCols:cols('.owner20-quick'),
       mainPadding:main?parseFloat(getComputedStyle(main).paddingBottom):null,footerPadding:parseFloat(getComputedStyle(footer).paddingBottom),
       dockMargin:parseFloat(getComputedStyle(dock).marginBottom),dockPosition:getComputedStyle(dock).position,
-      mapLinkColor:root.querySelector('.public-map-open-link')?getComputedStyle(root.querySelector('.public-map-open-link')).color:null};
+      mapLinkColor:root.querySelector('.owner20-map-footer-open')?getComputedStyle(root.querySelector('.owner20-map-footer-open')).color:null};
    });
    if(result.scroll>result.client+1||!result.screenFits||result.phoneWidth<178||result.icons!==4||result.iconSize<24||
       !result.images||!result.ownReferences||!result.uniqueIds||!result.cardBodies||!result.labels||errors.length)
      throw Error(width+': guest responsive layout, phone or SVG references regressed '+JSON.stringify(result));
-   if(narrow&&(result.mainPadding!==24||result.footerPadding!==16||result.dockMargin!==16||result.mapLinkColor!=='rgb(131, 216, 237)'))
+   if(narrow&&(result.mainPadding!==24||result.footerPadding!==18||result.dockMargin!==16||result.mapLinkColor!=='rgb(255, 153, 77)'||result.cols!==1||result.quickCols!==1))
      throw Error(width+': obsolete guest bottom reserve or map link returned '+JSON.stringify(result));
    if(!narrow){
      const columns=width<1040?2:width<1200?3:5;

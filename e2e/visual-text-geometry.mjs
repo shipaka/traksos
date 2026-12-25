@@ -65,11 +65,7 @@ try{
    const guest=await browser.newContext({viewport:{width,height:900},locale:'ru-RU'});
    const publicPage=await guest.newPage();
    await publicPage.goto(BASE+'/#/',{waitUntil:'domcontentloaded'});
-   if(width<900){
-     await publicPage.locator('.public-service-tile').first().waitFor();
-     const pub=await cssAudit(publicPage,'.public-landing .public-service-tile',width);
-     assert(pub.count===6&&pub.issues.length===0,width+'px public layout: '+JSON.stringify(pub));
-   }else{
+   {
      const quick=publicPage.locator('.owner20-home .owner20-quick>a');
      await quick.first().waitFor();
      assert(await quick.count()===5,'Expected five approved desktop shortcuts');

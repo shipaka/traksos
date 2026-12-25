@@ -55,62 +55,27 @@ async function run([width,height,mobile,native=false]){
    assert.ok(await entry.getByRole('link',{name:'Войти',exact:true}).isVisible());
    assert.equal(await page.getByRole('button',{name:'Посмотреть услуги',exact:true}).count(),0);
    checks.push('native welcome retains its original entry actions (bridge stub)');
-  }else if(width<900){
-   const hero=page.locator('.public-brand-hero'), action=hero.getByRole('button',{name:'Посмотреть услуги',exact:true});
-   const header=page.locator('.guest-header-actions');
-   const services=page.locator('#public-services');
-   await action.waitFor();assert.equal(await hero.locator('.public-actions :is(a,button)').count(),1);
-   assert.ok(await action.evaluate(e=>e.getBoundingClientRect().width>=e.parentElement.getBoundingClientRect().width-2));
-   assert.ok(await header.locator('a[href="#/login"]').isVisible()&&await header.locator('a[href="#/register"]').isVisible());
-   assert.equal(await page.getByRole('link',{name:'Помощь на дороге',exact:true}).first().isVisible(),true);
-   if(shots)await page.screenshot({path:resolve(shots,'home-'+id+'.png')});
-   await action.press('Enter');
-   assert.equal(new URL(page.url()).hash,'#/');
-   assert.equal(await services.evaluate(e=>document.activeElement===e),true);
-   const mainTiles=services.locator('a.public-service-tile');
-   await page.keyboard.press('Tab');
-   assert.equal(await mainTiles.first().evaluate(e=>e===document.activeElement),true);
-   assert.ok(await mainTiles.first().evaluate(e=>{
-    const r=e.getBoundingClientRect();return e.contains(document.elementFromPoint(r.left+r.width/2,(r.top+r.bottom)/2));
-   }),'service after reveal is not reachable in viewport');
-   if(shots)await page.screenshot({path:resolve(shots,'services-'+id+'.png')});
-   checks.push('hero one CTA, header auth, SOS and keyboard focus');
-   const frame=hero.locator('.public-hero-visual');
-   const next=hero.getByRole('button',{name:'Следующее фото',exact:true});
-   const dots=hero.locator('button.public-hero-dot');
-   const geom=x=>x.evaluate(e=>[e.offsetLeft,e.offsetTop,e.offsetWidth,e.offsetHeight]);
-   const startGeometry=await geom(next);
-   const bg=()=>frame.evaluate(e=>getComputedStyle(e).backgroundImage);
-   const original=await bg();
-   assert.match(original,/tracksos-approved-hero-owner-20261119-retouched/);
-   await next.press('Enter');
-   await hero.getByRole('heading',{name:/Эвакуация грузовиков/}).waitFor();
-   assert.match(await bg(),/traksos-service-scenes-desktop-hq/);
-   const towPosition=await frame.evaluate(e=>getComputedStyle(e).backgroundPositionX);
-   assert.deepEqual(await geom(next),startGeometry);
-   await dots.nth(2).press('Enter');
-   const link=hero.getByRole('button',{name:'Узнать о СТО',exact:true});await link.waitFor();
-   const stoPosition=await frame.evaluate(e=>getComputedStyle(e).backgroundPositionX);
-   assert.notEqual(towPosition,stoPosition);
-   assert.deepEqual(await geom(next),startGeometry);
-   for(const dot of await dots.all()){const box=await dot.boundingBox();assert.ok(box.width>=24&&box.height>=24);}
-   checks.push('approved different slides and controls retain placement');
-   await link.press('Enter');
-   await page.waitForURL(base+'/#/explore/sto');
-   checks.push('specific service context retained');
-   await start();
-   await header.getByRole('link',{name:'Зарегистрироваться',exact:true}).press('Enter');
-   await page.getByRole('heading',{name:'Регистрация в TrakSOS'}).waitFor();
-   assert.ok(await page.getByRole('button',{name:'Водитель автопарка',exact:true}).isVisible());
-   await start();
-   await header.getByRole('link',{name:'Войти',exact:true}).press('Enter');
-   await page.getByRole('heading',{name:'Вход по номеру телефона'}).waitFor();
-   checks.push('browser header opens real registration and login');
-  } else {
+  }else {
    const home=page.locator('.owner20-home');await home.waitFor();
    const menu=home.locator('.owner20-services-menu');
    const compact=home.locator('.owner20-compact-menu');
-   if(width<=1150){
+   assert.equal(await page.locator('main.public-landing').count(),0);
+   assert.equal(await home.locator('.owner20-hero-links a[href="#/login"], .owner20-hero-links a[href="#/register"], .owner20-hero-links a[href="#/explore/guide"]').count(),0);
+   assert.equal(await home.getByRole('button',{name:'Следующее фото',exact:true}).count(),0);
+   const asset=await home.locator('.owner20-photo').evaluate(e=>{
+    return ['', '::before','::after'].map(p=>getComputedStyle(e,p||null).backgroundImage).join(' ');
+   });
+   assert.match(asset,/owner20-photo-background-approved-retouched\.webp/);
+   if(width<900){
+    const header=home.locator('.owner20-top'), sos=home.locator('.owner20-alert[href="#/explore/sos"]');
+    assert.ok(await header.locator('a[href="#/login"].owner20-signin').isVisible()&&await header.locator('a[href="#/register"].owner20-mobile-register').isVisible());
+    assert.ok(await sos.isVisible());
+    if(width<=390&&height>=568)assert.ok(await sos.evaluate(e=>{
+     const r=e.getBoundingClientRect();return r.height>=44&&r.top>=0&&r.bottom<=innerHeight&&e.contains(document.elementFromPoint(r.left+r.width/2,(r.top+r.bottom)/2));
+    }),'SOS absent or covered on the first screen');
+    checks.push('shared browser hero, header auth and SOS');
+   }
+   if(await compact.isVisible()){
     await compact.locator('summary').press('Enter');
     const control=compact.getByRole('button',{name:'Сервисы',exact:true});
     await control.waitFor();
@@ -142,6 +107,22 @@ async function run([width,height,mobile,native=false]){
     await page.getByRole('heading',{name:'ТехБаза TrakSOS',exact:true}).waitFor();
     await start();await home.waitFor();
     checks.push('full menu routes to TechBase and inspection without duplication');
+   }
+   if(width<900){
+    await start();await home.waitFor();
+    await home.locator('.owner20-quick>a[href="#/explore/sto"]').press('Enter');
+    await page.waitForURL(base+'/#/explore/sto');
+    await page.getByRole('dialog',{name:'Вход по номеру телефона'}).getByText('Вы выбрали: СТО и ремонт',{exact:true}).waitFor();
+    checks.push('specific service context retained');
+    await start();await home.waitFor();
+    await home.locator('.owner20-mobile-register').press('Enter');
+    await page.getByRole('heading',{name:'Регистрация в TrakSOS'}).waitFor();
+    assert.ok(await page.getByRole('button',{name:'Водитель автопарка',exact:true}).isVisible());
+    await start();await home.waitFor();
+    await home.locator('.owner20-signin').press('Enter');
+    await page.getByRole('heading',{name:'Вход по номеру телефона'}).waitFor();
+    await start();await home.waitFor();
+    checks.push('browser header opens real registration and login');
    }
    const region=home.locator('.owner20-region');
    await region.locator('summary').press('Enter');
