@@ -456,6 +456,91 @@ def reveal_s6_engine():
     raise RuntimeError("Unable to reveal disabled first Scania block")
 
 
+SAE_ROUTE_LABEL = "Scania · SAE J1939 отдельно"
+SAE_ROUTE_NOTE = ("Фирменное чтение и SAE J1939 независимы. Для SAE выберите только "
+                  "подтверждённый по документации маршрут; фирменный профиль не переносится.")
+SAE_EXPERIMENT_NOTE = "SAE J1939 · эксперимент. Подтвердите схему и кабель; ответы ЭБУ пока не проверены."
+
+
+def sae_route_action(root, *, scania_context=False):
+    """Reveal the offline Scania SAE control AND its following note, not a
+    clipped semantic label at the bottom of the Android 35 viewport."""
+    view = s6_block_view(root)
+    if view is None:
+        return None
+    _, box, nodes = view
+    left, top, right, bottom = box
+    inset = max(4, (bottom-top)//30)
+    routes = [n for n in nodes if n.get("text") == SAE_ROUTE_LABEL]
+    notes = [n for n in nodes if n.get("text") == SAE_ROUTE_NOTE]
+    warnings = [n for n in nodes if n.get("text") == SAE_EXPERIMENT_NOTE]
+    if len(routes)>1 or len(notes)>1 or len(warnings)>1:
+        return None
+    if not routes:
+        # These notes are shared by manufacturers. Require an exact Scania
+        # summary now or a previously validated Scania anchor in this same
+        # bounded reveal; a generic note alone must never start scrolling.
+        if not scania_context and not any(n.get("text")=="Scania · G · 2011" for n in nodes):
+            return None
+        if notes:
+            return s6_step(box, reverse=True)
+        return s6_step(box) if warnings else None
+    if exact_clickable_enabled(root, SAE_ROUTE_LABEL) is not False:
+        return None
+    label = routes[0]
+    owners = {child:parent for parent in root.iter("node") for child in parent}
+    card = owners.get(label)
+    while card is not None and card.get("package") == PACKAGE and card.get("clickable") != "true":
+        card = owners.get(card)
+    card_box = bounds(card) if card is not None and card.get("package") == PACKAGE else None
+    label_box = bounds(label)
+    if not card_box or not label_box:
+        return None
+    if any(b[0]<left or b[2]>right for b in (card_box,label_box)):
+        return None
+    card_high = card_box[1]<top+inset or label_box[1]<top+inset
+    card_low = card_box[3]>bottom-inset or label_box[3]>bottom-inset
+    if not notes:
+        # A clipped/low card followed by the note is a known ordered
+        # target. A high isolated card with no following note is ambiguous.
+        return s6_step(box) if not card_high and (card_low or card_box[3]>(top+bottom)//2) else None
+    note_box = bounds(notes[0])
+    if not note_box or note_box[0]<left or note_box[2]>right or note_box[1]<card_box[3]:
+        return None
+    high = card_high or note_box[1]<top+inset
+    low = card_low or note_box[3]>bottom-inset
+    if high and low:
+        return None
+    if high or low:
+        return s6_step(box, reverse=high)
+    return ("ready",)
+
+
+def reveal_sae_route_note():
+    scania_context = False
+    for attempt in range(10):
+        root, raw = hierarchy()
+        action = sae_route_action(root, scania_context=scania_context)
+        if action and action[0] == "ready":
+            return root, raw
+        if action is None:
+            scania_context = False
+            # Brief Compose transition is allowed, but never a gesture
+            # without a positively identified offline route/anchor.
+            if attempt < 2:
+                time.sleep(.5)
+                continue
+            raise RuntimeError("Offline Scania SAE route and note not safely identifiable")
+        # A non-None action is tied to a validated exact current or earlier
+        # Scania anchor in this reveal. It never authorizes tapping.
+        scania_context = True
+        if attempt < 9:
+            _,x,start,end = action
+            adb("shell","input","swipe",str(x),str(start),str(x),str(end),"650")
+            time.sleep(.5)
+    raise RuntimeError("Unable to fully reveal Scania SAE route and independence note")
+
+
 def tap(label, *, exact=False):
     root, _ = reveal(label, exact=exact)
     if exact:
@@ -599,8 +684,12 @@ def assert_screen_contract(root, name, *, forbidden=(), exact_labels=(), enabled
             raise RuntimeError(f"Missing unique enabled action {label!r} in {name}")
 
 
-def save(output, name, *expected, forbidden=(), exact_labels=(), enabled_actions=()):
-    root, raw = wait_for(*expected)
+def save(output, name, *expected, forbidden=(), exact_labels=(), enabled_actions=(), reveal_contract=None):
+    # The optional contract returns the same fresh, fully visible hierarchy
+    # that satisfied its viewport checks. Do not reacquire a clipped label.
+    root, raw = reveal_contract() if reveal_contract else wait_for(*expected)
+    if not all(word in labels(root) for word in expected):
+        raise RuntimeError(f"Missing screen labels {expected!r} in {name}")
     assert_screen_contract(root,name,forbidden=forbidden,exact_labels=exact_labels,enabled_actions=enabled_actions)
     png = adb("exec-out", "screencap", "-p")
     if not png.startswith(b"\x89PNG\r\n\x1a\n"):
@@ -777,8 +866,8 @@ def main():
         reveal("Читать машину", exact=True)
         completed.append(save(output, "11-sae-scania-g-exact", "Scania · G · 2011", "Читать машину",
                               exact_labels=("Scania · G · 2011",), enabled_actions=("2011", "Читать машину")))
-        reveal("Scania · SAE J1939 отдельно")
-        completed.append(save(output, "11-sae-scania-g-route", "Scania · SAE J1939 отдельно", "Фирменное чтение и SAE J1939 независимы"))
+        completed.append(save(output, "11-sae-scania-g-route", SAE_ROUTE_LABEL, "Фирменное чтение и SAE J1939 независимы",
+                              exact_labels=(SAE_ROUTE_LABEL, SAE_ROUTE_NOTE), reveal_contract=reveal_sae_route_note))
         back()
         wait_for("Выбрать машину")
         tap("Выбрать машину")
