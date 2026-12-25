@@ -290,6 +290,172 @@ def reveal_quick_truck_search(*, click=False):
     raise RuntimeError("Unable to reveal vehicle quick-search action")
 
 
+
+S6_INDEX = "Отдельные блоки · 27"
+S6_ENGINE = "Двигатель EMS S6 · 00"
+# Same display order as ScaniaS6.addresses()/candidateTitle(), not a route table.
+# This is a visual-only contract, used only after selecting Scania G 2011.
+S6_BLOCK_LABELS = (
+    S6_ENGINE, "Тормоза EBS · 0B", "Приборы · 17", "Задняя подвеска · 2F",
+    "Обработка воздуха APS · 30", "Видимость · 1E", "Координатор COO · 27",
+) + tuple("По каталогу · "+name+" · "+address for name,address in (
+    ("Коробка GMS OPC4 / OPC5","03"), ("Замедлитель GMS RET","10"),
+    ("Климат ACC","19"), ("LAS / LAS2","1D"), ("BCS","21"), ("AHS CTS","28"),
+    ("DIS2","2A"), ("AUSM1","2C"), ("BWS","2E"), ("AHS ATA","44"),
+    ("AHS WTA","45"), ("CSS","64"), ("Полный привод AWD","04"),
+    ("OCS Euro 6","01"), ("Коробка GMS TMS","DC"), ("BWE BCI","E6"),
+    ("FLC","E8"), ("MGU","F0"), ("BMU5","F3"), ("RTI","FB"),
+))
+
+
+def s6_block_view(root):
+    """Fail closed on a different screen, active adapter or foreign overlay."""
+    if any(n.get("package") != PACKAGE for n in root.findall("node")):
+        return None
+    own = [n for n in root.iter("node") if n.get("package") == PACKAGE and point(n)]
+    texts = {n.get("text", "") for n in own}
+    if not {"Нужно разрешение", "Autocom / Delphi · нет связи", "Связь не подтверждена"} <= texts:
+        return None
+    summaries = [n.get("text", "") for n in own
+                 if re.fullmatch(r"[^·]+ · [^·]+ · [0-9]{4}", n.get("text", ""))]
+    if summaries and summaries != ["Scania · G · 2011"]:
+        return None
+    selected = largest_app_scroll_viewport(root)
+    if not selected:
+        return None
+    viewport, box = selected
+    left, top, right, bottom = box
+    if bottom-top < 24 or right-left < 24:
+        return None
+    if any(n.get("package") != PACKAGE and point(n) for n in viewport.iter("node")):
+        return None
+    nodes = [n for n in viewport.iter("node") if n.get("package") == PACKAGE and point(n)]
+    return viewport, box, nodes
+
+
+def s6_step(box, reverse=False):
+    left, top, right, bottom = box
+    span = bottom-top
+    center = (top+bottom)//2
+    step = max(4, span*22//100)
+    start, end = center+step//2, center-step//2
+    return ("swipe", (left+right)//2, end if reverse else start, start if reverse else end)
+
+
+def s6_disclosure_state(root, nodes):
+    matches = [n for n in nodes if n.get("text") == S6_INDEX]
+    if len(matches) != 1 or exact_clickable_enabled(root,S6_INDEX) is not True:
+        return None
+    label = matches[0]
+    owners = {child:parent for parent in root.iter("node") for child in parent}
+    card = owners.get(label)
+    while card is not None and card.get("package") == PACKAGE and card.get("clickable") != "true":
+        card = owners.get(card)
+    if card is None or card.get("package") != PACKAGE:
+        return None
+    symbols = [n.get("text") for n in card.iter("node") if n.get("package") == PACKAGE
+               and n.get("text") in ("+", "−") and point(n)]
+    if len(symbols) != 1:
+        return None
+    return label, symbols[0]
+
+
+def s6_index_action(root):
+    """Fully reveal the collapsed disclosure before opening it."""
+    view = s6_block_view(root)
+    if view is None:
+        return None
+    _, box, nodes = view
+    state = s6_disclosure_state(root,nodes)
+    if state is None or state[1] != "+":
+        return None
+    label = state[0]
+    if any(n.get("text") in S6_BLOCK_LABELS for n in nodes):
+        return None
+    _, top, _, bottom = box
+    _, y1, _, y2 = bounds(label)
+    inset = max(4,(bottom-top)//30)
+    if y1 < top+inset or y2 > bottom-inset:
+        return s6_step(box, reverse=y1 < top+inset)
+    pos = exact_action_point(root,S6_INDEX)
+    return ("tap",*pos) if pos else None
+
+
+def s6_engine_action(root):
+    """Find the real disabled first block using the ordered offline list.
+    Long generic swipes can overshoot it and reach the last seven cards.
+    """
+    view = s6_block_view(root)
+    if view is None:
+        return None
+    _, box, nodes = view
+    if any(n.get("text","").startswith("По каталогу · ") and n.get("text") not in S6_BLOCK_LABELS for n in nodes):
+        return None
+    cards = [n for n in nodes if n.get("text") in S6_BLOCK_LABELS]
+    # Recognized titles must be unique, in original vertical display order,
+    # and actually disabled. Child text can be enabled although its card is not.
+    indices = [S6_BLOCK_LABELS.index(n.get("text")) for n in cards]
+    if indices != sorted(set(indices)) or any(
+        exact_clickable_enabled(root,n.get("text")) is not False for n in cards
+    ):
+        return None
+    ys = [bounds(n)[1] for n in cards]
+    if ys != sorted(set(ys)):
+        return None
+    state = s6_disclosure_state(root,nodes)
+    if state is not None and state[1] != "−":
+        return None
+    if cards and indices[0] == 0:
+        _, top, _, bottom = box
+        _, y1, _, y2 = bounds(cards[0])
+        inset = max(4,(bottom-top)//30)
+        if y1 < top+inset or y2 > bottom-inset:
+            return s6_step(box, reverse=y1 < top+inset)
+        return ("ready",)
+    if cards:
+        # At least one exact later disabled S6 card proves the first is above.
+        return s6_step(box, reverse=True)
+    if state is not None and state[1] == "−":
+        return s6_step(box)
+    return None
+
+
+def open_s6_block_index():
+    for attempt in range(5):
+        root,_ = hierarchy()
+        action = s6_index_action(root)
+        if action is None:
+            raise RuntimeError("Scania block index not safely actionable")
+        if action[0] == "tap":
+            adb("shell","input","tap",str(action[1]),str(action[2]))
+            return
+        if attempt < 4:
+            _,x,start,end = action
+            adb("shell","input","swipe",str(x),str(start),str(x),str(end),"650")
+            time.sleep(.5)
+    raise RuntimeError("Unable to fully reveal Scania block index")
+
+
+def reveal_s6_engine():
+    for attempt in range(33):
+        root,raw = hierarchy()
+        action = s6_engine_action(root)
+        if action and action[0] == "ready":
+            return root,raw
+        if action is None:
+            # One tap can briefly precede Compose recomposition. Wait without
+            # any gesture; later mismatches fail closed, not blind-scroll.
+            if attempt < 3:
+                time.sleep(.5)
+                continue
+            raise RuntimeError("Expanded offline Scania block list not safely identifiable")
+        if attempt < 32:
+            _,x,start,end = action
+            adb("shell","input","swipe",str(x),str(start),str(x),str(end),"650")
+            time.sleep(.5)
+    raise RuntimeError("Unable to reveal disabled first Scania block")
+
+
 def tap(label, *, exact=False):
     root, _ = reveal(label, exact=exact)
     if exact:
@@ -586,8 +752,8 @@ def main():
         reveal("Отдельные блоки · 27",exact=True)
         completed.append(save(output,"11-oem-block-index-compact","Отдельные блоки · 27",
                               forbidden=("Двигатель EMS S6 · 00",),enabled_actions=("Отдельные блоки · 27",)))
-        tap("Отдельные блоки · 27",exact=True)
-        reveal("Двигатель EMS S6 · 00")
+        open_s6_block_index()
+        reveal_s6_engine()
         root,_=wait_for("Двигатель EMS S6 · 00")
         if exact_clickable_enabled(root,"Двигатель EMS S6 · 00") is not False:
             raise RuntimeError("Offline OEM block must remain disabled even when index is open")
