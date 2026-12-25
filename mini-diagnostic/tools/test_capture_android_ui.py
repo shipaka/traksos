@@ -339,3 +339,52 @@ class VehicleVariantResolutionTest(unittest.TestCase):
                 ui.choose_vehicle_variant_if_shown("Hyundai","HD78","2023")
         self.assertEqual(adb.call_count,4)
         tap.assert_not_called()
+
+
+    def clipped_year(self, *, make="Hyundai", model="HD78", year="2023", pkg=ui.PACKAGE,
+                     year_enabled=True, brand_enabled=True, model_enabled=True, duplicate=False,
+                     heading=True, bad_order=False, wrong_summary=False, year_high=False):
+        # Main push 6854400c Android35 failure: no summary and year clipped.
+        def field(text, y, enabled):
+            return (f'<node package="{pkg}" enabled="{str(enabled).lower()}" clickable="true" bounds="[48,{y}][1032,{min(y+144,1653)}]">'
+                    f'<node package="{pkg}" text="{text}" bounds="[491,{y+42}][589,{min(y+102,1650)}]"/></node>')
+        raw=(f'<hierarchy><node package="{pkg}" scrollable="true" bounds="[0,276][1080,1650]">'
+             f'<node package="{pkg}" text="1. Марка грузовика" bounds="[90,501][561,573]"/>' +field(make,597,brand_enabled)+
+             f'<node package="{pkg}" text="2. Серия / модель" bounds="[90,765][521,837]"/>'+field(model,861,model_enabled))
+        if heading:
+            raw+=f'<node package="{pkg}" text="3. Год выпуска" bounds="[48,1077][409,1149]"/>'
+        raw+=f'<node package="{pkg}" text="Выберите год и нажмите «Читать машину»." bounds="[48,1179][1032,1323]"/>'
+        raw+=field(year, 900 if bad_order else 1130 if year_high else 1575, year_enabled)
+        if duplicate:raw+=field(model,850,model_enabled)
+        if wrong_summary:raw+=f'<node package="{pkg}" text="Hyundai · HD65 · 2023" bounds="[48,1622][478,1650]"/>'
+        raw+='</node></hierarchy>'
+        return ET.fromstring(raw),raw.encode()
+
+    def test_exact_clipped_year_scrolls_to_summary_then_read(self):
+        expected="Hyundai · HD78 · 2023"
+        states=[self.clipped_year(),self.below_fold(),self.tree(expected)]
+        self.assertEqual(ui.selected_vehicle_action(states[0][0],expected,"2023"),("swipe",540,1114,812))
+        with patch.object(ui,"hierarchy",side_effect=states),patch.object(ui,"adb") as adb, \
+             patch.object(ui.time,"sleep"),patch.object(ui,"tap") as tap:
+            ui.choose_vehicle_variant_if_shown("Hyundai","HD78","2023")
+        self.assertEqual(adb.call_args_list,[call("shell","input","swipe","540","1114","540","812","650")]*2)
+        tap.assert_not_called()
+        for tree,_ in states[:2]:
+            with self.assertRaises(RuntimeError):
+                ui.assert_screen_contract(tree,"read",exact_labels=(expected,),enabled_actions=("2023","Читать машину"))
+        ui.assert_screen_contract(states[2][0],"read",exact_labels=(expected,),enabled_actions=("2023","Читать машину"))
+
+    def test_no_summary_requires_exact_controls_order_and_no_conflict(self):
+        expected="Hyundai · HD78 · 2023"
+        cases=(self.clipped_year(make="MAN"),self.clipped_year(model="HD65"),self.clipped_year(year="2022"),
+               self.clipped_year(pkg="android"),self.clipped_year(year_enabled=False),
+               self.clipped_year(brand_enabled=False),self.clipped_year(model_enabled=False),self.clipped_year(duplicate=True),
+               self.clipped_year(heading=False),self.clipped_year(bad_order=True),self.clipped_year(year_high=True),
+               self.clipped_year(wrong_summary=True))
+        for state in cases:
+            self.assertIsNone(ui.selected_vehicle_action(state[0],expected,"2023"))
+            with patch.object(ui,"hierarchy",return_value=state),patch.object(ui,"adb") as adb, \
+                 patch.object(ui.time,"monotonic",side_effect=[0,0,36]),patch.object(ui.time,"sleep"),patch.object(ui,"tap") as tap:
+                with self.assertRaisesRegex(RuntimeError,"did not resolve"):
+                    ui.choose_vehicle_variant_if_shown("Hyundai","HD78","2023")
+                adb.assert_not_called();tap.assert_not_called()

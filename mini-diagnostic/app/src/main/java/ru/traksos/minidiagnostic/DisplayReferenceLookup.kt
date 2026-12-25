@@ -69,7 +69,7 @@ object DisplayReferenceLookup {
         if(edition==DisplayReferenceEdition.KNORR_G2_EXAMPLE) return KnorrG2ExampleReference.lookup(s)
         if(edition==DisplayReferenceEdition.KNORR_TEBS4) {
             val r=KnorrTebs4Reference.lookup(s) ?: return null
-            return DisplayLookup(r.first,r.second,KnorrTebs4Reference.SOURCE,true)
+            return DisplayLookup(r.first,r.second,KnorrTebs4Reference.sourceFor(s),true)
         }
         if(edition==DisplayReferenceEdition.HALDEX_MODAL_MODULAR) {
             val r=HaldexModalReference.lookup(s) ?: return null

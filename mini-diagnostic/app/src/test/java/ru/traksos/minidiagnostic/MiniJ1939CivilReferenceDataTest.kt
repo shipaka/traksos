@@ -14,7 +14,13 @@ class MiniJ1939CivilReferenceDataTest {
             assertEquals(" · SAE: справка",MiniJ1939CivilReference.selectionNote(make,model))
             assertTrue(MiniJ1939CivilReference.text(make,model).contains("не подтверждает подключение"))
         }
-        assertEquals(73,MiniJ1939CivilReference.entries.size)
+        assertEquals(81,MiniJ1939CivilReference.entries.size)
+        val liebherr=MiniJ1939CivilReference.entries.filter{it.make=="КамАЗ" &&
+            (it.sources.any{url->url.contains("liebherr-diesel-engines-for-kamaz.pdf")} ||
+                it.sources.any{url->url.contains("elektricheskaya-skhema-KAMAZ-54901.pdf")})}
+        assertEquals(2,liebherr.size)
+        assertTrue(liebherr.all{it.models.toSet()==setOf("54901","К5") && it.limitation.contains("DM1/DM2")})
+        assertFalse(MiniJ1939CivilReference.additions.any{it.maker=="Liebherr"})
         assertTrue(MiniJ1939CivilReference.entries.all{it.sources.isNotEmpty() &&
             it.sources.all{url->url.startsWith("https://")} && it.limitation.isNotBlank()})
     }
@@ -106,4 +112,28 @@ class MiniJ1939CivilReferenceDataTest {
         assertTrue(MiniJ1939CivilReference.forModel("Other","NQR").isEmpty())
     }
 
+    @Test fun isuzuFgExactDlcEvidenceRemainsReferenceOnly() {
+        val fg = MiniJ1939CivilReference.forModel("Isuzu","Forward")
+        val verified = fg.filter { it.finding.contains("FU23 H6/L14") }
+        assertEquals(3, verified.size)
+        assertEquals(2, verified.count { it.configuration.startsWith("4HK1") })
+        assertEquals(1, verified.count { it.configuration.startsWith("6HK1") })
+        assertTrue(verified.all { it.finding.contains("FB24 H58/L78") &&
+            it.period.contains("не MY") && it.limitation.contains("DM1/DM2") &&
+            it.limitation.contains("скорость") })
+        assertEquals(3, MiniJ1939CivilReference.forModel("Isuzu","F series").count {
+            it.finding.contains("FU23 H6/L14") })
+        assertFalse(MiniJ1939CivilReference.text("Isuzu","Elf").contains("FU23 H6/L14"))
+        assertTrue(MiniJ1939CivilReference.text("Isuzu","Elf").contains("J1939 A94 H/A72 L"))
+        assertTrue(MiniJ1939CivilReference.text("Isuzu","FTR").contains("Allison DOC"))
+        assertTrue(MiniJ1939CivilReference.text("Isuzu","FTR").contains("только США"))
+        assertTrue(MiniJ1939CivilReference.text("Isuzu","Npr").contains("NPR-HD 4HK1"))
+        assertFalse(MiniJ1939CivilReference.text("Isuzu","NQR").contains("NPR-HD 4HK1"))
+        for(model in listOf("Forward","F series","Elf","Npr","FTR")){
+            assertEquals(" · SAE: справка", MiniJ1939CivilReference.selectionNote("Isuzu",model))
+            assertTrue(MiniJ1939CivilReference.text("Isuzu",model).contains("не подтверждает подключение"))
+        }
+        assertTrue(MiniJ1939CivilReference.forModel("Isuzu","FTR EV").isEmpty())
+        assertFalse(MiniJ1939CivilReference.additions.any { it.maker=="Isuzu" })
+    }
 }

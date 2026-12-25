@@ -11,7 +11,7 @@ class LegacyTrailerReferenceExportTest {
         assertEquals(HaldexEarlyReference.count,rows.count{it.family=="trailer:HALDEX_GEN1_2005"})
         assertEquals(KnorrTebs4Reference.count,rows.count{it.family=="trailer:KNORR_TEBS4"})
         assertEquals(VieDisplayReference.count,rows.count{it.family=="trailer:VIE_101"})
-        assertTrue(rows.any{it.family=="trailer:WABCO_E_OEM_EXACT" && it.code=="002/05" && it.format=="display_reference"})
+        assertTrue(rows.any{it.family=="trailer:WABCO_E_OEM_EXACT" && it.code=="002/05" && it.format=="display_reference_partial" && it.description.contains("Противоречие")})
         assertTrue(rows.any{it.family=="trailer:WABCO_E_OEM_EXACT" && it.code=="001/07" && it.format=="display_reference_partial"})
         val excluded=setOf(DisplayReferenceEdition.BENDIX_ADV_SINGLE,DisplayReferenceEdition.BENDIX_ADV_MC2,
             DisplayReferenceEdition.THERMO_KING_ALARMS_NA,DisplayReferenceEdition.CARRIER_ADVANCE_REV_D,

@@ -120,9 +120,39 @@ internal object MiniFamilyHistory {
         }
     }
 
+    /** Replayed scope is transient, never written into the original journal.
+     * Raw records remain observable when the tail is damaged; references
+     * need a strictly parsed connected recording and a closed block. */
+    data class ScaniaArchive(val blocks:List<MiniScanBlock>,val fullyReplayed:Boolean,
+        val clean:Boolean,val safeScope:Boolean,val adapterNoData:Int,
+        val terminal:String,val vehicle:String,val connected:Boolean){
+        fun reference(row:MiniScanBlock):String? =
+            row.oemReference.takeIf{safeScope && row.responded && row.complete}
+        fun display(row:MiniScanBlock,raw:String)=miniOemCodeDisplay(raw,reference(row))
+    }
+    private fun replayScania(record:Recording,log:String):ScaniaArchive{
+        val events=mutableListOf<String>()
+        val reply=MiniScaniaRead.read(record.target,{record.next(it)},{events.add(it)}){_,_->}
+        val replayed="S6_INTERRUPTED" !in events && events.any{it=="S6_COMPLETE" || it=="S6_PARTIAL"}
+        val safe=record.connected && record.valid && log.endsWith("\n") &&
+            record.terminal in setOf("SPP_CONNECTED","SPP_NO_ECU_DATA","FAILED","CANCELLED")
+        val clean=safe && record.terminal=="SPP_CONNECTED" && replayed && record.consumed
+        val noData=events.count{it.endsWith("_ADAPTER_NO_DATA_255")}
+        val complete=clean || (safe && record.terminal=="SPP_NO_ECU_DATA" && record.consumed &&
+            replayed && reply.outcome==MiniBenchOutcome.SPP_NO_ECU_DATA)
+        return ScaniaArchive(reply.blocks,complete,clean,safe,noData,record.terminal,record.vehicle,record.connected)
+    }
+    fun scania(log:String):ScaniaArchive? {
+        val lines=log.removeSuffix("\n").lineSequence().iterator()
+        if(!lines.hasNext() || header.matchEntire(lines.next())?.groupValues?.get(1)!="scaniaS6")return null
+        val record=Recording("scaniaS6")
+        runCatching { record.read(lines) }
+        return replayScania(record,log)
+    }
+
     fun rows(log:String):List<String>{
         val lines=log.removeSuffix("\n").lineSequence().iterator()
-        val mode=header.matchEntire(lines.next())?.groupValues?.get(1)
+        val mode=(if(lines.hasNext())header.matchEntire(lines.next())?.groupValues?.get(1) else null)
             ?: return listOf("Некорректная запись","Ожидался один сеанс.")
         val record=Recording(mode)
         runCatching { record.read(lines) }
@@ -159,33 +189,21 @@ internal object MiniFamilyHistory {
         val output=mutableListOf<String>()
         val name=if(mode=="scaniaS6")"Scania" else "Knorr TEBS"
         val complete=if(mode=="scaniaS6"){
-            val blocks=mutableListOf<Triple<String,List<String>?,Boolean>>()
-            val noData=mutableSetOf<String>()
-            val closed=mutableSetOf<String>()
-            val replayed=runCatching {
-                ScaniaS6.scan(record.target,{record.next(it)},object:ScaniaS6.Progress{
-                    override fun starting(address:String){}
-                    override fun noData(address:String){noData.add(address)}
-                    override fun closed(address:String){closed.add(address)}
-                }){id,title,codes,identified->
-                    blocks.add(Triple(if(title.startsWith("ЭБУ "))title else "$id · $title",codes,identified))
-                }
-            }.isSuccess
-            // The older app stopped after seven addresses. Retain its codes
-            // even if the current reader expects more routes.
-            val done=clean && replayed && record.consumed
-            for((label,codes,identified) in blocks){
+            val archive=replayScania(record,log)
+            for(row in archive.blocks){
+                val id=row.id.removePrefix("S6_")
+                val label=if(row.title.startsWith("ЭБУ "))row.title else "$id · "+row.title
                 val note=when{
-                    !identified -> "Идентификация не подтверждена"
-                    codes==null -> "Список не прочитан"
-                    codes.isNotEmpty() -> codes.joinToString()
-                    done -> "Получен пустой список"
+                    !row.responded -> "Идентификация не подтверждена"
+                    row.codes.isNotEmpty() -> row.codes.joinToString("\n\n"){archive.display(row,it)}
+                    !row.complete -> "Список не прочитан"
+                    archive.clean -> "Получен пустой список"
                     else -> "Отсутствие ошибок не подтверждено"
                 }
                 output.add("$label · $note")
             }
-            if(noData.isNotEmpty())output.add("Адаптер вернул *255 · адресов ${noData.size}; данные ЭБУ не получены, это не ноль ошибок.")
-            done || (record.connected && log.endsWith("\n") && record.valid && record.consumed && replayed && record.terminal=="SPP_NO_ECU_DATA" && noData.isNotEmpty() && noData==closed && blocks.size==closed.size)
+            if(archive.adapterNoData>0)output.add("Адаптер вернул *255 · адресов "+archive.adapterNoData+"; данные ЭБУ не получены, это не ноль ошибок.")
+            archive.fullyReplayed
         }else{
             val values=mutableListOf<Int>()
             var variant=false

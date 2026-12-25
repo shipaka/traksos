@@ -11,6 +11,16 @@ internal object MiniJ1939CivilReference {
     private fun e(make:String,models:String,period:String,configuration:String,finding:String,limitation:String,vararg sources:String)=
         Evidence(make,models.split('|'),period,configuration,finding,limitation,sources.toList())
     val entries=listOf(
+        e("КамАЗ","54901|К5","16.01.2018, официальный релиз Liebherr, не MY","Гражданский К5 / КАМАЗ 910.10 (R6, Common Rail)",
+            "Совместно разработано семейство двигателей и ЭБУ разработки Liebherr. Это не означает одну модель ЭБУ во всех К5.",
+            "Точное исполнение ЭБУ, внешний DLC, скорость и SAE DM1/DM2 не установлены; не переносить с D936/D946 или M240.",
+            "https://www.liebherr.com/shared/media/corporate/news/news-2018/01/16/liebherr-diesel-engines-for-kamaz.pdf"),
+        e("КамАЗ","54901|К5","Схема 54901-4000100-20Э3, изменение 20.07.2020; не MY","Гражданский КАМАЗ-54901, A13 10884367 / альтернативный A31 MD1 CE100",
+            "A13: отдельная диагностика OBDII W544/W545 через X210, машинная CAN через Z3 отдельно. A31 Bosch MD1 CE100 также имеет отдельную диагностическую CAN, отличную от связи через Z3.",
+            "X210 промежуточный разъём, не распиновка OBD16. Полярность, конечные контакты, скорость и SAE DM1/DM2 не установлены. Не считать все К5 одинаковыми.",
+            "https://eurospeckam.ru/files/elektricheskaya-skhema-KAMAZ-54901.pdf#page=8",
+            "https://eurospeckam.ru/files/elektricheskaya-skhema-KAMAZ-54901.pdf#page=4",
+            "https://ru.scribd.com/document/1008243749/Elektricheskaya-Skhema-KAMAZ-54901"),
         e("FAW","J6","OEM Jiefang J6 China IV/V, p111/scan119, публикация 2021; не все MY","Гражданские China IV/China V электрические системы J6",
             "Заводская схема указывает диагностический прибор на CAN-сети двигателя; FAW описывает фирменное считывание неисправностей.","Пара, скорость и SAE DM1/DM2 внешнего DLC не доказаны; не переносить с J7 LNG или на все дизельные J6.",
             "https://www.manualslib.com/manual/2584863/Faw-J6-Jiefang-Iv-Series.html?page=119","https://www.manualslib.com/manual/2584863/Faw-J6-Jiefang-Iv-Series.html?page=193"),

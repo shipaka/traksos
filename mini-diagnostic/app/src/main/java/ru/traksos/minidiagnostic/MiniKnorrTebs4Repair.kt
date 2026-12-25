@@ -16,7 +16,10 @@ internal object MiniKnorrTebs4Repair {
         val component=row.first
         var values=emptyList<String>()
         var wiring:String?=null
-        val refs=mutableListOf(table)
+        val refs=if(n in 141..144) mutableListOf(
+            MiniRepairMaterial("ECUtalk TEBS User Guide (EN) · приложение C, стр.127–128",KnorrTebs4Reference.sourceFor(key)),
+            MiniRepairMaterial("ECUtalk TEBS4 3.3 (RU) · приложение C, стр.61",KnorrTebs4Reference.WHEEL_CIRCUIT_RU))
+            else mutableListOf(table)
         val steps=when {
             component.startsWith("Датчик колеса ") || component=="Датчики колёс" -> {
                 refs.add(sensor)
@@ -31,6 +34,7 @@ internal object MiniKnorrTebs4Repair {
                         in 33..36 -> "Проверить состояние датчика, зазор и ротор; специалисту сопоставить скорость распознавания на стенде."
                         in 49..52 -> "Сверить размер шин, тип и число зубьев ротора с документацией; не корректировать параметры для обхода ошибки."
                         in 137..140 -> "Локализовать возможное замыкание на массу отдельно в жгуте и датчике."
+                        in 141..144 -> "При снятом питании проверить целостность цепи и исключить замыкание на плюс. EN допускает оба варианта, RU указывает только замыкание на плюс; по одному коду не выбирать причину."
                         else -> "Сравнить сигналы колёс, проверить механическую установку и электрическую цепь."
                     },"Любое вращение колёс только на оборудованном стенде. Сопротивление датчика этой версией карточки не подтверждено.")
             }

@@ -5,6 +5,10 @@ package ru.traksos.minidiagnostic
 object KnorrTebs4Reference {
     const val SOURCE="https://ru.scribd.com/document/469509271/TEBS4-3-3-Diagnostic-User-Manual-RU"
     const val CROSS_CHECK="https://manualzz.com/doc/27294980/knorr-bremse-tebs-ecutalk-trailer-electronics-user%E2%80%99s-guide"
+    const val WHEEL_CIRCUIT_RU="https://pdfcoffee.com/tebs4-33-diagnostic-user-manual-ru-pdf-free.html"
+    // Appendix C: EN table includes open circuit OR short to battery, while
+    // RU ECUtalk 3.3 Appendix C p.61 only specifies short to battery.
+    private const val wheelCircuit="Обрыв или КЗ на питание (EN); RU указывает только КЗ на питание"
     private val rows=mapOf(
         "1" to ("ЭБУ" to "Внутренний сбой"),
         "2" to ("Конфигурация" to "Ошибка настроек"),
@@ -117,6 +121,10 @@ object KnorrTebs4Reference {
         "138" to ("Датчик колеса SAR" to "КЗ на массу"),
         "139" to ("Датчик колеса SL" to "КЗ на массу"),
         "140" to ("Датчик колеса SR" to "КЗ на массу"),
+        "141" to ("Датчик колеса SAL" to wheelCircuit),
+        "142" to ("Датчик колеса SAR" to wheelCircuit),
+        "143" to ("Датчик колеса SL" to wheelCircuit),
+        "144" to ("Датчик колеса SR" to wheelCircuit),
         "145" to ("ЭБУ" to "Внутренний сбой"),
         "146" to ("ЭБУ" to "Внутренний сбой"),
         "147" to ("Контроль сигналов" to "Недостоверные данные; требуется уточнить причину"),
@@ -133,6 +141,7 @@ object KnorrTebs4Reference {
         "172" to ("AUX 5" to "КЗ на массу")
     )
     fun lookup(code:String):Pair<String,String>?=rows[code]
+    fun sourceFor(code:String):String=if(code in setOf("141","142","143","144")) CROSS_CHECK else SOURCE
     val count get()=rows.size
     internal fun exportKeys()=rows.keys.toList()
 }

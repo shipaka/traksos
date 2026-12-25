@@ -45,6 +45,15 @@ class DemoReportTest {
             assertEquals(listOf(next,first),DemoReportCodec.decode(DemoReportCodec.encode(listOf(next,first))))
         }
     }
+    @Test fun wabcoPartialPairsStayOutOfExactSimulatedFaults(){
+        for(seed in 0..15){
+            val report=DemoReports.make("wabco$seed",1,"zf-tebs-e",electrical,Random(seed))
+            assertTrue(report.faults.size in 2..3)
+            assertEquals(listOf("251/05"),report.faults.filter{it.reference}.map{it.code})
+            assertTrue(report.faults.filterNot{it.reference}.all{it.code.startsWith("DEMO-")})
+            assertFalse(report.faults.any{it.code=="002/05" || it.code=="001/07"})
+        }
+    }
     @Test fun sorlHasItsOwnElectronicTesterExamples() {
         val report=DemoReports.make("sorl",1,"sorl-trailer-abs",electrical,Random(8))
         assertTrue(report.faults.all { it.reference && !it.code.startsWith("DEMO-") })

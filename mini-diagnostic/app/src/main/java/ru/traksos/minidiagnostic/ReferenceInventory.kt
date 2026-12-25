@@ -17,7 +17,7 @@ object ReferenceInventory {
         ReferenceCount("Knorr G2 OEM ECUtalk / TIM examples",KnorrG2ExampleReference.count),
         ReferenceCount("Knorr G2.2 pressure bulletin and TD-2077",KnorrG22PressureReference.count),
         ReferenceCount("Haldex EB+4.0 DIAG++ and WABCO Humbaur reference",ModernDisplayExamples.count),
-        ReferenceCount("WABCO TEBS E explicit OEM pair",WabcoEExactReference.count),
+        ReferenceCount("WABCO TEBS E documented OEM rows (scope partial)",WabcoEExactReference.count),
         ReferenceCount("SORL trailer ABS electronic tester",SorlTrailerTesterReference.count),
         ReferenceCount("Haldex U-ABS Info Centre 2",HaldexUabsReference.count),
     )
