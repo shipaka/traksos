@@ -11,7 +11,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 /** Navigation only. A page is not a read route or permission. */
-internal enum class MiniGuidedPage { MODE, CHOICE, CATALOG, REVIEW, BLOCKS, DETAILS, TRAILER, RESULT }
+internal enum class MiniGuidedPage { MODE, CHOICE, CATALOG, REVIEW, MORE, BLOCKS, DETAILS, TRAILER, RESULT }
 internal fun miniGuidedModes()=listOf(MiniReadBranch.OEM,MiniReadBranch.NETWORK)
 internal fun miniGuidedDirectEntry(from:MiniMobileTab,to:MiniMobileTab,step:MiniMobileStep,advanced:Boolean)=
     from!=to && to==MiniMobileTab.DIAGNOSTICS && step==MiniMobileStep.ADAPTER && !advanced
@@ -25,8 +25,9 @@ internal fun miniGuidedPrevious(page:MiniGuidedPage,kind:VehicleKind)=when(page)
     MiniGuidedPage.CHOICE->MiniGuidedPage.MODE
     MiniGuidedPage.CATALOG,MiniGuidedPage.TRAILER->MiniGuidedPage.CHOICE
     MiniGuidedPage.REVIEW->MiniGuidedPage.CATALOG
-    MiniGuidedPage.BLOCKS,MiniGuidedPage.RESULT->MiniGuidedPage.REVIEW
-    MiniGuidedPage.DETAILS->if(kind==VehicleKind.TRAILER)MiniGuidedPage.TRAILER else MiniGuidedPage.REVIEW
+    MiniGuidedPage.MORE,MiniGuidedPage.RESULT->MiniGuidedPage.REVIEW
+    MiniGuidedPage.BLOCKS->MiniGuidedPage.MORE
+    MiniGuidedPage.DETAILS->if(kind==VehicleKind.TRAILER)MiniGuidedPage.TRAILER else MiniGuidedPage.MORE
 }
 internal fun miniGuidedReadAllowed(branch:MiniReadBranch,vehicle:MiniSelectedRead?):Boolean=
     vehicle!=null && when(branch){
@@ -34,6 +35,54 @@ internal fun miniGuidedReadAllowed(branch:MiniReadBranch,vehicle:MiniSelectedRea
         MiniReadBranch.NETWORK->MiniNetworkCoverageIndex.status(vehicle.make,vehicle.model,vehicle.year)!=MiniNetworkCoverage.UNBOUND
         MiniReadBranch.AUTO->false
     }
+
+/** A foreground, one-use continuation after the user confirmed safety.
+ * Not saved across Activity recreation, not a route or cable permission.
+ * An explicitly picked adapter can replace an earlier pinned address.
+ */
+internal data class MiniGuidedReadTicket(val vehicle:MiniSelectedRead,val branch:MiniReadBranch,
+    val alias:String,val confirmedAtMs:Long,private val pinnedAddress:String?=null){
+    @Volatile private var consumed=false
+    @Synchronized fun consume():Boolean {
+        if(consumed)return false
+        consumed=true
+        return true
+    }
+    fun validScope(current:MiniSelectedRead?,mode:MiniReadBranch,currentAlias:String,now:Long)=
+        !consumed && vehicle==current && branch==mode && alias==currentAlias.trim() &&
+        now-confirmedAtMs in 0L..180_000L && miniGuidedReadAllowed(mode,current)
+    fun accepts(address:String?)=validAddress(address) && (pinnedAddress==null || pinnedAddress==address)
+    fun explicitAdapter(address:String?)=address?.takeIf{validAddress(it)}?.let{copy(pinnedAddress=it)}
+    companion object{
+        private fun validAddress(value:String?)=value!=null &&
+            value.matches(Regex("[0-9A-Fa-f]{2}(:[0-9A-Fa-f]{2}){5}")) &&
+            value!="00:00:00:00:00:00" && value!="02:00:00:00:00:00"
+    }
+}
+internal enum class MiniGuidedReadContinuation { WAIT, RETURN_TO_REVIEW, READ_ONCE, CANCEL }
+internal fun miniGuidedContinuation(ticket:MiniGuidedReadTicket,current:MiniSelectedRead?,mode:MiniReadBranch,
+    alias:String,now:Long,foreground:Boolean,externalPrompt:Boolean,tab:MiniMobileTab,
+    step:MiniMobileStep,page:MiniGuidedPage,advanced:Boolean,adapterReady:Boolean,address:String?,
+    busy:Boolean):MiniGuidedReadContinuation{
+    if(!ticket.validScope(current,mode,alias,now) || tab!=MiniMobileTab.DIAGNOSTICS ||
+        page!=MiniGuidedPage.REVIEW || advanced || step !in listOf(MiniMobileStep.ADAPTER,MiniMobileStep.VEHICLE))
+        return MiniGuidedReadContinuation.CANCEL
+    if(!foreground)return if(externalPrompt)MiniGuidedReadContinuation.WAIT else MiniGuidedReadContinuation.CANCEL
+    if(externalPrompt || busy)return MiniGuidedReadContinuation.WAIT
+    if(!adapterReady || !ticket.accepts(address))return if(step==MiniMobileStep.ADAPTER)
+        MiniGuidedReadContinuation.WAIT else MiniGuidedReadContinuation.CANCEL
+    return if(step==MiniMobileStep.ADAPTER)MiniGuidedReadContinuation.RETURN_TO_REVIEW else MiniGuidedReadContinuation.READ_ONCE
+}
+internal enum class MiniGuidedConnectAction { TYPE, PERMISSION, PAIR, PICK, WAIT }
+internal fun miniGuidedConnectAction(autocom:Boolean,permitted:Boolean,health:MiniBluetoothHealth,
+    havePaired:Boolean,ready:Boolean)=when{
+    !autocom->MiniGuidedConnectAction.TYPE
+    !permitted->MiniGuidedConnectAction.PERMISSION
+    health==MiniBluetoothHealth.OFF || !havePaired&&!ready->MiniGuidedConnectAction.PAIR
+    ready->MiniGuidedConnectAction.WAIT
+    else->MiniGuidedConnectAction.PICK
+}
+internal fun miniGuidedYears(rows:List<MiniSeriesYear>)=rows.sortedByDescending{it.available}
 
 /** Result presentation, not a read permission. A live-session token is
  * assigned only when an actual selected J1939 attempt allocates its snapshot
@@ -71,12 +120,7 @@ internal fun MiniGuidedModesDialog(enabled:Boolean,close:()->Unit,choose:(MiniRe
     MiniFullscreenDialog("Диагностика",close,canClose=enabled){
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp),
             verticalArrangement=Arrangement.spacedBy(14.dp)){
-            for(branch in miniGuidedModes()){
-                Button(onClick={choose(branch)},enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=76.dp),
-                    contentPadding=PaddingValues(16.dp)){
-                    Text(miniGuidedModeTitle(branch),style=MaterialTheme.typography.titleMedium)
-                }
-            }
+            for(branch in miniGuidedModes())MiniGuidedChoiceRow(miniGuidedModeTitle(branch),enabled){choose(branch)}
         }
     }
 }
@@ -100,24 +144,25 @@ internal fun MiniGuidedBranchDialog(branch:MiniReadBranch,enabled:Boolean,close:
 
 @Composable
 internal fun MiniGuidedReviewDialog(vehicle:MiniSelectedRead,branch:MiniReadBranch,enabled:Boolean,
-    readAllowed:Boolean,linkReady:Boolean,hasResult:Boolean,close:()->Unit,read:()->Unit,
-    connect:()->Unit,blocks:()->Unit,details:()->Unit,result:()->Unit){
+    readAllowed:Boolean,linkReady:Boolean,message:String,close:()->Unit,read:()->Unit,more:()->Unit){
     // One-use confirmation keyed to exact vehicle, mode and current admission.
     // The existing resolver rechecks its own guards again in the callback.
     var confirm by remember(vehicle,branch,enabled,readAllowed,linkReady){mutableStateOf(false)}
     MiniFullscreenDialog("Проверка машины",close,canClose=enabled){
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp),
             verticalArrangement=Arrangement.spacedBy(12.dp)){
-            Text(vehicle.label,style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold)
-            Text(miniGuidedModeTitle(branch),style=MaterialTheme.typography.bodyMedium)
-            Button(onClick={confirm=true},enabled=enabled&&readAllowed,modifier=Modifier.fillMaxWidth().heightIn(min=60.dp)){
+            OutlinedCard(Modifier.fillMaxWidth()){
+                Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
+                    Text(vehicle.label,style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.SemiBold)
+                    Text(miniGuidedModeTitle(branch),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            Button(onClick={confirm=true},enabled=enabled&&readAllowed,modifier=Modifier.fillMaxWidth().heightIn(min=56.dp)){
                 Text("Читать машину",style=MaterialTheme.typography.titleMedium)
             }
             if(!readAllowed)Text("Общее чтение пока недоступно.",style=MaterialTheme.typography.bodySmall)
-            if(!linkReady)TextButton(onClick=connect,enabled=enabled){Text("Подключить адаптер")}
-            if(branch==MiniReadBranch.OEM)TextButton(onClick=blocks,enabled=enabled){Text("Отдельные блоки")}
-            if(hasResult)TextButton(onClick=result,enabled=enabled){Text("Последний результат")}
-            TextButton(onClick=details,enabled=enabled){Text("Настройки подключения")}
+            if(message.isNotBlank())Text(message,style=MaterialTheme.typography.bodySmall)
+            TextButton(onClick=more,enabled=enabled){Text("Дополнительно",color=MaterialTheme.colorScheme.onSurfaceVariant)}
         }
     }
     if(confirm && enabled && readAllowed)AlertDialog(onDismissRequest={confirm=false},
@@ -125,6 +170,42 @@ internal fun MiniGuidedReviewDialog(vehicle:MiniSelectedRead,branch:MiniReadBran
         text={Text(miniReadSafety)},
         confirmButton={Button(onClick={if(confirm&&enabled&&readAllowed){confirm=false;read()}}){Text("Начать чтение")}},
         dismissButton={TextButton(onClick={confirm=false}){Text("Отмена")}})
+}
+
+@Composable
+internal fun MiniGuidedMoreDialog(branch:MiniReadBranch,enabled:Boolean,hasResult:Boolean,close:()->Unit,
+    blocks:()->Unit,details:()->Unit,result:()->Unit){
+    MiniScrollableDialog("Дополнительно",close,canClose=enabled,showConnection=false){
+        if(branch==MiniReadBranch.OEM)MiniGuidedChoiceRow("Отдельные блоки",enabled,onClick=blocks)
+        if(hasResult)MiniGuidedChoiceRow("Последний результат",enabled,onClick=result)
+        MiniGuidedChoiceRow("Настройки подключения",enabled,onClick=details)
+    }
+}
+
+@Composable
+internal fun MiniGuidedConnectDialog(vehicle:MiniSelectedRead,action:MiniGuidedConnectAction,
+    close:()->Unit,permission:()->Unit,pair:()->Unit,pick:()->Unit,type:()->Unit){
+    MiniScrollableDialog("Подключение адаптера",close,showConnection=false){
+        Text(vehicle.label,style=MaterialTheme.typography.titleSmall)
+        val label=when(action){
+            MiniGuidedConnectAction.TYPE->"Выбрать адаптер"
+            MiniGuidedConnectAction.PERMISSION->"Разрешить Bluetooth"
+            MiniGuidedConnectAction.PAIR->"Открыть Bluetooth"
+            MiniGuidedConnectAction.PICK->"Выбрать адаптер"
+            MiniGuidedConnectAction.WAIT->""
+        }
+        if(action==MiniGuidedConnectAction.WAIT){Text("Подключаемся…");LinearProgressIndicator(Modifier.fillMaxWidth())}
+        else {
+            if(action==MiniGuidedConnectAction.PAIR)Text("Включите Bluetooth и выполните сопряжение.",style=MaterialTheme.typography.bodyMedium)
+            Button(onClick=when(action){
+                MiniGuidedConnectAction.TYPE->type
+                MiniGuidedConnectAction.PERMISSION->permission
+                MiniGuidedConnectAction.PAIR->pair
+                MiniGuidedConnectAction.PICK->pick
+                MiniGuidedConnectAction.WAIT->({})
+            },modifier=Modifier.fillMaxWidth().heightIn(min=56.dp)){Text(label)}
+        }
+    }
 }
 
 @Composable
@@ -170,7 +251,7 @@ internal fun MiniGuidedResultDialog(vehicle:MiniSelectedRead,busy:Boolean,status
     MiniScrollableDialog("Результат чтения",close,canClose=!busy,showConnection=false){
         Text(vehicle.label,style=MaterialTheme.typography.titleSmall)
         if(busy){Text(status);LinearProgressIndicator(Modifier.fillMaxWidth());OutlinedButton(onClick=cancel){Text("Остановить чтение")}}
-        else if(report.isNotBlank())WorkshopReport(report)
+        else if(report.isNotBlank()){Text("Последняя попытка · не активное соединение",style=MaterialTheme.typography.bodySmall);WorkshopReport(report)}
         else Text("Данные ЭБУ пока не получены.")
         parameters()
     }
@@ -180,11 +261,11 @@ internal fun MiniGuidedResultDialog(vehicle:MiniSelectedRead,busy:Boolean,status
  * No callback is invoked from composition: user action is required. */
 @Composable
 internal fun MiniGuidedClientFlow(page:MiniGuidedPage,branch:MiniReadBranch,vehicle:MiniSelectedRead?,
-    resume:Boolean,enabled:Boolean,linkReady:Boolean,hasResult:Boolean,blockReady:Boolean,
+    resume:Boolean,enabled:Boolean,linkReady:Boolean,hasResult:Boolean,blockReady:Boolean,readMessage:String,
     trailerBusy:Boolean,trailerStatus:String,trailerReport:String,adapterKey:String?,
     resultBusy:Boolean,resultStatus:String,resultReport:String,
     close:()->Unit,back:()->Unit,mode:(MiniReadBranch)->Unit,truck:()->Unit,trailer:()->Unit,
-    generic:()->Unit,select:(MiniSelectedRead)->Unit,read:()->Unit,connect:()->Unit,blocks:()->Unit,details:()->Unit,result:()->Unit,
+    generic:()->Unit,select:(MiniSelectedRead)->Unit,read:()->Unit,connect:()->Unit,more:()->Unit,blocks:()->Unit,details:()->Unit,result:()->Unit,
     onAddress:(AddressedFaultProfile)->Unit,onScania:(String)->Unit,blockedTrailer:(String)->Unit,
     readTrailer:(MiniGuidedTrailerAction)->Unit,cancel:()->Unit,parameters:@Composable ()->Unit){
     when(page){
@@ -192,8 +273,9 @@ internal fun MiniGuidedClientFlow(page:MiniGuidedPage,branch:MiniReadBranch,vehi
         MiniGuidedPage.CHOICE->MiniGuidedBranchDialog(branch,enabled,back,truck,trailer,generic)
         MiniGuidedPage.CATALOG->MiniReadCatalog(branch,back,guided=true,initial=vehicle.takeIf{resume},select=select)
         MiniGuidedPage.REVIEW->if(vehicle!=null)MiniGuidedReviewDialog(vehicle,branch,enabled,
-            miniGuidedReadAllowed(branch,vehicle),linkReady,hasResult,back,read,connect,blocks,details,result)
+            miniGuidedReadAllowed(branch,vehicle),linkReady,readMessage,back,read,more)
             else MiniGuidedModesDialog(enabled,close,mode)
+        MiniGuidedPage.MORE->MiniGuidedMoreDialog(branch,enabled,hasResult,back,blocks,details,result)
         MiniGuidedPage.BLOCKS->if(vehicle!=null&&branch==MiniReadBranch.OEM)
             MiniGuidedBlocksDialog(vehicle,blockReady,back,onAddress,onScania)
         MiniGuidedPage.TRAILER->MiniGuidedTrailerDialog(enabled,linkReady,adapterKey,trailerBusy,trailerStatus,trailerReport,

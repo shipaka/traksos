@@ -574,5 +574,110 @@ class GuidedViewportContractTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):ui.assert_guided_viewport(root,actions)
 
 
+class GuidedSaeTechnicalTransitionTests(unittest.TestCase):
+    def review(self, *, vehicle="Scania · G · 2011", mode="Универсальная SAE J1939"):
+        root=ET.Element("hierarchy")
+        app=ET.SubElement(root,"node",package=ui.PACKAGE,bounds="[0,72][1080,1920]")
+        def button(label,box):
+            owner=ET.SubElement(app,"node",package=ui.PACKAGE,clickable="true",enabled="true",bounds=box)
+            ET.SubElement(owner,"node",package=ui.PACKAGE,text=label,bounds=box)
+        button("‹ Назад","[48,100][200,200]")
+        for label,y in (("Проверка машины",100),(vehicle,300),(mode,420)):
+            ET.SubElement(app,"node",package=ui.PACKAGE,text=label,bounds=f"[240,{y}][1000,{y+80}]")
+        button("Читать машину","[60,530][1020,711]")
+        button("Дополнительно","[60,960][1020,1080]")
+        return root
+
+    def tech(self, *, intro=False, fields=(), summary=None, route=None, active=False, foreign=False):
+        root=ET.Element("hierarchy")
+        app=ET.SubElement(root,"node",package=ui.PACKAGE,bounds="[0,0][1080,1920]")
+        if foreign:ET.SubElement(root,"node",package="com.android.systemui",bounds="[0,0][1080,1920]")
+        for i,label in enumerate(("Нужно разрешение","Autocom / Delphi · нет связи","Связь не подтверждена")):
+            ET.SubElement(app,"node",package=ui.PACKAGE,text=label,bounds=f"[10,{50+40*i}][900,{85+40*i}]")
+        view=ET.SubElement(app,"node",package=ui.PACKAGE,scrollable="true",bounds="[0,276][1080,1650]")
+        def text_node(label,y,click=False,enable=True):
+            owner=view
+            if click:owner=ET.SubElement(view,"node",package=ui.PACKAGE,clickable="true",enabled=str(enable).lower(),bounds=f"[48,{y-12}][1032,{y+72}]")
+            ET.SubElement(owner,"node",package=ui.PACKAGE,text=label,bounds=f"[90,{y}][980,{y+60}]")
+        if intro:
+            text_node("Настройки подключения",480);text_node("✓ SAE J1939",876,True);text_node(ui.QUICK_TRUCK_SEARCH,1425,True)
+        for i,(label,click) in enumerate(fields):text_node(label,420+100*i,click)
+        if summary:text_node(summary,900)
+        if route:
+            text_node(ui.SAE_ROUTE_LABEL,1000,True,active)
+            text_node(ui.SAE_ROUTE_NOTE,1128)
+        return root,ET.tostring(root)
+
+    def test_exact_initial_technical_page_scrolls_short_only_after_review(self):
+        ui.validate_guided_sae_review(self.review())
+        intro=self.tech(intro=True)
+        self.assertIsNone(ui.sae_route_action(intro[0]))
+        self.assertEqual(ui.guided_sae_technical_action(intro[0]),("swipe",540,1114,812))
+
+    def test_selected_identity_controls_anchor_and_wrong_year_rejects(self):
+        fields=(("1. Марка грузовика",False),("Scania",True),("G-серия",True),("Комплектация: G",False),("2011",True))
+        self.assertEqual(ui.guided_sae_technical_action(self.tech(fields=fields)[0]),("swipe",540,1114,812))
+        self.assertIsNone(ui.guided_sae_technical_action(self.tech(fields=fields[:-1]+(("2023",True),))[0]))
+        self.assertIsNone(ui.guided_sae_technical_action(self.tech(intro=True,summary="MAN · TGX · 2023")[0]))
+
+    def test_reject_foreign_active_unanchored_or_wrong_prior_review(self):
+        for tree in (self.tech(intro=True,foreign=True),self.tech(route=True,active=True),
+                     self.tech(fields=(("Настройки подключения",False),))):
+            self.assertIsNone(ui.guided_sae_technical_action(tree[0]))
+        for review in (self.review(vehicle="MAN · TGX · 2023"),self.review(mode="Фирменная диагностика")):
+            with patch.object(ui,"adb") as adb:
+                with self.assertRaises(RuntimeError):ui.reveal_guided_sae_route_note(review)
+            adb.assert_not_called()
+
+    def test_handoff_never_taps_and_reuses_actual_ready_pair(self):
+        intro=self.tech(intro=True)
+        prior=self.tech(summary="Scania · G · 2011",route=True)
+        self.assertEqual(ui.sae_route_action(prior[0]),("ready",))
+        with patch.object(ui,"hierarchy",side_effect=[intro,prior]),patch.object(ui,"adb") as adb,patch.object(ui.time,"sleep"):
+            self.assertEqual(ui.reveal_guided_sae_route_note(self.review())[1],prior[1])
+        self.assertEqual(adb.call_args_list,[call("shell","input","swipe","540","1114","540","812","650")])
+
+    def test_technical_entry_bounded_and_never_taps(self):
+        intro=self.tech(intro=True)
+        with patch.object(ui,"hierarchy",return_value=intro),patch.object(ui,"adb") as adb,patch.object(ui.time,"sleep"):
+            with self.assertRaisesRegex(RuntimeError,"Unable to reach exact Scania"):
+                ui.reveal_guided_sae_route_note(self.review())
+        self.assertEqual(adb.call_args_list,[call("shell","input","swipe","540","1114","540","812","650")]*12)
+
+
+
+class GuidedYearsTest(unittest.TestCase):
+    def tree(self, rows, *, foreign=False):
+        root=ET.Element("hierarchy")
+        app=ET.SubElement(root,"node",package=ui.PACKAGE,bounds="[0,0][1080,1920]")
+        ET.SubElement(app,"node",package=ui.PACKAGE,text="Год выпуска · Scania G",bounds="[24,100][1000,220]")
+        view=ET.SubElement(app,"node",package=ui.PACKAGE,scrollable="true",bounds="[0,276][1080,1650]")
+        for i,(year,enabled) in enumerate(rows):
+            y=400+i*125
+            owner=ET.SubElement(view,"node",package=ui.PACKAGE,clickable="true",enabled=str(enabled).lower(),bounds=f"[48,{y}][1032,{y+100}]")
+            ET.SubElement(owner,"node",package=ui.PACKAGE,text=str(year),bounds=f"[90,{y+10}][980,{y+90}]")
+        if foreign:ET.SubElement(root,"node",package="com.android.systemui",bounds="[0,0][1080,1920]")
+        return root
+    def test_available_first_exact_enabled_and_disabled(self):
+        tree=self.tree([(2016,True),(2011,True),(2026,False),(2023,False)])
+        self.assertEqual(ui.guided_year_action(tree,"2011",True)[0],"ready")
+        self.assertEqual(ui.guided_year_action(tree,"2023",False),("disabled",))
+        self.assertIsNone(ui.guided_year_action(tree,"2023",True))
+        self.assertIsNone(ui.guided_year_action(tree,"2011",False))
+    def test_bounded_reverse_and_forward_by_partition(self):
+        self.assertEqual(ui.guided_year_action(self.tree([(2026,False),(2023,False)]),"2011",True),ui.s6_step((0,276,1080,1650),reverse=True))
+        self.assertEqual(ui.guided_year_action(self.tree([(2016,True),(2011,True)]),"2023",False),ui.s6_step((0,276,1080,1650)))
+    def test_unsorted_duplicate_foreign_and_gap_never_act(self):
+        for tree in (self.tree([(2026,False),(2016,True)]),self.tree([(2011,True),(2016,True)]),
+                     self.tree([(2011,True),(2011,True)]),self.tree([(2011,True)],foreign=True),
+                     self.tree([(2016,True),(2010,True)])):
+            self.assertIsNone(ui.guided_year_action(tree,"2011",True))
+    def test_disabled_never_tapped_even_when_requested(self):
+        tree=self.tree([(2023,False)])
+        with patch.object(ui,"hierarchy",return_value=(tree,ET.tostring(tree))),patch.object(ui,"adb") as adb:
+            with self.assertRaisesRegex(RuntimeError,"Disabled year"):
+                ui.reveal_guided_year("2023",False,click=True)
+        adb.assert_not_called()
+
 if __name__ == "__main__":
     unittest.main()

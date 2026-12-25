@@ -72,7 +72,7 @@ internal fun MiniSeriesSelectionDialog(maker:TruckCandidate,branch:MiniReadBranc
                     }
                 }
                 year==null -> {
-                    val rows=remember(maker,branch,group){MiniVehicleSeriesCatalog.years(maker.maker,yearScope ?: group,{yearsFor[it].orEmpty()},::available)}
+                    val rows=remember(maker,branch,group,guided){MiniVehicleSeriesCatalog.years(maker.maker,yearScope ?: group,{yearsFor[it].orEmpty()},::available).let{if(guided)miniGuidedYears(it) else it}}
                     if(!guided)Text("Годы выбора · профиль зависит от точной комплектации",style=MaterialTheme.typography.bodySmall)
                     LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)){
                         if(rows.isEmpty())item{Text("Нет годов в каталоге")}

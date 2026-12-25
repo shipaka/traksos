@@ -907,6 +907,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var guidedResume by rememberSaveable { mutableStateOf(false) }
     var guidedReturnFromAdapter by rememberSaveable { mutableStateOf(false) }
     var guidedReturnTab by rememberSaveable { mutableStateOf<MiniMobileTab?>(null) }
+    // A confirmed read continuation is intentionally NOT saved/restored.
+    var guidedPendingRead by remember { mutableStateOf<MiniGuidedReadTicket?>(null) }
+    var guidedExternalPrompt by remember { mutableStateOf(false) }
+    var guidedReadMessage by remember { mutableStateOf("") }
+    var guidedResultFromMore by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(step){
         if(step==MiniMobileStep.ADAPTER&&!guidedReturnFromAdapter){guidedPage=MiniGuidedPage.MODE;guidedResume=false;guidedReturnTab=null}
         if(step==MiniMobileStep.VEHICLE&&guidedReturnFromAdapter)guidedReturnFromAdapter=false
@@ -915,7 +920,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     val truck=MiniSelectedRead.truck(kind,maker,family,readYear,null)
     LaunchedEffect(guidedPage,truck,readBranch){
         if(!advanced && ((guidedPage !in listOf(MiniGuidedPage.MODE,MiniGuidedPage.DETAILS) && readBranch==MiniReadBranch.AUTO) ||
-            (guidedPage in listOf(MiniGuidedPage.REVIEW,MiniGuidedPage.BLOCKS,MiniGuidedPage.RESULT) && truck==null))){
+            (guidedPage in listOf(MiniGuidedPage.REVIEW,MiniGuidedPage.MORE,MiniGuidedPage.BLOCKS,MiniGuidedPage.RESULT) && truck==null))){
             guidedPage=MiniGuidedPage.MODE;guidedResume=false
         }
     }
@@ -1019,6 +1024,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }
         }.getOrDefault(MiniBluetoothHealth.UNKNOWN)
     }
+    fun cancelGuidedRead(message:String){
+        if(guidedPendingRead==null)return
+        guidedPendingRead=null;guidedExternalPrompt=false;guidedReadMessage=message
+        if(step==MiniMobileStep.ADAPTER && guidedReturnFromAdapter){step=MiniMobileStep.VEHICLE;guidedReturnFromAdapter=false}
+    }
     fun refresh() {
         if (busy || sppOpened || benchState.adapter != MiniAdapterKind.AUTOCOM) return
         bluetoothHealth=currentHealth()
@@ -1046,13 +1056,21 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         if (benchState.adapter == MiniAdapterKind.AUTOCOM) {
-            if (allowed()) refresh() else { devices = emptyList(); selected = null; status = "Доступ к Bluetooth не разрешён. Разрешите «Ближайшие устройства» в настройках приложения." }
+            if (allowed()) refresh() else {
+                devices = emptyList(); selected = null; status = "Доступ к Bluetooth не разрешён. Разрешите «Ближайшие устройства» в настройках приложения."
+                cancelGuidedRead("Bluetooth не разрешён. Повторите чтение.")
+            }
         }
+        guidedExternalPrompt=false
     }
     val settings = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         if (benchState.adapter == MiniAdapterKind.AUTOCOM && !busy) {
-            if (allowed()) refresh() else permission.launch(arrayOf(Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN))
-        }
+            if (allowed()) {refresh();guidedExternalPrompt=false}
+            else {
+                guidedExternalPrompt=guidedPendingRead!=null
+                permission.launch(arrayOf(Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN))
+            }
+        }else guidedExternalPrompt=false
     }
     LaunchedEffect(adapterKind) {
         if (adapterKind == MiniAdapterKind.AUTOCOM && allowed()) refresh()
@@ -1421,8 +1439,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     }
     fun previousStep(){
         if(step==MiniMobileStep.VEHICLE && !advanced && guidedPage!=MiniGuidedPage.MODE){
-            guidedPage=if(guidedPage==MiniGuidedPage.DETAILS && readBranch==MiniReadBranch.AUTO)MiniGuidedPage.MODE
-                else miniGuidedPrevious(guidedPage,kind)?:MiniGuidedPage.MODE
+            guidedPage=when{
+                guidedPage==MiniGuidedPage.DETAILS && readBranch==MiniReadBranch.AUTO->MiniGuidedPage.MODE
+                guidedPage==MiniGuidedPage.RESULT && guidedResultFromMore->{guidedResultFromMore=false;MiniGuidedPage.MORE}
+                else->miniGuidedPrevious(guidedPage,kind)?:MiniGuidedPage.MODE
+            }
             guidedResume=guidedPage==MiniGuidedPage.CATALOG
         }
         else if(step==MiniMobileStep.SYSTEM && !advanced && scan.focus!=null)scan.focus=null
@@ -1431,6 +1452,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     }
     BackHandler(enabled = !busy && !parameterRecording && tab!=MiniMobileTab.HOME) {
         if(tab==MiniMobileTab.DIAGNOSTICS&&step==MiniMobileStep.ADAPTER&&guidedReturnFromAdapter){
+            cancelGuidedRead("Подключение отменено. Запросы не отправлены.")
             step=MiniMobileStep.VEHICLE;guidedReturnFromAdapter=false
         }else if(tab!=MiniMobileTab.DIAGNOSTICS || step==MiniMobileStep.ADAPTER)tab=MiniMobileTab.HOME
         else previousStep()
@@ -1552,6 +1574,10 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 OutlinedButton(onClick={
                     if(sppOpened)disconnectLink("ADAPTER_CHANGED")
                     manualSelection=true;selected=device;savedAddress=runCatching{device.address}.getOrNull();pickedAddress=savedAddress;reconnect=MiniReconnectPolicy()
+                    guidedPendingRead?.let{ticket->
+                        val bound=ticket.explicitAdapter(savedAddress)
+                        if(bound!=null)guidedPendingRead=bound else cancelGuidedRead("Выберите адаптер повторно.")
+                    }
                     benchState=benchState.select(MiniAdapterKind.AUTOCOM);status="Адаптер выбран";lastReport="";manualPicker=false
                 },enabled=!busy&&allowed(),modifier=Modifier.fillMaxWidth()){
                     Column(Modifier.fillMaxWidth()){
@@ -2042,6 +2068,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             val resume=MiniWorkspacePreferences.resumeStep(step,MiniMobileFlow.canSelectSystem(kind,maker,family),sppOpened)
             MiniHomeDashboard(resuming=resume!=null,enabled=!busy&&!parameterRecording,
                 onConnect={
+                    guidedPendingRead=null;guidedExternalPrompt=false;guidedReadMessage=""
                     guidedReturnFromAdapter=false;guidedReturnTab=null;guidedPage=MiniGuidedPage.MODE;guidedResume=false
                     tab=MiniMobileTab.DIAGNOSTICS
                     step=MiniMobileStep.ADAPTER
@@ -2072,7 +2099,20 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     }
                 }
         }
-        if(tab==MiniMobileTab.DIAGNOSTICS && step==MiniMobileStep.ADAPTER){
+        if(tab==MiniMobileTab.DIAGNOSTICS && step==MiniMobileStep.ADAPTER && guidedPendingRead!=null &&
+            !manualPicker && !adapterPicker){
+            guidedPendingRead?.let{ticket->
+                MiniGuidedConnectDialog(ticket.vehicle,miniGuidedConnectAction(adapterKind==MiniAdapterKind.AUTOCOM,
+                    allowed(),bluetoothHealth,devices.isNotEmpty(),selectedAdapterReady()&&ticket.accepts(selectedAddress)),
+                    close={cancelGuidedRead("Подключение отменено. Запросы не отправлены.")},
+                    permission={guidedExternalPrompt=true;permission.launch(arrayOf(Manifest.permission.BLUETOOTH_CONNECT,Manifest.permission.BLUETOOTH_SCAN))},
+                    pair={guidedExternalPrompt=true;runCatching{settings.launch(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))}
+                        .onFailure{cancelGuidedRead("Не удалось открыть Bluetooth. Повторите чтение.")}},
+                    pick={reconnect=MiniReconnectPolicy();manualPicker=true},
+                    type={adapterPicker=true})
+            }
+        }
+        if(tab==MiniMobileTab.DIAGNOSTICS && step==MiniMobileStep.ADAPTER && guidedPendingRead==null){
         Text("Подключение",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
         Card(Modifier.fillMaxWidth()){
             Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
@@ -2537,14 +2577,38 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 }
             }
         }
+        val guidedContinuationBlocked=busy||scan.running||journalExporting||parameterRecording||journalClearConfirm||
+            lastVehicleSaving||request!=null||manualPicker||adapterPicker||usbProbeOpen||j1939PilotConfirm||genericOpen
+        LaunchedEffect(guidedPendingRead,truck,readBranch,vehicleAlias,tab,step,guidedPage,advanced,foreground,
+            guidedExternalPrompt,scanReady,selectedAddress,guidedContinuationBlocked){
+            val ticket=guidedPendingRead?:return@LaunchedEffect
+            when(miniGuidedContinuation(ticket,truck,readBranch,vehicleAlias,SystemClock.elapsedRealtime(),
+                foreground,guidedExternalPrompt,tab,step,guidedPage,advanced,scanReady,selectedAddress,guidedContinuationBlocked)){
+                MiniGuidedReadContinuation.CANCEL->cancelGuidedRead("Чтение не началось. Повторите попытку.")
+                MiniGuidedReadContinuation.WAIT->Unit
+                MiniGuidedReadContinuation.RETURN_TO_REVIEW->{step=MiniMobileStep.VEHICLE}
+                MiniGuidedReadContinuation.READ_ONCE->{
+                    // Consume before calling the existing guarded path; no retry on recomposition.
+                    if(ticket.consume()){
+                        guidedPendingRead=null;guidedExternalPrompt=false;guidedReturnFromAdapter=false;guidedReadMessage=""
+                        readOrSpecify(fromCard=true)
+                    }else cancelGuidedRead("Чтение уже запрошено. Повторите попытку.")
+                }
+            }
+        }
+        LaunchedEffect(guidedPendingRead){
+            val ticket=guidedPendingRead?:return@LaunchedEffect
+            delay((180_001L-(SystemClock.elapsedRealtime()-ticket.confirmedAtMs)).coerceAtLeast(1L))
+            if(guidedPendingRead==ticket)cancelGuidedRead("Время подключения истекло. Повторите чтение.")
+        }
         if(tab==MiniMobileTab.DIAGNOSTICS && step==MiniMobileStep.VEHICLE && !advanced &&
             guidedPage!=MiniGuidedPage.DETAILS && !genericOpen && !j1939PilotConfirm && variant==null &&
             ninePin==null && !chooseBus && !chooseLine && scan.networkChoice==null){
-            val navigationReady=!busy&&!scan.running&&!journalExporting&&!parameterRecording&&!lastVehicleSaving&&!journalClearConfirm&&request==null
+            val navigationReady=!busy&&!scan.running&&!journalExporting&&!parameterRecording&&!lastVehicleSaving&&!journalClearConfirm&&request==null&&guidedPendingRead==null
             val exactResult=truck!=null && truck==lastSelectedRead && lastReadAlias==vehicleAlias.trim() &&
                 lastReadBranch==readBranch && !lastGenericRead
             MiniGuidedClientFlow(guidedPage,readBranch,truck,guidedResume,navigationReady,scanReady,
-                exactResult&&lastSelectedReport.isNotBlank(),s6Ready&&request==null,
+                exactResult&&lastSelectedReport.isNotBlank(),s6Ready&&request==null,guidedReadMessage,
                 busy&&lastMode in setOf("knorrTebs","wabcoTebs"),status,
                 lastReport.takeIf{lastMode in setOf("knorrTebs","wabcoTebs")&&it.startsWith(trailerLabel(lastMode)+"\n")}.orEmpty(),selectedAddress,
                 busy&&!lastGenericRead,status,lastSelectedReport.takeIf{exactResult}.orEmpty(),
@@ -2555,7 +2619,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 },back={previousStep()},
                 mode={choice->
                     if(navigationReady){
-                        ownerAction("MODE_"+choice.name);readBranch=choice;guidedResume=false
+                        ownerAction("MODE_"+choice.name);readBranch=choice;guidedResume=false;guidedReadMessage="";guidedResultFromMore=false
                         kind=VehicleKind.TRUCK;makerName=null;family=null;readYear=null;vehicleAlias=""
                         system=TruckSystem.UNKNOWN;yearStart=null;guidedPage=MiniGuidedPage.CHOICE
                     }
@@ -2571,18 +2635,26 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     if(navigationReady && readBranch in miniGuidedModes()){
                         kind=VehicleKind.TRUCK;makerName=selection.make;family=selection.model;readYear=selection.year
                         trailerMakerName=null;trailerModel=null;vehicleAlias="";system=TruckSystem.UNKNOWN
-                        yearStart=null;showVehicleReads=false;guidedResume=false;guidedPage=MiniGuidedPage.REVIEW
+                        yearStart=null;showVehicleReads=false;guidedResume=false;guidedReadMessage="";guidedResultFromMore=false;guidedPage=MiniGuidedPage.REVIEW
                     }
                 },read={
-                    if(navigationReady&&miniGuidedReadAllowed(readBranch,truck)){
-                        readOrSpecify(fromCard=true)
-                        if(!scanReady && readBranch==MiniReadBranch.NETWORK && step==MiniMobileStep.VEHICLE)
-                            guidedPage=MiniGuidedPage.RESULT
+                    if(navigationReady&&foreground&&truck!=null&&miniGuidedReadAllowed(readBranch,truck)){
+                        guidedReadMessage="";guidedResultFromMore=false
+                        if(scanReady)readOrSpecify(fromCard=true)
+                        else {
+                            val pinned=selectedAddress.takeIf{adapterKind==MiniAdapterKind.AUTOCOM&&selectedAdapterReady()}
+                            guidedPendingRead=MiniGuidedReadTicket(truck,readBranch,vehicleAlias.trim(),SystemClock.elapsedRealtime(),pinned)
+                            guidedReturnFromAdapter=true;step=MiniMobileStep.ADAPTER
+                            // If permission is absent, show only the explicit
+                            // permission action in the recovery window. A known
+                            // paired adapter is resolved automatically after it.
+                            if(adapterKind==MiniAdapterKind.AUTOCOM && allowed())refresh()
+                        }
                     }
                 },connect={
                     if(navigationReady){guidedReturnFromAdapter=true;step=MiniMobileStep.ADAPTER}
-                },blocks={if(readBranch==MiniReadBranch.OEM)guidedPage=MiniGuidedPage.BLOCKS},
-                details={guidedPage=MiniGuidedPage.DETAILS},result={guidedPage=MiniGuidedPage.RESULT},
+                },more={guidedPage=MiniGuidedPage.MORE},blocks={if(readBranch==MiniReadBranch.OEM)guidedPage=MiniGuidedPage.BLOCKS},
+                details={guidedPage=MiniGuidedPage.DETAILS},result={guidedResultFromMore=true;guidedPage=MiniGuidedPage.RESULT},
                 onAddress={profile->if(truck!=null){openMachine(false);startBlock(truck,MiniBlockChoice(profile.catalogSystem,profile))}},
                 onScania={address->readOrSpecify(address)},
                 blockedTrailer={mode->blockedTrailer("Проверьте выбранный Autocom и Bluetooth.",mode)},

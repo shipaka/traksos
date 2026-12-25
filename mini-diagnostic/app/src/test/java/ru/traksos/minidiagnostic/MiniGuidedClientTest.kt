@@ -23,8 +23,10 @@ class MiniGuidedClientTest {
         assertEquals(MiniGuidedPage.MODE,miniGuidedPrevious(MiniGuidedPage.CHOICE,truck))
         assertEquals(MiniGuidedPage.CHOICE,miniGuidedPrevious(MiniGuidedPage.CATALOG,truck))
         assertEquals(MiniGuidedPage.CATALOG,miniGuidedPrevious(MiniGuidedPage.REVIEW,truck))
-        for(page in listOf(MiniGuidedPage.BLOCKS,MiniGuidedPage.RESULT,MiniGuidedPage.DETAILS))
+        for(page in listOf(MiniGuidedPage.MORE,MiniGuidedPage.RESULT))
             assertEquals(MiniGuidedPage.REVIEW,miniGuidedPrevious(page,truck))
+        for(page in listOf(MiniGuidedPage.BLOCKS,MiniGuidedPage.DETAILS))
+            assertEquals(MiniGuidedPage.MORE,miniGuidedPrevious(page,truck))
         assertEquals(MiniGuidedPage.TRAILER,miniGuidedPrevious(MiniGuidedPage.DETAILS,VehicleKind.TRAILER))
         assertEquals(MiniGuidedPage.CHOICE,miniGuidedPrevious(MiniGuidedPage.TRAILER,VehicleKind.TRAILER))
     }
@@ -73,5 +75,65 @@ class MiniGuidedClientTest {
         assertEquals(MiniReadBranch.NETWORK,miniSelectedAttemptBranch("j1939pilot",MiniReadBranch.AUTO))
         assertEquals(MiniReadBranch.OEM,miniSelectedAttemptBranch("scaniaS6",MiniReadBranch.AUTO))
         assertEquals(MiniReadBranch.OEM,miniSelectedAttemptBranch("mp3snapshot",MiniReadBranch.OEM))
+    }
+
+    private val g get()=requireNotNull(MiniSelectedRead.truck(VehicleKind.TRUCK,
+        MiniTruckPicker.candidates.single{it.maker=="Scania"},"G",2011,null))
+    private val address="AA:BB:CC:DD:EE:FF"
+    private val otherAddress="11:22:33:44:55:66"
+    private fun continuation(ticket:MiniGuidedReadTicket,step:MiniMobileStep=MiniMobileStep.ADAPTER,
+        vehicle:MiniSelectedRead?=g,branch:MiniReadBranch=MiniReadBranch.OEM,alias:String="",
+        now:Long=2000,foreground:Boolean=true,external:Boolean=false,tab:MiniMobileTab=MiniMobileTab.DIAGNOSTICS,
+        page:MiniGuidedPage=MiniGuidedPage.REVIEW,advanced:Boolean=false,ready:Boolean=true,
+        device:String?=address,busy:Boolean=false)=miniGuidedContinuation(ticket,vehicle,branch,alias,now,
+            foreground,external,tab,step,page,advanced,ready,device,busy)
+    @Test fun oneConfirmedReadContinuesExactlyOnceAfterEligibleAdapter(){
+        val ticket=MiniGuidedReadTicket(g,MiniReadBranch.OEM,"",1000)
+        assertEquals(MiniGuidedReadContinuation.WAIT,continuation(ticket,ready=false))
+        assertEquals(MiniGuidedReadContinuation.RETURN_TO_REVIEW,continuation(ticket))
+        assertEquals(MiniGuidedReadContinuation.READ_ONCE,continuation(ticket,step=MiniMobileStep.VEHICLE))
+        assertTrue(ticket.consume())
+        assertFalse(ticket.consume())
+        assertEquals(MiniGuidedReadContinuation.CANCEL,continuation(ticket,step=MiniMobileStep.VEHICLE))
+    }
+    @Test fun pendingReadCannotCrossVehicleModeAliasTabOrExpiredSafety(){
+        val ticket=MiniGuidedReadTicket(g,MiniReadBranch.OEM,"",1000,address)
+        val other=MiniSelectedRead.truck(VehicleKind.TRUCK,MiniTruckPicker.candidates.single{it.maker=="Scania"},"G",2012,null)
+        for(decision in listOf(
+            continuation(ticket,vehicle=other),continuation(ticket,branch=MiniReadBranch.NETWORK),
+            continuation(ticket,alias="other"),continuation(ticket,tab=MiniMobileTab.HISTORY),
+            continuation(ticket,page=MiniGuidedPage.MORE),continuation(ticket,advanced=true),
+            continuation(ticket,now=181001),continuation(ticket,foreground=false),
+            continuation(ticket,step=MiniMobileStep.SYSTEM))){
+            assertEquals(MiniGuidedReadContinuation.CANCEL,decision)
+        }
+        assertEquals(MiniGuidedReadContinuation.WAIT,continuation(ticket,foreground=false,external=true))
+        assertEquals(MiniGuidedReadContinuation.WAIT,continuation(ticket,external=true))
+        assertEquals(MiniGuidedReadContinuation.WAIT,continuation(ticket,busy=true))
+    }
+    @Test fun noSilentReplacementOfPinnedAdapter(){
+        val ticket=MiniGuidedReadTicket(g,MiniReadBranch.OEM,"",1000,address)
+        assertEquals(MiniGuidedReadContinuation.WAIT,continuation(ticket,device=otherAddress))
+        assertEquals(MiniGuidedReadContinuation.CANCEL,continuation(ticket,device=otherAddress,step=MiniMobileStep.VEHICLE))
+        assertNull(ticket.explicitAdapter("02:00:00:00:00:00"))
+        assertNull(ticket.explicitAdapter(null))
+        val picked=requireNotNull(ticket.explicitAdapter(otherAddress))
+        assertEquals(MiniGuidedReadContinuation.RETURN_TO_REVIEW,continuation(picked,device=otherAddress))
+        assertEquals(MiniGuidedReadContinuation.WAIT,continuation(picked,device=address))
+        assertEquals(MiniGuidedReadContinuation.WAIT,continuation(ticket,device=null))
+    }
+    @Test fun connectionPromptOnlyOffersNecessaryActionAndDoesNotGuess(){
+        assertEquals(MiniGuidedConnectAction.TYPE,miniGuidedConnectAction(false,true,MiniBluetoothHealth.READY,true,false))
+        assertEquals(MiniGuidedConnectAction.PERMISSION,miniGuidedConnectAction(true,false,MiniBluetoothHealth.PERMISSION_REQUIRED,false,false))
+        assertEquals(MiniGuidedConnectAction.PAIR,miniGuidedConnectAction(true,true,MiniBluetoothHealth.OFF,false,false))
+        assertEquals(MiniGuidedConnectAction.PICK,miniGuidedConnectAction(true,true,MiniBluetoothHealth.READY,true,false))
+        assertEquals(MiniGuidedConnectAction.WAIT,miniGuidedConnectAction(true,true,MiniBluetoothHealth.READY,true,true))
+    }
+    @Test fun availableYearsFirstButNoYearIsPromotedOrLost(){
+        val original=listOf(MiniSeriesYear(2026,false),MiniSeriesYear(2023,false),MiniSeriesYear(2016,true),MiniSeriesYear(2011,true),MiniSeriesYear(2008,false))
+        val ordered=miniGuidedYears(original)
+        assertEquals(listOf(2016,2011,2026,2023,2008),ordered.map{it.year})
+        assertEquals(original.toSet(),ordered.toSet())
+        assertFalse(ordered.single{it.year==2023}.available)
     }
 }

@@ -231,6 +231,58 @@ def tap_catalog_year(label):
     raise RuntimeError(f"Unable to reveal catalog year {label!r}")
 
 
+
+def guided_year_action(root,label,available):
+    """Available years first, each partition retains descending year order."""
+    if not re.fullmatch(r"[0-9]{4}",label) or any(n.get("package")!=PACKAGE for n in root.findall("node")):
+        return None
+    if not any(n.get("package")==PACKAGE and n.get("text","").startswith("Год выпуска ·") and point(n) for n in root.iter("node")):
+        return None
+    selected=largest_app_scroll_viewport(root)
+    if selected is None:return None
+    viewport,box=selected
+    rows=[(int(n.get("text")),exact_clickable_enabled(root,n.get("text")),n) for n in viewport.iter("node")
+          if n.get("package")==PACKAGE and point(n) and re.fullmatch(r"[0-9]{4}",n.get("text",""))]
+    if not rows or len({y for y,_,_ in rows})!=len(rows) or any(e is None for _,e,_ in rows):return None
+    if [e for _,e,_ in rows]!=sorted((e for _,e,_ in rows),reverse=True):return None
+    for status in (True,False):
+        years=[y for y,e,_ in rows if e==status]
+        if years!=sorted(years,reverse=True):return None
+    target=int(label)
+    present=[(e,n) for y,e,n in rows if y==target]
+    if present:
+        enabled,node=present[0]
+        if enabled is not available:return None
+        _,top,_,bottom=box
+        _,y1,_,y2=bounds(node)
+        inset=max(4,(bottom-top)//30)
+        if y1<top+inset or y2>bottom-inset:return s6_step(box,reverse=y1<top+inset)
+        if not available:return ("disabled",)
+        pos=exact_action_point(root,label)
+        return ("ready",*pos) if pos else None
+    years=[y for y,e,_ in rows if e==available]
+    if not years:return s6_step(box,reverse=available)
+    if min(years)<=target<=max(years):return None
+    return s6_step(box,reverse=target>max(years))
+
+
+def reveal_guided_year(label,available,*,click=False):
+    for attempt in range(33):
+        root,raw=hierarchy()
+        action=guided_year_action(root,label,available)
+        if action is None:raise RuntimeError(f"Guided year not safely identified: {label}")
+        if action[0] in ("ready","disabled"):
+            if click:
+                if action[0]!="ready":raise RuntimeError("Disabled year must never be tapped")
+                adb("shell","input","tap",str(action[1]),str(action[2]))
+            return root,raw
+        if attempt<32:
+            _,x,start,end=action
+            adb("shell","input","swipe",str(x),str(start),str(x),str(end),"650")
+            time.sleep(.5)
+    raise RuntimeError(f"Unable to reveal guided year {label}")
+
+
 QUICK_TRUCK_SEARCH = "Найти грузовик по модели"
 
 
@@ -516,10 +568,9 @@ def sae_route_action(root, *, scania_context=False):
     return ("ready",)
 
 
-def reveal_sae_route_note():
-    scania_context = False
+def reveal_sae_route_note(first=None, *, scania_context=False):
     for attempt in range(10):
-        root, raw = hierarchy()
+        root, raw = first if attempt==0 and first is not None else hierarchy()
         action = sae_route_action(root, scania_context=scania_context)
         if action and action[0] == "ready":
             return root, raw
@@ -539,6 +590,80 @@ def reveal_sae_route_note():
             adb("shell","input","swipe",str(x),str(start),str(x),str(end),"650")
             time.sleep(.5)
     raise RuntimeError("Unable to fully reveal Scania SAE route and independence note")
+
+
+
+def validate_guided_sae_review(root):
+    """The preceding actual customer review must prove exact Scania and SAE."""
+    own=[n for n in root.iter("node") if n.get("package")==PACKAGE and point(n)]
+    texts=[n.get("text","") for n in own]
+    required=("Проверка машины","Scania · G · 2011","Универсальная SAE J1939")
+    if any(texts.count(t)!=1 for t in required) or "Фирменная диагностика" in texts or "Отдельные блоки" in texts or "Настройки подключения" in texts:
+        raise RuntimeError("Not the exact guided Scania SAE review")
+    assert_guided_viewport(root,("Читать машину",))
+    if exact_clickable_enabled(root,"Дополнительно") is not True:
+        raise RuntimeError("Secondary menu not actionable from exact SAE review")
+
+
+def guided_sae_technical_action(root, *, summary_seen=False):
+    """Only the verified review-to-technical transition can reveal the
+    selected vehicle's lower SAE route; never substitute a different vehicle.
+    """
+    view=s6_block_view(root)
+    if view is None:
+        return None
+    _,box,nodes=view
+    texts=[n.get("text","") for n in nodes]
+    if sae_route_action(root,scania_context=summary_seen) is not None:
+        return ("handoff",)
+    # If the existing route/notice validator refuses a visible target,
+    # do not bypass its actual disabled, order, duplicate or geometry checks.
+    if any(t in texts for t in (SAE_ROUTE_LABEL,SAE_ROUTE_NOTE,SAE_EXPERIMENT_NOTE)):
+        return None
+    if texts.count("Scania · G · 2011")==1:
+        return s6_step(box)
+    # Actual #2234 starts at the top after entering technical details.
+    # Require the explicit selected mode and the known technical controls.
+    selected_mode=texts.count("✓ SAE J1939")==1 and exact_clickable_enabled(root,"✓ SAE J1939") is True
+    quick=texts.count(QUICK_TRUCK_SEARCH)==1 and exact_clickable_enabled(root,QUICK_TRUCK_SEARCH) is True
+    if selected_mode and quick and any(t in texts for t in ("Настройки подключения","Тягач / грузовик","1. Марка грузовика")):
+        return s6_step(box)
+    # During the short reveal the title/mode can scroll away. Only positive
+    # exact vehicle selection controls from the known form may continue.
+    make=texts.count("Scania")==1 and exact_clickable_enabled(root,"Scania") is True
+    series=texts.count("G-серия")==1 and exact_clickable_enabled(root,"G-серия") is True
+    variant=texts.count("Комплектация: G")==1
+    year=texts.count("2011")==1 and exact_clickable_enabled(root,"2011") is True
+    years=[n.get("text","") for n in nodes if re.fullmatch(r"[0-9]{4}",n.get("text","")) and
+           exact_clickable_enabled(root,n.get("text","")) is True]
+    if years and years!=["2011"]:
+        return None
+    if (make and ("1. Марка грузовика" in texts or series)) or (series and variant) or (variant and year):
+        return s6_step(box)
+    return None
+
+
+def reveal_guided_sae_route_note(review_root):
+    validate_guided_sae_review(review_root)
+    summary_seen=False
+    for attempt in range(13):
+        root,raw=hierarchy()
+        view=s6_block_view(root)
+        if view is not None:
+            summary_seen=summary_seen or any(n.get("text")=="Scania · G · 2011" for n in view[2])
+        action=guided_sae_technical_action(root,summary_seen=summary_seen)
+        if action and action[0]=="handoff":
+            return reveal_sae_route_note((root,raw),scania_context=summary_seen)
+        if action is None:
+            if attempt<2:
+                time.sleep(.5)
+                continue
+            raise RuntimeError("Exact guided Scania SAE technical form not safely identifiable")
+        if attempt<12:
+            _,x,start,end=action
+            adb("shell","input","swipe",str(x),str(start),str(x),str(end),"650")
+            time.sleep(.5)
+    raise RuntimeError("Unable to reach exact Scania SAE route from technical form")
 
 
 def tap(label, *, exact=False):
@@ -895,42 +1020,46 @@ def main():
                               reveal_contract=lambda:guided_ready("Модель / серия · Scania","Поиск серии или модели")))
         reveal("G-серия",exact=True)
         tap("G-серия",exact=True)
-        completed.append(save(output,"11-oem-years","Год выпуска · G-серия","2023",
+        completed.append(save(output,"11-oem-years","Год выпуска · G-серия","2016",
                               forbidden=client_hidden+("Годы выбора · профиль","Поиск серии или модели"),
-                              reveal_contract=lambda:guided_ready("Год выпуска · G-серия","2023")))
-        root,_=hierarchy()
-        if exact_action_point(root,"2023") is not None:
+                              reveal_contract=lambda:guided_ready("Год выпуска · G-серия","2016",actions=("2016",))))
+        disabled_root,_=reveal_guided_year("2023",False)
+        if exact_clickable_enabled(disabled_root,"2023") is not False:
             raise RuntimeError("Unsupported OEM Scania G 2023 year must remain inactive")
-        tap_catalog_year("2011")
+        reveal_guided_year("2011",True,click=True)
         completed.append(save(output,"11-oem-scania-g-variants","Комплектация · G-серия / 2011","Поиск точного варианта",
                               forbidden=client_hidden+("Выберите точную модель. Серия",),
                               reveal_contract=lambda:guided_ready("Комплектация · G-серия / 2011","Поиск точного варианта")))
         reveal("G",exact=True)
         tap("G",exact=True)
         review_hidden=client_hidden+("Выбрать год","Поиск марки","Двигатель EMS S6 · 00",
-                                    "По каталогу ·","До 27 адресов","SAE J1939: справка")
-        completed.append(save(output,"11-oem-scania-g-exact","Проверка машины","Scania · G · 2011",modes[0],"Читать машину","Отдельные блоки",
-                              exact_labels=("Scania · G · 2011",),enabled_actions=("Читать машину","Отдельные блоки"),forbidden=review_hidden,
+                                    "По каталогу ·","До 27 адресов","SAE J1939: справка",
+                                    "Подключить адаптер","Отдельные блоки","Настройки подключения","Последний результат")
+        completed.append(save(output,"11-oem-scania-g-exact","Проверка машины","Scania · G · 2011",modes[0],"Читать машину","Дополнительно",
+                              exact_labels=("Scania · G · 2011",),enabled_actions=("Читать машину","Дополнительно"),forbidden=review_hidden,
                               reveal_contract=lambda:guided_ready("Проверка машины","Scania · G · 2011","Читать машину",actions=("Читать машину",))))
-        # Explicit adapter setup returns to exactly the selected review, both
-        # through existing Choose vehicle and system Back, without starting TX.
-        tap("Подключить адаптер",exact=True)
-        completed.append(save(output,"11-oem-review-adapter","Подключение","Выбрать машину","Разрешить Bluetooth"))
-        tap("Выбрать машину",exact=True);wait_for("Проверка машины","Scania · G · 2011","Читать машину")
-        tap("Подключить адаптер",exact=True);wait_for("Подключение","Выбрать машину")
-        back();wait_for("Проверка машины","Scania · G · 2011")
-        # Main read opens explicit safety preflight. Cancel without starting TX.
+        # Main read alone opens safety preflight. Cancellation never starts TX.
         tap("Читать машину",exact=True)
         completed.append(save(output,"11-oem-preflight","Перед чтением","Начать чтение","Отмена",
                               enabled_actions=("Начать чтение","Отмена")))
         tap("Отмена",exact=True)
         wait_for("Проверка машины","Scania · G · 2011")
+        # Only after confirming Read does a missing adapter lead to the
+        # necessary permission action. Do not grant permission on the emulator.
+        tap("Читать машину",exact=True);tap("Начать чтение",exact=True)
+        completed.append(save(output,"11-oem-review-adapter","Подключение адаптера","Scania · G · 2011","Разрешить Bluetooth",
+                              enabled_actions=("Разрешить Bluetooth",),forbidden=("Выбрать машину","Найти Bluetooth-адаптер","Настройки подключения")))
+        back();wait_for("Проверка машины","Scania · G · 2011","Читать машину")
+        tap("Дополнительно",exact=True)
+        completed.append(save(output,"11-oem-more","Дополнительно","Отдельные блоки","Настройки подключения",
+                              enabled_actions=("Отдельные блоки","Настройки подключения"),forbidden=("Читать машину",)))
         tap("Отдельные блоки",exact=True)
         root,_=wait_for("Блоки машины","Двигатель EMS S6 · 00")
         if exact_clickable_enabled(root,"Двигатель EMS S6 · 00") is not False:
             raise RuntimeError("Offline OEM engine card must remain disabled in separate block list")
         completed.append(save(output,"11-oem-block-index-expanded","Блоки машины","Двигатель EMS S6 · 00",
                               forbidden=client_hidden+("Читать машину",)))
+        back();wait_for("Дополнительно","Отдельные блоки")
         back()
         wait_for("Проверка машины","Читать машину")
         # Back walks the actual stack, not a jump to a long vehicle form.
@@ -951,7 +1080,7 @@ def main():
                               reveal_contract=lambda:guided_ready("Выберите марку","Поиск марки","Volvo")))
         reveal("Scania",exact=True);tap("Scania",exact=True)
         reveal("G-серия",exact=True);tap("G-серия",exact=True)
-        tap_catalog_year("2011")
+        reveal_guided_year("2011",True,click=True)
         completed.append(save(output,"11-sae-scania-g-variants","Комплектация · G-серия / 2011","Поиск точного варианта",
                               forbidden=client_hidden+("Эксперимент · подтвердить схему и кабель",),
                               reveal_contract=lambda:guided_ready("Комплектация · G-серия / 2011","Поиск точного варианта")))
@@ -962,11 +1091,16 @@ def main():
                               reveal_contract=lambda:guided_ready("Проверка машины","Scania · G · 2011","Читать машину",actions=("Читать машину",))))
         # Technical form is deliberately reachable only by the secondary link;
         # exercise its existing exact-selection/offline guards separately.
+        review_root,_=guided_ready("Проверка машины","Scania · G · 2011","Универсальная SAE J1939",actions=("Читать машину",))
+        validate_guided_sae_review(review_root)
+        tap("Дополнительно",exact=True)
+        completed.append(save(output,"11-sae-more","Дополнительно","Настройки подключения",
+                              enabled_actions=("Настройки подключения",),forbidden=("Отдельные блоки","Читать машину")))
         tap("Настройки подключения",exact=True)
         wait_for("Настройки подключения","Найти грузовик по модели")
         completed.append(save(output,"11-sae-scania-g-route",SAE_ROUTE_LABEL,"Фирменное чтение и SAE J1939 независимы",
-                              exact_labels=(SAE_ROUTE_LABEL,SAE_ROUTE_NOTE),reveal_contract=reveal_sae_route_note))
-        back();wait_for("Проверка машины","Читать машину")
+                              exact_labels=(SAE_ROUTE_LABEL,SAE_ROUTE_NOTE),reveal_contract=lambda:reveal_guided_sae_route_note(review_root)))
+        back();wait_for("Дополнительно","Настройки подключения")
         tap("Настройки подключения",exact=True);wait_for("Настройки подключения","Найти грузовик по модели")
         tap("Автоматически")
         reveal_quick_truck_search(click=True)
@@ -1071,10 +1205,10 @@ def main():
                               forbidden=client_hidden+("Вариантов:",),
                               reveal_contract=lambda:guided_ready("Модель / серия · Scania")))
         reveal("G-серия",exact=True);tap("G-серия",exact=True)
-        completed.append(save(output,"14c-guided-narrow-year","Год выпуска · G-серия",
+        completed.append(save(output,"14c-guided-narrow-year","Год выпуска · G-серия","2016",
                               forbidden=client_hidden+("Годы выбора · профиль",),
-                              reveal_contract=lambda:guided_ready("Год выпуска · G-серия")))
-        tap_catalog_year("2011");reveal("G",exact=True);tap("G",exact=True)
+                              reveal_contract=lambda:guided_ready("Год выпуска · G-серия","2016",actions=("2016",))))
+        reveal_guided_year("2011",True,click=True);reveal("G",exact=True);tap("G",exact=True)
         completed.append(save(output,"14d-guided-narrow-review","Проверка машины","Scania · G · 2011","Читать машину",
                               enabled_actions=("Читать машину",),forbidden=review_hidden,
                               reveal_contract=lambda:guided_ready("Проверка машины","Scania · G · 2011","Читать машину",actions=("Читать машину",))))
