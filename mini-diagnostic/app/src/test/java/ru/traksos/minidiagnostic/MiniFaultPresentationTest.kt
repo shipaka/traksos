@@ -41,4 +41,38 @@ class MiniFaultPresentationTest {
         assertEquals("SPN 100 / FMI 5",MiniFaultPresentation.serverCode("J1939:100:5","").code)
         assertEquals("J1939:999999:5",MiniFaultPresentation.serverCode("J1939:999999:5","").code)
     }
+    @Test fun spnBoundsAndRevisionDependentOemRangeStayDistinct(){
+        val unknown=MiniFaultPresentation.j1939(516095,5)
+        assertTrue(unknown.title.contains("общем справочнике"))
+        for(n in listOf(516096,520191)){
+            val h=MiniFaultPresentation.j1939(n,5)
+            assertTrue(h.title.contains("может быть фирменным"))
+            assertTrue(h.title.contains("редакция SAE"))
+            assertNull(h.source)
+        }
+        for(n in listOf(520192,524286)){
+            val h=MiniFaultPresentation.j1939(n,5)
+            assertTrue(h.title.startsWith("Фирменный SPN"))
+            assertTrue(h.title.contains("производителя ЭБУ"))
+            assertNull(h.source)
+            assertTrue(h.plain.contains("Точная причина"))
+        }
+        for(n in listOf(-1,0,524287,524288)){
+            val h=MiniFaultPresentation.j1939(n,5)
+            assertTrue(h.title.contains("не расшифрован"))
+            assertFalse(h.title.contains("общем справочнике"))
+            assertNull(h.source)
+        }
+        assertTrue(MiniFaultPresentation.j1939(null,5).title.contains("не определён"))
+        assertTrue(MiniFaultPresentation.j1939(100,32).meaning.contains("не расшифрован"))
+        assertTrue(MiniFaultPresentation.serverCode("J1939:520192:5","").title.startsWith("Фирменный SPN"))
+    }
+    @Test fun nonzeroSpnZeroRecordStaysRawButNeverLooksLikeKnownParameter(){
+        for(protocol in listOf(TruckOfflineProtocol.DM1,TruckOfflineProtocol.DM2)){
+            val h=MiniFaultPresentation.direct(protocol,"00FF00000301","3").single()
+            assertEquals("SPN 0 / FMI 3",h.code)
+            assertTrue(h.title.contains("назначение не подтверждено"))
+            assertTrue(h.plain.contains("Точная причина"))
+        }
+    }
 }

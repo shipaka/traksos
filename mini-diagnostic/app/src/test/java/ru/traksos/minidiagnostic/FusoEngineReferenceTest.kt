@@ -20,7 +20,11 @@ class FusoEngineReferenceTest {
     }
     @Test fun exportPreservesLiteralNamespace(){
         val rows=TechBaseReferenceSnapshot.rows().filter{it.family.startsWith("bulletin:FUSO_")}
-        assertEquals(128,rows.size)
+        assertEquals(132,rows.size)
+        assertEquals(128,rows.count{it.family in setOf("bulletin:FUSO_4M50_TWDE0926","bulletin:FUSO_4P10_2011_DISPLAY")})
+        val newDisplay=rows.filter{it.family in setOf("bulletin:FUSO_FE_FG_EEC_C1006210","bulletin:FUSO_FE_FG_DUONIC_C1005630")}
+        assertEquals(4,newDisplay.size)
+        assertTrue(newDisplay.all{it.format=="manufacturer_display_pair"})
         assertTrue(rows.filter{it.family=="bulletin:FUSO_4P10_2011_DISPLAY"}.all{it.format=="manufacturer_display_code"})
         FusoEngineReference.entries.forEach{ref->
             val row=rows.single{it.family=="bulletin:"+ref.family.name && it.code==ref.code}

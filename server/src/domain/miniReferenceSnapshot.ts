@@ -9,7 +9,7 @@ const MAX_ROWS = 100000;
 const FORMATS = new Set([
   'spn_fmi','literal','spn_component_only','manufacturer_spn_fmi','manufacturer_display_code','manufacturer_display_hex',
   'blink','observed_report_mid_code','observed_autocom_report_code','manufacturer_fc_spn_fmi','extended_dtc_spn_fmi',
-  'manufacturer_dtc_spn_fmi','sid_fmi','internal_hex','display_alarm','heater_can_code','heater_lin_code',
+  'manufacturer_dtc_spn_fmi','sid_fmi','manufacturer_display_pair','manufacturer_sid_fmi','internal_hex','display_alarm','heater_can_code','heater_lin_code',
   'display_reference','display_reference_partial','display_component_only','display_fault_type_only',
 ]);
 export type MiniRepairMaterial = Readonly<{title:string;url:string}>;
@@ -109,6 +109,18 @@ function parseSnapshot(raw: Uint8Array, expectedSha256: string | undefined, offl
     const code=bounded(obj.code,64,'code');
     if(code!==code.trim()) fail('noncanonical code');
     if(format==='manufacturer_display_hex' && !/^[0-9A-F]{6}$/.test(code)) fail('invalid manufacturer display hex code');
+    // New display-pair namespaces are deliberately not generic SPN/FMI or SID/FMI.
+    // Accept only the exact bulletin families emitted by the reviewed Mini catalog.
+    if(format==='manufacturer_display_pair'){
+      const pair=/^SPN (0|[1-9][0-9]{0,5}) FMI (0|[1-9][0-9]?)$/.exec(code);
+      if(!['bulletin:FUSO_FE_FG_EEC_C1006210','bulletin:FUSO_FE_FG_DUONIC_C1005630'].includes(family)
+        ||!pair||Number(pair[1])>524287||Number(pair[2])>31)fail('invalid manufacturer display pair');
+    }
+    if(format==='manufacturer_sid_fmi'){
+      const pair=/^SID (0|[1-9][0-9]{0,2}) FMI (0|[1-9][0-9]?)$/.exec(code);
+      if(family!=='bulletin:DTNA_MERITOR_WABCO_ESC_FL809'||!pair||Number(pair[1])>255||Number(pair[2])>31)
+        fail('invalid manufacturer SID/FMI');
+    }
     const row=Object.freeze({
       family,format,code,description:bounded(obj.description,8192,'description',true),
       source:sourceUrl(obj.source),scope:bounded(obj.scope,8192,'scope',true),

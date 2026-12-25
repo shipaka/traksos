@@ -24,7 +24,11 @@ class IsuzuNReferenceTest {
         assertTrue("bulletin:ISUZU_N_4HK1_DENSO_2011" in links)
         assertTrue(MiniModelWorkshopIndex.modelLinked("Isuzu","F series").none{it.contains("ISUZU_N_4HK1")})
         assertTrue(MiniModelWorkshopIndex.modelLinked("Isuzu","Giga").none{it.contains("ISUZU_N_4HK1")})
-        assertEquals(89,TechBaseReferenceSnapshot.rows().count{it.family.startsWith("bulletin:ISUZU_N_4HK1_")})
+        val scoped=TechBaseReferenceSnapshot.rows().filter{it.family.startsWith("bulletin:ISUZU_N_4HK1_")}
+        assertEquals(90,scoped.size)
+        assertEquals(89,scoped.count{it.family!="bulletin:ISUZU_N_4HK1_FUEL_SB21J001"})
+        assertEquals("P0172",scoped.single{it.family=="bulletin:ISUZU_N_4HK1_FUEL_SB21J001"}.code)
+        assertFalse("bulletin:ISUZU_N_4HK1_FUEL_SB21J001" in links)
         assertEquals(TruckSystem.AFTERTREATMENT,MiniModelWorkshopIndex.systemFor("bulletin:ISUZU_N_4HK1_DCU_NA"))
         assertFalse(TruckCatalog.liveReadAllowed())
     }

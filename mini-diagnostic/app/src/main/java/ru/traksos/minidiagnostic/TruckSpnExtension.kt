@@ -106,8 +106,12 @@ object TruckSpnExtension {
         it.spn in sourceIds || TruckStandardReference.hasBaseSpn(it.spn)
     }
     private val existingIds = existingEntries.map { it.spn }.toSet()
-    val entries = existingEntries + TruckCanboatSpnReference.entries.filterNot {
+    private val priorEntries = existingEntries + TruckCanboatSpnReference.entries.filterNot {
         it.spn in existingIds || TruckStandardReference.hasBaseSpn(it.spn)
+    }
+    private val priorIds = priorEntries.map { it.spn }.toSet()
+    val entries = priorEntries + TruckOemSpnReference.entries.filterNot {
+        it.spn in priorIds || TruckStandardReference.hasBaseSpn(it.spn)
     }
     private val bySpn = entries.associateBy { it.spn }
     init { require(bySpn.size==entries.size) }

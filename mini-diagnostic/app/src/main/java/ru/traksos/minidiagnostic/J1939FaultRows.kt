@@ -45,6 +45,11 @@ internal fun j1939FaultRows(read: CdpEmissionRead, reply: CdpJ1939Reply.Data,
         for (code in ecu.codes) {
             val count = code.occurrences?.toString() ?: "?"
             add("SPN ${code.spn} FMI ${code.fmi} OC $count (кандидат)")
+            // Same generic dictionary as the live block cards. Keep the
+            // exact raw candidate line for reports/history and wire order.
+            // No manufacturer attribution or cause is inferred from SA.
+            val help=MiniFaultPresentation.j1939(code.spn,code.fmi)
+            add("Справка SPN/FMI (не диагноз): ${help.title} · ${help.meaning}")
         }
     }
 }

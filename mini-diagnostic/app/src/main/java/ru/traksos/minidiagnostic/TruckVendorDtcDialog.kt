@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 fun TruckVendorDtcDialog(onClose:()->Unit) {
     var familyName by rememberSaveable { mutableStateOf<String?>(null) }
     var bulletinOpen by rememberSaveable { mutableStateOf(false) }
+    var sitrakCandidateOpen by rememberSaveable { mutableStateOf(false) }
     var spn by rememberSaveable { mutableStateOf("") }
     var fmi by rememberSaveable { mutableStateOf("") }
     var sid by rememberSaveable { mutableStateOf("") }
@@ -22,12 +23,17 @@ fun TruckVendorDtcDialog(onClose:()->Unit) {
     val m=fmi.toIntOrNull()?.takeIf { it in 0..31 }
     val s=sid.toIntOrNull()?.takeIf { it in 0..255 }
     val ready=selected!=null && n!=null && m!=null && (!needsSid || s!=null)
+    if(sitrakCandidateOpen) {
+        MiniSitrakCandidateDialog{ sitrakCandidateOpen=false }
+        return
+    }
     if(bulletinOpen) {
         TruckBulletinDialog { bulletinOpen=false }
         return
     }
     MiniReferenceScreen("Справочник конкретного блока",onClose){
             Text("Выбирайте семейство только по маркировке и документации. Справочник не устанавливает личность ЭБУ.")
+            OutlinedButton(onClick={sitrakCandidateOpen=true},modifier=Modifier.fillMaxWidth()) { Text("SITRAK · справочные кандидаты МегаДата") }
             OutlinedButton(onClick={bulletinOpen=true},modifier=Modifier.fillMaxWidth()) { Text("Коды из сервисных бюллетеней") }
             MiniReferenceFamilyPicker(TruckVendorFamily.entries,selected,{it.title}){option->
                 if(selected!=option){familyName=option.name;spn="";fmi="";sid=""}

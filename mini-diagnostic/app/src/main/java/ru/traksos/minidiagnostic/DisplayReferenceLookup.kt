@@ -39,11 +39,15 @@ enum class DisplayReferenceEdition(val title:String) {
     WEBASTO_AT2000STC_HEX("Webasto Air Top 2000 STC · Thermo Test HEX"),
     EBERSPACHER_AIRTRONIC2_CAN("Eberspächer Airtronic 2 · EasyScan CAN"),
     EBERSPACHER_AIRTRONIC2_LIN("Eberspächer Airtronic 2 · TP7 LIN"),
+    HALDEX_ITCM_9A_US_2020("Haldex ITCM US panel PN N-4299-AL · bulletin L56009W"),
+    WABCO_IABS_4005004300_TABS0047("WABCO iABS Premium PN4005004300 tabs3-0047 · TP19118"),
 }
 data class DisplayLookup(val component:String?,val condition:String?,val source:String?,val exactPair:Boolean)
 object DisplayReferenceLookup {
     // Manual display-only lookup: no automatic identification, status inference or bus access.
     fun find(edition:DisplayReferenceEdition,code:String):DisplayLookup? {
+        if(edition==DisplayReferenceEdition.HALDEX_ITCM_9A_US_2020) return if(code.trim().equals("9A",true)) DisplayLookup("Конфигурационное событие при включении","В указанном бюллетене возможно при питании ниже 8 В; не доказательство неисправности блока","https://www.haldex.com/globalassets/north-america/documents/abs/l56009w.pdf#page=1",true) else null
+        if(edition==DisplayReferenceEdition.WABCO_IABS_4005004300_TABS0047) return if(code.trim().equals("SPN 64 FMI 5",true)) DisplayLookup("Цепь датчика колеса d","Ток ниже нормы; экранный пример конкретной редакции","https://static.nhtsa.gov/odi/rcl/2021/RCRIT-21E090-8300.pdf#page=19",true) else null
         if(edition==DisplayReferenceEdition.BENDIX_ADV_SINGLE || edition==DisplayReferenceEdition.BENDIX_ADV_MC2) return BendixAdvancedTrailerReference.lookup(edition,code)
         if(edition==DisplayReferenceEdition.THERMO_KING_ALARMS_NA || edition==DisplayReferenceEdition.CARRIER_ADVANCE_REV_D || edition==DisplayReferenceEdition.CARRIER_APX_REV_D) return ReeferAlarmReference.lookup(edition,code)
         if(HeaterReference.supports(edition)) return HeaterReference.lookup(edition,code)
