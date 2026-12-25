@@ -614,7 +614,11 @@ try {
       const trigger=page.getByRole('button',{name:'Развернуть карту партнёров',exact:true});
       await trigger.waitFor();
       const originalMapUrl=page.url();
-      const mapToggle=trigger;
+      // The modal intentionally makes the guest shell inert and aria-hidden.
+      // Inspect the same opener's DOM attribute while it is excluded from ARIA.
+      const mapToggle=page.locator('#public-home.owner20-home [data-guest-partner-map-primary]');
+      check(await mapToggle.count()===1&&await trigger.evaluate(el=>el.matches('[data-guest-partner-map-primary]')),
+        'Map opener must be the single canonical shared-home control');
       check(await trigger.getAttribute('aria-expanded')==='false','Closed map trigger must announce collapsed');
       check(calls===0,'The map feed was requested before opening the dialog');
       check(await page.getByText('Пример зоны покрытия (не реальные исполнители)',{exact:true}).isVisible(),
@@ -625,6 +629,9 @@ try {
       const close=dialog.getByRole('button',{name:'Закрыть карту'});
       await dialog.getByText('Данные сети временно недоступны.',{exact:false}).waitFor();
       check(await mapToggle.getAttribute('aria-expanded')==='true','Open map trigger must announce expanded');
+      check(await mapToggle.evaluate(el=>!!el.closest('[inert][aria-hidden="true"]')),
+        'Background map trigger must be inert and hidden from assistive technology while the modal is open');
+      check(await trigger.count()===0,'Inert background map trigger remained accessible');
       check(page.url()===originalMapUrl,'Opening map changed the guest route');
       check(await dialog.locator('.tr-network-marker').count()===0,'Error state has fictitious map points');
       await dialog.getByRole('button',{name:'Повторить загрузку'}).tap();
@@ -655,6 +662,10 @@ try {
       const list=dialog.getByRole('group',{name:'Список подтверждённых СТО'});
       const search=list.getByRole('searchbox',{name:'Поиск по названию'});
       await search.waitFor();
+      check(await list.evaluate(el=>{
+        const footer=el.closest('.tr-network-viewport')?.querySelector('.tr-network-attribution');
+        return !!footer&&el.getBoundingClientRect().bottom<=footer.getBoundingClientRect().top+1;
+      }),'Partner directory overlaps the measured map-retry footer');
       await search.fill('несуществующая');
       await list.getByText('СТО с таким названием не найдены.').waitFor();
       await search.fill('Западная-тестовая');

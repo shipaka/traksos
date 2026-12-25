@@ -220,3 +220,26 @@
   touch-action:pan-y;
 }
 .tr-network-attribution:has(.tr-network-feed-partial){z-index:7}
+
+/* The retry/footer is above the directory in stacking order so recovery stays
+   available. Reserve its measured height for the list too, not only the
+   selected card. A short viewport scrolls the directory itself; its search,
+   close and real partner rows must never sit under the retry button. */
+.tr-network-viewport[data-basemap-warning="true"] .tr-network-partner-list,
+.tr-network-viewport:has(.tr-network-attribution .tr-network-feed-partial) .tr-network-partner-list{
+  top:4px;transform:translateX(-50%);
+  max-height:max(44px,calc(100% - var(--tr-network-footer-height,108px) - 8px));
+  overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
+}
+.tr-network-viewport[data-basemap-warning="true"] .tr-network-partner-list>.tr-network-cluster-head,
+.tr-network-viewport[data-basemap-warning="true"] .tr-network-partner-list>.tr-network-list-search,
+.tr-network-viewport[data-basemap-warning="true"] .tr-network-partner-list>.tr-network-list-count,
+.tr-network-viewport:has(.tr-network-attribution .tr-network-feed-partial) .tr-network-partner-list>.tr-network-cluster-head,
+.tr-network-viewport:has(.tr-network-attribution .tr-network-feed-partial) .tr-network-partner-list>.tr-network-list-search,
+.tr-network-viewport:has(.tr-network-attribution .tr-network-feed-partial) .tr-network-partner-list>.tr-network-list-count{
+  flex-shrink:0;
+}
+.tr-network-viewport[data-basemap-warning="true"] .tr-network-partner-list .tr-network-cluster-options,
+.tr-network-viewport:has(.tr-network-attribution .tr-network-feed-partial) .tr-network-partner-list .tr-network-cluster-options{
+  min-height:44px;
+}
