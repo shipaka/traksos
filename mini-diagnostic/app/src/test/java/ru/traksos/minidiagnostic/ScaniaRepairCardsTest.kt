@@ -6,7 +6,16 @@ import org.junit.Test
 class ScaniaRepairCardsTest {
     @Test fun allScaniaRowsRetainExactSourceAndChecks(){
         val rows=TruckBulletinCatalog.entries.filter{it.family.name.startsWith("SCANIA_")}
-        assertEquals(798,rows.size)
+        assertEquals(801,rows.size)
+        // Three field-observed codes have new explicitly scoped source rows.
+        listOf(
+            Triple(BulletinFamily.SCANIA_VIS_CUV_R13,"VIS/CUV 101","https://acu.su/code/scania/43.html"),
+            Triple(BulletinFamily.SCANIA_VIS_CUV_R13,"VIS/CUV 122","https://acu.su/code/scania/43.html"),
+            Triple(BulletinFamily.SCANIA_SMS_6_REF,"SMS 306","https://acu.su/code/scania/52.html")
+        ).forEach{(family,code,source)->
+            val row=rows.single{it.family==family && it.code==code}
+            assertEquals(source,row.source)
+        }
         assertEquals(205,ScaniaRepairCards.structuredCount())
         assertTrue(ScaniaRepairCards.structuredKeys().all{(family,code)->TruckBulletinCatalog.lookup(family,code)!=null})
         rows.forEach{row->

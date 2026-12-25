@@ -7,6 +7,7 @@ final class MiniRecordedGroups {
     // Reuse the identity offsets of the recorded S6 session. Never retain the payload.
     static String identity(String address, String reply) {
         switch (address) {
+            case "19": return ScaniaRecordedIdentity.acc(address,reply) ? "ACC · климат" : "";
             case "17": return ScaniaS6.match(2,reply) ? "ICL · приборная панель" : "";
             case "2F": return ScaniaS6.match(3,reply) ? "SMS · подвеска" : "";
             case "30": return ScaniaS6.match(4,reply) ? "APS · обработка воздуха" : "";

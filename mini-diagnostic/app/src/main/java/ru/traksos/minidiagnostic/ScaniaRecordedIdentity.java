@@ -7,6 +7,16 @@ import java.nio.charset.StandardCharsets;
 final class ScaniaRecordedIdentity {
     private ScaniaRecordedIdentity() {}
 
+    /** Display-only ACC fingerprint observed on the field-tested G 2011.
+     * The exact address, payload length and space-delimited identifier are
+     * independent of the existing seven address markers and transport. */
+    static boolean acc(String address, String reply) {
+        if (!"19".equals(address) || reply == null) return false;
+        byte[] raw = ScaniaS6.payload(reply, "*90 128 ");
+        return raw != null && raw.length == 117 &&
+            new String(raw, StandardCharsets.ISO_8859_1).startsWith(" ACC ", 92);
+    }
+
     static String label(String address, String reply, String fallback) {
         int index = ScaniaS6.addresses().indexOf(address);
         if (reply == null || !ScaniaS6.match(index, reply)) return fallback;

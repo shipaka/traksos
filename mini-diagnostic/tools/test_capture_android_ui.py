@@ -228,5 +228,114 @@ class SelectedVehicleContractTests(unittest.TestCase):
                 self.verify(root,expected)
 
 
+
+class CatalogYearScrollTests(unittest.TestCase):
+    def tree(self, years, *, disabled=(), foreign=False, heading=True):
+        package="com.android.systemui" if foreign else ui.PACKAGE
+        title=(f'<node package="{package}" text="Год выпуска · G-серия" bounds="[269,324][1032,396]"/>' if heading else "")
+        rows=""
+        for i,year in enumerate(years):
+            top=759+135*i
+            enabled=str(year not in disabled).lower()
+            rows+=(f'<node package="{package}" clickable="true" enabled="{enabled}" bounds="[48,{top}][1032,{top+120}]">'
+                   f'<node package="{package}" text="{year}" bounds="[90,{top+8}][204,{top+100}]"/></node>')
+        raw=(f'<hierarchy>{title}<node package="{package}" scrollable="true" bounds="[48,759][1032,1800]">{rows}</node></hierarchy>').encode()
+        return ET.fromstring(raw),raw
+
+    def test_exact_35_overshoot_recovers_upward(self):
+        # Android35 #2228 artifact viewport and descending 1996–1990 labels.
+        old=self.tree(range(1996,1989,-1),disabled=range(1996,1989,-1))
+        found=self.tree(range(2014,2007,-1))
+        self.assertEqual(ui.catalog_year_action(old[0],"2011"),("swipe",540,1165,1393))
+        with patch.object(ui,"hierarchy",side_effect=[old,found]), patch.object(ui,"adb") as adb, patch.object(ui.time,"sleep"):
+            ui.tap_catalog_year("2011")
+        self.assertEqual(adb.call_args_list,[
+            call("shell","input","swipe","540","1165","540","1393","650"),
+            call("shell","input","tap","147","1218"),
+        ])
+
+    def test_newest_years_scroll_toward_old_and_disabled_stays_inactive(self):
+        newest=self.tree(range(2026,2019,-1),disabled=range(2026,2019,-1))
+        self.assertEqual(ui.catalog_year_action(newest[0],"2011"),("swipe",540,1393,1165))
+        self.assertIsNone(ui.catalog_year_action(newest[0],"2023"))
+        self.assertIsNone(ui.catalog_year_action(self.tree(range(2026,2019,-1),foreign=True)[0],"2011"))
+        self.assertIsNone(ui.catalog_year_action(self.tree(range(2026,2019,-1),heading=False)[0],"2011"))
+        self.assertIsNone(ui.catalog_year_action(self.tree([2022,2023,2021])[0],"2011"))
+
+
 if __name__ == "__main__":
     unittest.main()
+
+
+class VehicleVariantResolutionTest(unittest.TestCase):
+    def tree(self, label="MAN · TGX · 2023", *, enabled=True, pkg=ui.PACKAGE):
+        raw = f'<hierarchy><node package="{pkg}" text="{label}" bounds="[48,1458][393,1518]"/>'
+        for text, y in (("2023", 1284), ("Читать машину", 1548)):
+            raw += (f'<node package="{pkg}" clickable="true" enabled="{str(enabled).lower()}" bounds="[48,{y}][1032,{y+100}]">'
+                    f'<node package="{pkg}" text="{text}" bounds="[384,{y+10}][697,{y+70}]"/></node>')
+        raw += '</hierarchy>'
+        return ET.fromstring(raw),raw.encode()
+
+    def test_scrolled_selected_vehicle_stops_without_top_heading(self):
+        with patch.object(ui, "hierarchy", return_value=self.tree()), patch.object(ui, "tap") as tap:
+            ui.choose_vehicle_variant_if_shown("MAN", "TGX", "2023")
+            tap.assert_not_called()
+
+    def test_sibling_disabled_foreign_not_accepted(self):
+        for state in (self.tree("MAN · TGS · 2023"), self.tree(enabled=False), self.tree(pkg="android")):
+            with patch.object(ui, "hierarchy", return_value=state), patch.object(ui.time, "monotonic", side_effect=[0, 0, 36]), patch.object(ui.time, "sleep"):
+                with self.assertRaisesRegex(RuntimeError, "did not resolve"):
+                    ui.choose_vehicle_variant_if_shown("MAN", "TGX", "2023")
+
+
+    def below_fold(self, *, label="Hyundai · HD78 · 2023", pkg=ui.PACKAGE,
+                   enabled=True, read_state=None, duplicate=False):
+        # Exact Android35 artifact viewport and clipped summary coordinates.
+        raw=(f'<hierarchy><node package="{pkg}" enabled="true" scrollable="true" bounds="[0,276][1080,1650]">'
+             f'<node package="{pkg}" text="3. Год выпуска" bounds="[48,950][409,1022]"/>'
+             f'<node package="{pkg}" text="Выберите год и нажмите «Читать машину»." bounds="[48,1052][1032,1196]"/>'
+             f'<node package="{pkg}" clickable="true" enabled="{str(enabled).lower()}" bounds="[48,1448][1032,1592]">'
+             f'<node package="{pkg}" text="2023" bounds="[491,1490][589,1550]"/></node>'
+             f'<node package="{pkg}" text="{label}" bounds="[48,1622][478,1650]"/>')
+        if read_state is not None:
+            button=(f'<node package="{pkg}" clickable="true" enabled="{str(read_state).lower()}" bounds="[48,1500][1032,1650]">'
+                    f'<node package="{pkg}" text="Читать машину" bounds="[384,1599][697,1650]"/></node>')
+            raw+=button+(button if duplicate else "")
+        raw+='</node></hierarchy>'
+        return ET.fromstring(raw),raw.encode()
+
+    def test_selected_hd78_read_below_fold_scrolls_then_requires_real_action(self):
+        hidden=self.below_fold()
+        shown=self.tree("Hyundai · HD78 · 2023")
+        expected="Hyundai · HD78 · 2023"
+        self.assertEqual(ui.selected_vehicle_action(hidden[0],expected,"2023"),("swipe",540,1114,812))
+        with patch.object(ui,"hierarchy",side_effect=[hidden,shown]), patch.object(ui,"adb") as adb, \
+             patch.object(ui.time,"sleep"), patch.object(ui,"tap") as tap:
+            ui.choose_vehicle_variant_if_shown("Hyundai","HD78","2023")
+        adb.assert_called_once_with("shell","input","swipe","540","1114","540","812","650")
+        tap.assert_not_called()
+        ui.assert_screen_contract(shown[0],"read",exact_labels=(expected,),enabled_actions=("2023","Читать машину"))
+        with self.assertRaises(RuntimeError):
+            ui.assert_screen_contract(hidden[0],"read",exact_labels=(expected,),enabled_actions=("2023","Читать машину"))
+
+    def test_mismatch_foreign_disabled_and_ambiguous_never_scroll(self):
+        for tree in (self.below_fold(label="Hyundai · HD65 · 2023"),self.below_fold(pkg="android"),
+                     self.below_fold(enabled=False),self.below_fold(read_state=False),
+                     self.below_fold(read_state=True,duplicate=True)):
+            self.assertIsNone(ui.selected_vehicle_action(tree[0],"Hyundai · HD78 · 2023","2023"))
+            with patch.object(ui,"hierarchy",return_value=tree), patch.object(ui,"adb") as adb, \
+                 patch.object(ui.time,"monotonic",side_effect=[0,0,36]),patch.object(ui.time,"sleep"), \
+                 patch.object(ui,"tap") as tap:
+                with self.assertRaisesRegex(RuntimeError,"did not resolve"):
+                    ui.choose_vehicle_variant_if_shown("Hyundai","HD78","2023")
+                adb.assert_not_called()
+                tap.assert_not_called()
+
+    def test_hidden_read_never_satisfies_selection_and_scroll_is_bounded(self):
+        hidden=self.below_fold()
+        with patch.object(ui,"hierarchy",return_value=hidden), patch.object(ui,"adb") as adb, \
+             patch.object(ui.time,"sleep"),patch.object(ui,"tap") as tap:
+            with self.assertRaisesRegex(RuntimeError,"did not resolve"):
+                ui.choose_vehicle_variant_if_shown("Hyundai","HD78","2023")
+        self.assertEqual(adb.call_count,4)
+        tap.assert_not_called()

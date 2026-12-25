@@ -23,6 +23,7 @@ internal object MiniScaniaRead {
         val rows=linkedMapOf<String,MiniScanBlock>()
         var listReceived=false
         var extended:List<String>?=null
+        var firstIdentity:String?=null
         val noData=mutableSetOf<String>()
         val closed=mutableSetOf<String>()
         fun publish(id:String,block:MiniScanBlock,message:String){
@@ -33,6 +34,7 @@ internal object MiniScaniaRead {
             override fun starting(address:String){
                 // An address may fail before it ever sends the DTC request.
                 extended=null
+                firstIdentity=null
                 listReceived=false
                 publish(address,MiniScanBlock("S6_"+address,"ЭБУ "+address,emptyList(),false),
                     "Подключение к ЭБУ "+address)
@@ -53,11 +55,13 @@ internal object MiniScaniaRead {
         val finished=try {
             ScaniaS6.scan(only,{cmd->link.ask(cmd).also{raw->
                 if(cmd=="*608_17_FF_FF")extended=records(raw)
+                if(cmd=="*608_1A_80" && firstIdentity==null)firstIdentity=raw
             }},progress){id,title,codes,identified->
                 val details=extended?.takeIf{rows->rows.map{it.substringBefore('\n')}==codes}
                 extended=null
                 listReceived=codes!=null
-                val row=MiniScanBlock("S6_"+id,title,details ?: codes.orEmpty(),false,responded=identified,readNote=if(id in noData && codes==null)CdpReadObservation.NO_DATA.label else null)
+                val row=MiniScanBlock("S6_"+id,title,details ?: codes.orEmpty(),false,responded=identified,readNote=if(id in noData && codes==null)CdpReadObservation.NO_DATA.label else null,
+                    oemReference=if(identified && listReceived)MiniScaniaFaultReference.scope(id,title,firstIdentity) else null)
                 val refused=title.endsWith("отказ открытия")
                 publish(id,row,if(refused)title else title+" · завершение связи")
                 if(refused)event("S6_"+id+"_OPEN_REFUSED")

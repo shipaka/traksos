@@ -363,6 +363,7 @@ class NativePilotEvidence(unittest.TestCase):
             t=ET.fromstring(f'<hierarchy><node package="{pilot.PACKAGE}" enabled="{enabled}" bounds="[20,30][80,90]"/></hierarchy>')
             with self.subTest(enabled=enabled), tempfile.TemporaryDirectory() as temp, \
                  patch.object(pilot,"wait_default_network") as network, patch.object(pilot,"adb") as adb, \
+                 patch.object(pilot,"restore_fixture_reverse_after_radio") as restore, \
                  patch.object(pilot,"reveal_reader") as reveal,patch.object(pilot,"save") as save, \
                  patch.object(pilot,"locate",return_value=(50,60)),patch.object(pilot,"hierarchy",return_value=(t,b"")):
                 if enabled=="true":
@@ -374,6 +375,10 @@ class NativePilotEvidence(unittest.TestCase):
                 self.assertEqual(adb.call_args_list[-1].args[-1],"disable")
                 self.assertEqual([x.args[0] for x in network.call_args_list],
                                  ["online","offline"]+(["online"] if enabled=="false" else []))
+                if enabled=="false":
+                    restore.assert_called_once_with(Path(temp),"reader-online")
+                else:
+                    restore.assert_not_called()
                 reveal.assert_called_once_with(pilot.OFFLINE,top_first=True)
                 self.assertIn(pilot.FIGURE,save.call_args.kwargs["forbidden"])
                 self.assertEqual(json.loads((Path(temp)/"offline-network-probe.json").read_text()),{"defaultNetworkLost":True})
@@ -477,6 +482,54 @@ class NativePilotOffline(unittest.TestCase):
             self.assertFalse((Path(temp)/"offline-network-probe.json").exists())
             reveal.assert_not_called()
             self.assertEqual(adb.call_args.args[-1],"disable")
+
+
+class NativeFixtureReverse(unittest.TestCase):
+    def test_exact_missing_and_conflicting_list(self):
+        for value in ("emulator-5554 tcp:18443 tcp:18443\n","host tcp:18443 tcp:18443\n",
+                      "tcp:18443 tcp:18443\n"):
+            self.assertEqual(pilot.fixture_reverse_state(value),"exact")
+        self.assertEqual(pilot.fixture_reverse_state(""),"missing")
+        self.assertEqual(pilot.fixture_reverse_state("host tcp:9999 tcp:9999\n"),"missing")
+        for value in ("host tcp:18443 tcp:9999\n",
+                      "host tcp:18443 tcp:18443\nhost tcp:18443 tcp:18443\n",
+                      "unexpected output with four words"):
+            self.assertEqual(pilot.fixture_reverse_state(value),"ambiguous")
+
+    def test_repair_only_missing_and_verify_exact(self):
+        with tempfile.TemporaryDirectory() as temp, patch.object(pilot,"adb",side_effect=[
+                b"",b"",b"host tcp:18443 tcp:18443\n"]) as adb:
+            p=Path(temp)
+            pilot.restore_fixture_reverse_after_radio(p,"catalog-online")
+            self.assertEqual([x.args for x in adb.call_args_list],[
+                ("reverse","--list"),("reverse","--no-rebind","tcp:18443","tcp:18443"),
+                ("reverse","--list")])
+            self.assertEqual(json.loads((p/"fixture-reverse-events.jsonl").read_text()),
+                             {"phase":"catalog-online","before":"missing","after":"exact"})
+
+    def test_exact_mapping_never_rebound(self):
+        with tempfile.TemporaryDirectory() as temp, patch.object(pilot,"adb",return_value=
+                b"host tcp:18443 tcp:18443\n") as adb:
+            pilot.restore_fixture_reverse_after_radio(Path(temp),"reader-online")
+            adb.assert_called_once_with("reverse","--list",timeout=8)
+
+    def test_ambiguous_never_rebound_and_missing_after_repair_fails(self):
+        for replies,count in (([b"host tcp:18443 tcp:9999\n"],1),([b"",b"",b""],3)):
+            with self.subTest(replies=replies),tempfile.TemporaryDirectory() as temp, \
+                 patch.object(pilot,"adb",side_effect=replies) as adb:
+                with self.assertRaisesRegex(RuntimeError,"did not recover exactly"):
+                    pilot.restore_fixture_reverse_after_radio(Path(temp),"catalog-online")
+                self.assertEqual(adb.call_count,count)
+
+    def test_next_query_requires_listener_without_retries(self):
+        for answer,ok in ((b"host tcp:18443 tcp:18443\n",True),(b"",False)):
+            with patch.object(pilot,"adb",return_value=answer) as adb:
+                if ok:
+                    pilot.require_fixture_reverse()
+                else:
+                    with self.assertRaises(RuntimeError):
+                        pilot.require_fixture_reverse()
+                adb.assert_called_once_with("reverse","--list",timeout=8)
 
 class NativePilotCatalogEditors(unittest.TestCase):
     def tree(self, *, heading=pilot.DTC_SCREEN, enabled="true", duplicate=False, part="[30,160][700,230]"):

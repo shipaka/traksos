@@ -178,6 +178,59 @@ def reveal(label, *, exact=False):
         time.sleep(.5)
     raise RuntimeError(f"Unable to reveal scroll target {label!r}")
 
+
+def catalog_year_action(root, label):
+    """Navigate only the app-owned descending year list, including recovery
+    after the fast Android 35 LazyColumn scroll has passed the target."""
+    if not re.fullmatch(r"[0-9]{4}", label):
+        return None
+    if not any(n.get("package")==PACKAGE and
+               n.get("text","").startswith("Год выпуска ·") and point(n)
+               for n in root.iter("node")):
+        return None
+    selected=largest_app_scroll_viewport(root)
+    if selected is None:
+        return None
+    viewport,(left,top,right,bottom)=selected
+    years=[int(n.get("text")) for n in viewport.iter("node")
+           if n.get("package")==PACKAGE and point(n)
+           and re.fullmatch(r"[0-9]{4}",n.get("text",""))]
+    if not years or years!=sorted(set(years),reverse=True):
+        return None
+    target=int(label)
+    pos=exact_action_point(root,label)
+    if pos and target in years and left<pos[0]<right and top<pos[1]<bottom:
+        return ("ready",*pos)
+    # A visible disabled, duplicate, or ambiguous year must never be tapped.
+    if min(years)<=target<=max(years):
+        return None
+    span=bottom-top
+    if span<24 or right-left<24:
+        return None
+    x,center=(left+right)//2,(top+bottom)//2
+    step=max(4,span*22//100)
+    start,end=center+step//2,center-step//2
+    # Descending years: older entries lie below, newer entries above.
+    if target>max(years):
+        start,end=end,start
+    return ("swipe",x,start,end)
+
+def tap_catalog_year(label):
+    for attempt in range(33):
+        root,_=hierarchy()
+        action=catalog_year_action(root,label)
+        if not action:
+            raise RuntimeError(f"Catalog year not safely actionable: {label!r}")
+        if action[0]=="ready":
+            adb("shell","input","tap",str(action[1]),str(action[2]))
+            return
+        if attempt<32:
+            _,x,start,end=action
+            adb("shell","input","swipe",str(x),str(start),str(x),str(end),"650")
+            time.sleep(.5)
+    raise RuntimeError(f"Unable to reveal catalog year {label!r}")
+
+
 QUICK_TRUCK_SEARCH = "Найти грузовик по модели"
 
 
@@ -202,7 +255,7 @@ def quick_truck_search_action(root):
     if QUICK_TRUCK_SEARCH in app_labels:
         # A visible but disabled/ambiguous control is a failure, not a tap.
         return None
-    lower = {"Тягач / грузовик", "1. Марка грузовика", "2. Модель / семейство",
+    lower = {"Тягач / грузовик", "1. Марка грузовика", "2. Модель / семейство", "2. Серия / модель",
              "3. Год выпуска", "Читать машину"}
     upper = {"Выберите технику", "Способ диагностики",
              "Поиск ответивших блоков на явно подтверждённых линиях, без выбора машины."}
@@ -258,6 +311,71 @@ def tap(label, *, exact=False):
         raise RuntimeError(f"No visible tap target: {label}")
     _, _, (x, y) = sorted(candidates)[0]
     adb("shell", "input", "tap", str(x), str(y))
+
+def selected_vehicle_action(root, expected, year):
+    """Resolve an already selected vehicle or one safe scroll to its read button.
+
+    A selected title can be clipped at the bottom of the normal ScrollView
+    while the year control is visible and the read button is below the fold.
+    Never treat instructions containing the read label as a clickable button.
+    """
+    def visible(node, label):
+        return (node.get("package") == PACKAGE and point(node) and
+                label in (node.get("text"), node.get("content-desc")))
+
+    summary = [node for node in root.iter("node") if visible(node, expected)]
+    year_pos = exact_action_point(root, year)
+    if (len(summary) != 1 or year_pos is None or
+            exact_clickable_enabled(root, year) is not True):
+        return None
+    if (exact_clickable_enabled(root, "Читать машину") is True and
+            exact_action_point(root, "Читать машину") is not None):
+        return ("ready",)
+    # A visible but non-actionable read button is not a scrolling problem.
+    if any(visible(node, "Читать машину") for node in root.iter("node")):
+        return None
+    selected = largest_app_scroll_viewport(root)
+    if not selected:
+        return None
+    viewport, (left, top, right, bottom) = selected
+    viewport_nodes = list(viewport.iter("node"))
+    if (summary[0] not in viewport_nodes or not any(visible(n, year) for n in viewport_nodes) or
+            not left < year_pos[0] < right or not top < year_pos[1] < bottom):
+        return None
+    span = bottom-top
+    if span < 24 or right-left < 24:
+        return None
+    x, center = (left+right)//2, (top+bottom)//2
+    step = max(4, span*22//100)
+    return ("swipe", x, center+step//2, center-step//2)
+
+
+def choose_vehicle_variant_if_shown(make, model, year):
+    # Some exact search choices share a series; never substitute their sibling.
+    expected = f"{make} · {model} · {year}"
+    deadline = time.monotonic() + 35
+    scrolls = 0
+    while time.monotonic() < deadline:
+        root, _ = hierarchy()
+        labels = [node.get("text", "") for node in root.iter("node") if node.get("package") == PACKAGE]
+        if any(label.startswith("Комплектация · ") for label in labels):
+            reveal(model, exact=True)
+            tap(model, exact=True)
+            return
+        action = selected_vehicle_action(root, expected, year)
+        if action and action[0] == "ready":
+            return
+        if action and action[0] == "swipe":
+            if scrolls == 4:
+                break
+            _, x, start, end = action
+            adb("shell", "input", "swipe", str(x), str(start), str(x), str(end), "650")
+            scrolls += 1
+        elif "Выберите технику" in labels and not any(
+                re.fullmatch(r"[^·]+ · [^·]+ · [0-9]{4}", label) for label in labels):
+            return  # the next exact screen assertion still verifies make/model/year
+        time.sleep(.5)
+    raise RuntimeError(f"Vehicle year did not resolve to a selection for {model!r}")
 
 def back():
     adb("shell", "input", "keyevent", "4")
@@ -414,15 +532,47 @@ def main():
         tap("Фирменное чтение")
         completed.append(save(output, "11-oem-brands", "Марка грузовика", "Поиск марки", "Scania"))
         tap("Scania")
-        completed.append(save(output, "11-oem-models", "Модель · Scania", "Поиск модели"))
-        back()
-        wait_for("Марка грузовика")
-        back()
+        completed.append(save(output, "11-oem-models", "Модель / серия · Scania", "Поиск серии или модели"))
+        reveal("G-серия", exact=True)
+        tap("G-серия", exact=True)
+        wait_for("Год выпуска · G-серия", "2023")
+        root, _ = hierarchy()
+        if exact_action_point(root, "2023") is not None:
+            raise RuntimeError("Unsupported OEM Scania G 2023 year must remain inactive")
+        tap_catalog_year("2011")
+        completed.append(save(output, "11-oem-scania-g-variants", "Комплектация · G-серия / 2011", "Выберите точную модель"))
+        reveal("G", exact=True)
+        tap("G", exact=True)
         wait_for("Выберите технику")
-        tap("J1939")
+        reveal("Читать машину", exact=True)
+        completed.append(save(output, "11-oem-scania-g-exact", "Scania · G · 2011", "Читать машину",
+                              exact_labels=("Scania · G · 2011",), enabled_actions=("2011", "Читать машину")))
+        back()
+        wait_for("Выбрать машину")
+        tap("Выбрать машину")
+        wait_for("Выберите технику")
+        tap("Автоматически")
+        tap("SAE J1939",exact=True)
         completed.append(save(output, "11-j1939-brands", "Марка грузовика", "Поиск марки", "Volvo"))
-        back()
+        reveal("Scania", exact=True)
+        tap("Scania", exact=True)
+        reveal("G-серия", exact=True)
+        tap("G-серия", exact=True)
+        tap_catalog_year("2011")
+        completed.append(save(output, "11-sae-scania-g-variants", "Комплектация · G-серия / 2011", "Эксперимент · подтвердить схему и кабель"))
+        reveal("G", exact=True)
+        tap("G", exact=True)
         wait_for("Выберите технику")
+        reveal("Читать машину", exact=True)
+        completed.append(save(output, "11-sae-scania-g-exact", "Scania · G · 2011", "Читать машину",
+                              exact_labels=("Scania · G · 2011",), enabled_actions=("2011", "Читать машину")))
+        reveal("Scania · SAE J1939 отдельно")
+        completed.append(save(output, "11-sae-scania-g-route", "Scania · SAE J1939 отдельно", "Фирменное чтение и SAE J1939 независимы"))
+        back()
+        wait_for("Выбрать машину")
+        tap("Выбрать машину")
+        wait_for("Выберите технику")
+        tap("Автоматически")
         # Plain vehicle selection must not offer technical actions before pairing.
         reveal_quick_truck_search(click=True)
         tap("Марка или модель")
@@ -434,6 +584,7 @@ def main():
         tap("Выбрать год")
         wait_for("Год выпуска","2023")
         tap("2023",exact=True)
+        choose_vehicle_variant_if_shown("MAN", "TGX", "2023")
         hidden = ("Выбрать блок", "Записать ограничение", "Справочник CAN",
                   "Настроить подключение машины", "Ошибок нет", "Справочники и поиск ЭБУ")
         reveal("Читать машину",exact=True)
@@ -457,6 +608,7 @@ def main():
         tap("Выбрать год")
         wait_for("Год выпуска", "2023")
         tap("2023", exact=True)
+        choose_vehicle_variant_if_shown("Hyundai", "HD78", "2023")
         reveal("Читать машину", exact=True)
         completed.append(save(output, "11c-vehicle-actions", "Hyundai · HD78 · 2023", "Читать машину",
                               forbidden=hidden,exact_labels=("Hyundai · HD78 · 2023",),

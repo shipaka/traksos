@@ -44,7 +44,17 @@ internal fun MiniScanPanel(rows:List<MiniScanBlock>,available:List<AddressedFaul
     }
     if(focus!=null){
         row?.codes?.forEach{code->
-            OutlinedCard(Modifier.fillMaxWidth()){Text(miniOemCodeDisplay(code),Modifier.padding(16.dp))}
+            OutlinedCard(Modifier.fillMaxWidth()){
+                val ambiguous=MiniScaniaFaultReference.ambiguous(row.oemReference,code)
+                Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+                    if(ambiguous)Surface(color=MaterialTheme.colorScheme.error,contentColor=MaterialTheme.colorScheme.onError,
+                        modifier=Modifier.fillMaxWidth(),shape=MaterialTheme.shapes.small){
+                        Text(MiniScaniaFaultReference.ambiguityTitle,Modifier.padding(8.dp),fontWeight=FontWeight.Bold)
+                    }
+                    val display=miniOemCodeDisplay(code,row.oemReference)
+                    Text(if(ambiguous)display.lines().filterNot{it==MiniScaniaFaultReference.ambiguityTitle}.joinToString("\n") else display)
+                }
+            }
         }
         if(!busy && target!=null){
             Text(miniReadSafety,style=MaterialTheme.typography.bodySmall)
@@ -70,7 +80,15 @@ internal fun MiniScanPanel(rows:List<MiniScanBlock>,available:List<AddressedFaul
                     Text(title,style=MaterialTheme.typography.titleMedium)
                     Text(block.readSourceLabel(),style=MaterialTheme.typography.labelSmall)
                     Text(subtitle,color=if(warning)MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
-                    codes.take(3).forEach{code->Text(miniOemCodeDisplay(code).lineSequence().take(2).joinToString(" · "),style=MaterialTheme.typography.bodyMedium)}
+                    codes.take(3).forEach{code->
+                        val ambiguous=MiniScaniaFaultReference.ambiguous(block.oemReference,code)
+                        Text(miniOemCodeDisplay(code,block.oemReference).lineSequence().take(2).joinToString(" · "),
+                            style=MaterialTheme.typography.bodyMedium,
+                            color=if(ambiguous)MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                            fontWeight=if(ambiguous)FontWeight.Bold else FontWeight.Normal)
+                    }
+                    if(codes.drop(3).any{MiniScaniaFaultReference.ambiguous(block.oemReference,it)})
+                        Text(MiniScaniaFaultReference.ambiguityTitle,color=MaterialTheme.colorScheme.error,fontWeight=FontWeight.Bold)
                     if(codes.size>3)Text("Все ошибки (${codes.size})",color=MaterialTheme.colorScheme.primary)
                 }
                 Text("›",style=MaterialTheme.typography.titleLarge)
