@@ -181,6 +181,9 @@ export async function reviewArchive(db:Db,user:AuthUser,input:unknown,categories
     const ids=[...new Set(b.articles.map(numberKey))];
     if(b.action==='add'){
       if(!v.vin?.trim())throw bad('vin','Заполните VIN в карточке');
+      // A model-only candidate is not a VIN sheet. Keep it in preview only.
+      if(!requested.length||ids.some(n=>!requested.includes(n)))
+        throw bad('vin_sheet_required','Укажите номера из ведомости именно этой машины и повторите сверку');
       for(const n of ids){
         const row=preview.list.find(x=>x.article===n);
         if(!row||row.rank<0)throw bad('unknown_oe','Номер не прошёл сверку по карточке и узлу: '+n);

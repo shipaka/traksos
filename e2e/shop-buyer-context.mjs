@@ -134,10 +134,11 @@ try {
    await p.getByText('КамАЗ 54901 2022',{exact:true}).waitFor();
    assert.ok(!p.url().includes(vin));
    await field.fill('учебные аналоги');
-   await p.getByText('Аналог для Тест OE-LIGHT',{exact:true}).waitFor();
-   await p.getByText('Аналог для Тест OE-ELECTRIC',{exact:true}).waitFor();
-   assert.equal(await p.locator('.shop-quote').count(),2);
-   assert.equal(await p.getByRole('button',{name:'Скопировать номер',exact:true}).count(),2);
+   await p.getByText('Для этой техники предложений с подтверждённой ценой пока нет.',{exact:false}).waitFor();
+   assert.equal(await p.getByText('Аналог для Тест OE-LIGHT',{exact:true}).count(),0);
+   assert.equal(await p.getByText('Аналог для Тест OE-ELECTRIC',{exact:true}).count(),0);
+   assert.equal(await p.locator('.shop-quote').count(),0,'old server cross quotes must not become a VIN-scoped product');
+   assert.equal(await p.getByRole('button',{name:'Скопировать номер',exact:true}).count(),0);
    assert.equal(await p.locator('.shop-quote').getByRole('button',{name:/В корзину|Добавить/}).count(),0);
    await fits();
    await findPart();

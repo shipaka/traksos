@@ -434,7 +434,7 @@ export class ShopService {
           sellable.push({...p,galleryId:null,fitConfirmed:true,oeKind:'cross'});
       }
       return {items:sellable,oeMode:true,
-        quotes:live.quotes.filter(x=>!x.productId&&(!technicalPredicate||x.original)),supplierFailed:live.failed,
+        quotes:live.quotes.filter(x=>!x.productId&&((target.kind!=='vehicle'&&!technicalPredicate)||x.original)),supplierFailed:live.failed,
         total:(total?.n??0)+refs.length,page:safePage,limit:take,technicalFilterVersion:1,inStockOnly:inStock,
         fitmentVersion:1,offersEnabled:false};
     }

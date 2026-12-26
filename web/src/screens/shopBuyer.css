@@ -279,6 +279,8 @@ main.shop-buyer :is(.shop-buy,.journey-analog,.journey-upload,.journey-block) .b
 }
 main.shop-buyer :is(.shop-buy,.journey-analog,.journey-upload,.journey-block) .btn:disabled{opacity:.55}
 main.shop-buyer .shop-buy .btn{min-width:42%}
+/* Quantity is on the dark stepper, not on the light product card. */
+main.shop-buyer .shop-result .shop-step>b{color:var(--shop-ink)!important}
 main.shop-buyer .shop-step button,main.shop-buyer .shop-item .bell{
  width:46px;height:46px;background:#dfeafa!important;border:0!important;border-radius:13px;color:#0f3658!important;display:grid;place-items:center;font-size:22px;cursor:pointer;
 }

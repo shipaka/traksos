@@ -31,7 +31,10 @@ const fixtureFetch:typeof fetch=async input=>{
   calls.push('price:'+id);
   const current=gates.get(id);assert.ok(current,'unexpected price request');
   current.entered();await current.unblocked;
-  return Response.json([{part_id:99,brand_name:'DT',part_code:'RACE-'+id,part_name:'Учебный аналог',
+  const original=[...parts.entries()].find(([,partId])=>partId===id)?.[0];assert.ok(original);
+  return Response.json([{part_id:Number(id),brand_name:'Volvo',part_code:original,part_name:'Учебный оригинал',
+    price:1000,quantity:'2',warehouse_id:10,package:1,currency_name:'RUB'},
+    {part_id:99,brand_name:'DT',part_code:'RACE-'+id,part_name:'Учебный аналог',
     price:1000,quantity:'2',warehouse_id:10,package:1,currency_name:'RUB'}]);
 };
 const savedFetch=globalThis.fetch,savedOffers=process.env.TRAKSOS_SHOP_LIVE_OFFERS,savedAuth=process.env.AUTOKONTINENT_AUTH_FILE;
@@ -84,7 +87,9 @@ test('scoped supplier response does not survive driver reassign, session logout 
     assert.equal(stale.body.quotes,undefined);
     const rightful=ok(await t.api('GET',vehicleQuery(articles[0]),undefined,owner.token));
     assert.equal(rightful.quotes[0].oeArticle,articles[0]);
-    assert.equal(rightful.quotes[0].article,'RACE-1');
+    assert.equal(rightful.quotes[0].article,articles[0]);
+    assert.equal(rightful.quotes[0].original,true);
+    assert.ok(!rightful.quotes.some((q:any)=>q.article==='RACE-1'),'unreviewed cross must stay out of VIN-scoped results');
 
     ok(await assign(v.id));
     const two=gate();gates.set('2',two);

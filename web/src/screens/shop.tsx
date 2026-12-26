@@ -311,7 +311,7 @@ function LivePartCard({part,scoped}:{part:LivePart;scoped:boolean}){
     <div className="shop-identity">
       <span className="quote-brand">{part.brand.length<=10?part.brand:part.brand.split(' ')[0].slice(0,8)}</span>
       <div>
-        <span className="quote-kind">{part.original?(scoped?'Оригинал':'В наличии'):'Аналог для '+part.oeBrand+' '+part.oeArticle}</span>
+        <span className="quote-kind">{part.original?(scoped?'Сверенный заводской номер':'В наличии'):'Аналог для '+part.oeBrand+' '+part.oeArticle}</span>
         <b>{part.name}</b>
         <div className="note">{part.brand.length>10?part.brand+' · ':''}{part.article}</div>
       </div>
@@ -505,12 +505,15 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
   const contextVehicleId = contextBookingId || contextTrailerId ? null : params.get('vehicleId');
   const contextSuffix = partsContextSuffix(params);
   useEffect(()=>setChoosing(false),[contextSuffix]);
-  const contextualVehicle = useShopPrivateLoad<{vehicle:any}>(async () => ({
-    vehicle: contextBookingId ? await get('/api/bookings/' + encodeURIComponent(contextBookingId)).then(b=>b?.trailer??b?.vehicle??null)
-      : contextTrailerId ? (await get('/api/me/mini-trailers')).items?.find((t:any)=>t.id===contextTrailerId&&!t.archived_at)??null
+  const contextualVehicle = useShopPrivateLoad<{vehicle:any;kind:'vehicle'|'trailer'|null}>(async () => {
+    if(contextBookingId){
+      const b=await get('/api/bookings/' + encodeURIComponent(contextBookingId));
+      return {vehicle:b?.trailer??b?.vehicle??null,kind:b?.trailer?'trailer':b?.vehicle?'vehicle':null};
+    }
+    return {vehicle:contextTrailerId ? (await get('/api/me/mini-trailers')).items?.find((t:any)=>t.id===contextTrailerId&&!t.archived_at)??null
       : contextVehicleId ? (await get<any[]>('/api/vehicles')).find((v:any) => v.id === contextVehicleId) ?? null
-      : null,
-  }), [contextBookingId, contextVehicleId,contextTrailerId]);
+      : null,kind:contextTrailerId?'trailer':contextVehicleId?'vehicle':null};
+  }, [contextBookingId, contextVehicleId,contextTrailerId]);
   const vehicle = contextualVehicle.data?.vehicle;
   const vehicleLabel = [vehicle?.brand, vehicle?.model, vehicle?.year].filter(Boolean).join(' ');
   const garageKey = contextTrailerId ? 'trailer-'+encodeURIComponent(contextTrailerId)
@@ -647,7 +650,9 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
   const openGroup=(id:string)=>{setSectionTerm('');setGroupId(id);setCat('all');setPanel('catalog');setTerm('');setDebouncedTerm('');setPage(0);};
   const topOfCatalog=()=>requestAnimationFrame(()=>window.scrollTo({top:0,behavior:'instant'}));
   const {visible:items,pending,uncertain}=pricedPage(pageRows,remoteEnabled,supply.data?.offers);
-  const quotes:LivePart[]=safeSearch&&readyForSearch&&browsingResults&&(scoped?search.data?.oeMode:search.data?.archiveMode)?search.data.quotes??[]:[];
+  // A supplier cross-reference alone is not vehicle fitment, including on an older server.
+  const quotes:LivePart[]=safeSearch&&readyForSearch&&browsingResults&&(scoped?search.data?.oeMode:search.data?.archiveMode)
+    ? (search.data.quotes??[]).filter((part:LivePart)=>!(contextVehicleId||contextualVehicle.data?.kind==='vehicle')||part.original===true):[];
   const found=items.length+quotes.length;
   const checking=pending&&!supply.error;
   const retryPrices=!!offerIds&&(!!supply.error||uncertain);
@@ -1177,6 +1182,17 @@ export function ShopNoticeOrder({orderId}:{orderId:string}){
   </main>;
 }
 
+// The row's inStock value means some local stock, not enough for this cart
+// quantity. A missing/contradictory count is not supplier confirmation.
+function cartLineAvailability(p:{stock?:unknown;inStock?:unknown},qty:number):string{
+  const stock=p.stock;
+  if(typeof stock!=='number'||!Number.isSafeInteger(stock)||stock<0||
+     !Number.isSafeInteger(qty)||qty<1||p.inStock!==(stock>0))return 'Наличие и срок уточняются';
+  if(stock>=qty)return 'в наличии';
+  if(stock>0)return `Локальный остаток: ${stock} из ${qty} · срок уточняется`;
+  return 'Под заказ · срок уточняется';
+}
+
 export function ShopCart() {
   const {me}=useMe();
   return <BuyerCheckout key={JSON.stringify([me?.id,getSessionEpoch(),partsContextSuffix(partsContext())])}/>;
@@ -1428,7 +1444,7 @@ function BuyerCheckout(){
                 <span className="note">{[p.brand,p.article].filter(Boolean).join(' · ')}</span>
                 {contextSuffix&&(p.fitConfirmed?<span className="shop-fit-ok">✓ Совместимость подтверждена</span>:
                   <span className="banner warn">Нет подтверждения для этой техники. Уберите товар или измените выбор.</span>)}
-                <span className="note">{rub(p.price)} · {p.inStock ? 'в наличии' : `под заказ, от ${p.leadDays} дн.`}</span></div>
+                <span className="note">{rub(p.price)} · {cartLineAvailability(p,qty)}</span></div>
               <div className="shop-heading">
                 <strong>{rub(p.price*qty)}</strong>
                 <div className="row" style={{ flexWrap: 'nowrap', gap: 4 }}>
@@ -1550,7 +1566,7 @@ function VehicleArchive(){
   const ready=!busy&&evidence.trim().length>=3&&articles.length>0;
   return <details className="card stack">
     <summary>Заводские номера по карточке машины</summary>
-    <p className="note">Сверьте каждый номер по заводской ведомости VIN. Совпадения по модели видит только администратор.</p>
+    <p className="note">Внесите номера из ведомости именно этой машины. Совпадения по модели остаются только для предварительной сверки; наличие VIN само по себе не подтверждает применяемость.</p>
     <fieldset className="stack" disabled={busy} style={{border:0,padding:0,minWidth:0}}>
       <input className="field" placeholder="ID карточки автомобиля" value={vehicleId} onChange={e=>{reset();id(e.target.value)}}/>
       <select className="field" aria-label="Узел" value={category} onChange={e=>{reset();choose(e.target.value)}}>
@@ -1582,7 +1598,7 @@ function VehicleArchive(){
           <div className="note">{confirmed.has(r.article)?'Подтверждено · '+r.evidence:r.note||'Сверьте исполнение'}</div>
         </label>)}
         <input className="field" placeholder="Документ сверки или причина снятия" maxLength={400} value={evidence} onChange={e=>note(e.target.value)}/>
-        <button type="button" className="btn" disabled={!ready||!data.vinEnd||articles.some(x=>confirmed.has(x))} onClick={()=>submit('add')}>Подтвердить по VIN · {articles.length}</button>
+        <button type="button" className="btn" disabled={!ready||!data.vinEnd||!sheet.length||articles.some(x=>confirmed.has(x))} onClick={()=>submit('add')}>Подтвердить по ведомости · {articles.length}</button>
         <button type="button" className="btn ghost" disabled={!ready||articles.some(x=>!confirmed.has(x))} onClick={()=>submit('remove')}>Снять подтверждение</button>
       </>}
     </fieldset>

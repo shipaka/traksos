@@ -286,15 +286,17 @@ export class ProfilesService {
     return !receipt?{state:'missing'}:receipt.id?{state:'saved',vehicleId:receipt.id}:{state:'removed'};
   }
 
-  async addVehicle(user: AuthUser, v: { brand: string; model?: string; year?: number; plate?: string; trailerPlate?: string; requestId?: string }) {
+  async addVehicle(user: AuthUser, v: { brand: string; model?: string; year?: number; plate?: string; trailerPlate?: string; requestId?: string; vin?: string|null }) {
     if (user.owner_id || !user.roles.includes('client') || user.roles.includes('driver')) throw forbidden('Машины добавляет владелец');
     const values=[v.brand,v.model??null,v.year??null,v.plate?.toUpperCase()??null,v.trailerPlate?.toUpperCase()??null];
+    const vin=v.vin?.trim().toUpperCase()||null;
     const insert=(q:Pick<Db,'one'>)=>q.one(
-      'insert into vehicles(owner_id, brand, model, year, plate, trailer_plate) values ($1,$2,$3,$4,$5,$6) returning *',
-      [user.id,...values]);
+      'insert into vehicles(owner_id, brand, model, year, plate, trailer_plate, vin) values ($1,$2,$3,$4,$5,$6,$7) returning *',
+      [user.id,...values,vin]);
     if(!v.requestId)return insert(this.db);
     const requestId=v.requestId;
-    const hash=createHash('sha256').update(JSON.stringify(values)).digest('hex');
+    // Keep existing no-VIN request receipts byte-compatible across upgrades.
+    const hash=createHash('sha256').update(JSON.stringify(vin?[...values,vin]:values)).digest('hex');
     return this.db.tx(async q=>{
       // Serialize create attempts for this owner on the same connection.
       const owner=await q.one('select id from users where id=$1 for update',[user.id]);

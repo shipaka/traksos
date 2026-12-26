@@ -1,5 +1,5 @@
 export type GaragePending={requestId:string;fingerprint:string};
-export type GarageCreatePayload={brand:string;model?:string;year?:number;plate?:string;trailerPlate?:string};
+export type GarageCreatePayload={brand:string;model?:string;year?:number;plate?:string;trailerPlate?:string;vin?:string|null};
 const prefix='traksos.garage.create.pending:';
 const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 
@@ -13,8 +13,10 @@ export function readGaragePending(owner:string):GaragePending|null{
 }
 export async function garageIntentHash(requestId:string,p:GarageCreatePayload):Promise<string>{
   if(!globalThis.crypto?.subtle)throw new Error('В этой вкладке недоступно безопасное восстановление.');
-  const bytes=new TextEncoder().encode(JSON.stringify([requestId,p.brand,p.model??null,p.year??null,
-    p.plate?.toUpperCase()??null,p.trailerPlate?.toUpperCase()??null]));
+  const values=[requestId,p.brand,p.model??null,p.year??null,p.plate?.toUpperCase()??null,p.trailerPlate?.toUpperCase()??null];
+  const vin=p.vin?.trim().toUpperCase()||null;
+  // Existing no-VIN pending receipts must survive an app upgrade.
+  const bytes=new TextEncoder().encode(JSON.stringify(vin?[...values,vin]:values));
   return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
 }
 export function keepGaragePending(owner:string,p:GaragePending){
