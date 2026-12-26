@@ -1,0 +1,117 @@
+import type {TechDocument} from './techbase.ts';
+
+// Independent editorial symptom cards; display labels are source-scoped, not wire DTC values.
+const root='https://www.haldex.com/';
+const guide=root+'globalassets/europe/61.-documents/ebs-system/006300018_en.pdf#page=104';
+const display=root+'globalassets/europe/tag/eb/eb-files/006300018_en.pdf#page=110';
+const info=(page:number)=>root+'globalassets/europe/61.-documents/ebs-system/006300001_en.pdf#page='+page;
+const soft=root+'globalassets/europe/61.-documents/ebs-system/006300019_en.pdf#page=124';
+const abs=root+'en/europe/trailer-application-guide/abs/abs-4.0';
+const tpms=root+'sv/europe/trailer-application-guide/ebs/Features/tpms/';
+const uabs=root+'en/europe/trailer-application-guide/cables/u-abs-24n-to-powerb/';
+const groups={link:'Связь и диагностические данные',sensor:'Колесные датчики',display:'Показания Info Centre',soft:'EB+ Soft Docking',abs:'ABS 4.0',tpms:'Контроль давления шин',supply:'Питание U-ABS'};
+type Param={label:string;value:string;unit:string;condition:string};
+type Entry={key:string;family:string;group:keyof typeof groups;title:string;url:string;locator:string;aliases:readonly string[];path:[string,string,string];purpose:string;placement:string;signal:string;checks:string;parameters?:readonly Param[]};
+const entries:readonly Entry[]=[
+ {key:'gen3-no-link',family:'EB+ Gen3 / Info Centre 1',group:'link',title:'NO LINK / ECU TIME OUT — нет обмена с ECU',url:display,locator:'006300018 EN (2021), с. 110; Info Centre 1',
+ aliases:['NO LINK','ECU TIME OUT','нет связи с ЭБУ','нет ответа прицепа'],
+ path:['Питание и интерфейс прицепа','Обмен Info Centre ↔ EB+','Связь есть или нет связи'],
+ purpose:'В руководстве Gen3 эти надписи показывают проблему обмена, а не исправность системы или пустую память ошибок. Отказ панели, соединения либо питания может давать одинаковый симптом.',
+ placement:'Взаимодействие панели Info Centre с ECU EB+ Gen3. Место повреждения провода или точная причина по надписи неизвестны.',
+ signal:'Отсутствие ответа нельзя считать успешно прочитанным результатом «0 DTC». Это текстовое сообщение панели, не числовой код с шины.',
+ checks:'Сохранить текст, модель панели и ECU; отметить, была ли связь подтверждена штатным инструментом. Не очищать память и не испытывать тормоза ради поиска причины.'},
+ {key:'gen3-wheel-cont-signal',family:'EB+ Gen3 / Info Centre 1',group:'sensor',title:'S1A CONT и S1A SIGNAL — цепь или качество сигнала',url:display,locator:'006300018 EN (2021), с. 110; два выбранных примера группы S1A',
+ aliases:['S1A CONT','S1A SIGNAL','датчик скорости колеса','цепь датчика','прерывистый сигнал'],
+ path:['Сенсор и его соединение','Сигнал скорости для ECU','Различение вида отказа'],
+ purpose:'Для выбранного входа 1A CONT относится к нарушению целостности электрической цепи; SIGNAL — к прерывистому слабому или некорректному сигналу. Одинаковое место входа не означает одинаковую неисправность.',
+ placement:'Вход 1A в конкретной конфигурации EBS; по надписи нельзя устанавливать левую или правую сторону, номер контакта или геометрию датчика.',
+ signal:'CONT не доказывает поломку самого чувствительного элемента; SIGNAL не равен выводу об обрыве соединения. Числовые DTC и пороги не определены.',
+ checks:'Сохранить точное сообщение и данные идентификации ECU; отметить условия появления и фактическую конфигурацию. Не подгонять зазоры, не заменять датчик по одному ярлыку.'},
+ {key:'infocentre-active-stored',family:'EB+ Info Centre',group:'display',title:'Active / Stored — текущие и записанные неисправности',url:info(14),locator:'006300001 EN (2021), с. 14–16; Information / DTC',
+ aliases:['Active','Stored','активные ошибки','сохранённые ошибки','лимит отображения'],
+ path:['Записи блока EB+','Info Centre · две категории','Отдельные списки на экране'],
+ purpose:'Панель различает текущие и сохранённые события. Отсутствие записей в одном разделе не доказывает, что другой раздел пуст.',
+ placement:'Проверяем отображение панели из редакции 2021; не переносим лимит на всю память ECU или другие диагностические инструменты.',
+ signal:'Руководство ограничивает отображение до восьми записей каждого типа. У некоторых записей видны время, дата и температура на момент события.',
+ checks:'Сохранить оба списка и доступные отметки времени. Не считать лимит панели числом возможных ошибок ЭБУ и не удалять записи перед сохранением.',
+ parameters:[{label:'Отображение текущих записей',value:'до 8',unit:'записей',condition:'Только экран Info Centre из 006300001 EN, с. 14–15'},{label:'Отображение сохранённых записей',value:'до 8',unit:'записей',condition:'Только экран Info Centre из 006300001 EN, с. 14, 16'}]},
+ {key:'infocentre-lamp-reason',family:'EB+ Info Centre',group:'display',title:'Service Lamp и LED Flashing — разные индикаторы',url:info(18),locator:'006300001 EN (2021), с. 18–19; Service lamp / LED flashing',
+ aliases:['Service Lamp','LED Flashing','лампа сервиса','мигает индикатор'],
+ path:['Причина предупреждения ECU','Info Centre · две индикации','Лампа прицепа или LED панели'],
+ purpose:'Руководство различает индикацию сервисной лампы прицепа и светодиод на панели Info Centre. Это два самостоятельных места появления предупреждения.',
+ placement:'Панель Info Centre и отдельная лампа прицепа. Физические монтажные точки отличаются по надстройке.',
+ signal:'У панели есть отдельные разделы причины каждого предупреждения. Один светящийся индикатор сам по себе не устанавливает неисправную деталь.',
+ checks:'Зафиксировать, какой индикатор сигнализирует, и полный текст причины; не гасить предупреждение без выяснения причины.'},
+ {key:'gen3-infocentre-cache',family:'EB+ Gen3 / Info Centre 2',group:'display',title:'Показание панели без свежего обмена',url:guide,locator:'006300018 EN (2021), с. 104; System diagnostics, Info Centre 2',
+ aliases:['Info Centre 2','сохранённые показания','кэш панели','нет свежих данных'],
+ path:['Питание и данные ECU','Память Info Centre 2','Просмотр сохранённого состояния'],
+ purpose:'При наличии питания ECU сведения передаются в память Info Centre 2 и могут быть показаны позднее. Отображение значения не обязательно означает свежий обмен.',
+ placement:'Info Centre 2 связан с диагностическим интерфейсом указанной системы Gen3, точная проводка не описывается.',
+ signal:'Просмотр сохранённых данных следует отделять от актуального диагностического сеанса и не считать доказательством исправной связи.',
+ checks:'Установить актуальность и источник данных; в журнале отметить, была ли связь с ECU подтверждена. Не делать вывод о безопасности по одному сохранённому значению.'},
+ {key:'gen3-diagnostic-transport',family:'EB+ Gen3',group:'link',title:'ISO 15765 и передача статуса тягачу — разные роли',url:guide,locator:'006300018 EN (2021), с. 104; System diagnostics',
+ aliases:['ISO 15765','ISO7638','DIAG','боковой диагностический разъём','диагностика EB+ Gen3'],
+ path:['ECU EB+ Gen3','Документированная диагностика','Штатное средство чтения'],
+ purpose:'Руководство Gen3 указывает диагностику ISO 15765 через предусмотренный интерфейс ISO 7638, боковую розетку или прямой DIAG. Это факт только об описанной платформе.',
+ placement:'Функциональная диагностическая архитектура конкретного поколения, не карта контактов и не способ подключения произвольного прибора.',
+ signal:'Наличие CAN либо обмена статусом тягачу не доказывает SAE J1939 или работу Mini. Руководство не устанавливает профиль конкретного стороннего сканера.',
+ checks:'Сверить ECU, поколение и поддерживаемый штатный интерфейс; отсутствие ответа сохранить отдельно. Не выполнять перебор физических линий на этой основе.'},
+ {key:'soft-sensor-count',family:'EB+ Gen3 / Soft Docking',group:'soft',title:'Incorrect Number of Sensors — состав сенсоров не распознан',url:soft,locator:'006300019 EN (2016), с. 124; DIAG+ screenshot',
+ aliases:['Incorrect Number of Sensors','EB+ Soft Docking','число датчиков','число сенсоров'],
+ path:['Фактически обнаруженные сенсоры','Soft Docking · состав группы','Сообщение о количестве'],
+ purpose:'В примере DIAG+ сообщение относится к отсутствию работоспособных сенсоров в одной из предусмотренных групп. Это не доказательство конкретного неверно установленного датчика.',
+ placement:'Система предупреждения при приближении к препятствию, а не колесные датчики ABS.',
+ signal:'Количество реально обнаруживаемых и ожидаемых устройств — разные наблюдения. Сообщение не задаёт автоматически конкретный адрес или конфигурацию.',
+ checks:'Зафиксировать точный текст и известную комплектацию; не программировать число сенсоров и не испытывать автоматическое торможение.'},
+ {key:'soft-sensor-error',family:'EB+ Gen3 / Soft Docking',group:'soft',title:'Sensor Error — обнаружена проблема сенсора Soft Docking',url:soft,locator:'006300019 EN (2016), с. 124; DIAG+ screenshot',
+ aliases:['Sensor Error','Soft Docking','ошибка датчика парковочной системы'],
+ path:['Сенсоры зоны приближения','Soft Docking · выявленный отказ','Предупреждение диагностики'],
+ purpose:'В выбранном примере DIAG+ контроллер обнаружил проблему датчика. Это отдельное сообщение от несоответствия количества датчиков.',
+ placement:'Сенсоры Soft Docking, не колесные ABS. Точная позиция неисправного элемента по сообщению неизвестна.',
+ signal:'Метка Sensor Error не устанавливает автоматически отказ конкретного номера датчика. Нужен отчёт штатного оборудования.',
+ checks:'Сохранить активность сообщения, идентификацию системы и признаки внешнего повреждения; не проверять срабатывание торможения движением к препятствию.'},
+ {key:'soft-ee-mismatch',family:'EB+ Gen3 / Soft Docking',group:'soft',title:'EE Data Mismatch — несовпадение сохранённых данных',url:soft,locator:'006300019 EN (2016), с. 124; DIAG+ screenshot',
+ aliases:['EE Data Mismatch','Soft Docking','несовпадение данных','конфигурация EBS'],
+ path:['Данные сенсоров в EB+','Данные контроллера Soft Docking','Несовпадение сохранённых сведений'],
+ purpose:'В примере DIAG+ это несовпадение сведений о сенсорах, которые хранятся в EB+ Gen3 и в контроллере Soft Docking.',
+ placement:'Связь данных двух контроллеров, не указатель конкретного физического повреждения.',
+ signal:'Несогласованная конфигурация не доказывает повреждение EEPROM или самого датчика. Числовой DTC неизвестен.',
+ checks:'Сохранить обе доступные версии данных и историю обслуживания; не сбрасывать, не перепрошивать и не менять конфигурацию по этому сообщению.'},
+ {key:'abs40-lamp-uds',family:'ABS 4.0',group:'abs',title:'Предупреждающая лампа и UDS — разные способы получения статуса',url:abs,locator:'ABS 4.0 public product page; diagnostic description',
+ aliases:['ABS 4.0','UDS','лампа ABS','диагностика CAN'],
+ path:['Контроллер ABS 4.0','UDS через CAN или лампа','Два представления состояния'],
+ purpose:'Haldex указывает для ABS 4.0 расширенную диагностику UDS по CAN и простую индикацию лампой. Они не одинаковы по объёму информации.',
+ placement:'Логика ABS 4.0; точный состав модулей определяется вариантом. Не переносить на U-ABS или EB+ Gen3.',
+ signal:'Наличие ламповой индикации не подтверждает наличие полного сеанса UDS и не означает универсальный доступ через стороннее ПО.',
+ checks:'Определить точное устройство и сохранить показание лампы; читать отдельный штатный отчёт, если он доступен.'},
+ {key:'tpms-loss-of-wheel',family:'TPMS / EB+',group:'tpms',title:'Одно колесо не отображается — где заканчиваются данные',url:tpms,locator:'Haldex TPMS public product description — WUS, RCU, EBS, ISO11992',
+ aliases:['TPMS','WUS','RCU','нет данных колеса','показание давления отсутствует'],
+ path:['Колесный WUS · радио','Приёмник RCU и EB+','Информация на панели тягача'],
+ purpose:'Данные каждого колесного сенсора проходят по радио к RCU, затем по сети прицепа к EB+, откуда передаются тягачу через ISO11992. Потеря показания имеет несколько возможных уровней.',
+ placement:'Функциональная связь сенсора колеса, приемника, EBS и панели; точные монтажные места не указаны.',
+ signal:'Отсутствие одной позиции не доказывает низкое давление или неисправный ECU; отсутствие всех позиций также не устанавливает единственную причину.',
+ checks:'Сохранить отдельные показания и реальные предупреждения, проверить состояние шин безопасным штатным способом; не менять ID или пороги.'},
+ {key:'uabs-supply-distinction',family:'U-ABS',group:'supply',title:'ISO 1185 / 24N и основное питание ISO 7638',url:uabs,locator:'U-ABS 24N to Power-B public cable page; power role and condition',
+ aliases:['ISO 1185','24N','Power-B','ISO 7638','питание U-ABS'],
+ path:['Штатные соединения прицепа','U-ABS · контуры питания','Раздельный учёт доступности'],
+ purpose:'Haldex различает обязательное подключение основного питания ABS/EBS ISO 7638 и Power-B U-ABS от линии стоп-сигнала через ISO 1185.',
+ placement:'Световой и тормозной жгуты в конкретном U-ABS; контакты и конфигурация зависят от исполнения.',
+ signal:'Наличие питания по световой ветви не доказывает исправность основной розетки ABS/EBS или наличие CAN-диагностики.',
+ checks:'Сохранить сведения о штатном подключении и предупреждениях; не подавать питание на неизвестные точки и не обходить основной контур.'},
+];
+
+export const HALDEX_TRAILER_DIAGNOSTIC_FUNCTIONS:readonly TechDocument[]=entries.map(e=>{
+ const id='haldex-trailer-diag-'+e.key;
+ return {
+  id,title:'Haldex · '+e.title,audience:'master',kind:'component',vehicleMake:null,componentMake:'Haldex',
+  models:[e.family],system:groups[e.group],type:'diagnostics',language:'RU',source:'Haldex, '+e.locator,url:e.url,access:'open',
+  applicability:'component',reviewedOn:'2026-12-26',
+  warning:'Только указанная платформа и редакция источника. Никакой связи с числовым DTC, VIN, годом или конкретным сканером. При предупреждении о тормозах, шинах или автоматическом торможении не продолжать эксплуатацию до профессиональной проверки.',
+  catalogSearchAliases:e.aliases,
+  materialStructure:{version:'r1',block:{id:'haldex-trailer-diag-'+e.group,label:groups[e.group]},component:{id,label:e.title},
+   coverage:{location:'unconfirmed',diagram:'functional',parameters:e.parameters?.length?'confirmed':'unconfirmed'}},
+  ...(e.parameters?.length?{materialParameters:{version:'r1',rows:e.parameters}}:{}),
+  illustratedMaterial:{status:'approved',version:'r1',caption:'Авторская функциональная карта TrakSOS. Не заводская схема, распиновка, числовая расшифровка DTC, инструкция по ремонту или подтверждение поддержки Mini.',
+   path:e.path,notes:{purpose:e.purpose,placement:e.placement,signal:e.signal,checks:e.checks}},
+ };
+});
