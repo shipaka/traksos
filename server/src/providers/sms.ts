@@ -48,14 +48,28 @@ export class SmsRu implements SmsProvider {
     const j: any = await r.json().catch(() => null);
     // SMS.ru may return overall status=OK even if a particular recipient is rejected.
     const delivery = j?.sms?.[to];
-    if (!r.ok || j?.status !== 'OK' || delivery?.status !== 'OK') {
-      const reason = delivery?.status_text ?? j?.status_text ?? `HTTP ${r.status}`;
-      // Rejection is certain only when the provider explicitly says ERROR.
-      // A malformed or incomplete response could follow an accepted SMS;
-      // keep the cooldown instead of risking an accidental duplicate send.
-      const rejected = (typeof j?.status === 'string' && j.status !== 'OK')
-        || (typeof delivery?.status === 'string' && delivery.status !== 'OK');
-      if (rejected) throw new SmsRejectedError(`SMS.ru не принял сообщение: ${reason}`);
+    // SMS.ru /api/send documents exactly OK (100) and ERROR. A response
+    // mentioning success and refusal at the same level is ambiguous, not
+    // permission to discard a code or release its resend cooldown.
+    const okCode = (value: unknown) => value === undefined || value === 100;
+    const rejectedCode = (value: unknown) => value === undefined ||
+      (typeof value === 'number' && Number.isInteger(value) && value >= 200);
+    const recipientRejected = delivery?.status === 'ERROR' &&
+      rejectedCode(delivery.status_code) && delivery.sms_id === undefined;
+    const requestRejected = j?.status === 'ERROR' && rejectedCode(j.status_code) &&
+      (j.sms === undefined || recipientRejected);
+    const accepted = r.ok && j?.status === 'OK' && okCode(j.status_code) &&
+      delivery?.status === 'OK' && okCode(delivery.status_code);
+    if (!accepted) {
+      // Only a consistent, explicit provider refusal permits immediate retry.
+      // Missing/unknown status, contradictory data or non-2xx HTTP may follow
+      // an accepted SMS; keep its cooldown and never retry automatically.
+      const rejected = r.ok && (requestRejected ||
+        (j?.status === 'OK' && okCode(j.status_code) && recipientRejected));
+      if (rejected) {
+        const reason = delivery?.status_text ?? j?.status_text ?? `HTTP ${r.status}`;
+        throw new SmsRejectedError(`SMS.ru не принял сообщение: ${reason}`);
+      }
       throw new Error('SMS.ru не подтвердил итог отправки; попробуйте позже');
     }
   }
