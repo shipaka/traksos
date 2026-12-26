@@ -1,0 +1,204 @@
+package ru.traksos.minidiagnostic
+
+import org.junit.Assert.*
+import org.junit.Test
+
+class MiniBlockPresentationTest {
+    // Synthetic codes only. The distribution matches the documented v11 field read.
+    private fun sampleRows():List<MiniScanBlock> {
+        val counts=mapOf("00" to 9,"0B" to 13,"17" to 2,"2F" to 1,
+            "30" to 0,"1E" to 5,"27" to 3,"19" to 6)
+        return ScaniaS6.addresses().map{address->
+            val n=counts[address]
+            if(n==null)MiniScanBlock("S6_"+address,"ЭБУ "+address,emptyList(),false,
+                readNote=CdpReadObservation.NO_DATA.label)
+            else MiniScanBlock("S6_"+address,"Ответ "+address,List(n){"Код "+(it+1)},true)
+        }
+    }
+
+    @Test fun fieldShapeCountsOnlyConfirmedListsAndKeepsNoDataDistinct(){
+        val plan=miniScaniaPlan()
+        assertEquals(27,plan.distinctBy{it.first}.size)
+        assertEquals(ScaniaS6.addresses(),plan.map{it.first.removePrefix("S6_")})
+        val board=miniBlockBoard(sampleRows(),plan,null,false,false)
+        assertEquals("Частичное чтение",board.title)
+        assertEquals(27,board.plannedCount)
+        assertEquals(8,board.answered)
+        assertEquals(8,board.read)
+        assertEquals(39,board.codes)
+        assertEquals(27,board.items.count(MiniBlockFilter.ALL::includes))
+        assertEquals(7,board.items.count(MiniBlockFilter.CODES::includes))
+        assertTrue(board.items.take(7).all{it.phase==MiniBlockPhase.FAULTS})
+        val empty=board.items.single{it.phase==MiniBlockPhase.CLEAR}
+        assertEquals("S6_30",empty.id)
+        assertFalse(empty.catalog)
+        val missing=board.items.filter(MiniBlockFilter.MISSING::includes)
+        assertEquals(19,missing.size)
+        assertTrue(missing.all{it.catalog && it.phase==MiniBlockPhase.NO_DATA && !it.hasCodes})
+        assertEquals("Ответ 19",board.items.single{it.id=="S6_19"}.title)
+    }
+
+    @Test fun pendingAndSkippedAddressesAreNotFailedReads(){
+        val plan=miniScaniaPlan()
+        val rows=sampleRows().take(1)
+        val active=miniBlockBoard(rows,plan,"S6_0B",true,false)
+        assertEquals(plan.map{it.first},active.items.map{it.id})
+        assertEquals("Идёт опрос",active.title)
+        assertEquals(active.items[1].title,active.current)
+        assertEquals(MiniBlockPhase.READING,active.items[1].phase)
+        assertEquals(25,active.items.count{it.phase==MiniBlockPhase.WAITING})
+        assertTrue(active.items.drop(1).all{it.catalog && it.block==null && !it.noAnswer})
+        val stopped=miniBlockBoard(rows,plan,"S6_0B",false,false)
+        assertNull(stopped.current)
+        assertEquals(26,stopped.items.count{it.phase==MiniBlockPhase.SKIPPED})
+        assertFalse(stopped.items.any(MiniBlockFilter.MISSING::includes))
+        assertEquals(1,stopped.read)
+        assertEquals(9,stopped.codes)
+    }
+
+    @Test fun onlyConfirmedListsCanShowNoFaults(){
+        val empty=MiniScanBlock("MR","Двигатель",emptyList(),true)
+        val pending=MiniScanBlock("S6_00","ЭБУ 00",emptyList(),false)
+        fun phase(row:MiniScanBlock)=miniBlockPhase(row,false,false)
+        assertEquals(MiniBlockPhase.CLEAR,phase(empty))
+        assertEquals(MiniBlockPhase.REFUSED,phase(empty.copy(refused=true)))
+        assertEquals(MiniBlockPhase.REFUSED,phase(pending.copy(title="ЭБУ 00 · отказ открытия")))
+        assertEquals(MiniBlockPhase.LINK,phase(empty.copy(linkOnly=true)))
+        assertEquals(MiniBlockPhase.INCOMPLETE,phase(empty.copy(complete=false)))
+        assertEquals(MiniBlockPhase.UNCONFIRMED,phase(pending))
+        assertEquals(MiniBlockPhase.READING,miniBlockPhase(pending,true,true))
+        val noData=pending.copy(readNote=CdpReadObservation.NO_DATA.label)
+        assertEquals(MiniBlockPhase.NO_DATA,miniBlockPhase(noData,true,true))
+        assertEquals(MiniBlockPhase.INCOMPLETE,phase(noData.copy(responded=true)))
+        val board=miniBlockBoard(listOf(empty.copy(refused=true),pending),emptyList(),null,false,false)
+        assertEquals(0,board.read)
+        assertEquals(0,board.answered)
+        assertEquals("S6_00",board.items.single(MiniBlockFilter.MISSING::includes).id)
+    }
+
+    @Test fun partialRecordsAreRetainedWithoutPromotingTheList(){
+        val partial=MiniScanBlock("BS","Тормоза",listOf("Код 0001"),false)
+        val board=miniBlockBoard(listOf(partial),emptyList(),null,false,false)
+        assertEquals(1,board.answered)
+        assertEquals(0,board.read)
+        assertEquals(1,board.codes)
+        assertEquals(MiniBlockPhase.INCOMPLETE,board.items.single().phase)
+        assertTrue(MiniBlockFilter.CODES.includes(board.items.single()))
+        assertFalse(MiniBlockFilter.MISSING.includes(board.items.single()))
+    }
+
+    @Test fun aTargetedRetryDoesNotCountPreviousResponsesAsFresh(){
+        val rows=sampleRows().take(2)
+        val old=setOf(rows.first().id)
+        val target=rows.last()
+        val plan=listOf(target.id to target.title)
+        val fresh=miniBlockBoard(rows,plan,null,false,false,oldIds=old)
+        assertEquals(target.id,fresh.items.first().id)
+        assertTrue(fresh.items.last().earlier)
+        assertEquals(1,fresh.plannedCount)
+        assertEquals(1,fresh.read)
+        assertEquals(1,fresh.answered)
+        assertEquals(13,fresh.codes)
+        val past=miniBlockBoard(rows,miniScaniaPlan(),target.id,false,true)
+        assertNull(past.current)
+        assertEquals("Предыдущее чтение",past.title)
+        assertTrue(past.items.all{it.earlier})
+        assertEquals(22,past.codes)
+    }
+
+    @Test fun scaniaStartsWithOnlyAPlanAndRestoresPreviousEvidenceOnFailedRetry(){
+        val scan=MiniScanState()
+        scan.filterState.value=MiniBlockFilter.MISSING
+        scan.beginScania(null)
+        assertEquals(MiniBlockFilter.ALL,scan.filterState.value)
+        assertEquals(miniScaniaPlan(),scan.blockPlan)
+        assertEquals("S6_00",scan.currentId)
+        assertTrue(scan.rows.isEmpty())
+        assertTrue(scan.oldIds.isEmpty())
+        val rows=sampleRows()
+        scan.updateScania(rows.first(),"")
+        assertEquals("S6_00",scan.currentId)
+        scan.updateScania(rows[1].copy(codes=emptyList(),complete=false,responded=false),"")
+        assertEquals("S6_0B",scan.currentId)
+        rows.drop(1).forEach{scan.updateScania(it,"")}
+        scan.running=false
+        scan.filterState.value=MiniBlockFilter.CODES
+        scan.beginScania("0B")
+        assertEquals(MiniBlockFilter.ALL,scan.filterState.value)
+        assertEquals("S6_0B",scan.blockPlan.single().first)
+        assertEquals("S6_0B",scan.currentId)
+        assertEquals(rows.map{it.id}.toSet()-"S6_0B",scan.oldIds)
+        val retry=miniBlockBoard(scan.rows,scan.blockPlan,scan.currentId,true,false,oldIds=scan.oldIds)
+        assertEquals(0,retry.codes)
+        assertEquals(0,retry.answered)
+        assertEquals(MiniBlockPhase.READING,retry.items.single{!it.earlier}.phase)
+        scan.restorePreviousIfNoResponse()
+        assertTrue(scan.showingPrevious)
+        assertEquals(rows,scan.rows)
+        assertEquals(miniScaniaPlan(),scan.blockPlan)
+        assertNull(scan.currentId)
+    }
+
+    @Test fun resultDialogDoesNotFallBackToOemDataForADifferentSaeAttempt(){
+        val scan=MiniScanState()
+        scan.beginScania(null)
+        scan.displaySession=7L
+        scan.updateScania(sampleRows().first(),"")
+        assertEquals(scan.rows,scan.resultBlocks(true,null,7L)?.rows)
+        assertNull(scan.resultBlocks(false,null,7L))
+        assertNull(scan.resultBlocks(true,null,8L))
+        val sae=MiniScanBlock(CdpJ1939Route.entries.first().name+"/0","Двигатель",emptyList(),true)
+        scan.selectedView=MiniSelectedBlockView(8L,listOf(sae))
+        assertNull(scan.resultBlocks(true,null,7L))
+        assertNull(scan.resultBlocks(true,8L,7L))
+        assertNull(scan.resultBlocks(false,8L,8L))
+        assertEquals(listOf(sae),scan.resultBlocks(true,8L,8L)?.rows)
+        scan.retainAsPrevious("Смена адаптера")
+        assertTrue(scan.resultBlocks(true,8L,8L)?.previous==true)
+        scan.clearDisplaySession()
+        assertNull(scan.resultBlocks(true,8L,8L))
+        assertNull(scan.resultBlocks(true,null,7L))
+    }
+
+    @Test fun selectedSaeIsBoundToOneSessionAndKeepsDistinctNetworks(){
+        val routes=CdpJ1939Route.entries.take(2)
+        val a=MiniScanBlock(routes.first().name+"/0","Двигатель",listOf("Код 1"),false,
+            networkSystem=TruckSystem.ENGINE,activeResult="1",storedResult="нет ответа")
+        val b=a.copy(id=routes.last().name+"/0",codes=emptyList(),complete=true,
+            activeResult="нет",storedResult=null)
+        val seed=MiniSelectedBlockView(11L).merge(listOf(a,b))
+        val updated=a.copy(complete=true,storedResult="нет")
+        val view=seed.merge(listOf(updated))
+        assertEquals(listOf(a,b),seed.rows)
+        assertEquals(listOf(updated,b),view.visible(true,11L,11L))
+        assertTrue(view.visible(false,11L,11L).isEmpty())
+        assertTrue(view.visible(true,null,11L).isEmpty())
+        assertTrue(view.visible(true,10L,11L).isEmpty())
+        assertTrue(view.visible(true,11L,12L).isEmpty())
+        assertTrue(view.copy(session=0L).visible(true,0L,0L).isEmpty())
+        val lost=view.merge(emptyList(),transportIssue=true)
+        val board=miniBlockBoard(lost.rows,emptyList(),null,false,false)
+        assertEquals(2,board.items.map{it.title}.distinct().size)
+        assertEquals(0,board.plannedCount)
+        assertEquals(0,board.read)
+        assertEquals(1,board.codes)
+        assertTrue(board.items.all{it.phase==MiniBlockPhase.INCOMPLETE})
+    }
+
+    @Test fun adapterLabelRespectsHealthAndNeverInfersALiveLinkFromHistory(){
+        val open=MiniConnectionUi("Autocom","Bluetooth подключён","ЭБУ: не подключён","",
+            MiniConnectionTone.OPEN,bluetoothHealth=MiniBluetoothHealth.READY)
+        assertEquals("Подключён",miniBlockLinkText(open))
+        assertEquals("Подключён",miniBlockLinkText(open.copy(retainedLink=true)))
+        assertEquals("Не подключён",miniBlockLinkText(open.copy(historical=true)))
+        assertEquals("Подключение…",miniBlockLinkText(open.copy(tone=MiniConnectionTone.WORKING)))
+        assertEquals("Не подключён",miniBlockLinkText(open.copy(tone=MiniConnectionTone.ERROR)))
+        assertEquals("Демо · без связи",miniBlockLinkText(open.copy(ecu="ЭБУ: нет связи · ДЕМО")))
+        assertEquals("Связь не проверена",miniBlockLinkText(null))
+        for(health in MiniBluetoothHealth.entries){
+            val ui=open.copy(bluetoothHealth=health,retainedLink=true)
+            if(health!=MiniBluetoothHealth.READY)assertNotEquals("Подключён",miniBlockLinkText(ui))
+            assertEquals("Отключение не подтверждено",miniBlockLinkText(ui.copy(transportBlocked=true)))
+        }
+    }
+}

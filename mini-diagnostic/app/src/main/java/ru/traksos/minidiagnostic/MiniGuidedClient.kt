@@ -447,10 +447,11 @@ internal fun MiniGuidedConnectDialog(vehicle:MiniSelectedRead,action:MiniGuidedC
 
 @Composable
 internal fun MiniGuidedBlocksDialog(vehicle:MiniSelectedRead,enabled:Boolean,close:()->Unit,
-    onAddress:(AddressedFaultProfile)->Unit,onScania:(String)->Unit){
+    onAddress:(AddressedFaultProfile)->Unit,onScania:(String)->Unit,results:MiniBlockSnapshot?){
     MiniScrollableDialog("Блоки машины",close,canClose=true,showConnection=false){
+        MiniBlockLink(LocalMiniConnectionUi.current,summaryOnly=true)
         Text(vehicle.label,style=MaterialTheme.typography.titleSmall)
-        MiniOemBlockCards(vehicle,enabled,onAddress,onScania,inlineIndex=false)
+        MiniOemBlockCards(vehicle,enabled,onAddress,onScania,inlineIndex=false,results=results)
     }
 }
 
@@ -497,12 +498,43 @@ internal fun MiniGuidedTrailerDialog(available:Boolean,scanReady:Boolean,adapter
 }
 @Composable
 internal fun MiniGuidedResultDialog(vehicle:MiniSelectedRead,busy:Boolean,status:String,report:String,
-    close:()->Unit,cancel:()->Unit,parameters:@Composable ()->Unit){
+    close:()->Unit,cancel:()->Unit,results:MiniBlockSnapshot?,parameters:@Composable ()->Unit){
+    var focus by remember(vehicle,busy){mutableStateOf<String?>(null)}
+    var showReport by remember(vehicle,report){mutableStateOf(false)}
+    val filter=remember(vehicle){mutableStateOf(MiniBlockFilter.ALL)}
+    val block=results?.rows?.firstOrNull{it.id==focus}
+    if(block!=null && results!=null){
+        MiniScrollableDialog("Блок машины",{focus=null}){
+            MiniBlockLink(LocalMiniConnectionUi.current)
+            val item=miniBlockBoard(results.rows,results.plan,null,false,results.previous,oldIds=results.oldIds)
+                .items.first{it.id==block.id}
+            Text(item.title,style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
+            Text(block.readSourceLabel(),style=MaterialTheme.typography.bodySmall)
+            MiniBlockStatus(item)
+            MiniBlockCodes(block)
+        }
+        return
+    }
     MiniScrollableDialog("Результат чтения",close,canClose=!busy,showConnection=false){
+        MiniBlockLink(LocalMiniConnectionUi.current)
         Text(vehicle.label,style=MaterialTheme.typography.titleSmall)
-        if(busy){Text(status);LinearProgressIndicator(Modifier.fillMaxWidth());OutlinedButton(onClick=cancel){Text("Остановить чтение")}}
-        else if(report.isNotBlank()){Text("Последняя попытка · не активное соединение",style=MaterialTheme.typography.bodySmall);WorkshopReport(report)}
-        else Text("Данные ЭБУ пока не получены.")
+        if(busy){
+            Text(status)
+            if(results==null)LinearProgressIndicator(Modifier.fillMaxWidth())
+            OutlinedButton(onClick=cancel){Text("Остановить чтение")}
+        }
+        if(results!=null){
+            if(!busy && results.notice.isNotBlank())Text(results.notice,color=MaterialTheme.colorScheme.error)
+            MiniBlockOverview(results.rows,results.plan,results.current,busy,results.previous,{focus=it},
+                oldIds=results.oldIds,filterState=filter)
+        }
+        if(!busy && report.isNotBlank()){
+            if(results!=null)WorkshopDisclosure("Полный отчёт",showReport){showReport=!showReport}
+            if(results==null || showReport){
+                Text("Последняя попытка · не активное соединение",style=MaterialTheme.typography.bodySmall)
+                WorkshopReport(report)
+            }
+        }else if(!busy && results==null)Text("Данные ЭБУ пока не получены.")
         parameters()
     }
 }
@@ -517,7 +549,8 @@ internal fun MiniGuidedClientFlow(page:MiniGuidedPage,branch:MiniReadBranch,vehi
     close:()->Unit,back:()->Unit,mode:(MiniReadBranch)->Unit,truck:()->Unit,trailer:()->Unit,
     generic:()->Unit,select:(MiniSelectedRead)->Unit,read:()->Unit,connect:()->Unit,more:()->Unit,blocks:()->Unit,details:()->Unit,result:()->Unit,
     onAddress:(AddressedFaultProfile)->Unit,onScania:(String)->Unit,connectTrailer:(MiniGuidedTrailerAction)->Unit,
-    readTrailer:(MiniGuidedTrailerAction)->Unit,cancel:()->Unit,trailerReview:MiniGuidedTrailerAction?,clearTrailerReview:()->Unit,parameters:@Composable ()->Unit){
+    readTrailer:(MiniGuidedTrailerAction)->Unit,cancel:()->Unit,trailerReview:MiniGuidedTrailerAction?,clearTrailerReview:()->Unit,
+    resultBlocks:MiniBlockSnapshot?,parameters:@Composable ()->Unit){
     when(page){
         MiniGuidedPage.MODE->MiniGuidedModesDialog(enabled,close,mode)
         MiniGuidedPage.CHOICE->MiniGuidedBranchDialog(branch,enabled,back,truck,trailer,generic)
@@ -527,10 +560,10 @@ internal fun MiniGuidedClientFlow(page:MiniGuidedPage,branch:MiniReadBranch,vehi
             else MiniGuidedModesDialog(enabled,close,mode)
         MiniGuidedPage.MORE->MiniGuidedMoreDialog(branch,enabled,hasResult,back,blocks,details,result)
         MiniGuidedPage.BLOCKS->if(vehicle!=null&&branch==MiniReadBranch.OEM)
-            MiniGuidedBlocksDialog(vehicle,blockReady,back,onAddress,onScania)
+            MiniGuidedBlocksDialog(vehicle,blockReady,back,onAddress,onScania,resultBlocks)
         MiniGuidedPage.TRAILER->MiniGuidedTrailerDialog(enabled,linkReady,adapterKey,trailerBusy,trailerStatus,trailerReport,
             back,details,connect,connectTrailer,readTrailer,cancel,trailerReview,clearTrailerReview)
-        MiniGuidedPage.RESULT->if(vehicle!=null)MiniGuidedResultDialog(vehicle,resultBusy,resultStatus,resultReport,back,cancel,parameters)
+        MiniGuidedPage.RESULT->if(vehicle!=null)MiniGuidedResultDialog(vehicle,resultBusy,resultStatus,resultReport,back,cancel,resultBlocks,parameters)
         MiniGuidedPage.DETAILS->Unit
     }
 }

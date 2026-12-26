@@ -14,111 +14,52 @@ import androidx.compose.ui.unit.dp
 internal fun MiniScanPanel(rows:List<MiniScanBlock>,available:List<AddressedFaultProfile>,
     focus:String?,started:Boolean,busy:Boolean,enabled:Boolean,notice:String,
     select:(String?)->Unit,read:(AddressedFaultProfile?)->Unit,cancel:()->Unit,interest:TruckSystem?=null,
-    generalAllowed:Boolean=true,parametersAvailable:Boolean=false,showingPrevious:Boolean=false){
-    if(showingPrevious)Text("Предыдущее чтение · данные не обновлены",fontWeight=FontWeight.Bold,color=MaterialTheme.colorScheme.onSurfaceVariant)
-    val profiles=available.filter{it.canReadList}
-    val row=rows.firstOrNull{it.id==focus}
+    generalAllowed:Boolean=true,showingPrevious:Boolean=false,state:MiniScanState){
+    val reading=busy && state.running && !state.parametersOnly
     val target=available.firstOrNull{it.name==focus}
-    if(focus!=null) {
-        Text(row?.displayTitle(rows) ?: target?.screenName.orEmpty(),style=MaterialTheme.typography.headlineSmall)
-        if(row!=null){
-            Text(row.readSourceLabel(),style=MaterialTheme.typography.bodySmall)
-            Text(row.summary,fontWeight=FontWeight.Bold)
-        }
+    val row=rows.firstOrNull{it.id==focus}
+    if(focus!=null){
+        val item=miniBlockBoard(rows,state.blockPlan,state.currentId,reading,showingPrevious,interest,state.oldIds)
+            .items.firstOrNull{it.id==focus}
+        Text(item?.title ?: target?.screenName ?: focus,style=MaterialTheme.typography.headlineSmall)
+        if(row!=null)Text(row.readSourceLabel(),style=MaterialTheme.typography.bodySmall)
+        if(item!=null)MiniBlockStatus(item)
+        if(!busy)TextButton(onClick={select(null)}){Text("К списку блоков")}
     }
     if(busy){
-        if(focus==null && profiles.size>1){
-            Text("Проверено ${rows.size} из ${profiles.size}")
+        if(!reading || focus!=null)LinearProgressIndicator(Modifier.fillMaxWidth())
+        if(state.running && notice.isNotBlank())Text(notice,style=MaterialTheme.typography.bodyMedium)
+        OutlinedButton(onClick=cancel,modifier=Modifier.fillMaxWidth()){
+            Text(if(state.running)"Остановить чтение" else "Остановить подключение")
         }
-        LinearProgressIndicator(Modifier.fillMaxWidth())
-        Text(notice)
-        OutlinedButton(onClick=cancel,modifier=Modifier.fillMaxWidth()){Text("Остановить чтение")}
-    } else {
+    }else{
         if(focus==null && !started){
             if(enabled)Text(miniReadSafety,style=MaterialTheme.typography.bodySmall)
             Button(onClick={read(null)},enabled=enabled && generalAllowed,modifier=Modifier.fillMaxWidth().heightIn(min=54.dp)){
                 Text("Читать машину")
             }
         }
-        if(notice.isNotBlank())Text(notice,color=MaterialTheme.colorScheme.error)
+        if(notice.isNotBlank())Text(notice,color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodyMedium)
     }
     if(focus!=null){
-        row?.codes?.forEach{code->
-            OutlinedCard(Modifier.fillMaxWidth()){
-                val ambiguous=MiniScaniaFaultReference.ambiguous(row.oemReference,code)
-                Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-                    if(ambiguous)Surface(color=MaterialTheme.colorScheme.error,contentColor=MaterialTheme.colorScheme.onError,
-                        modifier=Modifier.fillMaxWidth(),shape=MaterialTheme.shapes.small){
-                        Text(MiniScaniaFaultReference.ambiguityTitle,Modifier.padding(8.dp),fontWeight=FontWeight.Bold)
-                    }
-                    val display=miniOemCodeDisplay(code,row.oemReference)
-                    Text(if(ambiguous)display.lines().filterNot{it==MiniScaniaFaultReference.ambiguityTitle}.joinToString("\n") else display)
-                }
-            }
-        }
         if(!busy && target!=null){
             Text(miniReadSafety,style=MaterialTheme.typography.bodySmall)
             OutlinedButton(onClick={read(target)},enabled=enabled,modifier=Modifier.fillMaxWidth()){
                 Text(if(target.canReadList)"Читать блок" else "Проверить связь")
             }
         }
-        if(!busy){
-            OutlinedButton(onClick={},enabled=false,modifier=Modifier.fillMaxWidth()){Text("Удалить ошибки")}
-            if(!parametersAvailable)OutlinedButton(onClick={},enabled=false,modifier=Modifier.fillMaxWidth()){Text("Параметры")}
-            Text("Серые функции для этого блока пока не подключены.",style=MaterialTheme.typography.bodySmall)
-        }
+        if(row!=null)MiniBlockCodes(row)
         return
     }
-    @Composable fun item(block:MiniScanBlock,warning:Boolean=false){
-        val id=block.id
-        val title=block.displayTitle(rows)
-        val subtitle=block.summary
-        val codes=block.codes
-        OutlinedCard(onClick={select(id)},enabled=!busy,modifier=Modifier.fillMaxWidth()){
-            Row(Modifier.fillMaxWidth().padding(16.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)){
-                Column(Modifier.weight(1f)){
-                    Text(title,style=MaterialTheme.typography.titleMedium)
-                    Text(block.readSourceLabel(),style=MaterialTheme.typography.labelSmall)
-                    Text(subtitle,color=if(warning)MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
-                    codes.take(3).forEach{code->
-                        val ambiguous=MiniScaniaFaultReference.ambiguous(block.oemReference,code)
-                        Text(miniOemCodeDisplay(code,block.oemReference).lineSequence().take(2).joinToString(" · "),
-                            style=MaterialTheme.typography.bodyMedium,
-                            color=if(ambiguous)MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
-                            fontWeight=if(ambiguous)FontWeight.Bold else FontWeight.Normal)
-                    }
-                    if(codes.drop(3).any{MiniScaniaFaultReference.ambiguous(block.oemReference,it)})
-                        Text(MiniScaniaFaultReference.ambiguityTitle,color=MaterialTheme.colorScheme.error,fontWeight=FontWeight.Bold)
-                    if(codes.size>3)Text("Все ошибки (${codes.size})",color=MaterialTheme.colorScheme.primary)
-                }
-                Text("›",style=MaterialTheme.typography.titleLarge)
-            }
-        }
-    }
-    if(started && !busy && rows.isNotEmpty())Text(miniScanSummary(rows,profiles),fontWeight=FontWeight.Bold)
-    val answered=rows.orderedAnswers(interest)
-    if(interest!=null && started && !busy){
-        val count=answered.count{it.matchesInterest(interest)}
+    if(!started)return
+    if(interest!=null && !busy){
+        val count=rows.count{it.matchesInterest(interest) && (showingPrevious || it.id !in state.oldIds)}
         Text(if(count==0)interest.title+" · среди ответов система не определена. Состояние неизвестно."
             else interest.title+" · ответили блоки · "+count,fontWeight=FontWeight.Bold)
     }
-    if(answered.isNotEmpty()){
-        Text("Ответили блоки · ${answered.size}",style=MaterialTheme.typography.titleMedium)
-        if(answered.any{it.codes.isNotEmpty()})Text("Нажмите на блок, чтобы посмотреть ошибки.")
-        miniReadGroups(answered).forEach{(group,blocks)->
-            Text("$group · ${blocks.size}",style=MaterialTheme.typography.titleSmall,fontWeight=FontWeight.Bold)
-            blocks.forEach{block->item(block,block.codes.isNotEmpty() || (!block.listRead && !block.linkOnly))}
-        }
-    }
-    val failed=rows.filterNot{it.responded}
-    if(failed.isNotEmpty() && !busy){
-        Text("Не удалось прочитать",style=MaterialTheme.typography.titleMedium)
-        miniReadGroups(failed).forEach{(group,blocks)->
-            Text("$group · ${blocks.size}",style=MaterialTheme.typography.titleSmall,fontWeight=FontWeight.Bold)
-            blocks.forEach{item(it,warning=true)}
-        }
-    }
-    if(started && !busy){
+    MiniBlockOverview(rows,state.blockPlan,state.currentId,reading,showingPrevious,select,interest,
+        state.oldIds,locked=busy,filterState=state.filterState)
+    if(!busy){
         Text(miniReadSafety,style=MaterialTheme.typography.bodySmall)
         OutlinedButton(onClick={read(null)},enabled=enabled && generalAllowed,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){
             Text("Повторить чтение машины")
@@ -127,6 +68,27 @@ internal fun MiniScanPanel(rows:List<MiniScanBlock>,available:List<AddressedFaul
 }
 
 internal class MiniScanState {
+    var blockPlan by mutableStateOf(emptyList<Pair<String,String>>())
+    var currentId by mutableStateOf<String?>(null)
+    var oldIds by mutableStateOf(emptySet<String>())
+    var parametersOnly by mutableStateOf(false)
+    val filterState=mutableStateOf(MiniBlockFilter.ALL)
+    private var previousPlan=emptyList<Pair<String,String>>()
+    var displaySession by mutableStateOf<Long?>(null)
+    var selectedView by mutableStateOf<MiniSelectedBlockView?>(null)
+    fun clearDisplaySession(){
+        displaySession=null
+        selectedView=null
+    }
+    fun resultBlocks(exact:Boolean,selectedSession:Long?,liveSession:Long):MiniBlockSnapshot?{
+        if(!exact || liveSession<=0L)return null
+        selectedView?.let{view->
+            val visible=view.visible(exact,selectedSession,liveSession)
+            return if(visible.isEmpty())null else MiniBlockSnapshot(visible,previous=view.previous)
+        }
+        if(displaySession!=liveSession || !started || parametersOnly)return null
+        return MiniBlockSnapshot(rows,blockPlan,currentId,showingPrevious,oldIds,notice)
+    }
     var rows by mutableStateOf(emptyList<MiniScanBlock>())
     var focus by mutableStateOf<String?>(null)
     var running by mutableStateOf(false)
@@ -142,17 +104,22 @@ internal class MiniScanState {
     private var freshAddressedPartial:MiniScanBlock?=null
     var showingPrevious by mutableStateOf(false)
         private set
-    fun retainAsPrevious(note:String){if(rows.isNotEmpty()){showingPrevious=true;notice=note}}
+    fun retainAsPrevious(note:String){
+        selectedView=selectedView?.copy(previous=true)
+        if(rows.isNotEmpty()){showingPrevious=true;notice=note}
+    }
     fun restorePreviousIfNoResponse(){
         val target=pendingTarget
         fun relevant(row:MiniScanBlock)=target==null || row.id==target || row.id.startsWith(target+"/")
         if(rows.none{relevant(it)&&it.responded} && previousRows.any{relevant(it)&&it.responded}){
             rows=previousRows;showingPrevious=true;preferred=null
+            blockPlan=previousPlan;oldIds=emptySet();currentId=null
         }
     }
     fun beginLine(row:MiniScanBlock,line:CdpJ1939Route):Boolean {
         if(showingPrevious || running || row.id!=focus || rows.singleOrNull{it.id==focus}!=row || row.repeatLine(routes)!=line)return false
         begin(null,false)
+        oldIds=oldIds.filterNot{it.startsWith(line.name+"/")}.toSet()
         repeatedSource=row.id
         pendingTarget=line.name
         preferred=null
@@ -166,6 +133,12 @@ internal class MiniScanState {
         parameterReport=""
         repeatedSource=null
         previousRows=rows
+        previousPlan=blockPlan
+        parametersOnly=false
+        filterState.value=MiniBlockFilter.ALL
+        currentId=first?.name
+        blockPlan=first?.let{listOf(it.name to it.screenName)}.orEmpty()
+        oldIds=if(all)emptySet() else rows.map{it.id}.filterNot{it==first?.name}.toSet()
         freshAddressedPartial=null
         pendingTarget=first?.name
         showingPrevious=false
@@ -181,9 +154,12 @@ internal class MiniScanState {
     fun beginScania(address:String?){
         require(address==null || ScaniaS6.acceptsAddress(address))
         begin(null,address==null)
+        blockPlan=miniScaniaPlan().filter{address==null || it.first=="S6_"+address}
+        currentId=blockPlan.firstOrNull()?.first
         if(address!=null){
             val target="S6_"+address
             pendingTarget=target
+            oldIds=oldIds-target
             rows=rows.filterNot{it.id==target}+MiniScanBlock(target,"ЭБУ "+address,emptyList(),false)
             notice="Читаем ЭБУ "+address
         }
@@ -203,6 +179,7 @@ internal class MiniScanState {
         if(!running)return
         // IDs include the complete route and the ECU source address.
         val next=incoming.associateBy{it.id}
+        oldIds=oldIds-next.keys
         rows=rows.filterNot{it.id in next}+next.values
         notice=note
     }
@@ -210,6 +187,7 @@ internal class MiniScanState {
     fun updateScania(row:MiniScanBlock,note:String){
         if(!running || !row.id.startsWith("S6_") || !ScaniaS6.acceptsAddress(row.id.removePrefix("S6_")))return
         rows=rows.filterNot{it.id==row.id}+row
+        currentId=row.id
         notice=note
     }
 
@@ -226,6 +204,7 @@ internal class MiniScanState {
     }
 
     fun beginParameters(){
+        parametersOnly=true
         parameterReport=""
         running=true
         notice="Читаем параметры машины…"
@@ -262,6 +241,7 @@ internal class MiniScanState {
                 else -> listOf(MiniScanBlock(profile.name,profile.screenName,emptyList(),false))
             }
         }
+        oldIds=oldIds-incoming.map{it.id}.toSet()
         rows=rows.filterNot{old->incoming.any{it.id==old.id}}+incoming.map{
             if(reply.transportIssue)it.copy(complete=false) else it
         }
@@ -303,6 +283,9 @@ internal fun MiniCableSettings(truck:MiniSelectedRead,scan:MiniScanState,close:(
         scan.routes=choices
         scan.parameterReport=""
         scan.notice=""
+        scan.clearDisplaySession()
+        scan.blockPlan=emptyList()
+        scan.oldIds=emptySet()
         scan.rows=emptyList()
         scan.focus=null
         scan.started=false

@@ -243,7 +243,8 @@ internal fun MiniReadCatalog(branch:MiniReadBranch,close:()->Unit,onGeneric:(()-
 }
 
 @Composable
-internal fun MiniOemBlockCards(vehicle:MiniSelectedRead,enabled:Boolean,onAddress:(AddressedFaultProfile)->Unit,onScania:(String)->Unit,inlineIndex:Boolean=true){
+internal fun MiniOemBlockCards(vehicle:MiniSelectedRead,enabled:Boolean,onAddress:(AddressedFaultProfile)->Unit,onScania:(String)->Unit,
+    inlineIndex:Boolean=true,results:MiniBlockSnapshot?=null){
     val profiles=vehicle.addressedProfiles()
     val scania=MiniScaniaRead.supported(vehicle)
     var selected by remember(vehicle){mutableStateOf<String?>(null)}
@@ -259,12 +260,18 @@ internal fun MiniOemBlockCards(vehicle:MiniSelectedRead,enabled:Boolean,onAddres
         if(inlineIndex)WorkshopDisclosure("Отдельные блоки · "+choices.size,blocksOpen){blocksOpen=!blocksOpen}
         if(!enabled)Text("Подключите адаптер для чтения отдельных блоков.",style=MaterialTheme.typography.bodySmall)
     }
+    val states=remember(results){
+        results?.let{miniBlockBoard(it.rows,it.plan,null,false,it.previous,oldIds=it.oldIds).items.associateBy{item->item.id}}
+    }
     if(blocksOpen)for((id,title) in choices){
         OutlinedCard(onClick={selected=id},enabled=enabled,modifier=Modifier.fillMaxWidth()){
             Column(Modifier.padding(horizontal=12.dp,vertical=8.dp)){
                 Text(title,fontWeight=FontWeight.SemiBold)
                 val profile=profiles.firstOrNull{it.name==id}
-                Text(if(profile!=null && !profile.canReadList)"Только связь" else "Чтение ошибок",style=MaterialTheme.typography.bodySmall)
+                val state=states?.get(id)
+                if(state!=null)MiniBlockStatus(state)
+                else Text(if(profile!=null && !profile.canReadList)"Не проверен · только связь" else "Не проверен · чтение ошибок",
+                    style=MaterialTheme.typography.bodySmall)
             }
         }
     }

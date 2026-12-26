@@ -3,6 +3,8 @@ import subprocess
 import unittest
 from unittest.mock import patch, call
 import xml.etree.ElementTree as ET
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import capture_android_ui as ui
 
@@ -766,6 +768,54 @@ class GuidedYearsTest(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError,"Disabled year"):
                 ui.reveal_guided_year("2023",False,click=True)
         adb.assert_not_called()
+
+class ScanPreviewContractTests(unittest.TestCase):
+    def frame(self, *labels, marker=ui.SCAN_PREVIEW_MARKER, package=ui.PACKAGE):
+        root = ET.Element("hierarchy")
+        outer = ET.SubElement(root, "node", package=package, bounds="[0,0][960,1920]")
+        ET.SubElement(outer, "node", package=package, text=marker, bounds="[48,30][910,130]")
+        body = ET.SubElement(outer, "node", package=package, scrollable="true", bounds="[48,150][912,1770]")
+        for i, label in enumerate(labels):
+            ET.SubElement(body, "node", package=package, text=label,
+                          bounds=f"[52,{160+100*i}][898,{250+100*i}]")
+        return root, ET.tostring(root)
+
+    def test_preview_uses_debug_flag_and_saves_both_frames_across_fold(self):
+        header = self.frame("Scania · G · 2011", "Не подключён", "Частичное чтение", "Ответили", "8",
+                            "Прочитано", "8 / 27", "Кодов", "39")
+        body = self.frame("Все 27", "С кодами 7", "Без ответа 19", "Двигатель EMS S6")
+        png = b"\x89PNG\r\n\x1a\n"
+        with patch.object(ui, "wait_for", return_value=header), patch.object(ui, "hierarchy", return_value=body), \
+                TemporaryDirectory() as work, patch.object(ui.time, "sleep"), \
+                patch.object(ui, "adb", return_value=png) as adb:
+            output = Path(work)
+            self.assertEqual(ui.capture_scan_preview(output, "demo"), ["demo", "demo-blocks"])
+            self.assertEqual((output / "demo.xml").read_bytes(), header[1])
+            self.assertEqual((output / "demo-blocks.xml").read_bytes(), body[1])
+            self.assertEqual((output / "demo.png").read_bytes(), png)
+            self.assertEqual((output / "demo-blocks.png").read_bytes(), png)
+        self.assertEqual(adb.call_args_list, [
+            call("shell", "am", "force-stop", ui.PACKAGE),
+            call("shell", "am", "start", "-n", ui.PACKAGE + "/.MainActivity",
+                 "--ez", "mini_ui_scan_preview", "true"),
+            call("exec-out", "screencap", "-p"),
+            call("shell", "input", "swipe", "480", "1138", "480", "782", "500"),
+            call("exec-out", "screencap", "-p")])
+
+    def test_preview_rejects_foreign_missing_or_interactive_capture(self):
+        for root, _ in (self.frame(package="other"), self.frame(marker=""), self.frame("Начать чтение")):
+            with self.assertRaises(RuntimeError):
+                ui.scan_preview_labels(root)
+
+    def test_unrelated_numbers_do_not_confirm_demo_counts(self):
+        current = self.frame("Scania · G · 2011", "Не подключён", "Частичное чтение", "Ответили 18",
+                             "Прочитано 18 / 27", "Кодов 390", "Все 27", "С кодами 7", "Без ответа 19", "Тормоза")
+        with patch.object(ui, "wait_for", return_value=current), patch.object(ui, "hierarchy", return_value=current), \
+                patch.object(ui, "save"), patch.object(ui.time, "sleep"), patch.object(ui, "adb") as adb:
+            with self.assertRaisesRegex(RuntimeError, "Missing Mini scan"):
+                ui.capture_scan_preview(None, "demo")
+        self.assertEqual(sum(c.args[:3] == ("shell", "input", "swipe") for c in adb.call_args_list), 6)
+
 
 if __name__ == "__main__":
     unittest.main()

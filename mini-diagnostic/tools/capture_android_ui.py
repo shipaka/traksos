@@ -933,6 +933,54 @@ def save(output, name, *expected, forbidden=(), exact_labels=(), enabled_actions
     (output / (name + ".xml")).write_bytes(raw)
     return name
 
+
+SCAN_PREVIEW_MARKER = "ДЕМО · без подключения"
+SCAN_PREVIEW_FORBIDDEN = ("Читать машину", "Начать чтение", "Разрешить Bluetooth",
+                          "Подключить Autocom", "Повторить чтение машины")
+
+
+def scan_preview_labels(root):
+    """Only the fixed, debug-only Compose fixture may be scrolled here."""
+    nodes = [node for node in root.iter("node") if node.get("package") == PACKAGE and point(node)]
+    if sum(node.get("text") == SCAN_PREVIEW_MARKER for node in nodes) != 1:
+        raise RuntimeError("Missing visible Mini scan demo marker")
+    assert_screen_contract(root, "scan preview", forbidden=SCAN_PREVIEW_FORBIDDEN)
+    return " ".join(" ".join((node.get("text", ""), node.get("content-desc", ""))) for node in nodes)
+
+
+def capture_scan_preview(output, stem):
+    # This launch has no adapter, no permissions, and no diagnostic callbacks.
+    adb("shell", "am", "force-stop", PACKAGE)
+    adb("shell", "am", "start", "-n", PACKAGE + "/.MainActivity", "--ez", "mini_ui_scan_preview", "true")
+    frame = wait_for(SCAN_PREVIEW_MARKER, "Scania · G · 2011", "Частичное чтение")
+    seen = ""
+    screens = []
+    for step in range(7):
+        visible = scan_preview_labels(frame[0])
+        seen += " " + visible
+        if not step:
+            screens.append(save(output, stem, SCAN_PREVIEW_MARKER, "Частичное чтение",
+                                forbidden=SCAN_PREVIEW_FORBIDDEN, reveal_contract=lambda: frame))
+        # A larger font can put the filters and first row below the fold.
+        # Verify them across fresh viewports instead of fixing their height.
+        if (all(word in seen for word in ("Не подключён", "Ответили", "Прочитано", "Кодов",
+                                           "Все 27", "С кодами 7", "Без ответа 19"))
+                and re.search(r"(?<!\d)39(?!\d)", seen) and re.search(r"(?<!\d)8\s*/\s*27(?!\d)", seen)
+                and ("Двигатель" in visible or "Тормоза" in visible)):
+            if step:
+                screens.append(save(output, stem + "-blocks", SCAN_PREVIEW_MARKER,
+                                    forbidden=SCAN_PREVIEW_FORBIDDEN, reveal_contract=lambda: frame))
+            return screens
+        viewport = largest_app_scroll_viewport(frame[0])
+        if not viewport or step == 6:
+            raise RuntimeError("Missing Mini scan summary, filters or block rows: " + seen[:1200])
+        _, x, y1, y2 = s6_step(viewport[1])
+        adb("shell", "input", "swipe", str(x), str(y1), str(x), str(y2), "500")
+        time.sleep(.5)
+        frame = hierarchy()
+    raise RuntimeError("Mini scan preview did not settle")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
@@ -1274,6 +1322,10 @@ def main():
         completed.append(save(output,"14d-guided-narrow-review","Проверка машины","Scania · G · 2011","Читать машину",
                               enabled_actions=("Читать машину",),forbidden=review_hidden,
                               reveal_contract=lambda:guided_ready("Проверка машины","Scania · G · 2011","Читать машину",actions=("Читать машину",))))
+        completed.extend(capture_scan_preview(output, "15-scan-demo-narrow"))
+        adb("shell", "wm", "size", "1080x2340")
+        adb("shell", "settings", "put", "system", "font_scale", "1.0")
+        completed.extend(capture_scan_preview(output, "16-scan-demo"))
         (output / "result.json").write_text(json.dumps({
             "status": "passed", "screens": completed, "apiLevel": sdk,
             "scope": "Android 35 emulator; offline UI only; visual approval required"
