@@ -5,6 +5,26 @@ import org.junit.Test
 
 class MiniSharedTechBaseMaterialTest {
     private val svg="<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 330\"><path d=\"M1 1h2\"/></svg>"
+    @Test fun yearInputIsOptionalButNeverTruncatedToAnApparentlyValidYear() {
+        listOf("","1900","2011","2100").forEach{assertTrue(it,miniFaultYearInputValid(it))}
+        listOf(" ","201","20111","1899","2101","2011.0"," 2011","２０１１").forEach{assertFalse(it,miniFaultYearInputValid(it))}
+    }
+    @Test fun yearScopeRequiresBothBoundsAndSameRequestedYearForExactMatch() {
+        val warning=MINI_FAULT_REFERENCE_WARNING+" Original source warning."
+        assertTrue(miniFaultYearResponseValid("reference-only",null,null,2011,null,warning))
+        assertTrue(miniFaultYearResponseValid("reference-only",2011,2011,2011,null,warning))
+        assertTrue(miniFaultYearResponseValid("reference-only",2026,2026,2011,null,warning))
+        assertTrue(miniFaultYearResponseValid("reference-only",null,null,2011,2015,warning))
+        assertTrue(miniFaultYearResponseValid("exact",2015,2015,2011,2015,"Original source warning."))
+        assertFalse(miniFaultYearResponseValid("exact",2011,2011,2011,null,warning))
+        assertFalse(miniFaultYearResponseValid("exact",null,null,2011,2015,warning))
+        assertFalse(miniFaultYearResponseValid("exact",2016,2016,2011,2015,warning))
+        assertFalse(miniFaultYearResponseValid("reference-only",2000,2000,2011,null,warning))
+        assertFalse(miniFaultYearResponseValid("reference-only",2011,2012,2011,null,warning))
+        assertFalse(miniFaultYearResponseValid("reference-only",null,null,2011,null,"Original source warning only."))
+        assertFalse(miniFaultYearResponseValid("reference-only",null,null,2015,2011,warning))
+        assertFalse(miniFaultYearResponseValid("something",null,null,null,null,warning))
+    }
     @Test fun onlyLocalVectorMarkup() {
         assertTrue(MiniSharedTechBaseMaterialRules.validVector(svg))
         assertFalse(MiniSharedTechBaseMaterialRules.validVector(svg.replace("</svg>","<image href=\"https://example.test/a\"/></svg>")))

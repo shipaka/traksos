@@ -112,7 +112,7 @@ internal object AddressedFaultRead {
     fun read(profile:AddressedFaultProfile,port:AutocomMetadataPort,clock:()->Long,pause:(Long)->Unit,
              active:()->Boolean,progress:(String)->Unit,precheck:Boolean=false,checkOnly:Boolean=false,
              verifyRefusalIdle:Boolean=false,onList:(List<String>)->Unit={},onUnrecognized:()->Unit={},
-             gmExtended:Boolean=false,onCleanRefusal:()->Unit={}):Pair<Boolean,String>{
+             gmExtended:Boolean=false,onObservedList:(List<String>)->Unit={},onCleanRefusal:()->Unit={}):Pair<Boolean,String>{
         require(!gmExtended || (profile==AddressedFaultProfile.GM && !checkOnly))
         val records=mutableMapOf<String,String>()
         require(!checkOnly || precheck)
@@ -345,7 +345,15 @@ internal object AddressedFaultRead {
                         unreadable -> "записи не расшифрованы"
                         else -> "нет подтверждения"
                     }
-                    if(decoded)listReply=reply else lines.add(when{
+                    if(decoded){
+                        listReply=reply
+                        // A validated nonempty list may survive link cancellation during
+                        // optional details or closing. It is not a completed read yet.
+                        val observed=profile.screenCodes(reply)
+                        if(observed.isNotEmpty()){
+                            try{onObservedList(observed)}catch(_:Exception){/* UI must not interrupt closing. */}
+                        }
+                    }else lines.add(when{
                         reply=="*!"->"Адаптер отказал при чтении списка."
                         reply=="*255"->"Получен промежуточный ответ. Итог неизвестен."
                         unreadable->"Список получен, записи не расшифрованы. Сохраните журнал."

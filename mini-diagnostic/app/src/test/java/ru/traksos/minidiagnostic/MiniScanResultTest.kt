@@ -81,6 +81,73 @@ class MiniScanResultTest {
         assertEquals(listOf("new MR"),scan.rows.single().codes)
         assertFalse(scan.showingPrevious)
     }
+    @Test fun validAddressedEarlyPartialSurvivesCancellationAndRejectsLateOrWrongRows(){
+        val scan=MiniScanState()
+        val bs=AddressedFaultProfile.BS
+        val mr=AddressedFaultProfile.MR
+        val prior=MiniScanBlock(bs.name,bs.screenName,listOf("previous"),true)
+        val neighbor=MiniScanBlock(mr.name,mr.screenName,listOf("engine"),true)
+        scan.rows=listOf(prior,neighbor)
+        scan.begin(bs,false)
+        val row=MiniScanBlock(bs.name,bs.screenName,listOf("Код 4340"),false)
+        for(bad in listOf(row.copy(codes=emptyList()),row.copy(complete=true),row.copy(refused=true),
+            row.copy(linkOnly=true),row.copy(responded=false),row.copy(id=mr.name),row.copy(title=mr.screenName),
+            row.copy(faultSpns=setOf(110)),row.copy(oemReference="mixed"),row.copy(readNote="mixed"),
+            row.copy(networkSystem=TruckSystem.ENGINE),row.copy(activeResult="mixed"),row.copy(storedResult="mixed"))){
+            assertFalse(scan.updateAddressed(bs,bad,"bad"))
+        }
+        assertFalse(scan.updateAddressed(mr,row,"wrong operation"))
+        for(profile in listOf(AddressedFaultProfile.SUSPENSION,AddressedFaultProfile.FM)){
+            assertFalse(scan.updateAddressed(profile,row.copy(id=profile.name,title=profile.screenName),"check only"))
+        }
+        assertTrue(scan.updateAddressed(bs,row,"closing"))
+        scan.restorePreviousIfNoResponse()
+        scan.running=false
+        assertFalse(scan.showingPrevious)
+        assertEquals(row,scan.rows.single{it.id==bs.name})
+        assertEquals(neighbor,scan.rows.single{it.id==mr.name})
+        assertTrue(scan.rows.single{it.id==bs.name}.summary.contains("Неполный"))
+        assertFalse(scan.updateAddressed(bs,row.copy(codes=listOf("late")),"late"))
+        scan.begin(bs,false)
+        assertTrue(scan.updateAddressed(bs,row,"closing"))
+        scan.accept(MiniBenchResult(MiniBenchOutcome.SPP_CONNECTED,"closed",blocks=listOf(row.copy(complete=true))),bs)
+        assertTrue(scan.rows.single{it.id==bs.name}.complete)
+    }
+
+    @Test fun addressedEarlyPartialSurvivesEmptyTerminalFailureWithoutFalseSuccess(){
+        val bs=AddressedFaultProfile.BS
+        val mr=AddressedFaultProfile.MR
+        val prior=MiniScanBlock(bs.name,bs.screenName,listOf("old"),true)
+        val neighbor=MiniScanBlock(mr.name,mr.screenName,listOf("neighbor"),true)
+        val fresh=MiniScanBlock(bs.name,bs.screenName,listOf("new"),false)
+        for(old in listOf(false,true))for(outcome in listOf(MiniBenchOutcome.FAILED,MiniBenchOutcome.CANCELLED)){
+            for(transportIssue in listOf(false,true)){
+                val scan=MiniScanState()
+                scan.rows=if(old)listOf(prior,neighbor) else listOf(neighbor)
+                scan.begin(bs,false)
+                assertTrue(scan.updateAddressed(bs,fresh,"closing"))
+                scan.accept(MiniBenchResult(outcome,"timeout",transportIssue=transportIssue),bs)
+                assertEquals(fresh,scan.rows.single{it.id==bs.name})
+                assertEquals(neighbor,scan.rows.single{it.id==mr.name})
+                assertFalse(scan.showingPrevious)
+                assertFalse(scan.rows.single{it.id==bs.name}.listRead)
+                assertTrue(scan.notice.isNotBlank())
+                // A separate retry without a newly accepted early row cannot
+                // carry evidence as fresh; use the existing historical path.
+                scan.begin(bs,false)
+                scan.accept(MiniBenchResult(MiniBenchOutcome.FAILED,"no reply"),bs)
+                assertEquals(fresh,scan.rows.single{it.id==bs.name})
+                assertTrue(scan.showingPrevious)
+            }
+        }
+        val scan=MiniScanState()
+        scan.begin(bs,true)
+        assertTrue(scan.updateAddressed(bs,fresh,"closing"))
+        val refused=MiniScanBlock(bs.name,bs.screenName,emptyList(),false,refused=true)
+        scan.accept(MiniBenchResult(MiniBenchOutcome.SPP_NO_ECU_DATA,"refused",addressedCleanRefusal=true,blocks=listOf(refused)),bs)
+        assertEquals(refused,scan.rows.single())
+    }
+
     @Test fun networkProgressSurvivesLaterTimeoutWithoutMixingSources(){
         val scan=MiniScanState()
         scan.begin(null,true)

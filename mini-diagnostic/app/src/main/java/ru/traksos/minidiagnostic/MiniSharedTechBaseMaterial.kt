@@ -24,6 +24,17 @@ internal object MiniSharedTechBaseMaterialRules {
     fun validVector(svg:String)=svg.length in 45..18000&&
         svg.startsWith("<svg xmlns=\"http://www.w3.org/2000/svg\" ")&&svg.endsWith("</svg>")&&!unsafe.containsMatchIn(svg)
 }
+// A missing year remains a manual reference lookup, never an exact match.
+internal const val MINI_FAULT_REFERENCE_WARNING="Справочно: год выпуска не подтверждён полностью. Не считать карточку точной для этой машины."
+internal fun miniFaultYearInputValid(text:String):Boolean = text.isEmpty()||
+    (text.matches(Regex("[0-9]{4}"))&&text.toInt() in 1900..2100)
+internal fun miniFaultYearResponseValid(scope:String,requested:Int?,echoed:Int?,from:Int?,to:Int?,warning:String):Boolean {
+    if(requested!=echoed||listOfNotNull(requested,from,to).any{it !in 1900..2100}||
+        (from!=null&&to!=null&&from>to))return false
+    if(requested!=null&&((from!=null&&requested<from)||(to!=null&&requested>to)))return false
+    val exact=requested!=null&&from!=null&&to!=null
+    return if(exact)scope=="exact" else scope=="reference-only"&&warning.startsWith(MINI_FAULT_REFERENCE_WARNING+" ")
+}
 // The labels only reveal a selector. The server still checks the exact
 // vehicle and account before supplying any card or illustration.
 internal fun miniSharedOrientationHint(make: String): String? =
@@ -40,7 +51,7 @@ internal fun miniSharedFailureText(status:Int?):String=when(status){
     401,403->"Проверьте доступ мастера и действующую подписку."
     404->"Для выбранного запроса подробная карточка недоступна. Краткую расшифровку можно поискать в офлайн-справочнике."
     409->"Найдено несколько карточек. Уточните модель и ЭБУ."
-    400->"Проверьте модель, обозначение ЭБУ и формат исходного кода."
+    400->"Проверьте модель, год выпуска, обозначение ЭБУ и формат исходного кода."
     else->"Не удалось загрузить подробности. Проверьте подключение и повторите."
 }
 // Locators only. Titles, diagrams, values and checks come from the server.

@@ -124,6 +124,54 @@ START UTC_EPOCH_MS=0 MODE=identity
         assertEquals(AutocomFieldJournalReview.Rejection.INVALID_START,unknown.failures.single().reason)
         assertTrue(unknown.sessions.isEmpty())
     }
+    @Test fun actualUnsentAttemptsAreSkippedButNeverMetadataEvidence(){
+        val directory=java.nio.file.Files.createTempDirectory("mini-field-blocked").toFile()
+        try {
+            val journal=AutocomLocalJournal(directory)
+            val vehicle=MiniSelectedRead.truck(VehicleKind.TRUCK,TruckCandidate("Scania",listOf("G")),"G",2018,null)!!
+            assertTrue(journal.autoReadBlocked(vehicle,"NO_OEM_READ_PROFILE",null,123){0L})
+            assertTrue(journal.trailerBlocked("WABCO TEBS E","ADAPTER_BUSY",124){0L})
+            assertTrue(journal.trailerBlocked("Knorr TEBS G1/G2","ADAPTER_BUSY",125){0L})
+            assertTrue(journal.recordUnsupportedSelection("MAN","TGX",2013,"ENGINE",126){0L})
+            val output=java.io.ByteArrayOutputStream().also{journal.exportTo(it)}.toString("UTF-8")
+            val result=review(output)
+            assertFalse(result.limited)
+            assertEquals(4,result.skipped)
+            assertEquals(0,result.rejected)
+            assertTrue(result.sessions.isEmpty())
+            val mixed=review(output+"--- SESSION "+observed.substringAfter("--- SESSION "))
+            assertEquals(4,mixed.skipped)
+            assertEquals(1,mixed.sessions.size)
+            assertEquals(0,mixed.rejected)
+        }finally{directory.deleteRecursively()}
+    }
+
+    @Test fun forgedAndIncompleteBlockedSessionsAreRejectedNotSkipped(){
+        val prefix="TRAKSOS AUTOCOM JOURNAL v1\n--- SESSION 00000000-0000-0000-0000-000000000001.log ---\n"+
+            "START UTC_EPOCH_MS=123 MODE=addressedblocked\n"
+        val end="0 END NOT_ATTEMPTED NO_OEM_READ_PROFILE HD_CLUES=0 Scania / G / 2018 / ALL"
+        val cases=listOf(
+            prefix,
+            prefix+end,
+            prefix+end.replace("HD_CLUES=0","HD_CLUES=bad")+"\n",
+            prefix+end.replace("NOT_ATTEMPTED","SPP_CONNECTED")+"\n",
+            prefix+"0 EVENT SPP_CONNECTED\n"+end+"\n",
+            prefix+"0 TX_ATTEMPT 2A 32 30 41 0D\n"+end+"\n",
+            prefix+end+"\n1 RX 2A 43 44 50 2B 0D\n",
+            prefix+"\n"+end+"\n"
+        )
+        for(input in cases){
+            val result=review(input)
+            assertFalse(result.limited)
+            assertEquals(0,result.skipped)
+            assertEquals(1,result.rejected)
+            assertTrue(result.sessions.isEmpty())
+        }
+        val legitimate=review(prefix+end+"\n")
+        assertEquals(1,legitimate.skipped)
+        assertEquals(0,legitimate.rejected)
+    }
+
     @Test fun overlongLineRejectsWholeImport(){
         val r=review(observed+"A".repeat(16385))
         assertTrue(r.limited)

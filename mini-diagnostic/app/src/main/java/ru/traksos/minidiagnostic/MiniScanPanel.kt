@@ -139,6 +139,7 @@ internal class MiniScanState {
     private var repeatedSource:String?=null
     private var previousRows:List<MiniScanBlock> = emptyList()
     private var pendingTarget:String?=null
+    private var freshAddressedPartial:MiniScanBlock?=null
     var showingPrevious by mutableStateOf(false)
         private set
     fun retainAsPrevious(note:String){if(rows.isNotEmpty()){showingPrevious=true;notice=note}}
@@ -165,6 +166,7 @@ internal class MiniScanState {
         parameterReport=""
         repeatedSource=null
         previousRows=rows
+        freshAddressedPartial=null
         pendingTarget=first?.name
         showingPrevious=false
         rows=if(all)emptyList() else rows.filterNot{it.id==first?.name}
@@ -211,6 +213,18 @@ internal class MiniScanState {
         notice=note
     }
 
+    /** The caller must supply the exact current operation (including a batch's current block). */
+    fun updateAddressed(profile:AddressedFaultProfile,row:MiniScanBlock,note:String):Boolean {
+        if(!running || !profile.canReadList || row.id!=profile.name || row.title!=profile.screenName ||
+            !row.responded || row.codes.isEmpty() || row.complete || row.refused || row.linkOnly ||
+            row.networkSystem!=null || row.activeResult!=null || row.storedResult!=null ||
+            row.faultSpns.isNotEmpty() || row.oemReference!=null || row.readNote!=null)return false
+        rows=rows.filterNot{it.id==row.id}+row
+        freshAddressedPartial=row
+        notice=note
+        return true
+    }
+
     fun beginParameters(){
         parameterReport=""
         running=true
@@ -232,8 +246,21 @@ internal class MiniScanState {
         val repeated=repeatedSource
         repeatedSource=null
         if(profile==null && repeated==null)observeRoute(reply)
+        // The socket timeout or an outer exception can return no final rows
+        // after a valid early response was already delivered on the current
+        // epoch. Do not overwrite that evidence with a synthetic no-response
+        // placeholder. Only the exact fresh partial of this addressed read
+        // qualifies, and only for an explicitly failed/cancelled empty result.
+        val fresh=freshAddressedPartial
+        freshAddressedPartial=null
         val incoming=reply.blocks.ifEmpty{
-            if(profile==null)emptyList() else listOf(MiniScanBlock(profile.name,profile.screenName,emptyList(),false))
+            when {
+                profile==null -> emptyList()
+                running && !reply.addressedCleanRefusal &&
+                    reply.outcome in setOf(MiniBenchOutcome.FAILED,MiniBenchOutcome.CANCELLED) &&
+                    fresh!=null && fresh.id==profile.name && rows.singleOrNull{it.id==profile.name}==fresh -> listOf(fresh)
+                else -> listOf(MiniScanBlock(profile.name,profile.screenName,emptyList(),false))
+            }
         }
         rows=rows.filterNot{old->incoming.any{it.id==old.id}}+incoming.map{
             if(reply.transportIssue)it.copy(complete=false) else it

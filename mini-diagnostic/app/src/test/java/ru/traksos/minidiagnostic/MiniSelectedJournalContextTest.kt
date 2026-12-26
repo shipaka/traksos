@@ -67,6 +67,60 @@ class MiniSelectedJournalContextTest {
         assertNull(MiniSelectedJournalContext.selected(all.map{it.replace("SCANIA_ROUTES_27","SCANIA_ROUTES_1")}))
     }
 
+    @Test fun allActualUnsentWriterFormatsAppearInHistoryWithRealContext() {
+        val directory=java.nio.file.Files.createTempDirectory("mini-blocked-context").toFile()
+        try {
+            val journal=AutocomLocalJournal(directory)
+            val vehicle=MiniSelectedRead.truck(VehicleKind.TRUCK,TruckCandidate("Scania",listOf("G")),"G",2018,null)!!
+            assertTrue(journal.autoReadBlocked(vehicle,"NO_OEM_READ_PROFILE",null,123){0L})
+            assertTrue(journal.trailerBlocked("WABCO TEBS E · прицеп","Нет подтверждённого маршрута",124){0L})
+            assertTrue(journal.trailerBlocked("Knorr TEBS G1/G2 · прицеп","ADAPTER_BUSY",125){0L})
+            assertTrue(journal.recordUnsupportedSelection("MAN","TGX",2013,"ENGINE",126){0L})
+            val files=journal.readingFiles()
+            assertEquals(4,files.size)
+            val contexts=files.map{MiniSelectedJournalContext.blocked(it.readLines())}
+            assertEquals(setOf(
+                "Scania / G / 2018 / ALL · причина: NO_OEM_READ_PROFILE",
+                "WABCO_TEBS Нет подтверждённого маршрута WABCO TEBS E · прицеп",
+                "KNORR_TEBS ADAPTER_BUSY Knorr TEBS G1/G2 · прицеп",
+                "MAN / TGX / 2013 / ENGINE"
+            ),contexts.toSet())
+            for(file in files){
+                val rows=BluetoothReadingReview.rows(file.readText())
+                assertEquals("Ограничение диагностики",rows.first())
+                assertEquals(3,rows.size)
+                assertTrue(rows.last().contains("Запрос не отправлялся"))
+                assertFalse(rows.any{it.contains("Ошибок нет")})
+                val stats=AutocomJournalStats.parse(file.readLines().asSequence())!!
+                assertEquals("NOT_ATTEMPTED",stats.outcome)
+                assertEquals(0L,stats.attemptedTxBytes)
+                assertNull(stats.openedMs)
+            }
+        }finally{directory.deleteRecursively()}
+    }
+
+    @Test fun invalidUnsentRowsNeverBecomeConfirmedOrReadableResult() {
+        val header="START UTC_EPOCH_MS=123 MODE=addressedblocked"
+        val end="0 END NOT_ATTEMPTED NO_OEM_READ_PROFILE HD_CLUES=0 Scania / G / 2018 / ALL"
+        for(bad in listOf(
+            listOf(header),
+            listOf(header,end.replace("NOT_ATTEMPTED","SPP_CONNECTED")),
+            listOf(header,end.replace("HD_CLUES=0","HD_CLUES=oops")),
+            listOf(header,end.replace("NO_OEM_READ_PROFILE","invalid reason")),
+            listOf(header,end.replace("HD_CLUES=0","HD_CLUES=2147483648")),
+            listOf(header,end.replace("Scania","\u0000")),
+            listOf(header,"0 EVENT SPP_CONNECTED",end),
+            listOf(header,end,"1 TX_ATTEMPT 2A 32 30 41 0D"),
+            listOf(header.replace("123","9223372036854775808"),end),
+            listOf(header,"9223372036854775808 "+end.substringAfter(' ')),
+            listOf(header,"0 END NOT_ATTEMPTED NO_CONFIRMED_ADDRESSED_PROFILE HD_CLUES=bad test"),
+            listOf(header,"0 END NOT_ATTEMPTED WABCO_TEBS ")
+        )){
+            assertNull(MiniSelectedJournalContext.blocked(bad))
+            assertTrue(BluetoothReadingReview.rows(bad.joinToString("\n",postfix="\n")).none{it.contains("Запрос не отправлялся")})
+        }
+    }
+
     @Test fun blockedIsLocalLimitationNeverWireEvidence(){
         val lines=listOf("START UTC_EPOCH_MS=123 MODE=addressedblocked",
             "0 END NOT_ATTEMPTED NO_CONFIRMED_ADDRESSED_PROFILE MAN / TGX / 2013 / ENGINE")

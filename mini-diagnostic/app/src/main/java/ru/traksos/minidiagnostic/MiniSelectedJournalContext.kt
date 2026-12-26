@@ -6,16 +6,36 @@ import java.nio.charset.CodingErrorAction
 /** Human-readable operator selection from bounded journal tags, not an ECU identification. */
 internal object MiniSelectedJournalContext {
     private val timed=Regex("[0-9]{1,19} EVENT ([A-Z0-9_]{1,64})")
-    private val blockedHead=Regex("START UTC_EPOCH_MS=[0-9]{1,19} MODE=addressedblocked")
-    private val blockedEnd=Regex("[0-9]{1,19} END NOT_ATTEMPTED NO_CONFIRMED_ADDRESSED_PROFILE (.{1,256})")
+    private val blockedHead=Regex("START UTC_EPOCH_MS=([0-9]{1,19}) MODE=addressedblocked")
+    private val blockedEnd=Regex("([0-9]{1,19}) END NOT_ATTEMPTED (.{1,300})")
+    private val automaticBlocked=Regex("([A-Z0-9_]{1,48}) HD_CLUES=([0-9]{1,10}) (.{1,300})")
+    private val trailerBlocked=Regex("(WABCO_TEBS|KNORR_TEBS) (.{1,300})")
     data class Selection(val make:String,val model:String,val year:Int,val system:String,val mode:String,val ecu:String?) {
         val label:String get()=listOfNotNull(make,model,year.toString(),
             TruckSystem.entries.firstOrNull{it.name==system}?.title,
             if(mode=="SCANIA_OEM")ecu?.let{"ЭБУ "+it.removePrefix("S6_")} else ecu).joinToString(" · ")
     }
+    /** Local unsent recordings from all three journal writers. Exactly two
+     * bounded rows, never transport evidence; preserve the old context label. */
     fun blocked(lines:List<String>):String? {
-        if(lines.size!=2||!blockedHead.matches(lines[0]))return null
-        return blockedEnd.matchEntire(lines[1])?.groupValues?.get(1)?.takeIf{it.none(Char::isISOControl)}
+        if(lines.size!=2 || lines.any{row->row.any(Char::isISOControl)})return null
+        val start=blockedHead.matchEntire(lines[0])?:return null
+        if(start.groupValues[1].toLongOrNull()==null)return null
+        val end=blockedEnd.matchEntire(lines[1])?:return null
+        if(end.groupValues[1].toLongOrNull()==null)return null
+        val detail=end.groupValues[2]
+        automaticBlocked.matchEntire(detail)?.let{match->
+            val context=match.groupValues[3]
+            if(match.groupValues[2].toIntOrNull()==null || context.isBlank())return null
+            return context+" · причина: "+match.groupValues[1]
+        }
+        // Do not mistake a malformed automatic record for a legacy refusal.
+        val legacy="NO_CONFIRMED_ADDRESSED_PROFILE "
+        if(detail.startsWith(legacy)){
+            val context=detail.removePrefix(legacy)
+            return context.takeIf{it.isNotBlank() && !it.startsWith("HD_CLUES")}
+        }
+        return trailerBlocked.matchEntire(detail)?.takeIf{it.groupValues[2].isNotBlank()}?.value
     }
     fun selected(lines:List<String>):Selection? {
         val header=lines.firstOrNull()?:return null

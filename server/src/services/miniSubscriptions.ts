@@ -23,7 +23,8 @@ const selectorFields=['make','model','ecu','code','version'] as const;
 const vehicleSelector=z.string().trim().min(1).max(64).regex(/^[\p{L}\p{N} ._-]+$/u);
 const miniOrientationSelector=z.object({make:vehicleSelector,model:vehicleSelector}).strict();
 const miniFaultSelector=z.object({make:vehicleSelector,model:vehicleSelector,ecu:z.string().regex(/^[a-z0-9]{1,12}$/i),
-  code:z.string().regex(/^[a-z0-9]{4,12}$/i),version:z.string().regex(/^r[1-9]\d{0,5}$/)}).strict();
+  code:z.string().regex(/^[a-z0-9]{4,12}$/i),version:z.string().regex(/^r[1-9]\d{0,5}$/),
+  year:z.string().regex(/^\d{4}$/).transform(Number).pipe(z.number().int().min(1900).max(2100)).optional()}).strict();
 const label=z.string().max(120).refine(v=>!/[\u0000-\u001f\u007f]/.test(v));
 export const privateReport=z.object({
   id:z.string().uuid(),accountId:z.string().uuid(),
@@ -258,13 +259,15 @@ export function registerMiniSubscriptions(r:Router,db:Db){
   }));
   r.get('/api/mini/techbase/fault',false,async(c:Ctx)=>withTechBaseMaster(c,(roles,sub)=>{
     if(!miniSharedTechBaseEnabled())throw notFound('Поиск подробностей ещё недоступен');
-    if([...c.query.keys()].some(key=>!selectorFields.some(field=>field===key))||selectorFields.some(key=>c.query.getAll(key).length!==1))
-      throw bad('Укажите одну марку, модель, ЭБУ, код и версию');
-    const selector=parse(miniFaultSelector,Object.fromEntries(selectorFields.map(key=>[key,c.query.get(key)])));
+    if([...c.query.keys()].some(key=>key!=='year'&&!selectorFields.some(field=>field===key))||
+      selectorFields.some(key=>c.query.getAll(key).length!==1)||c.query.getAll('year').length>1)
+      throw bad('Укажите одну марку, модель, ЭБУ, код, версию и при наличии год');
+    const selector=parse(miniFaultSelector,{...Object.fromEntries(selectorFields.map(key=>[key,c.query.get(key)])),
+      year:c.query.get('year')??undefined});
     const result=resolveMiniSharedFault(roles,selector);
     if(result.kind==='ambiguous')throw conflict('Найдено несколько точных карточек; проверьте исполнение');
     if(result.kind==='not-found')throw notFound('Нет подтверждённой карточки для выбранного ЭБУ и версии');
-    return {accountId:sub.account_id,material:result.material};
+    return {accountId:sub.account_id,material:result.material,matchScope:result.kind,requestedYear:selector.year??null};
   }));
   r.get('/api/mini/subscription',false,async(c:Ctx)=>{
     requireEnabled();

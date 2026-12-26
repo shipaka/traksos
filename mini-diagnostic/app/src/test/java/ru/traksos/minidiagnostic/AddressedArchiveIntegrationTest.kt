@@ -101,8 +101,37 @@ class AddressedArchiveIntegrationTest {
             val stop=capture(gm,list,checked=pre,batch=true,gmReplies=listOf(first,"*!"))
             check("подробности недоступны для 7144" in local(stop))
             val mismatch=capture(gm,list,checked=pre,batch=true,gmReplies=listOf(second))
-            check("Ответ GM не соответствует" in local(mismatch))
-            check("Закрытие подтверждено" !in read(mismatch).faults.single())
+            for(terminal in listOf("FAILED","CANCELLED")){
+                val failed=mismatch.replace("END FAILED","END "+terminal)
+                for(view in listOf(local(failed),read(failed).faults.single())){
+                    check("Ответ GM не соответствует коду 7044" in view && "запись отброшена" in view){view}
+                    check("7044, 7144, 1540" in view && "Частичный результат" in view){view}
+                    check("Закрытие не подтверждено" in view && "пустой список" !in view){view}
+                    check("GM · запись HEX" !in view && "Закрытие подтверждено" !in view){view}
+                }
+            }
+            val laterMismatch=capture(gm,list,checked=pre,batch=true,gmReplies=listOf(first,third))
+            for(view in listOf(local(laterMismatch),read(laterMismatch).faults.single())){
+                check("7044, 7144, 1540" in view && "Частичный результат" in view){view}
+                check("GM · запись HEX 70 44 63 00 01 01 78 0E 37" in view){view}
+                check("Ответ GM не соответствует коду 7144" in view && "15 40 25 05 0F 0C 48 0D 03" !in view){view}
+            }
+            // Tampering with the recorded request, stage deadline or terminal
+            // must not unlock an otherwise untrusted partial list.
+            fun hex(cmd:String)=(cmd+"\r").toByteArray().joinToString(" "){it.toInt().toString(16).uppercase().padStart(2,'0')}
+            val listStep=mismatch.lines().count{it.contains(" TX_ATTEMPT ")}-2
+            val end=mismatch.lines().single{it.contains(" END ")}
+            val time=end.substringBefore(' ')
+            val extra=mismatch.replace(end,time+" TX_ATTEMPT "+hex(gm.closing)+"\n"+time+" EVENT TX_OK\n"+time+" RX 2A 31 0D\n"+end)
+            val bad=mismatch.replace(hex("*608_83_BA_F2_17_70_44"),hex("*608_83_BA_F2_17_71_44"))
+            val foreign=capture(gm,list,checked=pre,batch=true,gmReplies=listOf("*87 1 11 22 99 0 1 1 120 14 55"))
+            for(log in listOf(bad,extra,foreign,delayLastChunk(mismatch,listStep,3500L),
+                mismatch.replace("END FAILED","END SPP_CONNECTED"),mismatch.replace("END FAILED","END UNKNOWN"))){
+                for(view in listOf(local(log),read(log).faults.joinToString("\n"))){
+                    check("7044, 7144, 1540" !in view && "Частичный результат" !in view){view}
+                    check("Закрытие подтверждено" !in view && "пустой список" !in view){view}
+                }
+            }
         }
     }
 
@@ -139,6 +168,66 @@ class AddressedArchiveIntegrationTest {
                 }
             }
         }
+    }
+
+    /** Reuse actual writer/reader replay, keeping the complete response but
+     * reproducing an interruption before the final close could be sent. */
+    private fun noClosingTx(full:String,profile:AddressedFaultProfile,terminal:String):String{
+        val hex=(profile.closing+"\r").toByteArray(Charsets.US_ASCII)
+            .joinToString(" "){(it.toInt() and 255).toString(16).uppercase().padStart(2,'0')}
+        val closing=full.lines().last{it.endsWith("TX_ATTEMPT "+hex)}
+        return full.substringBeforeLast(closing)+closing.substringBefore(' ')+" END "+terminal+"\n"
+    }
+
+    @Test fun completedListBeforeUnsentCloseRetainsOnlyPartialNonemptyCodesInBothReaders(){
+        for(checked in listOf(false,true))for((profile,sample) in samples.toList()+additional.toList()){
+            val full=capture(profile,sample.first,checked=checked)
+            for(terminal in listOf("FAILED","CANCELLED")){
+                val interrupted=noClosingTx(full,profile,terminal)
+                for(view in listOf(local(interrupted),read(interrupted).faults.single())){
+                    check("Закрытие подтверждено" !in view && "пустой список" !in view){view}
+                    if(sample.second=="пустой список"){
+                        check("Список ошибок не подтверждён" in view && "Частичный результат" !in view){view}
+                    }else{
+                        check("Частичный результат" in view && sample.second in view){view}
+                        check("Закрытие не подтверждено" in view && "нет записи об отправке закрытия" in view){view}
+                    }
+                }
+            }
+        }
+    }
+
+    @Test fun partialListWithoutCloseRequiresCorrectTerminalProfileAndConfirmedTimelyResponse(){
+        val p=AddressedFaultProfile.BS
+        val valid=noClosingTx(capture(p,samples.getValue(p).first),p,"FAILED")
+        val rows=valid.lines().toMutableList()
+        val lastTx=rows.indexOfLast{it.contains(" TX_ATTEMPT ")}
+        val lastTxOk=rows.indexOfLast{it.endsWith(" EVENT TX_OK")}
+        val lastRx=rows.indexOfLast{it.contains(" RX ")}
+        val terminal=rows.indexOfLast{it.contains(" END ")}
+        val txTime=rows[lastTx].substringBefore(' ').toLong()
+        val late=rows.toMutableList().apply{
+            this[lastRx]=(txTime+3500).toString()+" "+this[lastRx].substringAfter(' ')
+            this[terminal]=(txTime+3501).toString()+" END FAILED"
+        }.joinToString("\n")
+        val extra=rows.toMutableList().apply{
+            add(terminal,rows[terminal].substringBefore(' ')+" RX 2A 21 0D")
+        }.joinToString("\n")
+        val notSent=rows.toMutableList().apply{removeAt(lastTxOk)}.joinToString("\n")
+        val bad=listOf(
+            valid.replace("END FAILED","END SPP_CONNECTED"),
+            valid.replace("END FAILED","END UNKNOWN"),
+            valid.replace("END FAILED","END USER_DISCONNECTED"),
+            valid.replace("MP3_FAULTS_BS","MP3_FAULTS_MR"),
+            notSent,late,extra,
+            valid.substringBeforeLast(" END ")
+        )
+        for(log in bad){
+            for(view in listOf(local(log),read(log).faults.joinToString("\n"))){
+                check("4340" !in view && "пустой список" !in view && "Частичный результат" !in view){view}
+            }
+        }
+        check("4340" in read(valid).faults.single())
     }
 
     @Test fun incompleteOrMismatchedDirectHistoryCannotConfirmEmpty(){

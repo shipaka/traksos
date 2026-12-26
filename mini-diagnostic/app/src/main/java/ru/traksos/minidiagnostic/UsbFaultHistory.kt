@@ -157,6 +157,7 @@ internal class UsbFaultHistory {
         // Old sessions close immediately. A newer GM session may insert
         // details from its own decoded list, in order, before that close.
         val details=mutableListOf<String>()
+        var gmMismatch=false
         val after=listIndex+1
         if(profile==AddressedFaultProfile.GM && !session.checkOnly &&
             q.getOrNull(after)?.command?.startsWith("*608_83_BA_F2_17_")==true){
@@ -174,10 +175,24 @@ internal class UsbFaultHistory {
                     break
                 }
                 val record=AddressedFaultRead.gmRecord(raw,code)
-                    ?: return stop(listIndex,"Ответ GM не соответствует коду "+code)
+                if(record==null){
+                    val why="Ответ GM не соответствует коду "+code
+                    // A matching, timely detail request returned a well-formed
+                    // record for a DIFFERENT code in this validated list. The
+                    // live reader stops here. Only the exact failed/cancelled
+                    // tail can preserve the primary list and earlier details.
+                    // A foreign command, malformed reply, extra exchange or
+                    // claimed successful terminal never qualifies.
+                    if(!session.failedOrCancelled || session.completed || q.size!=after ||
+                        wanted.none{(other,_)->other!=code && AddressedFaultRead.gmRecord(raw,other)!=null})
+                        return stop(listIndex,why)
+                    gmMismatch=true
+                    details.add(why+" · запись отброшена")
+                    break
+                }
                 details.add(code+" · "+record)
             }
-            if(q.size!=commands.size || q.last().command!=profile.closing)
+            if(!gmMismatch && (q.size!=commands.size || q.last().command!=profile.closing))
                 return stop(listIndex,"Нарушена последовательность обмена GM")
         }
         val skipTail=q.size>commands.size
@@ -226,12 +241,21 @@ internal class UsbFaultHistory {
         val list=q[listIndex]
         val observed=list.reply() ?: return stop(listIndex,list.reason())
         val closing=q.getOrNull(listIndex+1)
-        if(closing==null && observed!="*!" && observed!="*255")
-            return stop(listIndex,if(profile.summary(observed)==null)"Формат списка не подтверждён"
+        if(closing==null && observed!="*!" && observed!="*255"){
+            val decoded=profile.summary(observed)!=null
+            // A fully validated nonempty reply may have reached the phone
+            // before a failed/cancelled session could send its close. Keep
+            // these observed codes as partial evidence, not a closed list.
+            // No such recovery for an empty list, an unknown terminal or a
+            // contradictory successful terminal without the close.
+            val partial=session.failedOrCancelled && !session.completed && decoded &&
+                profile.screenCodes(observed).isNotEmpty()
+            if(!partial)return stop(listIndex,if(!decoded)"Формат списка не подтверждён"
                 else "Нет записи об отправке закрытия")
+        }
         val end=when{
             skipTail -> "Сеанс закрыт, адаптер свободен. Блок пропущен."
-            closing==null -> "Закрытие не подтверждено"
+            closing==null -> "Закрытие не подтверждено · нет записи об отправке закрытия"
             closing.reply()=="*1" && !session.completed -> "Получен ответ на закрытие, итог сеанса не подтверждён"+closing.timing()
             closing.reply()=="*1" -> "Закрытие подтверждено"+closing.timing()
             else -> "Закрытие не подтверждено · "+closing.reason()+closing.timing()
