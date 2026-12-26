@@ -79,3 +79,80 @@ test('SMS.ru response refusals are distinct from ambiguous connection failures',
     await assert.rejects(new SmsRu('ci-test-secret').send('+79990000557','test'),(e: any)=>!(e instanceof SmsRejectedError));
   } finally {globalThis.fetch=previous;}
 });
+
+test('Unexpected and contradictory SMS.ru responses retain the pending code and cooldown', async()=>{
+  const previous=globalThis.fetch;
+  try {
+    const phone='+79990000558';
+    const to=phone.substring(1);
+    const responses: Array<{payload:unknown,http?:number}> = [
+      {payload:{status:'OK',sms:{[to]:{status:'PENDING'}}}},
+      {payload:{status:'UNKNOWN',sms:{[to]:{status:'ERROR'}}}},
+      {payload:{status:'OK',sms:{[to]:{status:'ERROR',status_code:100}}}},
+      {payload:{status:'OK',sms:{[to]:{status:'ERROR',status_code:207,sms_id:'synthetic-accepted'}}}},
+      {payload:{status:'ERROR',sms:{[to]:{status:'OK',status_code:100}}}},
+      {payload:{status:'ERROR',status_code:100}},
+      {payload:{status:'ERROR',sms:{[to]:{status:'PENDING'}}}},
+      {payload:{status:'OK',status_code:207,sms:{[to]:{status:'OK',status_code:100}}}},
+      {payload:{status:'OK',sms:{[to]:{status:'OK',status_code:207}}}},
+      {payload:{status:'ERROR'},http:503},
+      {payload:{status:'OK',sms:{}}},
+    ];
+    for (const {payload,http} of responses) {
+      const fake=dbFixture();
+      let calls=0;
+      globalThis.fetch=async()=>{
+        calls++;
+        return new Response(JSON.stringify(payload),{status:http??200});
+      };
+      const auth=new AuthService(fake.db,new SmsRu('synthetic-only'));
+      await assert.rejects(auth.requestCode(phone),
+        (e: any)=>!(e instanceof SmsRejectedError) && e.code!=='sms_rejected');
+      assert.equal(fake.hasPending(),true);
+      assert.equal(fake.deleted(),0);
+      await assert.rejects(auth.requestCode(phone),(e: any)=>e.status===429 && e.code==='too_often');
+      assert.equal(calls,1);
+    }
+  } finally {globalThis.fetch=previous;}
+});
+test('Documented consistent SMS.ru refusal and acceptance remain distinct', async()=>{
+  const previous=globalThis.fetch;
+  try {
+    const phone='+79990000559';
+    const to=phone.substring(1);
+    const refusals=[
+      {status:'ERROR',status_code:200,status_text:'Refused'},
+      {status:'OK',status_code:100,sms:{[to]:{status:'ERROR',status_code:207,status_text:'Refused'}}},
+      {status:'ERROR',status_code:200,sms:{[to]:{status:'ERROR',status_code:207}}},
+    ];
+    for(const payload of refusals) {
+      const fake=dbFixture();
+      let calls=0;
+      globalThis.fetch=async()=>{
+        calls++;
+        return new Response(JSON.stringify(payload),{status:200});
+      };
+      const auth=new AuthService(fake.db,new SmsRu('synthetic-only'));
+      for(let attempt=0;attempt<2;attempt++){
+        await assert.rejects(auth.requestCode(phone),(e: any)=>e.status===502 && e.code==='sms_rejected');
+        assert.equal(fake.hasPending(),false);
+      }
+      assert.equal(calls,2);
+      assert.equal(fake.deleted(),2);
+    }
+    const fake=dbFixture();
+    let calls=0;
+    globalThis.fetch=async()=>{
+      calls++;
+      return new Response(JSON.stringify({status:'OK',status_code:100,sms:{[to]:{status:'OK',status_code:100,sms_id:'synthetic-id'}}}),{status:200});
+    };
+    const auth=new AuthService(fake.db,new SmsRu('synthetic-only'));
+    const result=await auth.requestCode(phone);
+    assert.equal(result.sent,true);
+    assert.equal(result.devCode,undefined);
+    assert.equal(fake.hasPending(),true);
+    await assert.rejects(auth.requestCode(phone),(e: any)=>e.status===429 && e.code==='too_often');
+    assert.equal(calls,1);
+    assert.equal(fake.deleted(),0);
+  } finally {globalThis.fetch=previous;}
+});
