@@ -1,3 +1,4 @@
+import {GAZELLE_NEXT_CARGO_MODEL} from './techbaseGazelleNextCargo.ts';
 import {SCANIA_BB_VARIANTS,SCANIA_BB_BLOCK_SCOPES} from './techbaseScaniaBodybuilder.ts';
 import {FOTON_AUMARK_RU_VARIANTS,FOTON_AUMARK_RU_BLOCK_SCOPES} from './techbaseFotonAumarkRu.ts';
 import type {TechDocument} from './techbase.ts';
@@ -28,6 +29,7 @@ function mazVariants(family:'5'|'9',suffixes:string[]){
 // Navigation inventory, not a claim that every unit or option is installed.
 // Separate series stay separate even if an old document has a generic family name.
 const brands:readonly Brand[]=[
+ truck('gaz','ГАЗ',[series('gazelle-next-platform-isf28',GAZELLE_NEXT_CARGO_MODEL)]),
  truck('scania','Scania',[series('p','P'),series('g','G'),series('r','R'),series('r420','R420','R 420'),series('r-euro6-2024','R Euro 6 2024+'),series('p420','P420','P 420'),series('s','S'),series('l','L'),series('four','4 Series','4-series'),series('124','124'),...SCANIA_BB_VARIANTS.map(v=>series(v.key,v.label))],'Скания'),
  truck('volvo','Volvo',[series('fh','FH'),series('fh3','FH3','FH 3'),series('fh4','FH4','FH 4','FH (4)','Volvo FH4'),series('fm','FM'),series('fmx','FMX'),series('fe','FE'),series('fl','FL'),series('vnl','VNL')],'Вольво','Volvo Trucks'),
  truck('mercedes','Mercedes-Benz',[series('actros','Actros'),series('actros-mp2','Actros MP2'),series('actros-mp3','Actros MP3','Actros 3'),series('actros-mp4','Actros MP4'),series('actros-mp5','Actros MP5','Actros 5'),series('arocs','Arocs'),series('antos','Antos'),series('atego','Atego'),series('axor','Axor'),series('econic','Econic')],'Мерседес','Mercedes-Benz Trucks'),
