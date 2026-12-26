@@ -69,6 +69,33 @@ try{
    await p.goto(base+'/#/techbase/master',{waitUntil:'domcontentloaded'});
    const tree=p.getByRole('region',{name:'Марка или производитель'});
    await tree.waitFor();
+   // An explicit choice of structure must not hide an active global search.
+   const structure=p.getByRole('button',{name:'Структура техники',exact:true});
+   const collapse=p.getByRole('button',{name:'Свернуть структуру техники',exact:true});
+   const filter=p.getByRole('region',{name:'Поиск технических материалов'});
+   const reset=filter.getByRole('button',{name:'Сбросить фильтры',exact:true});
+   await structure.click();
+   await collapse.waitFor();
+   await filter.getByRole('textbox',{name:'Название, модель или система'}).fill(heading);
+   await structure.waitFor();
+   await p.getByRole('link',{name:'Открыть иллюстрацию: '+heading,exact:true}).waitFor();
+   // Explicitly opening the structure again remains possible.
+   await structure.click();
+   await collapse.waitFor();
+   await reset.click();
+   await structure.waitFor();
+   await tree.waitFor();
+   // Another global filter follows the same behavior and reset restores the tree.
+   await structure.click();
+   await filter.getByLabel('Тип материала').selectOption('diagnostics');
+   await structure.waitFor();
+   await reset.click();
+   await tree.waitFor();
+   await structure.click();
+   await p.getByRole('button',{name:'По модели',exact:true}).click();
+   await structure.waitFor();
+   await tree.waitFor();
+   console.log(`PASS ${w}×${h}: global search/filter/reset and model action leave structure; explicit reopening preserved`);
    const step=label=>p.locator('.techbase-tree-options').getByRole('button',{name:label,exact:true});
    const nav=p.getByRole('navigation',{name:'Путь по каталогу'});
    // The reference catalogue paginates at ten entries per level. Its growing

@@ -1,6 +1,6 @@
 import {filterFolderCodes,type FolderCodeEntry} from './techFolderCodeFilter.ts';
 import {folderSelection} from './techFolderCounts.ts';
-import {useEffect,useLayoutEffect,useRef,useState,type MouseEvent} from 'react';
+import {useEffect,useId,useLayoutEffect,useRef,useState,type MouseEvent} from 'react';
 import {get} from '../api.ts';
 import {usePrivateRead} from './privateRead20261124.ts';
 import {TechMaterialVersion,techMaterialPath,type TechMaterialSection} from './techMaterialVersion.tsx';
@@ -101,6 +101,16 @@ function FolderTree({audience,session,documents,onCodes,materialStatus,materialR
  const [section,setSection]=useState<TechMaterialSection>('overview');
  const heading=useRef<HTMLHeadingElement>(null),wantFocus=useRef(false),returnLink=useRef<HTMLButtonElement>(null),returnTo=useRef<string|null>(null);
  const retrySource=useRef<HTMLButtonElement|null>(null);
+ const yearInput=useRef<HTMLInputElement>(null),yearErrorId=useId();
+ const yearResetSource=useRef<HTMLButtonElement|null>(null);
+ useLayoutEffect(()=>{
+  const source=yearResetSource.current;
+  if(!source)return;
+  yearResetSource.current=null;
+  if(document.activeElement===source||(!source.isConnected&&document.activeElement===document.body)){
+   yearInput.current?.focus();
+  }
+ },[year]);
  useLayoutEffect(()=>{
   if(materialStatus!=='ready'||!retrySource.current)return;
   const source=retrySource.current;
@@ -152,14 +162,14 @@ function FolderTree({audience,session,documents,onCodes,materialStatus,materialR
   {tree.loading&&<p role="status">Загружаем структуру…</p>}
   {tree.error&&<><p role="alert">{tree.error}</p><button type="button" className="btn ghost small" onClick={()=>void tree.reload()}>Повторить загрузку структуры</button></>}
   {data&&<>
-   {model&&<label className="stack">Год выпуска для проверки применимости<input className="field" inputMode="numeric" maxLength={5} value={year}
-     aria-invalid={invalidYear||undefined} onChange={e=>{setYear(e.currentTarget.value);setSelected(null);setPage(0)}}/></label>}
-   {invalidYear&&<p role="alert">Укажите четырёхзначный год или оставьте поле пустым.</p>}
+   {model&&<label className="stack">Год выпуска для проверки применимости<input ref={yearInput} className="field" inputMode="numeric" maxLength={5} value={year}
+     aria-invalid={invalidYear||undefined} aria-describedby={invalidYear?yearErrorId:undefined} onChange={e=>{setYear(e.currentTarget.value);setSelected(null);setPage(0)}}/></label>}
+   {invalidYear&&<p id={yearErrorId} role="alert">Укажите четырёхзначный год или оставьте поле пустым.</p>}
    {countsReady&&!shown&&<div className="stack">
      <span className="note">Карточек в разделе{numericYear?' за выбранный год':''} · {selection.total}</span>
      {selection.uncertain>0&&<div className="stack">
        <span className="note">Годы выпуска указаны не полностью у {selection.uncertain} карточек. Они скрыты фильтром.</span>
-       <button type="button" className="btn ghost small" onClick={()=>{setYear('');setPage(0);setSelected(null)}}>Показать без фильтра по году</button>
+       <button type="button" className="btn ghost small" onClick={e=>{yearResetSource.current=e.detail===0?e.currentTarget:null;setYear('');setPage(0);setSelected(null)}}>Показать без фильтра по году</button>
      </div>}
      {trail.length<7&&<label className="row"><input type="checkbox" checked={filledOnly}
        onChange={e=>setFilledOnly(e.currentTarget.checked)}/> Только разделы с карточками</label>}

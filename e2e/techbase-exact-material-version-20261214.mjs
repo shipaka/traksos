@@ -55,7 +55,7 @@ try{
   const c=await browser.newContext({viewport:{width:w,height:h},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',
     ...(w<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
   const p=await c.newPage();p.setDefaultTimeout(7500);
-  let broken=false,clientMode=false;const reads=[],writes=[],errors=[];
+  let broken=false,clientMode=false,yearOverride=null;const reads=[],writes=[],errors=[];
   p.on('pageerror',e=>errors.push(e.message));
   try{
    await c.addInitScript(()=>{localStorage.setItem('traksos.token','qa-session');localStorage.setItem('traksos.mode','master');localStorage.setItem('traksos.cookie','1');});
@@ -71,7 +71,8 @@ try{
      reads.push(a);
      if(a===path&&broken)return r.fulfill({status:503,json:{error:'Учебный сбой'}});
      const res=await t.api('GET',a+u.search,undefined,clientMode?client.token:master.token);
-     return r.fulfill({status:res.status,json:res.body});
+     const body=a===path&&res.status===200&&yearOverride?{...res.body,...yearOverride}:res.body;
+     return r.fulfill({status:res.status,json:body});
     }
     if(a.startsWith('/api/'))return r.fulfill({json:[]});
     for(const dir of [root,assets]){
@@ -97,6 +98,33 @@ try{
    if(process.env.QA_SHOTS&&(w===390||w===1440))await figure.screenshot({path:resolve(process.env.QA_SHOTS,'material-'+w+'.png')});
    assert.ok(await p.getByText('Годы: 2011 — 2011 · Версия r1',{exact:true}).isVisible());
    assert.equal(reads.filter(r=>r===dir).length,1,'article does not fetch another directory');
+   // Exact-card readback must enforce the same year bounds as catalogue search.
+   for(const years of [
+    {modelYearFrom:1899,modelYearTo:2011},
+    {modelYearFrom:2011,modelYearTo:2101},
+    {modelYearFrom:2026,modelYearTo:2011},
+   ]){
+    yearOverride=years;
+    await p.reload();
+    await retry.waitFor();
+    assert.equal(await figure.count(),0,'malformed applicability must not render a material');
+   }
+   for(const [years,label] of [
+    [{modelYearFrom:2011,modelYearTo:undefined},'Годы: 2011 — не указан · Версия r1'],
+    [{modelYearFrom:undefined,modelYearTo:undefined},'Точный год источником не подтверждён · Версия r1'],
+   ]){
+    yearOverride=years;
+    await p.reload();
+    await figure.waitFor();
+    assert.ok(await p.getByText(label,{exact:true}).isVisible());
+   }
+   yearOverride={modelYearFrom:2026,modelYearTo:2011};
+   await p.reload();
+   await retry.waitFor();
+   yearOverride=null;
+   await retry.press('Enter');
+   await figure.waitFor();
+   assert.ok(await p.getByText('Годы: 2011 — 2011 · Версия r1',{exact:true}).isVisible());
    await p.goto(base+'/'+route.replace('/r1','/r2'));
    await p.getByText(/Другую версию не подставляем/).waitFor();
    assert.equal(await p.getByRole('figure').count(),0);

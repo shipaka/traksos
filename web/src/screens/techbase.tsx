@@ -308,9 +308,10 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
   const groups=[...new Set(docs.map(d=>d.system))].sort().map(name=>({
     name,entries:[...knownDocs.filter(d=>d.system===name),...unknownDocs.filter(d=>d.system===name)],
   }));
-  const clearVehicle=()=>{setMaterialRecovery(null);setVehicleId('');setMake('');setModel('');setYear('');setSystem('');};
+  const clearVehicle=()=>{setFolderOpen(false);setMaterialRecovery(null);setVehicleId('');setMake('');setModel('');setYear('');setSystem('');};
   function recoverMaterials(kind:'all'|'system',e:MouseEvent<HTMLButtonElement>){
     restartFocus.current=null;
+    setFolderOpen(false);
     materialFocus.current={kind,keyboard:e.detail===0,scope:viewScope,source:e.currentTarget};
     if(kind==='all'){clearVehicle();setKind('all');setDocumentType('');setQuery('');}
     else setSystem('');
@@ -365,7 +366,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
     <nav className="techbase-section-nav" aria-label="Разделы ТехБазы">
       <button type="button" className="btn ghost" aria-pressed={view==='materials'} onClick={()=>setView('materials')}>Материалы</button>
       <button type="button" className="btn ghost" aria-pressed={view==='codes'} onClick={()=>setView('codes')}>Коды</button>
-      <button type="button" className="btn ghost" onClick={()=>{setView('materials');setModelFocus(n=>n+1);}}>По модели</button>
+      <button type="button" className="btn ghost" onClick={()=>{setFolderOpen(false);setView('materials');setModelFocus(n=>n+1);}}>По модели</button>
     </nav>
     {!!recentMaterials.length&&<section className="card stack" aria-label="Недавно открывали">
       <h2>Недавно открывали</h2>
@@ -406,7 +407,8 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
       </div>}
       {!folderOpen&&showTree&&<TechBaseNavigator key={transferSession} entries={knownDocs} audience={audience}
         returnPosition={takeReaderPosition(null)} onOpenFullPage={pos=>rememberCatalogReader(pos,null)}/>}
-    <section className="card stack techbase-filter" aria-label="Поиск технических материалов">
+    <section className="card stack techbase-filter" aria-label="Поиск технических материалов"
+      onChangeCapture={()=>setFolderOpen(false)}>
       {!isMaster && !unverifiedVehicle && (vehicleError||garageRetrying) && <div className={'banner '+(garageRetrying?'info':'warn')} role={garageRetrying?'status':'alert'}>
         {garageRetrying?'Перечитываем машины из гаража…':vehicleError}
         <button type="button" className="btn ghost small" aria-disabled={garageRetrying}

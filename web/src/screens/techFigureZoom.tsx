@@ -47,6 +47,7 @@ export function TechFigureZoom({children,kind='diagram',preserveTextLayout=false
  const [active,setActive]=useState(false);
  const dialog=useRef<HTMLDialogElement>(null), launch=useRef<HTMLButtonElement>(null), back=useRef<HTMLButtonElement>(null);
  const scroll=useRef<HTMLDivElement>(null);
+ const inline=useRef<HTMLDivElement>(null),inlineHeight=useRef(0);
  const title=useId(),hint=useId();
  useLayoutEffect(()=>{
    const element=dialog.current;
@@ -78,8 +79,19 @@ export function TechFigureZoom({children,kind='diagram',preserveTextLayout=false
      // Keep their footprint while the dialog is open, otherwise a short
      // viewport can clamp document scroll before focus returns to the launcher.
      <div aria-hidden={active||undefined} style={active?{visibility:'hidden'}:undefined}>{children}</div>
-   ):!active&&children}
-   <button ref={launch} type="button" className="btn ghost small" aria-haspopup="dialog" onClick={()=>setActive(true)}>{guide?'Увеличить памятку':'Увеличить схему'}</button>
+   ):(
+     // Move the real diagram into the dialog without duplicating SVG IDs.
+     // Reserve its measured footprint so opening the dialog cannot clamp page scroll.
+     <div ref={inline} data-tech-zoom-inline="true" aria-hidden={active||undefined}
+       style={{display:'flow-root',height:active&&inlineHeight.current>0?inlineHeight.current:undefined}}>
+       {!active&&children}
+     </div>
+   )}
+   <button ref={launch} type="button" className="btn ghost small" aria-haspopup="dialog" onClick={()=>{
+     const height=inline.current?.getBoundingClientRect().height??0;
+     inlineHeight.current=Number.isFinite(height)&&height>0?height:0;
+     setActive(true);
+   }}>{guide?'Увеличить памятку':'Увеличить схему'}</button>
    {active&&<dialog ref={dialog} className="tech-figure-zoom-dialog" data-tech-zoom-kind={preserveTextLayout?'reference':kind} aria-labelledby={title} aria-describedby={hint}
      onClose={event=>{
        const closed=event.currentTarget;

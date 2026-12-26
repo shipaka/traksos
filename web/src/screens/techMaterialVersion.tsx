@@ -43,7 +43,8 @@ export function TechMaterialVersion({id,version,audience,embedded=false,section=
         ![data.title,data.system,data.warning].every(x=>typeof x==='string')||
         !Array.isArray(data.models)||!data.models.every(x=>typeof x==='string')||
         ![data.vehicleMake,data.componentMake].every(x=>x===null||typeof x==='string')||
-        ![data.modelYearFrom,data.modelYearTo].every(x=>x===undefined||(typeof x==='number'&&Number.isInteger(x)))||
+        ![data.modelYearFrom,data.modelYearTo].every(x=>x===undefined||(typeof x==='number'&&Number.isInteger(x)&&x>=1900&&x<=2100))||
+        (data.modelYearFrom!==undefined&&data.modelYearTo!==undefined&&data.modelYearFrom>data.modelYearTo)||
         !validIllustratedMaterial(data.illustratedMaterial)||data.illustratedMaterial.status!=='approved')
           throw new Error('Invalid material response');
       return {item:data,missing:false};

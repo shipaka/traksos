@@ -107,6 +107,8 @@ try{
     await link.press('Enter');
     const figure=p.getByRole('figure');await figure.waitFor();
     const sketch=figure.locator('svg[data-maz-s-hvac="'+c.illustratedMaterial.placementSketch+'"]');await sketch.waitFor();
+    assert.equal(c.materialStructure.coverage.diagram,'functional');
+    assert.equal(await figure.locator('.tech-material-heading strong').innerText(),'Схема связи','functional map must not promise a physical location');
     assert.deepEqual(await sketch.evaluate(svg=>Array.from(svg.querySelectorAll('text')).filter(n=>{const b=n.getBBox();return b.x<5||b.x+b.width>635||b.y<0||b.y+b.height>360;}).map(n=>n.textContent)),[]);
     if(c.materialParameters){
      const tab=p.getByRole('button',{name:'Параметры',exact:true});
