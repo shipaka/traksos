@@ -84,6 +84,9 @@ jobs:
       - name: Verify source manifest in debug APK
         working-directory: mini-diagnostic
         run: python tools/verify_source_manifest.py app/build/outputs/apk/debug/app-debug.apk
+      - name: Inventory debug APK packaging metadata
+        working-directory: mini-diagnostic
+        run: python tools/apk_asset_inventory.py app/build/outputs/apk/debug/app-debug.apk --flavor debug-review --output mini-debug-asset-inventory.json
       - uses: actions/upload-artifact@v4
         with:
           name: traksos-mini-diagnostic-demo
@@ -96,6 +99,18 @@ jobs:
       - name: Verify source manifest in release APK
         working-directory: mini-diagnostic
         run: python tools/verify_source_manifest.py app/build/outputs/apk/release/app-release-unsigned.apk --output mini-source-review.json
+      - name: Inventory ordinary unsigned release APK metadata
+        working-directory: mini-diagnostic
+        run: python tools/apk_asset_inventory.py app/build/outputs/apk/release/app-release-unsigned.apk --flavor ordinary-release --output mini-release-asset-inventory.json
+      - name: Preserve APK inventory metadata only
+        uses: actions/upload-artifact@v4
+        with:
+          name: traksos-mini-apk-asset-inventory
+          path: |
+            mini-diagnostic/mini-debug-asset-inventory.json
+            mini-diagnostic/mini-release-asset-inventory.json
+          if-no-files-found: error
+          retention-days: 7
       - name: Preserve source manifest review
         uses: actions/upload-artifact@v4
         with:

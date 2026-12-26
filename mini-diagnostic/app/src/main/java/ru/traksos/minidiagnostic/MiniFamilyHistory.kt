@@ -108,9 +108,19 @@ internal object MiniFamilyHistory {
                         if(response.last()=='\r')flush()
                     }
                     "END" -> {
-                        flush()
-                        terminal=data.substringBefore(' ')
-                        require(terminal.matches(Regex("[A-Z0-9_]{1,64}")))
+                        val ending=data.substringBefore(' ')
+                        require(ending.matches(Regex("[A-Z0-9_]{1,64}")))
+                        // A confirmed transmission can be interrupted before its reply
+                        // terminator. Keep the validated, closed prefix only for an
+                        // explicit Scania failure/cancellation, never the pending frame.
+                        if(mode=="scaniaS6" && ending in setOf("FAILED","CANCELLED") &&
+                            request!=null && sent && !response.endsWith("\r")){
+                            require(response.isEmpty() || response[0]=='*')
+                            request=null
+                            response.clear()
+                            sent=false
+                        }else flush()
+                        terminal=ending
                         vehicle=data.substringAfter(" | SELECTED ","").take(170)
                     }
                     else -> error("bad row")

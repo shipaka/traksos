@@ -30,13 +30,38 @@ class MiniIncompleteProfilesTest {
                 val v=select(option.label,year)
                 assertEquals(option,MiniIncompleteProfiles.exact(v))
                 val routes=MiniReadModels.routes(v)
-                assertEquals(MiniAutoRead.Network(setOf(CdpJ1939Route.CAN_6_14_250)),MiniAutoRead.resolve(v,null,routes))
+                if(option.nine){
+                    assertEquals(MiniAutoRead.Network(setOf(CdpJ1939Route.CAN_6_14_250)),MiniAutoRead.resolve(v,null,routes))
+                    assertFalse(MiniSelectedSae.requiresDocumentConfirmation(v))
+                }else {
+                    assertTrue(routes.isEmpty())
+                    assertEquals(MiniNetworkCoverage.CONFIRM,MiniNetworkCoverageIndex.status(v.make,v.model,year))
+                    val offer=requireNotNull(MiniSelectedSae.offer(v))
+                    val selected=listOf(CdpJ1939Route.CAN_6_14_250)
+                    assertEquals(selected,offer.routes)
+                    assertFalse(offer.allows(selected,false,false))
+                    assertTrue(offer.allows(selected,true,false))
+                    for(branch in listOf(MiniReadBranch.AUTO,MiniReadBranch.NETWORK)){
+                        assertTrue(MiniSelectedSae.requiresDocumentDialog(v,branch))
+                        assertTrue(branch.resolve(v,null,routes,null,false) is MiniAutoRead.Blocked)
+                    }
+                    assertFalse(MiniSelectedSae.requiresDocumentDialog(v,MiniReadBranch.OEM))
+                    assertTrue(MiniNinePinRead.availableLines(v,false).isEmpty())
+                }
                 assertTrue(MiniReadModels.routes(v.forSystem(TruckSystem.BRAKES)).isEmpty())
                 assertNull(MiniAutocomMatrix.card(v,emptyList()))
                 checked++
             }
-            for(y in listOf(option.years.first-1,option.years.last+1))
-                assertTrue(MiniReadModels.routes(select(option.label,y)).isEmpty())
+            for(y in listOf(option.years.first-1,option.years.last+1)){
+                val wrongYear=select(option.label,y)
+                assertTrue(MiniReadModels.routes(wrongYear).isEmpty())
+                if(!option.nine){
+                    assertTrue(MiniSelectedSae.documentCandidateAlias(wrongYear))
+                    assertNull(MiniSelectedSae.offer(wrongYear))
+                    assertTrue(MiniNinePinRead.availableLines(wrongYear,false).isEmpty())
+                    assertNull(MiniAutocomMatrix.card(wrongYear,listOf(CdpJ1939Route.CAN_6_14_250)))
+                }
+            }
         }
         assertEquals(134,checked)
     }

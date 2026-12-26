@@ -21,6 +21,19 @@ internal object MiniSelectedSae {
     private val direct=listOf(CdpJ1939Route.CAN_6_14_250,CdpJ1939Route.CAN_6_14_500)
     fun scania(v:MiniSelectedRead)=v.make=="Scania" && v.model in setOf("G","P","R") &&
         v.year in 2009..2016
+    /** Legacy exact European/RF aliases identify a candidate, never consent.
+     * Even a restored out-of-range alias must not fall through to generic lines. */
+    fun documentCandidateAlias(v:MiniSelectedRead)=
+        MiniFirstRead.years(v.make,v.model)!=null ||
+            MiniIncompleteProfiles.variants.any{!it.nine && it.make==v.make && it.label==v.model}
+
+    fun requiresDocumentConfirmation(v:MiniSelectedRead)=
+        MiniFirstRead.matches(v) || MiniIncompleteProfiles.exact(v)?.nine==false
+
+    fun requiresDocumentDialog(v:MiniSelectedRead,branch:MiniReadBranch)=
+        requiresDocumentConfirmation(v) && branch!=MiniReadBranch.OEM &&
+            (branch==MiniReadBranch.NETWORK || v.addressedProfiles().none{it.canReadList})
+
     fun offer(selection:MiniSelectedRead?):Offer?{
         if(selection==null)return null
         // A system picker adds journal context only, never narrows a network to an ECU.
@@ -37,8 +50,12 @@ internal object MiniSelectedSae {
         }
         val explicit=MiniNinePinRead.offer(v,false)
         if(explicit!=null)return Offer(explicit.candidateLines,explicit.vehicleCheck+"\n"+explicit.cableCheck,"EXACT_OFFER")
+        if(MiniFirstRead.matches(v))return Offer(listOf(CdpJ1939Route.CAN_6_14_250),
+            "Пилот · только штатный диагностический SAE J1939 250 на H6/L14, прямой кабель CDP+. Источник телематики не подтверждает ответы DM1/DM2 или двигатель. Сверьте схему конкретного шасси и назначение сети; не использовать только FMS или неизвестную колодку.","FIRST_READ")
         val variant=MiniIncompleteProfiles.exact(v) ?: MiniIncompleteProfiles.alternative(v)
-        if(variant!=null)return Offer(listOf(CdpJ1939Route.CAN_6_14_250),variant.note,"EOBD_VARIANT")
+        if(variant!=null)return Offer(listOf(CdpJ1939Route.CAN_6_14_250),
+            variant.note+if(!requiresDocumentConfirmation(v))"" else " Пилот: не считать J1939 внутренней шины или EOBD формы подтверждением DM1/DM2. Сверьте точный двигатель, год и диагностическое назначение сети.",
+            "EOBD_VARIANT")
         val documented=MiniDocumentedRoute.offer(v)
         if(documented!=null)return Offer(listOf(documented.line),documented.variant+" · Только подтверждённый OBD13, прямой кабель CDP+.","DOCUMENTED_OFFER")
         val bound=MiniReadModels.routes(v)

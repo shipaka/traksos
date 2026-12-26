@@ -53,4 +53,38 @@ class MiniSelectedSaeTest {
         assertFalse(MiniSelectedSae.showResult(a,a,"truck","truck",MiniReadBranch.OEM,"scaniaS6",false))
         assertFalse(MiniSelectedSae.showResult(a,v("Volvo","FH",2012),"truck","truck",MiniReadBranch.NETWORK,"j1939pilot",false))
     }
+    @Test fun exactEuropeanAndRussianAliasesCannotBypassDocumentGate(){
+        val cases=listOf(
+            v("КамАЗ","65111 · штатный OBD J1939 напрямую",2015),
+            v("КамАЗ","Компас 5 · штатный OBD J1939 напрямую",2024),
+            v("Volvo","FH12 · проверенный EOBD J1939 250 (6/14)",2011),
+            v("Renault Trucks","Magnum · проверенный EOBD J1939 250 (6/14)",2011))
+        for(vehicle in cases){
+            val offer=requireNotNull(MiniSelectedSae.offer(vehicle))
+            assertTrue(MiniReadModels.routes(vehicle).isEmpty())
+            assertFalse(offer.allows(offer.routes,false,false))
+            assertFalse(offer.allows(emptyList(),true,false))
+            assertFalse(offer.allows(listOf(CdpJ1939Route.CAN_3_11_250),true,false))
+            assertEquals(listOf(MiniSelectedSae.event,"SELECTED_SAE_"+offer.scope,"SELECTED_SAE_LINE_CAN_6_14_250"),offer.events(offer.routes,true,false))
+            assertNull(MiniAutocomMatrix.card(vehicle,offer.routes))
+            assertTrue(MiniNinePinRead.availableLines(vehicle,false).isEmpty())
+            for(branch in listOf(MiniReadBranch.AUTO,MiniReadBranch.NETWORK)){
+                assertTrue(MiniSelectedSae.requiresDocumentDialog(vehicle,branch))
+                assertTrue(branch.resolve(vehicle,null,emptyList(),null,false) is MiniAutoRead.Blocked)
+                assertTrue(branch.resolve(vehicle,null,offer.routes,null,false) is MiniAutoRead.Network)
+            }
+        }
+        for(wrongYear in listOf(v("КамАЗ","Компас 5 · штатный OBD J1939 напрямую",2022),
+            v("Volvo","FH12 · проверенный EOBD J1939 250 (6/14)",2019))){
+            assertTrue(MiniSelectedSae.documentCandidateAlias(wrongYear))
+            assertFalse(MiniSelectedSae.requiresDocumentConfirmation(wrongYear))
+            assertNull(MiniSelectedSae.offer(wrongYear))
+            assertEquals(MiniNetworkCoverage.UNBOUND,MiniNetworkCoverageIndex.status(wrongYear.make,wrongYear.model,wrongYear.year))
+            assertTrue(MiniNinePinRead.availableLines(wrongYear,false).isEmpty())
+        }
+        val na=v("Volvo","VN · Type I J1939 250 (C/D → 6/14)",2011)
+        assertFalse(MiniSelectedSae.requiresDocumentConfirmation(na))
+        assertEquals(listOf(CdpJ1939Route.CAN_6_14_250),MiniReadModels.routes(na))
+        assertFalse(MiniSelectedSae.requiresDocumentConfirmation(v("Scania","G",2011)))
+    }
 }
