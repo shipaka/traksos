@@ -55,3 +55,30 @@ test('never send ambiguous matches to price search and retry temporary errors',a
   assert.equal(page.quotes[0].price,210000);
   assert.equal(page.quotes[1].price,120000);
 });
+
+test('priced quotes bind to an exact catalog category as well as brand and article',async()=>{
+  const second={...oe,id:'other-seed',category:'electric',article:'001024',active:false,price:0};
+  const localLight={...oe,id:'light-cross',brand:cross.brand,article:cross.article,price:160000};
+  const localElectric={...localLight,id:'electric-cross',category:'electric',price:180000};
+  const unrelated={...localLight,id:'unrelated-cross',category:'fuel',price:220000};
+  const lookup=createOriginalLookup({
+    search:async n=>[{brand:'MAN',article:n,partId:n==='001-023'?'1':'3',description:null}],
+    withCrosses:async()=>[cross],
+  });
+  const {quotes}=await lookup([oe,second],async()=>[localLight,localElectric,unrelated]);
+  assert.deepEqual(quotes.map(q=>[q.category,q.productId,q.price]),[
+    ['light','light-cross',160000],['electric','electric-cross',180000],
+  ]);
+});
+
+
+test('ambiguous duplicate local SKU is not presented as an exact purchasable quote',async()=>{
+  const local={...oe,id:'one',brand:cross.brand,article:cross.article,price:160000};
+  const lookup=createOriginalLookup({
+    search:async n=>[{brand:'MAN',article:n,partId:'1',description:null}],withCrosses:async()=>[cross],
+  });
+  const {quotes}=await lookup([oe],async()=>[local,{...local,id:'two',price:170000}]);
+  assert.equal(quotes.length,1);
+  assert.equal(quotes[0].productId,null);
+  assert.equal(quotes[0].price,120000);
+});

@@ -739,7 +739,7 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
         </div>
       ) : (
         <div className="shop-products">
-          {quotes.filter(x=>x.original).map(p=><LivePartCard key={JSON.stringify([p.brand,p.article])} part={p} scoped={scoped}/>)}
+          {quotes.filter(x=>x.original).map(p=><LivePartCard key={JSON.stringify([p.category,p.brand,p.article])} part={p} scoped={scoped}/>)}
           {items.map((p: any) => (
             <article key={p.id} className="card shop-result">
               <div className="shop-identity">
@@ -787,7 +787,7 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
               </div>
             </article>
           ))}
-          {quotes.filter(x=>!x.original).map(p=><LivePartCard key={JSON.stringify([p.brand,p.article])} part={p} scoped={scoped}/>)}
+          {quotes.filter(x=>!x.original).map(p=><LivePartCard key={JSON.stringify([p.category,p.brand,p.article])} part={p} scoped={scoped}/>)}
         </div>
       )}
       {safeSearch && search.data && search.data.total > search.data.limit && (

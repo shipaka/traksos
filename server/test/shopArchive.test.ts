@@ -224,3 +224,59 @@ test('exact lookup excludes mixed directories but keeps commercial and independe
     assert.ok(archivePage('all',n,0,24).rows.some(p=>p.brand===brand&&p.article===n),brand+' '+n);
   }
 });
+
+test('scoped all-category search returns reviewed local crosses without category bleed and rechecks approvals',async()=>{
+  const t=await setup();
+  try{
+    const admin=await t.login('+79990000001'),client=await t.login('+79997111124','client');
+    ok(await t.api('PUT','/api/admin/settings/shop',{enabled:true},admin.token));
+    const v=ok(await t.api('POST','/api/vehicles',{brand:'Вольво',model:'FH12',year:1999},client.token));
+    const other=ok(await t.api('POST','/api/vehicles',{brand:'Вольво',model:'FH12',year:1999},client.token));
+    const product=async(category:string,article:string,brand:string,name:string,price:number)=>ok(await t.api('POST',
+      '/api/admin/shop/products',{category,article,brand,name,price,stock:0},admin.token));
+    const light=await product('light','123-001','Volvo','Учебная деталь A',200000);
+    const electric=await product('electric','123-002','Volvo','Учебная деталь B',200000);
+    const a=await product('light','123-003','DT','Учебный аналог A',160000);
+    const b=await product('electric','123-003','DT','Учебный аналог B',180000);
+    const wrong=await product('fuel','123-003','DT','Учебный аналог C',220000);
+    const absent=await product('light','123-004','DT','Чужая деталь',190000);
+    const fit=async(ids:string[],original:boolean,target=v.id)=>{
+      const body={target:{kind:'vehicle',id:target},productIds:ids,original};
+      const path='/api/admin/shop/fitments';
+      const preview=ok(await t.api('POST',path,{...body,action:'preview'},admin.token));
+      ok(await t.api('POST',path,{...body,action:'confirm',revision:preview.revision,evidence:'Учебный источник'},admin.token));
+    };
+    await fit([light.id,electric.id],true);
+    await fit([a.id,b.id,wrong.id],false);
+    await fit([absent.id],false,other.id);
+    const reader={search:async(n:string)=>[{brand:'Volvo',article:n,partId:n==='123-001'?'1':'2',description:null}],
+      withCrosses:async()=>[{brand:'DT',article:'123003',partId:'3',name:'Аналог',cost:100000},
+        {brand:'DT',article:'123004',partId:'4',name:'Другой аналог',cost:100000}]};
+    const lookup=createOriginalLookup(reader);
+    const shop=new ShopService(t.db,null!,t.app.settings,lookup);
+    const target={kind:'vehicle' as const,id:v.id};
+    const one=await shop.search('Вольво FH12 Учебная деталь','light',0,24,{},false,true,target);
+    assert.deepEqual(one.items.map(p=>[p.id,'oeKind' in p?p.oeKind:undefined]),[[a.id,'cross']]);
+    const general=await shop.search('Вольво FH12 Учебная деталь','all',0,24,{},false,true,target);
+    assert.deepEqual(new Set(general.items.map(p=>p.id)),new Set([a.id,b.id]));
+    assert.ok(general.items.every(p=>p.fitConfirmed&&'oeKind' in p&&p.oeKind==='cross'));
+    assert.ok(general.quotes?.every(q=>q.productId===null));
+    assert.ok(!JSON.stringify(general).includes(wrong.id));
+    assert.ok(!JSON.stringify(general).includes(absent.id));
+    assert.equal((await shop.search('Вольво FH16 Учебная деталь','all',0,24,{},false,true,target)).items.length,0);
+    // Simulate an administrator withdrawing a fitment just after the known-part
+    // lookup. A stale local product must not reach the customer as confirmed.
+    const raced:typeof lookup=async (input,known)=>{
+      const result=await lookup(input,known);
+      await t.db.query('delete from shop_fitments where vehicle_id=$1 and product_id=$2',[v.id,a.id]);
+      return result;
+    };
+    const concurrent=new ShopService(t.db,null!,t.app.settings,raced);
+    await assert.rejects(concurrent.search('Вольво FH12 Учебная деталь','light',0,24,{},false,true,target),
+      (e:any)=>e.code==='fitment_changed');
+    const after=await shop.search('Вольво FH12 Учебная деталь','all',0,24,{},false,true,target);
+    assert.deepEqual(after.items.map(p=>p.id),[b.id]);
+    assert.ok(after.quotes?.some(q=>q.category==='light'&&q.article==='123003'&&q.productId===null));
+    assert.doesNotMatch(JSON.stringify(after),/product_revision|fit_revision/);
+  }finally{await t.close();}
+});
