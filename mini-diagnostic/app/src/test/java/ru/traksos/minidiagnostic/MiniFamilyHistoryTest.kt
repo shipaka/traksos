@@ -106,6 +106,39 @@ class MiniFamilyHistoryTest {
             assertEquals(2,BluetoothReadingReview.rows(scan(address).done()).size)
         }
     }
+    @Test fun newScaniaStructuredContextSurvivesMissingTerminalWithoutChangingReplay() {
+        val vehicle=MiniSelectedRead.truck(VehicleKind.TRUCK,TruckCandidate("Scania",listOf("G")),"G",2011,null)!!
+        fun tagged(log:String,target:String?):String {
+            val tags=vehicle.scaniaJournalEvents(target).joinToString(""){"0 EVENT $it\n"}
+            return log.replaceFirst("1 EVENT SPP_CONNECTED\n",tags+"1 EVENT SPP_CONNECTED\n")
+        }
+        val original=scan("00")
+        val clean=original.done()
+        val withTags=tagged(clean,"00")
+        val before=MiniFamilyHistory.scania(clean)!!
+        val after=MiniFamilyHistory.scania(withTags)!!
+        assertEquals(before.blocks,after.blocks)
+        assertEquals(before.clean,after.clean)
+        assertEquals(before.adapterNoData,after.adapterNoData)
+        assertEquals("Scania · G · 2011 · ЭБУ 00",after.vehicle)
+        val torn=tagged(original.data.toString(),"00")
+        val archive=MiniFamilyHistory.scania(torn)!!
+        assertFalse(archive.clean)
+        assertEquals("Scania · G · 2011 · ЭБУ 00",archive.vehicle)
+        val shown=text(torn)
+        assertTrue("Выбор · Scania · G · 2011 · ЭБУ 00" in shown)
+        assertTrue("Код 4106" in shown && "частичные" in shown)
+        assertFalse("пустой список" in shown)
+        // A contradictory operator target is not a new replay address or
+        // source of ECU identity. Wire replay still follows S6_TARGET_00.
+        val changed=tagged(clean,"0B")
+        assertEquals(before.blocks,MiniFamilyHistory.scania(changed)!!.blocks)
+        val damaged=withTags.replace("SEL_ECU_S6_00","SEL_ECU_S6_FF")
+        assertEquals("",MiniFamilyHistory.scania(damaged)!!.vehicle)
+        assertEquals(before.blocks,MiniFamilyHistory.scania(damaged)!!.blocks)
+        assertTrue("Выбор машины" in text(clean))
+    }
+
     @Test fun unknownAddressNeverSendsAnyCommand(){
         var sent=false
         try{

@@ -2518,18 +2518,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                         logUnsent(truck,"LINK_CLOSE_FAILED","Не удалось завершить предыдущее подключение.")
                         return
                     }
-                    scan.begin(null,only==null)
+                    scan.beginScania(only)
                     if(only==null || step!=MiniMobileStep.SYSTEM)openMachine(false)
                     scan.focus=only?.let{"S6_"+it}
-                    if(only!=null){
-                        val id="S6_"+only
-                        val pending=MiniScanBlock(id,"ЭБУ "+only,emptyList(),false)
-                        scan.rows=scan.rows.filterNot{it.id==id}+pending
-                        scan.notice="Читаем ЭБУ "+only
-                    }
-                    val count=if(only==null)ScaniaS6.routeCount() else 1
                     runProbe("scaniaS6",selection=truck,scaniaTarget=only,
-                        selectionEvents=listOf("SCANIA_"+truck.year+"_CAN250","SCANIA_ROUTES_"+count))
+                        selectionEvents=truck.scaniaJournalEvents(only))
                 }
                 else if(!busy && !scan.running && !journalExporting && !journalClearConfirm){
                     if(step==MiniMobileStep.VEHICLE)openMachine(false)

@@ -32,6 +32,10 @@ internal fun KamazM240LookupDialog(onClose:()->Unit){
                 rows.drop(page*8).take(8).forEach{ref->
                     Text("SPN "+ref.spn+" FMI "+ref.fmi,style=MaterialTheme.typography.titleSmall)
                     Text(KamazM240Reference.format(ref))
+                    if(KamazM240SourceComparison.hasConflict(ref.spn,ref.fmi)){
+                        Text("Неоднозначная расшифровка в разных источниках",color=MaterialTheme.colorScheme.error)
+                        KamazM240SourceComparison.format(ref.spn,ref.fmi)?.let{Text(it)}
+                    }
                     HorizontalDivider()
                 }
                 if(rows.size>8)Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){

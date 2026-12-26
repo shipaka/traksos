@@ -172,6 +172,21 @@ internal class MiniScanState {
         running=true
         notice=first?.let{"Читаем · "+it.screenName} ?: "Ищем блоки…"
     }
+    /** A single Scania retry has its own pending target. Unrelated previously
+     * responding ECUs must not prevent restoration of that target's old list
+     * if it gives no new ECU response. Existing historical banner and gates
+     * classify the restored result; fresh partial or empty lists stay current. */
+    fun beginScania(address:String?){
+        require(address==null || ScaniaS6.acceptsAddress(address))
+        begin(null,address==null)
+        if(address!=null){
+            val target="S6_"+address
+            pendingTarget=target
+            rows=rows.filterNot{it.id==target}+MiniScanBlock(target,"ЭБУ "+address,emptyList(),false)
+            notice="Читаем ЭБУ "+address
+        }
+    }
+
     fun parameterOrigin(system:TruckSystem?,route:CdpJ1939Route):String? {
         if(showingPrevious)return null
         val row=rows.singleOrNull{it.id==focus && it.networkSystem==system} ?: return null

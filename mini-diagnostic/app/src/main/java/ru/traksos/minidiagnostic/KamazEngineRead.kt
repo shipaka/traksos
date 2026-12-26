@@ -48,6 +48,7 @@ fun KamazEngineReadDialog(onRawCapture: () -> Unit, onClose: () -> Unit) {
     var copied by remember { mutableStateOf(false) }
     var m240Confirmed by remember { mutableStateOf(false) }
     var edc7Confirmed by remember { mutableStateOf(false) }
+    var m240Unknown by remember { mutableStateOf(false) }
     var comparing by remember { mutableStateOf(false) }
     if(comparing){
         KamazReferenceCompareDialog(input){comparing=false}
@@ -71,12 +72,16 @@ fun KamazEngineReadDialog(onRawCapture: () -> Unit, onClose: () -> Unit) {
                 Button(onClick = { report = KamazEngineReport.parse(input); copied = false },
                     enabled = input.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text("Расшифровать ошибки") }
                 Row {
-                    Checkbox(checked = m240Confirmed, onCheckedChange = { m240Confirmed = it; if(it)edc7Confirmed=false; copied = false })
+                    Checkbox(checked = m240Confirmed, onCheckedChange = { m240Confirmed = it; if(it){edc7Confirmed=false;m240Unknown=false}; copied = false })
                     Text("Сверена версия М240 AEC 07.05.119 (11.04.2018). Показать справочные соответствия.")
                 }
                 Row {
-                    Checkbox(checked=edc7Confirmed,onCheckedChange={edc7Confirmed=it;if(it)m240Confirmed=false;copied=false})
+                    Checkbox(checked=edc7Confirmed,onCheckedChange={edc7Confirmed=it;if(it){m240Confirmed=false;m240Unknown=false};copied=false})
                     Text("Сверена версия Bosch EDC7UC31 P702V141.")
+                }
+                Row {
+                    Checkbox(checked=m240Unknown,onCheckedChange={m240Unknown=it;if(it){m240Confirmed=false;edc7Confirmed=false};copied=false})
+                    Text("М240, редакция неизвестна — сравнить справочники.")
                 }
                 report?.let { result ->
                     Text("Импортировано кодов: " + result.codes.size + "; непринятых строк: " + result.rejectedLines)
@@ -85,13 +90,17 @@ fun KamazEngineReadDialog(onRawCapture: () -> Unit, onClose: () -> Unit) {
                         result.codes.joinToString("\n\n") { code ->
                             val exact=if(m240Confirmed)KamazM240Reference.lookup(code.spn,code.fmi) else null
                             val edc=if(edc7Confirmed)KamazEdc7P702Reference.lookup(code.spn,code.fmi) else null
-                            if(edc!=null) "SPN "+code.spn+" / FMI "+code.fmi+"\nEDC7: "+KamazEdc7P702Reference.format(edc)
+                            val compare=if(m240Unknown)KamazM240SourceComparison.format(code.spn,code.fmi) else null
+                            if(compare!=null) "SPN "+code.spn+" / FMI "+code.fmi+"\n"+compare
+                            else if(edc!=null) "SPN "+code.spn+" / FMI "+code.fmi+"\nEDC7: "+KamazEdc7P702Reference.format(edc)
                             else if(exact!=null) "SPN "+code.spn+" / FMI "+code.fmi+"\nМ240: "+KamazM240Reference.format(exact)
                             else KamazEngineReport.describe(code)+"\n"+
                                 MiniFaultPresentation.j1939(code.spn,code.fmi,TruckSystem.ENGINE).next+
-                                if(m240Confirmed)"\nМ240: нет проверенного соответствия в текущей выборке" else if(edc7Confirmed)"\nEDC7: нет проверенного соответствия в текущей выборке" else ""
+                                if(m240Confirmed)"\nМ240: нет проверенного соответствия в текущей выборке" else if(edc7Confirmed)"\nEDC7: нет проверенного соответствия в текущей выборке" else if(m240Unknown)"\nМ240: нет проверенного сравнения редакций для этой пары." else ""
                         } +
                         "\nНепринятых строк: " + result.rejectedLines
+                    if(m240Unknown && result.codes.any{KamazM240SourceComparison.hasConflict(it.spn,it.fmi)})
+                        Text("Неоднозначная расшифровка: проверьте редакцию и исходный P-код.",color=MaterialTheme.colorScheme.error)
                     SelectionContainer { Text(output) }
                     if (result.codes.isNotEmpty()) OutlinedButton(onClick = {
                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager

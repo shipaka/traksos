@@ -16,6 +16,57 @@ class MiniSelectedJournalContextTest {
         assertNull(MiniSelectedJournalContext.selected(lines.map{it.replace("SEL_MODEL_000_544758","SEL_MODEL_001_544758")}))
         assertNull(MiniSelectedJournalContext.selected(lines.map{it.replace("SEL_MODEL_000_544758","SEL_MODEL_000_FF")}))
     }
+    @Test fun scaniaSelectionSurvivesProcessRestartBeforeLinkOrTerminal() {
+        val directory=java.nio.file.Files.createTempDirectory("mini-scania-context").toFile()
+        try {
+            val vehicle=MiniSelectedRead.truck(VehicleKind.TRUCK,TruckCandidate("Scania",listOf("G")),"G",2011,null)!!
+            val journal=AutocomLocalJournal(directory)
+            var now=100L
+            val session=journal.begin("scaniaS6",123){now++}
+            vehicle.scaniaJournalEvents("0B").forEach(session::event)
+            // Writer is not ended. Reopen through the actual history entry point
+            // as on process restart; no live Bluetooth or ECU transaction exists.
+            val orphan=AutocomLocalJournal(directory).readingFiles().single()
+            val lines=orphan.readLines()
+            val selected=MiniSelectedJournalContext.selected(lines)
+            assertEquals("Scania · G · 2011 · ЭБУ 0B",selected?.label)
+            assertEquals("SCANIA_OEM",selected?.mode)
+            val summary=AutocomJournalStats.parse(lines.asSequence())!!
+            assertNull(summary.openedMs)
+            assertTrue(summary.incomplete)
+            assertEquals(0L,summary.attemptedTxBytes)
+            assertNull(summary.outcome)
+            assertFalse(MiniFamilyHistory.scania(orphan.readText())!!.connected)
+            assertFalse(MiniFamilyHistory.scania(orphan.readText())!!.clean)
+        }finally{directory.deleteRecursively()}
+    }
+
+    @Test fun scaniaTagsRejectWrongModesScopeAndBrokenInputButAllowCompletePrefix() {
+        val truck=MiniSelectedRead.truck(VehicleKind.TRUCK,TruckCandidate("Scania",listOf("G")),"G",2011,null)!!
+        fun lines(target:String?):List<String> = listOf("START UTC_EPOCH_MS=123 MODE=scaniaS6")+
+            truck.scaniaJournalEvents(target).mapIndexed{i,e->"$i EVENT $e"}
+        val one=lines("00")
+        assertEquals("Scania · G · 2011 · ЭБУ 00",MiniSelectedJournalContext.selected(one)?.label)
+        val all=lines(null)
+        assertEquals("Scania · G · 2011",MiniSelectedJournalContext.selected(all)?.label)
+        // COMPLETE is sufficient; route metadata and transport can follow.
+        assertNotNull(MiniSelectedJournalContext.selected(one.dropLast(2)))
+        assertNull(MiniSelectedJournalContext.selected(one.dropLast(3)))
+        fun replace(from:String,to:String)=one.map{it.replace(from,to)}
+        for(bad in listOf(
+            replace("SEL_MODE_SCANIA_OEM","SEL_MODE_J1939_NETWORK"),
+            replace("SEL_ECU_S6_00","SEL_ECU_S6_FF"),
+            replace("SEL_ECU_S6_00","SEL_ECU_MR"),
+            replace("SEL_YEAR_2011","SEL_YEAR_2018"),
+            replace("SEL_MAKE_000_5363616E6961","SEL_MAKE_000_4D414E"),
+            replace("SCANIA_2011_CAN250","SCANIA_2012_CAN250"),
+            replace("SCANIA_ROUTES_1","SCANIA_ROUTES_27"),
+            replace("MODE=scaniaS6","MODE=j1939pilot"),
+            one.take(1)+listOf("0 EVENT SPP_CONNECTED")+one.drop(1)
+        )) assertNull(MiniSelectedJournalContext.selected(bad))
+        assertNull(MiniSelectedJournalContext.selected(all.map{it.replace("SCANIA_ROUTES_27","SCANIA_ROUTES_1")}))
+    }
+
     @Test fun blockedIsLocalLimitationNeverWireEvidence(){
         val lines=listOf("START UTC_EPOCH_MS=123 MODE=addressedblocked",
             "0 END NOT_ATTEMPTED NO_CONFIRMED_ADDRESSED_PROFILE MAN / TGX / 2013 / ENGINE")

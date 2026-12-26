@@ -10,7 +10,8 @@ internal object MiniSelectedJournalContext {
     private val blockedEnd=Regex("[0-9]{1,19} END NOT_ATTEMPTED NO_CONFIRMED_ADDRESSED_PROFILE (.{1,256})")
     data class Selection(val make:String,val model:String,val year:Int,val system:String,val mode:String,val ecu:String?) {
         val label:String get()=listOfNotNull(make,model,year.toString(),
-            TruckSystem.entries.firstOrNull{it.name==system}?.title,ecu).joinToString(" · ")
+            TruckSystem.entries.firstOrNull{it.name==system}?.title,
+            if(mode=="SCANIA_OEM")ecu?.let{"ЭБУ "+it.removePrefix("S6_")} else ecu).joinToString(" · ")
     }
     fun blocked(lines:List<String>):String? {
         if(lines.size!=2||!blockedHead.matches(lines[0]))return null
@@ -19,14 +20,15 @@ internal object MiniSelectedJournalContext {
     fun selected(lines:List<String>):Selection? {
         val header=lines.firstOrNull()?:return null
         val transport=header.substringAfter(" MODE=","")
-        if(transport !in setOf("j1939pilot","mp3snapshot"))return null
+        if(transport !in setOf("j1939pilot","mp3snapshot","scaniaS6"))return null
+        if(transport=="scaniaS6" && !Regex("START UTC_EPOCH_MS=[0-9]{1,19} MODE=scaniaS6").matches(header))return null
         val events=lines.drop(1).takeWhile{timed.matches(it)}.map { timed.matchEntire(it)!!.groupValues[1] }
         val start=events.indexOf("SELECTED_READ_V1")
         val end=events.indexOf("SELECTED_READ_COMPLETE")
         if(start !in 0..1||end<=start|| events.count{it=="SELECTED_READ_V1"}!=1||
             events.count{it=="SELECTED_READ_COMPLETE"}!=1)return null
         // At most the earlier MP3 selection event can precede the tagged selection.
-        if(start==1&&!events[0].startsWith("SELECTED_MP3_"))return null
+        if(start==1&&(transport=="scaniaS6"||!events[0].startsWith("SELECTED_MP3_")))return null
         val tags=events.subList(start+1,end)
         val remaining=tags.toMutableList()
         fun field(key:String):String? {
@@ -62,6 +64,19 @@ internal object MiniSelectedJournalContext {
         if(transport=="j1939pilot" && (mode!="J1939_NETWORK"||ecu!=null))return null
         if(transport=="mp3snapshot" && (mode !in setOf("ADDRESSED_LINK","ADDRESSED_LIST") ||
                 ecu==null || AddressedFaultProfile.entries.none{it.name==ecu}))return null
+        if(transport=="scaniaS6"){
+            if(mode!="SCANIA_OEM"||!ScaniaS6.supports(make,model,year))return null
+            if(ecu!=null && (!ecu.startsWith("S6_")||!ScaniaS6.acceptsAddress(ecu.removePrefix("S6_"))))return null
+            // The context remains recoverable even if the process dies immediately
+            // after COMPLETE. If route metadata is present, it may not contradict it.
+            val tail=events.drop(end+1)
+            val yearTag="SCANIA_"+year+"_CAN250"
+            val routeTag="SCANIA_ROUTES_"+(if(ecu==null)ScaniaS6.routeCount() else 1)
+            val yearTags=tail.filter{it.startsWith("SCANIA_")&&it.endsWith("_CAN250")}
+            val routeTags=tail.filter{it.startsWith("SCANIA_ROUTES_")}
+            if(yearTags.isNotEmpty()&&yearTags!=listOf(yearTag) ||
+                routeTags.isNotEmpty()&&routeTags!=listOf(routeTag))return null
+        }
         return Selection(make,model,year,system,mode,ecu)
     }
 }
