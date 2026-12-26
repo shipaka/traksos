@@ -34,10 +34,12 @@ object KamazEngineReport {
         }
         return ImportedEngineReport(codes.toList(), rejected)
     }
-    fun describe(code: ImportedEngineDtc): String =
-        "SPN " + code.spn + " / FMI " + code.fmi + "\n" +
-            (TruckStandardReference.spn(code.spn) ?: "Параметр отсутствует в справочнике") + "\n" +
-            (TruckStandardReference.j1939FmiDisplay(code.fmi) ?: "Тип отказа требует уточнения")
+    fun describe(code: ImportedEngineDtc): String {
+        val help = MiniFaultPresentation.j1939(code.spn, code.fmi, TruckSystem.ENGINE)
+        return help.code + "\n" + help.title + "\n" + help.meaning +
+            // Explicitly preserve OEM source scope in the manual import AND copied report.
+            (help.source?.let { "\n" + it } ?: "")
+    }
 }
 
 @Composable

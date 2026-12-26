@@ -33,7 +33,7 @@ class SpnSourceAuditExportTest {
                 listOf(spn.toString(),label,extension?.unit.orEmpty(),if(spn==3246||spn==3242)"temperature" else "",source,scope)
             }
         }
-        assertEquals(801,references.size)
+        assertEquals(810,references.size)
         assertTrue(references.all{it.none{v->'\t' in v||'\n' in v||'\r' in v}})
         val output=System.getenv("TRAKSOS_SPN_AUDIT_OUTPUT")?.takeIf{it.isNotBlank()}?:return
         val path=Paths.get(output)
@@ -41,7 +41,7 @@ class SpnSourceAuditExportTest {
         Files.write(path,content.toByteArray(Charsets.UTF_8),StandardOpenOption.CREATE_NEW,StandardOpenOption.WRITE)
     }
     @Test fun reviewedThirdBatchKeepsCorrectedNamesAndHoldsUnresolvedCodes(){
-        assertEquals(313,TruckOemSpnReference.entries.size)
+        assertEquals(322,TruckOemSpnReference.entries.size)
         assertTrue(TruckStandardReference.spn(160)!!.contains("промежуточного вала"))
         assertTrue(TruckStandardReference.spn(796)!!.contains("ось 1 справа"))
         assertTrue(TruckStandardReference.spn(934)!!.contains("ось 2 слева"))
@@ -50,7 +50,7 @@ class SpnSourceAuditExportTest {
         assertFalse(TruckStandardReference.spn(807)!!.contains("управляемой оси"))
         assertEquals("Температура газов на входе DPF",TruckStandardReference.spn(3242))
         assertFalse(TruckCanboatSpnReference.entries.any{it.spn in setOf(3242,3246)})
-        for(n in listOf(11756,10294,15202,1069,2983,815,5052,609,2000)) {
+        for(n in listOf(11756,10294,15202,1069,2983,815,5052,609,2000,3673)) {
             assertFalse(TruckOemSpnReference.has(n))
         }
         val raw=MiniFaultPresentation.j1939(160,5)

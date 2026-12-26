@@ -26,6 +26,10 @@ final class ScaniaRecordedIdentity {
             case "00":
                 if (s.length() == 360 && s.startsWith("DC1224 ",129) && s.startsWith("HPI ",179))
                     return fallback + " · DC1224 HPI";
+                // Exact non-personal markers from the G 2011 field record.
+                if (s.length() == 376 && s.startsWith("DC13103",129) &&
+                        s.startsWith("PDE",179) && s.startsWith("DC13103",360))
+                    return fallback + " · DC13103 PDE";
                 break;
             case "0B":
                 if (s.length() == 193 && s.startsWith("BMS EBS5",169))
@@ -48,7 +52,7 @@ final class ScaniaRecordedIdentity {
                     return fallback + " · Hella CUV 1.00";
                 break;
             case "27":
-                if (s.length() == 161 && s.startsWith("COO7x",119))
+                if ((s.length() == 154 || s.length() == 161) && s.startsWith("COO7x",119))
                     return fallback + " · COO7x";
                 break;
             default:
