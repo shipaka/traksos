@@ -86,6 +86,40 @@ class MiniScaniaFaultReferenceTest {
         }
         assertFalse(miniOemCodeDisplay("Код 23",MiniScaniaFaultReference.acc).contains("стояночных огней"))
     }
+    @Test fun documentedG2011FieldCodesKeepExactScopeAndUnknownActivity(){
+        // Construct only the documented fixed, non-personal markers. This is
+        // a synthetic display regression, not another physical read.
+        data class Fixture(val address:String,val title:String,val reply:String,val expected:String,val codes:List<Int>)
+        val fixtures=listOf(
+            Fixture("00","Двигатель EMS S6 · DC13103 PDE",identity(376,121 to "EMS S6",129 to "DC13103",179 to "PDE",360 to "DC13103"),MiniScaniaFaultReference.ems,listOf(5657,5635,4106,4108,4114,4124,8704,4144,8263)),
+            Fixture("0B","Тормоза EBS · Knorr-Bremse BMS EBS5",identity(193,34 to "Knorr-Bremse",169 to "BMS EBS5"),MiniScaniaFaultReference.bms,listOf(21524,31431,31253,30919,30741,14358,31252,21525,2790,3087,3088,65513,2788)),
+            Fixture("17","Приборы · ICL2 C",identity(263,66 to "ICL ICL2 C"),MiniScaniaFaultReference.icl,listOf(1794,4208)),
+            Fixture("2F","Задняя подвеска · WABCO ECAS CAN2",identity(224,0 to "1851677",18 to "WABCO",121 to "ECAS CAN2"),MiniScaniaFaultReference.ecas,listOf(306)),
+            Fixture("1E","Видимость · Hella CUV 1.00",identity(130,0 to "1943668",24 to "Hella",91 to "CUV 1.00"),MiniScaniaFaultReference.cuv,listOf(23,101,122,65495,3)),
+            Fixture("27","Координатор COO · COO7x",identity(154,52 to "Scania CV AB",119 to "COO7x"),MiniScaniaFaultReference.coo,listOf(689,65424,801)),
+            Fixture("19","Климат ACC",identity(117,92 to " ACC "),MiniScaniaFaultReference.acc,listOf(5,2,4,20,22,6))
+        )
+        var matched=0;var conditional=0;var ambiguous=0
+        for(f in fixtures){
+            val scope=MiniScaniaFaultReference.scope(f.address,f.title,f.reply)
+            assertEquals(f.expected,scope)
+            for(code in f.codes){
+                val shown=miniOemCodeDisplay("Код $code",scope)
+                assertTrue(shown.contains("Активность ошибки не установлена"))
+                assertFalse(shown.contains("Расшифровка отсутствует"))
+                when{
+                    shown.contains(MiniScaniaFaultReference.ambiguityTitle)->ambiguous++
+                    shown.contains("Вторичный справочник для номера ЭБУ")->matched++
+                    shown.contains("Справочно: версия ЭБУ не подтверждена")->conditional++
+                    else->fail(shown)
+                }
+            }
+        }
+        assertEquals(6,matched);assertEquals(32,conditional);assertEquals(1,ambiguous)
+        val ems=fixtures.first()
+        assertNull(MiniScaniaFaultReference.scope("00",ems.title,identity(376,121 to "EMS S6",129 to "DC13103",179 to "PDE",360 to "DC13104")))
+        assertNull(MiniScaniaFaultReference.scope("00","Двигатель EMS S6 · неподтверждённый",ems.reply))
+    }
     @Test fun actualReaderReceivesCodesWithoutChangingRawAndAddsScope(){
         val response=identity(130,0 to "1943668",24 to "Hella",91 to "CUV 1.00")
         val wire=mutableListOf<String>()

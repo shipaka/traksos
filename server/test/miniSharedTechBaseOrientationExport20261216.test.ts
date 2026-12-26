@@ -68,5 +68,5 @@ test('approved Iveco, Renault, Volvo and Ford orientations reuse exact web vecto
    assert.match(panels[0],/data-maz-s-lamp=/);lampKeys.add(key);
  }
  assert.equal(MAZ_5440_S_LAMPS.length,12);assert.equal(lampKeys.size,5);
- assert.equal(Object.keys(manifest).length,217);
+ assert.equal(Object.keys(manifest).length,252);
 });

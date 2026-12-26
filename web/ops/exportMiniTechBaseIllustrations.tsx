@@ -2,6 +2,15 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import {Actros963715Sketch,type Actros963715SketchKind} from '../src/screens/actros963715Sketch.tsx';
 import {ActrosDoorDtcSketch,isActrosDoorDtcSketch} from '../src/screens/actrosDoorDtcSketch.tsx';
 import {ACTROS_963_DOOR_DTC} from '../../server/src/domain/techbaseActros963DoorDtc.ts';
+import {ActrosCpcPedalSketch,isActrosCpcPedalSketch} from '../src/screens/actrosCpcPedalSketch.tsx';
+import {ActrosRetarderDtcSketch,isActrosRetarderDtcSketch} from '../src/screens/actrosRetarderDtcSketch.tsx';
+import {ACTROS_963_CPC_PEDAL} from '../../server/src/domain/techbaseActros963CpcPedal.ts';
+import {ACTROS_963_RETARDER_DTC} from '../../server/src/domain/techbaseActros963RetarderDtc.ts';
+import {ActrosTcmValveBranchSketch,isActrosTcmValveBranch} from '../src/screens/actrosTcmValveBranchSketch.tsx';
+import {ActrosShiftNodeSketch,isActrosShiftNodeSketch} from '../src/screens/actrosShiftNodeSketch.tsx';
+import {ACTROS_963_TCM_VALVES} from '../../server/src/domain/techbaseActros963TcmValves.ts';
+import {ACTROS_963_TCM_SINGLE_VALVES,ACTROS_963_TCM_SHIFT_VALVES,ACTROS_963_TCM_LAST_VALVES} from '../../server/src/domain/techbaseActros963TcmSingleValves.ts';
+import {ACTROS_963_TCM_SENSOR_DTC} from '../../server/src/domain/techbaseActros963TcmSensorDtc.ts';
 
 import {IvecoBodyOrientation,isIvecoBodyOrientationId} from '../src/screens/techbaseIvecoBodyOrientation20261216.tsx';
 import {RenaultTReferenceSketch,isRenaultTSketch} from '../src/screens/renaultTReferenceSketch.tsx';
@@ -65,6 +74,37 @@ export function generateMiniTechBaseIllustrations(){
    exact[id]=vectorPanels(render(f.placementSketch,f.path));
   }
  };
+ // Reviewed Actros BM963 diagnostic cards may share a functional sketch within
+ // one exact ECU group. Validate every card before deduplicating the artwork;
+ // the server still selects the individual material and its own warnings.
+ const addActrosDtc=(docs:readonly TechDocument[],ecu:'A3'|'A11'|'A5',render:(key:string)=>string)=>{
+  const grouped=new Map<string,TechDocument>();
+  for(const d of docs){
+   const f=d.illustratedMaterial;
+   if(d.kind!=='truck'||d.audience!=='master'||d.vehicleMake!=='Mercedes-Benz'||
+      d.models?.length!==1||d.models[0]!=='Actros MP4'||d.modelYearFrom!==2011||
+      d.materialDiagnosticKey?.ecu!==ecu||f?.status!=='approved'||f.version!=='r1'||!f.notes||!f.placementSketch)
+    throw new Error('Unsupported Actros diagnostic illustration '+d.id);
+   grouped.set(f.placementSketch,d);
+  }
+  add([...grouped.values()],render);
+ };
+ addActrosDtc(ACTROS_963_CPC_PEDAL.filter(d=>d.materialDiagnosticKey),'A3',key=>{
+  if(!isActrosCpcPedalSketch(key))throw new Error('Unexpected CPC diagnostic illustration');
+  return renderToStaticMarkup(<ActrosCpcPedalSketch kind={key}/>);
+ });
+ addActrosDtc(ACTROS_963_RETARDER_DTC,'A11',key=>{
+  if(!isActrosRetarderDtcSketch(key))throw new Error('Unexpected RCM diagnostic illustration');
+  return renderToStaticMarkup(<ActrosRetarderDtcSketch kind={key}/>);
+ });
+ addActrosDtc([...ACTROS_963_TCM_VALVES,...ACTROS_963_TCM_SINGLE_VALVES,...ACTROS_963_TCM_SHIFT_VALVES,...ACTROS_963_TCM_LAST_VALVES],'A5',key=>{
+  if(!isActrosTcmValveBranch(key))throw new Error('Unexpected PowerShift valve branch illustration');
+  return renderToStaticMarkup(<ActrosTcmValveBranchSketch kind={key}/>);
+ });
+ addActrosDtc(ACTROS_963_TCM_SENSOR_DTC,'A5',key=>{
+  if(!isActrosShiftNodeSketch(key))throw new Error('Unexpected PowerShift sensor illustration');
+  return renderToStaticMarkup(<ActrosShiftNodeSketch kind={key}/>);
+ });
  add([...IVECO_EUROCARGO_BODY,...IVECO_STRALIS_BODY],key=>{
   if(!isIvecoBodyOrientationId(key))throw new Error('Unexpected Iveco orientation');
   return renderToStaticMarkup(<IvecoBodyOrientation id={key}/>);

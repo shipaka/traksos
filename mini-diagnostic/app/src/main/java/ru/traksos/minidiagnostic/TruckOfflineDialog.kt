@@ -142,6 +142,14 @@ fun TruckOfflineDialog(vehicleLabel:String,system:TruckSystem=TruckSystem.UNKNOW
                             MiniFaultPresentation.direct(r.protocol,r.rawHex,r.source,system) else emptyList()
                     }
                     MiniImportedFaultCards(cards,r.details)
+                    val typed=remember(r){if(r.outcome==TruckReviewOutcome.RECORDS)miniOfflineTypedCodes(r.protocol,r.rawHex,r.source) else emptyList()}
+                    if(typed.isNotEmpty())key(r){
+                        var titlePackOpen by remember{mutableStateOf(false)}
+                        OutlinedButton(onClick={titlePackOpen=true},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+                            Text("Подписи кодов без интернета")
+                        }
+                        if(titlePackOpen)MiniOfflineDtcLabels(typed){titlePackOpen=false}
+                    }
                     Text("Кодов без подтверждённой расшифровки: "+r.unknownCount)
                     OutlinedButton(onClick={save(r)},enabled=!recordSaved&&!processing,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
                         Text(if(recordSaved)"Сохранено в журнал" else "Сохранить в журнал")

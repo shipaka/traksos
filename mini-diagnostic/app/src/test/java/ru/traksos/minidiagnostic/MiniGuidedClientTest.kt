@@ -46,6 +46,15 @@ class MiniGuidedClientTest {
         assertEquals(listOf(false,true,false),MiniGuidedTrailerAction.entries.map{it.info})
         assertEquals("Проверить связь",MiniGuidedTrailerAction.WABCO_LINK.confirmTitle)
     }
+    @Test fun coldTrailerDraftCanOnlyReturnToReviewAfterExplicitReadyAction(){
+        for(action in MiniGuidedTrailerAction.entries){
+            val draft=MiniTrailerAdapterDraft(action)
+            assertNull(draft.review(true,false,true))
+            assertNull(draft.review(false,true,true))
+            assertNull(draft.review(true,true,false))
+            assertSame(action,draft.review(true,true,true))
+        }
+    }
     @Test fun selectedSnapshotsNeverCrossOemSaeOrGenericAndBlockedAttemptInvalidatesToken(){
         val maker=MiniTruckPicker.candidates.single{it.maker=="Scania"}
         val g=requireNotNull(MiniSelectedRead.truck(VehicleKind.TRUCK,maker,"G",2011,null))
@@ -161,6 +170,22 @@ class MiniGuidedClientTest {
         val tall=miniGuidedHeroLayout(1200f,600f,1f)
         assertEquals(260f,tall.panelHeight,0.01f)
         assertTrue(tall.reviewHeight<=320f && tall.readHeight<=78f)
+    }
+
+    @Test fun genericColdAdapterNeverStartsAndRequiresAnExplicitReview(){
+        val routes=CdpJ1939Route.entries.take(1)
+        val draft=MiniGenericAdapterDraft(routes,true,true,null,null,false)
+        assertEquals(MiniGenericStartAction.CONNECT,miniGenericStartAction(true,false,true))
+        assertEquals(MiniGenericStartAction.BLOCKED,miniGenericStartAction(false,false,true))
+        assertEquals(MiniGenericStartAction.BLOCKED,miniGenericStartAction(true,false,false))
+        assertEquals(MiniGenericStartAction.BLOCKED,miniGenericStartAction(false,true,true))
+        assertFalse(draft.canReturn(true,false,true)) // unpaired, or denied permission
+        assertFalse(draft.canReturn(true,true,false)) // readiness change alone cannot resume
+        assertFalse(draft.canReturn(false,true,true)) // cancellation/navigation invalidates context
+        assertTrue(draft.canReturn(true,true,true))
+        assertEquals(routes,draft.routes)
+        assertTrue(draft.stored && draft.parameters)
+        assertEquals(MiniGenericStartAction.CONFIRM,miniGenericStartAction(true,true,true))
     }
 
 }

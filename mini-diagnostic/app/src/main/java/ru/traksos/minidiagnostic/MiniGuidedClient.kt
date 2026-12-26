@@ -98,6 +98,22 @@ internal fun miniGuidedConnectAction(autocom:Boolean,permitted:Boolean,health:Mi
     ready->MiniGuidedConnectAction.WAIT
     else->MiniGuidedConnectAction.PICK
 }
+/** Unsent generic SAE configuration, never a read ticket. The only resume
+ * result is review; starting any diagnostic still requires the final button. */
+internal data class MiniGenericAdapterDraft(
+    val routes:List<CdpJ1939Route>,val stored:Boolean,val parameters:Boolean,
+    val series:CdpJ1939ParameterRead?,val extra:ExtraSnapshot?,val groupOnly:Boolean
+){
+    fun canReturn(contextMatches:Boolean,adapterReady:Boolean,explicitReturn:Boolean)=
+        contextMatches && adapterReady && explicitReturn
+}
+internal enum class MiniGenericStartAction { BLOCKED, CONNECT, CONFIRM }
+internal fun miniGenericStartAction(routesAllowed:Boolean,adapterReady:Boolean,guided:Boolean)=when {
+    !routesAllowed -> MiniGenericStartAction.BLOCKED
+    adapterReady -> MiniGenericStartAction.CONFIRM
+    guided -> MiniGenericStartAction.CONNECT
+    else -> MiniGenericStartAction.BLOCKED
+}
 internal fun miniGuidedYears(rows:List<MiniSeriesYear>)=rows.sortedByDescending{it.available}
 
 /** Result presentation, not a read permission. A live-session token is
@@ -444,14 +460,27 @@ internal enum class MiniGuidedTrailerAction(val mode:String,val info:Boolean,val
     WABCO_LINK("wabcoTebs",false,"WABCO TEBS E · проверить связь");
     val confirmTitle get()=if(info)"Прочитать идентификатор" else if(mode=="wabcoTebs")"Проверить связь" else "Читать прицеп"
 }
+/** An unsent guided trailer action, never an ECU request or consent. */
+internal data class MiniTrailerAdapterDraft(val action:MiniGuidedTrailerAction){
+    fun review(contextMatches:Boolean,adapterReady:Boolean,explicitReturn:Boolean)=
+        action.takeIf{contextMatches && adapterReady && explicitReturn}
+}
 @Composable
 internal fun MiniGuidedTrailerDialog(available:Boolean,scanReady:Boolean,adapterKey:String?,
     busy:Boolean,status:String,report:String,close:()->Unit,details:()->Unit,connect:()->Unit,
-    blocked:(String)->Unit,read:(MiniGuidedTrailerAction)->Unit,cancel:()->Unit){
+    connectAction:(MiniGuidedTrailerAction)->Unit,read:(MiniGuidedTrailerAction)->Unit,cancel:()->Unit,reviewAction:MiniGuidedTrailerAction?,clearReview:()->Unit){
     var pending by remember(available,scanReady,adapterKey){mutableStateOf<MiniGuidedTrailerAction?>(null)}
     MiniScrollableDialog("Прицеп / полуприцеп",close,canClose=!busy,showConnection=false){
-        for(action in MiniGuidedTrailerAction.entries)MiniGuidedChoiceRow(action.title,available){
-            if(scanReady)pending=action else blocked(action.mode)
+        reviewAction?.let{action->
+            Text("Выбрано до подключения: "+action.title)
+            MiniGuidedChoiceRow("Продолжить · "+action.title,available){
+                clearReview()
+                if(scanReady)pending=action else connectAction(action)
+            }
+        }
+        for(action in MiniGuidedTrailerAction.entries.filter{it!=reviewAction})MiniGuidedChoiceRow(action.title,available){
+            clearReview()
+            if(scanReady)pending=action else connectAction(action)
         }
         if(busy){Text(status);LinearProgressIndicator(Modifier.fillMaxWidth());OutlinedButton(onClick=cancel){Text("Остановить чтение")}}
         if(!busy && report.isNotBlank())WorkshopReport(report)
@@ -487,8 +516,8 @@ internal fun MiniGuidedClientFlow(page:MiniGuidedPage,branch:MiniReadBranch,vehi
     resultBusy:Boolean,resultStatus:String,resultReport:String,
     close:()->Unit,back:()->Unit,mode:(MiniReadBranch)->Unit,truck:()->Unit,trailer:()->Unit,
     generic:()->Unit,select:(MiniSelectedRead)->Unit,read:()->Unit,connect:()->Unit,more:()->Unit,blocks:()->Unit,details:()->Unit,result:()->Unit,
-    onAddress:(AddressedFaultProfile)->Unit,onScania:(String)->Unit,blockedTrailer:(String)->Unit,
-    readTrailer:(MiniGuidedTrailerAction)->Unit,cancel:()->Unit,parameters:@Composable ()->Unit){
+    onAddress:(AddressedFaultProfile)->Unit,onScania:(String)->Unit,connectTrailer:(MiniGuidedTrailerAction)->Unit,
+    readTrailer:(MiniGuidedTrailerAction)->Unit,cancel:()->Unit,trailerReview:MiniGuidedTrailerAction?,clearTrailerReview:()->Unit,parameters:@Composable ()->Unit){
     when(page){
         MiniGuidedPage.MODE->MiniGuidedModesDialog(enabled,close,mode)
         MiniGuidedPage.CHOICE->MiniGuidedBranchDialog(branch,enabled,back,truck,trailer,generic)
@@ -500,7 +529,7 @@ internal fun MiniGuidedClientFlow(page:MiniGuidedPage,branch:MiniReadBranch,vehi
         MiniGuidedPage.BLOCKS->if(vehicle!=null&&branch==MiniReadBranch.OEM)
             MiniGuidedBlocksDialog(vehicle,blockReady,back,onAddress,onScania)
         MiniGuidedPage.TRAILER->MiniGuidedTrailerDialog(enabled,linkReady,adapterKey,trailerBusy,trailerStatus,trailerReport,
-            back,details,connect,blockedTrailer,readTrailer,cancel)
+            back,details,connect,connectTrailer,readTrailer,cancel,trailerReview,clearTrailerReview)
         MiniGuidedPage.RESULT->if(vehicle!=null)MiniGuidedResultDialog(vehicle,resultBusy,resultStatus,resultReport,back,cancel,parameters)
         MiniGuidedPage.DETAILS->Unit
     }

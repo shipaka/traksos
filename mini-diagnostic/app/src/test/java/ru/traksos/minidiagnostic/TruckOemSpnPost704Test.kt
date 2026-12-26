@@ -4,17 +4,17 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class TruckOemSpnPost704Test {
-    private val added = setOf(46, 234, 532, 781, 1073, 1112, 1239, 1318, 1329, 1330, 1413, 1414, 1415, 1416, 1417, 1418, 1419, 1420, 1442, 1443, 1485, 1569, 1592, 1593, 1632, 2408, 2858, 2859, 2860, 2861, 2862, 3050, 3245, 3249, 3279, 3283, 3340, 3362, 3464, 3468, 3485, 3645, 3673, 3936, 4090, 4095, 4096, 4201, 4202, 4225, 4427, 4782, 4809, 4810, 4814, 5264, 5265, 5419, 5421, 5435, 5743, 5928)
+    private val added = setOf(46, 234, 532, 781, 1073, 1112, 1239, 1318, 1329, 1330, 1413, 1414, 1415, 1416, 1417, 1418, 1419, 1420, 1442, 1443, 1485, 1569, 1592, 1593, 1632, 2408, 2858, 2859, 2860, 2861, 2862, 3050, 3245, 3249, 3279, 3283, 3340, 3362, 3464, 3468, 3485, 3645, 3936, 4090, 4095, 4096, 4201, 4202, 4225, 4427, 4782, 4809, 4810, 4814, 5264, 5265, 5419, 5421, 5435, 5743, 5928)
     private fun dmHex(spn:Int,fmi:Int):String {
         val raw=byteArrayOf(0,255.toByte(),(spn and 255).toByte(),((spn ushr 8) and 255).toByte(),
             (((spn ushr 16) shl 5) or fmi).toByte(),1,255.toByte(),255.toByte())
         return raw.joinToString(""){ "%02X".format(java.util.Locale.ROOT,it.toInt() and 255) }
     }
     @Test fun allNewFactualReferencesResolveThroughActualDecoderWithoutOemDiagnosis(){
-        assertEquals(62,added.size)
-        assertEquals(801,(1..524286).count{TruckStandardReference.spn(it)!=null})
+        assertEquals(61,added.size)
+        assertEquals(810,(1..524286).count{TruckStandardReference.spn(it)!=null})
         val rows=TruckOemSpnReference.entries.filter{it.spn in added}
-        assertEquals(62,rows.size)
+        assertEquals(61,rows.size)
         assertTrue(rows.all{it.unit==null && it.scope.contains("независимое сопоставление") && it.scope.contains("Не переносить фирменные сочетания SPN/FMI")})
         for(row in rows){
             assertEquals(row.label,TruckStandardReference.spn(row.spn))

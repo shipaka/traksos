@@ -26,7 +26,8 @@ internal object MiniScaniaFaultReference {
             ScaniaRecordedIdentity.label(address,first,"Задняя подвеска")==title &&
             raw.take(7).map{it.toInt() and 255}=="1851677".map{it.code})
             return ecas
-        if(address=="00" && (title=="Двигатель EMS S6" || title=="Двигатель EMS S6 · DC1224 HPI") &&
+        if(address=="00" && (title=="Двигатель EMS S6" ||
+                ScaniaRecordedIdentity.label(address,first,"Двигатель EMS S6")==title) &&
             ScaniaS6.match(0,first))return ems
         if(address=="0B" && title=="Тормоза EBS · Knorr-Bremse BMS EBS5" &&
             ScaniaRecordedIdentity.label(address,first,"Тормоза EBS")==title)return bms

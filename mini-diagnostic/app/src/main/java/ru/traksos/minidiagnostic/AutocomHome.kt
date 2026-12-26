@@ -873,6 +873,9 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var genericOpen by remember { mutableStateOf(false) }
     var scaniaExtraOptIn by remember { mutableStateOf(false) }
     var genericConfirm by remember { mutableStateOf(false) }
+    var genericAdapterDraft by remember { mutableStateOf<MiniGenericAdapterDraft?>(null) }
+    var trailerAdapterDraft by remember { mutableStateOf<MiniTrailerAdapterDraft?>(null) }
+    var trailerReviewAction by remember { mutableStateOf<MiniGuidedTrailerAction?>(null) }
     var lastGenericRead by remember { mutableStateOf(false) }
     var genericScan by remember { mutableStateOf(MiniScanState()) }
     var genericReport by remember { mutableStateOf("") }
@@ -1026,6 +1029,45 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }
         }.getOrDefault(MiniBluetoothHealth.UNKNOWN)
     }
+    fun genericDraftContext()=tab==MiniMobileTab.DIAGNOSTICS && !advanced &&
+        readBranch==MiniReadBranch.NETWORK && guidedPage==MiniGuidedPage.CHOICE
+    fun genericAdapterReady()=adapterKind==MiniAdapterKind.AUTOCOM && allowed() &&
+        currentHealth()==MiniBluetoothHealth.READY && selectedAdapterReady() &&
+        ownedLink.phase!=MiniSppPhase.CONNECTING && foreground && !busy &&
+        !journalExporting && !parameterRecording && !journalClearConfirm
+    fun discardGenericDraft(){
+        if(genericAdapterDraft==null)return
+        genericAdapterDraft=null;genericOpen=false;genericConfirm=false;j1939PilotConfirm=false
+        confirmedRoutes=emptyList();includeStoredPilot=false;includeParameterPilot=false
+        seriesChoice=null;extraMode=null;groupOnly=false;guidedReturnFromAdapter=false
+    }
+    fun returnGenericDraft(){
+        val draft=genericAdapterDraft?:return
+        if(!draft.canReturn(genericDraftContext() && step==MiniMobileStep.ADAPTER,genericAdapterReady(),true))return
+        genericAdapterDraft=null;guidedReturnFromAdapter=false
+        confirmedRoutes=draft.routes.toList();includeStoredPilot=draft.stored;includeParameterPilot=draft.parameters
+        seriesChoice=draft.series;extraMode=draft.extra;groupOnly=draft.groupOnly
+        genericOpen=true;genericConfirm=true;j1939PilotConfirm=true;step=MiniMobileStep.VEHICLE
+    }
+    LaunchedEffect(tab,step,guidedPage,readBranch,advanced,genericAdapterDraft){
+        if(genericAdapterDraft!=null && (!genericDraftContext() || step!=MiniMobileStep.ADAPTER))discardGenericDraft()
+    }
+    fun trailerDraftContext()=tab==MiniMobileTab.DIAGNOSTICS && !advanced &&
+        readBranch==MiniReadBranch.OEM && kind==VehicleKind.TRAILER && guidedPage==MiniGuidedPage.TRAILER
+    fun discardTrailerDraft(){
+        if(trailerAdapterDraft!=null)guidedReturnFromAdapter=false
+        trailerAdapterDraft=null;trailerReviewAction=null
+    }
+    fun returnTrailerDraft(){
+        val draft=trailerAdapterDraft?:return
+        val review=draft.review(trailerDraftContext() && step==MiniMobileStep.ADAPTER,genericAdapterReady(),true)?:return
+        trailerAdapterDraft=null;guidedReturnFromAdapter=false
+        trailerReviewAction=review;step=MiniMobileStep.VEHICLE
+    }
+    LaunchedEffect(tab,step,guidedPage,readBranch,kind,advanced,trailerAdapterDraft,trailerReviewAction){
+        if(!trailerDraftContext() || (trailerAdapterDraft!=null&&step!=MiniMobileStep.ADAPTER) ||
+            (trailerReviewAction!=null&&step!=MiniMobileStep.VEHICLE))discardTrailerDraft()
+    }
     fun cancelGuidedRead(message:String){
         if(guidedPendingRead==null)return
         guidedPendingRead=null;guidedExternalPrompt=false;guidedReadMessage=message
@@ -1061,6 +1103,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             if (allowed()) refresh() else {
                 devices = emptyList(); selected = null; status = "Доступ к Bluetooth не разрешён. Разрешите «Ближайшие устройства» в настройках приложения."
                 cancelGuidedRead("Bluetooth не разрешён. Повторите чтение.")
+                if(genericAdapterDraft!=null){discardGenericDraft();step=MiniMobileStep.VEHICLE}
+                if(trailerAdapterDraft!=null){discardTrailerDraft();step=MiniMobileStep.VEHICLE}
             }
         }
         guidedExternalPrompt=false
@@ -1108,6 +1152,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             if(diagnostic&&lastSelectedRead!=null)lastSelectedReport=lastReport
         }
         batchPrefix=""
+        if(reason=="CANCELLED" && genericAdapterDraft!=null){discardGenericDraft();step=MiniMobileStep.VEHICLE}
+        if(reason=="CANCELLED" && trailerAdapterDraft!=null){discardTrailerDraft();step=MiniMobileStep.VEHICLE}
     }
     fun disconnectLink(reason: String = "USER_DISCONNECTED"):Boolean {
         reconnect=MiniReconnectPolicy()
@@ -1343,7 +1389,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     }
                 }else if(selection!=null)lastSelectedReport=lastReport
                 if(!genericRead && scan.running && !busy)scan.running=false
-                if(mode=="link" && reply.outcome==MiniBenchOutcome.SPP_CONNECTED && tab==MiniMobileTab.DIAGNOSTICS && step==MiniMobileStep.ADAPTER){
+                if(mode=="link" && reply.outcome==MiniBenchOutcome.SPP_CONNECTED && tab==MiniMobileTab.DIAGNOSTICS && step==MiniMobileStep.ADAPTER && genericAdapterDraft==null && trailerAdapterDraft==null){
                     diagnosticArea=MiniDiagnosticArea.GENERAL
                     step=MiniMobileStep.VEHICLE
                 }
@@ -1354,6 +1400,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     }
     fun openGenericNetwork(fresh:Boolean=true){
         if(busy || scan.running || journalExporting || parameterRecording || journalClearConfirm || lastVehicleSaving)return
+        discardGenericDraft()
         if(fresh){
             genericScan=MiniScanState()
             genericReport=""
@@ -1410,7 +1457,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 if(benchState.phase!=MiniBenchPhase.RUNNING)benchState=benchState.begin()
                 benchState=benchState.complete(benchState.epoch,MiniAdapterKind.AUTOCOM,MiniBenchResult(MiniBenchOutcome.SPP_CONNECTED,s.message))
                 journalRevision++;reconnect=MiniReconnectPolicy()
-                if(tab==MiniMobileTab.DIAGNOSTICS&&step==MiniMobileStep.ADAPTER){diagnosticArea=MiniDiagnosticArea.GENERAL;step=MiniMobileStep.VEHICLE}
+                if(tab==MiniMobileTab.DIAGNOSTICS&&step==MiniMobileStep.ADAPTER&&genericAdapterDraft==null&&trailerAdapterDraft==null){diagnosticArea=MiniDiagnosticArea.GENERAL;step=MiniMobileStep.VEHICLE}
             }
             MiniSppPhase.FAILED -> {
                 selected=s.device;manualSelection=true;savedAddress=runCatching{s.device?.address}.getOrNull()
@@ -1457,7 +1504,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         else MiniMobileFlow.previous(step)?.let{step=it}
     }
     BackHandler(enabled = !busy && !parameterRecording && tab!=MiniMobileTab.HOME) {
-        if(tab==MiniMobileTab.DIAGNOSTICS&&step==MiniMobileStep.ADAPTER&&guidedReturnFromAdapter){
+        if(tab==MiniMobileTab.DIAGNOSTICS&&step==MiniMobileStep.ADAPTER&&genericAdapterDraft!=null){
+            discardGenericDraft();step=MiniMobileStep.VEHICLE
+        }else if(tab==MiniMobileTab.DIAGNOSTICS&&step==MiniMobileStep.ADAPTER&&trailerAdapterDraft!=null){
+            discardTrailerDraft();step=MiniMobileStep.VEHICLE
+        }else if(tab==MiniMobileTab.DIAGNOSTICS&&step==MiniMobileStep.ADAPTER&&guidedReturnFromAdapter){
             cancelGuidedRead("Подключение отменено. Запросы не отправлены.")
             step=MiniMobileStep.VEHICLE;guidedReturnFromAdapter=false
         }else if(tab!=MiniMobileTab.DIAGNOSTICS || step==MiniMobileStep.ADAPTER)tab=MiniMobileTab.HOME
@@ -1925,8 +1976,26 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 })
                 Text(listOfNotNull("DM1",if(includeStoredPilot)"DM2" else null,
                     if(includeParameterPilot) extraMode?.title ?: seriesChoice?.title ?: "Базовые параметры" else null).joinToString(" · "))
-                Button(modifier=Modifier.fillMaxWidth().heightIn(min=54.dp),enabled=MiniGenericJ1939.permitsExtra(extraMode,selectedRead,scaniaExtraOptIn && !genericConfirm) && (if(genericConfirm)MiniGenericJ1939.canStart(confirmedRoutes,seriesChoice!=null || extraMode!=null,selectedRead)
-                    else selectedOffer?.allows(confirmedRoutes,selectedVerified,seriesChoice!=null || extraMode!=null)==true),onClick = {
+                val genericRoutesAllowed=MiniGenericJ1939.permitsExtra(extraMode,selectedRead,false) &&
+                    MiniGenericJ1939.canStart(confirmedRoutes,seriesChoice!=null || extraMode!=null,selectedRead)
+                val genericAction=miniGenericStartAction(genericRoutesAllowed,genericAdapterReady(),genericDraftContext())
+                Button(modifier=Modifier.fillMaxWidth().heightIn(min=54.dp),enabled=if(genericConfirm)genericAction!=MiniGenericStartAction.BLOCKED else
+                    MiniGenericJ1939.permitsExtra(extraMode,selectedRead,scaniaExtraOptIn) &&
+                    selectedOffer?.allows(confirmedRoutes,selectedVerified,seriesChoice!=null || extraMode!=null)==true,onClick = {
+            if(genericConfirm){
+                val action=miniGenericStartAction(
+                    MiniGenericJ1939.permitsExtra(extraMode,selectedRead,false) &&
+                        MiniGenericJ1939.canStart(confirmedRoutes,seriesChoice!=null || extraMode!=null,selectedRead),
+                    genericAdapterReady(),genericDraftContext())
+                if(action==MiniGenericStartAction.BLOCKED)return@Button
+                if(action==MiniGenericStartAction.CONNECT){
+                    genericAdapterDraft=MiniGenericAdapterDraft(confirmedRoutes.toList(),includeStoredPilot,includeParameterPilot,seriesChoice,extraMode,groupOnly)
+                    j1939PilotConfirm=false;genericOpen=false;genericConfirm=false
+                    guidedReturnFromAdapter=true;step=MiniMobileStep.ADAPTER
+                    if(adapterKind==MiniAdapterKind.AUTOCOM && allowed())refresh()
+                    return@Button
+                }
+            }
             if(!MiniGenericJ1939.permitsExtra(extraMode,selectedRead,scaniaExtraOptIn && !genericConfirm))return@Button
             val single=seriesChoice!=null || extraMode!=null
             val selectedEvents=if(genericConfirm)emptyList() else {
@@ -1958,7 +2027,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     selectionEvents=if(generic)MiniGenericJ1939.events(routes) else selection?.journalEvents().orEmpty()+selectedEvents+listOfNotNull(MiniGenericJ1939.scaniaExtraEvent.takeIf{extraMode==ExtraSnapshot.SCANIA && scaniaExtraOptIn}),genericRead=generic)
             }
             groupOnly=false;extraMode=null
-        }) { Text("Начать поиск") }
+        }) { Text(if(genericConfirm && genericAction==MiniGenericStartAction.CONNECT)"Подключить адаптер" else "Начать поиск") }
         }
     }
     if(genericOpen && !j1939PilotConfirm)MiniScrollableDialog(MiniGenericJ1939.title,
@@ -2154,7 +2223,10 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                         },fontWeight=FontWeight.Medium)
                         if(sppOpened){
                              Text("Адаптер подключён",fontWeight=FontWeight.Medium)
-                             Button(onClick={step=MiniMobileStep.VEHICLE},modifier=Modifier.fillMaxWidth()){Text("Выбрать автомобиль")}
+                             Button(onClick={if(genericAdapterDraft!=null)returnGenericDraft() else if(trailerAdapterDraft!=null)returnTrailerDraft() else step=MiniMobileStep.VEHICLE},
+                                 enabled=(genericAdapterDraft==null&&trailerAdapterDraft==null)||genericAdapterReady(),modifier=Modifier.fillMaxWidth()){
+                                 Text(if(genericAdapterDraft!=null)"К маршрутам SAE" else if(trailerAdapterDraft!=null)"К прицепу" else "Выбрать автомобиль")
+                             }
                              OutlinedButton(onClick={disconnectLink()},modifier=Modifier.fillMaxWidth()){Text("Отключить адаптер")}
                          }else if(selected!=null && bluetoothHealth==MiniBluetoothHealth.READY && allowed()){
                             if(selectedAdapterReady()){
@@ -2199,7 +2271,19 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 }
             }
         }
-        if(!sppOpened) OutlinedButton(onClick={step=MiniMobileStep.VEHICLE},enabled=!busy&&!journalExporting,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Выбрать машину")}
+        if(!sppOpened) OutlinedButton(onClick={if(genericAdapterDraft!=null)returnGenericDraft() else if(trailerAdapterDraft!=null)returnTrailerDraft() else step=MiniMobileStep.VEHICLE},
+            enabled=!busy&&!journalExporting&&((genericAdapterDraft==null&&trailerAdapterDraft==null)||genericAdapterReady()),
+            modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){
+            Text(if(genericAdapterDraft!=null)"К маршрутам SAE" else if(trailerAdapterDraft!=null)"К прицепу" else "Выбрать машину")
+        }
+        if(genericAdapterDraft!=null){
+            Text("Маршруты сохранены для повторного подтверждения. Запросы ЭБУ не отправлены.")
+            TextButton(onClick={discardGenericDraft();step=MiniMobileStep.VEHICLE},enabled=!busy){Text("Отменить чтение SAE")}
+        }
+        if(trailerAdapterDraft!=null){
+            Text("Выбранный блок прицепа сохранён. Запросы ЭБУ не отправлены.")
+            TextButton(onClick={discardTrailerDraft();step=MiniMobileStep.VEHICLE},enabled=!busy){Text("Отменить чтение прицепа")}
+        }
         Text("Подключение адаптера не означает связь с ЭБУ.",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if(tab==MiniMobileTab.HISTORY){
@@ -2656,7 +2740,13 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 details={guidedPage=MiniGuidedPage.DETAILS},result={guidedResultFromMore=true;guidedPage=MiniGuidedPage.RESULT},
                 onAddress={profile->if(truck!=null){openMachine(false);startBlock(truck,MiniBlockChoice(profile.catalogSystem,profile))}},
                 onScania={address->readOrSpecify(address)},
-                blockedTrailer={mode->blockedTrailer("Проверьте выбранный Autocom и Bluetooth.",mode)},
+                connectTrailer={action->
+                    if(navigationReady && foreground && trailerDraftContext() && !scanReady){
+                        trailerReviewAction=null;trailerAdapterDraft=MiniTrailerAdapterDraft(action)
+                        guidedReturnFromAdapter=true;step=MiniMobileStep.ADAPTER
+                        if(adapterKind==MiniAdapterKind.AUTOCOM && allowed())refresh()
+                    }
+                },
                 readTrailer={action->
                     if(navigationReady&&scanReady){
                         if((sppOpened || MiniSppSessionOwner.state.value.phase==MiniSppPhase.CONNECTED) && !disconnectLink())
@@ -2664,7 +2754,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                         else runProbe(action.mode,selectionEvents=listOf(if(action.mode=="wabcoTebs")"WABCO_ISO7638_CONFIRMED" else "KNORR_ISO7638_CONFIRMED")+
                             listOfNotNull(if(action.info)"KNORR_IDENTIFY_ONLY" else null))
                     }
-                },cancel={cancelProbe()}){
+                },cancel={cancelProbe()},trailerReview=trailerReviewAction,clearTrailerReview={trailerReviewAction=null}){
                 if(exactResult && readBranch==MiniReadBranch.NETWORK && miniSelectedNetworkSnapshotVisible(truck,liveVehicle,
                     vehicleAlias,liveVehicleAlias,readBranch,lastReadBranch,lastSelectedLiveSession,liveSessionId,
                     lastGenericRead,snapshots.isNotEmpty()||liveBatches.isNotEmpty(),exactScope=true))

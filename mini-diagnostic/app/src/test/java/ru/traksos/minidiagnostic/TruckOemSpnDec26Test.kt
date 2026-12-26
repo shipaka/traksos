@@ -12,7 +12,7 @@ class TruckOemSpnDec26Test {
         assertEquals(35,added.size)
         val rows=TruckOemSpnReference.entries.filter{it.spn in added}
         assertEquals(added,rows.map{it.spn}.toSet())
-        assertEquals(801,(1..524286).count{TruckStandardReference.spn(it)!=null})
+        assertEquals(810,(1..524286).count{TruckStandardReference.spn(it)!=null})
         for(row in rows){
             assertEquals(row,TruckSpnExtension.find(row.spn))
             assertEquals(row.label,TruckStandardReference.spn(row.spn))

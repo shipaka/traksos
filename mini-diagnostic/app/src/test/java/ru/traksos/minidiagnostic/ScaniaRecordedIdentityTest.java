@@ -30,6 +30,18 @@ public class ScaniaRecordedIdentityTest {
         check("1E","CUV 1.00",packet(130,24,"Hella",91,"CUV 1.00"));
         check("27","COO7x",packet(161,52,"Scania CV AB",119,"COO7x"));
     }
+    @Test public void fieldG2011DisplaysOnlyFixedObservedMarkers() {
+        check("00","DC13103 PDE",packet(376,121,"EMS S6",129,"DC13103",179,"PDE",360,"DC13103"));
+        check("27","COO7x",packet(154,52,"Scania CV AB",119,"COO7x"));
+        assertEquals("base",ScaniaRecordedIdentity.label("00",
+                packet(376,121,"EMS S6",129,"DC13103",179,"PDE",360,"DC13104"),"base"));
+        assertEquals("base",ScaniaRecordedIdentity.label("00",
+                packet(376,121,"EMS S6",129,"DC13103",179,"HPI",360,"DC13103"),"base"));
+        assertEquals("base",ScaniaRecordedIdentity.label("00",
+                packet(376,121,"OTHER",129,"DC13103",179,"PDE",360,"DC13103"),"base"));
+        assertEquals("base",ScaniaRecordedIdentity.label("27",
+                packet(154,52,"Scania CV AB",119,"COO8x"),"base"));
+    }
     @Test public void fieldAccIdentityRequiresExactAddressLengthAndBoundary() {
         String exact=packet(117,92," ACC ");
         assertTrue(ScaniaRecordedIdentity.acc("19",exact));
