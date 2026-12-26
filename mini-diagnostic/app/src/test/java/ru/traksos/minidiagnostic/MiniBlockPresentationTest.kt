@@ -201,4 +201,47 @@ class MiniBlockPresentationTest {
             assertEquals("Отключение не подтверждено",miniBlockLinkText(ui.copy(transportBlocked=true)))
         }
     }
+
+    @Test fun failedNetworkReadWarnsEvenIfOneEcuReturnedACompleteList(){
+        val e=MiniScanBlock("CAN/0","Двигатель",emptyList(),true,activeResult="нет",storedResult="нет")
+        val response=MiniBenchResult(MiniBenchOutcome.FAILED,"",blocks=listOf(e))
+        val one=MiniSelectedBlockView(11L).finish(response)
+        assertTrue(one.notice.contains("не завершён"))
+        assertTrue(one.rows.single().listRead)
+        val disconnected=one.finish(response.copy(transportIssue=true,journalIssue=true))
+        assertTrue(disconnected.notice.contains("журнал"))
+        assertFalse(disconnected.rows.single().listRead)
+        assertNotEquals("нет",disconnected.rows.single().activeResult)
+        assertNotEquals("нет",disconnected.rows.single().storedResult)
+        assertEquals("3",e.copy(activeResult="3").interruptedList().activeResult)
+        val incomplete=miniBlockBoard(listOf(e,e.copy(id="CAN/1",complete=false)),emptyList(),null,false,false)
+        assertEquals(2,incomplete.total)
+        assertEquals(1,incomplete.read)
+    }
+
+    @Test fun explicitRefusalIsNotReplacedByOldCleanList(){
+        val scan=MiniScanState()
+        scan.rows=listOf(MiniScanBlock("S6_00","Двигатель",emptyList(),true))
+        scan.beginScania("00")
+        val refusal=MiniScanBlock("S6_00","ЭБУ 00 · отказ открытия",emptyList(),false)
+        scan.accept(MiniBenchResult(MiniBenchOutcome.FAILED,"",blocks=listOf(refusal)),null)
+        assertFalse(scan.showingPrevious)
+        assertEquals(MiniBlockPhase.REFUSED,miniBlockPhase(scan.rows.single(),false,false))
+    }
+
+    @Test fun addressedResultBelongsOnlyToSameVehicleAndOemIndex(){
+        val brand=TruckCatalog.candidates.single{it.maker=="Mercedes-Benz"}
+        val truck=MiniSelectedRead.truck(VehicleKind.TRUCK,brand,"Actros MP3",2013,null)!!
+        val scan=MiniScanState()
+        val profile=truck.addressedProfiles().first()
+        scan.begin(profile,false)
+        val attempt=truck.forSystem(profile.catalogSystem)
+        val oem=MiniReadBranch.OEM
+        assertTrue(scan.sameOemBlock(truck,attempt,"1","1",oem,oem,false))
+        assertFalse(scan.sameOemBlock(truck,attempt,"2","1",oem,oem,false))
+        assertFalse(scan.sameOemBlock(truck,attempt,"1","1",oem,MiniReadBranch.NETWORK,false))
+        assertFalse(scan.sameOemBlock(truck,attempt,"1","1",oem,oem,true))
+        scan.blockPlan=emptyList()
+        assertFalse(scan.sameOemBlock(truck,attempt,"1","1",oem,oem,false))
+    }
 }

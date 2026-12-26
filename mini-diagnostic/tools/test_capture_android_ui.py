@@ -780,6 +780,56 @@ class ScanPreviewContractTests(unittest.TestCase):
                           bounds=f"[52,{160+100*i}][898,{250+100*i}]")
         return root, ET.tostring(root)
 
+    def fixture(self, *rows, detail=False, marker=ui.SCAN_PREVIEW_MARKER):
+        labels = () if detail else ("Scania · G · 2011", "Не подключён", "Частичное чтение",
+                                   "Ответили", "8", "Прочитано", "8 / 27", "Кодов", "39",
+                                   "Все 27", "С кодами 7", "Без ответа 19")
+        root, _ = self.frame(*labels, *rows, marker=marker)
+        for node in root.iter("node"):
+            if node.get("text") in ("Без ответа 19", "С кодами 7", "Двигатель EMS S6", "К списку блоков"):
+                node.attrib.update(clickable="true", enabled="true")
+        return root, ET.tostring(root)
+
+    def test_normal_preview_filters_missing_then_codes_and_opens_local_detail(self):
+        overview = self.fixture("Двигатель EMS S6", "Ответил · есть коды")
+        missing = self.fixture("Нет данных ЭБУ", "По каталогу · 03")
+        detail = self.fixture("К списку блоков", "Двигатель EMS S6", "Демо-код 1000", detail=True)
+        frames = [overview, overview, missing, missing, overview, detail]
+        with patch.object(ui, "wait_for", side_effect=frames), TemporaryDirectory() as work, \
+                patch.object(ui, "adb", return_value=b"\x89PNG\r\n\x1a\n") as adb:
+            output = Path(work)
+            self.assertEqual(ui.capture_scan_preview(output, "demo", check_filters=True),
+                             ["demo", "demo-missing", "demo-engine"])
+            for name, frame in zip(("demo", "demo-missing", "demo-engine"), (overview, missing, detail)):
+                self.assertEqual((output / (name + ".xml")).read_bytes(), frame[1])
+                self.assertTrue((output / (name + ".png")).is_file())
+        self.assertEqual([c.args for c in adb.call_args_list if c.args[:2] == ("shell", "input")], [
+            ("shell", "input", "tap", "475", "1305"),
+            ("shell", "input", "tap", "475", "1205"),
+            ("shell", "input", "tap", "475", "1405")])
+
+    def test_preview_never_taps_a_stale_ambiguous_disabled_or_foreign_target(self):
+        engine = "Двигатель EMS S6"
+        disabled = self.fixture(engine)
+        disabled[0].find(".//node[@text='Без ответа 19']").set("enabled", "false")
+        overlay = self.fixture(engine)
+        ET.SubElement(overlay[0], "node", package="foreign")
+        for frame in (disabled, overlay, self.fixture(engine, marker=""), self.fixture(engine, "Без ответа 19"),
+                      self.fixture("Нет данных ЭБУ"), self.fixture(engine, "Начать чтение")):
+            with patch.object(ui, "wait_for", return_value=frame), patch.object(ui, "adb") as adb:
+                with self.assertRaises(RuntimeError):
+                    ui.tap_scan_preview("Без ответа 19", engine)
+                adb.assert_not_called()
+
+    def test_preview_no_second_tap_after_lost_demo_marker(self):
+        frames = [self.fixture("Двигатель EMS S6"), self.fixture("Нет данных ЭБУ"),
+                  self.fixture("Нет данных ЭБУ", marker="")]
+        with patch.object(ui, "wait_for", side_effect=frames), patch.object(ui, "save"), \
+                patch.object(ui, "adb") as adb:
+            with self.assertRaisesRegex(RuntimeError, "demo marker"):
+                ui.capture_scan_preview_filters(None, "demo")
+        self.assertEqual(adb.call_count, 1)
+
     def test_preview_uses_debug_flag_and_saves_both_frames_across_fold(self):
         header = self.frame("Scania · G · 2011", "Не подключён", "Частичное чтение", "Ответили", "8",
                             "Прочитано", "8 / 27", "Кодов", "39")

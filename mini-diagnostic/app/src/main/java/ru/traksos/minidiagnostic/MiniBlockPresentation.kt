@@ -24,7 +24,7 @@ internal enum class MiniBlockFilter(val label:String) {
 }
 internal data class MiniBlockBoard(
     val items:List<MiniBlockItem>, val answered:Int, val read:Int, val codes:Int,
-    val title:String, val plannedCount:Int, val current:String?
+    val title:String, val plannedCount:Int, val current:String?, val previous:Boolean, val total:Int
 )
 
 internal fun miniBlockPhase(row:MiniScanBlock?, active:Boolean, reading:Boolean):MiniBlockPhase=when{
@@ -76,7 +76,7 @@ internal fun miniBlockBoard(
         .thenByDescending{it.hasCodes}.thenByDescending{it.block?.responded==true}
         .thenBy{it.block==null})
     return MiniBlockBoard(sorted,answered,read,codes,title,plan.keys.count{it !in oldIds || previous},
-        all.firstOrNull{it.id==active && !it.earlier}?.title)
+        all.firstOrNull{it.id==active && !it.earlier}?.title,previous,counted.size)
 }
 
 internal fun miniBlockLinkText(ui:MiniConnectionUi?):String=when{
@@ -95,11 +95,26 @@ internal fun miniBlockLinkText(ui:MiniConnectionUi?):String=when{
 
 internal fun miniScaniaPlan()=ScaniaS6.addresses().map{"S6_"+it to ScaniaS6.candidateTitle(it)}
 
+/** Never let an interrupted session imply a confirmed negative DM1 or DM2. */
+internal fun MiniScanBlock.interruptedList():MiniScanBlock {
+    fun uncertain(value:String?)=if(value=="нет")"результат не подтверждён" else value
+    return copy(complete=false,activeResult=uncertain(activeResult),storedResult=uncertain(storedResult))
+}
+
 /** Read-only projection for a selected SAE attempt that has a separate confirmation screen. */
-internal data class MiniSelectedBlockView(val session:Long,val rows:List<MiniScanBlock> = emptyList(),val previous:Boolean=false){
+internal data class MiniSelectedBlockView(val session:Long,val rows:List<MiniScanBlock> = emptyList(),val previous:Boolean=false,val notice:String=""){
     fun merge(incoming:List<MiniScanBlock>,transportIssue:Boolean=false):MiniSelectedBlockView {
         val next=(rows+incoming).associateBy{it.id}.values.toList()
-        return copy(rows=if(transportIssue)next.map{it.copy(complete=false)} else next)
+        return copy(rows=if(transportIssue)next.map{it.interruptedList()} else next,
+            notice=if(transportIssue)"Связь прервана. Списки ошибок не подтверждены." else notice)
+    }
+    fun finish(reply:MiniBenchResult):MiniSelectedBlockView {
+        val result=merge(reply.blocks,reply.transportIssue)
+        return result.copy(notice=buildList{
+            if(reply.transportIssue)add(result.notice)
+            else if(reply.outcome!=MiniBenchOutcome.SPP_CONNECTED)add("Опрос не завершён. Показаны полученные ответы.")
+            if(reply.journalIssue)add("Не удалось сохранить журнал полностью.")
+        }.joinToString(" "))
     }
     fun visible(exact:Boolean,selectedSession:Long?,liveSession:Long):List<MiniScanBlock> =
         if(exact && session>0 && session==selectedSession && session==liveSession)rows else emptyList()

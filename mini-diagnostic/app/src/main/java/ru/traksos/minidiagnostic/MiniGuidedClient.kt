@@ -497,7 +497,7 @@ internal fun MiniGuidedTrailerDialog(available:Boolean,scanReady:Boolean,adapter
     }
 }
 @Composable
-internal fun MiniGuidedResultDialog(vehicle:MiniSelectedRead,busy:Boolean,status:String,report:String,
+internal fun MiniGuidedResultDialog(vehicle:MiniSelectedRead,branch:MiniReadBranch,busy:Boolean,status:String,report:String,
     close:()->Unit,cancel:()->Unit,results:MiniBlockSnapshot?,parameters:@Composable ()->Unit){
     var focus by remember(vehicle,busy){mutableStateOf<String?>(null)}
     var showReport by remember(vehicle,report){mutableStateOf(false)}
@@ -508,16 +508,15 @@ internal fun MiniGuidedResultDialog(vehicle:MiniSelectedRead,busy:Boolean,status
             MiniBlockLink(LocalMiniConnectionUi.current)
             val item=miniBlockBoard(results.rows,results.plan,null,false,results.previous,oldIds=results.oldIds)
                 .items.first{it.id==block.id}
-            Text(item.title,style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
-            Text(block.readSourceLabel(),style=MaterialTheme.typography.bodySmall)
-            MiniBlockStatus(item)
+            Text(vehicle.label,style=MaterialTheme.typography.titleMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+            MiniBlockDetail(item)
             MiniBlockCodes(block)
         }
         return
     }
     MiniScrollableDialog("Результат чтения",close,canClose=!busy,showConnection=false){
         MiniBlockLink(LocalMiniConnectionUi.current)
-        Text(vehicle.label,style=MaterialTheme.typography.titleSmall)
+        MiniBlockVehicle(vehicle.label,branch.title)
         if(busy){
             Text(status)
             if(results==null)LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -563,7 +562,7 @@ internal fun MiniGuidedClientFlow(page:MiniGuidedPage,branch:MiniReadBranch,vehi
             MiniGuidedBlocksDialog(vehicle,blockReady,back,onAddress,onScania,resultBlocks)
         MiniGuidedPage.TRAILER->MiniGuidedTrailerDialog(enabled,linkReady,adapterKey,trailerBusy,trailerStatus,trailerReport,
             back,details,connect,connectTrailer,readTrailer,cancel,trailerReview,clearTrailerReview)
-        MiniGuidedPage.RESULT->if(vehicle!=null)MiniGuidedResultDialog(vehicle,resultBusy,resultStatus,resultReport,back,cancel,resultBlocks,parameters)
+        MiniGuidedPage.RESULT->if(vehicle!=null)MiniGuidedResultDialog(vehicle,branch,resultBusy,resultStatus,resultReport,back,cancel,resultBlocks,parameters)
         MiniGuidedPage.DETAILS->Unit
     }
 }

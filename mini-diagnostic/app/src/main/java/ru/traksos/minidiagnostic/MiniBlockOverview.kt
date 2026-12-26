@@ -13,6 +13,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
@@ -24,6 +29,107 @@ import androidx.compose.ui.unit.dp
 
 private val blockGreen=Color(0xFF76DDB2)
 private val blockAmber=Color(0xFFFFC374)
+
+/** A small, unbranded cab outline. Text has its own area even at large font sizes. */
+@Composable
+internal fun MiniBlockVehicle(vehicle:String,mode:String){
+    val scheme=MaterialTheme.colorScheme
+    BoxWithConstraints(Modifier.fillMaxWidth()){
+        val compact=maxWidth.value/LocalDensity.current.fontScale<265f
+        Row(Modifier.fillMaxWidth().heightIn(min=58.dp),verticalAlignment=Alignment.CenterVertically,
+            horizontalArrangement=Arrangement.spacedBy(10.dp)){
+            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){
+                Text(vehicle,Modifier.semantics{heading()},style=if(compact)MaterialTheme.typography.titleLarge
+                    else MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold)
+                Text(mode,style=MaterialTheme.typography.labelLarge,color=scheme.onSurfaceVariant)
+            }
+            if(!compact)Canvas(Modifier.size(92.dp,58.dp)){
+                val ink=scheme.onSurfaceVariant
+                val accent=scheme.primary
+                val unit=size.width/126f
+                val glass=scheme.surfaceVariant
+                val thin=Stroke(width=1.6f*unit,cap=StrokeCap.Round,join=StrokeJoin.Round)
+                fun line(color:Color,vararg xy:Int,fill:Color?=null){
+                    val p=Path().apply{
+                        moveTo(xy[0]*unit,xy[1]*unit)
+                        for(i in 2 until xy.size step 2)lineTo(xy[i]*unit,xy[i+1]*unit)
+                    }
+                    if(fill!=null)drawPath(p,fill)
+                    drawPath(p,color,style=thin)
+                }
+                line(ink.copy(alpha=.28f),3,73,125,73)
+                line(ink,48,54,118,54,118,61,44,61,fill=glass)
+                line(ink,70,53,70,41,90,41,90,53)
+                line(accent,95,49,116,49)
+                line(ink,7,60,7,32,12,15,20,7,52,4,66,10,66,55,58,56,40,65,10,65,7,60,fill=glass)
+                line(ink,12,15,43,14,52,4)
+                line(ink,43,14,40,35,40,64)
+                line(ink,14,20,38,19,36,34,10,34,14,20,fill=scheme.background)
+                line(ink,47,19,59,17,59,31,45,34,47,19,fill=scheme.background)
+                line(ink,45,38,59,35,59,45)
+                line(accent,10,40,36,40)
+                line(ink,13,45,33,45,31,52,15,52,13,45,fill=scheme.background)
+                line(accent,8,56,16,56,18,59,8,59)
+                line(accent,38,56,30,56,28,59,38,59)
+                line(ink,7,28,3,28,3,36)
+                line(ink,41,27,45,27,45,35)
+                line(ink,43,56,47,50,59,50,65,56)
+                for(x in listOf(53,92,111)){
+                    val center=Offset(x*unit,63f*unit)
+                    drawCircle(scheme.background,9f*unit,center)
+                    drawCircle(ink,9f*unit,center,style=thin)
+                    drawCircle(accent,4f*unit,center,style=thin)
+                }
+            }
+        }
+    }
+}
+
+/** Each short mark represents one known address, not a percent of vehicle health. */
+@Composable
+private fun BlockReadStrip(board:MiniBlockBoard){
+    val scheme=MaterialTheme.colorScheme
+    val slots=board.items.filter{!it.earlier}
+    if(slots.size !in 2..40 || board.plannedCount!=slots.size)return
+    Canvas(Modifier.fillMaxWidth().height(5.dp)){
+        val gap=2.dp.toPx()
+        val w=(size.width-gap*(slots.size-1))/slots.size
+        if(w<=0f)return@Canvas
+        slots.forEachIndexed{i,item->
+            val color=when{
+                item.block?.listRead==true -> blockGreen
+                item.phase==MiniBlockPhase.READING -> scheme.primary
+                item.phase==MiniBlockPhase.INCOMPLETE || item.phase==MiniBlockPhase.REFUSED -> blockAmber
+                else -> scheme.outlineVariant
+            }
+            drawRoundRect(color,Offset((w+gap)*i,0f),Size(w,size.height),CornerRadius(1.5.dp.toPx()))
+        }
+    }
+}
+
+@Composable
+internal fun MiniBlockDetail(item:MiniBlockItem){
+    val row=item.block
+    val scheme=MaterialTheme.colorScheme
+    Surface(color=scheme.surface,shape=RoundedCornerShape(18.dp),modifier=Modifier.fillMaxWidth(),
+        border=BorderStroke(1.dp,scheme.outlineVariant)){
+        Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(7.dp)){
+            if(row!=null)Text(if(item.catalog)"По каталогу · "+row.readSourceLabel() else row.readSourceLabel(),
+                style=MaterialTheme.typography.labelMedium,color=scheme.onSurfaceVariant)
+            Text(item.title,Modifier.semantics{heading()},style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
+            MiniBlockStatus(item)
+            if(row!=null && row.codes.isNotEmpty()){
+                HorizontalDivider(color=scheme.outlineVariant)
+                Text("Кодов · "+row.codes.size,style=MaterialTheme.typography.titleMedium,
+                    fontWeight=FontWeight.Bold,color=scheme.primary)
+                if(row.id.startsWith("S6_"))Text("По этой записи нельзя определить, какие ошибки активны.",
+                    style=MaterialTheme.typography.bodyMedium,color=scheme.onSurfaceVariant)
+            }
+            if(item.noAnswer)Text("Состояние блока неизвестно. Проверьте подключение и комплектацию машины.",
+                style=MaterialTheme.typography.bodyMedium,color=scheme.onSurfaceVariant)
+        }
+    }
+}
 
 @Composable
 internal fun MiniBlockLink(ui:MiniConnectionUi?,summaryOnly:Boolean=false,onDetails:(()->Unit)?=null){
@@ -38,7 +144,8 @@ internal fun MiniBlockLink(ui:MiniConnectionUi?,summaryOnly:Boolean=false,onDeta
         else -> scheme.onSurfaceVariant
     }
     val action=if(onDetails==null)Modifier else Modifier.clickable(onClickLabel="Состояние соединения",onClick=onDetails)
-    Surface(color=scheme.surface,modifier=Modifier.fillMaxWidth()){
+    Surface(color=scheme.surface,modifier=Modifier.fillMaxWidth(),
+        shape=if(onDetails==null)RoundedCornerShape(14.dp) else RoundedCornerShape(0.dp)){
         Column(Modifier.fillMaxWidth().then(action).padding(horizontal=16.dp,vertical=10.dp)){
             Row(Modifier.fillMaxWidth().heightIn(min=32.dp),horizontalArrangement=Arrangement.spacedBy(10.dp),
                 verticalAlignment=Alignment.CenterVertically){
@@ -78,13 +185,14 @@ internal fun MiniBlockLink(ui:MiniConnectionUi?,summaryOnly:Boolean=false,onDeta
 private fun BlockTotals(board:MiniBlockBoard,reading:Boolean){
     val scheme=MaterialTheme.colorScheme
     val accent=when{
+        board.previous -> scheme.onSurfaceVariant
         reading -> scheme.primary
-        board.read==0 || board.read<board.plannedCount -> blockAmber
-        else -> scheme.onSurface
+        board.read==0 || board.read<board.total -> blockAmber
+        else -> blockGreen
     }
     Surface(shape=RoundedCornerShape(18.dp),color=scheme.surface,border=BorderStroke(1.dp,scheme.outlineVariant),
         modifier=Modifier.fillMaxWidth()){
-        Column(Modifier.background(Brush.horizontalGradient(listOf(scheme.primary.copy(alpha=.055f),Color.Transparent)))
+        Column(Modifier.background(Brush.horizontalGradient(listOf(accent.copy(alpha=.095f),Color.Transparent)))
             .padding(14.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
             Text(board.title,Modifier.semantics{heading()},style=MaterialTheme.typography.titleMedium,
                 fontWeight=FontWeight.Bold,color=accent)
@@ -92,6 +200,7 @@ private fun BlockTotals(board:MiniBlockBoard,reading:Boolean){
                 LinearProgressIndicator(modifier=Modifier.fillMaxWidth())
                 board.current?.let{Text(it,style=MaterialTheme.typography.bodyMedium)}
             }
+            BlockReadStrip(board)
             val total=if(board.plannedCount>0)" / "+board.plannedCount else ""
             val values=listOf("Ответили" to board.answered.toString(),"Прочитано" to
                 (board.read.toString()+total),"Кодов" to (if(board.read==0 && board.codes==0)"—" else board.codes.toString()))
@@ -110,8 +219,12 @@ private fun BlockTotals(board:MiniBlockBoard,reading:Boolean){
                         if(i>0)Box(Modifier.width(1.dp).height(36.dp).background(scheme.outlineVariant))
                         Column(Modifier.weight(if(i==1)1.3f else 1f).semantics(mergeDescendants=true){},
                             horizontalAlignment=Alignment.CenterHorizontally){
-                            Text(value,style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold,
-                                color=if(i==2 && board.codes>0)scheme.primary else scheme.onSurface)
+                            Text(value,style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold,
+                                color=when{
+                                    i==2 && board.codes>0 -> scheme.primary
+                                    i==1 && board.read>0 -> blockGreen
+                                    else -> scheme.onSurface
+                                })
                             Text(label,style=MaterialTheme.typography.labelMedium,color=scheme.onSurfaceVariant)
                         }
                     }
@@ -164,7 +277,8 @@ private fun MiniBlockLine(item:MiniBlockItem,select:((String)->Unit)?){
         Row(Modifier.fillMaxWidth().then(access).heightIn(min=68.dp).padding(horizontal=12.dp,vertical=11.dp),
             verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
             val id=item.id.removePrefix("S6_").substringAfter('/')
-            if(id.length<=4 && LocalDensity.current.fontScale<=1.28f){
+            val showId=id.length<=4 && LocalDensity.current.fontScale<=1.28f
+            if(showId){
                 Box(Modifier.background(scheme.surfaceVariant,RoundedCornerShape(9.dp))
                     .widthIn(min=36.dp).heightIn(min=36.dp).padding(5.dp),contentAlignment=Alignment.Center){
                     Text(id,style=MaterialTheme.typography.labelLarge,fontFamily=FontFamily.Monospace,
@@ -174,7 +288,7 @@ private fun MiniBlockLine(item:MiniBlockItem,select:((String)->Unit)?){
             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){
                 Text(item.title,style=MaterialTheme.typography.titleSmall,fontWeight=FontWeight.SemiBold)
                 val hint=when{
-                    item.catalog -> "По каталогу · "+id
+                    item.catalog -> if(showId)"По каталогу" else "По каталогу · "+id
                     block?.networkSystem!=null -> block.readSourceLabel()
                     id.length>4 || LocalDensity.current.fontScale>1.28f -> block?.readSourceLabel()
                     else -> null
@@ -185,9 +299,12 @@ private fun MiniBlockLine(item:MiniBlockItem,select:((String)->Unit)?){
                     Text(MiniScaniaFaultReference.ambiguityTitle,style=MaterialTheme.typography.labelMedium,color=blockAmber)
             }
             if(item.hasCodes && block!=null){
-                Text(block.codes.size.toString(),modifier=Modifier.background(scheme.primaryContainer,RoundedCornerShape(9.dp))
-                    .padding(horizontal=10.dp,vertical=5.dp).semantics{contentDescription="Кодов: "+block.codes.size},
-                    style=MaterialTheme.typography.titleMedium,color=scheme.onPrimaryContainer,fontWeight=FontWeight.Bold)
+                Box(Modifier.background(scheme.primaryContainer,RoundedCornerShape(10.dp))
+                    .widthIn(min=36.dp).heightIn(min=36.dp).padding(horizontal=7.dp,vertical=4.dp),
+                    contentAlignment=Alignment.Center){
+                    Text(block.codes.size.toString(),Modifier.semantics{contentDescription="Кодов: "+block.codes.size},
+                        style=MaterialTheme.typography.titleMedium,color=scheme.onPrimaryContainer,fontWeight=FontWeight.Bold)
+                }
             }
             if(select!=null && block!=null)Text("›",color=scheme.onSurfaceVariant,style=MaterialTheme.typography.titleLarge)
         }
@@ -254,19 +371,21 @@ internal fun MiniBlockCodes(row:MiniScanBlock){
             val display=miniOemCodeDisplay(code,row.oemReference).lines()
             val bytes=display.filter{it.startsWith("Запись HEX ") || it.startsWith("GM · запись HEX ")}
             val ambiguous=MiniScaniaFaultReference.ambiguous(row.oemReference,code)
-            OutlinedCard(Modifier.fillMaxWidth()){
-                Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(7.dp)){
+            Surface(Modifier.fillMaxWidth(),color=scheme.surface,shape=RoundedCornerShape(14.dp),
+                border=BorderStroke(1.dp,if(ambiguous)blockAmber else scheme.outlineVariant)){
+                Column(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
                     if(ambiguous)Text(MiniScaniaFaultReference.ambiguityTitle,color=blockAmber,fontWeight=FontWeight.Bold)
                     SelectionContainer{
                         Column(verticalArrangement=Arrangement.spacedBy(6.dp)){
                             Text(display.first(),style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold,color=scheme.primary)
                             val text=display.drop(1).filterNot{it in bytes || (ambiguous && it==MiniScaniaFaultReference.ambiguityTitle)}.joinToString("\n")
-                            if(text.isNotBlank())Text(text,style=MaterialTheme.typography.bodyMedium)
+                            if(text.isNotBlank())Text(text,style=MaterialTheme.typography.bodyMedium,
+                                color=if(text=="Расшифровка отсутствует")scheme.onSurfaceVariant else scheme.onSurface)
                             if(raw)Text(bytes.joinToString("\n"),style=MaterialTheme.typography.bodySmall,fontFamily=FontFamily.Monospace)
                         }
                     }
-                    if(bytes.isNotEmpty())TextButton(onClick={raw=!raw}){
-                        Text(if(raw)"Скрыть запись" else "Исходная запись")
+                    if(bytes.isNotEmpty())TextButton(onClick={raw=!raw},contentPadding=PaddingValues(horizontal=0.dp,vertical=8.dp)){
+                        Text(if(raw)"Скрыть запись" else "Исходная запись",color=scheme.onSurfaceVariant)
                     }
                 }
             }

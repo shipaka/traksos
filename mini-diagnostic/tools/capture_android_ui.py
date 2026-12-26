@@ -948,7 +948,49 @@ def scan_preview_labels(root):
     return " ".join(" ".join((node.get("text", ""), node.get("content-desc", ""))) for node in nodes)
 
 
-def capture_scan_preview(output, stem):
+def tap_scan_preview(label, expected, *, forbidden=()):
+    """Revalidate the offline fixture and the particular control on every tap."""
+    controls = ("Все 27", "Без ответа 19", "С кодами 7")
+    engine = "Двигатель EMS S6"
+    if label not in (controls[1], controls[2], engine):
+        raise RuntimeError("Unknown demo control")
+    required = ("Не подключён", "Частичное чтение", *controls, expected)
+    root, _ = wait_for(SCAN_PREVIEW_MARKER, *required)
+    visible = scan_preview_labels(root)
+    if (any(node.get("package") != PACKAGE for node in root.findall("node"))
+            or not all(word in visible for word in required)
+            or any(word in visible for word in forbidden)):
+        raise RuntimeError("Unexpected Mini demo screen")
+    pos = exact_action_point(root, label)
+    if not pos or exact_clickable_enabled(root, label) is not True:
+        raise RuntimeError(f"No unique enabled demo control: {label}")
+    adb("shell", "input", "tap", str(pos[0]), str(pos[1]))
+
+
+def capture_scan_preview_filters(output, stem):
+    engine = "Двигатель EMS S6"
+    missing = "Нет данных ЭБУ"
+    tap_scan_preview("Без ответа 19", engine)
+    frame = wait_for(SCAN_PREVIEW_MARKER, missing, "С кодами 7")
+    if missing not in scan_preview_labels(frame[0]):
+        raise RuntimeError("No visible unanswered ECU in Mini demo")
+    screens = [save(output, stem + "-missing", SCAN_PREVIEW_MARKER, missing,
+                    forbidden=SCAN_PREVIEW_FORBIDDEN + (engine, "Ответил · есть коды"),
+                    reveal_contract=lambda: frame)]
+    tap_scan_preview("С кодами 7", missing, forbidden=(engine,))
+    tap_scan_preview(engine, engine, forbidden=(missing,))
+    detail = ("К списку блоков", engine, "Демо-код 1000")
+    frame = wait_for(SCAN_PREVIEW_MARKER, *detail)
+    visible = scan_preview_labels(frame[0])
+    if not all(word in visible for word in detail):
+        raise RuntimeError("Missing engine details in Mini demo")
+    screens.append(save(output, stem + "-engine", SCAN_PREVIEW_MARKER, *detail,
+                        forbidden=SCAN_PREVIEW_FORBIDDEN + ("Все 27", missing),
+                        enabled_actions=("К списку блоков",), reveal_contract=lambda: frame))
+    return screens
+
+
+def capture_scan_preview(output, stem, *, check_filters=False):
     # This launch has no adapter, no permissions, and no diagnostic callbacks.
     adb("shell", "am", "force-stop", PACKAGE)
     adb("shell", "am", "start", "-n", PACKAGE + "/.MainActivity", "--ez", "mini_ui_scan_preview", "true")
@@ -970,6 +1012,8 @@ def capture_scan_preview(output, stem):
             if step:
                 screens.append(save(output, stem + "-blocks", SCAN_PREVIEW_MARKER,
                                     forbidden=SCAN_PREVIEW_FORBIDDEN, reveal_contract=lambda: frame))
+            if check_filters:
+                screens.extend(capture_scan_preview_filters(output, stem))
             return screens
         viewport = largest_app_scroll_viewport(frame[0])
         if not viewport or step == 6:
@@ -1325,7 +1369,7 @@ def main():
         completed.extend(capture_scan_preview(output, "15-scan-demo-narrow"))
         adb("shell", "wm", "size", "1080x2340")
         adb("shell", "settings", "put", "system", "font_scale", "1.0")
-        completed.extend(capture_scan_preview(output, "16-scan-demo"))
+        completed.extend(capture_scan_preview(output, "16-scan-demo", check_filters=True))
         (output / "result.json").write_text(json.dumps({
             "status": "passed", "screens": completed, "apiLevel": sdk,
             "scope": "Android 35 emulator; offline UI only; visual approval required"

@@ -21,10 +21,8 @@ internal fun MiniScanPanel(rows:List<MiniScanBlock>,available:List<AddressedFaul
     if(focus!=null){
         val item=miniBlockBoard(rows,state.blockPlan,state.currentId,reading,showingPrevious,interest,state.oldIds)
             .items.firstOrNull{it.id==focus}
-        Text(item?.title ?: target?.screenName ?: focus,style=MaterialTheme.typography.headlineSmall)
-        if(row!=null)Text(row.readSourceLabel(),style=MaterialTheme.typography.bodySmall)
-        if(item!=null)MiniBlockStatus(item)
-        if(!busy)TextButton(onClick={select(null)}){Text("К списку блоков")}
+        if(item!=null)MiniBlockDetail(item)
+        else Text(target?.screenName ?: focus,style=MaterialTheme.typography.headlineSmall)
     }
     if(busy){
         if(!reading || focus!=null)LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -42,13 +40,14 @@ internal fun MiniScanPanel(rows:List<MiniScanBlock>,available:List<AddressedFaul
         if(notice.isNotBlank())Text(notice,color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodyMedium)
     }
     if(focus!=null){
+        if(row!=null)MiniBlockCodes(row)
         if(!busy && target!=null){
             Text(miniReadSafety,style=MaterialTheme.typography.bodySmall)
             OutlinedButton(onClick={read(target)},enabled=enabled,modifier=Modifier.fillMaxWidth()){
                 Text(if(target.canReadList)"Читать блок" else "Проверить связь")
             }
         }
-        if(row!=null)MiniBlockCodes(row)
+        if(!busy)TextButton(onClick={select(null)}){Text("К списку блоков")}
         return
     }
     if(!started)return
@@ -80,11 +79,23 @@ internal class MiniScanState {
         displaySession=null
         selectedView=null
     }
+    // A block-specific Actros selection has a system, while the parent catalogue has none.
+    // This comparison is for its OEM index only. Full reports and SAE keep exact scope.
+    fun sameOemBlock(truck:MiniSelectedRead?,attempt:MiniSelectedRead?,alias:String,attemptAlias:String,
+        branch:MiniReadBranch,origin:MiniReadBranch,generic:Boolean):Boolean{
+        if(generic || branch!=MiniReadBranch.OEM || origin!=branch || alias.trim()!=attemptAlias ||
+            truck==null || attempt==null)return false
+        if(truck==attempt)return true
+        val system=attempt.system ?: return false
+        val target=blockPlan.singleOrNull()?.first ?: return false
+        return truck.system==null && truck.forSystem(system)==attempt &&
+            attempt.addressedProfiles().any{it.name==target}
+    }
     fun resultBlocks(exact:Boolean,selectedSession:Long?,liveSession:Long):MiniBlockSnapshot?{
         if(!exact || liveSession<=0L)return null
         selectedView?.let{view->
             val visible=view.visible(exact,selectedSession,liveSession)
-            return if(visible.isEmpty())null else MiniBlockSnapshot(visible,previous=view.previous)
+            return if(visible.isEmpty())null else MiniBlockSnapshot(visible,previous=view.previous,notice=view.notice)
         }
         if(displaySession!=liveSession || !started || parametersOnly)return null
         return MiniBlockSnapshot(rows,blockPlan,currentId,showingPrevious,oldIds,notice)
@@ -111,6 +122,7 @@ internal class MiniScanState {
     fun restorePreviousIfNoResponse(){
         val target=pendingTarget
         fun relevant(row:MiniScanBlock)=target==null || row.id==target || row.id.startsWith(target+"/")
+        if(rows.any{relevant(it) && miniBlockPhase(it,false,false)==MiniBlockPhase.REFUSED})return
         if(rows.none{relevant(it)&&it.responded} && previousRows.any{relevant(it)&&it.responded}){
             rows=previousRows;showingPrevious=true;preferred=null
             blockPlan=previousPlan;oldIds=emptySet();currentId=null
@@ -243,7 +255,10 @@ internal class MiniScanState {
         }
         oldIds=oldIds-incoming.map{it.id}.toSet()
         rows=rows.filterNot{old->incoming.any{it.id==old.id}}+incoming.map{
-            if(reply.transportIssue)it.copy(complete=false) else it
+            if(reply.transportIssue)it.interruptedList() else it
+        }
+        if(reply.transportIssue && profile==null)rows=rows.map{
+            if(it.id !in oldIds && it.activeResult!=null)it.interruptedList() else it
         }
         if(reply.outcome!=MiniBenchOutcome.SPP_CONNECTED && !reply.addressedCleanRefusal)restorePreviousIfNoResponse()
         notice=when{

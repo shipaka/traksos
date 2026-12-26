@@ -8,7 +8,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 // Fixed visual fixture. Only the counts match the field case. No imported
@@ -30,7 +29,9 @@ private fun previewRows(plan: List<Pair<String, String>>): List<MiniScanBlock> {
             MiniScanBlock(id, "ЭБУ " + id.removePrefix("S6_"), emptyList(), complete = false,
                 responded = false, readNote = CdpReadObservation.NO_DATA.label)
         } else {
-            val codes = List(answer.second) { "Демо-код ${1000 + index * 100 + it}" }
+            val codes = List(answer.second) {
+                "Демо-код ${1000 + index * 100 + it}\nРасшифровка отсутствует\nЗапись HEX 00 00 00 00 00 00 00 00 00 00"
+            }
             MiniScanBlock(id, answer.first, codes, complete = true)
         }
     }
@@ -60,9 +61,8 @@ internal fun MiniScanPreview(intent: Intent?, content: @Composable () -> Unit) {
         if (block == null) {
             Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(scroll).padding(bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Scania · G · 2011", style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold)
                 MiniBlockLink(connection)
+                MiniBlockVehicle("Scania · G · 2011", MiniReadBranch.OEM.title)
                 MiniBlockOverview(rows, plan, currentId = null, reading = false, previous = false,
                     select = { id -> selected = rows.firstOrNull { it.id == id } })
             }
@@ -70,8 +70,10 @@ internal fun MiniScanPreview(intent: Intent?, content: @Composable () -> Unit) {
             TextButton(onClick = { selected = null }) { Text("К списку блоков") }
             Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(block.title, style = MaterialTheme.typography.titleLarge)
-                Text(block.summary)
+                MiniBlockLink(connection)
+                Text("Scania · G · 2011", style = MaterialTheme.typography.titleMedium)
+                val item = miniBlockBoard(rows, plan, null, false, false).items.first { it.id == block.id }
+                MiniBlockDetail(item)
                 MiniBlockCodes(block)
             }
         }
