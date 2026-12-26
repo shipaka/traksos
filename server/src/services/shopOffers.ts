@@ -12,12 +12,29 @@ export function createShopOffers(reader:AutokontinentReader,clock=Date.now){
   const cache=new Map<string,{until:number;value:Promise<Stock>}>();
   const waiting:Array<()=>void>=[];
   let active=0;
-  async function load(m:Mapping):Promise<Stock>{
+  type Source={status:'unavailable'|'unknown'}|{offers:Awaited<ReturnType<AutokontinentReader['offers']>>};
+  const pendingSource=new Map<string,Promise<Source>>();
+  async function fetchSource(m:Mapping):Promise<Source>{
     const rows=await reader.search(m.article);
     const matches=rows.filter(p=>p.brand&&brandKey(p.brand)===brandKey(m.brand)&&normalize(p.article)===normalize(m.article));
-    if(!matches.length)return 'unavailable';
-    if(matches.length!==1)return 'unknown';
-    const offers=await reader.offers(matches[0].partId);
+    if(!matches.length)return {status:'unavailable'};
+    if(matches.length!==1)return {status:'unknown'};
+    return {offers:await reader.offers(matches[0].partId)};
+  }
+  function source(m:Mapping):Promise<Source>{
+    // Share only pending exact supplier requests, never across mapping versions.
+    // Local products keep separate status caches and retail price checks.
+    const key=JSON.stringify([m.version,m.article,m.brand]);
+    const old=pendingSource.get(key);
+    if(old)return old;
+    const pending=fetchSource(m).finally(()=>pendingSource.delete(key));
+    pendingSource.set(key,pending);
+    return pending;
+  }
+  async function load(m:Mapping):Promise<Stock>{
+    const result=await source(m);
+    if('status' in result)return result.status;
+    const offers=result.offers;
     // The local retail price remains authoritative. Never expose costs,
     // foreign currency or unverified quantity/packaging to the customer.
     if(!offers.length)return 'unavailable';
@@ -41,7 +58,9 @@ export function createShopOffers(reader:AutokontinentReader,clock=Date.now){
     entry.value=new Promise<Stock>(resolve=>{
       const start=()=>{
         active++;
-        void load(m).catch(()=>{cache.delete(key);return 'unknown' as const;}).then(result=>{
+        // A temporary supplier outage is still unknown, not unavailable. Retain the
+        // short unknown TTL to avoid fanning out repeated page refreshes.
+        void load(m).catch(()=> 'unknown' as const).then(result=>{
           entry.until=clock()+(result==='unknown'?15000:180000);
           active--;resolve(result);waiting.shift()?.();
         });
