@@ -14,7 +14,7 @@ try {
  for(const [w,h] of [[320,568],[390,844],[568,320],[1440,900]]){
   const ctx=await browser.newContext({viewport:{width:w,height:h},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',...(w<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
   try{
-   const writes=[],errors=[],queries=[];
+   const writes=[],errors=[],queries=[],referenceQueries=[],availabilityReads=[];
    const fits=async()=>assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'overflow '+w);
    const p=await ctx.newPage();p.on('pageerror',e=>errors.push(String(e)));
    await ctx.addInitScript(()=>{localStorage.setItem('traksos.cookie','1');localStorage.setItem('traksos.mode','client');localStorage.setItem('traksos.token','fixture-account-parts');});
@@ -31,6 +31,7 @@ try {
     if(path==='/api/me/mini-trailers')return json({items:[{id:'t1',brand:'Прицеп'},{id:'t2',archived_at:'2026'}]});
     if(path==='/api/shop')return json({enabled:true,checkoutIdempotencyVersion:1,delivery:{pickup:true},products:[],categoryGroups:[{id:'truck',title:'Грузовые автомобили',categories:['brakes','filtration','electric','light','air','trailer_lights']}],
       categories:{traksos:'Разработки TrakSOS',brakes:'Тормозная система',filtration:'Фильтры и расходники',electric:'Электрика',light:'Свет',air:'Пневматика',trailer_lights:'Фонари прицепов'}});
+    if(path==='/api/shop/availability'){availabilityReads.push(url.search);return json({offers:[]});}
     if(path==='/api/shop/selection')return json({fitmentVersion:1,products:[product,other].filter(x=>url.searchParams.get('ids').split(',').includes(x.id))
       .map(x=>({...x,fitConfirmed:url.searchParams.get('vehicleId')===available&&x.id===product.id}))});
     if(path==='/api/shop/search'){
@@ -52,7 +53,11 @@ try {
       return json({items,total:items.length,page:0,limit:24,inStockOnly});
     }
     if(path==='/api/shop/catalog/search'){
-
+     if(url.searchParams.get('reference')==='diagnostic'){
+      referenceQueries.push(url.search);
+      return json({enabled:true,diagnosticReferences:[{brand:'HALDEX',article:'810001101',family:'EB+ Gen1',
+        sourceUrl:'https://www.haldex.com/en/europe/trailer-application-guide/ebs/eb-gen2gen1/eb-gen1-series/'}]});
+     }
      return json({enabled:true,items:[],total:0,page:0,limit:24});
     }
     if(path.startsWith('/api/'))return json([]);
@@ -75,6 +80,22 @@ try {
 
    await fits();
    if(process.env.SHOP_SHOTS)await p.screenshot({path:resolve(process.env.SHOP_SHOTS,'catalog-'+w+'.png'),fullPage:true});
+   const normalBeforeReference=queries.length,availabilityBeforeReference=availabilityReads.length;
+   await p.getByRole('button',{name:'Проверить номер в справочнике диагностики',exact:true}).click();
+   await p.getByRole('textbox',{name:'Точный номер детали',exact:true}).fill('810 001 101');
+   await p.getByRole('button',{name:'Проверить номер',exact:true}).click();
+   await p.getByText('HALDEX · 810001101',{exact:true}).waitFor();
+   assert.equal(await p.getByText('Справочная запись, не товар. Применяемость не подтверждена.',{exact:true}).count(),1);
+   assert.equal(await p.getByRole('button',{name:/В корзину|Добавить/}).count(),0);
+   assert.equal(await p.getByRole('link',{name:/Источник производителя/}).getAttribute('href'),
+     'https://www.haldex.com/en/europe/trailer-application-guide/ebs/eb-gen2gen1/eb-gen1-series/');
+   assert.deepEqual(referenceQueries.map(q=>Object.fromEntries(new URLSearchParams(q))),
+     [{reference:'diagnostic',q:'810001101',category:'all',page:'0'}]);
+   assert.equal(queries.length,normalBeforeReference);assert.equal(availabilityReads.length,availabilityBeforeReference);
+   await fits();
+   if(process.env.SHOP_SHOTS)await p.screenshot({path:resolve(process.env.SHOP_SHOTS,'diagnostic-reference-'+w+'.png'),fullPage:true});
+   await p.getByRole('button',{name:'← К магазину',exact:true}).click();
+   assert.equal(await p.getByText('HALDEX · 810001101',{exact:true}).count(),0);
    await p.getByRole('button',{name:'Грузовик',exact:true}).click();
    await fits();
    assert.ok(await p.locator('.parts-grid button').count()===6);
@@ -197,3 +218,6 @@ try {
   }finally{await ctx.close();}
  }
 }finally{await browser.close();}
+
+// The dedicated component fixture also exercises delayed responses and auth changes.
+await import('./shop-diagnostic-references.mjs');

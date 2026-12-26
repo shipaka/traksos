@@ -1,4 +1,4 @@
-import {makeKey,seriesKey,modelSearch} from './shopModels.ts';
+import {modelSearch,scopedModelTerms} from './shopModels.ts';
 // Магазин: товары добавляет админ вручную; клиент — корзина и заказ; админ ведёт заказы и может закрыть магазин одной кнопкой.
 
 import {fitColumn,matchedIds,type ShopTarget} from './shopFitment.ts';
@@ -256,11 +256,13 @@ export class ShopService {
     if(target?.kind==='vehicle'&&q.trim()){
       const match=modelSearch(q);
       if(match){
-        const v=await this.db.one<{brand:string;model:string}>('select brand,model from vehicles where id=$1',[target.id]);
-        if(!v||makeKey(v.brand)!==match.make||seriesKey(v.model??'')!==match.series)
+        const v=await this.db.one<{brand:string;model:string|null;year:number|null;engine:string|null}>('select brand,model,year,engine from vehicles where id=$1',[target.id]);
+        const terms=v?scopedModelTerms(match,v):undefined;
+        if(terms===undefined)
           return {items:[],quotes:[],total:0,page:safePage,limit:take,fitmentVersion:1,technicalFilterVersion:1,inStockOnly:inStock,oeMode};
-        // Only remove the repeated vehicle name. All authorization and OE filters below remain mandatory.
-        q=match.rest;
+        // Remove only the repeated vehicle and its matching qualifiers. All
+        // authorization and OE filters below remain mandatory.
+        q=terms;
       }
     }
     const filters = ['active=true'];

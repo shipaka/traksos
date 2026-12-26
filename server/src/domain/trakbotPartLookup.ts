@@ -1,5 +1,7 @@
 import type { TechDocument } from './techbase.ts';
 import { parseTrakBotPartIntent } from './trakbotPartIntent.ts';
+import {referenceCanonicalArticle} from './shopReferenceIdentity.ts';
+import {catalogArticleContainsVin} from './shopCatalogAdmission.ts';
 
 export type PartLookupInput={query:string;make?:string;model?:string;year?:number};
 export type PartLookupRow={article:string;manufacturer:string;title:string;make:string;model:string;referenceOnly:boolean};
@@ -59,8 +61,18 @@ export function combineTrakBotPartReferences(tech: readonly PartLookupRow[],cata
  for(const i of tech)count.set(key(i),i);
  // Stock, price, URL, source notes, supplier IDs and customer info are never selected.
  for(const c of catalog){
-   if(!validTrakBotArticle(c.article)||!text(c.brand,100)||!text(c.name,250)||
-      (exactArticle!==undefined&&norm(c.article)!==norm(exactArticle)))continue;
+   // Only the requested exact reference branch accepts an approved display
+   // format with spaces. Never change intent parsing, TechBase confirmed
+   // model/fitment, ordinary name matching, price or availability.
+   if(catalogArticleContainsVin(c.article)||!text(c.brand,100)||!text(c.name,250))continue;
+   if(exactArticle===undefined){
+     if(!validTrakBotArticle(c.article))continue;
+   }else{
+     const canonical=referenceCanonicalArticle(c.article);
+     const validFormatted=/^[a-z0-9][a-z0-9 ._/-]{2,99}$/i.test(c.article)&&validTrakBotArticle(canonical);
+     if(catalogArticleContainsVin(exactArticle)||(!validTrakBotArticle(c.article)&&!validFormatted)||
+       canonical!==referenceCanonicalArticle(exactArticle))continue;
+   }
    const i={article:c.article,manufacturer:c.brand,title:c.name,make:'',model:'',referenceOnly:true};
    if(!count.has(key(i)))count.set(key(i),i);
  }

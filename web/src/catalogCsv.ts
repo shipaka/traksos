@@ -1,6 +1,9 @@
 // Strict, lightweight CSV/TSV parsing for admin-only reference catalog imports.
 // Nothing is sent to the server until the administrator verifies the file and
 // confirms that they have permission to use the source data.
+import {catalogAdmissionReason,catalogAdmissionMessage} from '../../server/src/domain/shopCatalogAdmission.ts';
+import {referenceDisplayKey,referenceNumberKey,referenceNumberCollisionMessage} from '../../server/src/domain/shopReferenceIdentity.ts';
+
 export interface CatalogCsvRow {
   brand: string;
   article: string;
@@ -94,6 +97,7 @@ export function parseCatalogCsv(text: string, categories: Record<string, string>
   if (!cells.length) throw new Error('Файл не содержит деталей.');
 
   const keys = new Set<string>();
+  const normalizedKeys=new Set<string>();
   const result: CatalogCsvRow[] = [];
   const parsedLines:number[]=[];
   for (let i = 0; i < cells.length; i++) {
@@ -110,10 +114,16 @@ export function parseCatalogCsv(text: string, categories: Record<string, string>
     if (!item.brand || item.article.length < 2 || item.name.length < 2)
       throw new Error(`Строка ${sourceLine}: укажите бренд, артикул и название.`);
     validateRecord(item, sourceLine);
-    const identity = JSON.stringify([item.brand.toLocaleUpperCase('ru-RU').replace(/\s+/g, ' '),
-      item.article.toLocaleUpperCase('ru-RU').replace(/\s+/g, ' ')]);
+    const reason=catalogAdmissionReason(item);
+    if(reason)throw new Error(`Строка ${sourceLine}: ${catalogAdmissionMessage(reason)}`);
+    const brandKey=referenceDisplayKey(item.brand),articleKey=referenceDisplayKey(item.article);
+    const identity = JSON.stringify([brandKey,articleKey]);
     if (keys.has(identity)) throw new Error(`Строка ${sourceLine}: артикул повторяется в файле.`);
-    keys.add(identity);
+    const normalized=referenceNumberKey(articleKey);
+    if(!normalized)throw new Error(`Строка ${sourceLine}: нужен содержательный номер детали.`);
+    const canonical=JSON.stringify([brandKey,normalized]);
+    if(normalizedKeys.has(canonical))throw new Error(`Строка ${sourceLine}: ${referenceNumberCollisionMessage}`);
+    keys.add(identity);normalizedKeys.add(canonical);
     result.push(item); parsedLines.push(sourceLine);
   }
   if(sourceLines)sourceLines.splice(0,sourceLines.length,...parsedLines);

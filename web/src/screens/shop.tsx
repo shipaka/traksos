@@ -140,6 +140,56 @@ function useShopPrivateLoad<T>(load:(isCurrent:()=>boolean)=>Promise<T>, deps:un
   };
 }
 
+// Separate explicit reference screen: typing here cannot invoke the supplier
+// search. The account/query-keyed loader discards stale async responses.
+type DiagnosticReference = {brand:string;article:string;family:string;sourceUrl:string};
+function DiagnosticReferenceScreen({initial,category,back}:{initial:string;category:string;back:()=>void}){
+  const validNumber=(v:string)=>!(/[^0-9 ]/.test(v))&&/^[0-9]+(?: [0-9]+)*$/.test(v)&&v.length<=21&&/^[0-9]{9,11}$/.test(v.replace(/ /g,''));
+  const [input,setInput]=useState(validNumber(initial)?initial:'');
+  const {me}=useMe();
+  const actor=me?.id??null, token=getToken();
+  const [submitted,setSubmitted]=useState<{article:string;actor:string|null;token:string|null}|null>(null);
+  const exact=validNumber(input)?input.replace(/ /g,''):'';
+  const active=!!submitted&&submitted.article===exact&&submitted.actor===actor&&submitted.token===token&&!!actor&&!!token;
+  const data=useShopPrivateLoad<{enabled:boolean;diagnosticReferences:DiagnosticReference[]}>(()=>
+    active?get<unknown>('/api/shop/catalog/search?reference=diagnostic&q='+encodeURIComponent(exact)+'&category='+encodeURIComponent(category)+'&page=0').then(raw=>{
+      const r=raw as {enabled?:unknown;diagnosticReferences?:unknown}|null;
+      const valid=(x:unknown):x is DiagnosticReference=>{
+        if(!x||typeof x!=='object')return false;
+        const entry=x as DiagnosticReference;
+        if(!['HALDEX','WABCO'].includes(entry.brand)||entry.article!==exact||
+          !['EB+ Gen1','EB+ Gen2','EB+ Gen3','EB+ 4.0','iEBS'].includes(entry.family)||typeof entry.sourceUrl!=='string')return false;
+        try{const u=new URL(entry.sourceUrl);return u.protocol==='https:'&&['www.haldex.com','aftermarket.zf.com'].includes(u.hostname)&&!u.username&&!u.password&&!u.port;}catch{return false;}
+      };
+      if(typeof r?.enabled!=='boolean'||!Array.isArray(r.diagnosticReferences)||
+        r.diagnosticReferences.length>1||(!r.enabled&&r.diagnosticReferences.length!==0)||!r.diagnosticReferences.every(valid))
+        throw new Error('Сервер пока не поддерживает справочник диагностики');
+      return {enabled:r.enabled,diagnosticReferences:r.diagnosticReferences};
+    }):Promise.resolve({enabled:true,diagnosticReferences:[]}),
+    [active,exact,category], e=>e.type==='shop');
+  const entries=active&&data.data?.enabled?data.data.diagnosticReferences.filter(x=>x.article===exact):[];
+  return <main className="track-shop-home shop-buyer">
+    <button className="parts-back" type="button" onClick={back}>← К магазину</button>
+    <section className="card stack" aria-label="Справочник диагностики">
+      <h1>Проверка номера в справочнике диагностики</h1>
+      <p className="note">Только точные номера узлов прицепов. Справка не подтверждает применяемость, наличие или возможность заказа.</p>
+      <form className="stack" onSubmit={e=>{e.preventDefault();if(!exact)return;if(active)data.reload();else setSubmitted({article:exact,actor,token});}}>
+        <Field label="Точный номер детали"><input aria-label="Точный номер детали" className="field" inputMode="numeric" maxLength={21} value={input} onChange={e=>{setInput(e.target.value);setSubmitted(null);}} placeholder="9–11 цифр" /></Field>
+        <button className="btn small" disabled={!exact}>Проверить номер</button>
+      </form>
+      {active&&data.error&&<p role="alert" className="note">{data.error}</p>}
+      {active&&!data.data&&!data.error&&<p role="status">Проверяем справочник…</p>}
+      {active&&data.data&&!data.data.enabled&&<p role="status">Справочник сейчас закрыт.</p>}
+      {active&&data.data?.enabled&&entries.length===0&&<p role="status">Точного номера в справочнике диагностики пока нет.</p>}
+      {entries.map(x=><article className="card stack" key={x.brand+x.article}>
+        <strong>{x.brand} · {x.article}</strong><span>{x.family}</span>
+        <span className="note">Справочная запись, не товар. Применяемость не подтверждена.</span>
+        <a href={x.sourceUrl} target="_blank" rel="noopener noreferrer">Источник производителя ↗</a>
+      </article>)}
+    </section>
+  </main>;
+}
+
 const photoUrl = (p: any) => `${API_URL}/api/shop/products/${p.id}/photo?v=${p.photoVersion}`;
 const STATUS_TONE: Record<string, string> = { new: 'accent', confirmed: 'accent', ready: 'good', shipped: 'accent', done: '', cancelled: 'bad' };
 const DELIVERY: Record<string, string> = { pickup: 'Самовывоз', delivery: 'Доставка', master: 'С мастером на заявке' };
@@ -487,6 +537,7 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
   const [cart, setCart] = useCart();
   const [inStock,setInStock]=useState(false);
   const [panel,setPanel]=useState<'filters'|'catalog'|null>(null);
+  const [diagnosticOpen,setDiagnosticOpen]=useState<{actor:string;token:string}|null>(null);
   const results=useRef<HTMLDivElement>(null);
   const [groupId,setGroupId]=useState('');
   const [sectionTerm,setSectionTerm]=useState('');
@@ -505,6 +556,9 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
   const rawArticle = params.get('article') ?? '';
   const article = /^[A-Za-z0-9][A-Za-z0-9 ._/-]{1,39}$/.test(rawArticle) ? rawArticle : '';
   const example = params.get('example') === '1' && !!article;
+  const diagnosticAllowed=!lab&&!scoped&&!example&&!technicalActive&&!inStock&&['all','trailer_ebs'].includes(cat);
+  const diagnosticActive=diagnosticAllowed&&diagnosticOpen?.actor===me?.id&&diagnosticOpen?.token===getToken()&&!!diagnosticOpen&&!!c.data?.enabled;
+  useEffect(()=>{if(!diagnosticActive)setDiagnosticOpen(null);},[diagnosticActive]);
   // The contextual read above is keyed to the current account and route.
   // Never reuse a VIN, plate, booking identifier or supplier field in chat.
   const textPart=(x:unknown)=>typeof x==='string'&&!shopSearchContainsVin(x)?x.trim().slice(0,60):'';
@@ -524,7 +578,7 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
   const chooseJargon=(query:string)=>{setTerm(query);setDebouncedTerm(query);setPage(0);searchField.current?.focus({preventScroll:true});};
   useEffect(() => { setTerm(article);setDebouncedTerm(article);setPage(0); }, [article]);
   const [page, setPage] = useState(0);
-  const assistant=!lab&&!params.has('article')&&(!scoped||vehicle)&&renderPartsAssistant?.(
+  const assistant=!diagnosticActive&&!lab&&!params.has('article')&&(!scoped||vehicle)&&renderPartsAssistant?.(
     scoped?{...(garagePartVehicle??{make:'',model:'',year:''}),searchCatalog:(q:string)=>{
       clearFilters();chooseJargon(q);searchField.current?.scrollIntoView({block:'center'});
     }}:undefined,JSON.stringify([contextVehicleId,contextTrailerId,contextBookingId,garagePartVehicle]));
@@ -536,7 +590,7 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
     return () => clearTimeout(t);
   }, [term]);
   const readyForSearch=!scoped||!!vehicle;
-  const browsingResults=panel!=='catalog'&&(lab||cat!=='all'||!!debouncedTerm.trim()||technicalActive||inStock);
+  const browsingResults=!diagnosticActive&&panel!=='catalog'&&(lab||cat!=='all'||!!debouncedTerm.trim()||technicalActive||inStock);
   const search = useShopPrivateLoad<any>(() => c.data?.enabled && browsingResults && !example && safeSearch && readyForSearch
     ? get<any>(`/api/shop/search?q=${encodeURIComponent(debouncedTerm)}&category=${encodeURIComponent(cat)}&page=${page}&includeKits=1${targetQuery}&${technicalQuery}${inStock?'&inStock=1':''}`).then(result=>{
         if(scoped&&(result.fitmentVersion!==1||!Array.isArray(result.items)||result.items.some((p:any)=>p.fitConfirmed!==true)))
@@ -575,6 +629,7 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
       {assistant}
     </main>
   );
+  if(diagnosticActive)return <DiagnosticReferenceScreen initial={term} category={cat} back={()=>setDiagnosticOpen(null)}/>;
   const groups = (d.categoryGroups ?? []) as { id: string; title: string; categories: string[] }[];
   const query=term.trim().toLowerCase().replace(/ё/g,'е');
   const suggestions=!lab&&query.length>=3&&!vinTyped&&!clarification
@@ -623,6 +678,7 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
           <PartIcon kind="cart"/><span>Корзина</span><b>{count}</b>
         </button>
       </div>
+      {diagnosticAllowed&&<button type="button" className="btn ghost small" onClick={()=>{const token=getToken();if(me?.id&&token)setDiagnosticOpen({actor:me.id,token});}}>Проверить номер в справочнике диагностики</button>}
       <section className="shop-mast" aria-label="Покупатель и техника">
         <div className="shop-heading">
           <BuyerCard/>

@@ -73,8 +73,57 @@ export function modelSearch(query:string){
         const ids=models.get(key);
         if(!ids)continue;
         if(end<words.length&&/^\d{1,2}$/.test(words[end])&&/^[A-Z]{1,3}$/.test(key))return;
-        return {make,series:key,rest:[...words.slice(0,i),...words.slice(end)].join(' '),ids:'['+[...ids].join(',')+']'};
+        return {make,series:key,prefix:words.slice(0,i),suffix:words.slice(end),rest:[...words.slice(0,i),...words.slice(end)].join(' '),ids:'['+[...ids].join(',')+']'};
       }
     }
   }
+}
+
+// A qualifier is only meaningful in an already authorized garage card. Do not
+// feed this interpretation into the public/archive search or infer applicability.
+export function scopedModelTerms(match:NonNullable<ReturnType<typeof modelSearch>>,v:{brand:string;model:string|null;year:number|null;engine:string|null}):string|undefined{
+  if(makeKey(v.brand)!==match.make)return;
+  const year=v.year,engine=v.engine?.trim().toUpperCase().replace(/\s+/gu,' ').split(' ')??[];
+  const engineAt=(words:string[],i:number)=>engine.some(w=>/[A-ZА-Я]/u.test(w))&&engine.some(w=>/\d/.test(w))&&engine.every((w,j)=>words[i+j]?.toUpperCase()===w);
+  // An unmarked number/engine can also be an article. Consume it only at
+  // the head of the model suffix with a separate plain-language search term.
+  const plain=(w:string|undefined)=>!!w&&/^[A-ZА-ЯЁ]{3,}$/iu.test(w);
+  function strip(words:string[],prefix:string[],card=false){
+    let i=0,seenYear=false,seenEngine=false;
+    for(;i<words.length;){
+      const marker=words[i+1]?.toLowerCase();
+      const isYear=/^(?:19|20)\d{2}$/.test(words[i]);
+      const explicitYear=isYear&&['г','г.','год','года'].includes(marker??'');
+      const bareYear=isYear&&(card||(!prefix.length&&(plain(words[i+1])||
+        (engineAt(words,i+1)&&plain(words[i+1+engine.length])))));
+      if(explicitYear||bareYear){
+        if(seenYear||Number(words[i])!==year)return;
+        seenYear=true;i+=explicitYear?2:1;continue;
+      }
+      const engineLabel=/^(?:двигатель|мотор|engine|двиг\.)[:]?$/iu.test(words[i]);
+      const markedEngine=engineLabel&&(words[i].endsWith(':')||engineAt(words,i+1)||
+        /^[A-ZА-Я][A-ZА-Я0-9._/-]*\d[A-ZА-Я0-9._/-]*$/iu.test(words[i+1]??''));
+      const start=i+(markedEngine?1:0);
+      const afterEngine=words[i+engine.length];
+      const bareEngine=engineAt(words,i)&&(card||(!prefix.length&&(plain(afterEngine)||
+        (/^(?:19|20)\d{2}$/.test(afterEngine??'')&&plain(words[i+engine.length+1])))));
+      if(markedEngine||bareEngine){
+        if(seenEngine||!engineAt(words,start))return;
+        seenEngine=true;i=start+engine.length;continue;
+      }
+      break;
+    }
+    return words.slice(i);
+  }
+  if(seriesKey(v.model??'')!==match.series){
+    // Free-text vehicle titles may include year/engine, but the longest
+    // known series must agree and every extra token must be a known fact.
+    const saved=modelSearch(v.brand+' '+(v.model??''));
+    if(!saved||saved.make!==match.make||saved.series!==match.series||saved.prefix.length)return;
+    const rest=strip(saved.suffix,[],true);
+    if(!rest||rest.length)return;
+  }
+  const remaining=strip(match.suffix,match.prefix);
+  if(!remaining)return;
+  return [...match.prefix,...remaining].join(' ');
 }

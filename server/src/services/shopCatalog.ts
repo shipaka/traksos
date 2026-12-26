@@ -1,10 +1,13 @@
 // Offline-friendly reference catalog for heavy trucks and trailers.
 // Records have no sale price. Bulk imports are never published automatically.
 import { shopSearchPlan } from '../domain/shopSearchTerms.ts';
+import {catalogAdmissionReason,catalogAdmissionMessage,catalogQueryContainsVin,catalogArticleContainsVin} from '../domain/shopCatalogAdmission.ts';
+import {referenceDisplayKey,referenceNumberKey,referenceCanonicalArticle,referenceExactQueryNumber,referenceNumberCollisionMessage} from '../domain/shopReferenceIdentity.ts';
 import type { Db } from '../db/index.ts';
 import type { SettingsService } from './settings.ts';
-import { bad, forbidden, notFound, type AuthUser } from '../http/router.ts';
+import { bad, conflict, forbidden, notFound, type AuthUser } from '../http/router.ts';
 import { SHOP_CATEGORIES } from './shop.ts';
+import { diagnosticExactReferences, diagnosticNumber } from './shopDiagnosticReferences.ts';
 
 export interface CatalogEntryInput {
   brand: string;
@@ -22,16 +25,16 @@ export interface CatalogBatchInput {
 interface Validated extends CatalogEntryInput {
   brandKey: string;
   articleKey: string;
+  numberKey: string;
   searchTerms: string | null;
 }
-
-const key = (text: string) => text.trim().replace(/\s+/g, ' ').toLocaleUpperCase('ru-RU');
 
 function validateEntries(batch: CatalogBatchInput): Validated[] {
   if (!batch.rightsConfirmed) throw bad('rights_not_confirmed', 'Подтвердите право на использование данных');
   if (batch.sourceNote.trim().length < 3) throw bad('source_required', 'Укажите происхождение каталога');
   if (!batch.rows.length || batch.rows.length > 200) throw bad('batch_size', 'От 1 до 200 позиций за запрос');
   const seen = new Set<string>();
+  const normalized = new Set<string>();
   return batch.rows.map((r, index) => {
     const brand = r.brand.trim().replace(/\s+/g, ' ');
     const article = r.article.trim().replace(/\s+/g, ' ');
@@ -42,12 +45,18 @@ function validateEntries(batch: CatalogBatchInput): Validated[] {
         !Object.prototype.hasOwnProperty.call(SHOP_CATEGORIES, r.category)) {
       throw bad('invalid_catalog_entry', `Проверьте бренд, артикул, название и категорию в строке ${index + 1}`);
     }
-    const brandKey = key(brand);
-    const articleKey = key(article);
+    const reason=catalogAdmissionReason({brand,article,name,searchTerms});
+    if(reason)throw bad(reason,catalogAdmissionMessage(reason));
+    const brandKey = referenceDisplayKey(brand);
+    const articleKey = referenceDisplayKey(article);
+    const numberKey=referenceNumberKey(articleKey);
+    if(!numberKey)throw bad('invalid_catalog_entry','Нужен содержательный номер детали');
     const identity = JSON.stringify([brandKey, articleKey]);
     if (seen.has(identity)) throw bad('duplicate_catalog_entry', `Повтор артикула в загружаемой партии: ${brand} / ${article}`);
-    seen.add(identity);
-    return { brand, article, name, category: r.category, searchTerms, brandKey, articleKey };
+    const canonical=JSON.stringify([brandKey,numberKey]);
+    if(normalized.has(canonical))throw bad('catalog_number_collision',referenceNumberCollisionMessage);
+    seen.add(identity);normalized.add(canonical);
+    return { brand, article, name, category: r.category, searchTerms, brandKey, articleKey, numberKey };
   });
 }
 
@@ -69,14 +78,26 @@ export class ShopCatalogService {
       const args: string[] = [];
       const params: string[] = [];
       for (const row of rows) {
-        params.push(row.brandKey, row.articleKey);
+        params.push(row.brandKey, row.numberKey);
         const n = params.length;
         args.push(`($${n - 1},$${n})`);
       }
-      const existing = await q.query<{ brand_key: string; article_key: string }>(
-        `select brand_key, article_key from shop_catalog_entries
-          where (brand_key, article_key) in (values ${args.join(',')})`, params);
+      // Recheck the exact canonical group under the same writer lock used
+      // by imports and review. A dry-run cannot reserve a number.
+      const existing = await q.query<{ brand_key: string; article_key: string; number_key:string }>(
+        `select brand_key, article_key, shop_catalog_reference_number(article_key) as number_key
+           from shop_catalog_entries
+          where (brand_key, shop_catalog_reference_number(article_key)) in (values ${args.join(',')})`, params);
       const present = new Set(existing.map((r) => JSON.stringify([r.brand_key, r.article_key])));
+      const numberPresent=new Set(existing.map(r=>JSON.stringify([r.brand_key,r.number_key])));
+      for(const row of rows){
+        // Exact existing display-key import remains idempotent even if a
+        // legacy formatting conflict is still pending. Never add a new
+        // spelling to that group or rewrite an existing display record.
+        if(!present.has(JSON.stringify([row.brandKey,row.articleKey]))&&
+          numberPresent.has(JSON.stringify([row.brandKey,row.numberKey])))
+          throw conflict('catalog_number_collision',referenceNumberCollisionMessage);
+      }
       const newRows = rows.filter((r) => !present.has(JSON.stringify([r.brandKey, r.articleKey]))).length;
       if (batch.dryRun) return { dryRun: true, processed: rows.length, newRows,
         existingRows: rows.length - newRows, published: 0 };
@@ -227,11 +248,11 @@ export class ShopCatalogService {
       // the SAME row. Checking provenance outside this transaction allowed a
       // concurrent re-import to turn an unreviewed replacement into approved.
       const row = await q.one<{
-        id: string; source_note: string; name: string; brand: string;
-        article: string; category: string; search_terms: string | null;
+        id: string; source_note: string; name: string; brand: string; brand_key:string;
+        article: string; article_key:string; category: string; search_terms: string | null;
         reviewed: boolean; updated_at: Date | string;
       }>(
-        'select id, source_note, name, brand, article, category, search_terms, reviewed, updated_at ' +
+        'select id, source_note, name, brand, brand_key, article, article_key, category, search_terms, reviewed, updated_at ' +
         'from shop_catalog_entries where id=$1 for update', [id]);
       if (!row) throw notFound('Позиция каталога не найдена');
       if (expected?.expectedUpdatedAt) {
@@ -252,6 +273,14 @@ export class ShopCatalogService {
       }
       if (approved && row.source_note.trim().length < 3)
         throw bad('missing_provenance', 'Для публикации необходим источник проверки');
+      if(approved){
+        const reason=catalogAdmissionReason({brand:row.brand,article:row.article,name:row.name,searchTerms:row.search_terms});
+        if(reason)throw bad(reason,catalogAdmissionMessage(reason));
+        const other=await q.one<{id:string}>(`select id from shop_catalog_entries
+          where reviewed=true and brand_key=$1 and shop_catalog_reference_number(article_key)=shop_catalog_reference_number($2)
+          and id<>$3 limit 1`,[row.brand_key,row.article_key,id]);
+        if(other)throw conflict('catalog_number_collision',referenceNumberCollisionMessage);
+      }
       if (row.reviewed === approved) return { ok: true, reviewed: approved, unchanged: true };
       await q.query(`update shop_catalog_entries set reviewed=$2,
         reviewed_by=case when $2 then $3::uuid else null end,
@@ -266,10 +295,21 @@ export class ShopCatalogService {
   /** Exact article; share the same reviewed/availability boundary as search. */
   async reviewedExactArticle(article: string) {
     const setting = await this.settings.get('shop');
-    if (!setting.enabled) return [];
+    if (!setting.enabled || catalogArticleContainsVin(article)) return [];
+    const normalized=referenceCanonicalArticle(article);
+    if(!normalized)return [];
     return this.db.query<{article:string;brand:string;name:string}>(
-      'select article, brand, name from shop_catalog_entries where reviewed=true and lower(article)=lower($1) order by brand, name, id limit 24',
-      [article]);
+      'select article, brand, name from shop_catalog_entries where reviewed=true and shop_catalog_reference_number(article_key)=$1 order by brand, name, id limit 24',
+      [normalized]);
+  }
+
+  /** Explicit exact-number lookup only. No product, review, fitment or supplier reads. */
+  async diagnosticSearch(query:string,category:string,page:string){
+    const setting=await this.settings.get('shop');
+    if(!setting.enabled)return {enabled:false,diagnosticReferences:[]};
+    if(!['all','trailer_ebs'].includes(category)||page!=='0'||!diagnosticNumber(query))
+      throw bad('bad_diagnostic_reference','Введите точный номер детали (9–11 цифр)');
+    return {enabled:true,diagnosticReferences:diagnosticExactReferences(query)};
   }
 
   /** Confirmed catalog-only results are informational, never directly purchasable.
@@ -277,6 +317,7 @@ export class ShopCatalogService {
   async search(query: string, category: string, page = 0) {
     const setting = await this.settings.get('shop');
     if (!setting.enabled) return { enabled: false, items: [], total: 0, page: 0, limit: 24 };
+    if(catalogQueryContainsVin(query))return {enabled:true,items:[],total:0,page:0,limit:24};
     if (category && category !== 'all' && !Object.prototype.hasOwnProperty.call(SHOP_CATEGORIES, category))
       throw bad('bad_category', 'Неизвестный раздел каталога');
     const params: unknown[] = [];
@@ -292,14 +333,23 @@ export class ShopCatalogService {
     if(anyNameTerms){params.push(anyNameTerms);filters.push(`exists (select 1 from unnest($${params.length}::text[]) as stem where position(stem in lower(name))>0)`);}
     if(requiredCategory){params.push(requiredCategory);filters.push(`category=$${params.length}`);}
     for(const word of blockedNameTerms??[]){params.push(word);filters.push(`position($${params.length} in lower(name))=0`);}
+    const termFilters:string[]=[];
     for (const term of terms) {
       params.push(term);
       const p = '$' + params.length;
-      filters.push(`(position(lower(${p}) in lower(name))>0 or
+      termFilters.push(`(position(lower(${p}) in lower(name))>0 or
         position(lower(${p}) in lower(brand))>0 or
         position(lower(${p}) in lower(article))>0 or
         position(lower(${p}) in lower(coalesce(search_terms,'')))>0)`);
     }
+    // Preserve every ordinary title/jargon/section condition; add only an
+    // exact canonical alternative for archive-style number-shaped queries.
+    const normalized=!requiredCategory&&!categories&&!nameTerms&&!anyNameTerms&&!blockedNameTerms&&
+      !catalogArticleContainsVin(query)?referenceExactQueryNumber(query):null;
+    if(normalized&&termFilters.length){
+      params.push(normalized);
+      filters.push(`((${termFilters.join(' and ')}) or shop_catalog_reference_number(article_key)=$${params.length})`);
+    }else filters.push(...termFilters);
     const where = filters.join(' and ');
     const safePage = Number.isFinite(page) ? Math.min(1000, Math.max(0, Math.floor(page))) : 0;
     const total = await this.db.one<{ n: number }>(

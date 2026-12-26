@@ -1,4 +1,6 @@
 import { shopSearchPlan } from '../../server/src/domain/shopSearchTerms.ts';
+import {catalogAdmissionReason,catalogQueryContainsVin,catalogArticleContainsVin} from '../../server/src/domain/shopCatalogAdmission.ts';
+import {referenceCanonicalArticle,referenceExactQueryNumber} from '../../server/src/domain/shopReferenceIdentity.ts';
 // Approved reference-only part names and articles, stored separately in IndexedDB.
 // Never cache private history, VIN, stock, supplier credentials or prices.
 import { get } from './api.ts';
@@ -40,6 +42,15 @@ function readMeta(db: IDBDatabase): Promise<IndexMeta | null> {
   });
 }
 
+// A legacy server/cache can contain a row that was approved before the
+// reference admission rule. Keep valid cached records, do not render or store
+// incompatible ones. A fresh server's tombstone still physically removes its row.
+function admittedReference(brand:unknown,article:unknown,name:unknown,aliases:unknown):boolean{
+  return typeof brand==='string'&&!!brand.trim()&&typeof article==='string'&&article.trim().length>=2&&
+    typeof name==='string'&&!!name.trim()&&(aliases==null||typeof aliases==='string')&&
+    catalogAdmissionReason({brand,article,name,searchTerms:aliases as string|null|undefined})===null;
+}
+
 /** Save a batch and its position in one IDB transaction. Interruption can never
  * leave the cursor ahead of stored records or behind removed tombstones. */
 function storeBatch(db: IDBDatabase, rows: unknown[][], meta: IndexMeta,
@@ -65,6 +76,7 @@ function storeBatch(db: IDBDatabase, rows: unknown[][], meta: IndexMeta,
         const record = delta ? line.slice(1) : line;
         const [id, category, brand, article, name, aliases] = record;
         if (delta && record.length === 1) { parts.delete(id); removed++; continue; }
+        if(!admittedReference(brand,article,name,aliases)){parts.delete(id);removed++;continue;}
         parts.put({ id, category, brand, article, name, aliases } satisfies OfflinePart);
       }
       metadata.put(meta);
@@ -94,6 +106,7 @@ export async function syncOfflineReferences(): Promise<SyncSummary> {
       const initialRevision = continuingSnapshot ? prev!.revision : manifest.revision;
       let cursor = continuingSnapshot ? prev!.cursor : null;
       let added = 0;
+      let removed = 0;
       for (let page = 0; page < 2; page++) {
         const response = await get<{ enabled: boolean; rows: unknown[][]; next: string | null }>(
           '/api/shop/catalog/index/page?limit=500' + (cursor ? '&after=' + encodeURIComponent(cursor) : ''));
@@ -104,14 +117,14 @@ export async function syncOfflineReferences(): Promise<SyncSummary> {
           key: 'index', schema: 1, revision: initialRevision,
           cursor: response.next, complete, count: manifest.count,
         };
-        await storeBatch(db, response.rows, updated, checkpoint,
+        removed += await storeBatch(db, response.rows, updated, checkpoint,
           !continuingSnapshot && page === 0, false);
         checkpoint = updated;
         added += response.rows.length;
         cursor = response.next;
-        if (complete) return { added, removed: 0, total: manifest.count, complete: true, unchanged: false, incremental: false };
+        if (complete) return { added, removed, total: manifest.count, complete: true, unchanged: false, incremental: false };
       }
-      return { added, removed: 0, total: manifest.count, complete: false, unchanged: false, incremental: false };
+      return { added, removed, total: manifest.count, complete: false, unchanged: false, incremental: false };
     }
     if (prev!.revision === manifest.revision)
       return { added: 0, removed: 0, total: manifest.count, complete: true, unchanged: true, incremental: true };
@@ -146,8 +159,14 @@ export async function syncOfflineReferences(): Promise<SyncSummary> {
 }
 
 export async function searchOfflineReferences(query: string, category = 'all', limit = 24): Promise<OfflinePart[]> {
+  if(catalogQueryContainsVin(query))return [];
   const {terms,requiredCategory,nameTerms,anyNameTerms,blockedNameTerms,categories,requiresClarification}=shopSearchPlan(query);
   if(requiresClarification)return [];
+  // Match server ShopCatalogService.search: exact article normalization is
+  // an alternative only for a number-shaped, non-VIN, unqualified query.
+  // Category and all ordinary title constraints still apply to every row.
+  const normalized=!requiredCategory&&!categories&&!nameTerms&&!anyNameTerms&&!blockedNameTerms&&
+    !catalogArticleContainsVin(query)?referenceExactQueryNumber(query):null;
   let db: IDBDatabase;
   try { db = await open(); } catch { return []; }
   try {
@@ -159,6 +178,7 @@ export async function searchOfflineReferences(query: string, category = 'all', l
         const cursor = req.result;
         if (!cursor || found.length >= limit) { resolve(found); return; }
         const part = cursor.value as OfflinePart;
+        if(!part||!admittedReference(part.brand,part.article,part.name,part.aliases)){cursor.continue();return;}
         const searchable = [part.name, part.article, part.brand, part.aliases]
           .filter(Boolean).join(' ').toLocaleLowerCase('ru-RU');
         if ((category === 'all' || part.category === category) && (!requiredCategory || part.category === requiredCategory) &&
@@ -166,7 +186,8 @@ export async function searchOfflineReferences(query: string, category = 'all', l
             (!nameTerms || nameTerms.every(word=>part.name.toLocaleLowerCase('ru-RU').includes(word))) &&
             (!anyNameTerms || anyNameTerms.some(word=>part.name.toLocaleLowerCase('ru-RU').includes(word))) &&
             (!blockedNameTerms || blockedNameTerms.every(word=>!part.name.toLocaleLowerCase('ru-RU').includes(word))) &&
-            terms.every((term) => searchable.includes(term.toLocaleLowerCase('ru-RU')))) found.push(part);
+            (terms.every((term) => searchable.includes(term.toLocaleLowerCase('ru-RU'))) ||
+             (normalized !== null && terms.length > 0 && typeof part.article === 'string' && referenceCanonicalArticle(part.article) === normalized))) found.push(part);
         cursor.continue();
       };
       req.onerror = () => reject(req.error);

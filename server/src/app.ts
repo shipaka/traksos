@@ -1230,8 +1230,16 @@ export function createApp(d: Deps) {
   registerShopProductGalleryRoutes(r,d.db,settings);
   registerShopBuyerPhotoRoutes(r,d.db);
   // Reference-only catalog: no fictitious prices or stock, and no sales before opening.
-  r.get('/api/shop/catalog/search', true, (c: AuthedCtx) => partCatalog.search(
-    c.query.get('q') ?? '', c.query.get('category') ?? '', Number(c.query.get('page') ?? '0')));
+  r.get('/api/shop/catalog/search', true, (c: AuthedCtx) => {
+    if(c.query.has('reference')){
+      const allowed=new Set(['q','category','page','reference']);
+      if(c.query.getAll('reference').length!==1||c.query.get('reference')!=='diagnostic'||
+         [...c.query.keys()].some(k=>!allowed.has(k)||c.query.getAll(k).length!==1))
+        throw bad('bad_diagnostic_reference','Неверный запрос справочника диагностики');
+      return partCatalog.diagnosticSearch(c.query.get('q')??'',c.query.get('category')??'all',c.query.get('page')??'0');
+    }
+    return partCatalog.search(c.query.get('q') ?? '', c.query.get('category') ?? '', Number(c.query.get('page') ?? '0'));
+  });
   r.get('/api/shop/catalog/index/manifest', true, () => partCatalog.indexManifest());
   r.get('/api/shop/catalog/index/page', true, (c: AuthedCtx) => {
     const after = c.query.get('after');
