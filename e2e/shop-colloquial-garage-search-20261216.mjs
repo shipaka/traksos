@@ -5,6 +5,7 @@ const root=resolve(process.env.QA_WEB_DIST??'web/dist');
 const origin='http://parts-shop-test.invalid';
 const available='11111111-2222-4333-8444-000000000001', missing='11111111-2222-4333-8444-000000000002';
 const vin='XTC549010N0123456';
+const part={id:'11111111-2222-4333-8444-000000000003',name:'Учебный грузовой фильтр',brand:'MOCK',article:'SYN123456',category:'filtration',price:1234500,inStock:true,fitConfirmed:true,oeKind:'original'};
 const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml'};
 const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,args:['--disable-dev-shm-usage']});
 try {
@@ -31,7 +32,8 @@ try {
     if(path==='/api/shop/search'||path==='/api/shop/catalog/search'){
      if(path!=='/api/shop/search'||url.searchParams.get('vehicleId')!==available)writes.push('unscoped read');
      reads.push(url.searchParams.get('q'));
-     return json({fitmentVersion:1,enabled:true,items:[],total:0,page:0,limit:24});
+     const items=url.searchParams.get('q')==='учебный фильтр'?[part]:[];
+     return json({fitmentVersion:1,enabled:true,items,total:items.length,page:0,limit:24});
     }
     if(path.startsWith('/api/'))return json([]);
     const file=resolve(root,path==='/'?'index.html':'.'+path);
@@ -78,6 +80,32 @@ try {
    assert.equal(await find.inputValue(),'перекидка');
    assert.deepEqual(lookups,[]);
    assert.ok(reads.includes('перекидка')&&!reads.includes(vin));
+   // Actual product card: cart quantity has to remain readable against its
+   // own stepper, which is dark even though the surrounding card is light.
+   await find.fill('учебный фильтр');
+   const product=p.locator('.shop-result').filter({hasText:part.name});
+   await product.waitFor();
+   assert.match(await product.locator('.shop-buy strong').innerText(),/12\s*345\s*₽/);
+   assert.equal(await product.locator('.shop-ready').innerText(),'В наличии');
+   const add=product.getByRole('button',{name:'Добавить: '+part.name,exact:true});
+   await add.click();
+   const quantity=product.locator('.shop-step>b[aria-live]');
+   await quantity.waitFor();
+   const contrast=await quantity.evaluate(el=>{
+     const luminance=style=>{
+       const channels=style.match(/[\d.]+/g).map(Number);
+       const rgb=channels.slice(0,3).map(n=>n/255).map(n=>n<=.04045?n/12.92:((n+.055)/1.055)**2.4);
+       return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];
+     };
+     const l1=luminance(getComputedStyle(el).color),l2=luminance(getComputedStyle(el.parentElement).backgroundColor);
+     return (Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05);
+   });
+   assert.ok(contrast>=4.5,'cart quantity contrast: '+contrast+' at '+w+'px');
+   assert.equal(await quantity.innerText(),'1');
+   await add.click();assert.equal(await quantity.innerText(),'2');
+   await product.getByRole('button',{name:'Уменьшить: '+part.name}).click();
+   assert.equal(await quantity.innerText(),'1');
+   await product.getByRole('button',{name:'Уменьшить: '+part.name}).click();
    await p.goto(origin+'/#/shop?vehicleId='+missing);
    await p.getByText(/Машина недоступна/).waitFor();
    assert.equal(await p.getByRole('button',{name:'Давай найдём'}).count(),0);

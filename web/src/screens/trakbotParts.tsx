@@ -63,7 +63,7 @@ export function TrakBotParts({onNavigate,surface='chat',vehicle}:{onNavigate?:()
           aria-label="Скрыть подсказку ТракБота">Не сейчас</button>}
       </div>
     </div>
-    {open&&<div className="trakbot-shop-workspace"><TrakBotPartsLookup id={panel} onNavigate={onNavigate} vehicle={vehicle}/></div>}
+    {open&&<div className="trakbot-shop-workspace"><TrakBotPartsLookup id={panel} onNavigate={onNavigate} vehicle={vehicle} keepFocusVisible/></div>}
   </section>;
   return <section className="card flat stack trakbot-parts-inline" aria-label="Подбор запчастей" onKeyDown={escape}>
     <button ref={toggle} className="btn ghost small" type="button" aria-expanded={open} aria-controls={open?panel:undefined}
@@ -71,7 +71,7 @@ export function TrakBotParts({onNavigate,surface='chat',vehicle}:{onNavigate?:()
     {open&&<TrakBotPartsLookup id={panel} onNavigate={onNavigate} vehicle={vehicle}/>}
   </section>;
 }
-function TrakBotPartsLookup({id,onNavigate,vehicle}:{id:string;onNavigate?:()=>void;vehicle?:PartVehicleContext}){
+function TrakBotPartsLookup({id,onNavigate,vehicle,keepFocusVisible=false}:{id:string;onNavigate?:()=>void;vehicle?:PartVehicleContext;keepFocusVisible?:boolean}){
   const [input,setInput]=useState<Input>(()=>vehicle?{...empty,...vehicle}:empty);
   const [result,setResult]=useState<Lookup|null>(null);
   const [error,setError]=useState('');
@@ -88,7 +88,18 @@ function TrakBotPartsLookup({id,onNavigate,vehicle}:{id:string;onNavigate?:()=>v
     authEvents.forEach(name=>window.addEventListener(name,cancel));
     return ()=>{authEvents.forEach(name=>window.removeEventListener(name,cancel));cancel();};
   },[]);
-  useLayoutEffect(()=>{queryInput.current?.focus({preventScroll:true});},[]);
+  useLayoutEffect(()=>{
+    const field=queryInput.current;
+    if(!field)return;
+    field.focus({preventScroll:true});
+    // Opening the storefront assistant below the fold must not leave the
+    // focused query hidden, especially on a short mobile viewport.
+    if(keepFocusVisible){
+      const rect=field.getBoundingClientRect(), viewport=window.visualViewport;
+      const top=viewport?.offsetTop??0, bottom=top+(viewport?.height??window.innerHeight);
+      if(rect.top<top||rect.bottom>bottom)field.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+    }
+  },[keepFocusVisible]);
   const change=(field:keyof Input,value:string)=>{
     cancel();setResult(null);setBusy(false);setError('');setInput(old=>({...old,[field]:value}));
   };

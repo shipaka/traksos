@@ -1703,7 +1703,7 @@ function GarageForAccount({focusVehicleId,userId}:{
   const list=usePrivateRead<any[]>(async()=>decodeGarageVehicles(await get('/api/vehicles')),'garage:'+userId,
     e=>e.type==='connection_restored'&&e.reconnected===true,true);
   const { busy, run } = useAction();
-  const [form, setForm] = useState({ brand: '', model: '', year: '', plate: '', trailerPlate: '' });
+  const [form, setForm] = useState({ brand: '', model: '', year: '', plate: '', trailerPlate: '', vin: '' });
   const addLock=useRef(false);
   const addAttempt=useRef<{requestId:string;payload:GarageCreatePayload}|null>(null);
   const [storedAdd,setStoredAdd]=useState(()=>readGaragePending(userId));
@@ -1809,6 +1809,7 @@ function GarageForAccount({focusVehicleId,userId}:{
   const query = normalized(vehicleQuery);
   const visibleTrucks = trucks.filter(v => !query || normalized([v.brand, v.model, v.year, v.plate, v.trailer_plate].join(' ')).includes(query));
   const validPlates=form.plate.length<=15&&form.trailerPlate.length<=15;
+  const validCreateVin=!form.vin.trim()||/^[A-HJ-NPR-Z0-9]{17}$/.test(form.vin.trim().toUpperCase());
   const scrollToSection = (id:string,keyboard:boolean,block:ScrollLogicalPosition='start') => {
     const section=document.getElementById(id);
     if(!section)return;
@@ -1832,7 +1833,7 @@ function GarageForAccount({focusVehicleId,userId}:{
   function finishAdd(id:string,notice:string,resetForm:boolean){
     clearGaragePending(userId,id);addAttempt.current=null;setStoredAdd(null);
     setAddPending(false);setReceiptMissing(false);setAddNotice(notice);
-    if(resetForm)setForm({brand:'',model:'',year:'',plate:'',trailerPlate:''});
+    if(resetForm)setForm({brand:'',model:'',year:'',plate:'',trailerPlate:'',vin:''});
     void list.reload();
   }
   async function checkAddReceipt(){
@@ -1855,10 +1856,10 @@ function GarageForAccount({focusVehicleId,userId}:{
     finally{addLock.current=false;if(current())setAdding(false);}
   }
   async function add() {
-    if(!validPlates||busy||addLock.current||!form.brand||storedAdd&&!receiptMissing)return;
+    if(!validPlates||!validCreateVin||busy||addLock.current||!form.brand||storedAdd&&!receiptMissing)return;
     const token=getToken(),epoch=getSessionEpoch();
     const current=()=>getToken()===token&&getSessionEpoch()===epoch;
-    const payload={brand:form.brand,model:form.model||undefined,year:form.year?Number(form.year):undefined,plate:form.plate||undefined,trailerPlate:form.trailerPlate||undefined};
+    const payload={brand:form.brand,model:form.model||undefined,year:form.year?Number(form.year):undefined,plate:form.plate||undefined,trailerPlate:form.trailerPlate||undefined,vin:form.vin.trim().toUpperCase()||undefined};
     addLock.current=true;setAdding(true);
     let id=storedAdd?.requestId??addAttempt.current?.requestId;
     let pending=storedAdd;
@@ -2040,11 +2041,20 @@ function GarageForAccount({focusVehicleId,userId}:{
             </label>
           </div>
           <span id="garage-registration-limit" className="note">Госномер тягача и прицепа — не более 15 символов каждый.</span>
+          <label className="stack">
+            <span id="garage-create-vin-label" className="label">VIN (необязательно)</span>
+            <input className="field" value={form.vin} autoComplete="off" spellCheck={false} autoCapitalize="characters"
+              aria-labelledby="garage-create-vin-label" aria-invalid={!validCreateVin} aria-describedby="garage-create-vin-hint"
+              onChange={e=>setForm({...form,vin:e.target.value.toUpperCase()})}/>
+            <span id="garage-create-vin-hint" className={validCreateVin?'note':'err'} role={!validCreateVin?'alert':undefined}>
+              {validCreateVin?'VIN помогает сверять запчасти. Можно добавить позже.':'Проверьте VIN: 17 символов, буквы I, O, Q не используются'}
+            </span>
+          </label>
           </fieldset>
           <span className="note">Год влияет на подбор мастера: у разных поколений своя электрика.</span>
           {(addNotice||storedAdd)&&<p role="status">{addNotice||'Есть незавершённая попытка. Проверьте квитанцию перед новой отправкой.'}</p>}
           {storedAdd&&<button type="button" className="btn ghost" disabled={busy||adding} onClick={()=>void checkAddReceipt()}>Проверить квитанцию добавления</button>}
-          <button className="btn" disabled={busy||adding||!form.brand||!validPlates||!!storedAdd&&!receiptMissing}>{adding?'Подождите…':storedAdd?'Повторить ту же попытку':addPending?'Проверить и повторить ту же попытку':'Сохранить'}</button>
+          <button className="btn" disabled={busy||adding||!form.brand||!validPlates||!validCreateVin||!!storedAdd&&!receiptMissing}>{adding?'Подождите…':storedAdd?'Повторить ту же попытку':addPending?'Проверить и повторить ту же попытку':'Сохранить'}</button>
         </form>
       )}
     </main>

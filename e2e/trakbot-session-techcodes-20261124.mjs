@@ -37,6 +37,7 @@ const bundle = await build({
       import {createRoot} from 'react-dom/client';
       import {C} from './web/src/ui.tsx';
       import {TrakBotChat,TechCodes} from './web/src/screens/trakbot.tsx';
+      import {TrakBotParts} from './web/src/screens/trakbotParts.tsx';
       window.__botMock={calls:[],pending:[],epoch:0};
       window.confirm=()=>true;
       function TestApp(){
@@ -49,7 +50,10 @@ const bundle = await build({
           setMe(previous=>({...previous}));
         };
         return <C.Provider value={{me}}>
-          {screen==='chat'?<TrakBotChat key="full"/>:screen==='compact'?<TrakBotChat key="compact" compact/>:<TechCodes/>}
+          {screen==='chat'?<TrakBotChat key="full"/>:screen==='compact'?<TrakBotChat key="compact" compact/>:
+            screen.startsWith('shop-')?<main key={screen} data-fixture-bot-screen={screen}><div style={{height:screen==='shop-visible'?0:900}}/>
+              <TrakBotParts surface="shop" vehicle={{make:'MOCK',model:'Synthetic',year:'2020',searchCatalog:()=>{throw Error('Unexpected search')}}}/>
+              <div style={{height:800}}/></main>:<TechCodes/>}
         </C.Provider>;
       }
       createRoot(document.getElementById('root')).render(<TestApp/>);
@@ -424,6 +428,31 @@ try {
   check(await panel.getByText('Скрытый результат прежней сессии',{exact:true}).count()===0&&await link.count()===0,'Cross-session parts result leaked');
   check(await count('POST',partsPath)===4,'Parts session change reissued a request');
   console.log('PASS: TrakBot parts requests, privacy, exact link and stale response isolation');
+  // The actual storefront disclosure must bring keyboard focus into view,
+  // only when it would otherwise be below the fold. No lookup is submitted.
+  const beforeShopCalls=await page.evaluate(()=>window.__botMock.calls.length);
+  for(const [w,h,screen] of [[320,568,'shop-mobile'],[568,320,'shop-landscape'],[1440,900,'shop-visible']]){
+    await page.setViewportSize({width:w,height:h});
+    await page.evaluate(screen=>{window.__setBotScreen(screen);window.scrollTo(0,0);},screen);
+    const shopPanel=page.locator('[data-fixture-bot-screen="'+screen+'"]').getByRole('region',{name:'Подбор запчастей',exact:true});
+    const start=shopPanel.getByRole('button',{name:'Давай найдём',exact:true});
+    await start.waitFor();
+    if(screen!=='shop-visible'){
+      await start.evaluate(el=>el.scrollIntoView({block:'end'}));
+      await page.evaluate(()=>window.scrollBy(0,8));
+    }
+    const beforeScroll=await page.evaluate(()=>scrollY);
+    await start.press('Enter');
+    const field=shopPanel.getByRole('textbox',{name:'Название детали или артикул'});
+    await field.waitFor();
+    check(await field.evaluate(el=>{const r=el.getBoundingClientRect();return document.activeElement===el&&r.top>=0&&r.bottom<=innerHeight;}),'Storefront focused query is outside viewport '+w+'x'+h);
+    if(screen==='shop-visible')check(await page.evaluate(()=>scrollY)===beforeScroll,'Visible query scrolled unnecessarily');
+    await field.press('Escape');
+    check(await shopPanel.getByRole('button',{name:'Давай найдём',exact:true}).evaluate(el=>document.activeElement===el),'Escape did not restore disclosure focus');
+    check(await field.count()===0,'Escape did not close the storefront disclosure');
+    check(await page.evaluate(()=>window.__botMock.calls.length)===beforeShopCalls,'Opening storefront focus initiated a lookup');
+  }
+  console.log('PASS: storefront assistant keyboard focus is visible without lookup');
   check(errors.length===0,'React runtime exceptions: '+errors.join('; '));
   console.log('PASS: TrakBot chat history, AI consent, pending POST/DELETE, retry and technical codes are isolated');
 } finally { await browser.close(); }

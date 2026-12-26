@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { setup,ok } from './helpers.ts';
 
 test('optional vehicle details: owner can change or clear, driver and stranger cannot',async()=>{
@@ -46,6 +47,10 @@ test('garage creation request identity is owner scoped and survives retry and de
     ]);
     const first=ok(results[0]),second=ok(results[1]);
     assert.equal(first.id,second.id);
+    assert.equal(first.vin,null);
+    const legacyHash=createHash('sha256').update(JSON.stringify(['Volvo','FH',2018,'A123AA78',null])).digest('hex');
+    assert.equal((await t.db.one<{payload_hash:string}>('select payload_hash from vehicle_create_receipts where owner_id=$1 and request_id=$2',[owner.id,requestId]))?.payload_hash,legacyHash);
+    assert.equal(ok(await t.api('POST','/api/vehicles',{...payload,vin:null},owner.token)).id,first.id);
     const rows=ok(await t.api('GET','/api/vehicles',undefined,owner.token));
     assert.equal(rows.filter((x:any)=>x.id===first.id).length,1);
     assert.equal(rows.filter((x:any)=>x.plate===payload.plate).length,1);
@@ -60,5 +65,32 @@ test('garage creation request identity is owner scoped and survives retry and de
     const final=ok(await t.api('GET','/api/vehicles',undefined,owner.token));
     assert.equal(final.some((x:any)=>x.id===first.id),false);
     assert.equal(final.filter((x:any)=>x.plate===payload.plate).length,1);
+  }finally{await t.close();}
+});
+
+
+test('initial garage VIN is optional, normalized and binds receipt identity without broadening access',async()=>{
+  const t=await setup();
+  try{
+    const owner=await t.login('+79997771236'),stranger=await t.login('+79997771237'),driver=await t.login('+79997771238','driver');
+    const vin='VF611MTA000123456',requestId='dbf2f15a-9b26-48ac-b52a-6123435beabb';
+    const payload={brand:'Renault',model:'Premium',year:2013,plate:'A123AA78',requestId};
+    for(const invalid of ['1','VF611MTA00012345I','VF611MTA00012345Q'])
+      assert.equal((await t.api('POST','/api/vehicles',{...payload,vin:invalid},owner.token)).status,400);
+    const [a,b]=await Promise.all([
+      t.api('POST','/api/vehicles',{...payload,vin:' '+vin.toLowerCase()+' '},owner.token),
+      t.api('POST','/api/vehicles',{...payload,vin},owner.token)]);
+    const first=ok(a),second=ok(b);assert.equal(first.id,second.id);assert.equal(first.vin,vin);
+    assert.equal(ok(await t.api('GET','/api/vehicles',undefined,owner.token)).find((v:any)=>v.id===first.id)?.vin,vin);
+    for(const changed of ['VF611MTA000123457',null])
+      assert.equal((await t.api('POST','/api/vehicles',{...payload,vin:changed},owner.token)).status,409);
+    assert.deepEqual(ok(await t.api('GET','/api/vehicles/create-receipts/'+requestId,undefined,owner.token)),{state:'saved',vehicleId:first.id});
+    assert.deepEqual(ok(await t.api('GET','/api/vehicles/create-receipts/'+requestId,undefined,stranger.token)),{state:'missing'});
+    assert.equal(ok(await t.api('GET','/api/vehicles',undefined,stranger.token)).some((v:any)=>v.id===first.id),false);
+    await t.db.query('update users set owner_id=$2 where id=$1',[driver.id,owner.id]);
+    assert.equal((await t.api('POST','/api/vehicles',{brand:'Renault',vin},driver.token)).status,403);
+    assert.equal((await t.api('POST','/api/vehicles',{brand:'Renault'},driver.token)).status,403);
+    const plain=ok(await t.api('POST','/api/vehicles',{brand:'MAN'},owner.token));assert.equal(plain.vin,null);
+    assert.equal(ok(await t.api('GET','/api/vehicles',undefined,owner.token)).filter((v:any)=>v.vin===vin).length,1);
   }finally{await t.close();}
 });

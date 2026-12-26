@@ -1,5 +1,6 @@
 // Offline-friendly reference catalog for heavy trucks and trailers.
 // Records have no sale price. Bulk imports are never published automatically.
+import { createHash } from 'node:crypto';
 import { shopSearchPlan } from '../domain/shopSearchTerms.ts';
 import {catalogAdmissionReason,catalogAdmissionMessage,catalogQueryContainsVin,catalogArticleContainsVin} from '../domain/shopCatalogAdmission.ts';
 import {referenceDisplayKey,referenceNumberKey,referenceCanonicalArticle,referenceExactQueryNumber,referenceNumberCollisionMessage} from '../domain/shopReferenceIdentity.ts';
@@ -124,8 +125,23 @@ export class ShopCatalogService {
           [r.brand, r.article, r.brandKey, r.articleKey, r.name, r.category,
             r.searchTerms, sourceNote, actor.id]);
       }
+      // Capture membership even for an idempotent upload (ON CONFLICT WHERE
+      // may return no row). The same transaction/lock protects this snapshot.
+      // Audit only opaque entry IDs and a versioned digest, not raw row data.
+      const exactParams = ordered.flatMap(r => [r.brandKey, r.articleKey]);
+      const membership = await q.query<{id:string}>(
+        `select id from shop_catalog_entries
+          where (brand_key, article_key) in (values ${args.join(',')}) order by id`, exactParams);
+      if (membership.length !== rows.length || new Set(membership.map(r => r.id)).size !== rows.length)
+        throw new Error('catalog_import_membership_mismatch');
+      const batchDigestSha256 = createHash('sha256').update(JSON.stringify([
+        'shop.catalog.import.v1', sourceNote,
+        ordered.map(r => [r.brand, r.article, r.name, r.category, r.searchTerms]),
+      ])).digest('hex');
       await q.query('insert into audit_log(actor_id, action, target, data) values ($1,$2,$3,$4)',
-        [actor.id, 'shop.catalog_import', null, { count: rows.length, newRows, sourceNote }]);
+        [actor.id, 'shop.catalog_import', null, { count: rows.length, newRows, sourceNote,
+          receiptVersion: 1, batchDigestSha256, entryIds: membership.map(r => r.id),
+          rightsConfirmed: true }]);
       return { dryRun: false, processed: rows.length, newRows,
         existingRows: rows.length - newRows, published: 0 };
     });

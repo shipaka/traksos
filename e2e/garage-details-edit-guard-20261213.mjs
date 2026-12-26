@@ -8,7 +8,7 @@ const rows=[];const wait=()=>{let go;return {p:new Promise(r=>go=r),go:()=>go()}
 async function run(width,height,role){
  const ctx=await browser.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',...(width<800&&width!==620?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
  const p=await ctx.newPage();p.setDefaultTimeout(7500);
- let engines={a:'DC13',b:'D13'},block=null,entered=null,reads=0,outcome='normal',failedReadbacks=0,failNextVerify=false;const errors=[],writes=[];
+ let engines={a:'DC13',b:'D13'},block=null,entered=null,reads=0,outcome='normal',failedReadbacks=0,failNextVerify=false,allowCreate=false;const errors=[],writes=[];
  const m={width,height,role,writes,errors};
  const car=(id,brand,model)=>({id,brand,model,plate:id==='a'?'У001УУ00':'У002УУ00',year:2022,kind:'truck',driver_id:role==='driver'?'qa-driver':null,vin:null,engine:engines[id],configuration_notes:null});
  try{
@@ -32,7 +32,10 @@ async function run(width,height,role){
    engines[target]=body.engine;
    return ok({ok:true});
   }
-  if(q.method()==='POST'&&a==='/api/vehicles'){writes.push({unexpectedAdd:q.postDataJSON()});return r.abort();}
+  if(q.method()==='POST'&&a==='/api/vehicles'){
+   const body=q.postDataJSON();writes.push(allowCreate?{created:body}:{unexpectedAdd:body});
+   return allowCreate?ok({id:'new-qa',...body}):r.abort();
+  }
   if(q.method()!=='GET')return r.abort();
   if(a==='/api/health')return ok({ok:true,sandbox:true,buildRevision:rev});
   if(a==='/api/me')return ok({id:'qa-'+role,name:'Учебный участник',roles:role!=='owner'?['client','driver']:['client'],owner_id:role==='driver'?'qa-fleet':null});
@@ -56,7 +59,7 @@ async function run(width,height,role){
  if(role==='driver'){
    await details(A).press('Enter');
    await A.getByText('Ограниченный доступ').waitFor();
-   assert.equal(await engine(A).count(),0);assert.deepEqual(writes,[]);rows.push(m);return;
+   assert.equal(await engine(A).count(),0);assert.equal(await p.locator('#garage-add-form').count(),0);assert.deepEqual(writes,[]);rows.push(m);return;
  }
  await openA.press('Enter');await details(A).press('Enter');
  await engine(A).fill('DC13 черновик');
@@ -110,7 +113,14 @@ async function run(width,height,role){
  assert.equal(await trailer.inputValue(),'1234567890123456');assert.equal(await trailer.getAttribute('aria-invalid'),'true');
  await form.getByText('В госномере прицепа больше 15 символов.').waitFor();assert.equal(await saveNew.isDisabled(),true);
  await trailer.fill('123456789012345');assert.equal(await saveNew.isEnabled(),true);
- assert.equal(writes.length,3);assert.deepEqual(errors,[]);
+ const vin=form.getByRole('textbox',{name:'VIN (необязательно)',exact:true});
+ await vin.fill('bad');assert.equal(await vin.getAttribute('aria-invalid'),'true');assert.equal(await saveNew.isDisabled(),true);
+ await vin.fill('');assert.equal(await saveNew.isEnabled(),true,'VIN stays optional');
+ await vin.fill('vf611mta000123456');assert.equal(await vin.inputValue(),'VF611MTA000123456');assert.equal(await saveNew.isEnabled(),true);
+ assert.equal(writes.length,3);allowCreate=true;await saveNew.click();await form.getByText('Машина добавлена.',{exact:true}).waitFor();
+ assert.equal(writes.length,4);assert.equal(writes[3].created.vin,'VF611MTA000123456');
+ assert.equal(await vin.inputValue(),'');assert.equal(await p.evaluate(()=>Object.values(sessionStorage).some(v=>v.includes('VF611MTA000123456'))),false);
+ assert.deepEqual(errors,[]);
  rows.push(m);console.log('PASS garage details',role,width,height);
  }catch(e){console.error(JSON.stringify({role,width,reads,writes,e:String(e),body:(await p.locator('body').innerText()).slice(-4000)}));throw e;}
  finally{block?.go();await ctx.close();}

@@ -89,7 +89,7 @@ const compiled=await build({
     },
   }],
 });
-const browser=await chromium.launch();
+const browser=await chromium.launch(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,args:['--no-sandbox','--disable-dev-shm-usage']}:{});
 const pageErrors=[];
 try{
   const viewport=process.env.QA_CHECKOUT_VIEWPORT==='mobile'?{width:390,height:844}:{width:1440,height:900};
@@ -97,6 +97,7 @@ try{
   page.on('pageerror',error=>{pageErrors.push(error.message);console.error('Shop browser error:',error.stack??error.message)});
   const idA='00000000-0000-4000-8000-000000000011';
   const idB='00000000-0000-4000-8000-000000000012';
+  await page.route('**/*',r=>r.abort()); // Fixture is entirely synthetic.
   await page.route('**/__ci_shop_private_host',r=>r.fulfill({
     contentType:'text/html',
     body:'<!doctype html><meta charset="utf-8"><div id="root"></div>',
@@ -142,8 +143,9 @@ try{
         });
         if(window.__ciActor==='A'&&window.__ciHoldASelection)
           return new Promise(resolve=>{window.__ciResolveA=resolve});
+        if(window.__ciAvailabilityProducts)return {products:window.__ciAvailabilityProducts,fitmentVersion:1};
         return {products:[{id:idB,name:'Деталь Б',price:12000,
-          inStock:true,leadDays:1,hasPhoto:false}]};
+          stock:1,inStock:true,leadDays:1,hasPhoto:false}]};
       }
       if(path.endsWith('/analogs')){
         window.__ciAnalogReads.push(path);return {enabled:true,items:[{id:'one-alternative',name:'Один точный вариант',price:100}]};
@@ -211,6 +213,19 @@ try{
   assert.ok(bRequests.every(r=>r.ids.length===1&&r.ids[0]===idB),
     'no old account product IDs may be dispatched with the new bearer');
   await page.getByText(/Не удалось проверить активные ремонтные заявки/).waitFor();
+  // Synthetic local stock is one. Increasing the quantity must remove the
+  // full-line stock claim; restoring qty one restores the truthful label.
+  const lineB=page.locator('.shop-item').filter({hasText:'Деталь Б'});
+  assert.match(await lineB.innerText(),/12000 ₽ · в наличии/);
+  await lineB.getByRole('button',{name:'Больше',exact:true}).click();
+  await lineB.getByText(/Локальный остаток: 1 из 2 · срок уточняется/).waitFor({timeout:3000});
+  assert.doesNotMatch(await lineB.innerText(),/в наличии/);
+  await lineB.getByRole('button',{name:'Больше',exact:true}).click();
+  await lineB.getByText(/Локальный остаток: 1 из 3 · срок уточняется/).waitFor();
+  await lineB.getByRole('button',{name:'Меньше',exact:true}).click();
+  await lineB.getByRole('button',{name:'Меньше',exact:true}).click();
+  await lineB.getByText(/12000 ₽ · в наличии/).waitFor();
+  assert.equal(await page.evaluate(()=>window.__ciOrders.length),0,'availability labels must not issue an order');
   const submit=page.getByRole('button',{name:'Оформить заказ'});
   assert.equal(await submit.isDisabled(),true,'delivery not chosen');
   await page.getByRole('button',{name:/Самовывоз/}).click();
@@ -368,6 +383,23 @@ try{
   await page.getByText('Schmitz S.CS 2021',{exact:true}).waitFor();
   assert.equal(await page.getByRole('link',{name:/История покупок/}).getAttribute('href'),'#/shop/history/trailer-trailer-ci');
   assert.equal(await page.evaluate(()=>window.__ciOrders.length),['read','malformed'].includes(process.env.QA_CHECKOUT_MODE)?1:2,'no new order on a closed shop route');
+  // Separate preview: no extra write. Even contradictory legacy inStock
+  // values or an absent/null count must never advertise local availability.
+  const postsBeforeStockPreview=await page.evaluate(()=>window.__ciOrders.length);
+  await page.evaluate(()=>{
+    const fixtures=[['Нулевой остаток',0,false],['Неизвестный остаток',null,false],['Отсутствует число',undefined,true],['Противоречивый остаток',4,false]];
+    window.__ciAvailabilityProducts=fixtures.map(([name,stock,inStock],i)=>({id:'00000000-0000-4000-8000-00000000002'+i,name,price:20000,stock,inStock,leadDays:2,hasPhoto:false}));
+    localStorage.setItem('traksos.cart.user.B',JSON.stringify(Object.fromEntries(window.__ciAvailabilityProducts.map(x=>[x.id,1]))));
+    window.__ciShopClosed=false;window.__ciScreen='cart';location.hash='#/shop/cart';window.dispatchEvent(new Event('ci-screen-change'));
+  });
+  await page.getByRole('heading',{name:'Корзина'}).waitFor();
+  for(const [name,label] of [['Нулевой остаток','Под заказ · срок уточняется'],['Неизвестный остаток','Наличие и срок уточняются'],['Отсутствует число','Наличие и срок уточняются'],['Противоречивый остаток','Наличие и срок уточняются']]){
+    const line=page.locator('.shop-item').filter({hasText:name});
+    await line.getByText(label,{exact:false}).waitFor();
+    assert.doesNotMatch(await line.innerText(),/в наличии|от 2 дн\./);
+  }
+  assert.equal(await page.evaluate(()=>window.__ciOrders.length),postsBeforeStockPreview,'stock preview made an order');
+  console.log('PASS cart quantities and unknown stock shown truthfully, no additional POST');
   assert.deepEqual(pageErrors,[],'Unhandled React errors in cart/history');
   console.log('PASS: real ShopCart/ShopHistory React, account A→B, stale selection, failed POST no auto-repeat');
 }catch(error){

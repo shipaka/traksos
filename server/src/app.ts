@@ -908,7 +908,8 @@ export function createApp(d: Deps) {
 
   // Гараж --------------------------------------------------------------------
   const vehicleSchema = z.object({ brand: z.string().min(1).max(50), model: z.string().max(50).optional(), year: z.number().int().min(1960).max(2100).optional(),
-    plate: z.string().max(15).optional(), trailerPlate: z.string().max(15).optional(), requestId: z.string().uuid().optional() });
+    plate: z.string().max(15).optional(), trailerPlate: z.string().max(15).optional(), requestId: z.string().uuid().optional(),
+    vin: z.string().trim().toUpperCase().regex(/^[A-HJ-NPR-Z0-9]{17}$/,'VIN — 17 символов без I, O и Q').nullable().optional() });
   registerFleetMaintenanceRoutes(r,d.db);
   r.get('/api/vehicles', true, (c: AuthedCtx) => profiles.vehicles(c.user));
   r.get('/api/vehicles/create-receipts/:requestId', true, (c: AuthedCtx) =>
