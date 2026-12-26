@@ -20,6 +20,20 @@ internal data class MiniSelectedRead private constructor(
         require(profile==null || profile in addressedProfiles())
         require(!checkOnly || profile!=null)
         require(profile==null || checkOnly || profile.canReadList)
+        return journalTags(if(profile==null)"J1939_NETWORK" else if(checkOnly)"ADDRESSED_LINK" else "ADDRESSED_LIST",
+            profile?.name)
+    }
+
+    /** Persist the chosen Scania vehicle and scope before opening Bluetooth.
+     * This is operator metadata, not ECU identity or authorization to transmit. */
+    fun scaniaJournalEvents(target:String?):List<String> {
+        require(ScaniaS6.supports(make,model,year))
+        require(target==null || ScaniaS6.acceptsAddress(target))
+        return journalTags("SCANIA_OEM",target?.let{"S6_"+it})+
+            listOf("SCANIA_"+year+"_CAN250","SCANIA_ROUTES_"+(if(target==null)ScaniaS6.routeCount() else 1))
+    }
+
+    private fun journalTags(mode:String,ecu:String?):List<String> {
         val fields=buildList {
             add("SELECTED_READ_V1")
             fun field(key:String,value:String) {
@@ -31,8 +45,8 @@ internal data class MiniSelectedRead private constructor(
             field("MAKE",make);field("MODEL",model)
             add("SEL_YEAR_$year")
             add("SEL_SYSTEM_$journalSystem")
-            add("SEL_MODE_${if(profile==null)"J1939_NETWORK" else if(checkOnly)"ADDRESSED_LINK" else "ADDRESSED_LIST"}")
-            if(profile!=null)add("SEL_ECU_${profile.name}")
+            add("SEL_MODE_$mode")
+            if(ecu!=null)add("SEL_ECU_$ecu")
             add("SELECTED_READ_COMPLETE")
         }
         check(fields.all{it.matches(Regex("[A-Z0-9_]{1,64}"))})

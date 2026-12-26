@@ -130,6 +130,14 @@ internal object MiniFamilyHistory {
             row.oemReference.takeIf{safeScope && row.responded && row.complete}
         fun display(row:MiniScanBlock,raw:String)=miniOemCodeDisplay(raw,reference(row))
     }
+    /** New sessions persist operator context before SPP; old recordings keep
+     * their original terminal label. Metadata never changes wire replay scope. */
+    private fun scaniaVehicle(log:String,legacy:String):String {
+        val prefix=log.lineSequence().take(64).toList()
+        val selection=MiniSelectedJournalContext.selected(prefix)
+        return selection?.label ?: if(prefix.any{it.endsWith(" EVENT SELECTED_READ_V1")})"" else legacy
+    }
+
     private fun replayScania(record:Recording,log:String):ScaniaArchive{
         val events=mutableListOf<String>()
         val reply=MiniScaniaRead.read(record.target,{record.next(it)},{events.add(it)}){_,_->}
@@ -140,7 +148,7 @@ internal object MiniFamilyHistory {
         val noData=events.count{it.endsWith("_ADAPTER_NO_DATA_255")}
         val complete=clean || (safe && record.terminal=="SPP_NO_ECU_DATA" && record.consumed &&
             replayed && reply.outcome==MiniBenchOutcome.SPP_NO_ECU_DATA)
-        return ScaniaArchive(reply.blocks,complete,clean,safe,noData,record.terminal,record.vehicle,record.connected)
+        return ScaniaArchive(reply.blocks,complete,clean,safe,noData,record.terminal,scaniaVehicle(log,record.vehicle),record.connected)
     }
     fun scania(log:String):ScaniaArchive? {
         val lines=log.removeSuffix("\n").lineSequence().iterator()
@@ -235,6 +243,7 @@ internal object MiniFamilyHistory {
             else -> "Сеанс не подтверждён полностью · данные частичные"
         }
         if(output.isEmpty())output.add("Нет подтверждённых списков")
-        return listOf("$name · $status"+record.vehicle.takeIf{it.isNotBlank()}?.let{"\nВыбор · $it"}.orEmpty())+output
+        val vehicle=if(mode=="scaniaS6")scaniaVehicle(log,record.vehicle) else record.vehicle
+        return listOf("$name · $status"+vehicle.takeIf{it.isNotBlank()}?.let{"\nВыбор · $it"}.orEmpty())+output
     }
 }

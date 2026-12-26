@@ -56,6 +56,30 @@ class MiniSelectedReadTest {
         assertTrue("SEL_MODE_ADDRESSED_LINK" in mp.journalEvents(AddressedFaultProfile.MR,true))
     }
 
+    @Test fun scaniaOperatorContextIsDistinctFromNetworkAndOtherFamilies() {
+        val candidate=TruckCandidate("Scania",listOf("G","G440"))
+        val row=MiniSelectedRead.truck(VehicleKind.TRUCK,candidate,"G",2011,null)!!
+        val all=row.scaniaJournalEvents(null)
+        assertTrue("SEL_MODE_SCANIA_OEM" in all)
+        assertFalse(all.any{it.startsWith("SEL_ECU_")})
+        assertEquals(listOf("SELECTED_READ_COMPLETE","SCANIA_2011_CAN250","SCANIA_ROUTES_27"),all.takeLast(3))
+        assertTrue("SEL_MODE_J1939_NETWORK" in row.journalEvents())
+        assertFalse("SEL_MODE_SCANIA_OEM" in row.journalEvents())
+        for(address in ScaniaS6.addresses()) {
+            val one=row.scaniaJournalEvents(address)
+            assertTrue("SEL_ECU_S6_$address" in one)
+            assertEquals("SCANIA_ROUTES_1",one.last())
+            assertTrue(one.all{it.matches(Regex("[A-Z0-9_]{1,64}"))})
+        }
+        assertThrows(IllegalArgumentException::class.java){row.scaniaJournalEvents("FF")}
+        val early=MiniSelectedRead.truck(VehicleKind.TRUCK,candidate,"G440",2011,null)!!
+        assertThrows(IllegalArgumentException::class.java){early.scaniaJournalEvents(null)}
+        val other=MiniSelectedRead.truck(VehicleKind.TRUCK,TruckCandidate("MAN",listOf("TGX")),"TGX",2011,null)!!
+        assertThrows(IllegalArgumentException::class.java){other.scaniaJournalEvents(null)}
+        val newer=MiniSelectedRead.truck(VehicleKind.TRUCK,candidate,"G",2018,null)!!
+        assertThrows(IllegalArgumentException::class.java){newer.scaniaJournalEvents(null)}
+    }
+
     @Test fun blockReaderRemainsAvailableOnErrorsAndParametersOnly() {
         for(feature in MiniDiagnosticFunction.entries) {
             assertTrue(selectedTruckPanel(MiniMobileStep.FUNCTIONS,feature))

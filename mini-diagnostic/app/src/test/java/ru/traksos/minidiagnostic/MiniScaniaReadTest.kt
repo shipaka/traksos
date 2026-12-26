@@ -8,6 +8,7 @@ class MiniScaniaReadTest {
         var address=""
         var closeFailure=""
         var identityRefusal=""
+        var identityNoData=""
         var disconnect=""
         var noCodes=false
         val replies=mutableMapOf<String,String>()
@@ -28,6 +29,7 @@ class MiniScaniaReadTest {
             cmd=="*60bc" -> "*121"
             cmd=="*608_1A_80" -> when(address){
                 identityRefusal -> "*! 0x02"
+                identityNoData -> "*255"
                 disconnect -> throw java.io.IOException()
                 else -> "*90 128 65 66 67 68"
             }
@@ -88,13 +90,93 @@ class MiniScaniaReadTest {
         assertFalse(all.blocks.first().complete)
         assertTrue(all.blocks.last().complete)
         scan.accept(all,null)
-        scan.begin(null,false)
+        scan.running=false
+        scan.beginScania("00")
         val single=Port()
         val retry=MiniScaniaRead.read("00",single,{},scan::updateScania)
         scan.accept(retry,null)
         assertEquals(listOf("00"),single.opened)
         assertEquals(27,scan.rows.count{it.complete})
         assertEquals(27,scan.rows.distinctBy{it.id}.size)
+    }
+
+    @Test fun scopedNoDataRestoresHistoricalTargetEvenWhenOtherBlocksResponded(){
+        val scan=MiniScanState()
+        scan.beginScania(null)
+        val initial=MiniScaniaRead.read(null,Port(),{},scan::updateScania)
+        scan.accept(initial,null)
+        scan.running=false
+        val old=scan.rows
+        assertEquals(27,old.count{it.responded})
+        scan.beginScania("00")
+        assertFalse(scan.rows.single{it.id=="S6_00"}.responded)
+        assertTrue(scan.rows.filterNot{it.id=="S6_00"}.all{it.responded})
+        val noData=Port().apply{identityNoData="00"}
+        val result=MiniScaniaRead.read("00",noData,{},scan::updateScania)
+        assertEquals(MiniBenchOutcome.SPP_NO_ECU_DATA,result.outcome)
+        assertEquals(listOf("00"),noData.opened)
+        assertTrue(noData.requested.isEmpty())
+        assertFalse(result.blocks.single().responded)
+        assertFalse("Ошибок нет" in result.blocks.single().summary)
+        scan.accept(result,null)
+        assertEquals(old,scan.rows)
+        assertTrue(scan.showingPrevious)
+        assertTrue("предыдущего чтения" in scan.notice)
+    }
+
+    @Test fun freshClosedZeroAndFreshPartialNeverRestoreOldCode(){
+        val scan=MiniScanState()
+        val previous=MiniScanBlock("S6_00","Двигатель",listOf("Код 4106"),true)
+        val neighbor=MiniScanBlock("S6_0B","Тормоза",listOf("Код 123"),true)
+        scan.rows=listOf(previous,neighbor)
+        scan.beginScania("00")
+        val empty=Port().apply{noCodes=true}
+        val fresh=MiniScaniaRead.read("00",empty,{},scan::updateScania)
+        scan.accept(fresh,null)
+        assertEquals(MiniBenchOutcome.SPP_CONNECTED,fresh.outcome)
+        assertEquals("Ошибок нет",scan.rows.single{it.id=="S6_00"}.summary)
+        assertFalse(scan.showingPrevious)
+        assertEquals(neighbor,scan.rows.single{it.id=="S6_0B"})
+        scan.running=false
+        scan.beginScania("00")
+        val partial=Port().apply{
+            closeFailure="00"
+            replies["00"]="*87 1 2 64 1 2 3 4 5 6 7 8"
+        }
+        val response=MiniScaniaRead.read("00",partial,{},scan::updateScania)
+        scan.accept(response,null)
+        assertEquals(MiniBenchOutcome.FAILED,response.outcome)
+        val target=scan.rows.single{it.id=="S6_00"}
+        assertTrue(target.responded)
+        assertFalse(target.complete)
+        assertTrue(target.codes.single().startsWith("Код 576"))
+        assertFalse("Ошибок нет" in target.summary)
+        assertFalse(scan.showingPrevious)
+        assertEquals(neighbor,scan.rows.single{it.id=="S6_0B"})
+    }
+
+    @Test fun cancellationRestoresOnlyWhenPriorTargetAndFullScanResets(){
+        val scan=MiniScanState()
+        val prior=MiniScanBlock("S6_00","EMS",listOf("Код 4106"),true)
+        val other=MiniScanBlock("S6_0B","EBS",listOf("Код 123"),true)
+        scan.rows=listOf(prior,other)
+        scan.beginScania("00")
+        scan.restorePreviousIfNoResponse()
+        assertTrue(scan.showingPrevious)
+        assertEquals(listOf(prior,other),scan.rows)
+        scan.running=false
+        scan.beginScania(null)
+        assertTrue(scan.rows.isEmpty())
+        assertFalse(scan.showingPrevious)
+        scan.running=false
+        scan.rows=listOf(other)
+        scan.beginScania("00")
+        scan.restorePreviousIfNoResponse()
+        assertFalse(scan.showingPrevious)
+        assertFalse(scan.rows.single{it.id=="S6_00"}.responded)
+        val before=scan.rows
+        assertThrows(IllegalArgumentException::class.java){scan.beginScania("FF")}
+        assertEquals(before,scan.rows)
     }
 
     @Test fun wholeVehicleKeepsRecordsLocalWithoutAdditionalRequests(){
