@@ -33,8 +33,11 @@ async function open(width,height,role='owner',fault=null){
   if(q.method()!=='GET'){writes.push(q.method()+' '+a);return r.abort();}
   if(a==='/api/health')return ok({ok:true,sandbox:true,buildRevision:rev});
   if(a==='/api/me')return ok({id:id(role==='owner'?1:2),name:'Учебный пользователь',roles:role==='owner'?['client']:['driver'],owner_id:role==='owner'?null:id(1)});
-  if(a==='/api/orders')return ok(fault==='active'?orders:[]);
-  if(a.startsWith('/api/orders/'))return ok(orders.find(o=>o.id===a.split('/').at(-1))??{});
+  if(a==='/api/orders')return ok(fault==='active'?orders:fault==='confirmation'||fault==='consult-confirmation'?[{...orders[0],service:fault==='consult-confirmation'?'consult':'electric',status:'awaiting_confirmation'}]:[]);
+  if(a.startsWith('/api/orders/')){
+    const o=orders.find(o=>o.id===a.split('/').at(-1));
+    return ok(o&&(fault==='confirmation'||fault==='consult-confirmation')?{...o,service:fault==='consult-confirmation'?'consult':'electric',status:'awaiting_confirmation'}:o??{});
+  }
   if(a==='/api/fleet'){
    fleetReads.push(a);
    return fault==='fleet-retry'&&fleetReads.length===1?r.fulfill({status:503,json:{error:'fixture_only',message:'Учебный сбой'}}):ok({cars,pending:[]});
@@ -96,6 +99,16 @@ async function owner(width,height,fault){
     const top=p.locator('.approved-pc-active-order-nav').getByRole('tab',{name:/840701/});
     await top.press('Enter');await p.waitForFunction(()=>document.querySelector('#owner-desk-selected-order')?.textContent.includes('840701'));
     assert.equal(await top.evaluate(active),true,'top tab must not steal focus');
+   }else if(fault==='confirmation'||fault==='consult-confirmation'){
+    const panel=p.locator('#owner-desk-selected-order-panel');
+    await panel.getByText('Подтвердите сумму',{exact:true}).waitFor();
+    const ribbon=panel.getByLabel('Этапы заявки',{exact:true});
+    await ribbon.locator('.current').waitFor();
+    assert.equal(await ribbon.locator('span').count(),6);
+    assert.equal(await ribbon.locator('.current').innerText(),'Сумма');
+    assert.equal(await ribbon.getByText('Завершено',{exact:true}).count(),0);
+    assert.equal(await ribbon.locator('.done').count(),fault==='consult-confirmation'?0:5);
+    assert.equal(await ribbon.getByText('Сумма',{exact:true}).getAttribute('class'),'current');
    }else{
     assert.ok(await p.getByText(/Нет активных заявок/).first().isVisible());
     await shot('empty-workdesk');
@@ -141,6 +154,8 @@ try{
  for(const [w,h] of views)await owner(w,h,w>=900?'active':'empty');
  for(const [w,h] of views.slice(0,3))await owner(w,h,'empty');
  await owner(1440,900,'fleet-retry');
+ await owner(1440,900,'confirmation');
+ await owner(900,700,'consult-confirmation');
  for(const [w,h] of views)await district(w,h);
  await district(390,844,'driver');
 }finally{await browser.close();}

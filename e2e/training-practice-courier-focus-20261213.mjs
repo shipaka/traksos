@@ -25,6 +25,7 @@ for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
     if(q.method()!=='GET'){writes.push(k);return r.abort();}
     if(k==='/api/health')return ok({ok:true,sandbox:true,buildRevision:rev});
     if(k==='/api/me')return ok({id:'demo-'+role,name:'Учебный участник',roles:names[role],owner_id:role==='driver'?'demo-owner':null});
+    if(k==='/api/offers/current/insurer')return ok(null);
     if(k.startsWith('/api/'))return ok([]);
     const f=resolve(root,k==='/'?'index.html':'.'+k);if(!f.startsWith(root+'/'))return r.abort();
     try{return r.fulfill({path:f,contentType:{'.html':'text/html','.js':'application/javascript','.css':'text/css','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg'}[extname(f)]});}catch{return r.fulfill({status:404});}
@@ -41,6 +42,16 @@ for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
    try{
     await p.goto(origin+'/#/training/'+role);await p.locator('main.tr-training-page h1').waitFor();
     await p.waitForFunction(()=>!document.body.innerText.includes('Загружаем ваш кабинет'));
+    if(role==='insurer'){
+      await p.getByRole('button',{name:'3. Цена полиса и услуги',exact:true}).press('Enter');
+      const documentLink=p.getByRole('link',{name:'Открыть раздел',exact:true});
+      assert.equal(await documentLink.getAttribute('href'),'#/offer/insurer');
+      await documentLink.press('Enter');
+      await p.getByRole('heading',{name:'Договор страхового партнёра',exact:true}).waitFor();
+      await p.getByText('Документ пока не опубликован',{exact:true}).waitFor();
+      assert.equal(new URL(p.url()).hash,'#/offer/insurer');
+      await p.goto(origin+'/#/training/'+role);await p.locator('main.tr-training-page h1').waitFor();
+    }
     const courses=p.getByRole('navigation',{name:'Все шаги'});
     const n=await courses.getByRole('button').count(); if(n===0)throw Error('No lesson');
     datum.courseBefore=await snap();

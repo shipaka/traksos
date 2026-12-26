@@ -72,7 +72,7 @@ function ReadPanel({orderId,vehicleId,token,role,archived}:{orderId:string;vehic
       <button type="button" className="btn ghost small" onClick={refresh}
         disabled={locked||status==='loading'}>Обновить</button>
     </div>
-    <span className="note">{archived?'Список из завершённой заявки. Изменять позиции и решения нельзя.':'Список рекомендаций. Цена, наличие, применяемость, покупка и установка не подтверждены.'}</span>
+    <span className="note">{archived?'Список из завершённой заявки. Изменять позиции и решения нельзя. Этот список не подтверждает цену, наличие, применяемость, покупку или установку.':'Список рекомендаций. Цена, наличие, применяемость, покупка и установка не подтверждены.'}</span>
     {status==='loading'?<span role="status" className="note">Загружаем актуальный список…</span>:
       status==='error'?<span role="alert">Не удалось получить актуальный список. Повторите загрузку.</span>:
       !data?<span className="note">{archived?'В этой заявке нет сохранённых рекомендаций.':'Мастер ещё не отправил список запчастей.'}</span>:

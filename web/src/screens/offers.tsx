@@ -158,11 +158,12 @@ const documentTitles = new Map([
  * A network/server failure is NOT proof a legal version is unpublished.
  */
 export function OfferPage({ audience }: { audience: string }) {
-  if(!documentTitles.has(audience))return <main className="public-offer-page"><section className="offer-unpublished" role="status"><h1>Неизвестный вид документа</h1><p>Проверьте адрес или выберите документ из каталога.</p><a href="#/offers">К офертам и документам</a></section></main>;
-  return <OfferPageEdition key={audience} audience={audience}/>;
+  const back=useMe()?.me ? {href:'#/help',label:'К справке'} : {href:'#/offers',label:'К документам'};
+  if(!documentTitles.has(audience))return <main className="public-offer-page"><section className="offer-unpublished" role="status"><h1>Неизвестный вид документа</h1><p>Проверьте адрес или {back.href==='#/help'?'вернитесь к справке.':'выберите документ из каталога.'}</p><a href={back.href}>{back.href==='#/help'?back.label:'К офертам и документам'}</a></section></main>;
+  return <OfferPageEdition key={audience} audience={audience} back={back}/>;
 }
 
-function OfferPageEdition({audience}:{audience:string}) {
+function OfferPageEdition({audience,back}:{audience:string;back:{href:string;label:string}}) {
   const [o, setO] = useState<any>(undefined);
   const title = documentTitles.get(audience) ?? 'Документ';
   const [loadError, setLoadError] = useState(false);
@@ -200,7 +201,7 @@ function OfferPageEdition({audience}:{audience:string}) {
 
   return (
     <main className="public-offer-page">
-      <nav aria-label="Навигация по документам" className="row"><a href="#/offers" className="guest-explore-back">← К документам</a><a href="#/" className="guest-explore-back">На главную</a></nav>
+      <nav aria-label="Навигация по документам" className="row"><a href={back.href} className="guest-explore-back">← {back.label}</a><a href="#/" className="guest-explore-back">На главную</a></nav>
       {loadError ? (
         <section className="offer-unpublished" role="alert">
           <h1>{title}</h1>

@@ -190,7 +190,12 @@ function RealCase({o,owner=false,headingRef}:{o:any;owner?:boolean;headingRef?:R
   const lastAt=gps?.at||(p?.location_at?Date.parse(p.location_at):null);
   const fresh=lastAt!=null&&Date.now()-lastAt<=120000&&Date.now()-lastAt>=-30000;
   const point=gps||prev;
-  const milestones=[['searching','Поиск'],['accepted','Назначен'],['en_route','Выехал'],['arrived','На месте'],['working','Работа'],['completed','Завершено']];
+  // Keep the existing six cells. While awaiting the amount, the last
+  // cell is confirmation, not completion; a consultation need not travel.
+  const awaitingAmount=d.status==='awaiting_confirmation';
+  const roadsideAmount=['electric','diag','air','hydraulics','autonomy','tyre','tow'].includes(d.service);
+  const milestones=[['searching','Поиск'],['accepted','Назначен'],['en_route','Выехал'],['arrived','На месте'],['working','Работа'],
+    awaitingAmount?['awaiting_confirmation','Сумма']:['completed','Завершено']];
   const current=milestones.findIndex(([id])=>id===d.status);
   return <section className="approved-pc-case" id={owner?"owner-desk-selected-order-panel":undefined} aria-labelledby={owner?"owner-desk-selected-order":undefined}>
     <header><div><small>ВЫБРАННАЯ ЗАЯВКА</small><h2 ref={headingRef} id={owner?"owner-desk-selected-order":undefined} tabIndex={owner?-1:undefined}>№{text(d.number||d.id)} · {SERVICES[d.service]?.name||text(d.service,'Помощь на дороге')}</h2></div><span className="approved-pc-stage">{statusName(d)}</span></header>
@@ -208,7 +213,7 @@ function RealCase({o,owner=false,headingRef}:{o:any;owner?:boolean;headingRef?:R
       </div>
     </div>
     <div className="approved-pc-stage-steps" aria-label="Этапы заявки">
-      {milestones.map(([id,label],index)=><span key={id} className={id===d.status?'current':current>=0&&index<current?'done':''}>{label}</span>)}
+      {milestones.map(([id,label],index)=><span key={id} className={id===d.status?'current':current>=0&&index<current&&(!awaitingAmount||roadsideAmount)?'done':''}>{label}</span>)}
     </div>
     {p&&d.service!=='consult'&&<div className="approved-pc-live-map">
       <RoadsideMap point={fresh?point:null} kind="performer" updatedAt={lastAt}

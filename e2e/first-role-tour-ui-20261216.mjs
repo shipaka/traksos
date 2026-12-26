@@ -48,6 +48,10 @@ try{
       const topics=group.getByRole('button');assert.equal(await topics.count(),count);
       for(let j=0;j<count;j++){
         await topics.nth(j).press('Enter');
+        if(index===1&&j===1){
+          assert.match(await topics.nth(j).innerText(),/Выездной мастер/);
+          assert.equal(await page.locator('.trakbot-onboarding-hint').innerText(),"Опишите проблему и выберите «Сейчас» для срочного выезда. Запись на время ещё недоступна; для будущего выезда можно сохранить черновик.");
+        }
         assert.equal(await next.isDisabled(),j<count-1);
       }
       await next.press('Enter');

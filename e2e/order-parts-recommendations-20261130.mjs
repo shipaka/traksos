@@ -63,6 +63,7 @@ try{
       await setScope(initial);await wait(1);
       assert.equal((await request(0)).path,base);
       await settle(0,{current:null});
+      await page.getByText('Список рекомендаций. Цена, наличие, применяемость, покупка и установка не подтверждены.',{exact:true}).waitFor();
       await button('Составить список запчастей').click();
       for(const [name,qty] of [['Фильтр',2],['Ремень',1]]){
         await button('Добавить позицию').click();
@@ -166,6 +167,8 @@ try{
       await settle(11,{current:{recommendation:{...second,rows:second.rows.map(row=>({...row,article:'QA-ART-11'}))},decisions:null}});
       await page.getByText('Артикул: QA-ART-11',{exact:true}).first().waitFor();
       await page.getByText('Редакция №2 · Решение не сохранено',{exact:true}).waitFor();
+      const archiveWarning=page.getByText('Список из завершённой заявки. Изменять позиции и решения нельзя. Этот список не подтверждает цену, наличие, применяемость, покупку или установку.',{exact:true});
+      await archiveWarning.waitFor();
       assert.equal(await page.getByRole('textbox').count(),0);
       assert.equal(await button('Согласовать позиции').count(),0);
       assert.equal(await button('Составить список запчастей').count(),0);
@@ -181,12 +184,21 @@ try{
       assert.equal(await page.evaluate(()=>window.__parts.calls.length),12,'copy does not send anything');
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
       console.log('PASS archived recommendation copy, manual fallback, no write',width,height);
+      // A saved customer decision in the archive is still not evidence of fit or purchase.
       await button('Обновить').click();await wait(13);
+      assert.equal((await request(12)).path,base+'/history');
+      assert.equal((await request(12)).method,'GET');
+      await settle(12,{current:{recommendation:second,decisions:second.rows.map(row=>({id:row.id,decision:'accept'}))}});
+      await page.getByText('Редакция №2 · Решение клиента сохранено',{exact:true}).waitFor();
+      await page.getByText('Согласовано клиентом',{exact:true}).first().waitFor();
+      await archiveWarning.waitFor();
+      assert.equal(await button('Согласовать позиции').count(),0);
+      await button('Обновить').click();await wait(14);
       await page.evaluate(()=>{window.__parts.token='archive-logout';window.dispatchEvent(new Event('traksos-auth-session-change'));});
-      await settle(12,{current:{recommendation:{...second,rows:second.rows.map(row=>({...row,name:'STALE PRIVATE ARCHIVE'}))},decisions:null}});
+      await settle(13,{current:{recommendation:{...second,rows:second.rows.map(row=>({...row,name:'STALE PRIVATE ARCHIVE'}))},decisions:null}});
       await opening.waitFor({state:'detached'});
       assert.equal(await page.getByText('STALE PRIVATE ARCHIVE').count(),0);
-      assert.equal(await page.evaluate(()=>window.__parts.calls.length),13);
+      assert.equal(await page.evaluate(()=>window.__parts.calls.length),14);
 
       assert.deepEqual(errors,[]);
       console.log('PASS recommendation panel/editor '+width+'px');
