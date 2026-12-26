@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {resolve,extname} from 'node:path';
 import {chromium,devices} from 'playwright';
 import {setup} from '../server/test/helpers.ts';
+import {systemChoice} from './techbase-system-choice-20261215.mjs';
 
 const database=new URL(process.env.TEST_DATABASE_URL||'postgres://invalid/');
 assert.equal(process.env.NODE_ENV,'test');
@@ -70,8 +71,30 @@ try{
    await tree.waitFor();
    const step=label=>p.locator('.techbase-tree-options').getByRole('button',{name:label,exact:true});
    const nav=p.getByRole('navigation',{name:'Путь по каталогу'});
-   for(const label of ['Isuzu','N series','Доочистка выхлопа','Блок управления DEF (DCU)','Датчик NOx №1','Диагностика'])await step(label).click();
-   await step(heading).click();
+   // The reference catalogue paginates at ten entries per level. Its growing
+   // manufacturer list must not make any exact-card make unreachable.
+   const eligibleMakes=new Set(dirPayload.documents.flatMap(d=>{
+    const ref=d.illustratedRef,make=d.kind==='component'?d.componentMake:d.vehicleMake;
+    return make&&ref?.id===d.id&&/^[a-z0-9][a-z0-9-]{0,95}$/.test(d.id)&&/^r[1-9][0-9]{0,5}$/.test(ref.version)?[make]:[];
+   }));
+   const grid=p.locator('.techbase-tree-options');
+   const pager=p.locator('.techbase-tree-pages');
+   const next=pager.getByRole('button',{name:'Следующая',exact:true});
+   const status=pager.getByRole('status');
+   const seen=[];
+   await grid.getByRole('button').first().waitFor();
+   for(;;){
+    seen.push(...await grid.getByRole('button').allTextContents());
+    if(!await next.count()||!await next.isEnabled())break;
+    const before=(await status.innerText()).trim();
+    await next.click();
+    await status.getByText(before,{exact:true}).waitFor({state:'hidden'});
+   }
+   assert.equal(seen.length,new Set(seen).size,'manufacturer pages must not duplicate options');
+   assert.deepEqual(new Set(seen),eligibleMakes,'all exact-card manufacturers must be reachable through the catalog');
+   console.log(`PASS ${w}×${h}: all ${seen.length} makes reachable; catalog pages: ${seen.join(', ')}`);
+   for(const label of ['Isuzu','N series','Доочистка выхлопа','Блок управления DEF (DCU)','Датчик NOx №1','Диагностика'])await (await systemChoice(p,label)).click();
+   await (await systemChoice(p,heading)).click();
    assert.deepEqual(await nav.getByRole('button').allTextContents(),['Каталог','Isuzu','N series','Доочистка выхлопа','Блок управления DEF (DCU)','Датчик NOx №1','Диагностика']);
    const reader=p.getByRole('region',{name:'Чтение выбранного материала'});
    await reader.getByRole('heading',{name:heading,exact:true}).waitFor();
@@ -94,8 +117,8 @@ try{
    await step('Доочистка выхлопа').waitFor();
    assert.equal(await step(heading).count(),0);
    await nav.getByRole('button',{name:'Каталог',exact:true}).click();
-   for(const label of ['ВЗЭП','ДЧ8167-1','Пневматические тормоза / индикация','Диагностика'])await step(label).click();
-   await step(mazTitle).click();
+   for(const label of ['ВЗЭП','ДЧ8167-1','Пневматические тормоза / индикация','Диагностика'])await (await systemChoice(p,label)).click();
+   await (await systemChoice(p,mazTitle)).click();
    await reader.getByRole('heading',{name:mazTitle,exact:true}).waitFor();
    const tab=reader.getByRole('button',{name:'Параметры',exact:true});
    const params=reader.getByRole('region',{name:'Подтверждённые характеристики'});
