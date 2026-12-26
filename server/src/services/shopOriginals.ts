@@ -7,6 +7,9 @@ export type Quote={article:string;brand:string;name:string;price:number;category
   oeArticle:string;oeBrand:string;productId:string|null};
 const clean=(s:string)=>s.toUpperCase().replace(/[ ._/-]/g,'');
 const key=(brand:string,article:string)=>JSON.stringify([brand.toUpperCase().trim().replace(/\s+/g,' '),clean(article)]);
+// The supplier cache is independent of our catalog sections; a local SKU and
+// its retail price are not. Never attach a part from another category.
+const categoryKey=(category:string,brand:string,article:string)=>JSON.stringify([category,key(brand,article)]);
 export const retail=(cost:number)=>Math.floor((cost*120+50)/100);
 
 // Keep only raw responses in the server cache. Rebuild public cards for the
@@ -45,23 +48,31 @@ export function createOriginalLookup(reader:Reader,now=Date.now){
   return async(input:Original[],known?:(articles:string[])=>Promise<Original[]>)=>{
     const selected=input.slice(0,24).filter(p=>p.article&&p.brand&&validAutokontinentArticle(p.article)
       && !/^[A-HJ-NPR-Z0-9]{17}$/i.test(clean(p.article)));
-    const local=new Map(selected.filter(p=>p.active).map(p=>[key(p.brand,p.article),p]));
+    const local=new Map<string,Original|null>();
+    const remember=(p:Original)=>{
+      const id=categoryKey(p.category,p.brand,p.article),previous=local.get(id);
+      // Multiple active local SKUs with identical identity are not an exact
+      // purchasable match. Keep the supplier quote as a reference instead.
+      if(!local.has(id)||(previous&&previous.id===p.id))local.set(id,p);
+      else local.set(id,null);
+    };
+    for(const p of selected)if(p.active)remember(p);
     const result=new Map<string,Quote>();
     const replies=await Promise.allSettled(selected.map(async p=>lookup(p)));
     if(known){
       const ids=new Set<string>();
       for(const r of replies)if(r.status==='fulfilled')for(const x of r.value)ids.add(clean(x.article));
       if(ids.size)for(const p of await known([...ids])){
-        if(p.brand&&p.article&&p.active)local.set(key(p.brand,p.article),p);
+        if(p.brand&&p.article&&p.active)remember(p);
       }
     }
     replies.forEach((reply,i)=>{
       if(reply.status!=='fulfilled')return;
       const oe=selected[i];
       for(const row of reply.value){
-        const id=key(row.brand,row.article), product=local.get(id);
+        const id=categoryKey(oe.category,row.brand,row.article),product=local.get(id);
         if(product?.inStock&&product.price>0&&selected.some(p=>p.id===product.id))continue;
-        const original=id===key(oe.brand,oe.article);
+        const original=id===categoryKey(oe.category,oe.brand,oe.article);
         const price=product&&product.price>0?product.price:retail(row.cost);
         if(!Number.isSafeInteger(price)||price<row.cost||price<=0)continue;
         const old=result.get(id);

@@ -331,7 +331,12 @@ export class ShopService {
     if(technicalPredicate)filters.push(technicalPredicate);
     const where = filters.join(' and ');
     const total = await this.db.one<{ n: number }>(`select count(*)::int as n from shop_products where ${where}`, params);
-    const rows = await this.db.query(`select ${this.cols},
+    // Capture the exact product and applicability review snapshot for a
+    // scoped supplier lookup. It must still be valid after the await.
+    const reviewColumns=(t:ShopTarget,param:string)=>`,shop_products.xmin::text as product_revision,
+      (select f.xmin::text from shop_fitments f where f.${fitColumn(t)}=${param}
+       and f.product_id=shop_products.id) as fit_revision`;
+    const rows = await this.db.query(`select ${this.cols}${oeMode&&target?reviewColumns(target,'$1'):''},
       (select g.id from shop_product_gallery g where g.product_id=shop_products.id and g.state='published'
        order by case g.angle when 'front' then 0 else 1 end,g.created_at,g.id limit 1) gallery_id
       from shop_products where ${where}
@@ -370,21 +375,38 @@ export class ShopService {
       const refs=await approved();
       const scopedRefs=refs.slice(offset,offset+remaining);
 
+      const seeds=[...items,...scopedRefs.map(archiveSeed)];
+      const seedCategories=[...new Set(seeds.map(p=>p.category))];
       const confirmed=new Map<string,ReturnType<typeof view>>();
-      const live=await originalLookup([...items,...scopedRefs.map(archiveSeed)],async articles=>{
-        const local=await this.db.query(`select ${this.cols} from shop_products
-          where active and not is_kit and category=$1 and brand is not null
+      const snapshot=(row:Record<string,unknown>)=>({product_revision:row.product_revision,fit_revision:row.fit_revision});
+      const snapshots=new Map<string,ReturnType<typeof snapshot>>(rows.map(row=>[row.id,snapshot(row)]));
+      const live=await originalLookup(seeds,async articles=>{
+        const local=await this.db.query(`select ${this.cols}${reviewColumns(target,'$3')} from shop_products
+          where active and not is_kit and category=any($1::text[]) and brand is not null
           and upper(translate(article,' ._/-',''))=any($2::text[])
           and exists(select 1 from shop_fitments f where f.${fitColumn(target)}=$3 and f.product_id=shop_products.id)
-          order by price desc,id`,[category,articles,target.id]);
-        for(const row of local)confirmed.set(row.id,view(row));
+          order by price desc,id`,[seedCategories,articles,target.id]);
+        for(const row of local){
+          confirmed.set(row.id,view(row));
+          if(!snapshots.has(row.id))snapshots.set(row.id,snapshot(row));
+        }
         return [...confirmed.values()];
       });
-      // Recheck the garage binding after network I/O, including a review revoked mid-request.
-      const valid=await this.db.query<{id:string}>(`select product_id as id from shop_fitments
-        where ${fitColumn(target)}=$1 and is_original and product_id=any($2::uuid[])`,[target.id,items.map(p=>p.id)]);
-      if(valid.length!==items.length||(scopedRefs.length&&JSON.stringify(await approved())!==JSON.stringify(refs)))throw conflict('fitment_changed','Подбор изменился. Повторите поиск.');
       const pricedIds=new Set(live.quotes.map(x=>x.productId).filter(Boolean));
+      // Recheck every original AND every sellable local cross before showing
+      // the result. A withdrawn or replaced review, or a changed SKU/price,
+      // must not be presented as confirmed after a slow supplier response.
+      const checkedIds=[...new Set([...items.map(p=>p.id),...(!technicalPredicate?
+        [...confirmed.keys()].filter(id=>pricedIds.has(id)):[])])];
+      const valid=await this.db.query<{id:string;product_revision:string;fit_revision:string}>(`
+        select p.id,p.xmin::text as product_revision,f.xmin::text as fit_revision
+        from shop_products p join shop_fitments f on f.product_id=p.id
+        where f.${fitColumn(target)}=$1 and p.id=any($2::uuid[]) and p.active and not p.is_kit`,[target.id,checkedIds]);
+      if(valid.length!==checkedIds.length||valid.some(row=>{
+        const old=snapshots.get(row.id);
+        return !old||row.product_revision!==old.product_revision||row.fit_revision!==old.fit_revision;
+      })||(scopedRefs.length&&JSON.stringify(await approved())!==JSON.stringify(refs)))
+        throw conflict('fitment_changed','Подбор изменился. Повторите поиск.');
       const sellable=items.filter(p=>p.inStock||pricedIds.has(p.id)).map(p=>({...p,oeKind:'original'}));
       for(const p of confirmed.values()){
         if(!technicalPredicate&&pricedIds.has(p.id)&&!items.some(x=>x.id===p.id))

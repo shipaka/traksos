@@ -37,6 +37,13 @@ try {
       queries.push(url.searchParams.get('category'));
       if(url.searchParams.has('trailerId'))return json({fitmentVersion:1,items:[],total:0,limit:24});
       if(url.searchParams.has('vehicleId')){
+        if(url.searchParams.get('vehicleId')===available&&url.searchParams.get('q')==='учебные аналоги'){
+          const cross={brand:'DT',article:'SAME-001',name:'Учебный аналог',original:false,oeBrand:'Тест',productId:null};
+          return json({fitmentVersion:1,oeMode:true,items:[],total:2,limit:24,quotes:[
+            {...cross,category:'light',oeArticle:'OE-LIGHT',price:160000},
+            {...cross,category:'electric',oeArticle:'OE-ELECTRIC',price:180000},
+          ]});
+        }
         const items=url.searchParams.get('vehicleId')===available?[{...product,fitConfirmed:true}]:[];
         return json({fitmentVersion:1,items,total:items.length,limit:24});
       }
@@ -105,6 +112,13 @@ try {
    await garage.selectOption('vehicleId='+available);
    await p.getByText('КамАЗ 54901 2022',{exact:true}).waitFor();
    assert.ok(!p.url().includes(vin));
+   await field.fill('учебные аналоги');
+   await p.getByText('Аналог для Тест OE-LIGHT',{exact:true}).waitFor();
+   await p.getByText('Аналог для Тест OE-ELECTRIC',{exact:true}).waitFor();
+   assert.equal(await p.locator('.shop-quote').count(),2);
+   assert.equal(await p.getByRole('button',{name:'Скопировать номер',exact:true}).count(),2);
+   assert.equal(await p.locator('.shop-quote').getByRole('button',{name:/В корзину|Добавить/}).count(),0);
+   await fits();
    await findPart();
    await p.getByText('✓ Подходит выбранной технике').waitFor();
    assert.equal(await p.locator('.shop-result').count(),1);

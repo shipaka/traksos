@@ -1170,6 +1170,22 @@ export function createApp(d: Deps) {
   // request light configuration then load only one page of products at a time.
   r.get('/api/shop', true, (c: AuthedCtx) => shop.catalog(c.query.get('light') === '1'));
   const shopTarget=(c:AuthedCtx)=>resolveShopTarget(d.db,c.user,c.query,id=>centers.booking(c.user,id));
+  // A scoped lookup can await the supplier for several seconds. The session,
+  // driver assignment or booking's vehicle may change during that await.
+  // Recheck the same ACL and exact target before returning private fitments.
+  const checkedShopRead=async<T>(c:AuthedCtx,read:(target:Awaited<ReturnType<typeof shopTarget>>)=>Promise<T>)=>{
+    const target=await shopTarget(c);
+    const result=await read(target);
+    if(target){
+      const currentUser=await auth.authenticate(bearer(c.req));
+      if(!currentUser||currentUser.id!==c.user.id)
+        throw new HttpError(401,'unauthorized','Войдите по номеру телефона');
+      const currentTarget=await shopTarget({...c,user:currentUser});
+      if(!currentTarget||currentTarget.kind!==target.kind||currentTarget.id!==target.id)
+        throw new HttpError(409,'shop_target_changed','Выбранная техника изменилась. Повторите подбор.');
+    }
+    return result;
+  };
   r.post('/api/admin/shop/archive',['admin'],(c:AuthedCtx)=>reviewArchive(d.db,c.user,c.body,SHOP_CATEGORIES));
   r.post('/api/admin/shop/fitments',['admin'],(c:AuthedCtx)=>reviewShopFitment(d.db,c.user,c.body));
   r.get('/api/shop/availability',true,async(c:AuthedCtx)=>{
@@ -1182,15 +1198,15 @@ export function createApp(d: Deps) {
       voltage:optionalNumber('voltage'),contactCount:optionalNumber('contactCount'),
       connection:c.query.get('connection')??undefined,side:c.query.get('side')??undefined,
     });
-    return shop.search(c.query.get('q')??'',c.query.get('category')??'',
+    return checkedShopRead(c,target=>shop.search(c.query.get('q')??'',c.query.get('category')??'',
       Number(c.query.get('page')??'0'),Number(c.query.get('limit')??'24'),technical,
-      c.query.get('inStock')==='1',c.query.get('includeKits')==='1',await shopTarget(c));
+      c.query.get('inStock')==='1',c.query.get('includeKits')==='1',target));
   });
   r.get('/api/shop/selection', true, async (c: AuthedCtx) => {
     const raw = c.query.get('ids') ?? '';
     const ids = raw.split(',').filter(Boolean).slice(0, 50);
     if (ids.some((id) => !z.string().uuid().safeParse(id).success)) throw bad('bad_ids', 'Неверный артикул товара');
-    return shop.selection(ids,await shopTarget(c));
+    return checkedShopRead(c,target=>shop.selection(ids,target));
   });
   r.get('/api/shop/index/manifest', true, () => shop.indexManifest());
   r.get('/api/shop/index/page', true, (c: AuthedCtx) => {
