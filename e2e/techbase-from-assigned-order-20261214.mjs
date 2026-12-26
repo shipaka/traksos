@@ -17,7 +17,7 @@ const variants=[
  sample,
  {...sample,id:'qa-variant-wiring',type:'wiring'},
  {...sample,id:'qa-wrong-model',models:['Другая модель']},
- {...sample,id:'qa-other-task',illustratedMaterial:{...sample.illustratedMaterial,orderReferenceServices:['air']}},
+ {...sample,id:'qa-other-task',title:'Учебный обзор пневматики',illustratedMaterial:{...sample.illustratedMaterial,orderReferenceServices:['air']}},
  {...sample,id:'qa-unapproved',illustratedMaterial:{...sample.illustratedMaterial,status:'review'}},
  {...sample,id:'qa-with-ecu',illustratedMaterial:{...sample.illustratedMaterial,relatedDtc:[{recordId:'exact only'}]}},
  {...sample,id:'qa-without-optin',illustratedMaterial:{...sample.illustratedMaterial,orderReferenceServices:undefined}},
@@ -70,6 +70,18 @@ try{
  assert.equal((await t.api('GET',ctx,undefined,m.token)).status,404);
  await t.db.query("update performer_profiles set specialties=array['electric'] where user_id=$1",[m.id]);
  ok(await t.api('POST',order+'/step',{action:'start_work'},m.token));
+ // Original single-specialty assertions above remain strict.
+ await t.db.query("update performer_profiles set specialties=array['electric','air'] where user_id=$1",[m.id]);
+ const multi=ok(await t.api('GET',ctx,undefined,m.token));
+ assert.deepEqual(multi.referenceServices,['electric','air']);assert.equal(multi.originalService,'electric');
+ assert.equal(multi.referenceService,'electric');assert.deepEqual(multi.materials,response.materials);
+ const air=ok(await t.api('GET',ctx+'?specialty=air',undefined,m.token));
+ assert.equal(air.referenceService,'air');assert.deepEqual(air.context,response.context);
+ assert.deepEqual(air.materials.map(m=>m.id),['qa-other-task']);
+ assert.equal((await t.api('GET',ctx+'?specialty=hydraulics',undefined,m.token)).status,404);
+ assert.equal((await t.api('GET',ctx+'?specialty=air',undefined,other.token)).status,404);
+ assert.equal((await t.api('GET',ctx+'?specialty=air',undefined,client.token)).status,403);
+ assert.equal((await t.db.one('select service from orders where id=$1',[o.id])).service,'electric');
  b=await chromium.launch({executablePath:process.env.QA_CHROMIUM||undefined});
  for(const [w,h] of [[1440,900],[390,844],[320,568],[568,320]]){
   const c=await b.newContext({viewport:{width:w,height:h},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',
@@ -113,6 +125,17 @@ try{
    assert.ok(await area.getByText('QA Truck · QA Series · 2011',{exact:true}).isVisible());
    assert.equal(reads.filter(a=>a===ctx).length,2);
    assert.equal(reads.filter(a=>a===material).length,0);
+   if(w===390){
+     const select=area.getByLabel('Специализация материалов',{exact:true});
+     await select.selectOption('air');
+     await area.getByRole('link',{name:/Учебный обзор пневматики/}).waitFor();
+     assert.equal(await ref.count(),0);assert.ok(await area.getByText('QA Truck · QA Series · 2011',{exact:true}).isVisible());
+     assert.equal(await area.getByRole('link').count(),1);
+     assert.equal(await select.locator('option[value=hydraulics]').count(),0);
+     await select.selectOption('electric');await ref.waitFor();
+     assert.equal(await area.getByRole('link',{name:/Учебный обзор пневматики/}).count(),0);
+     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+   }
    const codes=area.getByRole('button',{name:'Найти код по машине из заявки',exact:true});
    await codes.press('Enter');
    const pane=area.getByRole('region',{name:'Коды неисправностей',exact:true});

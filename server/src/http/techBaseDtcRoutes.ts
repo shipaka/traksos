@@ -145,28 +145,34 @@ export async function readTechMaterialDtc(db:Queryable,roles:string[],id:string,
   return {id,version,audience,codes};
 }
 
-type OrderScope={id:string;brand:string|null;model:string|null;year:number|null;service:string};
-async function readOrderTechBaseScope(db:Queryable,userId:string,id:string){
+type OrderScope={id:string;brand:string|null;model:string|null;year:number|null;service:string;specialties:string[]};
+async function readOrderTechBaseScope(db:Queryable,userId:string,id:string,requestedService?:string){
   if(!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id))
     throw notFound('Контекст заявки недоступен');
   // One scoped SELECT: current assignment, current role profile and the
   // order's saved vehicle fields. A changed garage is not the order itself.
   const row=await db.one<OrderScope>(
-    `select o.id,o.brand,o.model,o.year,o.service from orders o
+    `select o.id,o.brand,o.model,o.year,o.service,p.specialties from orders o
        join performer_profiles p on p.user_id=o.performer_id
       where o.id=$1 and o.performer_id=$2 and o.status in ('arrived','working')
         and p.kind='master' and o.service not in ('tow','consult') and o.service=any(p.specialties)
         and not exists (select 1 from order_unilateral_closures u
            where u.order_id=o.id and u.status in ('pending_client','disputed'))`,[id,userId]);
   if(!row)throw notFound('Контекст заявки недоступен');
+  // Authorization still requires holding the original job specialty. Alternate
+  // references are read-only and restricted to the same current profile.
+  const allowed=['electric','diag','air','autonomy','tyre','hydraulics','ecu'];
+  const services=[row.service,...allowed.filter(s=>s!==row.service&&row.specialties?.includes(s))];
+  const selectedService=requestedService||row.service;
+  if(!services.includes(selectedService))throw notFound('Контекст заявки недоступен');
   const brand=row.brand?.trim()??'',model=row.model?.trim()??'',year=row.year;
   const context=brand&&model&&typeof year==='number'&&Number.isInteger(year)&&year>=1900&&year<=2100
     ?{make:brand,model,year}:null;
-  return {id:row.id,context,service:row.service,materials:context?techBaseModelReferencesForOrder(context.make,context.model,context.year,row.service):[]};
+  return {id:row.id,context,service:row.service,materials:context?techBaseModelReferencesForOrder(context.make,context.model,context.year,selectedService):[], ...(services.length>1?{referenceServices:services,referenceService:selectedService,originalService:row.service}:{})};
 }
 
-export async function readOrderTechBase(db:Queryable,userId:string,id:string){
-  const {service:_,...visible}=await readOrderTechBaseScope(db,userId,id);
+export async function readOrderTechBase(db:Queryable,userId:string,id:string,requestedService?:string){
+  const {service:_,...visible}=await readOrderTechBaseScope(db,userId,id,requestedService);
   return visible;
 }
 
@@ -253,7 +259,7 @@ export function registerTechBaseDtcRoutes(r:Router,db:Queryable,discussionFixtur
       ...(nextOffset===null?{}:{link:'</api/admin/techbase/material-gaps/export?offset='+nextOffset+'>; rel="next"'}),
     });
   });
-  r.get('/api/techbase/orders/:id/materials',['master'],(c:AuthedCtx)=>readOrderTechBase(db,c.user.id,c.params.id));
+  r.get('/api/techbase/orders/:id/materials',['master'],(c:AuthedCtx)=>readOrderTechBase(db,c.user.id,c.params.id,value(c.query,'specialty',40)||undefined));
   r.get('/api/techbase/dtc',true,(c:AuthedCtx)=>searchTechBaseDtc(db,c.user.roles,c.query,discussionFixture?{accountId:c.user.id}:undefined));
   r.get('/api/techbase/materials/:id/:version/codes',true,(c:AuthedCtx)=>
     readTechMaterialDtc(db,c.user.roles,c.params.id,c.params.version,c.query));
