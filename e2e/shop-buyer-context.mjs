@@ -217,6 +217,92 @@ try {
    console.log('PASS shop management route',role);
   }finally{await ctx.close();}
  }
+ // Repeating a private historical article must never discard its exact asset.
+ const repeatVehicle='11111111-2222-4333-8444-000000000101',repeatTrailer='11111111-2222-4333-8444-000000000102';
+ const lostVehicle='11111111-2222-4333-8444-000000000103',archivedTrailer='11111111-2222-4333-8444-000000000104';
+ const orderBase={id:'repeat-order-fixture',number:91,status:'done',statusName:'Завершён',items:[{...product,productId:product.id,qty:1}],
+   total:product.price,delivery:'pickup',createdAt:'2026-12-20T09:00:00Z',orderId:'obsolete-repair-job',bookingId:'obsolete-booking'};
+ const vehicleOrder={...orderBase,vehicleId:repeatVehicle,vehicle:{brand:'КамАЗ',model:'54901'},garageTrailerId:null,trailer:null};
+ const trailerOrder={...orderBase,vehicleId:null,vehicle:null,garageTrailerId:repeatTrailer,trailer:{brand:'Тонар',model:'9746'}};
+ const cases=[
+  {name:'vehicle history repeat',path:'/'+repeatVehicle,order:vehicleOrder,suffix:'?vehicleId='+repeatVehicle,confirmed:true},
+  {name:'trailer history repeat',path:'/trailer-'+repeatTrailer,order:trailerOrder,suffix:'?trailerId='+repeatTrailer,confirmed:true},
+  {name:'unscoped history retains source vehicle',path:'',order:vehicleOrder,suffix:'?vehicleId='+repeatVehicle,confirmed:true},
+  {name:'foreign or missing vehicle',path:'',order:{...vehicleOrder,vehicleId:lostVehicle},suffix:'?vehicleId='+lostVehicle,forbidden:true},
+  {name:'archived trailer',path:'',order:{...trailerOrder,garageTrailerId:archivedTrailer},suffix:'?trailerId='+archivedTrailer,forbidden:true},
+  {name:'invalid vehicle ID',path:'',order:{...vehicleOrder,vehicleId:'foreign-opaque'},blocked:true},
+  {name:'invalid trailer ID',path:'',order:{...trailerOrder,garageTrailerId:'invalid'},blocked:true},
+  {name:'ambiguous both IDs',path:'',order:{...vehicleOrder,garageTrailerId:repeatTrailer},blocked:true},
+  {name:'orphan snapshot cannot become generic',path:'',order:{...vehicleOrder,vehicleId:null},blocked:true},
+  {name:'filtered history mismatch',path:'/'+repeatVehicle,order:trailerOrder,blocked:true},
+  {name:'genuinely unbound order',path:'',order:{...orderBase,vehicleId:null,vehicle:null,garageTrailerId:null,trailer:null},suffix:''},
+  {name:'analogue preserves asset and requires recheck',path:'/'+repeatVehicle,order:vehicleOrder,suffix:'?vehicleId='+repeatVehicle,analog:true,confirmed:false},
+ ];
+ for(const c of cases){
+  const ctx=await browser.newContext({viewport:{width:390,height:844},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce'});
+  try{
+   const reads=[],writes=[],errors=[];const p=await ctx.newPage();p.on('pageerror',e=>errors.push(String(e)));
+   await ctx.addInitScript(()=>{localStorage.setItem('traksos.cookie','1');localStorage.setItem('traksos.mode','client');localStorage.setItem('traksos.token','fixture-repeat');});
+   await ctx.routeWebSocket('**/ws?*',()=>{});
+   await ctx.route('**/*',async r=>{
+    const req=r.request(),url=new URL(req.url()),path=url.pathname,json=data=>r.fulfill({json:data});
+    if(url.origin!==origin)return r.abort();
+    if(path==='/api/auth/realtime-ticket'&&req.method()==='POST')return json({ticket:'fixture-only'});
+    if(req.method()!=='GET'){writes.push(req.method()+' '+path);return r.abort();}
+    if(path==='/api/me')return json({id:'repeat-client',name:'Учебный клиент',roles:['client']});
+    if(path==='/api/me/notifications')return json({unread:0,items:[]});
+    if(path==='/api/health')return json({ok:true,sandbox:true});
+    if(path==='/api/vehicles')return json([{id:repeatVehicle,brand:'КамАЗ',model:'54901',year:2022}]);
+    if(path==='/api/me/mini-trailers')return json({items:[{id:repeatTrailer,brand:'Тонар',model:'9746'},{id:archivedTrailer,archived_at:'2026-12-20',brand:'Архивный'}]});
+    if(path==='/api/shop')return json({enabled:true,checkoutIdempotencyVersion:1,delivery:{pickup:true},categories:{light:'Свет'},products:[]});
+    if(path==='/api/shop/history')return json({items:[c.order],hasMore:false,page:0});
+    if(path==='/api/shop/products/'+product.id+'/analogs')return json({enabled:true,items:[other],compatibilityConfirmed:false});
+    if(path==='/api/shop/selection'){
+      reads.push(url.searchParams.toString());
+      if(c.forbidden)return r.fulfill({status:403,json:{message:'Техника недоступна'}});
+      return json({fitmentVersion:1,products:[{...(c.analog?other:product),fitConfirmed:c.confirmed===true}]});
+    }
+    if(path.startsWith('/api/'))return json([]);
+    const file=resolve(root,path==='/'?'index.html':'.'+path);
+    if(!file.startsWith(root+'/'))return r.abort();
+    return r.fulfill({path:file,contentType:mime[extname(file)]}).catch(()=>r.fulfill({status:404}));
+   });
+   await p.goto(origin+'/#/shop/history'+c.path);
+   await p.getByText('Заказ №91', {exact:false}).waitFor();
+   if(c.blocked){
+    await p.getByText('Техника исходного заказа не подтверждена.',{exact:false}).waitFor();
+    assert.equal(await p.getByRole('button',{name:'Повторить',exact:true}).count(),0,c.name);
+    assert.equal(await p.getByRole('button',{name:'Найти аналоги',exact:true}).count(),0,c.name);
+    assert.deepEqual(reads,[]);
+   }else{
+    if(c.analog){
+     await p.getByRole('button',{name:'Найти аналоги',exact:true}).click();
+     await p.getByText('Внимание: взаимозаменяемость артикула',{exact:false}).waitFor();
+     await p.getByRole('button',{name:'В корзину',exact:true}).click();
+    }else await p.getByRole('button',{name:'Повторить',exact:true}).click();
+    await p.waitForURL(u=>u.hash.startsWith('#/shop/cart'));
+    assert.equal(new URL(p.url()).hash,'#/shop/cart'+c.suffix,c.name+' route');
+    await p.waitForFunction(()=>document.querySelector('main')?.textContent?.includes('Корзина'));
+    for(let i=0;i<100&&!reads.length;i++)await p.waitForTimeout(25);
+    assert.ok(reads.length>0,c.name+' selection');
+    for(const read of reads){
+     const x=new URLSearchParams(read),want=new URLSearchParams(c.suffix);
+     assert.equal(x.get('vehicleId'),want.get('vehicleId'),c.name);
+     assert.equal(x.get('trailerId'),want.get('trailerId'),c.name);
+     assert.equal(x.has('bookingId'),false,c.name);
+    }
+    if(c.confirmed)await p.getByText('Совместимость подтверждена',{exact:false}).waitFor();
+    if(c.analog)await p.getByText('Нет подтверждения для этой техники.',{exact:false}).waitFor();
+    if(c.forbidden)await p.getByText('Техника недоступна',{exact:true}).waitFor();
+    if(c.forbidden||c.analog){
+     const submit=p.getByRole('button',{name:'Оформить заказ',exact:true});
+     if(await submit.count())assert.equal(await submit.isEnabled(),false,c.name+' must fail closed');
+    }
+   }
+   assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
+   console.log('PASS history repeat scope:',c.name);
+  }finally{await ctx.close();}
+ }
 }finally{await browser.close();}
 
 // The dedicated component fixture also exercises delayed responses and auth changes.
