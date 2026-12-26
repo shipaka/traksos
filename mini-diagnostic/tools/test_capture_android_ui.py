@@ -636,7 +636,7 @@ class GuidedViewportContractTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):ui.assert_guided_viewport(root,actions)
 
 
-    def hero(self, *, old=False, review=False, clipped=False, overlap=False):
+    def hero(self, *, old=False, review=False, clipped=False, overlap=False, oem=False):
         root=ET.Element("hierarchy")
         app=ET.SubElement(root,"node",package=ui.PACKAGE,bounds="[0,72][960,1920]")
         def button(label,box):
@@ -644,7 +644,7 @@ class GuidedViewportContractTests(unittest.TestCase):
             ET.SubElement(owner,"node",package=ui.PACKAGE,text=label,bounds=box)
         button("‹ Назад","[24,84][168,232]")
         if review:
-            button("Читать машину","[48,636][912,804]" if old else "[48,1240][912,1460]")
+            button("Читать всю машину" if oem else "Читать машину","[48,636][912,804]" if old else "[48,1240][912,1460]")
             button("Дополнительно","[260,840][700,984]" if old else "[260,1480][700,1624]")
         else:
             button("Фирменная диагностика","[48,307][912,593]" if old else "[48,430][912,1000]")
@@ -662,6 +662,37 @@ class GuidedViewportContractTests(unittest.TestCase):
         ui.assert_guided_hero_balance(self.hero(review=True),("Читать машину",),review=True)
         with self.assertRaises(RuntimeError):
             ui.assert_guided_hero_balance(self.hero(review=True,old=True),("Читать машину",),review=True)
+
+    def test_oem_review_requires_direct_blocks_without_weakening_the_primary_action(self):
+        for old, enabled in ((False, True), (False, False), (True, True)):
+            root = self.hero(review=True, old=old, oem=True)
+            ET.SubElement(root.find("node"), "node", package=ui.PACKAGE, clickable="true",
+                          enabled=str(enabled).lower(), text="Выбрать блок", bounds="[48,1650][912,1810]")
+            with patch.object(ui, "wait_for", return_value=(root, ET.tostring(root))):
+                if old or not enabled:
+                    with self.assertRaises(RuntimeError):
+                        ui.oem_review_frame()
+                else:
+                    self.assertIs(ui.oem_review_frame()[0], root)
+
+    def test_oem_review_cannot_mix_old_menu_labels_with_new_actions(self):
+        for old_read, picker in ((True, "Выбрать блок"), (False, "Отдельные блоки")):
+            root = self.hero(review=True, oem=not old_read)
+            ET.SubElement(root.find("node"), "node", package=ui.PACKAGE, clickable="true",
+                          enabled="true", text=picker, bounds="[48,1650][912,1810]")
+            with patch.object(ui, "wait_for", return_value=(root, ET.tostring(root))):
+                with self.assertRaises(RuntimeError):
+                    ui.oem_review_frame()
+
+    def test_index_after_either_oem_entry_cannot_read_offline(self):
+        root = self.hero(review=True)
+        engine = ET.SubElement(root.find("node"), "node", package=ui.PACKAGE, clickable="true",
+                               enabled="false", text="Двигатель EMS S6 · 00", bounds="[48,314][912,458]")
+        with patch.object(ui, "wait_for", return_value=(root, ET.tostring(root))):
+            self.assertIs(ui.offline_oem_index()[0], root)
+            engine.set("enabled", "true")
+            with self.assertRaises(RuntimeError):
+                ui.offline_oem_index()
 
 
 class GuidedSaeTechnicalTransitionTests(unittest.TestCase):
@@ -783,30 +814,72 @@ class ScanPreviewContractTests(unittest.TestCase):
     def fixture(self, *rows, detail=False, marker=ui.SCAN_PREVIEW_MARKER):
         labels = () if detail else ("Scania · G · 2011", "Не подключён", "Частичное чтение",
                                    "Ответили", "8", "Прочитано", "8 / 27", "Кодов", "39",
-                                   "Все 27", "С кодами 7", "Без ответа 19")
+                                   "Все 27", "С ошибками 7", "Без ответа 19")
         root, _ = self.frame(*labels, *rows, marker=marker)
         for node in root.iter("node"):
-            if node.get("text") in ("Без ответа 19", "С кодами 7", "Двигатель EMS S6", "К списку блоков"):
+            if node.get("text") in ("Без ответа 19", "С ошибками 7", "Двигатель EMS S6", "К списку блоков",
+                                    "Демо-код 1001", "Предыдущая", "Следующая"):
                 node.attrib.update(clickable="true", enabled="true")
         return root, ET.tostring(root)
+
+    def fault(self, number, **kwargs):
+        return self.fixture("Карточка ошибки", "Двигатель EMS S6", f"Демо-код {999+number}", f"{number} из 9",
+                            "Описание", "Предыдущая", "Следующая", detail=True, **kwargs)
 
     def test_normal_preview_filters_missing_then_codes_and_opens_local_detail(self):
         overview = self.fixture("Двигатель EMS S6", "Ответил · есть коды")
         missing = self.fixture("Нет данных ЭБУ", "По каталогу · 03")
-        detail = self.fixture("К списку блоков", "Двигатель EMS S6", "Демо-код 1000", detail=True)
-        frames = [overview, overview, missing, missing, overview, detail]
+        detail = self.fixture("К списку блоков", "Двигатель EMS S6", "Демо-код 1000", "Демо-код 1001", detail=True)
+        fault = self.fault(2)
+        frames = [overview, overview, missing, missing, overview, detail, detail, fault, fault, self.fault(3), detail]
         with patch.object(ui, "wait_for", side_effect=frames), TemporaryDirectory() as work, \
                 patch.object(ui, "adb", return_value=b"\x89PNG\r\n\x1a\n") as adb:
             output = Path(work)
-            self.assertEqual(ui.capture_scan_preview(output, "demo", check_filters=True),
-                             ["demo", "demo-missing", "demo-engine"])
-            for name, frame in zip(("demo", "demo-missing", "demo-engine"), (overview, missing, detail)):
+            expected = ["demo", "demo-missing", "demo-engine", "demo-fault"]
+            self.assertEqual(ui.capture_scan_preview(output, "demo", check_filters=True), expected)
+            for name, frame in zip(expected, (overview, missing, detail, fault)):
                 self.assertEqual((output / (name + ".xml")).read_bytes(), frame[1])
                 self.assertTrue((output / (name + ".png")).is_file())
         self.assertEqual([c.args for c in adb.call_args_list if c.args[:2] == ("shell", "input")], [
             ("shell", "input", "tap", "475", "1305"),
             ("shell", "input", "tap", "475", "1205"),
-            ("shell", "input", "tap", "475", "1405")])
+            ("shell", "input", "tap", "475", "1405"),
+            ("shell", "input", "tap", "475", "505"),
+            ("shell", "input", "tap", "475", "805"),
+            ("shell", "input", "keyevent", "4")])
+
+    def test_fault_tap_revalidates_visible_marker_and_selected_record(self):
+        for frame in (self.fault(2, marker=""), self.fault(3), self.fixture("Карточка ошибки", "Демо-код 1001",
+                      "2 из 9", "Следующая", "Читать блок", detail=True)):
+            with patch.object(ui, "wait_for", return_value=frame), patch.object(ui,"adb") as adb:
+                with self.assertRaises(RuntimeError):
+                    ui.tap_demo_fault("Следующая")
+                adb.assert_not_called()
+
+    def test_second_demo_fault_can_be_below_fold_but_disabled_duplicate_or_foreign_must_not_act(self):
+        clipped = self.fixture("К списку блоков", "Демо-код 1000", detail=True)
+        target = self.fixture("К списку блоков", "Демо-код 1001", detail=True)
+        with patch.object(ui, "wait_for", side_effect=[clipped, target]), patch.object(ui.time, "sleep"), \
+                patch.object(ui, "adb") as adb:
+            ui.tap_demo_fault("Демо-код 1001")
+            self.assertEqual([x.args[2] for x in adb.call_args_list], ["swipe", "tap"])
+        target[0].find(".//node[@text='Демо-код 1001']").set("enabled", "false")
+        overlay = self.fixture("К списку блоков", "Демо-код 1001", detail=True)
+        ET.SubElement(overlay[0], "node", package="foreign")
+        duplicate = self.fixture("К списку блоков", "Демо-код 1001", "Демо-код 1001", detail=True)
+        for frame in (target, overlay, duplicate):
+            with patch.object(ui, "wait_for", return_value=frame), patch.object(ui, "adb") as adb:
+                with self.assertRaises(RuntimeError):
+                    ui.tap_demo_fault("Демо-код 1001")
+                adb.assert_not_called()
+
+    def test_after_next_wrong_position_must_not_send_back(self):
+        detail = self.fixture("К списку блоков", "Демо-код 1001", detail=True)
+        with patch.object(ui, "wait_for", side_effect=[detail, self.fault(2), self.fault(2), self.fault(2)]), \
+                patch.object(ui, "save"), patch.object(ui,"adb") as adb:
+            with self.assertRaises(RuntimeError):
+                ui.capture_demo_fault(None, "demo")
+            self.assertEqual([x.args[2] for x in adb.call_args_list], ["tap", "tap"])
 
     def test_preview_never_taps_a_stale_ambiguous_disabled_or_foreign_target(self):
         engine = "Двигатель EMS S6"
@@ -833,7 +906,7 @@ class ScanPreviewContractTests(unittest.TestCase):
     def test_preview_uses_debug_flag_and_saves_both_frames_across_fold(self):
         header = self.frame("Scania · G · 2011", "Не подключён", "Частичное чтение", "Ответили", "8",
                             "Прочитано", "8 / 27", "Кодов", "39")
-        body = self.frame("Все 27", "С кодами 7", "Без ответа 19", "Двигатель EMS S6")
+        body = self.frame("Все 27", "С ошибками 7", "Без ответа 19", "Двигатель EMS S6")
         png = b"\x89PNG\r\n\x1a\n"
         with patch.object(ui, "wait_for", return_value=header), patch.object(ui, "hierarchy", return_value=body), \
                 TemporaryDirectory() as work, patch.object(ui.time, "sleep"), \
@@ -859,7 +932,7 @@ class ScanPreviewContractTests(unittest.TestCase):
 
     def test_unrelated_numbers_do_not_confirm_demo_counts(self):
         current = self.frame("Scania · G · 2011", "Не подключён", "Частичное чтение", "Ответили 18",
-                             "Прочитано 18 / 27", "Кодов 390", "Все 27", "С кодами 7", "Без ответа 19", "Тормоза")
+                             "Прочитано 18 / 27", "Кодов 390", "Все 27", "С ошибками 7", "Без ответа 19", "Тормоза")
         with patch.object(ui, "wait_for", return_value=current), patch.object(ui, "hierarchy", return_value=current), \
                 patch.object(ui, "save"), patch.object(ui.time, "sleep"), patch.object(ui, "adb") as adb:
             with self.assertRaisesRegex(RuntimeError, "Missing Mini scan"):

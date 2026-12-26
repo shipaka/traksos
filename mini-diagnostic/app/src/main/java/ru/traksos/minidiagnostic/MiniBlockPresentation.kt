@@ -15,7 +15,7 @@ internal data class MiniBlockItem(
     val hasCodes get()=!block?.codes.isNullOrEmpty()
 }
 internal enum class MiniBlockFilter(val label:String) {
-    ALL("Все"), CODES("С кодами"), MISSING("Без ответа");
+    ALL("Все"), CODES("С ошибками"), MISSING("Без ответа");
     fun includes(item:MiniBlockItem)=when(this){
         ALL -> true
         CODES -> item.hasCodes
@@ -124,3 +124,136 @@ internal data class MiniBlockSnapshot(
     val rows:List<MiniScanBlock>,val plan:List<Pair<String,String>> = emptyList(),val current:String?=null,
     val previous:Boolean=false,val oldIds:Set<String> = emptySet(),val notice:String=""
 )
+
+/** One occurrence in one response. Equal DTC numbers remain distinct, including on the same ECU. */
+internal data class MiniDriverFault(
+    val blockId:String,val index:Int,val code:String,val status:String,val description:String,
+    val action:String,val referenceOnly:Boolean,val ambiguous:Boolean,val technical:String
+)
+internal fun miniFaultCount(n:Int)=n.toString()+" "+when{
+    n%100 in 11..14 -> "ошибок"
+    n%10==1 -> "ошибка"
+    n%10 in 2..4 -> "ошибки"
+    else -> "ошибок"
+}
+
+private fun MiniScanBlock.scopedReference():String?{
+    val required=when(id){
+        "S6_00"->MiniScaniaFaultReference.ems
+        "S6_0B"->MiniScaniaFaultReference.bms
+        "S6_17"->MiniScaniaFaultReference.icl
+        "S6_2F"->MiniScaniaFaultReference.ecas
+        "S6_1E"->MiniScaniaFaultReference.cuv
+        "S6_27"->MiniScaniaFaultReference.coo
+        "S6_19"->MiniScaniaFaultReference.acc
+        else -> null
+    }
+    return oemReference?.takeIf{it==required}
+}
+
+// Plain wording for the scoped Scania reference records. Only observations for the driver.
+// The original reference, applicability warnings and bytes remain in the technical disclosure.
+private fun miniDriverScania(scope:String,code:String):Pair<String,String>? {
+    val light="На стоянке проверьте, какие огни включаются. Сообщите мастеру, с какой стороны есть проблема."
+    val heat="Отметьте, меняются ли температура и обдув при обычной настройке климата. Передайте код мастеру."
+    val brake="Проверьте предупреждения на панели. При нарушении торможения безопасно остановитесь и вызовите помощь. Передайте этот код специалисту по тормозам."
+    val scr="Сфотографируйте сообщения о системе очистки выхлопа и AdBlue на панели. Передайте их мастеру вместе с кодом двигателя."
+    val power="Отметьте, когда появилась ошибка и было ли отключение аккумулятора. Сообщите мастеру, какие ещё приборы отключались."
+    return when(scope){
+        MiniScaniaFaultReference.ems -> when(code){
+            "5657" -> "Питание блока двигателя пропало раньше выключения зажигания." to power
+            "5635" -> "Вентилятор вращался не с той скоростью, которую запросил двигатель." to
+                "Запишите показания температуры и предупреждения на панели. Не приближайтесь к вентилятору. Обратитесь в сервис."
+            "4106" -> "Двигатель не получил данные от датчика оксидов азота (NOx)." to scr
+            "4108" -> "Пропала связь двигателя с блоком очистки выхлопа (SCR)." to scr
+            "4114" -> "Система подачи AdBlue не успела набрать нужное давление." to scr
+            "4124" -> "Напряжение питания дозатора AdBlue вышло за допустимые пределы." to scr
+            "4144" -> "Блок сообщил о сбое насоса AdBlue. Точная причина зависит от версии блока." to scr
+            "8263" -> "В цепи дозатора AdBlue возможен обрыв или замыкание на массу." to scr
+            "8704" -> "Возможны два значения. В одной версии блока это обрыв цепи датчика NOx после SCR, в другой это повышенное напряжение в цепи датчика давления наддува." to
+                "Покажите мастеру номер блока и версию его программы. До сверки нельзя выбрать одну из двух причин."
+            else -> null
+        }
+        MiniScaniaFaultReference.bms -> when(code){
+            "21524","21525" -> ("Напряжение питания выключателя блокировки дифференциала "+
+                if(code=="21524")"слишком высокое." else "слишком низкое.") to brake
+            "31431","30919" -> ("Датчик колеса "+(if(code=="31431")"3" else "1")+" сообщил о большой разнице износа тормозов на одной оси.") to brake
+            "31253","31252","30741" -> ("Сигнал датчика износа тормозов колеса "+(if(code=="30741")"1" else "3")+
+                if(code=="31252")" выше нормы." else " ниже нормы.") to brake
+            "14358" -> "Датчик сообщил о предельном износе тормозных накладок. Фактический износ требует проверки." to brake
+            "2790" -> "Блок тормозов не получил корректные данные от двигателя." to brake
+            "3087","3088" -> "Блок тормозов обнаружил сбой линии связи с прицепом." to
+                ("Укажите мастеру, был ли подключён прицеп. "+brake)
+            "65513" -> "Блок тормозов не получил данные от координатора машины." to brake
+            "2788" -> "Блок тормозов получил неверные данные от системы управления подвеской." to brake
+            else -> null
+        }
+        MiniScaniaFaultReference.icl -> when(code){
+            "1794" -> "На приборной панели было низкое напряжение питания." to power
+            "4208" -> "Блок обнаружил сбой динамика приборной панели." to "Проверьте визуальные предупреждения. Сообщите мастеру, слышны ли звуковые сигналы панели."
+            else -> null
+        }
+        MiniScaniaFaultReference.coo -> when(code){
+            "689" -> "Сигнал датчика давления хладагента ниже нормы." to heat
+            "65424" -> "Координатор получил от блока тормозов недостоверную скорость колеса." to brake
+            "801" -> "На некоторых машинах с механической коробкой так обозначается неверный сигнал задней передачи." to
+                "Сообщите мастеру тип коробки и когда появилось сообщение. Сначала нужно уточнить версию блока."
+            else -> null
+        }
+        MiniScaniaFaultReference.cuv -> when(code){
+            "23" -> "Блок обнаружил перегрузку в цепи стояночных огней." to light
+            "3" -> "Перегружена цепь правой фары ближнего света." to light
+            "101" -> "Блок получил противоречивые сигналы от переключателя света." to light
+            "122" -> "Сигнал рычага дальнего света держался слишком долго." to "На стоянке проверьте, вернулся ли рычаг в обычное положение. Сообщите мастеру, как работает дальний свет."
+            "65495" -> "Блок освещения получил от двигателя сообщение о зарядке." to "Посмотрите на индикатор зарядки и сохраните ошибки двигателя для мастера."
+            else -> null
+        }
+        MiniScaniaFaultReference.ecas -> if(code=="306")
+            "Сигнал левого датчика высоты подвески на ведущем мосту вне нормы." to
+                "На стоянке снаружи отметьте, есть ли перекос. Не залезайте под машину. Передайте код специалисту по подвеске."
+            else null
+        MiniScaniaFaultReference.acc -> when(code){
+            "2" -> "Блок не может определить положение заслонки." to heat
+            "4" -> "Блок сообщил о сбое привода крана отопителя." to heat
+            "5" -> "Блок получил неверный сигнал о положении крана отопителя." to heat
+            "6" -> "Кран отопителя не достиг заданного положения." to heat
+            "20" -> "Поток воздуха от вентилятора кабины слабый." to heat
+            "22" -> "Блок сообщил о сбое вентилятора датчика температуры в кабине." to heat
+            else -> null
+        }
+        else -> null
+    }
+}
+
+internal fun miniDriverFault(row:MiniScanBlock,index:Int,demo:Boolean=false):MiniDriverFault?{
+    val raw=row.codes.getOrNull(index) ?: return null
+    val scope=row.scopedReference()
+    val shown=miniOemCodeDisplay(raw,scope)
+    val heading=raw.substringBefore('\n')
+    val ambiguous=MiniScaniaFaultReference.ambiguous(scope,raw)
+    val number=Regex("Код ([0-9]{1,5})").matchEntire(heading)?.groupValues?.get(1)
+    val matched=if(scope!=null && number!=null && shown!=raw &&
+        !shown.lines().contains("Расшифровка отсутствует"))miniDriverScania(scope,number) else null
+    val network=if(row.networkSystem!=null && row.activeResult!=null)
+        Regex("""(Активная|Сохранённая) · SPN (\d{1,6}|не определён) / FMI (\d{1,2})""").matchEntire(heading) else null
+    val sae=network?.groupValues?.let{v->
+        val fmi=v[3].toIntOrNull()?.takeIf{it in 0..31} ?: return@let null
+        val spn=v[2].toIntOrNull()
+        if(spn!=null && spn !in 0..524287)return@let null
+        MiniFaultPresentation.j1939(spn,fmi,row.networkSystem,v[1])
+    }
+    val description=when{
+        demo -> raw.lines().getOrNull(1) ?: "Учебная запись"
+        matched!=null -> matched.first
+        sae!=null -> listOf(sae.title,sae.meaning,sae.plain).distinct().joinToString("\n")
+        else -> "Для этого блока пока нет точной расшифровки."
+    }
+    val action=when{
+        demo -> "Сохраните код и название блока. Расскажите мастеру, когда появилось предупреждение."
+        matched!=null -> matched.second
+        sae!=null -> sae.next
+        else -> "Сфотографируйте предупреждение на панели. Покажите мастеру код вместе с названием блока и попросите сверить версию блока."
+    }
+    return MiniDriverFault(row.id,index,sae?.code ?: heading,
+        sae?.status ?: "Активность неизвестна",description,action,matched!=null,ambiguous,shown)
+}

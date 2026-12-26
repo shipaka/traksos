@@ -244,4 +244,63 @@ class MiniBlockPresentationTest {
         scan.blockPlan=emptyList()
         assertFalse(scan.sameOemBlock(truck,attempt,"1","1",oem,oem,false))
     }
+
+    @Test fun ownBlockAndOccurrenceArePartOfTheFaultIdentity(){
+        val engine=MiniScanBlock("S6_00","Двигатель",listOf("Код 4106\nЗапись HEX 11","Код 4106\nЗапись HEX 22"),true,
+            oemReference=MiniScaniaFaultReference.ems)
+        val first=miniDriverFault(engine,0)!!
+        val second=miniDriverFault(engine,1)!!
+        assertEquals(first.code,second.code)
+        assertTrue(second.description.contains("NOx"))
+        assertTrue(second.technical.endsWith("22"))
+        assertEquals(1,second.index)
+        assertEquals("S6_00",first.blockId)
+        assertTrue(first.referenceOnly)
+        assertNull(miniDriverFault(engine,-1))
+        assertNull(miniDriverFault(engine,2))
+        val wrong=miniDriverFault(engine.copy(id="S6_0B"),0)!!
+        assertFalse(wrong.technical.contains("NOx"))
+        assertFalse(wrong.referenceOnly)
+        val noIdentity=miniDriverFault(engine.copy(oemReference=null),1)!!
+        assertTrue(noIdentity.description.contains("нет точной расшифровки"))
+    }
+
+    @Test fun matchingScopeIsRequiredForEveryFieldRecord(){
+        val scopes=mapOf("00" to MiniScaniaFaultReference.ems,"0B" to MiniScaniaFaultReference.bms,
+            "17" to MiniScaniaFaultReference.icl,"1E" to MiniScaniaFaultReference.cuv,"2F" to MiniScaniaFaultReference.ecas,
+            "19" to MiniScaniaFaultReference.acc,"27" to MiniScaniaFaultReference.coo)
+        val examples=mapOf("00" to listOf(5657,5635,4106,4108,4114,4124,8704,4144,8263),
+            "0B" to listOf(21524,31431,31253,30919,30741,14358,31252,21525,2790,3087,3088,65513,2788),
+            "17" to listOf(1794,4208),"2F" to listOf(306),"1E" to listOf(23,101,122,65495,3),
+            "27" to listOf(689,65424,801),"19" to listOf(5,2,4,20,22,6))
+        val faults=examples.flatMap{(key,values)->
+            val row=MiniScanBlock("S6_"+key,"Блок "+key,values.map{"Код "+it},true,oemReference=scopes[key])
+            values.indices.map{index->
+                val entry=miniDriverFault(row,index)!!
+                assertTrue(key+" "+entry.code,entry.referenceOnly)
+                assertEquals("Активность неизвестна",entry.status)
+                assertTrue(entry.description.isNotBlank() && entry.action.isNotBlank())
+                assertFalse(miniDriverFault(row.copy(oemReference=null),index)!!.referenceOnly)
+                entry
+            }
+        }
+        assertEquals(39,faults.size)
+        val disputed=faults.single{it.ambiguous}
+        assertEquals("Код 8704",disputed.code)
+        assertTrue(disputed.description.contains("NOx") && disputed.description.contains("наддува"))
+        assertNotEquals(faults.first{it.code=="Код 3"}.description,faults.first{it.code=="Код 2"}.description)
+    }
+
+    @Test fun networkStateOnlyComesFromTheRecordedNetworkLabel(){
+        val row=MiniScanBlock("CAN/0","Двигатель",
+            listOf("Активная · SPN 110 / FMI 3\nПример","Сохранённая · SPN 110 / FMI 3\nПример"),true,
+            networkSystem=TruckSystem.ENGINE,activeResult="1",storedResult="1")
+        assertEquals("Активная",miniDriverFault(row,0)!!.status)
+        assertEquals("Сохранённая",miniDriverFault(row,1)!!.status)
+        assertEquals("Активность неизвестна",miniDriverFault(row.copy(networkSystem=null),0)!!.status)
+        assertEquals("1 ошибка",miniFaultCount(1))
+        assertEquals("2 ошибки",miniFaultCount(2))
+        assertEquals("13 ошибок",miniFaultCount(13))
+        assertEquals("21 ошибка",miniFaultCount(21))
+    }
 }

@@ -916,6 +916,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var guidedPendingRead by remember { mutableStateOf<MiniGuidedReadTicket?>(null) }
     var guidedExternalPrompt by remember { mutableStateOf(false) }
     var guidedReadMessage by remember { mutableStateOf("") }
+    var blocksFromReview by rememberSaveable { mutableStateOf(false) }
     var guidedResultFromMore by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(step){
         if(step==MiniMobileStep.ADAPTER&&!guidedReturnFromAdapter){guidedPage=MiniGuidedPage.MODE;guidedResume=false;guidedReturnTab=null}
@@ -1510,6 +1511,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         if(step==MiniMobileStep.VEHICLE && !advanced && guidedPage!=MiniGuidedPage.MODE){
             guidedPage=when{
                 guidedPage==MiniGuidedPage.DETAILS && readBranch==MiniReadBranch.AUTO->MiniGuidedPage.MODE
+                guidedPage==MiniGuidedPage.BLOCKS && blocksFromReview->{blocksFromReview=false;MiniGuidedPage.REVIEW}
                 guidedPage==MiniGuidedPage.RESULT && guidedResultFromMore->{guidedResultFromMore=false;MiniGuidedPage.MORE}
                 else->miniGuidedPrevious(guidedPage,kind)?:MiniGuidedPage.MODE
             }
@@ -2061,7 +2063,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }
         MiniScanPanel(genericScan.rows,emptyList(),genericScan.focus,genericScan.started,busy&&lastGenericRead,
             genericReady,genericScan.notice,{genericScan.focus=it},{openGenericNetwork(false)},{cancelProbe()},
-            showingPrevious=genericScan.showingPrevious,state=genericScan)
+            showingPrevious=genericScan.showingPrevious,state=genericScan,vehicle="Машина без выбора модели")
         J1939SnapshotPanel(genericSnapshots,genericBatches,busy&&lastGenericRead,genericSessionId)
         if(busy && lastGenericRead) Text(status)
         if(genericReport.isNotBlank()){
@@ -2758,7 +2760,12 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     }
                 },connect={
                     if(navigationReady){guidedReturnFromAdapter=true;step=MiniMobileStep.ADAPTER}
-                },more={guidedPage=MiniGuidedPage.MORE},blocks={if(readBranch==MiniReadBranch.OEM)guidedPage=MiniGuidedPage.BLOCKS},
+                },more={guidedPage=MiniGuidedPage.MORE},blocks={
+                    if(readBranch==MiniReadBranch.OEM && navigationReady){
+                        blocksFromReview=guidedPage==MiniGuidedPage.REVIEW
+                        guidedPage=MiniGuidedPage.BLOCKS
+                    }
+                },
                 details={guidedPage=MiniGuidedPage.DETAILS},result={guidedResultFromMore=true;guidedPage=MiniGuidedPage.RESULT},
                 onAddress={profile->if(truck!=null){openMachine(false);startBlock(truck,MiniBlockChoice(profile.catalogSystem,profile))}},
                 onScania={address->readOrSpecify(address)},
@@ -3395,7 +3402,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                         MiniReadBranch.OEM->MiniOemCoverageIndex.status(truck.make,truck.model,truck.year).canReadAll
                         MiniReadBranch.NETWORK->MiniNetworkCoverageIndex.status(truck.make,truck.model,truck.year)!=MiniNetworkCoverage.UNBOUND
                     },
-                    showingPrevious=scan.showingPrevious,state=scan)
+                    showingPrevious=scan.showingPrevious,state=scan,vehicle=truck.label)
                 MiniScaniaEngineSelector(truck,vehicleAlias,scan.rows,scan.focus,benchState.epoch.toLong(),
                     scan.showingPrevious,!busy&&!journalExporting&&!parameterRecording)
                 if(!busy && scan.focus!=null && (readBranch==MiniReadBranch.NETWORK || truck.addressedProfiles().isEmpty())){

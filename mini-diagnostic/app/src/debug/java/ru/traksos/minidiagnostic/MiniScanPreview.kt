@@ -30,7 +30,13 @@ private fun previewRows(plan: List<Pair<String, String>>): List<MiniScanBlock> {
                 responded = false, readNote = CdpReadObservation.NO_DATA.label)
         } else {
             val codes = List(answer.second) {
-                "Демо-код ${1000 + index * 100 + it}\nРасшифровка отсутствует\nЗапись HEX 00 00 00 00 00 00 00 00 00 00"
+                val example = if (id=="S6_00") when (it) {
+                    0 -> "Блок временно потерял связь с датчиком."
+                    1 -> "Двигатель получил нестабильный сигнал от датчика температуры."
+                    2 -> "Питание блока прерывалось."
+                    else -> "Пример записи без расшифровки."
+                } else "Учебная запись блока."
+                "Демо-код ${1000 + index * 100 + it}\n"+example
             }
             MiniScanBlock(id, answer.first, codes, complete = true)
         }
@@ -52,6 +58,7 @@ internal fun MiniScanPreview(intent: Intent?, content: @Composable () -> Unit) {
     }
     var selected by remember { mutableStateOf<MiniScanBlock?>(null) }
     val scroll = rememberScrollState()
+    val filter=remember { mutableStateOf(MiniBlockFilter.ALL) }
     val block = selected
     BackHandler(enabled = block != null) { selected = null }
     Column(Modifier.fillMaxSize().systemBarsPadding().padding(horizontal = 16.dp)) {
@@ -64,7 +71,7 @@ internal fun MiniScanPreview(intent: Intent?, content: @Composable () -> Unit) {
                 MiniBlockLink(connection)
                 MiniBlockVehicle("Scania · G · 2011", MiniReadBranch.OEM.title)
                 MiniBlockOverview(rows, plan, currentId = null, reading = false, previous = false,
-                    select = { id -> selected = rows.firstOrNull { it.id == id } })
+                    select = { id -> selected = rows.firstOrNull { it.id == id } }, filterState = filter)
             }
         } else {
             TextButton(onClick = { selected = null }) { Text("К списку блоков") }
@@ -74,7 +81,7 @@ internal fun MiniScanPreview(intent: Intent?, content: @Composable () -> Unit) {
                 Text("Scania · G · 2011", style = MaterialTheme.typography.titleMedium)
                 val item = miniBlockBoard(rows, plan, null, false, false).items.first { it.id == block.id }
                 MiniBlockDetail(item)
-                MiniBlockCodes(block)
+                MiniBlockCodes(item, "Scania · G · 2011", demo = true)
             }
         }
     }

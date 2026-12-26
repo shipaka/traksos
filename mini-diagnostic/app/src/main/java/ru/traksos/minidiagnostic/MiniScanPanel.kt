@@ -14,13 +14,12 @@ import androidx.compose.ui.unit.dp
 internal fun MiniScanPanel(rows:List<MiniScanBlock>,available:List<AddressedFaultProfile>,
     focus:String?,started:Boolean,busy:Boolean,enabled:Boolean,notice:String,
     select:(String?)->Unit,read:(AddressedFaultProfile?)->Unit,cancel:()->Unit,interest:TruckSystem?=null,
-    generalAllowed:Boolean=true,showingPrevious:Boolean=false,state:MiniScanState){
+    generalAllowed:Boolean=true,showingPrevious:Boolean=false,state:MiniScanState,vehicle:String){
     val reading=busy && state.running && !state.parametersOnly
     val target=available.firstOrNull{it.name==focus}
-    val row=rows.firstOrNull{it.id==focus}
+    val item=if(focus!=null)miniBlockBoard(rows,state.blockPlan,state.currentId,reading,showingPrevious,interest,state.oldIds)
+        .items.firstOrNull{it.id==focus} else null
     if(focus!=null){
-        val item=miniBlockBoard(rows,state.blockPlan,state.currentId,reading,showingPrevious,interest,state.oldIds)
-            .items.firstOrNull{it.id==focus}
         if(item!=null)MiniBlockDetail(item)
         else Text(target?.screenName ?: focus,style=MaterialTheme.typography.headlineSmall)
     }
@@ -40,7 +39,7 @@ internal fun MiniScanPanel(rows:List<MiniScanBlock>,available:List<AddressedFaul
         if(notice.isNotBlank())Text(notice,color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodyMedium)
     }
     if(focus!=null){
-        if(row!=null)MiniBlockCodes(row)
+        if(item!=null)MiniBlockCodes(item,vehicle,enabled=!busy)
         if(!busy && target!=null){
             Text(miniReadSafety,style=MaterialTheme.typography.bodySmall)
             OutlinedButton(onClick={read(target)},enabled=enabled,modifier=Modifier.fillMaxWidth()){

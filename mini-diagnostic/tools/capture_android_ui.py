@@ -871,7 +871,8 @@ def assert_guided_hero_balance(root, actions, *, review=False):
     Existing exact enabled and unclipped action checks are still required.
     Relative geometry, not one device's pixel coordinates, is the contract.
     """
-    required=("Читать машину","Дополнительно") if review else tuple(actions)
+    primary="Читать всю машину" if "Читать всю машину" in actions else "Читать машину"
+    required=(primary,"Дополнительно") if review else tuple(actions)
     assert_guided_viewport(root,required)
     outer=bounds(root.findall("node")[0])
     left,top,right,bottom=outer
@@ -915,9 +916,23 @@ def guided_ready(*expected, actions=()):
     assert_guided_viewport(root,actions)
     if tuple(actions)==("Фирменная диагностика","Универсальная SAE J1939"):
         assert_guided_hero_balance(root,actions)
-    elif tuple(actions)==("Читать машину",) and "Проверка машины" in expected:
+    elif "Проверка машины" in expected and ("Читать машину" in actions or "Читать всю машину" in actions):
         assert_guided_hero_balance(root,actions,review=True)
     return root,raw
+
+
+def oem_review_frame():
+    return guided_ready("Проверка машины", "Scania · G · 2011", "Фирменная диагностика",
+                        "Читать всю машину", "Выбрать блок", "Дополнительно",
+                        actions=("Читать всю машину", "Выбрать блок", "Дополнительно"))
+
+
+def offline_oem_index():
+    engine = "Двигатель EMS S6 · 00"
+    root, raw = wait_for("Блоки машины", engine)
+    if exact_clickable_enabled(root, engine) is not False:
+        raise RuntimeError("Offline OEM engine card must remain disabled in separate block list")
+    return root, raw
 
 
 def save(output, name, *expected, forbidden=(), exact_labels=(), enabled_actions=(), reveal_contract=None):
@@ -935,8 +950,9 @@ def save(output, name, *expected, forbidden=(), exact_labels=(), enabled_actions
 
 
 SCAN_PREVIEW_MARKER = "ДЕМО · без подключения"
-SCAN_PREVIEW_FORBIDDEN = ("Читать машину", "Начать чтение", "Разрешить Bluetooth",
-                          "Подключить Autocom", "Повторить чтение машины")
+SCAN_PREVIEW_FORBIDDEN = ("Читать машину", "Читать всю машину", "Выбрать блок", "Начать чтение", "Разрешить Bluetooth",
+                          "Подключить Autocom", "Повторить чтение машины", "Читать блок",
+                          "Прочитать снова", "Проверить связь", "Удалить ошибки")
 
 
 def scan_preview_labels(root):
@@ -950,7 +966,7 @@ def scan_preview_labels(root):
 
 def tap_scan_preview(label, expected, *, forbidden=()):
     """Revalidate the offline fixture and the particular control on every tap."""
-    controls = ("Все 27", "Без ответа 19", "С кодами 7")
+    controls = ("Все 27", "Без ответа 19", "С ошибками 7")
     engine = "Двигатель EMS S6"
     if label not in (controls[1], controls[2], engine):
         raise RuntimeError("Unknown demo control")
@@ -967,17 +983,69 @@ def tap_scan_preview(label, expected, *, forbidden=()):
     adb("shell", "input", "tap", str(pos[0]), str(pos[1]))
 
 
+def demo_fault_frame(*expected, forbidden=()):
+    frame = wait_for(SCAN_PREVIEW_MARKER, *expected)
+    root = frame[0]
+    visible = scan_preview_labels(root)
+    if (len(root.findall("node")) != 1 or root.find("node").get("package") != PACKAGE
+            or not all(word in visible for word in expected)
+            or any(word in visible for word in forbidden)):
+        raise RuntimeError("Unexpected Mini fault demo screen")
+    return frame
+
+
+def tap_demo_fault(label):
+    """Only the fixed second demo record and its Next button are actionable."""
+    for step in range(4):
+        if label == "Демо-код 1001":
+            root, _ = demo_fault_frame("К списку блоков", "Демо-код", forbidden=("Карточка ошибки",))
+        elif label == "Следующая":
+            root, _ = demo_fault_frame("Карточка ошибки", "Демо-код 1001", "2 из 9")
+        else:
+            raise RuntimeError("Unknown fault demo action")
+        action = exact_action_point(root, label)
+        if action and exact_clickable_enabled(root, label) is True:
+            adb("shell", "input", "tap", str(action[0]), str(action[1]))
+            return
+        # A visible but ambiguous or disabled action cannot be fixed by swiping.
+        viewport = largest_app_scroll_viewport(root)
+        if step == 3 or not viewport or label in labels(root):
+            raise RuntimeError(f"No unique enabled demo fault control: {label}")
+        _, x, y1, y2 = s6_step(viewport[1])
+        adb("shell", "input", "swipe", str(x), str(y1), str(y2), "500")
+        time.sleep(.5)
+
+
+def capture_demo_fault(output, stem):
+    engine = "Двигатель EMS S6"
+    tap_demo_fault("Демо-код 1001")
+    expected = ("Карточка ошибки", engine, "Демо-код 1001", "2 из 9",
+                "Описание", "Предыдущая", "Следующая")
+    frame = demo_fault_frame(*expected)
+    screen = save(output, stem + "-fault", SCAN_PREVIEW_MARKER, *expected,
+                  forbidden=SCAN_PREVIEW_FORBIDDEN + ("Демо-код 1000", "Демо-код 1002"),
+                  enabled_actions=("Предыдущая", "Следующая"), reveal_contract=lambda: frame)
+    tap_demo_fault("Следующая")
+    demo_fault_frame("Карточка ошибки", engine, "Демо-код 1002", "3 из 9",
+                     forbidden=("Демо-код 1001",))
+    back()
+    root, _ = demo_fault_frame("К списку блоков", "Демо-код 1001", forbidden=("Карточка ошибки",))
+    if exact_clickable_enabled(root, "Демо-код 1001") is not True:
+        raise RuntimeError("Back did not restore the selected demo list")
+    return screen
+
+
 def capture_scan_preview_filters(output, stem):
     engine = "Двигатель EMS S6"
     missing = "Нет данных ЭБУ"
     tap_scan_preview("Без ответа 19", engine)
-    frame = wait_for(SCAN_PREVIEW_MARKER, missing, "С кодами 7")
+    frame = wait_for(SCAN_PREVIEW_MARKER, missing, "С ошибками 7")
     if missing not in scan_preview_labels(frame[0]):
         raise RuntimeError("No visible unanswered ECU in Mini demo")
     screens = [save(output, stem + "-missing", SCAN_PREVIEW_MARKER, missing,
                     forbidden=SCAN_PREVIEW_FORBIDDEN + (engine, "Ответил · есть коды"),
                     reveal_contract=lambda: frame)]
-    tap_scan_preview("С кодами 7", missing, forbidden=(engine,))
+    tap_scan_preview("С ошибками 7", missing, forbidden=(engine,))
     tap_scan_preview(engine, engine, forbidden=(missing,))
     detail = ("К списку блоков", engine, "Демо-код 1000")
     frame = wait_for(SCAN_PREVIEW_MARKER, *detail)
@@ -987,6 +1055,7 @@ def capture_scan_preview_filters(output, stem):
     screens.append(save(output, stem + "-engine", SCAN_PREVIEW_MARKER, *detail,
                         forbidden=SCAN_PREVIEW_FORBIDDEN + ("Все 27", missing),
                         enabled_actions=("К списку блоков",), reveal_contract=lambda: frame))
+    screens.append(capture_demo_fault(output, stem))
     return screens
 
 
@@ -1006,7 +1075,7 @@ def capture_scan_preview(output, stem, *, check_filters=False):
         # A larger font can put the filters and first row below the fold.
         # Verify them across fresh viewports instead of fixing their height.
         if (all(word in seen for word in ("Не подключён", "Ответили", "Прочитано", "Кодов",
-                                           "Все 27", "С кодами 7", "Без ответа 19"))
+                                           "Все 27", "С ошибками 7", "Без ответа 19"))
                 and re.search(r"(?<!\d)39(?!\d)", seen) and re.search(r"(?<!\d)8\s*/\s*27(?!\d)", seen)
                 and ("Двигатель" in visible or "Тормоза" in visible)):
             if step:
@@ -1157,7 +1226,7 @@ def main():
                        "Разрешить Bluetooth","Справочники и поиск ЭБУ","Технический раздел")
         completed.append(save(output,"11-vehicle","Диагностика",*modes,
                               exact_labels=modes,enabled_actions=modes,
-                              forbidden=client_hidden+("Без марки и модели","Выбрать марку","Читать машину"),
+                              forbidden=client_hidden+("Без марки и модели","Выбрать марку","Читать машину","Читать всю машину","Выбрать блок"),
                               reveal_contract=lambda:guided_ready("Диагностика",*modes,actions=modes)))
         tap(modes[0],exact=True)
         completed.append(save(output,"11-oem-choice",modes[0],"Грузовик","Прицеп / полуприцеп",
@@ -1188,34 +1257,38 @@ def main():
         tap("G",exact=True)
         review_hidden=client_hidden+("Выбрать год","Поиск марки","Двигатель EMS S6 · 00",
                                     "По каталогу ·","До 27 адресов","SAE J1939: справка",
-                                    "Подключить адаптер","Отдельные блоки","Настройки подключения","Последний результат")
-        completed.append(save(output,"11-oem-scania-g-exact","Проверка машины","Scania · G · 2011",modes[0],"Читать машину","Дополнительно",
-                              exact_labels=("Scania · G · 2011",),enabled_actions=("Читать машину","Дополнительно"),forbidden=review_hidden,
-                              reveal_contract=lambda:guided_ready("Проверка машины","Scania · G · 2011","Читать машину",actions=("Читать машину",))))
+                                    "Подключить адаптер","Настройки подключения","Последний результат")
+        completed.append(save(output,"11-oem-scania-g-exact","Проверка машины","Scania · G · 2011",modes[0],
+                              "Читать всю машину","Выбрать блок","Дополнительно",exact_labels=("Scania · G · 2011",),
+                              forbidden=review_hidden,reveal_contract=oem_review_frame))
+        # Browsing the OEM index directly must neither start a read nor insert More into Back.
+        tap("Выбрать блок",exact=True)
+        completed.append(save(output,"11-oem-block-index-direct","Блоки машины","Двигатель EMS S6 · 00",
+                              forbidden=client_hidden+("Читать машину","Читать всю машину","Перед чтением","Начать чтение"),
+                              reveal_contract=offline_oem_index))
+        back()
+        oem_review_frame()
         # Main read alone opens safety preflight. Cancellation never starts TX.
-        tap("Читать машину",exact=True)
+        tap("Читать всю машину",exact=True)
         completed.append(save(output,"11-oem-preflight","Перед чтением","Начать чтение","Отмена",
                               enabled_actions=("Начать чтение","Отмена")))
         tap("Отмена",exact=True)
         wait_for("Проверка машины","Scania · G · 2011")
         # Only after confirming Read does a missing adapter lead to the
         # necessary permission action. Do not grant permission on the emulator.
-        tap("Читать машину",exact=True);tap("Начать чтение",exact=True)
+        tap("Читать всю машину",exact=True);tap("Начать чтение",exact=True)
         completed.append(save(output,"11-oem-review-adapter","Подключение адаптера","Scania · G · 2011","Разрешить Bluetooth",
                               enabled_actions=("Разрешить Bluetooth",),forbidden=("Выбрать машину","Найти Bluetooth-адаптер","Настройки подключения")))
-        back();wait_for("Проверка машины","Scania · G · 2011","Читать машину")
+        back();wait_for("Проверка машины","Scania · G · 2011","Читать всю машину","Выбрать блок")
         tap("Дополнительно",exact=True)
         completed.append(save(output,"11-oem-more","Дополнительно","Отдельные блоки","Настройки подключения",
-                              enabled_actions=("Отдельные блоки","Настройки подключения"),forbidden=("Читать машину",)))
+                              enabled_actions=("Отдельные блоки","Настройки подключения"),forbidden=("Читать машину","Читать всю машину")))
         tap("Отдельные блоки",exact=True)
-        root,_=wait_for("Блоки машины","Двигатель EMS S6 · 00")
-        if exact_clickable_enabled(root,"Двигатель EMS S6 · 00") is not False:
-            raise RuntimeError("Offline OEM engine card must remain disabled in separate block list")
         completed.append(save(output,"11-oem-block-index-expanded","Блоки машины","Двигатель EMS S6 · 00",
-                              forbidden=client_hidden+("Читать машину",)))
-        back();wait_for("Дополнительно","Отдельные блоки")
+                              forbidden=client_hidden+("Читать машину","Читать всю машину"),reveal_contract=offline_oem_index))
+        back();wait_for("Дополнительно","Отдельные блоки","Настройки подключения")
         back()
-        wait_for("Проверка машины","Читать машину")
+        wait_for("Проверка машины","Читать всю машину","Выбрать блок")
         # Back walks the actual stack, not a jump to a long vehicle form.
         back(); wait_for("Комплектация · G-серия / 2011")
         back(); wait_for("Год выпуска · G-серия")
@@ -1241,7 +1314,7 @@ def main():
         reveal("G",exact=True);tap("G",exact=True)
         completed.append(save(output,"11-sae-scania-g-exact","Проверка машины","Scania · G · 2011",modes[1],"Читать машину",
                               exact_labels=("Scania · G · 2011",),enabled_actions=("Читать машину",),
-                              forbidden=review_hidden+("Отдельные блоки",modes[0]),
+                              forbidden=review_hidden+("Отдельные блоки","Выбрать блок","Читать всю машину",modes[0]),
                               reveal_contract=lambda:guided_ready("Проверка машины","Scania · G · 2011","Читать машину",actions=("Читать машину",))))
         # Technical form is deliberately reachable only by the secondary link;
         # exercise its existing exact-selection/offline guards separately.
@@ -1363,9 +1436,8 @@ def main():
                               forbidden=client_hidden+("Годы выбора · профиль",),
                               reveal_contract=lambda:guided_ready("Год выпуска · G-серия","2016",actions=("2016",))))
         reveal_guided_year("2011",True,click=True);reveal("G",exact=True);tap("G",exact=True)
-        completed.append(save(output,"14d-guided-narrow-review","Проверка машины","Scania · G · 2011","Читать машину",
-                              enabled_actions=("Читать машину",),forbidden=review_hidden,
-                              reveal_contract=lambda:guided_ready("Проверка машины","Scania · G · 2011","Читать машину",actions=("Читать машину",))))
+        completed.append(save(output,"14d-guided-narrow-review","Проверка машины","Scania · G · 2011",
+                              "Читать всю машину","Выбрать блок",forbidden=review_hidden,reveal_contract=oem_review_frame))
         completed.extend(capture_scan_preview(output, "15-scan-demo-narrow"))
         adb("shell", "wm", "size", "1080x2340")
         adb("shell", "settings", "put", "system", "font_scale", "1.0")

@@ -4,6 +4,9 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -23,7 +26,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.*
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
@@ -114,16 +116,12 @@ internal fun MiniBlockDetail(item:MiniBlockItem){
     Surface(color=scheme.surface,shape=RoundedCornerShape(18.dp),modifier=Modifier.fillMaxWidth(),
         border=BorderStroke(1.dp,scheme.outlineVariant)){
         Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(7.dp)){
-            if(row!=null)Text(if(item.catalog)"По каталогу · "+row.readSourceLabel() else row.readSourceLabel(),
-                style=MaterialTheme.typography.labelMedium,color=scheme.onSurfaceVariant)
             Text(item.title,Modifier.semantics{heading()},style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
+            if(item.catalog)Text("Возможный блок по каталогу",style=MaterialTheme.typography.bodySmall,color=scheme.onSurfaceVariant)
+            if(row!=null && row.networkSystem!=null)Text(row.readSourceLabel(),style=MaterialTheme.typography.bodySmall,color=scheme.onSurfaceVariant)
             MiniBlockStatus(item)
             if(row!=null && row.codes.isNotEmpty()){
-                HorizontalDivider(color=scheme.outlineVariant)
-                Text("Кодов · "+row.codes.size,style=MaterialTheme.typography.titleMedium,
-                    fontWeight=FontWeight.Bold,color=scheme.primary)
-                if(row.id.startsWith("S6_"))Text("По этой записи нельзя определить, какие ошибки активны.",
-                    style=MaterialTheme.typography.bodyMedium,color=scheme.onSurfaceVariant)
+                Text("Выберите ошибку, чтобы узнать, что делать.",style=MaterialTheme.typography.bodyMedium,color=scheme.onSurfaceVariant)
             }
             if(item.noAnswer)Text("Состояние блока неизвестно. Проверьте подключение и комплектацию машины.",
                 style=MaterialTheme.typography.bodyMedium,color=scheme.onSurfaceVariant)
@@ -243,11 +241,13 @@ private fun blockColor(phase:MiniBlockPhase)=when(phase){
 }
 
 @Composable
-internal fun MiniBlockStatus(item:MiniBlockItem){
+internal fun MiniBlockStatus(item:MiniBlockItem,showCount:Boolean=true){
     val scheme=MaterialTheme.colorScheme
     val row=item.block
     val color=blockColor(item.phase)
     val caption=when{
+        item.phase==MiniBlockPhase.FAULTS && row!=null -> if(showCount)"Ответил · "+miniFaultCount(row.codes.size) else "Ответил"
+        showCount && item.phase==MiniBlockPhase.INCOMPLETE && row!=null && row.codes.isNotEmpty() -> "Список неполный · "+miniFaultCount(row.codes.size)
         item.phase==MiniBlockPhase.CLEAR && row?.activeResult!=null && row.storedResult==null -> "Ответил · активных ошибок нет"
         item.phase==MiniBlockPhase.INCOMPLETE && row?.codes.isNullOrEmpty() -> "Ответил · список не подтверждён"
         else -> item.phase.caption
@@ -277,33 +277,26 @@ private fun MiniBlockLine(item:MiniBlockItem,select:((String)->Unit)?){
         Row(Modifier.fillMaxWidth().then(access).heightIn(min=68.dp).padding(horizontal=12.dp,vertical=11.dp),
             verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
             val id=item.id.removePrefix("S6_").substringAfter('/')
-            val showId=id.length<=4 && LocalDensity.current.fontScale<=1.28f
-            if(showId){
-                Box(Modifier.background(scheme.surfaceVariant,RoundedCornerShape(9.dp))
-                    .widthIn(min=36.dp).heightIn(min=36.dp).padding(5.dp),contentAlignment=Alignment.Center){
-                    Text(id,style=MaterialTheme.typography.labelLarge,fontFamily=FontFamily.Monospace,
-                        fontWeight=FontWeight.Bold,color=scheme.onSurfaceVariant)
-                }
-            }
+            val badge=item.hasCodes && block!=null && LocalDensity.current.fontScale<=1.28f
             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){
-                Text(item.title,style=MaterialTheme.typography.titleSmall,fontWeight=FontWeight.SemiBold)
+                val label=item.title.substringBefore(" · ")
+                Text(label,style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
+                val variant=item.title.substringAfter(" · ","")
+                if(variant.isNotEmpty())Text(variant,style=MaterialTheme.typography.bodySmall,color=scheme.onSurfaceVariant)
                 val hint=when{
-                    item.catalog -> if(showId)"По каталогу" else "По каталогу · "+id
+                    item.catalog -> "По каталогу · "+id
                     block?.networkSystem!=null -> block.readSourceLabel()
-                    id.length>4 || LocalDensity.current.fontScale>1.28f -> block?.readSourceLabel()
                     else -> null
                 }
                 if(hint!=null)Text(hint,style=MaterialTheme.typography.labelSmall,color=scheme.onSurfaceVariant)
-                MiniBlockStatus(item)
-                if(block!=null && block.codes.any{MiniScaniaFaultReference.ambiguous(block.oemReference,it)})
-                    Text(MiniScaniaFaultReference.ambiguityTitle,style=MaterialTheme.typography.labelMedium,color=blockAmber)
+                MiniBlockStatus(item,showCount=!badge)
             }
-            if(item.hasCodes && block!=null){
+            if(badge && block!=null){
                 Box(Modifier.background(scheme.primaryContainer,RoundedCornerShape(10.dp))
                     .widthIn(min=36.dp).heightIn(min=36.dp).padding(horizontal=7.dp,vertical=4.dp),
                     contentAlignment=Alignment.Center){
-                    Text(block.codes.size.toString(),Modifier.semantics{contentDescription="Кодов: "+block.codes.size},
-                        style=MaterialTheme.typography.titleMedium,color=scheme.onPrimaryContainer,fontWeight=FontWeight.Bold)
+                    Text(miniFaultCount(block.codes.size),
+                        style=MaterialTheme.typography.labelLarge,color=scheme.onPrimaryContainer,fontWeight=FontWeight.Bold)
                 }
             }
             if(select!=null && block!=null)Text("›",color=scheme.onSurfaceVariant,style=MaterialTheme.typography.titleLarge)
@@ -328,6 +321,8 @@ internal fun MiniBlockOverview(rows:List<MiniScanBlock>,planned:List<Pair<String
     if(rows.any{it.activeResult!=null})Text("Названия систем определены по адресу и могут отличаться.",
         style=MaterialTheme.typography.bodySmall,color=scheme.onSurfaceVariant)
     if(board.items.isEmpty())return
+    if(!reading && rows.any{it.codes.isNotEmpty()})Text("Выберите блок, чтобы увидеть его ошибки.",
+        style=MaterialTheme.typography.bodyMedium,color=scheme.onSurfaceVariant)
     Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(8.dp)){
         BoxWithConstraints(Modifier.fillMaxWidth()){
             val perRow=if(maxWidth.value/LocalDensity.current.fontScale<318f)2 else 3
@@ -338,8 +333,8 @@ internal fun MiniBlockOverview(rows:List<MiniScanBlock>,planned:List<Pair<String
                             val active=option==filter
                             val count=board.items.count(option::includes)
                             val size=when(option){
-                                MiniBlockFilter.ALL -> .80f
-                                MiniBlockFilter.CODES -> 1.12f
+                                MiniBlockFilter.ALL -> .70f
+                                MiniBlockFilter.CODES -> 1.27f
                                 MiniBlockFilter.MISSING -> 1.32f
                             }
                             Surface(onClick={filter=option},shape=RoundedCornerShape(12.dp),
@@ -362,33 +357,106 @@ internal fun MiniBlockOverview(rows:List<MiniScanBlock>,planned:List<Pair<String
     }
 }
 
+/** A separate dialog keeps the parent's list, filter and scroll position alive. */
 @Composable
-internal fun MiniBlockCodes(row:MiniScanBlock){
+internal fun MiniBlockCodes(item:MiniBlockItem,vehicle:String,enabled:Boolean=true,demo:Boolean=false){
+    val row=item.block ?: return
+    if(row.codes.isEmpty())return
     val scheme=MaterialTheme.colorScheme
-    row.codes.forEachIndexed{index,code->
-        key(row.id,index,code){
-            var raw by remember{mutableStateOf(false)}
-            val display=miniOemCodeDisplay(code,row.oemReference).lines()
-            val bytes=display.filter{it.startsWith("Запись HEX ") || it.startsWith("GM · запись HEX ")}
-            val ambiguous=MiniScaniaFaultReference.ambiguous(row.oemReference,code)
-            Surface(Modifier.fillMaxWidth(),color=scheme.surface,shape=RoundedCornerShape(14.dp),
-                border=BorderStroke(1.dp,if(ambiguous)blockAmber else scheme.outlineVariant)){
-                Column(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
-                    if(ambiguous)Text(MiniScaniaFaultReference.ambiguityTitle,color=blockAmber,fontWeight=FontWeight.Bold)
-                    SelectionContainer{
-                        Column(verticalArrangement=Arrangement.spacedBy(6.dp)){
-                            Text(display.first(),style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold,color=scheme.primary)
-                            val text=display.drop(1).filterNot{it in bytes || (ambiguous && it==MiniScaniaFaultReference.ambiguityTitle)}.joinToString("\n")
-                            if(text.isNotBlank())Text(text,style=MaterialTheme.typography.bodyMedium,
-                                color=if(text=="Расшифровка отсутствует")scheme.onSurfaceVariant else scheme.onSurface)
-                            if(raw)Text(bytes.joinToString("\n"),style=MaterialTheme.typography.bodySmall,fontFamily=FontFamily.Monospace)
+    val entries=remember(row,demo){row.codes.indices.map{requireNotNull(miniDriverFault(row,it,demo))}}
+    var selected by remember(vehicle,row,enabled,demo){mutableStateOf<Int?>(null)}
+    entries.forEach{entry->
+        key(entry.blockId,entry.index){
+            val color=if(entry.ambiguous)blockAmber else scheme.primary
+            Surface(onClick={selected=entry.index},enabled=enabled,modifier=Modifier.fillMaxWidth(),
+                color=scheme.surface,shape=RoundedCornerShape(14.dp),
+                border=BorderStroke(1.dp,if(entry.ambiguous)blockAmber else scheme.outlineVariant)){
+                Row(Modifier.fillMaxWidth().heightIn(min=68.dp).padding(horizontal=14.dp,vertical=12.dp),
+                    verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
+                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)){
+                        Text(entry.code,style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold,color=color)
+                        val brief=when{
+                            entry.ambiguous -> MiniScaniaFaultReference.ambiguityTitle
+                            entry.referenceOnly -> "Возможно · "+entry.description
+                            else -> entry.description
                         }
+                        Text(brief,maxLines=2,overflow=TextOverflow.Ellipsis,style=MaterialTheme.typography.bodyMedium)
+                        if(row.activeResult!=null)Text(entry.status,style=MaterialTheme.typography.labelMedium,color=scheme.onSurfaceVariant)
                     }
-                    if(bytes.isNotEmpty())TextButton(onClick={raw=!raw},contentPadding=PaddingValues(horizontal=0.dp,vertical=8.dp)){
-                        Text(if(raw)"Скрыть запись" else "Исходная запись",color=scheme.onSurfaceVariant)
+                    Text("›",style=MaterialTheme.typography.headlineSmall,color=color)
+                }
+            }
+        }
+    }
+    val current=selected?.let{entries.getOrNull(it)}
+    if(enabled && current!=null){
+        MiniDriverFaultDialog(vehicle,item,current,entries.size,demo,{selected=null}){next->
+            if(next in entries.indices)selected=next
+        }
+    }
+}
+
+@Composable
+private fun MiniDriverFaultDialog(vehicle:String,item:MiniBlockItem,entry:MiniDriverFault,total:Int,
+    demo:Boolean,close:()->Unit,go:(Int)->Unit){
+    val row=item.block ?: return
+    val scheme=MaterialTheme.colorScheme
+    MiniFullscreenDialog("Карточка ошибки",close){
+        if(demo)Text("ДЕМО · без подключения",Modifier.padding(horizontal=16.dp,vertical=6.dp),
+            color=scheme.primary,style=MaterialTheme.typography.labelLarge)
+        Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=10.dp),
+            verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
+            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)){
+                Text(vehicle,style=MaterialTheme.typography.bodySmall,color=scheme.onSurfaceVariant)
+                Text(item.title,Modifier.semantics{heading()},style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
+            }
+            Text((entry.index+1).toString()+" из "+total,style=MaterialTheme.typography.labelLarge,color=scheme.onSurfaceVariant)
+        }
+        key(entry.blockId,entry.index){
+            var technical by remember{mutableStateOf(false)}
+            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
+                verticalArrangement=Arrangement.spacedBy(14.dp)){
+                Surface(shape=RoundedCornerShape(18.dp),color=scheme.surface,
+                    border=BorderStroke(1.dp,scheme.outlineVariant),modifier=Modifier.fillMaxWidth()){
+                    Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+                        SelectionContainer{Text(entry.code,style=MaterialTheme.typography.headlineSmall,
+                            fontWeight=FontWeight.Bold,color=scheme.primary)}
+                        if(item.earlier)Text("Предыдущее чтение",color=blockAmber,fontWeight=FontWeight.Bold)
+                        if(!row.listRead)Text("Список получен не полностью",color=blockAmber)
+                        if(!demo)Text(entry.status,style=MaterialTheme.typography.bodyMedium,color=scheme.onSurfaceVariant)
+                        HorizontalDivider(color=scheme.outlineVariant)
+                        Text("Описание",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
+                        if(entry.ambiguous)Text(MiniScaniaFaultReference.ambiguityTitle,color=blockAmber,fontWeight=FontWeight.Bold)
+                        else if(entry.referenceOnly)Text("Возможное значение. Версия блока не подтверждена.",
+                            style=MaterialTheme.typography.bodySmall,color=blockAmber)
+                        SelectionContainer{Text(entry.description,style=MaterialTheme.typography.bodyLarge)}
+                    }
+                }
+                Surface(Modifier.fillMaxWidth(),color=scheme.primary.copy(alpha=.075f),
+                    shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,scheme.primary.copy(alpha=.35f))){
+                    Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+                        Text("Что делать",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold,color=scheme.primary)
+                        Text(entry.action,style=MaterialTheme.typography.bodyLarge)
+                    }
+                }
+                if(!demo){
+                    WorkshopDisclosure("Для мастера",technical){technical=!technical}
+                    if(technical)SelectionContainer{
+                        Column(verticalArrangement=Arrangement.spacedBy(6.dp)){
+                            Text(row.readSourceLabel(),style=MaterialTheme.typography.labelLarge)
+                            Text(entry.technical,style=MaterialTheme.typography.bodyMedium)
+                        }
                     }
                 }
             }
         }
+        HorizontalDivider(color=scheme.outlineVariant)
+        if(total>1)Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=10.dp),
+            horizontalArrangement=Arrangement.spacedBy(10.dp)){
+            OutlinedButton(onClick={go(entry.index-1)},enabled=entry.index>0,contentPadding=PaddingValues(5.dp),
+                modifier=Modifier.weight(1f).heightIn(min=52.dp)){Text("Предыдущая")}
+            Button(onClick={go(entry.index+1)},enabled=entry.index+1<total,contentPadding=PaddingValues(5.dp),
+                modifier=Modifier.weight(1f).heightIn(min=52.dp)){Text("Следующая")}
+        }else TextButton(onClick=close,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("К списку ошибок")}
     }
 }
