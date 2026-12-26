@@ -6,7 +6,7 @@ import {archivePage,archiveSeed,safePart,numberKey,type ArchivePart} from './sho
 import {originalLookup} from './shopOriginals.ts';
 import {shopOffers} from './shopOffers.ts';
 import { createHash } from 'node:crypto';
-import { shopSearchPlan } from '../domain/shopSearchTerms.ts';
+import { shopSearchPlan,referenceExactQueryNumber } from '../domain/shopSearchTerms.ts';
 import type { Db } from '../db/index.ts';
 import {technicalFilterPredicate,type ShopTechnicalFilter} from '../domain/shopTechnicalSpecs.ts';
 import type { Notifier } from './notify.ts';
@@ -266,9 +266,25 @@ export class ShopService {
       }
     }
     const filters = ['active=true'];
+    let directExact='';
     if(target){
       params.push(target.id);
-      filters.push(`exists(select 1 from shop_fitments f where f.${fitColumn(target)}=$1 and f.product_id=shop_products.id${oeMode?' and f.is_original and not shop_products.is_kit':''})`);
+      // An already-reviewed local replacement with actual local stock can be
+      // found by its own exact identifier. It is not an OE supplier seed.
+      if(oeMode&&target.kind==='vehicle'){
+        const exact: string[]=[];
+        const bare=referenceExactQueryNumber(q);
+        if(bare){params.push(bare);exact.push(`upper(translate(coalesce(article,''),' ._/-',''))=$${params.length}`);}
+        const qualified=q.trim().match(/^(.+?)\s+([^\s]+)$/u);
+        const qualifiedNumber=qualified&&referenceExactQueryNumber(qualified[2]);
+        if(qualified&&qualifiedNumber){
+          params.push(qualified[1],qualifiedNumber);
+          exact.push(`(lower(btrim(brand))=lower($${params.length-1}) and upper(translate(coalesce(article,''),' ._/-',''))=$${params.length})`);
+        }
+        if(exact.length)directExact=`(${exact.join(' or ')})`;
+      }
+      const originalConstraint=oeMode?` and not shop_products.is_kit and (f.is_original${directExact?` or (shop_products.stock>0 and shop_products.price>0 and ${directExact})`:''})`:'';
+      filters.push(`exists(select 1 from shop_fitments f where f.${fitColumn(target)}=$1 and f.product_id=shop_products.id${originalConstraint})`);
     }
     if(!includeKits)filters.push('is_kit=false');
     if(category!=='traksos')filters.push("category<>'traksos'");
@@ -326,7 +342,7 @@ export class ShopService {
         where a.verified and (a.product_id=shop_products.id or a.analog_id=shop_products.id)
         and seed.active and seed.category=shop_products.category and seed.is_kit=shop_products.is_kit
         and lower(translate(coalesce(seed.article,''),' ._/-',''))=lower($${params.length}::text))`;
-      filters.push(`(${exact} or (${text})${linked})`);
+      filters.push(`(${exact} or (${text})${linked}${directExact?` or ${directExact}`:''})`);
       priority=`(${exact}) desc, `;
     }
     const technicalPredicate=technicalFilterPredicate(technical,params);
@@ -337,7 +353,9 @@ export class ShopService {
     // scoped supplier lookup. It must still be valid after the await.
     const reviewColumns=(t:ShopTarget,param:string)=>`,shop_products.xmin::text as product_revision,
       (select f.xmin::text from shop_fitments f where f.${fitColumn(t)}=${param}
-       and f.product_id=shop_products.id) as fit_revision`;
+       and f.product_id=shop_products.id) as fit_revision,
+      (select f.is_original from shop_fitments f where f.${fitColumn(t)}=${param}
+       and f.product_id=shop_products.id) as fit_original`;
     const rows = await this.db.query(`select ${this.cols}${oeMode&&target?reviewColumns(target,'$1'):''},
       (select g.id from shop_product_gallery g where g.product_id=shop_products.id and g.state='published'
        order by case g.angle when 'front' then 0 else 1 end,g.created_at,g.id limit 1) gallery_id
@@ -377,7 +395,8 @@ export class ShopService {
       const refs=await approved();
       const scopedRefs=refs.slice(offset,offset+remaining);
 
-      const seeds=[...items,...scopedRefs.map(archiveSeed)];
+      const directIds=new Set(rows.filter(r=>r.fit_original===false).map(r=>r.id));
+      const seeds=[...items.filter(p=>!directIds.has(p.id)),...scopedRefs.map(archiveSeed)];
       const seedCategories=[...new Set(seeds.map(p=>p.category))];
       const confirmed=new Map<string,ReturnType<typeof view>>();
       const snapshot=(row:Record<string,unknown>)=>({product_revision:row.product_revision,fit_revision:row.fit_revision});
@@ -409,7 +428,7 @@ export class ShopService {
         return !old||row.product_revision!==old.product_revision||row.fit_revision!==old.fit_revision;
       })||(scopedRefs.length&&JSON.stringify(await approved())!==JSON.stringify(refs)))
         throw conflict('fitment_changed','Подбор изменился. Повторите поиск.');
-      const sellable=items.filter(p=>p.inStock||pricedIds.has(p.id)).map(p=>({...p,oeKind:'original'}));
+      const sellable=items.filter(p=>p.inStock||pricedIds.has(p.id)).map(p=>({...p,oeKind:directIds.has(p.id)?'cross':'original'}));
       for(const p of confirmed.values()){
         if(!technicalPredicate&&pricedIds.has(p.id)&&!items.some(x=>x.id===p.id))
           sellable.push({...p,galleryId:null,fitConfirmed:true,oeKind:'cross'});

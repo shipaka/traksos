@@ -1025,7 +1025,28 @@ function MyBuyerPhotos(){
  <div className="row"><button className="btn ghost small" disabled={cursors.length===1} onClick={()=>setCursors(x=>x.slice(0,-1))}>Назад</button><button className="btn ghost small" disabled={!data.data.next} onClick={()=>{const next=data.data?.next;if(next)setCursors(x=>[...x,next]);}}>Дальше</button></div>
  </>}</>}</section>;
 }
-function MyShopOrders({ orders, reload, canOrder }: { orders: any[]; reload: () => void; canOrder: boolean }) {
+// The order's opaque asset is the sole source of repeat context. A deleted
+// asset snapshot, malformed/ambiguous ID or mismatched filtered history must
+// not downgrade an exact repeat to unrestricted checkout.
+const historyAssetId=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function historyOrderAssetSuffix(o:any,historyAsset?:string):string|null{
+  const vehicleId=o.vehicleId??null,trailerId=o.garageTrailerId??null;
+  if((vehicleId!==null&&trailerId!==null)||
+    (vehicleId===null&&o.vehicle!=null)||(trailerId===null&&o.trailer!=null)||
+    [vehicleId,trailerId].some(id=>id!==null&&(typeof id!=='string'||!historyAssetId.test(id))))return null;
+  const params=new URLSearchParams();
+  if(vehicleId!==null)params.set('vehicleId',vehicleId);
+  if(trailerId!==null)params.set('trailerId',trailerId);
+  const suffix=partsContextSuffix(params);
+  if(historyAsset!==undefined){
+    const expected=new URLSearchParams();
+    if(historyAsset.startsWith('trailer-'))expected.set('trailerId',historyAsset.slice(8));
+    else expected.set('vehicleId',historyAsset);
+    if(!suffix||suffix!==partsContextSuffix(expected))return null;
+  }
+  return suffix;
+}
+function MyShopOrders({ orders, reload, canOrder, historyAsset }: { orders: any[]; reload: () => void; canOrder: boolean; historyAsset?:string }) {
   const [cart, setCart] = useCart();
   const [openAnalog, setOpenAnalog] = useState<HistoryAnalogSelection>(null);
   useEffect(() => { if (!canOrder) setOpenAnalog(null); }, [canOrder]);
@@ -1033,20 +1054,24 @@ function MyShopOrders({ orders, reload, canOrder }: { orders: any[]; reload: () 
   const addItem = (id: string, qty = 1) => setCart({ ...cart, [id]: Math.min(99, (cart[id] ?? 0) + qty) });
   return (
     <div className="stack">
-      {orders.map((o) => (
+      {orders.map((o) => {
+        const scope=historyOrderAssetSuffix(o,historyAsset);
+        const reuse=canOpenHistoryAnalog(canOrder,o.status)&&scope!==null;
+        return (
         <div key={o.id} className="card journey-order">
           <div className="between"><b>Заказ №{o.number} · {rub(o.total)}</b><span className={`pill ${STATUS_TONE[o.status]}`}>{o.statusName}</span></div>
           <span className="note">{fmtTime(o.createdAt)} · {DELIVERY[o.delivery]}{o.address ? `: ${o.address}` : ''}</span>
           {o.vehicle && <span className="note">Для: {[o.vehicle.brand, o.vehicle.model, o.vehicle.plate].filter(Boolean).join(' ')}</span>}
           {o.trailer&&<span className="note">Для прицепа: {[o.trailer.brand,o.trailer.model,o.trailer.plate].filter(Boolean).join(' ')}</span>}
+          {canOpenHistoryAnalog(canOrder,o.status)&&scope===null&&<span className="note" role="status">Техника исходного заказа не подтверждена. Повторить подбор можно из карточки техники.</span>}
           {o.items.map((i: any) => <div key={i.productId} className="stack journey-line">
             <div className="journey-line-title"><strong>{i.name}</strong><b>× {i.qty}</b></div>
             <span className="note">{[i.brand,i.article].filter(Boolean).join(' · ')}</span>
-            {canOpenHistoryAnalog(canOrder, o.status) && <div className="journey-repeat">
-              <button className="btn ghost small" onClick={() => { addItem(i.productId, i.qty); go('shop/cart'); }}>Повторить</button>
+            {reuse && <div className="journey-repeat">
+              <button className="btn ghost small" onClick={() => { addItem(i.productId, i.qty); go('shop/cart'+scope); }}>Повторить</button>
               <button className="btn ghost small" aria-expanded={isHistoryAnalogOpen(openAnalog, o.id, i.productId)} onClick={() => setOpenAnalog(previous => toggleHistoryAnalog(previous, o.id, i.productId))}>Найти аналоги</button>
             </div>}
-            {canOpenHistoryAnalog(canOrder, o.status) && isHistoryAnalogOpen(openAnalog, o.id, i.productId) && <HistoryAnalogs key={o.id} productId={i.productId} add={addItem} />}
+            {reuse && isHistoryAnalogOpen(openAnalog, o.id, i.productId) && <HistoryAnalogs key={o.id} productId={i.productId} add={id=>{addItem(id);if(scope)go('shop/cart'+scope);}} />}
             {o.status==='done'&&i.article&&i.brand&&<button type="button" className="btn ghost small" aria-expanded={photoLine===o.id+':'+i.productId} onClick={()=>setPhotoLine(x=>x===o.id+':'+i.productId?null:o.id+':'+i.productId)}>Добавить фотографии товара</button>}
             {o.status==='done'&&photoLine===o.id+':'+i.productId&&<BuyerPhotoUpload key={photoLine} orderId={o.id} productId={i.productId}/>}
           </div>)}
@@ -1067,7 +1092,7 @@ function MyShopOrders({ orders, reload, canOrder }: { orders: any[]; reload: () 
           {o.cancelReason && <span className="note">Отменён: {o.cancelReason}</span>}
           <ShopCancellationControl key={o.id} orderId={o.id} capability={o.cancelAction} reload={reload} />
         </div>
-      ))}
+      );})}
     </div>
   );
 }
@@ -1130,7 +1155,7 @@ export function ShopHistory({ vehicleId }: { vehicleId?: string }) {
         Повторить загрузку истории</button>}
     </div> : <>
       {history.data.items.length === 0 ? <div className="empty">{page>0?'На этой странице покупок больше нет. Вернитесь назад.':vehicleId ? 'Покупок по выбранной технике пока нет' : 'Покупок пока нет'}</div> :
-        <MyShopOrders key={JSON.stringify([me?.id, vehicleId, page])} orders={history.data.items} reload={history.reload} canOrder={!!c.data?.enabled} />}
+        <MyShopOrders key={JSON.stringify([me?.id, vehicleId, page])} orders={history.data.items} reload={history.reload} canOrder={!!c.data?.enabled} historyAsset={vehicleId} />}
       {(page > 0 || history.data.hasMore) && <div className="between">
         <button className="btn ghost small" disabled={page === 0} onClick={() => changePage(page-1)}>Назад</button>
         <span className="note">Страница {page + 1}</span>
@@ -2012,10 +2037,10 @@ function SupplierMapping({ productId }: { productId: string }) {
     {ref.error&&<button className="btn ghost small" onClick={ref.reload}>Повторить получение артикула поставщика</button>}
   </div>;
   return <div className="card stack" style={{ gap: 8 }}>
-    <b>Артикул поставщика · Автоконтинент</b>
+    <b>Артикул поставщика</b>
     <span className="note">Внутренняя закупка. Покупатель эти поля не видит. API поставщика ещё не подключён.</span>
     <div className="grid2">
-      <Field label="Артикул Автоконтинента"><input className="field" value={form.article} maxLength={100}
+      <Field label="Номер по каталогу поставщика"><input className="field" value={form.article} maxLength={100}
         onChange={(e) => set('article', e.target.value)} placeholder="Номер по прайсу поставщика" /></Field>
       <Field label="Марка по каталогу поставщика"><input className="field" value={form.brand} maxLength={80}
         onChange={(e) => set('brand', e.target.value)} placeholder="Производитель" /></Field>
@@ -2038,7 +2063,7 @@ function SupplierMapping({ productId }: { productId: string }) {
         }}>Сохранить артикул поставщика</button>
       {ref.data.article && <button type="button" className="btn ghost small" disabled={busy}
         onClick={async () => {
-          if (!confirm('Удалить привязку артикула Автоконтинента?')) return;
+          if (!confirm('Удалить привязку артикула поставщика?')) return;
           if (await run(() => del(`/api/admin/shop/products/${productId}/supplier`), 'Привязка удалена')) ref.reload();
         }}>Удалить привязку</button>}
     </div>
