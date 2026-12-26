@@ -106,7 +106,9 @@ internal object MiniReadModels {
     }
     fun routes(v:MiniSelectedRead?):List<CdpJ1939Route>{
         if(v==null || v.system!=null)return emptyList()
-        if(MiniFirstRead.matches(v) || MiniIncompleteProfiles.exact(v)!=null)return listOf(CdpJ1939Route.CAN_6_14_250)
+        // A European/RF candidate name is not an approval to transmit.
+        // Existing NA Type-I and documented OBD13 variants keep their prior binding.
+        if(MiniIncompleteProfiles.exact(v)?.nine==true)return listOf(CdpJ1939Route.CAN_6_14_250)
         val p=match(v,true) ?: return emptyList()
         return listOf(p.variant.line)
     }

@@ -24,24 +24,29 @@ import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-internal fun MiniTechBaseDtcScreen(onClose:()->Unit){
+internal fun MiniTechBaseDtcScreen(historySeed:MiniDtcHistorySeed?=null,onClose:()->Unit){
     val context=LocalContext.current
     val cm=remember(context){context.getSystemService(ConnectivityManager::class.java)}
     val prefs=remember(context){context.getSharedPreferences("mini_private_history_v1",Context.MODE_PRIVATE)}
     var online by remember(cm){mutableStateOf(miniHasServerNetwork(cm))}
     var accountGeneration by remember{mutableIntStateOf(0)}
     var now by remember{mutableLongStateOf(System.currentTimeMillis())}
-    var query by remember{mutableStateOf(MiniDtcQuery())}
+    var query by remember(historySeed){mutableStateOf(historySeed?.query?:MiniDtcQuery())}
+    var historyInvalidated by remember(historySeed){mutableStateOf(false)}
     DisposableEffect(prefs){
         val listener=SharedPreferences.OnSharedPreferenceChangeListener{_,key->
-            if(key==null||key=="key"||key=="account"||key=="expiry"){++accountGeneration;query=MiniDtcQuery()}
+            if(key==null||key=="key"||key=="account"||key=="expiry"){
+                ++accountGeneration
+                if(historySeed!=null)historyInvalidated=true else query=MiniDtcQuery()
+            }
         }
         prefs.registerOnSharedPreferenceChangeListener(listener)
         onDispose{prefs.unregisterOnSharedPreferenceChangeListener(listener)}
     }
     LaunchedEffect(cm){miniSharedNetworkChanges(cm).collect{online=it}}
     LaunchedEffect(cm){while(true){now=System.currentTimeMillis();online=miniHasServerNetwork(cm);delay(1000)}}
-    val active=miniSharedCanShow(online,MiniPrivateHistory.linked(context),MiniPrivateHistory.expiry(context),now)
+    val historyCurrent=miniDtcHistoryScopeCurrent(historySeed,prefs.getString("account",""),historyInvalidated)
+    val active=historyCurrent&&miniSharedCanShow(online,MiniPrivateHistory.linked(context),MiniPrivateHistory.expiry(context),now)
     key(active,accountGeneration){
         var requested by remember{mutableStateOf<MiniDtcQuery?>(null)}
         var page by remember{mutableIntStateOf(1)}
@@ -67,7 +72,7 @@ internal fun MiniTechBaseDtcScreen(onClose:()->Unit){
         LaunchedEffect(choice){
             detail=null
             val selected=choice
-            if(!active||selected==null)return@LaunchedEffect
+            if(!active||selected==null||historySeed!=null)return@LaunchedEffect
             try{detail=withContext(Dispatchers.IO){MiniPrivateHistory.sharedTechBaseCodeMaterial(context,selected.id,selected.version)}}
             catch(e:CancellationException){throw e}
             catch(e:Exception){error=miniSharedFailureText((e as? MiniPrivateHistory.MiniHttpFailure)?.status)}
@@ -77,13 +82,20 @@ internal fun MiniTechBaseDtcScreen(onClose:()->Unit){
         },Modifier.testTag("traksos_mini_dtc_catalog").semantics{testTagsAsResourceId=true},
             scrollState=resultScroll.takeIf{choice==null}
         ){
-            if(!online)Text("Нет сети. Краткие расшифровки доступны в офлайн-справочнике.")
+            if(!historyCurrent)Text("Исходная запись больше не привязана к текущему доступу. Вернитесь в историю.")
+            else if(!online)Text("Нет сети. Краткие расшифровки доступны в офлайн-справочнике.")
             else if(!active)Text("Для поиска по общей ТехБазе нужна действующая подписка мастера.")
             else if(choice!=null){
                 if(error.isNotEmpty())Text(error,color=MaterialTheme.colorScheme.error)
                 else if(detail?.id==choice?.id)detail?.let{MiniTechBaseMaterialDetails(it)}
                 else LinearProgressIndicator(Modifier.fillMaxWidth())
             }else{
+                if(historySeed!=null){
+                    Text("SPN "+query.value+" / FMI "+query.fmi,style=MaterialTheme.typography.titleLarge)
+                    Text(query.make+" · "+query.model)
+                    Text(historySeed.contextLine,style=MaterialTheme.typography.bodySmall)
+                    Text("Ручное наблюдение. Контекст ЭБУ не подтверждён; ниже только варианты. Подробная карта по этому наблюдению не открывается.")
+                }else{
                 Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
                     FilterChip(query.bySpn,{change(query.selectFormat(bySpn=true))},{Text("SPN/FMI")})
                     FilterChip(!query.bySpn,{change(query.selectFormat(bySpn=false))},{Text("Точный код")})
@@ -109,6 +121,7 @@ internal fun MiniTechBaseDtcScreen(onClose:()->Unit){
                         supportingText={if(!query.yearInputValid())Text("Год: 4 цифры от 1900 до 2100.")},
                         keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Number),modifier=Modifier.fillMaxWidth())
                 }
+                }
                 Button(onClick={search(1)},enabled=query.valid(),modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).testTag("traksos_mini_dtc_submit")){Text("Найти")}
                 if(error.isNotEmpty())Text(error,color=MaterialTheme.colorScheme.error)
                 else if(requested!=null&&results==null)LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -121,8 +134,9 @@ internal fun MiniTechBaseDtcScreen(onClose:()->Unit){
                                 Column(Modifier.padding(12.dp)){
                                     Text(item.code+" · "+item.protocol+" · "+item.ecu.ifBlank{"ЭБУ не указан"},style=MaterialTheme.typography.titleMedium)
                                     Text(item.make+" · "+item.title)
-                                    if(item.links.isEmpty())Text("Подробная карта не привязана к этому запросу.",style=MaterialTheme.typography.bodySmall)
-                                    item.links.forEach{link->
+                                    if(historySeed!=null)Text("Справочный вариант. Для точной карты необходима отдельная подтверждённая привязка.",style=MaterialTheme.typography.bodySmall)
+                                    else if(item.links.isEmpty())Text("Подробная карта не привязана к этому запросу.",style=MaterialTheme.typography.bodySmall)
+                                    miniDtcVisibleLinks(historySeed,item).forEach{link->
                                         OutlinedButton(onClick={choice=link;detail=null;error=""},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(link.title)}
                                     }
                                 }

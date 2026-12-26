@@ -139,7 +139,14 @@ class CdpJ1939BenchDriverTest {
         for(option in MiniIncompleteProfiles.variants){
             val make=TruckCatalog.candidates.single{it.maker==option.make}
             val v=requireNotNull(MiniSelectedRead.truck(VehicleKind.TRUCK,make,option.label,option.years.first,null))
-            val plan=MiniAutoRead.resolve(v,null,MiniReadModels.routes(v)) as MiniAutoRead.Network
+            val routes=if(option.nine)MiniReadModels.routes(v) else {
+                val offer=requireNotNull(MiniSelectedSae.offer(v))
+                val chosen=listOf(CdpJ1939Route.CAN_6_14_250)
+                check(!offer.allows(chosen,false,false) && offer.allows(chosen,true,false))
+                check(MiniReadModels.routes(v).isEmpty())
+                chosen
+            }
+            val plan=MiniAutoRead.resolve(v,null,routes) as MiniAutoRead.Network
             val p=Fake(replies=listOf("*1\r","*2\r","*00 00 FF 6E 00 03 02 FF FF\r","*03 00 FF BE 00 00 01\r","*1\r"))
             val scan=CdpJ1939AutoScan.adaptive(plan.routes,{true}){p.run(true,it,stored=true)}
             val ref=checkNotNull(scan.entries.single().report.reference)

@@ -38,11 +38,14 @@ internal object MiniScaniaHistoryExport {
             if(row.codes.isEmpty()){
                 val status=when{
                     a.clean && row.complete && row.responded -> "EMPTY_LIST_CONFIRMED"
+                    a.safeScope && row.complete && row.responded && a.terminal in setOf("FAILED","CANCELLED") -> "CLOSED_EMPTY_BLOCK_PARTIAL_SESSION"
                     row.readNote==CdpReadObservation.NO_DATA.label -> "NO_ECU_DATA"
                     !a.safeScope -> "PARTIAL"
                     else -> "LIST_UNREAD"
                 }
-                yield(line(session.toString(),address,"",status,"","UNKNOWN",""))
+                val note=if(status=="CLOSED_EMPTY_BLOCK_PARTIAL_SESSION")
+                    "Observed empty list for this closed block only; overall scan incomplete." else ""
+                yield(line(session.toString(),address,"",status,"","UNKNOWN",note))
             }
             for(raw in row.codes){
                 val number=Regex("Код ([0-9]{1,5})").matchEntire(raw.substringBefore('\n'))?.groupValues?.get(1)

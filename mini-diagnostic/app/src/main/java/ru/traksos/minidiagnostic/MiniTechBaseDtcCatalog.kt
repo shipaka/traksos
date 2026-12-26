@@ -54,3 +54,27 @@ internal fun readMiniDtcResults(data:JSONObject):MiniDtcResults{
     }
     return MiniDtcResults(rows,data.getBoolean("hasMore"),data.getInt("total").also{require(it>=rows.size)})
 }
+
+/** A declared history report is not an ECU identification. Preserve the typed code
+ * and its selected truck context, but never turn it into a material grant. */
+internal data class MiniDtcHistorySeed(val query:MiniDtcQuery,val accountId:String,val contextLine:String)
+
+internal fun miniDtcHistorySeed(raw:String,protocol:String,vehicleScope:String,make:String,model:String,
+    accountId:String,contextLine:String):MiniDtcHistorySeed? {
+    if(protocol!="J1939"||vehicleScope!="vehicleId"||!checkedText(accountId,120)||
+        !checkedText(make,120)||!checkedText(model,120)||!checkedText(contextLine,360))return null
+    val pair=Regex("J1939:(0|[1-9][0-9]{0,5}):(0|[1-9][0-9]?)").matchEntire(raw)?:return null
+    val query=MiniDtcQuery(bySpn=true,value=pair.groupValues[1],fmi=pair.groupValues[2],
+        filterVehicle=true,kind="truck",make=make,model=model)
+    return if(query.valid())MiniDtcHistorySeed(query,accountId,contextLine)else null
+}
+
+// Candidate history scope is tied to the same linked account for the lifetime
+// of the view; a changed credential cannot re-use the old seed.
+internal fun miniDtcHistoryScopeCurrent(seed:MiniDtcHistorySeed?,currentAccount:String?,invalidated:Boolean)=
+    seed==null||(!invalidated&&currentAccount==seed.accountId)
+
+// Even if future editorial data supplies a link, declared history is not a
+// grant to open it. The standalone catalog retains its existing behavior.
+internal fun miniDtcVisibleLinks(seed:MiniDtcHistorySeed?,item:MiniDtcCandidate)=
+    if(seed==null)item.links else emptyList()

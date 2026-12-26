@@ -102,4 +102,62 @@ class MiniScaniaHistoryRedecodeTest {
         assertFalse(MiniScaniaHistoryExport.render(1,empty.dropLast(1)).joinToString("").contains("EMPTY_LIST_CONFIRMED"))
         assertTrue(j.readingFiles().single().readText()==partial)
     }
+    @Test fun closedEmptyBlockInPartialSessionIsNotUnreadOrWholeVehicleAllClear(){
+        for(terminal in listOf("FAILED","CANCELLED")){
+            val journal=AutocomLocalJournal(folder.newFolder())
+            var time=0L
+            val s=journal.begin("scaniaS6",1234567L){time++}
+            s.event("SPP_CONNECTED")
+            var opened=false
+            var address=""
+            val live=MiniScaniaRead.read(null,{cmd->
+                s.bytes("TX_ATTEMPT",(cmd+"\r").toByteArray())
+                s.event("TX_OK")
+                if(cmd.startsWith("*66A_1_250_18DA17")){
+                    s.bytes("RX","*25".toByteArray())
+                    throw java.io.IOException("synthetic disconnect")
+                }
+                val answer=when {
+                    cmd.startsWith("*66A_")-> {opened=true;address=if(cmd.contains("18DA00"))"00" else "0B";"*256"}
+                    cmd=="*203"->if(opened)"*1 2400" else "*0 2400"
+                    cmd=="*20A"->"*CDP+"
+                    cmd=="*200"->"*123456"
+                    cmd=="*201"->"*3201"
+                    cmd=="*60b"->"*128"
+                    cmd=="*60bc"->"*121"
+                    cmd=="*608_1A_80"->if(address=="00")ems else "*255"
+                    cmd=="*608_17_FF_FF"->"*87 0"
+                    cmd=="*607"->{opened=false;"*1"}
+                    else->error(cmd)
+                }
+                s.bytes("RX",answer.toByteArray());s.bytes("RX",byteArrayOf(13))
+                answer
+            },s::event){_,_->}
+            assertTrue(live.blocks.first{it.id=="S6_00"}.complete)
+            assertTrue(live.blocks.first{it.id=="S6_00"}.responded)
+            assertTrue(live.blocks.first{it.id=="S6_00"}.codes.isEmpty())
+            assertFalse(live.blocks.first{it.id=="S6_0B"}.complete)
+            assertFalse(live.blocks.first{it.id=="S6_17"}.complete)
+            assertTrue(journal.end(s,terminal,"Interrupted next block"))
+            val file=journal.readingFiles().single()
+            val original=file.readBytes()
+            val log=original.toString(Charsets.UTF_8)
+            val a=MiniFamilyHistory.scania(log)!!
+            assertTrue(a.safeScope);assertFalse(a.clean);assertFalse(a.fullyReplayed)
+            assertEquals(terminal,a.terminal)
+            val csv=MiniScaniaHistoryExport.render(1,log).joinToString("")
+            assertTrue(csv.contains("\"00\",\"\",\"CLOSED_EMPTY_BLOCK_PARTIAL_SESSION\",\"\",\"UNKNOWN\""))
+            assertTrue(csv.contains("Observed empty list for this closed block only; overall scan incomplete."))
+            assertTrue(csv.contains("\"0B\",\"\",\"NO_ECU_DATA\",\"\",\"UNKNOWN\""))
+            assertTrue(csv.contains("\"17\",\"\",\"LIST_UNREAD\",\"\",\"UNKNOWN\""))
+            assertFalse(csv.contains("EMPTY_LIST_CONFIRMED"))
+            assertFalse(csv.contains("COMPLETE_LIST"))
+            for(damaged in listOf(log.dropLast(1),log.replace(" END $terminal"," END SPP_CONNECTED"))){
+                val unsafe=MiniScaniaHistoryExport.render(1,damaged).joinToString("")
+                assertFalse(unsafe.contains("CLOSED_EMPTY_BLOCK_PARTIAL_SESSION"))
+                assertFalse(unsafe.contains("EMPTY_LIST_CONFIRMED"))
+            }
+            assertArrayEquals(original,file.readBytes())
+        }
+    }
 }

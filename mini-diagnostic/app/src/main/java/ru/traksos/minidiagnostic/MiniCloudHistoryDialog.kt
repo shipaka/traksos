@@ -29,7 +29,8 @@ internal fun MiniCloudHistoryDialog(onClose:()->Unit){
     var expanded by remember{mutableIntStateOf(-1)}
     var query by remember{mutableStateOf("")}
     var page by remember{mutableIntStateOf(0)}
-    var techBaseLookup by remember{mutableStateOf<Triple<String,String,String>?>(null)}
+    var techBaseLookup by remember{mutableStateOf<MiniDtcHistorySeed?>(null)}
+    val historyPrefs=remember(context){context.getSharedPreferences("mini_private_history_v1",android.content.Context.MODE_PRIVATE)}
     var codePage by remember{mutableIntStateOf(0)}
     fun load(item:MiniCloudHistoryCategory){
         if(busy)return
@@ -83,7 +84,7 @@ internal fun MiniCloudHistoryDialog(onClose:()->Unit){
     fun date(at:Long)=if(at>=0)DateFormat.getDateTimeInstance(DateFormat.SHORT,DateFormat.SHORT).format(Date(at)) else "нет данных"
     val lookup=techBaseLookup
     if(lookup!=null){
-        MiniSharedTechBaseScreen(lookup.first,lookup.second,lookup.third){techBaseLookup=null}
+        MiniTechBaseDtcScreen(historySeed=lookup){techBaseLookup=null}
         return
     }
     MiniScrollableDialog(
@@ -159,11 +160,17 @@ internal fun MiniCloudHistoryDialog(onClose:()->Unit){
                             key(i,j,row.optString("code")){
                                 MiniExpandedFaultCard(MiniFaultPresentation.serverCode(row.optString("code"),status),contextLine=name,extra={
                                     val vehicle=selected
-                                    val raw=MiniSharedTechBaseMaterialRules.capturedCode(row.optString("code"))
-                                    if(raw!=null&&vehicle!=null&&vehicle.make.isNotBlank()&&
-                                        category==MiniCloudHistoryCategory.TRUCKS&&BuildConfig.MINI_PILOT_BUILD&&BuildConfig.MINI_API_URL.startsWith("https://")){
-                                        OutlinedButton(onClick={techBaseLookup=Triple(vehicle.make,vehicle.model,raw)},
-                                            modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Найти этот код в ТехБазе")}
+                                    val seed=vehicle?.takeIf{category==MiniCloudHistoryCategory.TRUCKS}?.let{
+                                        miniDtcHistorySeed(row.optString("code"),c.optString("protocol"),it.scope,
+                                            it.make,it.model,r.optString("accountId"),name)
+                                    }
+                                    if(seed!=null&&BuildConfig.MINI_PILOT_BUILD&&BuildConfig.MINI_API_URL.startsWith("https://")&&
+                                        historyPrefs.getString("account","")==seed.accountId&&MiniPrivateHistory.expiry(context)>System.currentTimeMillis()){
+                                        OutlinedButton(onClick={
+                                            // Recheck, since a previously opened report can outlive a relink.
+                                            if(historyPrefs.getString("account","")==seed.accountId&&
+                                                MiniPrivateHistory.expiry(context)>System.currentTimeMillis())techBaseLookup=seed
+                                        },modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Найти варианты этого SPN/FMI в ТехБазе")}
                                     }
                                     Text("Чтений: "+row.optInt("readCount")+" · счётчик ЭБУ: "+if(row.isNull("ecuOccurrence"))"нет" else row.optInt("ecuOccurrence").toString())
                                     Text("Первое в выборке: "+date(row.optLong("firstObservedAt",-1)))

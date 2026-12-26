@@ -34,7 +34,8 @@ internal object MiniAutocomMatrix {
             CdpJ1939Route.CAN_6_14_500,CdpJ1939Route.CAN_3_11_500))
     }
     fun card(v:MiniSelectedRead,confirmed:List<CdpJ1939Route>):MiniNinePinRead? {
-        if(v.system!=null || MiniScaniaRead.supported(v) || MiniReadModels.routes(v).isNotEmpty() ||
+        if(v.system!=null || MiniScaniaRead.supported(v) || MiniSelectedSae.documentCandidateAlias(v) ||
+            MiniReadModels.routes(v).isNotEmpty() ||
             MiniVariantChoice.offer(v,false)!=null)return null
         if(confirmed.isNotEmpty())return MiniNinePinRead.verifiedLines(v,false,confirmed)
         return dual(v) ?: MiniNinePinRead.offer(v,false)

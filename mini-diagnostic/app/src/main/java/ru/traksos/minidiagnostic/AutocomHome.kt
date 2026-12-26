@@ -2577,7 +2577,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }
         var equipped by remember(card){mutableStateOf(false)}
         fun readOrSpecify(only:String?=null,fromCard:Boolean=false){
-            if(!advanced && truck!=null && readBranch==MiniReadBranch.NETWORK && (MiniSelectedSae.scania(truck) || MiniIncompleteProfiles.alternative(truck)!=null)){
+            if(!advanced && truck!=null && (MiniSelectedSae.requiresDocumentDialog(truck,readBranch) ||
+                readBranch==MiniReadBranch.NETWORK && (MiniSelectedSae.scania(truck) || MiniIncompleteProfiles.alternative(truck)!=null))){
                 if(only==null && s6Ready)openSelectedNetwork(truck,TruckReadChoice.automatic)
                 else if(!busy && !journalExporting)logUnsent(truck,"SAE_NOT_READY","Чтение SAE не началось. Проверьте Bluetooth и выбранный адаптер.")
                 return
