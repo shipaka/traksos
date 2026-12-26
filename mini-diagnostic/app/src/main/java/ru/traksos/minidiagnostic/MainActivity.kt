@@ -72,7 +72,9 @@ class MainActivity : ComponentActivity() {
                     }
                     key(startupReady){
                         Box(Modifier.fillMaxSize().miniScreenEnter()){
-                            if(startupReady) MiniFounderGate { AutocomHome { MiniApp() } } else Splash()
+                            if(startupReady) MiniFounderGate {
+                                MiniScanPreview(intent) { AutocomHome { MiniApp() } }
+                            } else Splash()
                         }
                     }
                 }

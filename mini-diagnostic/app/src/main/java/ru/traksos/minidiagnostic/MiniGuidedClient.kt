@@ -353,7 +353,7 @@ internal fun MiniGuidedBranchDialog(branch:MiniReadBranch,enabled:Boolean,close:
 
 @Composable
 internal fun MiniGuidedReviewDialog(vehicle:MiniSelectedRead,branch:MiniReadBranch,enabled:Boolean,
-    readAllowed:Boolean,linkReady:Boolean,message:String,close:()->Unit,read:()->Unit,more:()->Unit){
+    readAllowed:Boolean,linkReady:Boolean,message:String,close:()->Unit,read:()->Unit,more:()->Unit,blocks:()->Unit){
     // One-use confirmation keyed to exact vehicle, mode and current admission.
     // The existing resolver rechecks its own guards again in the callback.
     var confirm by remember(vehicle,branch,enabled,readAllowed,linkReady){mutableStateOf(false)}
@@ -391,7 +391,16 @@ internal fun MiniGuidedReviewDialog(vehicle:MiniSelectedRead,branch:MiniReadBran
                         disabledContainerColor=Color.Transparent,disabledContentColor=scheme.onSurface.copy(alpha=.48f)),
                     modifier=Modifier.fillMaxWidth().heightIn(min=layout.readHeight.dp).clip(buttonShape)
                         .background(readBrush,buttonShape),contentPadding=PaddingValues(horizontal=18.dp,vertical=14.dp)){
-                    Text("Читать машину",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.SemiBold)
+                    Text(if(branch==MiniReadBranch.OEM)"Читать всю машину" else "Читать машину",
+                        style=if(layout.compact)MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge,
+                        fontWeight=FontWeight.SemiBold)
+                }
+                if(branch==MiniReadBranch.OEM){
+                    Spacer(Modifier.height(10.dp))
+                    OutlinedButton(onClick=blocks,enabled=enabled,shape=buttonShape,
+                        border=BorderStroke(1.dp,scheme.primary),modifier=Modifier.fillMaxWidth().heightIn(min=58.dp)){
+                        Text("Выбрать блок",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
+                    }
                 }
                 if(!readAllowed)Text("Общее чтение пока недоступно.",style=MaterialTheme.typography.bodySmall)
                 if(message.isNotBlank())Text(message,style=MaterialTheme.typography.bodySmall)
@@ -447,10 +456,13 @@ internal fun MiniGuidedConnectDialog(vehicle:MiniSelectedRead,action:MiniGuidedC
 
 @Composable
 internal fun MiniGuidedBlocksDialog(vehicle:MiniSelectedRead,enabled:Boolean,close:()->Unit,
-    onAddress:(AddressedFaultProfile)->Unit,onScania:(String)->Unit){
+    onAddress:(AddressedFaultProfile)->Unit,onScania:(String)->Unit,results:MiniBlockSnapshot?,connect:()->Unit,
+    canConnect:Boolean){
     MiniScrollableDialog("Блоки машины",close,canClose=true,showConnection=false){
+        MiniBlockLink(LocalMiniConnectionUi.current,summaryOnly=true)
         Text(vehicle.label,style=MaterialTheme.typography.titleSmall)
-        MiniOemBlockCards(vehicle,enabled,onAddress,onScania,inlineIndex=false)
+        if(canConnect)Button(onClick=connect,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Подключить адаптер")}
+        MiniOemBlockCards(vehicle,enabled,onAddress,onScania,inlineIndex=false,results=results)
     }
 }
 
@@ -496,13 +508,43 @@ internal fun MiniGuidedTrailerDialog(available:Boolean,scanReady:Boolean,adapter
     }
 }
 @Composable
-internal fun MiniGuidedResultDialog(vehicle:MiniSelectedRead,busy:Boolean,status:String,report:String,
-    close:()->Unit,cancel:()->Unit,parameters:@Composable ()->Unit){
+internal fun MiniGuidedResultDialog(vehicle:MiniSelectedRead,branch:MiniReadBranch,busy:Boolean,status:String,report:String,
+    close:()->Unit,cancel:()->Unit,results:MiniBlockSnapshot?,parameters:@Composable ()->Unit){
+    var focus by remember(vehicle,busy){mutableStateOf<String?>(null)}
+    var showReport by remember(vehicle,report){mutableStateOf(false)}
+    val filter=remember(vehicle){mutableStateOf(MiniBlockFilter.ALL)}
+    val block=results?.rows?.firstOrNull{it.id==focus}
+    if(block!=null && results!=null){
+        MiniScrollableDialog("Блок машины",{focus=null}){
+            MiniBlockLink(LocalMiniConnectionUi.current)
+            val item=miniBlockBoard(results.rows,results.plan,null,false,results.previous,oldIds=results.oldIds)
+                .items.first{it.id==block.id}
+            Text(vehicle.label,style=MaterialTheme.typography.titleMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+            MiniBlockDetail(item)
+            MiniBlockCodes(item,vehicle.label)
+        }
+        return
+    }
     MiniScrollableDialog("Результат чтения",close,canClose=!busy,showConnection=false){
-        Text(vehicle.label,style=MaterialTheme.typography.titleSmall)
-        if(busy){Text(status);LinearProgressIndicator(Modifier.fillMaxWidth());OutlinedButton(onClick=cancel){Text("Остановить чтение")}}
-        else if(report.isNotBlank()){Text("Последняя попытка · не активное соединение",style=MaterialTheme.typography.bodySmall);WorkshopReport(report)}
-        else Text("Данные ЭБУ пока не получены.")
+        MiniBlockLink(LocalMiniConnectionUi.current)
+        MiniBlockVehicle(vehicle.label,branch.title)
+        if(busy){
+            Text(status)
+            if(results==null)LinearProgressIndicator(Modifier.fillMaxWidth())
+            OutlinedButton(onClick=cancel){Text("Остановить чтение")}
+        }
+        if(results!=null){
+            if(!busy && results.notice.isNotBlank())Text(results.notice,color=MaterialTheme.colorScheme.error)
+            MiniBlockOverview(results.rows,results.plan,results.current,busy,results.previous,{focus=it},
+                oldIds=results.oldIds,filterState=filter)
+        }
+        if(!busy && report.isNotBlank()){
+            if(results!=null)WorkshopDisclosure("Полный отчёт",showReport){showReport=!showReport}
+            if(results==null || showReport){
+                Text("Последняя попытка · не активное соединение",style=MaterialTheme.typography.bodySmall)
+                WorkshopReport(report)
+            }
+        }else if(!busy && results==null)Text("Данные ЭБУ пока не получены.")
         parameters()
     }
 }
@@ -517,20 +559,21 @@ internal fun MiniGuidedClientFlow(page:MiniGuidedPage,branch:MiniReadBranch,vehi
     close:()->Unit,back:()->Unit,mode:(MiniReadBranch)->Unit,truck:()->Unit,trailer:()->Unit,
     generic:()->Unit,select:(MiniSelectedRead)->Unit,read:()->Unit,connect:()->Unit,more:()->Unit,blocks:()->Unit,details:()->Unit,result:()->Unit,
     onAddress:(AddressedFaultProfile)->Unit,onScania:(String)->Unit,connectTrailer:(MiniGuidedTrailerAction)->Unit,
-    readTrailer:(MiniGuidedTrailerAction)->Unit,cancel:()->Unit,trailerReview:MiniGuidedTrailerAction?,clearTrailerReview:()->Unit,parameters:@Composable ()->Unit){
+    readTrailer:(MiniGuidedTrailerAction)->Unit,cancel:()->Unit,trailerReview:MiniGuidedTrailerAction?,clearTrailerReview:()->Unit,
+    resultBlocks:MiniBlockSnapshot?,parameters:@Composable ()->Unit){
     when(page){
         MiniGuidedPage.MODE->MiniGuidedModesDialog(enabled,close,mode)
         MiniGuidedPage.CHOICE->MiniGuidedBranchDialog(branch,enabled,back,truck,trailer,generic)
         MiniGuidedPage.CATALOG->MiniReadCatalog(branch,back,guided=true,initial=vehicle.takeIf{resume},select=select)
         MiniGuidedPage.REVIEW->if(vehicle!=null)MiniGuidedReviewDialog(vehicle,branch,enabled,
-            miniGuidedReadAllowed(branch,vehicle),linkReady,readMessage,back,read,more)
+            miniGuidedReadAllowed(branch,vehicle),linkReady,readMessage,back,read,more,blocks)
             else MiniGuidedModesDialog(enabled,close,mode)
         MiniGuidedPage.MORE->MiniGuidedMoreDialog(branch,enabled,hasResult,back,blocks,details,result)
         MiniGuidedPage.BLOCKS->if(vehicle!=null&&branch==MiniReadBranch.OEM)
-            MiniGuidedBlocksDialog(vehicle,blockReady,back,onAddress,onScania)
+            MiniGuidedBlocksDialog(vehicle,blockReady,back,onAddress,onScania,resultBlocks,connect,enabled && !linkReady)
         MiniGuidedPage.TRAILER->MiniGuidedTrailerDialog(enabled,linkReady,adapterKey,trailerBusy,trailerStatus,trailerReport,
             back,details,connect,connectTrailer,readTrailer,cancel,trailerReview,clearTrailerReview)
-        MiniGuidedPage.RESULT->if(vehicle!=null)MiniGuidedResultDialog(vehicle,resultBusy,resultStatus,resultReport,back,cancel,parameters)
+        MiniGuidedPage.RESULT->if(vehicle!=null)MiniGuidedResultDialog(vehicle,branch,resultBusy,resultStatus,resultReport,back,cancel,resultBlocks,parameters)
         MiniGuidedPage.DETAILS->Unit
     }
 }
