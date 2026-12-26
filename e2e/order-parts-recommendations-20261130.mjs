@@ -134,7 +134,14 @@ try{
       assert.equal(await button('Согласовать позиции').count(),0);
 
       await button('Обновить').click();await wait(11);
-      await page.evaluate(()=>{window.__parts.token='other-session';window.dispatchEvent(new Event('traksos-auth-external-change'));});
+      // Commit loading first so cleanup cannot pass through an incidental rerender.
+      await page.getByText('Загружаем актуальный список…',{exact:true}).waitFor();
+      await page.evaluate(()=>{
+        window.__parts.token='other-session';
+        // api.ts storage handling calls setToken (session-change) before external-change.
+        window.dispatchEvent(new Event('traksos-auth-session-change'));
+        window.dispatchEvent(new Event('traksos-auth-external-change'));
+      });
       await settle(10,{current:{recommendation:{...second,rows:second.rows.map(row=>({...row,name:'PRIVATE OLD SESSION'}))},decisions:null}});
       await page.getByRole('region',{name:'Рекомендованные запчасти'}).waitFor({state:'detached'});
       assert.equal(await page.getByText('PRIVATE OLD SESSION').count(),0);
