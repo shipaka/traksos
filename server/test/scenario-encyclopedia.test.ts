@@ -637,3 +637,23 @@ test('учебный выезд предшествует прибытию у в�
     assert.equal(stages.findIndex(s=>s.status==='На месте'),accepted+2);
   }
 });
+
+test('owner decision race and on-road client card preserve the actual customer scope',()=>{
+  for(const role of ['owner','driver'] as const){
+    const step=allowedScenario(role,'driver-limit')?.steps.find(s=>s.situation.includes('Два решения владельца'));
+    assert.ok(step);
+    assert.match(step.why,/только пока заявка ждёт согласования/);
+    const recommended=step.choices.filter(c=>c.recommended);
+    assert.equal(recommended.length,1);
+    assert.match(recommended[0]!.label,/Обновить карточку/);
+    assert.match(recommended[0]!.feedback,/не меняет состоявшийся статус.*не создаёт ещё одного события, сообщения или уведомления/);
+  }
+  for(const role of ['master','tow'] as const){
+    const step=allowedScenario(role,'performer-order-history')?.steps.find(s=>s.situation.includes('принадлежит другой компании'));
+    assert.ok(step);
+    assert.match(step.why,/только для клиента исходной заявки.*завершённых или ожидающих подтверждения/);
+    const recommended=step.choices.filter(c=>c.recommended);
+    assert.equal(recommended.length,1);
+    assert.match(recommended[0]!.feedback,/из заказа без актуального госномера другого владельца; чужой архив не открывается/);
+  }
+});
