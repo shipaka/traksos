@@ -30,11 +30,13 @@ class ScopedOemFactsR8Test {
         assertEquals(2,LegacyTrailerReferenceExport.rows().count{it.family in setOf("trailer:"+h.name,"trailer:"+w.name)})
     }
     @Test fun corroboratedGenericLabelsAndExplicitHolds(){
-        assertEquals(811,(1..524286).count{TruckStandardReference.spn(it)!=null})
+        assertEquals(810,(1..524286).count{TruckStandardReference.spn(it)!=null})
+        assertNull(TruckStandardReference.spn(3217))
+        assertNull(TruckStandardReference.spn(3673))
         assertTrue(TruckStandardReference.spn(1049)!!.contains("оси 1"))
         assertTrue(TruckStandardReference.spn(1052)!!.contains("оси 2"))
         assertTrue(TruckStandardReference.spn(1351)!!.contains("пневмосистем"))
-        assertTrue(TruckOemSpnReference.entries.none{it.spn in setOf(802,924,1043,5025,5027)})
+        assertTrue(TruckOemSpnReference.entries.none{it.spn in setOf(802,924,1043,3217,3673,5025,5027)})
         val generic=MiniFaultPresentation.j1939(1052,17)
         assertTrue(generic.title.contains("название из OEM-источника"))
         assertTrue(generic.plain.contains("не доказывает неисправность"))
