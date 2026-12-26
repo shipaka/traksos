@@ -133,6 +133,25 @@ function candidates(make:string,model:string,category:string,q:string,vehicle:{y
   return {list,total:ranked.length,missing:requested.filter(n=>!seen.has(n))};
 }
 
+// Admin preview only: compare exact scoped identifiers using the same two public
+// archive sources as exact archivePage. Do not select a category from a conflict.
+// Both lookups use indexed keys; the caller supplies at most 100 preview rows.
+function categoryConflicts(rows: readonly ArchivePart[]){
+  if(!rows.length)return [];
+  const detailed=open('index').prepare('select distinct category from items where number=? and brand=?');
+  const directory=open('reserve').prepare(`select s.category from makes m cross join directory d
+    join sections s on s.id=d.section_id where m.scope='commercial_directory'
+    and m.make=? and d.make_id=m.id and d.number=?`);
+  return rows.flatMap(row=>{
+    const number=numberKey(row.article);
+    if(!safePart(row))return [];
+    const browse=(detailed.all(number,row.brand) as {category:string}[]).map(r=>r.category).sort();
+    const reserve=directory.get(row.brand,number) as {category:string}|undefined;
+    if(!browse.length||!reserve||browse.every(category=>category===reserve.category))return [];
+    return [{brand:row.brand,article:row.article,browseCategories:browse,directoryCategory:reserve.category}];
+  });
+}
+
 import {z} from 'zod';
 import type {Db} from '../db/index.ts';
 import {bad,conflict,forbidden,notFound,parse,type AuthUser} from '../http/router.ts';
@@ -157,7 +176,7 @@ export async function reviewArchive(db:Db,user:AuthUser,input:unknown,categories
       throw bad('sheet','Проверьте номера в ведомости');
     const preview=candidates(v.brand.trim(),v.model?.trim()||'',b.category,requested.length?'':b.query,v,requested);
     const revision=createHash('sha256').update(JSON.stringify([v.id,v.version,b.category,current,requested,preview])).digest('hex');
-    if(b.action==='preview')return {revision,current,...preview,vehicle:[v.brand,v.model,v.year,v.engine].filter(Boolean).join(' '),vinEnd:v.vin?.slice(-6)};
+    if(b.action==='preview')return {revision,current,...preview,categoryConflicts:categoryConflicts(preview.list),vehicle:[v.brand,v.model,v.year,v.engine].filter(Boolean).join(' '),vinEnd:v.vin?.slice(-6)};
     if(revision!==b.revision||!b.evidence||!b.articles.length)throw conflict('review','Сначала обновите сверку');
     const ids=[...new Set(b.articles.map(numberKey))];
     if(b.action==='add'){

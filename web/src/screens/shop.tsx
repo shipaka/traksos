@@ -1545,6 +1545,12 @@ function VehicleArchive(){
             onChange={e=>select(e.target.checked?[...articles,r.article]:articles.filter(x=>x!==r.article))}/>
           <b> {r.article}</b> {r.name}
           {r.status&&<div className={r.rank<0?'banner warn':'note'}>{r.status}</div>}
+          {(data.categoryConflicts??[]).filter((c:any)=>c.brand===r.brand&&c.article===r.article).map((c:any)=><div className="banner warn" key={c.brand+':'+c.article}>
+            <b>Разные разделы в источниках</b>
+            <div>Подробный архив: {c.browseCategories.map((k:string)=>cats.data?.categories?.[k]??k).join(', ')}</div>
+            <div>Коммерческий справочник: {cats.data?.categories?.[c.directoryCategory]??c.directoryCategory}</div>
+            <div>Классификация требует сверки. Это не подтверждает применяемость.</div>
+          </div>)}
           {r.details?.length>0&&<div className="note">{r.details[0]}
             {r.details.length>1&&<details><summary>Другие исполнения · {r.details.length-1}</summary>
               {r.details.slice(1).map((text:string)=><div key={text}>{text}</div>)}</details>}</div>}
