@@ -1,3 +1,8 @@
+import {HENDRICKSON_TRAILER_SUSPENSION} from './techbaseHendricksonTrailerSuspension.ts';
+import {SCANIA_BB_MATERIALS} from './techbaseScaniaBodybuilder.ts';
+import {FOTON_AUMARK_RU_MATERIALS} from './techbaseFotonAumarkRu.ts';
+import {BPW_AIRSAVE_DIAGNOSTICS} from './techbaseBpwAirSaveDiagnostics.ts';
+import {SAF_TIRE_PILOT_IQ} from './techbaseSafTirePilotIq.ts';
 import {BPW_TRAILER_COMPONENTS} from './techbaseBpwTrailerComponents.ts';
 import {SITRAK_RU_MATERIALS} from './techbaseSitrakRu.ts';
 import {HALDEX_TRAILER_DIAGNOSTIC_FUNCTIONS} from './techbaseHaldexTrailerDiagnosticFunctions.ts';
@@ -159,8 +164,13 @@ export type TechDocument = {
 };
 
 export const TECHBASE_CATALOG: readonly TechDocument[] = [
+  ...HENDRICKSON_TRAILER_SUSPENSION,
+  ...BPW_AIRSAVE_DIAGNOSTICS,
+  ...SAF_TIRE_PILOT_IQ,
   ...BPW_TRAILER_COMPONENTS,
   ...SITRAK_RU_MATERIALS,
+  ...SCANIA_BB_MATERIALS,
+  ...FOTON_AUMARK_RU_MATERIALS,
   ...HALDEX_TRAILER_DIAGNOSTIC_FUNCTIONS,
   ...URAL_NEXT_6X4_MATERIALS,
   ...WABCO_TRAILER_DIAGNOSTIC_FUNCTIONS,
