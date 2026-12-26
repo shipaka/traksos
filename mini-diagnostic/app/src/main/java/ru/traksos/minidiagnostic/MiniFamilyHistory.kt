@@ -110,12 +110,13 @@ internal object MiniFamilyHistory {
                     "END" -> {
                         val ending=data.substringBefore(' ')
                         require(ending.matches(Regex("[A-Z0-9_]{1,64}")))
-                        // A confirmed transmission can be interrupted before its reply
-                        // terminator. Keep the validated, closed prefix only for an
-                        // explicit Scania failure/cancellation, never the pending frame.
+                        // A write may fail after TX_ATTEMPT but before TX_OK, or
+                        // after TX_OK before the reply terminator. Never promote
+                        // that tail to a frame. Only an explicit failure/cancellation
+                        // may preserve the previously validated, closed prefix.
                         if(mode=="scaniaS6" && ending in setOf("FAILED","CANCELLED") &&
-                            request!=null && sent && !response.endsWith("\r")){
-                            require(response.isEmpty() || response[0]=='*')
+                            request!=null && !response.endsWith("\r")){
+                            require(if(sent) response.isEmpty() || response[0]=='*' else response.isEmpty())
                             request=null
                             response.clear()
                             sent=false

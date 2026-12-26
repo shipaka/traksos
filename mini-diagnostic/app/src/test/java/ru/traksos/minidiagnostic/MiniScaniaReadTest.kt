@@ -12,6 +12,7 @@ class MiniScaniaReadTest {
         var disconnect=""
         var noCodes=false
         val replies=mutableMapOf<String,String>()
+        val identities=mutableMapOf<String,String>()
         val opened=mutableListOf<String>()
         val requested=mutableListOf<String>()
         override fun ask(cmd:String):String=when{
@@ -31,7 +32,7 @@ class MiniScaniaReadTest {
                 identityRefusal -> "*! 0x02"
                 identityNoData -> "*255"
                 disconnect -> throw java.io.IOException()
-                else -> "*90 128 65 66 67 68"
+                else -> identities[address] ?: "*90 128 65 66 67 68"
             }
             cmd=="*608_17_FF_FF" -> {
                 requested.add(address)
@@ -209,5 +210,48 @@ class MiniScaniaReadTest {
         assertTrue("S6_27_DTC_681" in events)
         assertEquals("Код 681\nЗапись HEX 02 A9 FF 00 00 00 00 00 00 00",byId.getValue("S6_27").codes.single())
         assertTrue("S6_PARTIAL" in events)
+    }
+    @Test fun liveScopedReferenceRequiresMatchingCloseAndRawCodeSurvivesDisconnect(){
+        val b=ByteArray(360){32}
+        listOf(121 to "EMS S6",129 to "DC1224 ",179 to "HPI ").forEach{(offset,value)->value.toByteArray(Charsets.US_ASCII).copyInto(b,offset)}
+        val identity="*90 128 "+b.joinToString(" "){(it.toInt() and 255).toString()}
+        val response="*87 1 34 0 1 2 3 4 5 6 7 8"
+        for(closed in listOf(false,true)){
+            val port=Port().apply{
+                identities["00"]=identity
+                replies["00"]=response
+                if(!closed)closeFailure="00"
+            }
+            val observations=mutableListOf<MiniScanBlock>()
+            val events=mutableListOf<String>()
+            val r=MiniScaniaRead.read("00",port,{events.add(it)}){row,_->observations.add(row)}
+            assertEquals(if(closed)MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.FAILED,r.outcome)
+            val row=r.blocks.single()
+            assertTrue(row.responded)
+            assertEquals(closed,row.complete)
+            assertTrue(row.codes.single().startsWith("Код 8704"))
+            assertTrue(row.codes.single().contains("Запись HEX 22 00 01 02 03 04 05 06 07 08"))
+            assertTrue(observations.any{!it.complete && it.codes.isNotEmpty()})
+            assertTrue("No update before matching close can carry scoped interpretation",
+                observations.none{!it.complete && it.oemReference!=null})
+            if(closed){
+                assertNotNull(row.oemReference)
+                assertTrue(MiniScaniaFaultReference.ambiguous(row.oemReference,row.codes.single()))
+                val shown=miniOemCodeDisplay(row.codes.single(),row.oemReference)
+                assertTrue(shown.contains("Неоднозначная расшифровка"))
+                assertTrue(shown.contains("Активность ошибки не установлена"))
+                // Even if the local Bluetooth socket could not be closed
+                // afterward, the earlier ECU close is still observed.
+                assertEquals(row.oemReference,r.transportFinalized(false).blocks.single().oemReference)
+            }else{
+                assertNull(row.oemReference)
+                val shown=miniOemCodeDisplay(row.codes.single(),row.oemReference)
+                assertTrue(shown.contains("Код 8704"))
+                assertTrue(shown.contains("Расшифровка отсутствует"))
+                assertFalse(shown.contains("Неоднозначная расшифровка"))
+                assertFalse(row.summary.contains("Ошибок нет"))
+                assertFalse(events.contains("S6_00_ZERO_DTC"))
+            }
+        }
     }
 }

@@ -46,6 +46,7 @@ internal object MiniSppArchive {
         var number=0
         var position=0
         var mp3=false
+        var scania=false
         var blocked=false
         var isolatedBench=false
         var selected:AddressedFaultProfile?=null
@@ -62,6 +63,7 @@ internal object MiniSppArchive {
         val digest=MessageDigest.getInstance("SHA-256")
         var currentId:String?=null
         var imported=0
+        var familyPartial=0
         var links=0
         var connected=false
         var linkOnly=0
@@ -118,7 +120,22 @@ internal object MiniSppArchive {
                 val complete=started && ended && !bad && pending==null
                 if (connected && complete) links++
                 if (connected && complete && chunks.isEmpty()) linkOnly++
-                if (isolatedBench || !complete || !connected || chunks.none { it.tx }) ignored++
+                // An unconfirmed trailing TX must not produce any generic
+                // transfer or metadata observation. For Scania only, a strict
+                // parser may recover previously complete blocks, with a real
+                // FAILED/CANCELLED terminal. No pending bytes are replayed.
+                val partialLog=familyLog?.toString()?.takeIf{
+                    scania && started && ended && !bad && connected && pending!=null &&
+                        failedOrCancelled && chunks.any { it.tx } &&
+                        MiniFamilyHistory.scania(it)?.let { a ->
+                            a.safeScope && a.blocks.any { row -> row.complete && row.responded }
+                        }==true
+                }
+                if(partialLog!=null && family!=null){
+                    imported++
+                    familyPartial++
+                    family.invoke("SPP №$number",partialLog)
+                }else if (isolatedBench || !complete || !connected || chunks.none { it.tx }) ignored++
                 else {
                     imported++
                     metadata()
@@ -130,6 +147,7 @@ internal object MiniSppArchive {
             currentId=null
             familyLog=null
             mp3=false
+            scania=false
             blocked=false
             isolatedBench=false
             selected=null
@@ -198,6 +216,7 @@ internal object MiniSppArchive {
                 started=match?.groupValues?.get(1)?.toLongOrNull()?.let { it>=0 }==true
                 val mode=match?.groupValues?.get(2)
                 mp3=mode=="mp3snapshot"
+                scania=mode=="scaniaS6"
                 blocked=mode=="addressedblocked"
                 isolatedBench=mode=="btBench"
                 if(started && family!=null && (mode=="scaniaS6" || mode=="knorrTebs" || mode=="wabcoTebs")){
@@ -303,6 +322,7 @@ internal object MiniSppArchive {
         flush()
         require(headerSeen)
         if (number==0) return "Bluetooth SPP · журнал пуст"
-        return "Bluetooth SPP · принято сеансов $imported · пропущено $ignored из $number · повторы UUID $duplicates. \nПодключение SPP · $links · из них без обмена · $linkOnly\nСеансы с ответом CDP+ · $models · с ответом 3201 · $versions\nНомера TX/RX — строки TXT. Пропущены незавершённые, повреждённые или без подтверждённых передач."
+        return "Bluetooth SPP · принято сеансов $imported · пропущено $ignored из $number · повторы UUID $duplicates. \nПодключение SPP · $links · из них без обмена · $linkOnly\nСеансы с ответом CDP+ · $models · с ответом 3201 · $versions\nНомера TX/RX — строки TXT. Пропущены незавершённые, повреждённые или без подтверждённых передач."+
+            if(familyPartial>0)"\nScania: частичных сеансов с сохранёнными закрытыми блоками $familyPartial. Последняя отправка не подтверждена; её данные не использованы." else ""
     }
 }
