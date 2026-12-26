@@ -1,6 +1,6 @@
 import { shopSearchPlan } from '../../server/src/domain/shopSearchTerms.ts';
-import {catalogAdmissionReason,catalogQueryContainsVin,catalogArticleContainsVin} from '../../server/src/domain/shopCatalogAdmission.ts';
-import {referenceCanonicalArticle,referenceExactQueryNumber} from '../../server/src/domain/shopReferenceIdentity.ts';
+import {catalogAdmissionReason,catalogQueryContainsVin,catalogArticleContainsVin} from '../../server/src/domain/shopSearchTerms.ts';
+import {referenceCanonicalArticle,referenceExactQueryNumber} from '../../server/src/domain/shopSearchTerms.ts';
 // Approved reference-only part names and articles, stored separately in IndexedDB.
 // Never cache private history, VIN, stock, supplier credentials or prices.
 import { get } from './api.ts';

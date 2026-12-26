@@ -1,8 +1,8 @@
 // Strict, lightweight CSV/TSV parsing for admin-only reference catalog imports.
 // Nothing is sent to the server until the administrator verifies the file and
 // confirms that they have permission to use the source data.
-import {catalogAdmissionReason,catalogAdmissionMessage} from '../../server/src/domain/shopCatalogAdmission.ts';
-import {referenceDisplayKey,referenceNumberKey,referenceNumberCollisionMessage} from '../../server/src/domain/shopReferenceIdentity.ts';
+import {catalogAdmissionReason,catalogAdmissionMessage} from '../../server/src/domain/shopSearchTerms.ts';
+import {referenceDisplayKey,referenceNumberKey,referenceNumberCollisionMessage} from '../../server/src/domain/shopSearchTerms.ts';
 
 export interface CatalogCsvRow {
   brand: string;
