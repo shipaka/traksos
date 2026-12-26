@@ -2042,9 +2042,9 @@ function GarageForAccount({focusVehicleId,userId}:{
           </div>
           <span id="garage-registration-limit" className="note">Госномер тягача и прицепа — не более 15 символов каждый.</span>
           <label className="stack">
-            <span className="label">VIN (необязательно)</span>
+            <span id="garage-create-vin-label" className="label">VIN (необязательно)</span>
             <input className="field" value={form.vin} autoComplete="off" spellCheck={false} autoCapitalize="characters"
-              aria-invalid={!validCreateVin} aria-describedby="garage-create-vin-hint"
+              aria-labelledby="garage-create-vin-label" aria-invalid={!validCreateVin} aria-describedby="garage-create-vin-hint"
               onChange={e=>setForm({...form,vin:e.target.value.toUpperCase()})}/>
             <span id="garage-create-vin-hint" className={validCreateVin?'note':'err'} role={!validCreateVin?'alert':undefined}>
               {validCreateVin?'VIN помогает сверять запчасти. Можно добавить позже.':'Проверьте VIN: 17 символов, буквы I, O, Q не используются'}
