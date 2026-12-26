@@ -51,7 +51,7 @@ const bundle = await build({
         };
         return <C.Provider value={{me}}>
           {screen==='chat'?<TrakBotChat key="full"/>:screen==='compact'?<TrakBotChat key="compact" compact/>:
-            screen.startsWith('shop-')?<main key={screen}><div style={{height:screen==='shop-visible'?0:900}}/>
+            screen.startsWith('shop-')?<main key={screen} data-fixture-bot-screen={screen}><div style={{height:screen==='shop-visible'?0:900}}/>
               <TrakBotParts surface="shop" vehicle={{make:'MOCK',model:'Synthetic',year:'2020',searchCatalog:()=>{throw Error('Unexpected search')}}}/>
               <div style={{height:800}}/></main>:<TechCodes/>}
         </C.Provider>;
@@ -434,7 +434,7 @@ try {
   for(const [w,h,screen] of [[320,568,'shop-mobile'],[568,320,'shop-landscape'],[1440,900,'shop-visible']]){
     await page.setViewportSize({width:w,height:h});
     await page.evaluate(screen=>{window.__setBotScreen(screen);window.scrollTo(0,0);},screen);
-    const shopPanel=page.getByRole('region',{name:'Подбор запчастей',exact:true});
+    const shopPanel=page.locator('[data-fixture-bot-screen="'+screen+'"]').getByRole('region',{name:'Подбор запчастей',exact:true});
     const start=shopPanel.getByRole('button',{name:'Давай найдём',exact:true});
     await start.waitFor();
     if(screen!=='shop-visible'){
