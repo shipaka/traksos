@@ -33,7 +33,7 @@ internal object MiniSppArchive {
     }
 
     data class AddressedSession(val profile:AddressedFaultProfile,val precheck:Boolean,
-                                val checkOnly:Boolean,val completed:Boolean)
+                                val checkOnly:Boolean,val completed:Boolean,val failedOrCancelled:Boolean=false)
 
     fun read(input:InputStream,active:()->Unit,
         addressed:(String,AddressedSession)->Unit={_,_->},
@@ -52,6 +52,7 @@ internal object MiniSppArchive {
         var precheck=false
         var checkOnly=false
         var completed=false
+        var failedOrCancelled=false
         var started=false
         var ended=false
         var bad=false
@@ -121,7 +122,7 @@ internal object MiniSppArchive {
                 else {
                     imported++
                     metadata()
-                    selected?.let { addressed("SPP №$number",AddressedSession(it,precheck,checkOnly,completed)) }
+                    selected?.let { addressed("SPP №$number",AddressedSession(it,precheck,checkOnly,completed,failedOrCancelled)) }
                     familyLog?.let { family?.invoke("SPP №$number",it.toString()) }
                     for (chunk in chunks) emit("SPP №$number",chunk.tx,chunk.line,chunk.ms*1000,chunk.bytes)
                 }
@@ -135,6 +136,7 @@ internal object MiniSppArchive {
             precheck=false
             checkOnly=false
             completed=false
+            failedOrCancelled=false
             connected=false
             chunks.clear()
             started=false
@@ -273,7 +275,9 @@ internal object MiniSppArchive {
                 }
                 "END" -> if (end.matches(value)) {
                     ended=true
-                    completed=value.substringBefore(' ')=="SPP_CONNECTED"
+                    val terminal=value.substringBefore(' ')
+                    completed=terminal=="SPP_CONNECTED"
+                    failedOrCancelled=terminal=="FAILED" || terminal=="CANCELLED"
                 } else bad=true
                 else -> bad=true
             }

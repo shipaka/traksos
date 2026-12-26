@@ -5,6 +5,12 @@ package ru.traksos.minidiagnostic
 internal object MiniFamilyHistory {
     private val header=Regex("START UTC_EPOCH_MS=[0-9]{1,19} MODE=(scaniaS6|knorrTebs|wabcoTebs|btBench)")
     private val byteText=Regex("[0-9A-Fa-f]{2}")
+    // The existing live Scania/Knorr ask() uses a nominal 5 s window
+    // starting after port.send returns. TX_OK is the closest recorded
+    // boundary (before its fsync). Use it conservatively for replay:
+    // an archive at/after the recorded budget cannot prove a timely
+    // complete reply. This does not claim that the original live read failed.
+    private const val VEHICLE_REPLY_WINDOW_MS=5000L
 
     private fun ascii(hex:String):String {
         require(hex.length in 2..12287)
@@ -95,6 +101,8 @@ internal object MiniFamilyHistory {
                     }
                     "RX" -> {
                         require(sent && request!=null && !response.endsWith("\r"))
+                        if(mode=="scaniaS6" || mode=="knorrTebs")
+                            require(time-sentAt<VEHICLE_REPLY_WINDOW_MS)
                         response.append(ascii(data))
                         require(response.length<=4097 && response.indexOf("\r").let{it<0 || it==response.lastIndex})
                         if(response.last()=='\r')flush()

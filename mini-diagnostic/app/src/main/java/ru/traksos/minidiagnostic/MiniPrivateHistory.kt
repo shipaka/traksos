@@ -114,12 +114,14 @@ object MiniPrivateHistory {
         }
         return material
     }
-    internal fun sharedTechBaseFault(c:Context,maker:String,model:String,ecu:String,code:String):MiniSharedTechBaseMaterial{
+    internal fun sharedTechBaseFault(c:Context,maker:String,model:String,ecu:String,code:String,year:Int?):MiniSharedTechBaseMaterial{
         require(maker.length in 1..64 && model.length in 1..64)
         require(MiniSharedTechBaseMaterialRules.ecu.matches(ecu)&&MiniSharedTechBaseMaterialRules.code.matches(code))
+        require(year==null||year in 1900..2100)
         val query=android.net.Uri.Builder().appendQueryParameter("make",maker).appendQueryParameter("model",model)
-            .appendQueryParameter("ecu",ecu).appendQueryParameter("code",code).appendQueryParameter("version","r1").build().encodedQuery
-        return sharedTechBaseRead(c,maker,model,"/api/mini/techbase/fault?"+query)
+            .appendQueryParameter("ecu",ecu).appendQueryParameter("code",code).appendQueryParameter("version","r1")
+            .apply{if(year!=null)appendQueryParameter("year",year.toString())}.build().encodedQuery
+        return sharedTechBaseRead(c,maker,model,"/api/mini/techbase/fault?"+query,manualFault=true,requestedYear=year)
     }
     internal fun sharedPowerShiftNode(c:Context,node:MiniSharedPowerShiftNode):MiniSharedTechBaseMaterial =
         sharedTechBaseRead(c,MiniSharedPowerShiftNode.MAKE,MiniSharedPowerShiftNode.MODEL,
@@ -187,12 +189,22 @@ object MiniPrivateHistory {
         return sharedTechBaseCodeMaterial(c,choice.id,choice.version)
     }
 
-    private fun sharedTechBaseRead(c:Context,maker:String?,model:String?,resource:String,expectedId:String?=null):MiniSharedTechBaseMaterial{
+    private fun sharedTechBaseRead(c:Context,maker:String?,model:String?,resource:String,expectedId:String?=null,
+        manualFault:Boolean=false,requestedYear:Int?=null):MiniSharedTechBaseMaterial{
         val credential=sharedReaderCredential(c)
         fun current()=requireSharedReaderCredential(c,credential)
         val response=request(resource,credential.first,maxResponse=16384)
         require(response.getString("accountId")==credential.second)
         val m=response.getJSONObject("material")
+        if(manualFault){
+            // Fail closed on old servers or unexpected year scope instead of rendering a false exact result.
+            fun readYear(obj:org.json.JSONObject,key:String):Int? {
+                if(obj.isNull(key))return null
+                return obj.get(key) as? Int?:throw IllegalArgumentException("Invalid year scope")
+            }
+            require(response.has("requestedYear")&&miniFaultYearResponseValid(response.getString("matchScope"),requestedYear,
+                readYear(response,"requestedYear"),readYear(m,"modelYearFrom"),readYear(m,"modelYearTo"),m.getString("warning")))
+        }
         val id=m.getString("id")
         require(expectedId==null||expectedId==id)
         require(MiniSharedTechBaseMaterialRules.id.matches(id)&&m.getString("audience")=="master"&&m.getString("version")=="r1")

@@ -10,13 +10,15 @@ class AddressedFaultReadTest {
         val second="*87 1 113 68 99 0 1 1 120 14 55"
         val third="*87 1 21 64 37 5 15 12 72 13 3"
         var codes=listOf<String>()
+        var early=listOf<String>()
         fun execute(p:Port)=AddressedFaultRead.read(gm,p,{p.time},{p.time+=it},{true},{},
-            gmExtended=true,onList={codes=it}).first
+            gmExtended=true,onList={codes=it},onObservedList={check(p.tx.last()==gm.request);early=it}).first
         val p=Port(base+listOf(list,first,second,third,"*1"))
         check(execute(p))
         check(p.tx.takeLast(4)==listOf("*608_83_BA_F2_17_70_44","*608_83_BA_F2_17_71_44",
             "*608_83_BA_F2_17_15_40",gm.closing))
         check(codes.size==3 && codes[0].endsWith("70 44 63 00 01 01 78 0E 37"))
+        check(early==listOf("Код 7044","Код 7144","Код 1540"))
         val bad=Port(base+listOf(list,second))
         check(!execute(bad) && bad.tx.last()=="*608_83_BA_F2_17_70_44")
         check(codes==listOf("Код 7044","Код 7144","Код 1540"))
@@ -49,6 +51,44 @@ class AddressedFaultReadTest {
         }
         fun run(profile:AddressedFaultProfile=AddressedFaultProfile.MR,cancel:Boolean=false)=
             AddressedFaultRead.read(profile,this,{time},{time+=it;if(cancel && tx.size==4)live=false},{live},{})
+    }
+    @Test fun nonemptyObservedListIsDeliveredBeforeClosingWithoutChangingWire(){
+        val profile=AddressedFaultProfile.BS
+        val raw="*6 225 43 40 66 0"
+        val port=Port(base+raw)
+        var observed=listOf<String>()
+        var final=listOf<String>()
+        val wrapped=object:AutocomMetadataPort by port{
+            override fun send(bytes:ByteArray){
+                if(bytes.toString(Charsets.US_ASCII).trimEnd()==profile.closing){
+                    check(observed==listOf("Код 4340"))
+                    check(final.isEmpty())
+                    port.send(bytes)
+                    throw java.io.IOException("fixture: link lost at close")
+                }
+                port.send(bytes)
+            }
+        }
+        val result=AddressedFaultRead.read(profile,wrapped,{port.time},{port.time+=it},{port.live},{},
+            onList={final=it},onObservedList={observed=it})
+        check(!result.first)
+        check(final==observed && final==listOf("Код 4340"))
+        check(port.tx==listOf("*20A","*201","*203",profile.opening,"*203",profile.request,profile.closing))
+    }
+    @Test fun observedListCannotTurnEmptyRefusalMalformedOrUiExceptionIntoSuccess(){
+        val profile=AddressedFaultProfile.BS
+        for(raw in listOf("*2 225","*!","*255","*6 224 43 40 66 0")){
+            val port=Port(base+raw+"*1")
+            var calls=0
+            AddressedFaultRead.read(profile,port,{port.time},{port.time+=it},{port.live},{},
+                onObservedList={calls++})
+            check(calls==0){raw}
+        }
+        val port=Port(base+"*6 225 43 40 66 0"+"*1")
+        var final=listOf<String>()
+        val result=AddressedFaultRead.read(profile,port,{port.time},{port.time+=it},{port.live},{},
+            onObservedList={throw IllegalStateException("fixture: UI unavailable")},onList={final=it})
+        check(result.first && final==listOf("Код 4340") && port.tx.last()==profile.closing)
     }
     private val base=listOf("*CDP+","*3201","*0 2446","*2","*1 2445")
     private val mr="*34 225 63 27 64 0 2 4 64 0 84 15 64 0 39 6 66 0 28 4 66 0 60 29 64 0 10 15 0 4 25 9 1 105"
@@ -148,8 +188,10 @@ class AddressedFaultReadTest {
             check(probe.commands==listOf("*644_07_81_${addr}_F2_3E","*608_83_${addr}_F2_22_F1_86",
                 "*607_81_${addr}_F2_82","*203","*203"))
             val port=Port(base.take(3)+listOf("*2","*255"))
-            val result=AddressedFaultRead.read(p,port,{port.time},{port.time+=it},{true},{},true,true)
-            check(!result.first && port.tx==listOf("*20A","*201","*203")+probe.commands.take(2))
+            var observed=0
+            val result=AddressedFaultRead.read(p,port,{port.time},{port.time+=it},{true},{},true,true,
+                onObservedList={observed++})
+            check(observed==0 && !result.first && port.tx==listOf("*20A","*201","*203")+probe.commands.take(2))
         }
     }
 

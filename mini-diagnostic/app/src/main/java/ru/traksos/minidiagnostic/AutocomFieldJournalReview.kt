@@ -41,6 +41,7 @@ internal object AutocomFieldJournalReview {
     private val hex=Regex("[0-9A-F]{2}( [0-9A-F]{2})*")
     private class State {
         var mode:String?=null
+        private var blockedHeader:String?=null
         var failure:Rejection?=null
         fun reject(reason:Rejection){if(failure==null)failure=reason}
         var connected=false
@@ -61,13 +62,26 @@ internal object AutocomFieldJournalReview {
             if(failure!=null) return
             if(line==AutocomLocalJournal.INCOMPLETE_EXPORT_ROW){reject(Rejection.INCOMPLETE);return}
             if(line.any{it.isISOControl()}){reject(Rejection.MALFORMED_TEXT);return}
-            if(line.isBlank())return
+            if(line.isBlank()){
+                if(mode=="addressedblocked"&&!ended)reject(Rejection.INVALID_EVENT)
+                return
+            }
             if(ended){reject(Rejection.TRAILING_DATA);return}
             if(mode==null){
                 val h=start.matchEntire(line)?:run{reject(Rejection.INVALID_START);return}
                 if(h.groupValues[1].toLongOrNull()==null){reject(Rejection.INVALID_START);return}
                 mode=h.groupValues[2]
-                if(mode !in setOf("identity","metadata") && mode !in skippedModes)reject(Rejection.INVALID_START)
+                if(mode=="addressedblocked")blockedHeader=line
+                else if(mode !in setOf("identity","metadata") && mode !in skippedModes)reject(Rejection.INVALID_START)
+                return
+            }
+            if(mode=="addressedblocked"){
+                // Only a valid no-wire terminal can be skipped. An injected
+                // connected/TX/RX event or a torn/absent END is rejected.
+                val head=blockedHeader
+                if(head==null || MiniSelectedJournalContext.blocked(listOf(head,line))==null)
+                    reject(Rejection.INVALID_EVENT)
+                else ended=true
                 return
             }
             if(mode in skippedModes)return
@@ -150,7 +164,7 @@ internal object AutocomFieldJournalReview {
         var header=false;var state:State?=null
         fun finish(){
             val s=state?:return
-            if(s.failure==null && s.mode in skippedModes)skipped.add(count)
+            if(s.failure==null && (s.mode in skippedModes || (s.mode=="addressedblocked"&&s.ended)))skipped.add(count)
             else if(s.failure!=null || !s.ended || s.mode==null)failures[count]=s.failure?:Rejection.INCOMPLETE
             else sessions[count]=Session(s.mode!!,s.observations.toList())
             state=null

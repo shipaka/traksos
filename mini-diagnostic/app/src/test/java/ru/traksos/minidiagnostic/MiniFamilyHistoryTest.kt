@@ -139,6 +139,78 @@ class MiniFamilyHistoryTest {
         assertTrue("Выбор машины" in text(clean))
     }
 
+    private fun shiftReply(log:String,command:String,delta:Long,fromTxOk:Boolean=false,fromFinalRx:Boolean=false):String{
+        val rows=log.removeSuffix("\n").lines().toMutableList()
+        val hex=(command+"\r").toByteArray(Charsets.US_ASCII)
+            .joinToString(" "){(it.toInt() and 255).toString(16).uppercase().padStart(2,'0')}
+        val tx=rows.indexOfLast{it.endsWith("TX_ATTEMPT "+hex)}
+        check(tx>=0 && rows[tx+1].endsWith("EVENT TX_OK"))
+        // Fixtures deliberately split the complete response and CR into two rows.
+        val start=tx+if(fromTxOk)1 else if(fromFinalRx)3 else 2
+        check(rows[start].contains(if(fromTxOk)" EVENT TX_OK" else " RX "))
+        for(i in start until rows.size){
+            val time=rows[i].substringBefore(' ').toLong()
+            rows[i]=(time+delta).toString()+" "+rows[i].substringAfter(' ')
+        }
+        return rows.joinToString("\n",postfix="\n")
+    }
+
+    @Test fun knorrReplayDoesNotPromoteLateListOrLateCloseButKeepsTimelyObservedRecords(){
+        // Existing pricep1-shaped observed value 143; not a new decoded DTC.
+        val fixture=trailer("*225 254 198 12 143 0 255 225 1 198 12 2 1 255").done()
+        val control=text(fixture)
+        assertTrue("Обмен завершён" in control && "Значения записей без расшифровки · 143" in control)
+        for(timely in listOf(
+            shiftReply(fixture,"*606_1_A1_01",4999),
+            shiftReply(fixture,"*606_1_A1_01",6000,fromTxOk=true)
+        )){
+            assertEquals(control,text(timely))
+        }
+        for(late in listOf(
+            shiftReply(fixture,"*606_1_A1_01",5000),
+            shiftReply(fixture,"*606_1_A1_01",6000),
+            shiftReply(fixture,"*606_1_A1_01",5000,fromFinalRx=true)
+        )){
+            val result=text(late)
+            assertFalse("Обмен завершён" in result)
+            assertFalse("Значения записей без расшифровки · 143" in result)
+            assertFalse("без записей" in result)
+            assertTrue("Полный список не подтверждён" in result)
+        }
+        val close=text(shiftReply(fixture,"*607_82",6000))
+        assertTrue("Значения записей без расшифровки · 143" in close)
+        assertTrue("Полный список не подтверждён" in close)
+        assertFalse("Обмен завершён" in close)
+        val empty=trailer("*225 255 255 255 255 255 255").done()
+        assertFalse("без записей" in text(shiftReply(empty,"*607_82",6000)))
+    }
+
+    @Test fun scaniaReplayWindowUsesConfirmedSendAndNeverConfirmsLateEmptyOrClose(){
+        val fixture=scan("00").done()
+        val control=text(fixture)
+        assertTrue("Обмен завершён" in control && "Код 4106" in control)
+        for(timely in listOf(
+            shiftReply(fixture,"*608_17_FF_FF",4999),
+            shiftReply(fixture,"*608_17_FF_FF",6000,fromTxOk=true)
+        ))assertEquals(control,text(timely))
+        for(late in listOf(
+            shiftReply(fixture,"*608_17_FF_FF",5000),
+            shiftReply(fixture,"*608_17_FF_FF",6000),
+            shiftReply(fixture,"*608_17_FF_FF",5000,fromFinalRx=true)
+        )){
+            val result=text(late)
+            assertFalse("Код 4106" in result)
+            assertFalse("Обмен завершён" in result)
+            assertFalse("пустой список" in result)
+        }
+        val close=text(shiftReply(fixture,"*607",6000))
+        assertTrue("Код 4106" in close && "частичные" in close)
+        assertFalse("Обмен завершён" in close)
+        val empty=scan("0B").done()
+        val noClose=text(shiftReply(empty,"*607",6000))
+        assertFalse("пустой список" in noClose || "Обмен завершён" in noClose)
+    }
+
     @Test fun unknownAddressNeverSendsAnyCommand(){
         var sent=false
         try{

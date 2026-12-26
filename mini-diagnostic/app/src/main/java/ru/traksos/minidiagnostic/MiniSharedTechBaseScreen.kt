@@ -34,6 +34,7 @@ internal fun MiniSharedTechBaseScreen(maker:String,selectedModel:String,initialC
     var now by remember{mutableLongStateOf(System.currentTimeMillis())}
     var exactMake by remember{mutableStateOf(maker)}
     var model by remember{mutableStateOf(selectedModel)}
+    var year by remember{mutableStateOf("")}
     var ecu by remember{mutableStateOf("")}
     var code by remember(initialCode){mutableStateOf(initialCode?.let(MiniSharedTechBaseMaterialRules::capturedCode).orEmpty())}
     var confirmed715 by remember{mutableStateOf(false)}
@@ -80,9 +81,12 @@ internal fun MiniSharedTechBaseScreen(maker:String,selectedModel:String,initialC
         contentModifier=Modifier.testTag("traksos_mini_shared_reader").semantics{testTagsAsResourceId=true}
     ){
         Text(maker,style=MaterialTheme.typography.titleLarge)
-        OutlinedTextField(exactMake,{invalidate();confirmed715=false;exactMake=it.take(64)},label={Text("Марка из ТехБазы")},singleLine=true,modifier=Modifier.fillMaxWidth().testTag("traksos_mini_shared_make"))
-        Text("Для расшифровки кода укажите точную модель и обозначение ЭБУ. Без сети доступен краткий офлайн-справочник.")
-        OutlinedTextField(model,{invalidate();confirmed715=false;model=it.take(64)},label={Text("Модель из ТехБазы")},singleLine=true,modifier=Modifier.fillMaxWidth().testTag("traksos_mini_shared_model"))
+        OutlinedTextField(exactMake,{invalidate();confirmed715=false;exactMake=it.take(64);year=""},label={Text("Марка из ТехБазы")},singleLine=true,modifier=Modifier.fillMaxWidth().testTag("traksos_mini_shared_make"))
+        Text("Для расшифровки кода укажите точную модель и обозначение ЭБУ. Год уточняет применимость, но не подтверждает исполнение ЭБУ. Без сети доступен краткий офлайн-справочник.")
+        OutlinedTextField(model,{invalidate();confirmed715=false;model=it.take(64);year=""},label={Text("Модель из ТехБазы")},singleLine=true,modifier=Modifier.fillMaxWidth().testTag("traksos_mini_shared_model"))
+        OutlinedTextField(year,{invalidate();year=it.take(8)},label={Text("Год выпуска (если известен)")},
+            singleLine=true,isError=!miniFaultYearInputValid(year),modifier=Modifier.fillMaxWidth().testTag("traksos_mini_shared_year"))
+        if(year.isEmpty())Text("Без года карточка будет только справочной.",style=MaterialTheme.typography.bodySmall)
         OutlinedTextField(ecu,{invalidate();ecu=it.take(12)},label={Text("ЭБУ, например A16")},singleLine=true,modifier=Modifier.fillMaxWidth().testTag("traksos_mini_shared_ecu"))
         OutlinedTextField(code,{invalidate();code=it.take(12)},label={Text("Точный код")},singleLine=true,modifier=Modifier.fillMaxWidth().testTag("traksos_mini_shared_code"))
         val active=miniSharedCanShow(online,MiniPrivateHistory.linked(context),MiniPrivateHistory.expiry(context),now)
@@ -114,13 +118,14 @@ internal fun MiniSharedTechBaseScreen(maker:String,selectedModel:String,initialC
             }
         }
         if(initialCode!=null)Text("Код взят из выбранной записи. Сверьте точную модель и введите обозначение ЭБУ: оно не определяется по коду.")
-        Button(enabled=active&&!pending&&exactMake.isNotBlank()&&model.isNotBlank()&&MiniSharedTechBaseMaterialRules.ecu.matches(ecu.trim())&&MiniSharedTechBaseMaterialRules.code.matches(code.trim()),
+        Button(enabled=active&&!pending&&exactMake.isNotBlank()&&model.isNotBlank()&&miniFaultYearInputValid(year)&&MiniSharedTechBaseMaterialRules.ecu.matches(ecu.trim())&&MiniSharedTechBaseMaterialRules.code.matches(code.trim()),
             onClick={
                 val make=exactMake.trim()
                 val vehicle=model.trim()
                 val block=ecu.trim()
                 val dtc=code.trim()
-                load(true,read={MiniPrivateHistory.sharedTechBaseFault(context,make,vehicle,block,dtc)}){result=it}
+                val selectedYear=year.toIntOrNull()
+                load(true,read={MiniPrivateHistory.sharedTechBaseFault(context,make,vehicle,block,dtc,selectedYear)}){result=it}
             },modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Загрузить из ТехБазы")}
         val orientationHint=miniSharedOrientationHint(exactMake)
         if(orientationHint!=null){
@@ -131,7 +136,7 @@ internal fun MiniSharedTechBaseScreen(maker:String,selectedModel:String,initialC
                 Text("МАЗ-5440: выберите исполнение по маркировке машины.")
                 listOf("5440С5","5440С9").forEach { exactModel ->
                     OutlinedButton(onClick={
-                        if(model != exactModel){invalidate();confirmed715=false;model=exactModel}
+                        if(model != exactModel){invalidate();confirmed715=false;model=exactModel;year=""}
                     },modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
                         Text("Выбрать $exactModel")
                     }
