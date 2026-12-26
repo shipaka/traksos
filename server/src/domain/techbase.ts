@@ -1,3 +1,7 @@
+import {CARRIER_SUPRA_HE_ST_REFERENCES} from './techbaseCarrierSupraHe.ts';
+import {THERMOKING_ADVANCER_EMEA_REFERENCES} from './techbaseThermoKingAdvancer.ts';
+import {GAZELLE_NEXT_CARGO_REFERENCES} from './techbaseGazelleNextCargo.ts';
+import {JOST_KKS_2020_REFERENCES} from './techbaseJostKksReference.ts';
 import {HENDRICKSON_TRAILER_SUSPENSION} from './techbaseHendricksonTrailerSuspension.ts';
 import {SCANIA_BB_MATERIALS} from './techbaseScaniaBodybuilder.ts';
 import {FOTON_AUMARK_RU_MATERIALS} from './techbaseFotonAumarkRu.ts';
@@ -164,6 +168,10 @@ export type TechDocument = {
 };
 
 export const TECHBASE_CATALOG: readonly TechDocument[] = [
+  ...GAZELLE_NEXT_CARGO_REFERENCES,
+  ...JOST_KKS_2020_REFERENCES,
+  ...THERMOKING_ADVANCER_EMEA_REFERENCES,
+  ...CARRIER_SUPRA_HE_ST_REFERENCES,
   ...HENDRICKSON_TRAILER_SUSPENSION,
   ...BPW_AIRSAVE_DIAGNOSTICS,
   ...SAF_TIRE_PILOT_IQ,
