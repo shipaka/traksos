@@ -109,6 +109,12 @@ try{
    await p.waitForFunction(()=>document.activeElement?.textContent==='Материалы раздела');
    assert.equal(await year.inputValue(),'2020');
    assert.equal(materialRequests,3);
+   // All dates remain unconfirmed for this exact legacy battery reference.
+   // The keyboard action removes itself, so return focus to the retained field.
+   await button('Показать без фильтра по году').press('Enter');
+   assert.equal(await year.inputValue(),'');
+   assert.ok(await year.evaluate(el=>document.activeElement===el),'keyboard clear restores year field focus');
+   await year.fill('2020');
    await year.fill('');
    await storedBattery.click();
    await tree.getByRole('button',{name:'Схема',exact:true}).click();
@@ -136,9 +142,14 @@ try{
    await code.waitFor();
    assert.equal(await tree.getByRole('button',{name:/A17 40F0E3/}).count(),0);
    await pasteOverflowYear(tree.getByRole('textbox',{name:'Год выпуска для проверки применимости'}));
-   await tree.getByRole('alert').getByText('Укажите четырёхзначный год или оставьте поле пустым.',{exact:true}).waitFor();
+   const yearError=tree.getByRole('alert').getByText('Укажите четырёхзначный год или оставьте поле пустым.',{exact:true});
+   await yearError.waitFor();
+   const errorId=await yearError.getAttribute('id');
+   assert.ok(errorId,'invalid-year alert must have a stable association');
+   assert.equal(await year.getAttribute('aria-describedby'),errorId);
    assert.equal(await code.count(),0);
    await tree.getByRole('textbox',{name:'Год выпуска для проверки применимости'}).fill('2008');
+   assert.equal(await year.getAttribute('aria-describedby'),null);
    await tree.getByText('Нет подтверждённых материалов для этого года.',{exact:true}).waitFor();
    assert.equal(await code.count(),0);
    await tree.getByRole('textbox',{name:'Год выпуска для проверки применимости'}).fill('');

@@ -144,10 +144,18 @@ try{
      assert.ok(x>=50&&x<538&&y>=92&&y<325);
     }
     const zoom=figure.getByRole('button',{name:'Увеличить схему'});
+    const inline=figure.locator('[data-tech-zoom-inline="true"]');
+    const beforeZoom=await inline.boundingBox();
+    assert.ok(beforeZoom&&beforeZoom.height>0,'inline diagram has measurable height');
     await zoom.click();
     const dialog=p.getByRole('dialog',{name:'Увеличенная схема'});
     await dialog.waitFor();
     assert.equal(await dialog.locator('svg[data-fline-board]').count(),1);
+    const retained=await inline.boundingBox();
+    assert.ok(retained&&Math.abs(retained.height-beforeZoom.height)<=1,'opening zoom preserves inline footprint');
+    assert.equal(await inline.getAttribute('aria-hidden'),'true');
+    assert.equal(await inline.locator('svg').count(),0,'no duplicate SVG in placeholder');
+    assert.equal(await figure.locator('svg[data-fline-board]').count(),1);
     const marked=dialog.locator('[data-tech-zoom-target="true"]');
     const port=dialog.getByRole('region',{name:'Область прокрутки схемы'});
     assert.equal(await marked.count(),highlights.length===1?1:0,c.id+' exact first-frame policy');
@@ -203,6 +211,8 @@ try{
     else await dialog.getByRole('button',{name:'Назад к схеме'}).click();
     await dialog.waitFor({state:'hidden'});
     await p.waitForFunction(()=>document.activeElement?.textContent?.trim()==='Увеличить схему');
+    await inline.locator('svg[data-fline-board]').waitFor();
+    assert.equal(await inline.getAttribute('aria-hidden'),null,'closed zoom restores accessible inline diagram');
     assert.deepEqual(await figure.locator('li b').allTextContents(),c.illustratedMaterial.path);
     assert.ok(reads.includes(dir+'/materials/'+c.id+'/r1'));
     assert.ok(await p.getByText('Версия r1',{exact:false}).isVisible());
