@@ -1,3 +1,11 @@
+import {BPW_TRAILER_COMPONENTS} from './techbaseBpwTrailerComponents.ts';
+import {SITRAK_RU_MATERIALS} from './techbaseSitrakRu.ts';
+import {HALDEX_TRAILER_DIAGNOSTIC_FUNCTIONS} from './techbaseHaldexTrailerDiagnosticFunctions.ts';
+import {URAL_NEXT_6X4_MATERIALS} from './techbaseUralNext6x4.ts';
+import {WABCO_TRAILER_DIAGNOSTIC_FUNCTIONS} from './techbaseWabcoTrailerDiagnosticFunctions.ts';
+import {HELLA_TRAILER_ELECTRICS} from './techbaseHellaTrailerElectrics.ts';
+import {JOST_TRAILER_LANDING_GEAR} from './techbaseJostTrailerLandingGear.ts';
+import {SHACMAN_RU_MATERIALS} from './techbaseShacmanRu.ts';
 import {WABCO_TRAILER_COMPONENTS} from './techbaseWabcoTrailer.ts';
 import {KAMAZ_K5_IDENTIFICATION} from './techbaseKamazK5.ts';
 import {HALDEX_TRAILER_COMPONENTS} from './techbaseHaldexTrailer.ts';
@@ -151,6 +159,14 @@ export type TechDocument = {
 };
 
 export const TECHBASE_CATALOG: readonly TechDocument[] = [
+  ...BPW_TRAILER_COMPONENTS,
+  ...SITRAK_RU_MATERIALS,
+  ...HALDEX_TRAILER_DIAGNOSTIC_FUNCTIONS,
+  ...URAL_NEXT_6X4_MATERIALS,
+  ...WABCO_TRAILER_DIAGNOSTIC_FUNCTIONS,
+  ...HELLA_TRAILER_ELECTRICS,
+  ...JOST_TRAILER_LANDING_GEAR,
+  ...SHACMAN_RU_MATERIALS,
   ...HINO_RU_MATERIALS,
   ...KAMAZ_K5_IDENTIFICATION,
   ...HALDEX_TRAILER_COMPONENTS,
