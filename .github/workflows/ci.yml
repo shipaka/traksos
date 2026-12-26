@@ -361,6 +361,7 @@ jobs:
         timeout-minutes: 25
         run: |
           npx playwright install --with-deps chromium
+          node e2e/shop-buyer-context.mjs
           node e2e/web-start-gate-20261214.mjs
           node e2e/direct-call-readback-20261214.mjs
           node e2e/customer-desk-freshness-20261214.mjs
