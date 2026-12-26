@@ -810,7 +810,10 @@ try {
       check(await back.getAttribute('href')==='#/help','Signed-in document return must open existing role-aware help');
       await back.click();
       await signedInPage.getByRole('heading',{name:'Справка',exact:true}).waitFor();
-      check(await signedInPage.locator('main a[href="#/offer/client"]').count()===1,'Client help lost its contract link');
+      await signedInPage.waitForURL(u=>u.hash==='#/help');
+      const contract=signedInPage.getByRole('link',{name:'Оферта для клиентов',exact:true});
+      await contract.waitFor({state:'visible'});
+      check(await contract.count()===1&&await contract.getAttribute('href')==='#/offer/client','Client help lost its contract link');
     }
     check(searchWrites.length===0,'Document navigation must not create a request: '+JSON.stringify(searchWrites));
     await signedInPage.goto(BASE+'/#/menu',{waitUntil:'domcontentloaded'});
