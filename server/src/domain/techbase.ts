@@ -1,3 +1,7 @@
+import {WABCO_TRAILER_COMPONENTS} from './techbaseWabcoTrailer.ts';
+import {KAMAZ_K5_IDENTIFICATION} from './techbaseKamazK5.ts';
+import {HALDEX_TRAILER_COMPONENTS} from './techbaseHaldexTrailer.ts';
+import {HINO_RU_MATERIALS} from './techbaseHinoRu.ts';
 import {IVECO_EUROCARGO_BODY,type IvecoEurocargoOrientationId} from './techbaseIvecoEurocargoBody.ts';
 import {IVECO_STRALIS_BODY,type IvecoStralisOrientationId} from './techbaseIvecoStralisBody.ts';
 import { ACTROS_MP3_BODY } from './techbaseActrosMp3Body.ts';
@@ -147,6 +151,10 @@ export type TechDocument = {
 };
 
 export const TECHBASE_CATALOG: readonly TechDocument[] = [
+  ...HINO_RU_MATERIALS,
+  ...KAMAZ_K5_IDENTIFICATION,
+  ...HALDEX_TRAILER_COMPONENTS,
+  ...WABCO_TRAILER_COMPONENTS,
   ...IVECO_EUROCARGO_BODY,
   ...IVECO_STRALIS_BODY,
   ...ACTROS_MP3_BODY,
