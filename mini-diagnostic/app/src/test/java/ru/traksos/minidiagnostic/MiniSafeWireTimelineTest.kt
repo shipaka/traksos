@@ -6,6 +6,32 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 
 class MiniSafeWireTimelineTest {
+    @Test fun scaniaCoverageAndTransportRemainSeparateWithoutAddressOrCode() {
+        val rows = listOf("START UTC_EPOCH_MS=123 MODE=scaniaS6",
+            "0 EVENT SPP_CONNECTED", "1 EVENT S6_0B_ADAPTER_NO_DATA_255",
+            "2 EVENT S6_00_DTC_12345", "3 EVENT S6_PARTIAL",
+            "4 EVENT S6_0B_ADAPTER_NO_DATA_255_PRIVATE", "5 EVENT S6_COMPLETE_PRIVATE",
+            "6 END SPP_CONNECTED PRIVATE")
+        val csv = MiniSafeWireTimeline.render(1, rows)
+        assertTrue(csv.contains(",1,EVENT,S6_ADAPTER_NO_DATA_255,"))
+        assertTrue(csv.contains(",3,EVENT,S6_PARTIAL,"))
+        assertTrue(csv.endsWith(",6,END,SPP_CONNECTED,\n"))
+        assertEquals(3, csv.lines().count { ",OTHER_EVENT," in it })
+        assertFalse("0B" in csv || "12345" in csv || "PRIVATE" in csv)
+        val other = MiniSafeWireTimeline.render(1, rows.map { it.replace("scaniaS6", "knorrTebs") })
+        assertFalse("S6_" in other)
+    }
+    @Test fun scaniaNoDataInterruptionAndLinkFailureKeepDistinctLabels() {
+        val start = listOf("START UTC_EPOCH_MS=1 MODE=scaniaS6", "0 EVENT SPP_CONNECTED")
+        val noData = MiniSafeWireTimeline.render(1, start + "2 END SPP_NO_ECU_DATA")
+        assertTrue(noData.endsWith(",END,SPP_NO_ECU_DATA,\n"))
+        for (event in listOf("S6_COMPLETE", "S6_INTERRUPTED", "S6_STOP_NO_FRAME",
+                "TX_FAILED", "SPP_DISCONNECTED")) {
+            val csv = MiniSafeWireTimeline.render(1, start + "1 EVENT $event")
+            assertTrue(csv.contains(",EVENT,$event,"))
+            assertTrue(csv.endsWith(",STATUS,INCOMPLETE,\n"))
+        }
+    }
     @Test fun timelinePreservesOrderAndCountsWithoutPayloadOrIdentifiers() {
         val text = MiniSafeWireTimeline.render(1, listOf(
             "START UTC_EPOCH_MS=1234567890123 MODE=link",
