@@ -1,0 +1,645 @@
+{
+  "counts": {
+    "accepted": 78,
+    "ambiguous_hold": 21,
+    "candidate_brand_keys": 141,
+    "existing_number_hold": 11,
+    "missing_brand_keys": 131,
+    "new_number_candidate": 130,
+    "unverified_or_rights_hold": 31
+  },
+  "dedupIndexSha": "07d6199d13f76a772c66977501761d18b8adeef2c758480855d604e42dac711b",
+  "dedupReserveSha": "51188969797aaa868b07b2eb21cafd30a3ad4fc1dca4f2f06ad9fe4f94752d0d",
+  "entries": [
+    {
+      "article": "810001101",
+      "brand": "HALDEX",
+      "family": "EB+ Gen1",
+      "miniSource": "MiniPartCatalog.kt",
+      "sourceLocator": "EB+ GEN1 — systems 1M/2M/3M",
+      "sourceUrl": "https://www.haldex.com/en/europe/trailer-application-guide/ebs/eb-gen2gen1/eb-gen1-series/"
+    },
+    {
+      "article": "810001102",
+      "brand": "HALDEX",
+      "family": "EB+ Gen1",
+      "miniSource": "MiniPartCatalog.kt",
+      "sourceLocator": "EB+ GEN1 — systems 1M/2M/3M",
+      "sourceUrl": "https://www.haldex.com/en/europe/trailer-application-guide/ebs/eb-gen2gen1/eb-gen1-series/"
+    },
+    {
+      "article": "810001301",
+      "brand": "HALDEX",
+      "family": "EB+ Gen1",
+      "miniSource": "MiniPartCatalog.kt",
+      "sourceLocator": "EB+ GEN1 — systems 1M/2M/3M",
+      "sourceUrl": "https://www.haldex.com/en/europe/trailer-application-guide/ebs/eb-gen2gen1/eb-gen1-series/"
+    },
+    {
+      "article": "810001302",
+      "brand": "HALDEX",
+      "family": "EB+ Gen1",
+      "miniSource": "MiniPartCatalog.kt",
+      "sourceLocator": "EB+ GEN1 — systems 1M/2M/3M",
+      "sourceUrl": "https://www.haldex.com/en/europe/trailer-application-guide/ebs/eb-gen2gen1/eb-gen1-series/"
+    },
+    {
+      "article": "810001303",
+      "brand": "HALDEX",
+      "family": "EB+ Gen1",
+      "miniSource": "MiniPartCatalog.kt",
+      "sourceLocator": "EB+ GEN1 — systems 1M/2M/3M",
+      "sourceUrl": "https://www.haldex.com/en/europe/trailer-application-guide/ebs/eb-gen2gen1/eb-gen1-series/"
+    },
+    {
+      "article": "810003101",
+      "brand": "HALDEX",
+      "family": "EB+ Gen1",
+      "miniSource": "MiniPartCatalog.kt",
+      "sourceLocator": "EB+ GEN1 — systems 1M/2M/3M",
+      "sourceUrl": "https://www.haldex.com/en/europe/trailer-application-guide/ebs/eb-gen2gen1/eb-gen1-series/"
+    },
+    {
+      "article": "810004101",
+      "brand": "HALDEX",
+      "family": "EB+ Gen1",
+      "miniSource": "MiniPartCatalog.kt",
+      "sourceLocator": "EB+ GEN1 — systems 1M/2M/3M",
+      "sourceUrl": "https://www.haldex.com/en/europe/trailer-application-guide/ebs/eb-gen2gen1/eb-gen1-series/"
+    },
+    {
+      "article": "810005101",
+      "brand": "HALDEX",
+      "family": "EB+ Gen1",
+      "miniSource": "MiniPartCatalog.kt",
+      "sourceLocator": "EB+ GEN1 — systems 1M/2M/3M",
+      "sourceUrl": "https://www.haldex.com/en/europe/trailer-application-guide/ebs/eb-gen2gen1/eb-gen1-series/"
+    },
+    {
+      "article": "810005302",
+      "brand": "HALDEX",
+      "family": "EB+ Gen1",
+      "miniSource": "MiniPartCatalog.kt",
+      "sourceLocator": "EB+ GEN1 — systems 1M/2M/3M",
+      "sourceUrl": "https://www.haldex.com/en/europe/trailer-application-guide/ebs/eb-gen2gen1/eb-gen1-series/"
+    },
+    {
+      "article": "810006101",
+      "brand": "HALDEX",
+      "family": "EB+ Gen1",
+      "miniSource": "MiniPartCatalog.kt",
+      "sourceLocator": "EB+ GEN1 — systems 1M/2M/3M",
+      "sourceUrl": "https://www.haldex.com/en/europe/trailer-application-guide/ebs/eb-gen2gen1/eb-gen1-series/"
+    },
+    {
+      "article": "810006301",
+      "brand": "HALDEX",
+      "family": "EB+ Gen1",
+      "miniSource": "MiniPartCatalog.kt",
+      "sourceLocator": "EB+ GEN1 — systems 1M/2M/3M",
+      "sourceUrl": "https://www.haldex.com/en/europe/trailer-application-guide/ebs/eb-gen2gen1/eb-gen1-series/"
+    },
+    {
+      "article": "810007101",
+      "brand": "HALDEX",
+      "family": "EB+ Gen1",
+      "miniSource": "MiniPartCatalog.kt",
+      "sourceLocator": "EB+ GEN1 — systems 1M/2M/3M",
+      "sourceUrl": "https://www.haldex.com/en/europe/trailer-application-guide/ebs/eb-gen2gen1/eb-gen1-series/"
+    },
+    {
+      "article": "810007301",
+      "brand": "HALDEX",
+      "family": "EB+ Gen1",
+      "miniSource": "MiniPartCatalog.kt",
+      "sourceLocator": "EB+ GEN1 — systems 1M/2M/3M",
+      "sourceUrl": "https://www.haldex.com/en/europe/trailer-application-guide/ebs/eb-gen2gen1/eb-gen1-series/"
+    },
+    {
+      "article": "810008301",
+      "brand": "HALDEX",
+      "family": "EB+ Gen1",
+      "miniSource": "MiniPartCatalog.kt",
+      "sourceLocator": "EB+ GEN1 — systems 1M/2M/3M",
+      "sourceUrl": "https://www.haldex.com/en/europe/trailer-application-guide/ebs/eb-gen2gen1/eb-gen1-series/"
+    },
+    {
+      "article": "810008303",
+      "brand": "HALDEX",
+      "family": "EB+ Gen1",
+      "miniSource": "MiniPartCatalog.kt",
+      "sourceLocator": "EB+ GEN1 — systems 1M/2M/3M",
+      "sourceUrl": "https://www.haldex.com/en/europe/trailer-application-guide/ebs/eb-gen2gen1/eb-gen1-series/"
+    },
+    {
+      "article": "810009301",
+      "brand": "HALDEX",
+      "family": "EB+ Gen1",
+      "miniSource": "MiniPartCatalog.kt",
+      "sourceLocator": "EB+ GEN1 — systems 1M/2M/3M",
+      "sourceUrl": "https://www.haldex.com/en/europe/trailer-application-guide/ebs/eb-gen2gen1/eb-gen1-series/"
+    },
+    {
+      "article": "810009302",
+      "brand": "HALDEX",
+      "family": "EB+ Gen1",
+      "miniSource": "MiniPartCatalog.kt",
+      "sourceLocator": "EB+ GEN1 — systems 1M/2M/3M",
+      "sourceUrl": "https://www.haldex.com/en/europe/trailer-application-guide/ebs/eb-gen2gen1/eb-gen1-series/"
+    },
+    {
+      "article": "810010001",
+      "brand": "HALDEX",
+      "family": "EB+ Gen1",
+      "miniSource": "MiniPartCatalog.kt",
+      "sourceLocator": "EB+ GEN1 — systems 1M/2M/3M",
+      "sourceUrl": "https://www.haldex.com/en/europe/trailer-application-guide/ebs/eb-gen2gen1/eb-gen1-series/"
+    },
+    {
+      "article": "810010002",
+      "brand": "HALDEX",
+      "family": "EB+ Gen1",
+      "miniSource": "MiniPartCatalog.kt",
+      "sourceLocator": "EB+ GEN1 — systems 1M/2M/3M",
+      "sourceUrl": "https://www.haldex.com/en/europe/trailer-application-guide/ebs/eb-gen2gen1/eb-gen1-series/"
+    },
+    {
+      "article": "810014002",
+      "brand": "HALDEX",
+      "family": "EB+ Gen1",
+      "miniSource": "MiniPartCatalog.kt",
+      "sourceLocator": "EB+ GEN1 — systems 1M/2M/3M",
+      "sourceUrl": "https://www.haldex.com/en/europe/trailer-application-guide/ebs/eb-gen2gen1/eb-gen1-series/"
+    },
+    {
+      "article": "810016001",
+      "brand": "HALDEX",
+      "family": "EB+ Gen1",
+      "miniSource": "MiniPartCatalog.kt",
+      "sourceLocator": "EB+ GEN1 — systems 1M/2M/3M",
+      "sourceUrl": "https://www.haldex.com/en/europe/trailer-application-guide/ebs/eb-gen2gen1/eb-gen1-series/"
+    },
+    {
+      "article": "810017001",
+      "brand": "HALDEX",
+      "family": "EB+ Gen1",
+      "miniSource": "MiniPartCatalog.kt",
+      "sourceLocator": "EB+ GEN1 — systems 1M/2M/3M",
+      "sourceUrl": "https://www.haldex.com/en/europe/trailer-application-guide/ebs/eb-gen2gen1/eb-gen1-series/"
+    },
+    {
+      "article": "810020001",
+      "brand": "HALDEX",
+      "family": "EB+ Gen1",
+      "miniSource": "MiniPartCatalog.kt",
+      "sourceLocator": "EB+ GEN1 — systems 1M/2M/3M",
+      "sourceUrl": "https://www.haldex.com/en/europe/trailer-application-guide/ebs/eb-gen2gen1/eb-gen1-series/"
+    },
+    {
+      "article": "810021001",
+      "brand": "HALDEX",
+      "family": "EB+ Gen1",
+      "miniSource": "MiniPartCatalog.kt",
+      "sourceLocator": "EB+ GEN1 — systems 1M/2M/3M",
+      "sourceUrl": "https://www.haldex.com/en/europe/trailer-application-guide/ebs/eb-gen2gen1/eb-gen1-series/"
+    },
+    {
+      "article": "810023001",
+      "brand": "HALDEX",
+      "family": "EB+ Gen3",
+      "miniSource": "CatalogModuleParts.kt",
+      "sourceLocator": "PDF independently checked at printed pages 9, 13–15 and 27",
+      "sourceUrl": "https://www.haldex.com/globalassets/europe/61.-documents/haldex/006700150_en.pdf"
+    },
+    {
+      "article": "812001101",
+      "brand": "HALDEX",
+      "family": "EB+ Gen1",
+      "miniSource": "MiniPartCatalog.kt",
+      "sourceLocator": "EB+ GEN1 — systems 1M/2M/3M",
+      "sourceUrl": "https://www.haldex.com/en/europe/trailer-application-guide/ebs/eb-gen2gen1/eb-gen1-series/"
+    },
+    {
+      "article": "812001201",
+      "brand": "HALDEX",
+      "family": "EB+ Gen1",
+      "miniSource": "MiniPartCatalog.kt",
+      "sourceLocator": "EB+ GEN1 — systems 1M/2M/3M",
+      "sourceUrl": "https://www.haldex.com/en/europe/trailer-application-guide/ebs/eb-gen2gen1/eb-gen1-series/"
+    },
+    {
+      "article": "812001202",
+      "brand": "HALDEX",
+      "family": "EB+ Gen1",
+      "miniSource": "MiniPartCatalog.kt",
+      "sourceLocator": "EB+ GEN1 — systems 1M/2M/3M",
+      "sourceUrl": "https://www.haldex.com/en/europe/trailer-application-guide/ebs/eb-gen2gen1/eb-gen1-series/"
+    },
+    {
+      "article": "812001301",
+      "brand": "HALDEX",
+      "family": "EB+ Gen1",
+      "miniSource": "MiniPartCatalog.kt",
+      "sourceLocator": "EB+ GEN1 — systems 1M/2M/3M",
+      "sourceUrl": "https://www.haldex.com/en/europe/trailer-application-guide/ebs/eb-gen2gen1/eb-gen1-series/"
+    },
+    {
+      "article": "812010001",
+      "brand": "HALDEX",
+      "family": "EB+ Gen1",
+      "miniSource": "MiniPartCatalog.kt",
+      "sourceLocator": "EB+ GEN1 — systems 1M/2M/3M",
+      "sourceUrl": "https://www.haldex.com/en/europe/trailer-application-guide/ebs/eb-gen2gen1/eb-gen1-series/"
+    },
+    {
+      "article": "812012001",
+      "brand": "HALDEX",
+      "family": "EB+ Gen1",
+      "miniSource": "MiniPartCatalog.kt",
+      "sourceLocator": "EB+ GEN1 — systems 1M/2M/3M",
+      "sourceUrl": "https://www.haldex.com/en/europe/trailer-application-guide/ebs/eb-gen2gen1/eb-gen1-series/"
+    },
+    {
+      "article": "812013001",
+      "brand": "HALDEX",
+      "family": "EB+ Gen1",
+      "miniSource": "MiniPartCatalog.kt",
+      "sourceLocator": "EB+ GEN1 — systems 1M/2M/3M",
+      "sourceUrl": "https://www.haldex.com/en/europe/trailer-application-guide/ebs/eb-gen2gen1/eb-gen1-series/"
+    },
+    {
+      "article": "820023001",
+      "brand": "HALDEX",
+      "family": "EB+ Gen2",
+      "miniSource": "MiniPartCatalog.kt",
+      "sourceLocator": "Gen2 series: exact assembly identifiers",
+      "sourceUrl": "https://www.haldex.com/en/europe/trailer-application-guide/ebs/eb-gen2gen1/eb-gen2-series/"
+    },
+    {
+      "article": "820026001",
+      "brand": "HALDEX",
+      "family": "EB+ Gen2",
+      "miniSource": "CatalogModuleParts.kt",
+      "sourceLocator": "3M system: exact master identifier",
+      "sourceUrl": "https://www.haldex.com/es/europe/trailer-application-guide/ebs/eb-gen2gen1/eb-gen2-series/"
+    },
+    {
+      "article": "841001001",
+      "brand": "HALDEX",
+      "family": "EB+ 4.0",
+      "miniSource": "CatalogModuleParts.kt",
+      "sourceLocator": "PDF independently checked at printed pages 9, 13–15 and 27",
+      "sourceUrl": "https://www.haldex.com/globalassets/europe/61.-documents/haldex/006700150_en.pdf"
+    },
+    {
+      "article": "842001011",
+      "brand": "HALDEX",
+      "family": "EB+ 4.0",
+      "miniSource": "CatalogModuleParts.kt",
+      "sourceLocator": "PDF independently checked at printed pages 9, 13–15 and 27",
+      "sourceUrl": "https://www.haldex.com/globalassets/europe/61.-documents/haldex/006700150_en.pdf"
+    },
+    {
+      "article": "842002001",
+      "brand": "HALDEX",
+      "family": "EB+ 4.0",
+      "miniSource": "CatalogModuleParts.kt",
+      "sourceLocator": "PDF independently checked at printed pages 9, 13–15 and 27",
+      "sourceUrl": "https://www.haldex.com/globalassets/europe/61.-documents/haldex/006700150_en.pdf"
+    },
+    {
+      "article": "842003001",
+      "brand": "HALDEX",
+      "family": "EB+ 4.0",
+      "miniSource": "CatalogModuleParts.kt",
+      "sourceLocator": "PDF independently checked at printed pages 9, 13–15 and 27",
+      "sourceUrl": "https://www.haldex.com/globalassets/europe/61.-documents/haldex/006700150_en.pdf"
+    },
+    {
+      "article": "842003011",
+      "brand": "HALDEX",
+      "family": "EB+ 4.0",
+      "miniSource": "CatalogModuleParts.kt",
+      "sourceLocator": "PDF independently checked at printed pages 9, 13–15 and 27",
+      "sourceUrl": "https://www.haldex.com/globalassets/europe/61.-documents/haldex/006700150_en.pdf"
+    },
+    {
+      "article": "842004001",
+      "brand": "HALDEX",
+      "family": "EB+ 4.0",
+      "miniSource": "CatalogModuleParts.kt",
+      "sourceLocator": "PDF independently checked at printed pages 9, 13–15 and 27",
+      "sourceUrl": "https://www.haldex.com/globalassets/europe/61.-documents/haldex/006700150_en.pdf"
+    },
+    {
+      "article": "842005001",
+      "brand": "HALDEX",
+      "family": "EB+ 4.0",
+      "miniSource": "CatalogModuleParts.kt",
+      "sourceLocator": "PDF independently checked at printed pages 9, 13–15 and 27",
+      "sourceUrl": "https://www.haldex.com/globalassets/europe/61.-documents/haldex/006700150_en.pdf"
+    },
+    {
+      "article": "842005011",
+      "brand": "HALDEX",
+      "family": "EB+ 4.0",
+      "miniSource": "CatalogModuleParts.kt",
+      "sourceLocator": "PDF independently checked at printed pages 9, 13–15 and 27",
+      "sourceUrl": "https://www.haldex.com/globalassets/europe/61.-documents/haldex/006700150_en.pdf"
+    },
+    {
+      "article": "842006001",
+      "brand": "HALDEX",
+      "family": "EB+ 4.0",
+      "miniSource": "CatalogModuleParts.kt",
+      "sourceLocator": "PDF independently checked at printed pages 9, 13–15 and 27",
+      "sourceUrl": "https://www.haldex.com/globalassets/europe/61.-documents/haldex/006700150_en.pdf"
+    },
+    {
+      "article": "842011001",
+      "brand": "HALDEX",
+      "family": "EB+ 4.0",
+      "miniSource": "CatalogModuleParts.kt",
+      "sourceLocator": "PDF independently checked at printed pages 9, 13–15 and 27",
+      "sourceUrl": "https://www.haldex.com/globalassets/europe/61.-documents/haldex/006700150_en.pdf"
+    },
+    {
+      "article": "842011121",
+      "brand": "HALDEX",
+      "family": "EB+ 4.0",
+      "miniSource": "CatalogModuleParts.kt",
+      "sourceLocator": "PDF independently checked at printed pages 9, 13–15 and 27",
+      "sourceUrl": "https://www.haldex.com/globalassets/europe/61.-documents/haldex/006700150_en.pdf"
+    },
+    {
+      "article": "842011401",
+      "brand": "HALDEX",
+      "family": "EB+ 4.0",
+      "miniSource": "CatalogModuleParts.kt",
+      "sourceLocator": "PDF independently checked at printed pages 9, 13–15 and 27",
+      "sourceUrl": "https://www.haldex.com/globalassets/europe/61.-documents/haldex/006700150_en.pdf"
+    },
+    {
+      "article": "842011811",
+      "brand": "HALDEX",
+      "family": "EB+ 4.0",
+      "miniSource": "CatalogModuleParts.kt",
+      "sourceLocator": "PDF independently checked at printed pages 9, 13–15 and 27",
+      "sourceUrl": "https://www.haldex.com/globalassets/europe/61.-documents/haldex/006700150_en.pdf"
+    },
+    {
+      "article": "842013001",
+      "brand": "HALDEX",
+      "family": "EB+ 4.0",
+      "miniSource": "CatalogModuleParts.kt",
+      "sourceLocator": "PDF independently checked at printed pages 9, 13–15 and 27",
+      "sourceUrl": "https://www.haldex.com/globalassets/europe/61.-documents/haldex/006700150_en.pdf"
+    },
+    {
+      "article": "842013011",
+      "brand": "HALDEX",
+      "family": "EB+ 4.0",
+      "miniSource": "CatalogModuleParts.kt",
+      "sourceLocator": "PDF independently checked at printed pages 9, 13–15 and 27",
+      "sourceUrl": "https://www.haldex.com/globalassets/europe/61.-documents/haldex/006700150_en.pdf"
+    },
+    {
+      "article": "842013131",
+      "brand": "HALDEX",
+      "family": "EB+ 4.0",
+      "miniSource": "CatalogModuleParts.kt",
+      "sourceLocator": "PDF independently checked at printed pages 9, 13–15 and 27",
+      "sourceUrl": "https://www.haldex.com/globalassets/europe/61.-documents/haldex/006700150_en.pdf"
+    },
+    {
+      "article": "842015001",
+      "brand": "HALDEX",
+      "family": "EB+ 4.0",
+      "miniSource": "CatalogModuleParts.kt",
+      "sourceLocator": "PDF independently checked at printed pages 9, 13–15 and 27",
+      "sourceUrl": "https://www.haldex.com/globalassets/europe/61.-documents/haldex/006700150_en.pdf"
+    },
+    {
+      "article": "842015011",
+      "brand": "HALDEX",
+      "family": "EB+ 4.0",
+      "miniSource": "CatalogModuleParts.kt",
+      "sourceLocator": "PDF independently checked at printed pages 9, 13–15 and 27",
+      "sourceUrl": "https://www.haldex.com/globalassets/europe/61.-documents/haldex/006700150_en.pdf"
+    },
+    {
+      "article": "942011001",
+      "brand": "HALDEX",
+      "family": "EB+ 4.0",
+      "miniSource": "CatalogModuleParts.kt",
+      "sourceLocator": "PDF independently checked at printed pages 9, 13–15 and 27",
+      "sourceUrl": "https://www.haldex.com/globalassets/europe/61.-documents/haldex/006700150_en.pdf"
+    },
+    {
+      "article": "942011121",
+      "brand": "HALDEX",
+      "family": "EB+ 4.0",
+      "miniSource": "CatalogModuleParts.kt",
+      "sourceLocator": "PDF independently checked at printed pages 9, 13–15 and 27",
+      "sourceUrl": "https://www.haldex.com/globalassets/europe/61.-documents/haldex/006700150_en.pdf"
+    },
+    {
+      "article": "942011401",
+      "brand": "HALDEX",
+      "family": "EB+ 4.0",
+      "miniSource": "CatalogModuleParts.kt",
+      "sourceLocator": "PDF independently checked at printed pages 9, 13–15 and 27",
+      "sourceUrl": "https://www.haldex.com/globalassets/europe/61.-documents/haldex/006700150_en.pdf"
+    },
+    {
+      "article": "942011811",
+      "brand": "HALDEX",
+      "family": "EB+ 4.0",
+      "miniSource": "CatalogModuleParts.kt",
+      "sourceLocator": "PDF independently checked at printed pages 9, 13–15 and 27",
+      "sourceUrl": "https://www.haldex.com/globalassets/europe/61.-documents/haldex/006700150_en.pdf"
+    },
+    {
+      "article": "942013001",
+      "brand": "HALDEX",
+      "family": "EB+ 4.0",
+      "miniSource": "CatalogModuleParts.kt",
+      "sourceLocator": "Product card: exact identifier and family",
+      "sourceUrl": "https://www.haldex.com/en/eu/ebs-system/eb-system/942013001/"
+    },
+    {
+      "article": "942013131",
+      "brand": "HALDEX",
+      "family": "EB+ 4.0",
+      "miniSource": "CatalogModuleParts.kt",
+      "sourceLocator": "PDF independently checked at printed pages 9, 13–15 and 27",
+      "sourceUrl": "https://www.haldex.com/globalassets/europe/61.-documents/haldex/006700150_en.pdf"
+    },
+    {
+      "article": "942015001",
+      "brand": "HALDEX",
+      "family": "EB+ 4.0",
+      "miniSource": "CatalogModuleParts.kt",
+      "sourceLocator": "PDF independently checked at printed pages 9, 13–15 and 27",
+      "sourceUrl": "https://www.haldex.com/globalassets/europe/61.-documents/haldex/006700150_en.pdf"
+    },
+    {
+      "article": "4801021050",
+      "brand": "WABCO",
+      "family": "iEBS",
+      "miniSource": "CatalogModuleParts.kt",
+      "sourceLocator": "Variants: exact modulator identifiers",
+      "sourceUrl": "https://aftermarket.zf.com/en/aftermarket-portal/knowledge-hub/iebs-trailer-modulator/"
+    },
+    {
+      "article": "4801022020",
+      "brand": "WABCO",
+      "family": "iEBS",
+      "miniSource": "CatalogModuleParts.kt",
+      "sourceLocator": "Variants: exact modulator identifiers",
+      "sourceUrl": "https://aftermarket.zf.com/en/aftermarket-portal/knowledge-hub/iebs-trailer-modulator/"
+    },
+    {
+      "article": "4801022030",
+      "brand": "WABCO",
+      "family": "iEBS",
+      "miniSource": "CatalogModuleParts.kt",
+      "sourceLocator": "Variants: exact modulator identifiers",
+      "sourceUrl": "https://aftermarket.zf.com/en/aftermarket-portal/knowledge-hub/iebs-trailer-modulator/"
+    },
+    {
+      "article": "4801023010",
+      "brand": "WABCO",
+      "family": "iEBS",
+      "miniSource": "CatalogModuleParts.kt",
+      "sourceLocator": "Variants: exact modulator identifiers",
+      "sourceUrl": "https://aftermarket.zf.com/en/aftermarket-portal/knowledge-hub/iebs-trailer-modulator/"
+    },
+    {
+      "article": "4801023020",
+      "brand": "WABCO",
+      "family": "iEBS",
+      "miniSource": "CatalogModuleParts.kt",
+      "sourceLocator": "Variants: exact modulator identifiers",
+      "sourceUrl": "https://aftermarket.zf.com/en/aftermarket-portal/knowledge-hub/iebs-trailer-modulator/"
+    },
+    {
+      "article": "4801023030",
+      "brand": "WABCO",
+      "family": "iEBS",
+      "miniSource": "CatalogModuleParts.kt",
+      "sourceLocator": "Variants: exact modulator identifiers",
+      "sourceUrl": "https://aftermarket.zf.com/en/aftermarket-portal/knowledge-hub/iebs-trailer-modulator/"
+    },
+    {
+      "article": "4801023050",
+      "brand": "WABCO",
+      "family": "iEBS",
+      "miniSource": "CatalogModuleParts.kt",
+      "sourceLocator": "Variants: exact modulator identifiers",
+      "sourceUrl": "https://aftermarket.zf.com/en/aftermarket-portal/knowledge-hub/iebs-trailer-modulator/"
+    },
+    {
+      "article": "4801023110",
+      "brand": "WABCO",
+      "family": "iEBS",
+      "miniSource": "CatalogModuleParts.kt",
+      "sourceLocator": "Variants: exact modulator identifiers",
+      "sourceUrl": "https://aftermarket.zf.com/en/aftermarket-portal/knowledge-hub/iebs-trailer-modulator/"
+    },
+    {
+      "article": "4801023120",
+      "brand": "WABCO",
+      "family": "iEBS",
+      "miniSource": "CatalogModuleParts.kt",
+      "sourceLocator": "Variants: exact modulator identifiers",
+      "sourceUrl": "https://aftermarket.zf.com/en/aftermarket-portal/knowledge-hub/iebs-trailer-modulator/"
+    },
+    {
+      "article": "4801023130",
+      "brand": "WABCO",
+      "family": "iEBS",
+      "miniSource": "CatalogModuleParts.kt",
+      "sourceLocator": "Variants: exact modulator identifiers",
+      "sourceUrl": "https://aftermarket.zf.com/en/aftermarket-portal/knowledge-hub/iebs-trailer-modulator/"
+    },
+    {
+      "article": "4801023150",
+      "brand": "WABCO",
+      "family": "iEBS",
+      "miniSource": "CatalogModuleParts.kt",
+      "sourceLocator": "Variants: exact modulator identifiers",
+      "sourceUrl": "https://aftermarket.zf.com/en/aftermarket-portal/knowledge-hub/iebs-trailer-modulator/"
+    },
+    {
+      "article": "4801024010",
+      "brand": "WABCO",
+      "family": "iEBS",
+      "miniSource": "CatalogModuleParts.kt",
+      "sourceLocator": "Variants: exact modulator identifiers",
+      "sourceUrl": "https://aftermarket.zf.com/en/aftermarket-portal/knowledge-hub/iebs-trailer-modulator/"
+    },
+    {
+      "article": "4801024020",
+      "brand": "WABCO",
+      "family": "iEBS",
+      "miniSource": "CatalogModuleParts.kt",
+      "sourceLocator": "Variants: exact modulator identifiers",
+      "sourceUrl": "https://aftermarket.zf.com/en/aftermarket-portal/knowledge-hub/iebs-trailer-modulator/"
+    },
+    {
+      "article": "4801024030",
+      "brand": "WABCO",
+      "family": "iEBS",
+      "miniSource": "CatalogModuleParts.kt",
+      "sourceLocator": "Variants: exact modulator identifiers",
+      "sourceUrl": "https://aftermarket.zf.com/en/aftermarket-portal/knowledge-hub/iebs-trailer-modulator/"
+    },
+    {
+      "article": "4801024050",
+      "brand": "WABCO",
+      "family": "iEBS",
+      "miniSource": "CatalogModuleParts.kt",
+      "sourceLocator": "Variants: exact modulator identifiers",
+      "sourceUrl": "https://aftermarket.zf.com/en/aftermarket-portal/knowledge-hub/iebs-trailer-modulator/"
+    },
+    {
+      "article": "4801024110",
+      "brand": "WABCO",
+      "family": "iEBS",
+      "miniSource": "CatalogModuleParts.kt",
+      "sourceLocator": "Variants: exact modulator identifiers",
+      "sourceUrl": "https://aftermarket.zf.com/en/aftermarket-portal/knowledge-hub/iebs-trailer-modulator/"
+    },
+    {
+      "article": "4801024120",
+      "brand": "WABCO",
+      "family": "iEBS",
+      "miniSource": "CatalogModuleParts.kt",
+      "sourceLocator": "Variants: exact modulator identifiers",
+      "sourceUrl": "https://aftermarket.zf.com/en/aftermarket-portal/knowledge-hub/iebs-trailer-modulator/"
+    },
+    {
+      "article": "4801024130",
+      "brand": "WABCO",
+      "family": "iEBS",
+      "miniSource": "CatalogModuleParts.kt",
+      "sourceLocator": "Variants: exact modulator identifiers",
+      "sourceUrl": "https://aftermarket.zf.com/en/aftermarket-portal/knowledge-hub/iebs-trailer-modulator/"
+    },
+    {
+      "article": "4801024150",
+      "brand": "WABCO",
+      "family": "iEBS",
+      "miniSource": "CatalogModuleParts.kt",
+      "sourceLocator": "Variants: exact modulator identifiers",
+      "sourceUrl": "https://aftermarket.zf.com/en/aftermarket-portal/knowledge-hub/iebs-trailer-modulator/"
+    }
+  ],
+  "scope": "civilian-trailer-diagnostic-exact-reference-only",
+  "sourceBlobs": {
+    "CatalogModuleParts.kt": "850909ffbfe880926a2e76e1de2ab2666ca1887f",
+    "MiniPartCatalog.kt": "89894a7cb9d7a3730eea9af84986c4b3ccdb29e8"
+  },
+  "version": 1
+}
