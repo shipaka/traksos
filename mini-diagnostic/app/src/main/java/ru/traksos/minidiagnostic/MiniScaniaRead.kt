@@ -46,7 +46,12 @@ internal object MiniScaniaRead {
             }
             override fun closed(address:String){
                 closed.add(address)
-                val row=rows.getValue(address).copy(complete=listReceived)
+                val pending=rows.getValue(address)
+                // Publish scoped OEM text only after the matching close reply.
+                // Raw codes remain visible if the close is interrupted.
+                val row=pending.copy(complete=listReceived,
+                    oemReference=if(pending.responded && listReceived)
+                        MiniScaniaFaultReference.scope(address,pending.title,firstIdentity) else null)
                 publish(address,row,row.title+" · "+row.summary)
                 event(ScaniaS6.outcome(address,if(listReceived)row.codes else null,row.responded))
             }
@@ -60,8 +65,7 @@ internal object MiniScaniaRead {
                 val details=extended?.takeIf{rows->rows.map{it.substringBefore('\n')}==codes}
                 extended=null
                 listReceived=codes!=null
-                val row=MiniScanBlock("S6_"+id,title,details ?: codes.orEmpty(),false,responded=identified,readNote=if(id in noData && codes==null)CdpReadObservation.NO_DATA.label else null,
-                    oemReference=if(identified && listReceived)MiniScaniaFaultReference.scope(id,title,firstIdentity) else null)
+                val row=MiniScanBlock("S6_"+id,title,details ?: codes.orEmpty(),false,responded=identified,readNote=if(id in noData && codes==null)CdpReadObservation.NO_DATA.label else null)
                 val refused=title.endsWith("отказ открытия")
                 publish(id,row,if(refused)title else title+" · завершение связи")
                 if(refused)event("S6_"+id+"_OPEN_REFUSED")

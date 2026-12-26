@@ -8,7 +8,7 @@ import java.io.ByteArrayOutputStream
 
 class MiniFamilyHistoryClosedPrefixTest {
     @Rule @JvmField val folder=TemporaryFolder()
-    private fun exercise(terminal:String, partialBytes:Boolean=true):String {
+    private fun exercise(terminal:String, partialBytes:Boolean=true, sentBeforeFailure:Boolean=true):String {
         val journal=AutocomLocalJournal(folder.newFolder())
         var time=0L
         val s=journal.begin("scaniaS6",1234567L){time++}
@@ -19,11 +19,12 @@ class MiniFamilyHistoryClosedPrefixTest {
         var opened=false
         val live=MiniScaniaRead.read(null,{cmd->
             s.bytes("TX_ATTEMPT",(cmd+"\r").toByteArray())
-            s.event("TX_OK")
             if(cmd.startsWith("*66A_1_250_18DA0B")){
+                if(sentBeforeFailure)s.event("TX_OK")
                 if(partialBytes)s.bytes("RX","*25".toByteArray())
-                throw java.io.IOException("synthetic disconnect after partial RX")
+                throw java.io.IOException("synthetic disconnect after TX_ATTEMPT")
             }
+            s.event("TX_OK")
             val answer=when{
                 cmd.startsWith("*66A_")-> {opened=true;"*256"}
                 cmd=="*203"->if(opened)"*1 2400" else "*0 2400"
@@ -115,4 +116,61 @@ class MiniFamilyHistoryClosedPrefixTest {
     }
     @Test fun failedSecondBlockPreservesClosedFirstBlock(){exercise("FAILED")}
     @Test fun cancelledSecondBlockPreservesClosedFirstBlock(){exercise("CANCELLED")}
+    private fun archive(log:String)="TRAKSOS AUTOCOM JOURNAL v1\n--- SESSION 00000000-0000-0000-0000-000000000001.log ---\n"+log
+    private fun assertImportedClosedPrefixOnly(log:String){
+        var emitted=0
+        var addressed=0
+        val recovered=mutableListOf<String>()
+        val report=MiniSppArchive.read(archive(log).byteInputStream(),{},
+            {_,_-> addressed++},{_,raw-> recovered.add(raw)}){_,_,_,_,_-> emitted++}
+        assertEquals(1,recovered.size)
+        assertEquals(log,recovered.single())
+        assertEquals(0,emitted)
+        assertEquals(0,addressed)
+        assertTrue(report.contains("последняя отправка",ignoreCase=true))
+        val imported=UsbParameterArchive.parse(archive(log).byteInputStream())
+        val faults=imported.faults.joinToString("\n")
+        assertTrue(faults.contains("Код 8704"))
+        assertTrue(faults.contains("Неоднозначная расшифровка"))
+        assertTrue(faults.contains("Активность ошибки не установлена"))
+        assertFalse(faults.contains("пустой список"))
+        assertEquals(0,imported.answers)
+    }
+    private fun assertNoImportedPrefix(log:String){
+        var emitted=0
+        var family=0
+        MiniSppArchive.read(archive(log).byteInputStream(),{},
+            family={_,_->family++}){_,_,_,_,_->emitted++}
+        assertEquals(0,emitted)
+        assertEquals(0,family)
+    }
+    @Test fun failedOrCancelledBeforeTxOkRetainsClosedPrefixLocallyAndInImport(){
+        for(terminal in listOf("FAILED","CANCELLED")){
+            val log=exercise(terminal,partialBytes=false,sentBeforeFailure=false)
+            assertImportedClosedPrefixOnly(log)
+            val lines=log.trimEnd('\n').lines()
+            val tail=lines.indexOfLast{it.contains(" TX_ATTEMPT ")}
+            assertTrue(tail>=0)
+            assertFalse(lines.drop(tail+1).any{it.endsWith(" EVENT TX_OK")})
+            val time=lines[tail].substringBefore(' ')
+            val injected=(lines.take(tail+1)+listOf("$time RX 2A 32 35")+lines.drop(tail+1)).joinToString("\n",postfix="\n")
+            val duplicate=(lines.take(tail+1)+listOf(lines[tail])+lines.drop(tail+1)).joinToString("\n",postfix="\n")
+            for(unsafe in listOf(injected,duplicate,log.dropLast(1),
+                log.replace(" END $terminal"," END SPP_CONNECTED"),
+                lines.dropLast(1).joinToString("\n",postfix="\n"))){
+                assertUnsafe(unsafe)
+                assertNoImportedPrefix(unsafe)
+            }
+        }
+    }
+    @Test fun importedUnconfirmedTailIsRecoveredWithoutGenericEmission(){
+        val confirmed=exercise("FAILED",partialBytes=false)
+        val rows=confirmed.trimEnd('\n').lines()
+        val tx=rows.indexOfLast{it.contains(" TX_ATTEMPT ")}
+        assertTrue(rows[tx+1].endsWith(" EVENT TX_OK"))
+        // Synthetic interrupted write: the same earlier closed frames, but
+        // no local confirmation that the last TX finished.
+        val unconfirmed=rows.filterIndexed{i,_->i!=tx+1}.joinToString("\n",postfix="\n")
+        assertImportedClosedPrefixOnly(unconfirmed)
+    }
 }
