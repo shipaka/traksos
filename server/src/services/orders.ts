@@ -406,7 +406,8 @@ export class OrdersService {
     if (o.status !== 'awaiting_owner') throw conflict('bad_status', 'Заявка уже не ждёт подтверждения');
     if (!approve) {
       const why = reason?.trim() || 'Владелец отклонил заказ';
-      await this.db.query(`update orders set status='cancelled', cancel_reason=$2, cancelled_at=now() where id=$1 and status='awaiting_owner'`, [orderId, why]);
+      const upd = await this.db.one(`update orders set status='cancelled', cancel_reason=$2, cancelled_at=now() where id=$1 and status='awaiting_owner' and client_id=$3 returning id`, [orderId, why, owner.id]);
+      if (!upd) throw conflict('bad_status', 'Заявка уже не ждёт подтверждения');
       await this.event(this.db, orderId, owner.id, 'owner_rejected', { reason: why });
       await this.systemMessage(orderId, `Владелец отклонил заказ: ${why}`);
       await this.notifier.notify((await this.customerRecipients(o)).filter(id=>id===o.created_by), { type: 'order', orderId, status: 'cancelled' },

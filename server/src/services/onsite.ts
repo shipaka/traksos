@@ -89,12 +89,12 @@ export class OnsiteService {
          from orders where client_id=$1`, [o.client_id]);
     const vehicle = o.vehicle_id ? await this.db.one(
       `select v.id, v.brand, v.model, v.year, v.plate, v.trailer_plate, v.axles, v.fixed_at, u.name as fixed_by_name
-         from vehicles v left join users u on u.id=v.fixed_by where v.id=$1`, [o.vehicle_id]) : null;
+         from vehicles v left join users u on u.id=v.fixed_by where v.id=$1 and v.owner_id=$2`, [o.vehicle_id, o.client_id]) : null;
     const history = o.vehicle_id ? await this.db.query(
       `select x.id, x.number, x.service, x.status, x.created_at, x.result, x.result_note, x.consult_hint, x.performer_id = $2 as mine, u.name as performer_name
          from orders x left join users u on u.id=x.performer_id
-        where x.vehicle_id=$1 and x.id<>$3 and x.status in ('completed','awaiting_confirmation') order by x.created_at desc limit 30`,
-      [o.vehicle_id, user.id, orderId]) : [];
+        where x.vehicle_id=$1 and x.id<>$3 and x.client_id=$4 and x.status in ('completed','awaiting_confirmation') order by x.created_at desc limit 30`,
+      [o.vehicle_id, user.id, orderId, o.client_id]) : [];
     const blocked = !!(await this.db.one('select 1 from performer_blocks where performer_id=$1 and client_id=$2', [user.id, o.client_id]));
     return {
       client, stats, blocked,
