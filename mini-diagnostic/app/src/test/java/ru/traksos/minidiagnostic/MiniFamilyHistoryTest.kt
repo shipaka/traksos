@@ -24,7 +24,7 @@ class MiniFamilyHistoryTest {
         "*60bc" -> "*121"
         else -> error(cmd)
     }
-    private fun scan(target:String?=null):Log{
+    private fun scan(target:String?=null,counts:Map<String,Int>?=null):Log{
         val log=Log("scaniaS6")
         if(target!=null)log.data.append("1 EVENT S6_TARGET_"+target+"\n")
         var addr=""
@@ -33,7 +33,11 @@ class MiniFamilyHistoryTest {
                 cmd.startsWith("*66A_") -> { addr=cmd.substring(15,17); "*256" }
                 cmd=="*607" -> {addr="";"*1"}
                 cmd=="*203" -> if(addr.isEmpty())"*0 2400" else "*1 2400"
-                cmd=="*608_1A_80" -> "*90 128 65 66 67 68"
+                cmd=="*608_1A_80" -> if(counts!=null && addr !in counts)"*255" else "*90 128 65 66 67 68"
+                cmd=="*608_17_FF_FF" && counts!=null -> {
+                    val n=counts.getValue(addr)
+                    "*87 $n"+(1..n).joinToString(""){" 0 $it 0 0 0 0 0 0 0 0"}
+                }
                 cmd=="*608_17_FF_FF" -> if(addr=="00")"*87 1 16 10 231 1 32 9 10 12 88 41" else "*87 0"
                 else -> metadata(cmd)
             }
@@ -64,6 +68,30 @@ class MiniFamilyHistoryTest {
         return log
     }
     private fun text(log:String)=BluetoothReadingReview.rows(log).joinToString("\n")
+    @Test fun scaniaCompletedTransportDoesNotImplyAllListsWereRead(){
+        // Synthetic payloads. Only the distribution mirrors the documented field case.
+        val counts=mapOf("00" to 9,"0B" to 13,"17" to 2,"2F" to 1,
+            "30" to 0,"1E" to 5,"27" to 3,"19" to 6)
+        val log=scan(counts=counts).done()
+        val archive=MiniFamilyHistory.scania(log)!!
+        assertTrue(archive.fullyReplayed)
+        assertEquals(19,archive.adapterNoData)
+        val rows=BluetoothReadingReview.rows(log)
+        val title=rows.first()
+        assertTrue("Частичное чтение" in title && "прочитано блоков 8 из 27" in title)
+        assertTrue("записей DTC 39" in title && "пустых списков 1" in title)
+        assertFalse("Обмен завершён" in title)
+        assertEquals(1,rows.count{"Получен пустой список" in it})
+        assertTrue(rows.any{"адресов 19" in it && "не ноль ошибок" in it})
+        assertEquals(rows,BluetoothReadingReview.rows(log.replace("3 END ","2 EVENT S6_COMPLETE\n3 END ")))
+        assertFalse("прочитано блоков 8 из 27" in text(log.dropLast(1)))
+        assertTrue("Обмен завершён" in text(scan().done()))
+    }
+    @Test fun scaniaNoDataIsNotAnEmptyOrCompletedScan(){
+        val body=text(scan("00",emptyMap()).done("SPP_NO_ECU_DATA"))
+        assertTrue("Списки DTC не получены" in body && "прочитано блоков 0 из 1" in body)
+        assertFalse("Обмен завершён" in body || "пустой список" in body || "записей DTC 0" in body)
+    }
     @Test fun scaniaRetainsCodesButDoesNotClaimZeroOnInterruption(){
         val log=scan()
         val ok=text(log.done())

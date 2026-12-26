@@ -215,8 +215,24 @@ internal object MiniFamilyHistory {
         val clean=record.valid && log.endsWith("\n") && record.terminal=="SPP_CONNECTED"
         val output=mutableListOf<String>()
         val name=if(mode=="scaniaS6")"Scania" else "Knorr TEBS"
+        var coverage:String?=null
         val complete=if(mode=="scaniaS6"){
             val archive=replayScania(record,log)
+            // A complete replay can still contain *255 or an unread list.
+            // Count only closed, identified lists, never journal event labels.
+            if(archive.fullyReplayed){
+                val lists=archive.blocks.filter{it.responded && it.complete}
+                if(lists.size<archive.blocks.size){
+                    val result=if(lists.isEmpty())"Списки DTC не получены" else "Частичное чтение"
+                    coverage=buildString {
+                        append("$result · прочитано блоков ${lists.size} из ${archive.blocks.size}")
+                        if(lists.isNotEmpty()){
+                            append(" · записей DTC ${lists.sumOf{it.codes.size}}")
+                            append(" · пустых списков ${lists.count{it.codes.isEmpty()}}")
+                        }
+                    }
+                }
+            }
             for(row in archive.blocks){
                 val id=row.id.removePrefix("S6_")
                 val label=if(row.title.startsWith("ЭБУ "))row.title else "$id · "+row.title
@@ -256,7 +272,7 @@ internal object MiniFamilyHistory {
             done || identified
         }
         val status=when{
-            complete -> "Обмен завершён"
+            complete -> coverage ?: "Обмен завершён"
             record.terminal=="CANCELLED" -> "Сеанс отменён · данные частичные"
             !record.connected -> "Подключение не подтверждено"
             else -> "Сеанс не подтверждён полностью · данные частичные"

@@ -11,7 +11,8 @@ import java.nio.charset.CodingErrorAction
 internal object MiniSafeWireTimeline {
     const val HEADER = "session,mode,elapsed_ms,kind,category,bytes\n"
     private val events = setOf(
-        "SPP_CONNECTED", "DISCOVERY_CANCELLED", "DISCOVERY_CANCEL_UNCONFIRMED",
+        "SPP_CONNECTED", "SPP_DISCONNECTED", "TX_FAILED",
+        "DISCOVERY_CANCELLED", "DISCOVERY_CANCEL_UNCONFIRMED",
         "DISCOVERY_CANCEL_PERMISSION_MISSING", "RX_CAPTURE_LIMIT", "TX_OK",
         "WABCO_TEBS_CONNECT", "KNORR_TEBS_READ", "SCANIA_S6_READ",
         "MP3_PRECHECK", "MP3_CHECK_ONLY", "MP3_IDENTITY_ONLY",
@@ -22,9 +23,17 @@ internal object MiniSafeWireTimeline {
     private val outcomes = setOf("FAILED", "CANCELLED", "LINK_LOST",
         "BLUETOOTH_UNAVAILABLE", "NOT_ATTEMPTED", "SPP_CONNECTED", "SPP_PASSIVE",
         "SERVICE_STOPPED", "USER_DISCONNECTED", "TASK_REMOVED", "TIMEOUT",
-        "NO_RESPONSE", "NO_DATA", "COMPLETE", "PARTIAL")
-    private fun category(body: String): String = when {
+        "NO_RESPONSE", "NO_DATA", "SPP_NO_ECU_DATA", "COMPLETE", "PARTIAL")
+    // Recorded progress only. Do not copy address, DTC or arbitrary suffixes.
+    private val scaniaEvents = setOf(
+        "S6_COMPLETE", "S6_PARTIAL", "S6_INTERRUPTED", "S6_STOP_NO_FRAME",
+        "S6_STOP_NOT_IDLE", "S6_STOP_UNEXPECTED_REPLY", "S6_STOP_IO_ERROR", "S6_STOP_INTERRUPTED"
+    )
+    private val scaniaNoData = Regex("S6_[0-9A-F]{2}_ADAPTER_NO_DATA_255")
+    private fun category(mode: String, body: String): String = when {
         body in events -> body
+        mode == "scaniaS6" && body in scaniaEvents -> body
+        mode == "scaniaS6" && scaniaNoData.matches(body) -> "S6_ADAPTER_NO_DATA_255"
         body.startsWith("J1939_SNAPSHOT_V1 ") -> "J1939_SNAPSHOT"
         body.startsWith("J1939_ROUTE_") -> "J1939_ROUTE"
         body.startsWith("J1939_RESULT_") -> "J1939_RESULT"
@@ -55,7 +64,7 @@ internal object MiniSafeWireTimeline {
                 when (kind) {
                     "RX", "TX_ATTEMPT" ->
                         append("$session,$mode,$elapsed,$kind,,${(body.length + 1) / 3}\n")
-                    "EVENT" -> append("$session,$mode,$elapsed,EVENT,${category(body)},\n")
+                    "EVENT" -> append("$session,$mode,$elapsed,EVENT,${category(mode, body)},\n")
                     "END" -> {
                         val outcome = parsed.outcome?.takeIf { it in outcomes } ?: "OTHER_OUTCOME"
                         val safe = when {
