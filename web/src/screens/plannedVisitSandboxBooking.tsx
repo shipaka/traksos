@@ -77,6 +77,12 @@ function SandboxBookingCard({reservationId,proposal,initialBooking,canCancel,dis
   const [draft,setDraft]=useState<Draft|null>(null),[booking,setBooking]=useState<Booking|null>(initialBooking??null);
   const [busy,setBusy]=useState(false),[uncertain,setUncertain]=useState<'confirm'|'cancel'|null>(null),[error,setError]=useState('');
   const [offerRetry,setOfferRetry]=useState(false);
+  const [online,setOnline]=useState(()=>navigator.onLine);
+  useEffect(()=>{
+    const sync=()=>setOnline(navigator.onLine);
+    window.addEventListener('online',sync);window.addEventListener('offline',sync);sync();
+    return()=>{window.removeEventListener('online',sync);window.removeEventListener('offline',sync);};
+  },[]);
   const draftMatches=(value:Draft|null)=>!!value&&value.version===proposal?.version&&value.priceId===proposal?.priceId&&Date.parse(value.expiresAt)>Date.now();
   const [cancelReason,setCancelReason]=useState('');
   const key=useRef<string|null>(null),lock=useRef(false),active=useRef(true);
@@ -160,11 +166,12 @@ function SandboxBookingCard({reservationId,proposal,initialBooking,canCancel,dis
       <a href={'#/order/'+encodeURIComponent(booking.orderId)}>Открыть подтверждённую заявку</a>
       {canCancel&&booking.status==='scheduled'&&!uncertain&&<>
         <label className="stack">Причина отмены<input className="field" value={cancelReason} maxLength={300} disabled={busy} onChange={e=>setCancelReason(e.currentTarget.value)}/></label>
-        <button className="btn ghost small" type="button" disabled={busy||cancelReason.trim().length<5} onClick={()=>void run('cancel')}>Отменить тестовый выезд</button>
+        <button className="btn ghost small" type="button" disabled={busy||!online||cancelReason.trim().length<5} onClick={()=>void run('cancel')}>Отменить тестовый выезд</button>
       </>}</>:
-      proposal&&!uncertain&&(draft?<button className="btn" type="button" disabled={busy||disabled} onClick={()=>void run('confirm')}>{offerRetry?'Повторить подтверждение тестового выезда':'Подтвердить тестовый выезд'}</button>:
-        <button className="btn ghost" type="button" disabled={busy||disabled} onClick={()=>void run('prepare')}>Подготовить тестовый выезд</button>)}
-    <button className="btn ghost small" type="button" disabled={busy} onClick={()=>void run('read')}>Проверить статус записи</button>
+      proposal&&!uncertain&&(draft?<button className="btn" type="button" disabled={busy||!online||disabled} onClick={()=>void run('confirm')}>{offerRetry?'Повторить подтверждение тестового выезда':'Подтвердить тестовый выезд'}</button>:
+        <button className="btn ghost" type="button" disabled={busy||!online||disabled} onClick={()=>void run('prepare')}>Подготовить тестовый выезд</button>)}
+    <button className="btn ghost small" type="button" disabled={busy||!online} onClick={()=>void run('read')}>Проверить статус записи</button>
+    {!online&&<p role="status">Нет сети. Для проверки записи и отправки действий требуется подключение.</p>}
     {busy&&<p role="status">Проверяем запись…</p>}{error&&<p role="alert">{error}</p>}
   </section>;
 }
