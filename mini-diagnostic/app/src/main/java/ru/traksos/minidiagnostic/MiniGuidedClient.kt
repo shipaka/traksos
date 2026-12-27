@@ -377,7 +377,9 @@ internal fun MiniGuidedReviewDialog(vehicle:MiniSelectedRead,branch:MiniReadBran
                             scheme.primary.copy(alpha=.08f).compositeOver(scheme.surfaceVariant),
                             scheme.surfaceVariant)),cardShape).padding(18.dp),
                         verticalArrangement=Arrangement.SpaceBetween){
-                        GuidedHeroArt(GuidedHeroArtKind.SCAN,layout.reviewArt.dp)
+                        val seriesPhoto=remember(vehicle){miniSeriesPhoto(vehicle.label)}
+                        if(seriesPhoto!=null)MiniSeriesImage(seriesPhoto,Modifier.fillMaxWidth().height(layout.reviewArt.dp))
+                        else GuidedHeroArt(GuidedHeroArtKind.SCAN,layout.reviewArt.dp)
                         Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(6.dp)){
                             Box(Modifier.width(34.dp).height(3.dp).background(scheme.primary,RoundedCornerShape(2.dp)))
                             Text(vehicle.label,style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.SemiBold)
@@ -513,6 +515,7 @@ internal fun MiniGuidedResultDialog(vehicle:MiniSelectedRead,branch:MiniReadBran
     var focus by remember(vehicle,busy){mutableStateOf<String?>(null)}
     var showReport by remember(vehicle,report){mutableStateOf(false)}
     val filter=remember(vehicle){mutableStateOf(MiniBlockFilter.ALL)}
+    val gearbox=remember(vehicle,results?.rows,results?.previous){mutableStateOf(MiniGearbox.UNKNOWN)}
     val block=results?.rows?.firstOrNull{it.id==focus}
     if(block!=null && results!=null){
         MiniScrollableDialog("Блок машины",{focus=null}){
@@ -529,14 +532,17 @@ internal fun MiniGuidedResultDialog(vehicle:MiniSelectedRead,branch:MiniReadBran
         MiniBlockLink(LocalMiniConnectionUi.current)
         MiniBlockVehicle(vehicle.label,branch.title)
         if(busy){
-            Text(status)
+            val target=results?.current?.let(::miniEquipment)
+            if(target!=null && status.contains("Подключение к ЭБУ"))
+                Text("Подключение · "+target.name+" · "+target.mark)
+            else Text(status)
             if(results==null)LinearProgressIndicator(Modifier.fillMaxWidth())
             OutlinedButton(onClick=cancel){Text("Остановить чтение")}
         }
         if(results!=null){
             if(!busy && results.notice.isNotBlank())Text(results.notice,color=MaterialTheme.colorScheme.error)
             MiniBlockOverview(results.rows,results.plan,results.current,busy,results.previous,{focus=it},
-                oldIds=results.oldIds,filterState=filter)
+                oldIds=results.oldIds,filterState=filter,gearboxState=gearbox)
         }
         if(!busy && report.isNotBlank()){
             if(results!=null)WorkshopDisclosure("Полный отчёт",showReport){showReport=!showReport}

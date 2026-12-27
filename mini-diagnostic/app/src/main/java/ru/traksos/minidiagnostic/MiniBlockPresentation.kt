@@ -49,7 +49,7 @@ internal fun miniBlockBoard(
     val all=(plan.keys+byId.keys).map{id->
         val row=byId[id]
         val catalog=row==null || (row.id.startsWith("S6_") && !row.responded && id in plan)
-        val label=if(catalog)plan.getValue(id).removePrefix("По каталогу · ").removeSuffix(" · "+id.removePrefix("S6_"))
+        val label=if(catalog)miniEquipment(id)?.name ?: plan.getValue(id).removePrefix("По каталогу · ").removeSuffix(" · "+id.removePrefix("S6_"))
             else requireNotNull(row).displayTitle(rows)
         val old=previous || id in oldIds
         MiniBlockItem(id,label,row,miniBlockPhase(row,!old && active==id,reading && !old),old,catalog)

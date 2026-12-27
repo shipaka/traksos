@@ -266,7 +266,20 @@ internal fun MiniOemBlockCards(vehicle:MiniSelectedRead,enabled:Boolean,onAddres
     if(blocksOpen)for((id,title) in choices){
         OutlinedCard(onClick={selected=id},enabled=enabled,modifier=Modifier.fillMaxWidth()){
             Column(Modifier.padding(horizontal=12.dp,vertical=8.dp)){
-                Text(title,fontWeight=FontWeight.SemiBold)
+                val hint=miniEquipment(id)
+                val category=when(hint?.kind){
+                    MiniEquipmentKind.CORE -> "Основной блок"
+                    MiniEquipmentKind.TRANSMISSION -> "Зависит от типа КПП"
+                    MiniEquipmentKind.EQUIPMENT -> "По комплектации"
+                    null -> null
+                }
+                val describe=hint!=null && (title.startsWith("По каталогу · ") || id=="S6_1E" || id=="S6_30" || id=="S6_17")
+                if(describe)Text(hint!!.name,fontWeight=FontWeight.SemiBold)
+                Text(title,fontWeight=if(describe)FontWeight.Normal else FontWeight.SemiBold,
+                    style=if(describe)MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyLarge)
+                if(category!=null)Text(if(id.startsWith("S6_"))category else listOfNotNull(category,hint?.mark?.takeIf{it.isNotBlank()}).joinToString(" · "),
+                    style=MaterialTheme.typography.labelMedium,
+                    color=if(hint?.kind==MiniEquipmentKind.CORE)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
                 val profile=profiles.firstOrNull{it.name==id}
                 val state=states?.get(id)
                 if(state!=null)MiniBlockStatus(state)
@@ -292,6 +305,15 @@ internal fun MiniOemBlockCards(vehicle:MiniSelectedRead,enabled:Boolean,onAddres
             Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
                 Text(vehicle.label)
                 Text(miniReadSafety,style=MaterialTheme.typography.bodySmall)
+                miniEquipment(id)?.let{hint->
+                    Text(listOf(hint.name,hint.mark).filter{it.isNotBlank()}.joinToString(" · "),fontWeight=FontWeight.Bold)
+                    if(hint.detail.isNotBlank())Text(hint.detail)
+                    when(hint.kind){
+                        MiniEquipmentKind.CORE -> Text("Основной блок. Если не удастся прочитать, проверьте связь отдельно.")
+                        MiniEquipmentKind.TRANSMISSION -> Text("На машине с роботом важно прочитать подходящий вариант блока КПП.")
+                        MiniEquipmentKind.EQUIPMENT -> Text("Проверьте, есть ли это оборудование в вашей комплектации.")
+                    }
+                }
                 if(id=="S6_00")Text("Вариант EMS определяется по ответу ЭБУ. Название модели или мощность двигателя не заменяют идентификацию.")
                 OutlinedButton(onClick={},enabled=false,modifier=Modifier.fillMaxWidth()){Text("Удалить ошибки")}
                 OutlinedButton(onClick={},enabled=false,modifier=Modifier.fillMaxWidth()){Text("Параметры")}

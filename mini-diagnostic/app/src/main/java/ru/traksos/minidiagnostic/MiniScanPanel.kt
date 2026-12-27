@@ -36,6 +36,7 @@ internal fun MiniScanPanel(rows:List<MiniScanBlock>,available:List<AddressedFaul
                 Text("Читать машину")
             }
         }
+        if(state.failedTargets.isNotBlank())Text(state.failedTargets,color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodyMedium)
         if(notice.isNotBlank())Text(notice,color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodyMedium)
     }
     if(focus!=null){
@@ -56,7 +57,7 @@ internal fun MiniScanPanel(rows:List<MiniScanBlock>,available:List<AddressedFaul
             else interest.title+" · ответили блоки · "+count,fontWeight=FontWeight.Bold)
     }
     MiniBlockOverview(rows,state.blockPlan,state.currentId,reading,showingPrevious,select,interest,
-        state.oldIds,locked=busy,filterState=state.filterState)
+        state.oldIds,locked=busy,filterState=state.filterState,gearboxState=state.gearbox)
     if(!busy){
         Text(miniReadSafety,style=MaterialTheme.typography.bodySmall)
         OutlinedButton(onClick={read(null)},enabled=enabled && generalAllowed,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){
@@ -71,6 +72,9 @@ internal class MiniScanState {
     var oldIds by mutableStateOf(emptySet<String>())
     var parametersOnly by mutableStateOf(false)
     val filterState=mutableStateOf(MiniBlockFilter.ALL)
+    val gearbox=mutableStateOf(MiniGearbox.UNKNOWN)
+    var failedTargets by mutableStateOf("")
+        private set
     private var previousPlan=emptyList<Pair<String,String>>()
     var displaySession by mutableStateOf<Long?>(null)
     var selectedView by mutableStateOf<MiniSelectedBlockView?>(null)
@@ -97,7 +101,8 @@ internal class MiniScanState {
             return if(visible.isEmpty())null else MiniBlockSnapshot(visible,previous=view.previous,notice=view.notice)
         }
         if(displaySession!=liveSession || !started || parametersOnly)return null
-        return MiniBlockSnapshot(rows,blockPlan,currentId,showingPrevious,oldIds,notice)
+        return MiniBlockSnapshot(rows,blockPlan,currentId,showingPrevious,oldIds,
+            listOf(failedTargets,notice).filter{it.isNotBlank()}.joinToString("\n"))
     }
     var rows by mutableStateOf(emptyList<MiniScanBlock>())
     var focus by mutableStateOf<String?>(null)
@@ -115,6 +120,7 @@ internal class MiniScanState {
     var showingPrevious by mutableStateOf(false)
         private set
     fun retainAsPrevious(note:String){
+        failedTargets=""
         selectedView=selectedView?.copy(previous=true)
         if(rows.isNotEmpty()){showingPrevious=true;notice=note}
     }
@@ -123,6 +129,14 @@ internal class MiniScanState {
         fun relevant(row:MiniScanBlock)=target==null || row.id==target || row.id.startsWith(target+"/")
         if(rows.any{relevant(it) && miniBlockPhase(it,false,false)==MiniBlockPhase.REFUSED})return
         if(rows.none{relevant(it)&&it.responded} && previousRows.any{relevant(it)&&it.responded}){
+            // Retain the failed attempt's scope before restoring historical rows.
+            val fresh=miniBlockBoard(rows,blockPlan,null,false,false,oldIds=oldIds)
+            val check=miniReadAttention(fresh.items)
+            failedTargets=when {
+                check.warning -> "Важно · последнее чтение. "+check.summary
+                check.gearboxQuestion -> "Последнее чтение КПП не подтверждено. Если стоит робот, проверьте связь с коробкой."
+                else -> ""
+            }
             rows=previousRows;showingPrevious=true;preferred=null
             blockPlan=previousPlan;oldIds=emptySet();currentId=null
         }
@@ -147,11 +161,13 @@ internal class MiniScanState {
         previousPlan=blockPlan
         parametersOnly=false
         filterState.value=MiniBlockFilter.ALL
+        gearbox.value=MiniGearbox.UNKNOWN
+        failedTargets=""
         currentId=first?.name
         blockPlan=first?.let{listOf(it.name to it.screenName)}.orEmpty()
         oldIds=if(all)emptySet() else rows.map{it.id}.filterNot{it==first?.name}.toSet()
         freshAddressedPartial=null
-        pendingTarget=first?.name
+        pendingTarget=if(all)null else first?.name
         showingPrevious=false
         rows=if(all)emptyList() else rows.filterNot{it.id==first?.name}
         started=true
@@ -172,7 +188,7 @@ internal class MiniScanState {
             pendingTarget=target
             oldIds=oldIds-target
             rows=rows.filterNot{it.id==target}+MiniScanBlock(target,"ЭБУ "+address,emptyList(),false)
-            notice="Читаем ЭБУ "+address
+            notice="Читаем · "+(miniEquipment(target)?.name ?: "ЭБУ "+address)
         }
     }
 
@@ -199,7 +215,8 @@ internal class MiniScanState {
         if(!running || !row.id.startsWith("S6_") || !ScaniaS6.acceptsAddress(row.id.removePrefix("S6_")))return
         rows=rows.filterNot{it.id==row.id}+row
         currentId=row.id
-        notice=note
+        val role=miniEquipment(row.id)
+        notice=if(role==null)note else note.replace("ЭБУ "+row.id.removePrefix("S6_"),role.name+" · "+role.mark)
     }
 
     /** The caller must supply the exact current operation (including a batch's current block). */

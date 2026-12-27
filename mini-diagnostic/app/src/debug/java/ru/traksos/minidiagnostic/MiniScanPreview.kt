@@ -35,7 +35,8 @@ private fun previewRows(plan: List<Pair<String, String>>): List<MiniScanBlock> {
                     1 -> "Двигатель получил нестабильный сигнал от датчика температуры."
                     2 -> "Питание блока прерывалось."
                     else -> "Пример записи без расшифровки."
-                } else "Учебная запись блока."
+                } else if(id=="S6_17" && it==0)"На панели приборов было низкое напряжение питания."
+                    else "Учебная запись блока."
                 "Демо-код ${1000 + index * 100 + it}\n"+example
             }
             MiniScanBlock(id, answer.first, codes, complete = true)
@@ -50,15 +51,24 @@ internal fun MiniScanPreview(intent: Intent?, content: @Composable () -> Unit) {
         return
     }
     val plan = remember { miniScaniaPlan() }
-    val rows = remember(plan) { previewRows(plan) }
+    val example=intent?.getStringExtra("mini_ui_equipment")
+    val rows = remember(plan,example) {
+        previewRows(plan).map{row->
+            if(example=="core" && row.id=="S6_00")MiniScanBlock(row.id,"ЭБУ 00",emptyList(),false,
+                readNote=CdpReadObservation.NO_DATA.label) else row
+        }
+    }
     val connection = remember {
         MiniConnectionUi("Autocom / Delphi", "Не подключён", "ЭБУ: не подключён",
             "Проверка завершена", MiniConnectionTone.NEUTRAL, historical = true,
             bluetoothHealth = MiniBluetoothHealth.READY)
     }
-    var selected by remember { mutableStateOf<MiniScanBlock?>(null) }
+    var selected by remember(rows,example) {
+        mutableStateOf(rows.firstOrNull{example=="short" && it.id=="S6_17"})
+    }
     val scroll = rememberScrollState()
     val filter=remember { mutableStateOf(MiniBlockFilter.ALL) }
+    val gearbox=remember { mutableStateOf(MiniGearbox.UNKNOWN) }
     val block = selected
     BackHandler(enabled = block != null) { selected = null }
     Column(Modifier.fillMaxSize().systemBarsPadding().padding(horizontal = 16.dp)) {
@@ -71,7 +81,7 @@ internal fun MiniScanPreview(intent: Intent?, content: @Composable () -> Unit) {
                 MiniBlockLink(connection)
                 MiniBlockVehicle("Scania · G · 2011", MiniReadBranch.OEM.title)
                 MiniBlockOverview(rows, plan, currentId = null, reading = false, previous = false,
-                    select = { id -> selected = rows.firstOrNull { it.id == id } }, filterState = filter)
+                    select = { id -> selected = rows.firstOrNull { it.id == id } }, filterState = filter, gearboxState = gearbox)
             }
         } else {
             TextButton(onClick = { selected = null }) { Text("К списку блоков") }
