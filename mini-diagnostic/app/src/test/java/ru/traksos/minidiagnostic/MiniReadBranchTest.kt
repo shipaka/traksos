@@ -4,6 +4,21 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class MiniReadBranchTest {
+    @Test fun everyTruckModelWithAnAvailableYearIsReachableInItsBranch(){
+        for(truck in TruckCatalog.candidates)for(branch in listOf(MiniReadBranch.NETWORK,MiniReadBranch.OEM)){
+            var anyModel=false
+            for(model in truck.families){
+                val available=MiniReadModels.years(truck.maker,model).any{year->
+                    miniCatalogYearAvailable(branch,truck.maker,model,year)
+                }
+                assertEquals("$branch ${truck.maker} $model",available,
+                    miniCatalogModelAvailable(branch,truck.maker,model))
+                if(available)anyModel=true
+            }
+            assertEquals("$branch ${truck.maker}",anyModel,miniCatalogMakeAvailable(branch,truck))
+        }
+    }
+
     @Test fun compactModeRowsRetainEveryIndependentBranchAndOrder(){
         val all=MiniReadBranch.entries.toList()
         assertEquals(all,miniReadBranchRows(1).flatten())
