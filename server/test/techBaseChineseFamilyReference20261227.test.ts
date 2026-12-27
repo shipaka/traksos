@@ -24,7 +24,7 @@ test('six Chinese truck families are exact identity references without inferred 
  const legacy=master.find(x=>x.id==='dongfeng-d310-cummins-china-iv-dtc')!;
  assert.ok(legacy);
  assert.deepEqual([legacy.audience,legacy.kind,legacy.vehicleMake,legacy.models,legacy.componentMake,legacy.type,legacy.applicability],['master','truck','Dongfeng',['D310'],'Cummins','diagnostics','model']);
- assert.equal(legacy.illustratedRef,undefined);assert.equal(legacy.catalogFolder,undefined);
+ assert.equal('illustratedRef' in legacy ? legacy.illustratedRef : undefined,undefined);assert.equal(legacy.catalogFolder,undefined);
  assert.ok(!driver.some(x=>x.id===legacy.id));assert.deepEqual(placeTechFolderEntry(legacy),[]);
  assert.ok(!directory.placements.some(p=>p.ref.id===legacy.id));
  assert.ok(!techBaseDtcLinkCandidates(['master'],'master').some(x=>x.doc.id===legacy.id));
