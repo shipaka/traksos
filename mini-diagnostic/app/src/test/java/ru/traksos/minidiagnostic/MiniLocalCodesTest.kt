@@ -28,8 +28,9 @@ class MiniLocalCodesTest {
     }
 
     @Test fun specificPairsOnly(){
-        val n=(789..1056).sumOf{spn->(0..31).count{MiniLocalCodes.bendix(spn,it)!=null}}
-        assertEquals(71,n)
+        val n=(564..2622).sumOf{spn->(0..31).count{MiniLocalCodes.bendix(spn,it)!=null}}
+        assertEquals(104,n)
+        assertTrue(MiniLocalCodes.bendix(810,7)!!.contains("Перепутаны"))
         assertNull(MiniLocalCodes.bendix(795,3))
         assertNull(MiniLocalCodes.bendix(789,5))
         assertNull(MiniLocalCodes.lookup(MiniDtcQuery(true,"789","32")))
