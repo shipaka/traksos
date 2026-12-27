@@ -9,9 +9,10 @@ const u=n=>'00000000-0000-4000-8000-00000000000'+n;
 const id=u(1),orderId=u(2),priceId=u(3),draftId=u(4);
 const startsAt='2099-12-07T08:00:00.000Z',endsAt='2099-12-07T10:00:00.000Z';
 const row={id,version:2,startsAt,endsAt},price={priceId};
-let booking=null,calls=[],written=0,reads=0,failedRead=false,voided=0;
+let booking=null,calls=[],written=0,reads=0,failedRead=false,voided=0,nextRead=null;
 window.__stand={
  get epoch(){return 0},get written(){return written},get reads(){return reads},get voided(){return voided},calls,
+ setNextRead(mode){nextRead=mode;},
  get(path){
   if(path.startsWith('/api/planned-visits/negotiations/sandbox-bookings?')){
     return {kind:'sandbox_planned_bookings',page:1,hasMore:false,items:booking?[{...booking,reservationId:id}]:[]};
@@ -19,7 +20,9 @@ window.__stand={
   if(path!=='/api/planned-visits/negotiations/'+id+'/sandbox-booking')throw Error('wrong read');
   reads++;
   if(booking&& !failedRead){failedRead=true;throw Error('Нет связи');}
-  return {kind:'sandbox_planned_booking_readback',reservationId:id,booking};
+  const mode=nextRead;nextRead=null;
+  const reported=mode==='missing'?null:mode==='other'?{...booking,orderId:u(5)}:mode==='shifted'?{...booking,startsAt:'2099-12-07T08:30:00.000Z'}:booking;
+  return {kind:'sandbox_planned_booking_readback',reservationId:id,booking:reported};
  },
  post(path,body){
   calls.push({path,body});
@@ -84,10 +87,29 @@ try{
     assert.equal(counts.written,1);assert.equal(counts.reads,2);assert.equal(counts.calls.length,2);
     const cancel=panel.getByRole('button',{name:'Отменить тестовый выезд'});
     assert.equal(await cancel.isEnabled(),false);
+    const previousLink=panel.getByRole('link',{name:'Открыть подтверждённую заявку'});
+    const warning=panel.getByText('Последнее подтверждённое состояние. Текущее состояние не проверено.',{exact:true});
+    const invalidRead=panel.getByRole('alert').getByText('Сервер не подтвердил результат. Проверьте статус записи.',{exact:true});
+    for(const [index,mode] of ['missing','other','shifted'].entries()){
+      await p.evaluate(mode=>window.__stand.setNextRead(mode),mode);
+      await statusButton.click();
+      await p.waitForFunction(count=>window.__stand.reads===count,3+index);
+      await invalidRead.waitFor();await warning.waitFor();
+      assert.equal(await previousLink.getAttribute('href'),'#/order/00000000-0000-4000-8000-000000000002');
+      assert.equal(await prepare.count(),0);assert.equal(await confirm.count(),0);assert.equal(await cancel.count(),0);
+      assert.deepEqual(await p.evaluate(()=>[window.__stand.written,window.__stand.voided,window.__stand.calls.length]),[1,0,2]);
+    }
+    await statusButton.click();
+    await warning.waitFor({state:'detached'});
+    await cancel.waitFor();
+    assert.equal(await previousLink.getAttribute('href'),'#/order/00000000-0000-4000-8000-000000000002');
+    assert.equal(await cancel.isEnabled(),false);
+    assert.deepEqual(await p.evaluate(()=>[window.__stand.written,window.__stand.voided,window.__stand.reads]),[1,0,6]);
+    console.log('PASS sandbox booking retains confirmed receipt through conflicting reads',width,height);
     await offline(true);
     await panel.getByLabel('Причина отмены').fill('Учебный выезд больше не нужен');
     assert.equal(await cancel.isEnabled(),false);assert.equal(await statusButton.isEnabled(),false);
-    assert.deepEqual(await p.evaluate(()=>[window.__stand.written,window.__stand.voided,window.__stand.reads]),[1,0,2]);
+    assert.deepEqual(await p.evaluate(()=>[window.__stand.written,window.__stand.voided,window.__stand.reads]),[1,0,6]);
     await offline(false);assert.equal(await cancel.isEnabled(),true);await cancel.click();
     console.log('PASS sandbox booking offline controls',width,height);
     await panel.getByRole('alert').getByText('Нет связи',{exact:true}).waitFor();
@@ -96,7 +118,7 @@ try{
     await panel.getByRole('status').getByText(/Отменён/).waitFor();
     assert.equal(await cancel.count(),0);
     assert.equal(await panel.getByRole('link',{name:'Открыть подтверждённую заявку'}).getAttribute('href'),'#/order/00000000-0000-4000-8000-000000000002');
-    assert.deepEqual(await p.evaluate(()=>[window.__stand.written,window.__stand.voided,window.__stand.reads]),[1,1,4]);
+    assert.deepEqual(await p.evaluate(()=>[window.__stand.written,window.__stand.voided,window.__stand.reads]),[1,1,8]);
     // Returning after a reload/screen switch must not depend on negotiating
     // again or replaying the previous confirmation.
     for(const side of ['owner','performer']){
