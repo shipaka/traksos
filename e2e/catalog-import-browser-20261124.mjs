@@ -77,11 +77,18 @@ try{
   await page.evaluate(()=>{
     window.__ciActor='admin-A';window.__ciToken='token-A';
     window.__ciRequests=[];window.__ciActualChunk=0;
+    window.__ciCommittedRows=[];window.__ciStatsReads=0;window.__ciListReads=0;
     window.__ciFailSecond=false;window.__ciHoldDryRun=false;window.__ciBadMode=null;window.__ciExisting=false;
     window.__ciGet=async path=>{
       if(path==='/api/shop?light=1')return {categories:{engine:'Двигатель'}};
-      if(path==='/api/admin/shop/catalog/stats')return {total:0,pending:0,approved:0};
-      if(path.startsWith('/api/admin/shop/catalog?'))return {items:[],total:0,page:0,limit:40};
+      if(path==='/api/admin/shop/catalog/stats'){
+        window.__ciStatsReads++;const total=window.__ciCommittedRows.length;
+        return {total,pending:total,approved:0};
+      }
+      if(path.startsWith('/api/admin/shop/catalog?')){
+        window.__ciListReads++;const items=window.__ciCommittedRows.slice(0,40);
+        return {items,total:window.__ciCommittedRows.length,page:0,limit:40};
+      }
       throw Error('Unexpected GET '+path);
     };
     window.__ciPost=async(path,body)=>{
@@ -93,6 +100,8 @@ try{
         window.__ciActualChunk++;
         if(window.__ciFailSecond&&window.__ciActualChunk===2)
           throw Error('synthetic timeout: unknown batch outcome');
+        if(window.__ciFailSecond&&window.__ciActualChunk===1)
+          window.__ciCommittedRows=body.rows.map((row,i)=>({...row,id:'synthetic-'+i,sourceNote:body.sourceNote,reviewed:false}));
       }
       return {dryRun:body.dryRun,processed:window.__ciBadMode===String(body.dryRun)?body.rows.length-1:body.rows.length,newRows:window.__ciExisting?0:body.rows.length,
         existingRows:window.__ciExisting?body.rows.length:0,published:0};
@@ -128,9 +137,16 @@ try{
   await checkButton.click();
   await page.getByText(/Предварительная проверка: 301 позиций/).waitFor();
   await page.evaluate(()=>{window.__ciFailSecond=true;window.__ciActualChunk=0;});
+  const readsBeforePartial=await page.evaluate(()=>[window.__ciStatsReads,window.__ciListReads]);
   await importButton.click();
   await page.getByText(/Подтверждено: 150 из 301/).waitFor();
   await page.getByText(/Неопределённая партия: позиции 151–300/).waitFor();
+  await page.getByText('Всего: 150',{exact:true}).waitFor();
+  await page.getByText('На странице: 40 из 150',{exact:true}).waitFor();
+  await page.locator('b').filter({hasText:/^Тестовый насос 0$/}).waitFor();
+  const readsAfterPartial=await page.evaluate(()=>[window.__ciStatsReads,window.__ciListReads]);
+  assert.ok(readsAfterPartial.every((n,i)=>n>readsBeforePartial[i]),'partial outcome refreshes both reads');
+  assert.equal(await page.evaluate(()=>window.__ciActualChunk),2,'refresh must never retry import');
   assert.equal(await importButton.isDisabled(),true,'partial upload invalidates preview');
   assert.equal(await checkButton.isDisabled(),true,'unknown outcome requires manual reconciliation');
   page.once('dialog',d=>d.accept());
