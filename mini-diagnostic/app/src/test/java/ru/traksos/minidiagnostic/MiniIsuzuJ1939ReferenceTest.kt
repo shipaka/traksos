@@ -7,7 +7,7 @@ class MiniIsuzuJ1939ReferenceTest {
     @Test fun allDocumentLabelsExistWithoutAddingFamilies() {
         val families=TruckCatalog.candidates.single{it.maker=="Isuzu"}.families
         val rows=MiniIsuzuJ1939Reference.entries
-        assertEquals(21, rows.size)
+        assertEquals(23, rows.size)
         assertTrue(rows.all{it.make=="Isuzu" && it.models.isNotEmpty() && it.models.all{m->m in families}})
         assertTrue(rows.all{it.sources.isNotEmpty() && it.sources.all{s->s.startsWith("https://")} && it.limitation.isNotBlank()})
         val fg2013=rows.single{it.period.startsWith("Январь 2013")}
@@ -34,6 +34,19 @@ class MiniIsuzuJ1939ReferenceTest {
         assertTrue(ftr.finding.contains("Allison DOC") && ftr.limitation.contains("Cummins"))
 
     }
+    @Test fun differentConnectorsDoNotCreateOrExtendTransmissionProfiles(){
+        val n=MiniIsuzuJ1939Reference.forModel("Isuzu","NQR").single{it.configuration.endsWith("B-79")}
+        val f=MiniIsuzuJ1939Reference.forModel("Isuzu","F series").single{it.configuration.endsWith("FU23")}
+        assertTrue(n.finding.contains("16 не используются") && f.finding.contains("питание 16"))
+        assertTrue("F series" !in n.models && "NQR" !in f.models)
+        for(model in listOf("F series","Forward","NQR","N series")){
+            for(year in 2008..2009){
+                assertEquals(MiniNetworkCoverage.UNBOUND,MiniNetworkCoverageIndex.status("Isuzu",model,year))
+            }
+        }
+        assertEquals(MiniNetworkCoverage.CONFIRM,MiniNetworkCoverageIndex.status("Isuzu","NQR",2021))
+    }
+
     @Test fun modelLookupIsMakeScopedAndExact() {
         assertTrue(MiniIsuzuJ1939Reference.forModel("Isuzu","Nqr").isNotEmpty())
         assertEquals(MiniIsuzuJ1939Reference.forModel("Isuzu","NQR"),MiniIsuzuJ1939Reference.forModel("Isuzu","Nqr"))
