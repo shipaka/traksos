@@ -98,6 +98,7 @@ try{
   if(await guide.getByRole('button',{name:'Повторить загрузку'}).count())
     throw Error('A second retry is possible during an in-flight request');
   const clientGuide={
+    role:'owner',
     title:'Тестовые подтверждённые финансы',
     paragraphs:[{title:'Только серверное правило',text:'Действующая комиссия подтверждена API'}],
     examples:[{amount:100000,fee:7000,total:107000,title:'Тестовый пример',formula:'Серверный расчёт'}],
