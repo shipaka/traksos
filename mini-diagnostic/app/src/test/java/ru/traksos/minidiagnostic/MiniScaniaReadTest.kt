@@ -254,4 +254,43 @@ class MiniScaniaReadTest {
             }
         }
     }
+
+    @Test fun listDisconnectKeepsIdentityWithoutClaimingZeroOrStartingNextAddress(){
+        for(only in listOf(null,"0B")){
+            val port=Port()
+            val events=mutableListOf<String>()
+            val updates=mutableListOf<MiniScanBlock>()
+            val result=MiniScaniaRead.read(only,{cmd->
+                if(port.address=="0B" && cmd=="*608_17_FF_FF")throw java.io.IOException()
+                port.ask(cmd)
+            },{events.add(it)}){row,_->updates.add(row)}
+            val last=result.blocks.last()
+            assertEquals(last,updates.last())
+            assertTrue(last.responded)
+            assertFalse(last.complete)
+            assertTrue(last.codes.isEmpty())
+            assertTrue("ответил на идентификацию" in last.summary)
+            assertTrue("S6_0B_IDENTITY_ONLY" in events)
+            assertTrue("S6_0B_STOP_AT_LIST" in events)
+            assertFalse("S6_0B_ZERO_DTC" in events)
+            assertEquals(if(only==null)listOf("00","0B") else listOf("0B"),port.opened)
+            val skipped=events.filter{it.startsWith("S6_NOT_STARTED_")}
+                .flatMap{it.removePrefix("S6_NOT_STARTED_").split('_')}
+            assertEquals(if(only==null)ScaniaS6.addresses().drop(2) else emptyList<String>(),skipped)
+            assertTrue(events.all{it.matches(Regex("[A-Z0-9_]{1,64}"))})
+        }
+    }
+
+    @Test fun missingFirstIdentityAndFailedCloseHaveDifferentEvidence(){
+        val events=mutableListOf<String>()
+        val first=MiniScaniaRead.read("17",Port().apply{disconnect="17"},{events.add(it)}){_,_->}
+        assertFalse(first.blocks.single().responded)
+        assertTrue("S6_17_STOP_AT_IDENTITY" in events)
+        events.clear()
+        val end=MiniScaniaRead.read("17",Port().apply{closeFailure="17"},{events.add(it)}){_,_->}
+        assertTrue(end.blocks.single().codes.isNotEmpty())
+        assertFalse(end.blocks.single().complete)
+        assertTrue("S6_17_STOP_AT_CLOSE" in events)
+        assertFalse("S6_17_IDENTITY_ONLY" in events)
+    }
 }

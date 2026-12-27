@@ -19,7 +19,10 @@ internal object MiniScaniaRead {
     fun read(only:String?, link:ScaniaS6.Link, event:(String)->Unit,
              update:(MiniScanBlock,String)->Unit):MiniBenchResult {
         require(only==null || ScaniaS6.acceptsAddress(only))
-        val expected=if(only==null)ScaniaS6.routeCount() else 1
+        val targets=if(only==null)ScaniaS6.addresses() else listOf(only)
+        val expected=targets.size
+        var stage="PREPARE"
+        var stoppedAt=""
         val rows=linkedMapOf<String,MiniScanBlock>()
         var listReceived=false
         var extended:List<String>?=null
@@ -33,6 +36,7 @@ internal object MiniScaniaRead {
         val progress=object:ScaniaS6.Progress{
             override fun starting(address:String){
                 // An address may fail before it ever sends the DTC request.
+                stage="PREPARE"
                 extended=null
                 firstIdentity=null
                 listReceived=false
@@ -58,10 +62,20 @@ internal object MiniScaniaRead {
         }
         if(only!=null)event("S6_TARGET_"+only)
         val finished=try {
-            ScaniaS6.scan(only,{cmd->link.ask(cmd).also{raw->
-                if(cmd=="*608_17_FF_FF")extended=records(raw)
-                if(cmd=="*608_1A_80" && firstIdentity==null)firstIdentity=raw
-            }},progress){id,title,codes,identified->
+            ScaniaS6.scan(only,{cmd->
+                stage=when {
+                    cmd.startsWith("*66A_") -> "OPEN"
+                    cmd.startsWith("*608_1A_") -> "IDENTITY"
+                    cmd=="*608_17_FF_FF" -> "LIST"
+                    cmd=="*607" -> "CLOSE"
+                    cmd=="*203" && stage!="PREPARE" -> "STATUS"
+                    else -> stage
+                }
+                link.ask(cmd).also{raw->
+                    if(cmd=="*608_17_FF_FF")extended=records(raw)
+                    if(cmd=="*608_1A_80" && firstIdentity==null)firstIdentity=raw
+                }
+            },progress){id,title,codes,identified->
                 val details=extended?.takeIf{rows->rows.map{it.substringBefore('\n')}==codes}
                 extended=null
                 listReceived=codes!=null
@@ -80,9 +94,32 @@ internal object MiniScaniaRead {
                 "UNEXPECTED_REPLY" -> "UNEXPECTED_REPLY"
                 else -> if(e is java.io.IOException)"IO_ERROR" else "INTERRUPTED"
             }
+            val id=rows.keys.lastOrNull()
+            if(id!=null){
+                val row=rows.getValue(id)
+                val step=when(stage){
+                    "OPEN" -> "открытие связи"
+                    "IDENTITY" -> "идентификация"
+                    "STATUS" -> "проверка состояния адаптера"
+                    "LIST" -> "чтение ошибок"
+                    "CLOSE" -> "завершение связи"
+                    else -> "подготовка адаптера"
+                }
+                stoppedAt="ЭБУ $id · $step"
+                event("S6_"+id+"_STOP_AT_"+stage)
+                // A reply to identification survives a later transport failure.
+                // Keep any already published codes and never promote an unfinished list.
+                if(!row.responded && firstIdentity?.let{ScaniaS6.hasIdentity(it)}==true){
+                    val note="Блок ответил на идентификацию. Чтение прервано."
+                    publish(id,row.copy(responded=true,readNote=note),note)
+                    event("S6_"+id+"_IDENTITY_ONLY")
+                }
+            }
             event("S6_STOP_"+reason)
             false
         }
+        val skipped=targets.filterNot{it in rows}
+        skipped.chunked(12).forEach{event("S6_NOT_STARTED_"+it.joinToString("_"))}
         val blocks=rows.values.toList()
         val read=blocks.count{it.complete}
         event(when{
@@ -94,7 +131,8 @@ internal object MiniScaniaRead {
             add("Прочитано блоков · "+read+" из "+expected)
             if(!finished){
                 add("Опрос прерван. Завершение связи не подтверждено.")
-                if(expected>blocks.size)add("Не опрашивались · "+(expected-blocks.size))
+                if(stoppedAt.isNotEmpty())add(stoppedAt)
+                if(skipped.isNotEmpty())add("Не опрашивались · "+skipped.size+" · "+skipped.joinToString())
             }
             blocks.forEach{add(it.title+" · "+it.summary+" "+it.codes.joinToString("\n"))}
         }.joinToString("\n")
