@@ -72,7 +72,23 @@ try{for(const [width,height] of dims)await Promise.all(Object.keys(routes).map(a
       assert.equal(await deadline.getAttribute('datetime'),'2026-12-11T12:00:00Z');
     }
     await input.fill('821');await input.press('Enter');await queue.getByText('Учебное обращение 821 / 1').first().waitFor();
-    const requestCount=seen.length;await input.fill('822');
+    const requestCount=seen.length;
+    if(!baseline){
+      for(const invalid of ['821x','12345678901','abc']){
+        await input.focus();await input.selectText();await p.keyboard.insertText(invalid);
+        assert.equal(await input.inputValue(),invalid);
+        await input.press('Enter');
+        const validation=queue.getByRole('alert').getByText('Введите от 1 до 10 цифр номера (знак № в начале допускается).',{exact:true});
+        await validation.waitFor();
+        assert.equal(await input.getAttribute('aria-invalid'),'true');
+        assert.equal(await input.getAttribute('aria-describedby'),await validation.getAttribute('id'));
+        assert.ok(await queue.getByText('Применён номер: 821').isVisible());
+        assert.ok(await queue.getByText('Учебное обращение 821 / 1').first().isVisible());
+        assert.equal(seen.length,requestCount);
+      }
+      console.log('PASS support search retains applied number on invalid paste',role,width,height);
+    }
+    await input.fill('822');
     assert.equal(seen.length,requestCount);
     if(!baseline){assert.ok(await queue.getByText('Применён номер: 821').isVisible());assert.ok(await queue.getByText(/Новый номер ещё не применён/).isVisible());}
     assert.ok(await queue.getByText('Учебное обращение 821 / 1').first().isVisible());
