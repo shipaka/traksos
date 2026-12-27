@@ -36,6 +36,16 @@ internal sealed class MiniAutoRead {
             if(vehicle.system!=null)return Blocked("BLOCK_REQUIRED")
             if(readable.isNotEmpty())return Direct(readable)
             if(confirmed.isEmpty())return Blocked(if(candidates(vehicle.make)>0)"NO_EXACT_BINDING" else "NO_VERIFIED_ROUTE")
+            return networkPlan(vehicle,confirmed,preferred)
+        }
+
+        /** Revalidate at both entry points, including restored route selections. */
+        fun networkPlan(vehicle:MiniSelectedRead,confirmed:List<CdpJ1939Route>,
+                        preferred:CdpJ1939Route?):MiniAutoRead {
+            if(confirmed.isEmpty() || vehicle.system!=null)return Blocked("NO_VERIFIED_ROUTE")
+            if(MiniAdditionalJ1939.requiresConfirmedDirect(vehicle) &&
+                MiniNinePinRead.verifiedLines(vehicle,false,confirmed)==null)
+                return Blocked("NO_VERIFIED_ROUTE")
             // Reorder only the already verified set. Preserve other buses.
             val routes=linkedSetOf<CdpJ1939Route>()
             if(preferred!=null && preferred in confirmed)routes.add(preferred)
