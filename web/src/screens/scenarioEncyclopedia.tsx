@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Back, useMe } from '../ui.tsx';
 import { learningRole } from './platformIntro.tsx';
-import { allowedScenario, chooseScenarioOption, scenariosForRole,
+import { allowedScenario, chooseScenarioOption, scenariosForRole, scenarioCabinetLink,
   type CourseRole, type Scenario } from './scenarioLibrary.ts';
 
 function progressKey(userId:string,role:CourseRole):string {
@@ -168,7 +168,7 @@ function ScenarioLessonContent({scenario,role,userId}:{
         <button type="button" className="btn" onClick={restart}>Пройти ещё раз</button>
         <a className="btn ghost" href="#/help">Другие ситуации</a>
       </div>
-      <a href={'#'+scenario.link}>Где это в настоящем кабинете: {scenario.linkLabel}</a>
+      <a href={'#'+scenarioCabinetLink(scenario,role)}>Где это в настоящем кабинете: {scenario.linkLabel}</a>
     </section>:<>
       <div className="between" style={{gap:12,flexWrap:'wrap'}}>
         <b>Решение {index+1} из {scenario.steps.length}</b>

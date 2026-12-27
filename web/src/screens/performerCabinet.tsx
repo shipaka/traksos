@@ -385,7 +385,7 @@ function ScheduleSectionForUser() {
       )}
       {dirty&&<span className="note">График изменён, но ещё не сохранён. Изменение графика завершит действующее временное исключение для ручного выхода на линию.</span>}
       {s.on&&adjustment&&dirty&&<p className="note">Проверьте перед сохранением: выезды {s.from}–{s.to}, телефон до {s.phoneTo} (МСК).</p>}
-      <button className="btn" disabled={busy||!dirty||emptyDays} onClick={async () => { if(emptyDays)return;const submitted=scheduleKey(s);if (await run(() => put('/api/performer/schedule', s), 'Распорядок сохранён')) {setSavedKey(submitted);setAdjusted({});await reload();} }}>Сохранить</button>
+      <button className="btn" disabled={busy||!dirty||emptyDays} onClick={async () => { if(emptyDays)return;const submitted=scheduleKey(s);if (await run(async()=>{const result=await put<any>('/api/performer/schedule',s);const confirmed=result?.schedule;if(!confirmed||confirmed.on!==s.on||confirmed.from!==s.from||confirmed.to!==s.to||confirmed.phoneTo!==s.phoneTo||WEEK.some(([day])=>confirmed.days?.[day]!==s.days[day]))throw Error('Не удалось подтвердить сохранение распорядка');return true;}, 'Распорядок сохранён')) {setSavedKey(submitted);setAdjusted({});await reload();} }}>Сохранить</button>
     </main>
   );
 }
