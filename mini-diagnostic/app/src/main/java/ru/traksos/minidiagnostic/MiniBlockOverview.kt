@@ -209,6 +209,7 @@ internal fun MiniBlockStatus(item:MiniBlockItem,showCount:Boolean=true){
     val caption=when{
         item.phase==MiniBlockPhase.FAULTS && row!=null -> if(showCount)"Ответил · "+miniFaultCount(row.codes.size) else "Ответил"
         showCount && item.phase==MiniBlockPhase.INCOMPLETE && row!=null && row.codes.isNotEmpty() -> "Список неполный · "+miniFaultCount(row.codes.size)
+        item.phase==MiniBlockPhase.CLEAR && row?.readNote==miniClosedEmpty -> miniClosedEmpty
         item.phase==MiniBlockPhase.CLEAR && row?.activeResult!=null && row.storedResult==null -> "Ответил · активных ошибок нет"
         item.phase==MiniBlockPhase.INCOMPLETE && row?.codes.isNullOrEmpty() -> "Ответил · список не подтверждён"
         else -> item.phase.caption
@@ -266,16 +267,16 @@ private fun MiniBlockLine(item:MiniBlockItem,select:((String)->Unit)?){
 }
 
 @Composable
-private fun MiniPriorityNotice(check:MiniReadAttention){
+private fun MiniPriorityNotice(check:MiniReadAttention,archived:Boolean){
     val scheme=MaterialTheme.colorScheme
     val color=if(check.warning)blockAmber else scheme.onSurfaceVariant
     Surface(color=color.copy(alpha=.085f),shape=RoundedCornerShape(14.dp),
         border=BorderStroke(1.dp,color.copy(alpha=.45f)),modifier=Modifier.fillMaxWidth()){
         Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(5.dp)){
-            Text(if(check.warning)"Важно · проверьте основные блоки" else "Опрос основных блоков не завершён",
+            Text(if(archived)"Основные блоки на момент чтения" else if(check.warning)"Важно · проверьте основные блоки" else "Опрос основных блоков не завершён",
                 style=MaterialTheme.typography.titleSmall,fontWeight=FontWeight.Bold,color=color)
             Text(check.summary,style=MaterialTheme.typography.bodyMedium)
-            if(check.warning)Text("Повторите чтение этих блоков отдельно. При повторном сбое покажите журнал мастеру.",
+            if(check.warning && !archived)Text("Повторите чтение этих блоков отдельно. При повторном сбое покажите журнал мастеру.",
                 style=MaterialTheme.typography.bodySmall,color=scheme.onSurfaceVariant)
         }
     }
@@ -314,7 +315,7 @@ private fun MiniGearboxQuestion(check:MiniReadAttention,gearbox:MutableState<Min
 internal fun MiniBlockOverview(rows:List<MiniScanBlock>,planned:List<Pair<String,String>>,currentId:String?,
     reading:Boolean,previous:Boolean,select:(String)->Unit,interest:TruckSystem?=null,oldIds:Set<String> = emptySet(),
     locked:Boolean=false,filterState:MutableState<MiniBlockFilter>?=null,
-    gearboxState:MutableState<MiniGearbox>?=null){
+    gearboxState:MutableState<MiniGearbox>?=null,archiveTitle:String?=null){
     val board=remember(rows,planned,currentId,reading,previous,interest,oldIds){
         miniBlockBoard(rows,planned,currentId,reading,previous,interest,oldIds)
     }
@@ -324,8 +325,8 @@ internal fun MiniBlockOverview(rows:List<MiniScanBlock>,planned:List<Pair<String
     val localGearbox=remember(rows,planned){mutableStateOf(MiniGearbox.UNKNOWN)}
     val gearbox=gearboxState ?: localGearbox
     val check=if(!reading && !previous)miniReadAttention(board.items,gearbox.value) else null
-    if(check!=null && check.summary.isNotBlank())MiniPriorityNotice(check)
-    BlockTotals(board,reading)
+    if(check!=null && check.summary.isNotBlank())MiniPriorityNotice(check,archiveTitle!=null)
+    BlockTotals(if(archiveTitle!=null)board.copy(title=archiveTitle) else board,reading)
     if(previous)Text("Результаты не обновлены.",color=blockAmber,style=MaterialTheme.typography.bodyMedium)
     if(oldIds.isNotEmpty() && !previous)Text("Сводка относится к последнему опросу. Более ранние ответы отмечены отдельно.",
         style=MaterialTheme.typography.bodySmall,color=scheme.onSurfaceVariant)
@@ -367,7 +368,7 @@ internal fun MiniBlockOverview(rows:List<MiniScanBlock>,planned:List<Pair<String
         val visible=board.items.filter(filter::includes)
         if(visible.isEmpty())Text(if(reading)"Пока нет подходящих ответов" else "По этому фильтру блоков нет",
             style=MaterialTheme.typography.bodyMedium,color=scheme.onSurfaceVariant)
-        if(check?.gearboxQuestion==true && filter==MiniBlockFilter.ALL)MiniGearboxQuestion(check,gearbox)
+        if(archiveTitle==null && check?.gearboxQuestion==true && filter==MiniBlockFilter.ALL)MiniGearboxQuestion(check,gearbox)
         val grouped=!reading && filter!=MiniBlockFilter.CODES && visible.size>1 && visible.any{miniEquipment(it.id)!=null}
         val groups=visible.groupBy{item->when{
             !grouped -> ""
@@ -430,7 +431,7 @@ internal fun MiniBlockCodes(item:MiniBlockItem,vehicle:String,enabled:Boolean=tr
 }
 
 @Composable
-private fun MiniDriverFaultDialog(vehicle:String,item:MiniBlockItem,entry:MiniDriverFault,total:Int,
+internal fun MiniDriverFaultDialog(vehicle:String,item:MiniBlockItem,entry:MiniDriverFault,total:Int,
     demo:Boolean,close:()->Unit,go:(Int)->Unit){
     val row=item.block ?: return
     val scheme=MaterialTheme.colorScheme

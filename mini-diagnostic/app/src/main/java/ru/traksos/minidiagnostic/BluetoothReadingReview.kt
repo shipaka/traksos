@@ -10,9 +10,38 @@ internal object BluetoothReadingReview {
         if(raw.length !in 2 until (3*maxBytes))return null
         return raw.split(" ").map { if(it.length!=2 || it.any{c->c !in "0123456789abcdefABCDEF"})return null else (it.toIntOrNull(16)?:return null).toChar() }.joinToString("")
     }
-    fun rows(log:String):List<String>{
-        val out=mutableListOf<String>()
+    fun rows(log:String):List<String> = localResult(log).first
+
+    internal fun localResult(log:String):Pair<List<String>,MiniScanBlock?>{
         val header=log.lineSequence().firstOrNull().orEmpty()
+        val mp=header.endsWith(" MODE=mp3snapshot")
+        if(mp && log.lineSequence().any{it.contains(" EVENT MP3_FAULTS_") || it.endsWith(" EVENT MP3_PRECHECK") || it.endsWith(" EVENT MP3_CHECK_ONLY")}){
+            // Apply the same full-session checks as the export. Never publish
+            // an isolated list from a log without the selected ECU and full wire sequence.
+            if(log.contains("--- SESSION ") || log.contains("TRAKSOS AUTOCOM JOURNAL v1"))
+                return listOf("Ожидался один локальный сеанс") to null
+            val history=UsbFaultHistory()
+            val wrapper="TRAKSOS AUTOCOM JOURNAL v1\n--- SESSION 00000000-0000-0000-0000-000000000001.log ---\n"
+            val result=runCatching {
+                MiniSppArchive.read((wrapper+log).byteInputStream(),{},history::beginAddressed){name,tx,line,us,bytes->
+                    history.sppChunk(name,tx,line,bytes,us)
+                }
+                var block:MiniScanBlock?=null
+                history.finishLocalSpp{block=it}
+                history.rows() to block
+            }.getOrNull()
+            val verified=result?.first.orEmpty().ifEmpty{listOf("Адресный опрос · обмен не подтверждён")}
+            val stages=LinkStages.rows(log,includeStatus=true)
+            if(stages.isEmpty())return verified to result?.second
+            val details="Этапы обмена · отдельные пары из журнала. Зажигание не определено.\n"+stages.joinToString("\n")
+            // Keep each addressed session together in the local history.
+            return (verified.dropLast(1) + (verified.last()+"\n"+details)) to result?.second
+        }
+        return otherRows(log,header,mp) to null
+    }
+
+    private fun otherRows(log:String,header:String,mp:Boolean):List<String>{
+        val out=mutableListOf<String>()
         if(header.endsWith(" MODE=scaniaS6") || header.endsWith(" MODE=knorrTebs") || header.endsWith(" MODE=wabcoTebs") || header.endsWith(" MODE=btBench"))
             return MiniFamilyHistory.rows(log)
         if(header.endsWith(" MODE=addressedblocked")){
@@ -21,29 +50,7 @@ internal object BluetoothReadingReview {
             return if(selected==null)listOf("Ограничение диагностики","Неполная или неверная запись.")
                 else listOf("Ограничение диагностики",selected,"Запрос не отправлялся. Результат ЭБУ неизвестен.")
         }
-        val mp=header.endsWith(" MODE=mp3snapshot")
         val pilot=header.endsWith(" MODE=j1939pilot")
-        if(mp && log.lineSequence().any{it.contains(" EVENT MP3_FAULTS_") || it.endsWith(" EVENT MP3_PRECHECK") || it.endsWith(" EVENT MP3_CHECK_ONLY")}){
-            // Apply the same full-session checks as the export. Never publish
-            // an isolated list from a log without the selected ECU and full wire sequence.
-            if(log.contains("--- SESSION ") || log.contains("TRAKSOS AUTOCOM JOURNAL v1"))
-                return listOf("Ожидался один локальный сеанс")
-            val history=UsbFaultHistory()
-            val wrapper="TRAKSOS AUTOCOM JOURNAL v1\n--- SESSION 00000000-0000-0000-0000-000000000001.log ---\n"
-            val rows=runCatching {
-                MiniSppArchive.read((wrapper+log).byteInputStream(),{},history::beginAddressed){name,tx,line,us,bytes->
-                    history.sppChunk(name,tx,line,bytes,us)
-                }
-                history.finishSpp()
-                history.rows()
-            }.getOrNull().orEmpty()
-            val verified=rows.ifEmpty{listOf("Адресный опрос · обмен не подтверждён")}
-            val stages=LinkStages.rows(log,includeStatus=true)
-            if(stages.isEmpty())return verified
-            val details="Этапы обмена · отдельные пары из журнала. Зажигание не определено.\n"+stages.joinToString("\n")
-            // Keep each addressed session together in the local history.
-            return verified.dropLast(1) + (verified.last()+"\n"+details)
-        }
         var block:Mp3Snapshot?=null
         var tx=""
         var rx=""

@@ -1088,6 +1088,75 @@ def capture_equipment_preview(output):
     return screens
 
 
+def saved_preview_frame(*expected, query=None, action=None):
+    """Keep the marker, field and action in one app window, even with an IME."""
+    root, raw = wait_for(SCAN_PREVIEW_MARKER, *expected)
+    # Back can expose a stale fault dialog for a frame. It has the same
+    # engine and code as the result, but it is never a search destination.
+    if query and "Карточка ошибки" in labels(root):
+        root, raw = wait_for(SCAN_PREVIEW_MARKER, "Код или название блока", *expected)
+        if "Карточка ошибки" in labels(root):
+            raise RuntimeError("The saved fault is still open")
+    candidates = []
+    keyboards = []
+    assert_screen_contract(root, "saved preview", forbidden=SCAN_PREVIEW_FORBIDDEN)
+    for window in root.findall("node"):
+        package = window.get("package")
+        if package in ("com.google.android.inputmethod.latin", "com.android.inputmethod.latin"):
+            if not bounds(window):
+                raise RuntimeError("Unknown keyboard bounds")
+            keyboards.append(bounds(window))
+            continue
+        if package != PACKAGE or any(n.get("package") != PACKAGE and point(n) for n in window.iter("node")):
+            raise RuntimeError("Foreign window over saved preview")
+        if not any(n.get("text") == SCAN_PREVIEW_MARKER and point(n) for n in window.iter("node")):
+            continue
+        visible = scan_preview_labels(window)
+        if all(word in visible for word in expected):
+            candidates.append(window)
+    if len(candidates) != 1:
+        raise RuntimeError("Missing or ambiguous saved demo window")
+    window = candidates[0]
+    if query is not None:
+        fields = [n for n in window.iter("node") if n.get("class") == "android.widget.EditText" and point(n)]
+        if (len(fields) != 1 or fields[0].get("enabled") != "true" or fields[0].get("password") == "true"
+                or fields[0].get("text") != query or (not query and fields[0].get("focused") != "true")):
+            raise RuntimeError("Unexpected saved archive search value or focus")
+    pos = None
+    if action:
+        pos = exact_action_point(window, action)
+        if (not pos or exact_clickable_enabled(window, action) is not True
+                or any(x1 <= pos[0] < x2 and y1 <= pos[1] < y2 for x1,y1,x2,y2 in keyboards)):
+            raise RuntimeError("Saved demo action is unavailable or covered")
+    return (window, raw), pos
+
+
+def capture_saved_preview(output):
+    """Read-only archive fixture, including return to the same filtered result."""
+    adb("shell", "am", "force-stop", PACKAGE)
+    adb("shell", "am", "start", "-n", PACKAGE + "/.MainActivity",
+        "--ez", "mini_ui_scan_preview", "true", "--es", "mini_ui_equipment", "archive")
+    search, engine, code = "Найти код или блок", "Двигатель EMS S6", "Демо-код 1001"
+    initial = ("Сохранённое чтение", "Scania · G · 2011", search, engine)
+    frame, pos = saved_preview_frame(*initial, action=search)
+    screens = [save(output, "19-saved-blocks", SCAN_PREVIEW_MARKER, *initial,
+                    enabled_actions=(search,), reveal_contract=lambda: frame)]
+    adb("shell", "input", "tap", str(pos[0]), str(pos[1]))
+    saved_preview_frame("Код или название блока", query="")
+    adb("shell", "input", "text", "1001")
+    frame, pos = saved_preview_frame(code, engine, query="1001", action=code)
+    screens.append(save(output, "19a-saved-search", SCAN_PREVIEW_MARKER, code, engine,
+                        enabled_actions=(code,), reveal_contract=lambda: frame))
+    adb("shell", "input", "tap", str(pos[0]), str(pos[1]))
+    detail = ("Карточка ошибки", code, "2 из 9", engine, "История")
+    frame, _ = saved_preview_frame(*detail)
+    screens.append(save(output, "19b-saved-fault", SCAN_PREVIEW_MARKER, *detail,
+                        reveal_contract=lambda: frame))
+    back()
+    saved_preview_frame(code, engine, query="1001", action=code)
+    return screens
+
+
 def capture_scan_preview(output, stem, *, check_filters=False):
     # This launch has no adapter, no permissions, and no diagnostic callbacks.
     adb("shell", "am", "force-stop", PACKAGE)
@@ -1472,6 +1541,7 @@ def main():
         adb("shell", "settings", "put", "system", "font_scale", "1.0")
         completed.extend(capture_scan_preview(output, "16-scan-demo", check_filters=True))
         completed.extend(capture_equipment_preview(output))
+        completed.extend(capture_saved_preview(output))
         (output / "result.json").write_text(json.dumps({
             "status": "passed", "screens": completed, "apiLevel": sdk,
             "scope": "Android 35 emulator; offline UI only; visual approval required"
