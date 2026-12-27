@@ -165,10 +165,11 @@ try{
     const form=p.getByRole('region',{name:'Поиск технических материалов'});
     await form.getByLabel('Марка техники').fill('Mercedes-Benz');
     await form.getByLabel('Модель',{exact:true}).fill('Actros MP4');
+    await form.getByLabel('Год выпуска',{exact:true}).fill('2013');
     await form.getByLabel('Название, модель или система').fill(m.title.replace('Actros 963 · ',''));
     await p.getByRole('button',{name:'Открыть отфильтрованный каталог по разделам',exact:true}).click();
     const options=p.locator('.techbase-tree-options');
-    for(const n of [m.system,m.materialStructure.block.label,m.materialStructure.component.label,'Диагностика',m.title]){
+    for(const n of [m.system,m.materialStructure.block.label,m.materialStructure.component.label,'Диагностика',m.title+' Применимость к 2013 году не подтверждена']){
      await options.getByRole('button',{name:n,exact:true}).click();
     }
     const reader=p.getByRole('region',{name:'Чтение выбранного материала'});
