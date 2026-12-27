@@ -166,7 +166,8 @@ export function TechBaseNavigator({entries,audience,year=null,startMake='',start
       </div>
       {current&&<section ref={reader} className="stack techbase-tree-reading" aria-label="Чтение выбранного материала">
         <div className="techbase-tree-path">
-          <button type="button" className="btn ghost small" onClick={()=>{restore.current=true;setSelected(null);setSection('overview');}}>К списку раздела</button>
+          <button type="button" className="btn ghost small" onClick={()=>{const index=materials.findIndex(l=>l.id===current.id&&l.version===current.version);
+            if(index>=0)setPage(Math.floor(index/size));restore.current=true;setSelected(null);setSection('overview');}}>К списку раздела</button>
           <a ref={fullPageLink} className="btn ghost small" href={techMaterialPath(audience,current.id,current.version)!}
             onClick={openFullPage}>Открыть отдельной страницей</a>
         </div>

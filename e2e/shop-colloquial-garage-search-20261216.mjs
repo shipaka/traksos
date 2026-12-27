@@ -12,7 +12,8 @@ try {
  for(const [w,h] of [[320,568],[390,844],[568,320],[1440,900]]){
   const ctx=await browser.newContext({viewport:{width:w,height:h},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',...(w<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
   try{
-   const reads=[],lookups=[],writes=[],errors=[];
+   const reads=[],lookups=[],writes=[],errors=[],pageReads=[];
+   let pageOneAttempts=0;
    const p=await ctx.newPage();p.on('pageerror',e=>errors.push(String(e)));
    await ctx.addInitScript(()=>{localStorage.setItem('traksos.cookie','1');localStorage.setItem('traksos.mode','client');localStorage.setItem('traksos.token','fixture-account-parts');});
    await ctx.routeWebSocket('**/ws?*',()=>{});
@@ -32,6 +33,11 @@ try {
     if(path==='/api/shop/search'||path==='/api/shop/catalog/search'){
      if(path!=='/api/shop/search'||url.searchParams.get('vehicleId')!==available)writes.push('unscoped read');
      reads.push(url.searchParams.get('q'));
+     if(url.searchParams.get('q')==='учебная страница'){
+      const page=Number(url.searchParams.get('page')||0);pageReads.push([page,url.searchParams.get('vehicleId')]);
+      if(page===1){const first=++pageOneAttempts===1;return json({fitmentVersion:1,enabled:true,items:[],total:first?25:1,page:1,limit:24,supplierFailed:first});}
+      assert.equal(page,0);return json({fitmentVersion:1,enabled:true,items:[part],total:pageOneAttempts>1?1:25,page:0,limit:24});
+     }
      const items=url.searchParams.get('q')==='учебный фильтр'?[part]:[];
      return json({fitmentVersion:1,enabled:true,items,total:items.length,page:0,limit:24});
     }
@@ -80,6 +86,18 @@ try {
    assert.equal(await find.inputValue(),'перекидка');
    assert.deepEqual(lookups,[]);
    assert.ok(reads.includes('перекидка')&&!reads.includes(vin));
+   await find.fill('учебная страница');
+   await p.getByText('Страница 1 из 2',{exact:true}).waitFor();
+   await p.getByRole('button',{name:'Дальше',exact:true}).click();
+   await p.getByRole('button',{name:'Повторить запрос',exact:true}).waitFor();
+   await p.getByRole('button',{name:'Повторить запрос',exact:true}).click();
+   await p.locator('.empty').filter({hasText:'Эта страница больше недоступна. Вернитесь к началу результатов.'}).waitFor();
+   await p.getByText('Страница больше недоступна',{exact:true}).waitFor();
+   await p.getByRole('button',{name:'К первой странице',exact:true}).click();
+   await p.locator('.shop-result').filter({hasText:part.name}).waitFor();
+   assert.equal(await find.inputValue(),'учебная страница');
+   assert.deepEqual(pageReads,[[0,available],[1,available],[1,available],[0,available]]);
+   console.log('PASS shop recover stale page within selected vehicle',w,h);
    // Actual product card: cart quantity has to remain readable against its
    // own stepper, which is dark even though the surrounding card is light.
    await find.fill('учебный фильтр');

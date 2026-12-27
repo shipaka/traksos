@@ -22,6 +22,8 @@ on:
       - 'e2e/partner-background-queue-20261211.mjs'
       - 'e2e/partner-pc-background-selection-20261211.mjs'
       - 'e2e/ops-queue-focus-20261211.mjs'
+      - 'e2e/support-queue-resilience-20261211.mjs'
+      - 'web/src/screens/support.tsx'
       - 'e2e/dispatcher-container-20261212.mjs'
       - 'e2e/dispatcher-window-20261213.mjs'
       - 'web/src/screens/DispatcherDesk.tsx'
@@ -143,3 +145,20 @@ jobs:
           trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true' EXIT
           bash scripts/ci-wait-health.sh "$pid" /tmp/dispatcher-acceptance.log 120 38126
           node --import tsx e2e/dispatcher-window-20261213.mjs
+      - name: Support queue resilience in separate disposable sandbox
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          psql -h 127.0.0.1 -U postgres -c 'create database traksos_support_queue_sandbox'
+          export DATABASE_URL=postgres://postgres@127.0.0.1:5432/traksos_support_queue_sandbox
+          export SANDBOX_INSTANCE=true PORT=38127 SANDBOX_BROWSER_BASE_URL=http://127.0.0.1:38127
+          export PUBLIC_URL=http://127.0.0.1:38127 BASE_URL=http://127.0.0.1:38127
+          export ADMIN_PHONES=+79000000001 MODERATOR_PHONES=+79000000005
+          export APP_SECRET="$(openssl rand -hex 32)" SANDBOX_SHARED_SECRET="$(openssl rand -hex 32)"
+          node --import tsx server/src/seedSandbox.ts
+          node --import tsx server/src/main.ts > /tmp/support-queue-acceptance.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true' EXIT
+          bash scripts/ci-wait-health.sh "$pid" /tmp/support-queue-acceptance.log 120 38127
+          curl --fail --silent http://127.0.0.1:38127/api/health | jq -e '.sandbox == true and .db == true'
+          node --import tsx e2e/support-queue-resilience-20261211.mjs

@@ -2,7 +2,7 @@ import {canReportCourierPickupIssue,readCourierPickupReason} from './courierPick
 import { NotificationHistory } from './notificationHistory.tsx';
 // Поддержка: список обращений, переписка, новое обращение (по заявке или без). Для сотрудников — то же, плюс «Закрыть».
 
-import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
 import { get, post, fmtTime, fmtPhone, onEvent, rub, getToken, getSessionEpoch, ApiError } from '../api.ts';
 
 const ENTRY_KIND: Record<string, string> = {
@@ -455,7 +455,14 @@ function SupportPagedListSession({staff,scope}:{staff:boolean;scope:string}){
   const [returnHref,setReturnHref]=useState(restored?.href??null);
   const [pageFocus,setPageFocus]=useState(false);
   const searchRef=useRef<HTMLInputElement>(null);
-  const cleanNumber=(value:string)=>value.replace(/^0+(?=\d)/,'');
+  const searchErrorId=useId();
+  const parseNumber=(value:string)=>{
+    const trimmed=value.trim();
+    if(!trimmed)return '';
+    const match=/^(?:№\s*)?([0-9]{1,10})$/.exec(trimmed);
+    return match?match[1].replace(/^0+(?=\d)/,''):null;
+  };
+  const parsedNumber=parseNumber(draft);
   const apply=(value:string)=>{setReturnHref(null);setPageFocus(false);setNumber(value);setPage(1);};
   const select=(next:SupportStatus)=>{if(next===status)return;setReturnHref(null);setPageFocus(false);setStatus(next);setPage(1);setOverdue(false);};
   const move=(next:number)=>{if(next===page)return;setReturnHref(null);setPageFocus(true);setPage(next);};
@@ -466,17 +473,18 @@ function SupportPagedListSession({staff,scope}:{staff:boolean;scope:string}){
     </div>
     {status==='open'&&<label className="row"><input type="checkbox" checked={overdue}
       onChange={e=>{setReturnHref(null);setPageFocus(false);setOverdue(e.target.checked);setPage(1);}}/> Только просроченные</label>}
-    <form className="stack" onSubmit={e=>{e.preventDefault();apply(cleanNumber(draft));}}>
+    <form className="stack" onSubmit={e=>{e.preventDefault();if(parsedNumber===null){searchRef.current?.focus();return;}apply(parsedNumber);}}>
       <label className="stack">Номер обращения, заявки или доставки
         <input ref={searchRef} className="field" type="search" inputMode="numeric" value={draft}
-          onChange={e=>{const next=e.target.value.replace(/\D/g,'').slice(0,10);setDraft(next);if(!next)apply('');}}/>
+          aria-invalid={parsedNumber===null||undefined} aria-describedby={parsedNumber===null?searchErrorId:undefined}
+          onChange={e=>{const next=e.target.value;setDraft(next);if(!next)apply('');}}/>
       </label>
       <div className="row"><button type="submit" className="btn ghost small">Найти</button>
         {(draft||number)&&<button type="button" className="btn ghost small" onClick={()=>{
           searchRef.current?.focus();setDraft('');apply('');
         }}>Сбросить</button>}</div>
       {number&&<span className="note">Применён номер: {number}</span>}
-      {cleanNumber(draft)!==number&&<span className="note" role="status">Новый номер ещё не применён. Нажмите «Найти».</span>}
+      {parsedNumber===null?<span id={searchErrorId} className="note" role="alert">Введите от 1 до 10 цифр номера (знак № в начале допускается).</span>:parsedNumber!==number&&<span className="note" role="status">Новый номер ещё не применён. Нажмите «Найти».</span>}
     </form>
     {staff&&<div className="card stack">
       <label className="stack">Ответственный
@@ -503,7 +511,7 @@ function SupportPagedListSession({staff,scope}:{staff:boolean;scope:string}){
       staff={staff} status={status} page={page} number={number} overdue={overdue}
       assignment={assignment} assigneeName={assigneeName} move={move} focusOnLoad={pageFocus} onFocused={()=>setPageFocus(false)}
       returnHref={returnHref} onReturnHandled={()=>setReturnHref(null)}
-      remember={href=>rememberSupportList(scope,{status,page,draft,number,overdue,href,...(staff?{assignment,assigneeName,assigneeDraft}:{})})}/>
+      remember={href=>rememberSupportList(scope,{status,page,draft:parsedNumber===null?number:draft,number,overdue,href,...(staff?{assignment,assigneeName,assigneeDraft}:{})})}/>
   </div>;
 }
 

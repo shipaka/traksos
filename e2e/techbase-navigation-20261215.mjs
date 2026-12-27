@@ -120,6 +120,28 @@ try{
    assert.equal(seen.length,new Set(seen).size,'manufacturer pages must not duplicate options');
    assert.deepEqual(new Set(seen),eligibleMakes,'all exact-card manufacturers must be reachable through the catalog');
    console.log(`PASS ${w}×${h}: all ${seen.length} makes reachable; catalog pages: ${seen.join(', ')}`);
+   if(w===1440){
+    await nav.getByRole('button',{name:'Каталог',exact:true}).click();
+    for(const label of ['Ford Trucks','F-LINE','Предохранители кабины и освещения','Схемы'])await (await systemChoice(p,label)).click();
+    const firstPage=(await status.innerText()).trim();
+    assert.match(firstPage,/^1 \/ [2-9][0-9]*$/);
+    const card=grid.getByRole('button').first();
+    const name=(await card.innerText()).trim();
+    const original=grid.getByRole('button',{name,exact:true});
+    await original.click();
+    const openReader=p.getByRole('region',{name:'Чтение выбранного материала'});
+    await openReader.getByRole('heading',{name,exact:true}).waitFor();
+    await next.click();
+    assert.match((await status.innerText()).trim(),/^2 \/ /);
+    assert.equal(await original.count(),0);
+    await openReader.getByRole('heading',{name,exact:true}).waitFor();
+    await openReader.getByRole('button',{name:'К списку раздела',exact:true}).click();
+    await original.waitFor();
+    assert.equal((await status.innerText()).trim(),firstPage);
+    await p.waitForFunction(el=>document.activeElement===el,await original.elementHandle());
+    console.log('PASS legacy TechBase return restores selected material page and focus',w,h);
+    await nav.getByRole('button',{name:'Каталог',exact:true}).click();
+   }
    for(const label of ['Isuzu','N series','Доочистка выхлопа','Блок управления DEF (DCU)','Датчик NOx №1','Диагностика'])await (await systemChoice(p,label)).click();
    await (await systemChoice(p,heading)).click();
    assert.deepEqual(await nav.getByRole('button').allTextContents(),['Каталог','Isuzu','N series','Доочистка выхлопа','Блок управления DEF (DCU)','Датчик NOx №1','Диагностика']);

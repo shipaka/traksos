@@ -654,6 +654,8 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
   const quotes:LivePart[]=safeSearch&&readyForSearch&&browsingResults&&(scoped?search.data?.oeMode:search.data?.archiveMode)
     ? (search.data.quotes??[]).filter((part:LivePart)=>!(contextVehicleId||contextualVehicle.data?.kind==='vehicle')||part.original===true):[];
   const found=items.length+quotes.length;
+  const pageOutsideResults=!!(safeSearch&&search.data&&!search.data.supplierFailed&&page>0&&search.data.page===page&&
+    Number.isInteger(search.data.limit)&&search.data.limit>0&&Number.isInteger(search.data.total)&&search.data.total>=0&&page*search.data.limit>=search.data.total);
   const checking=pending&&!supply.error;
   const retryPrices=!!offerIds&&(!!supply.error||uncertain);
   return (
@@ -794,7 +796,7 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
         </div>
       ) : !search.data ? <><Loading error={search.error} />
         {search.error&&<button className="btn ghost small" onClick={search.reload}>Повторить поиск</button>}</> : !found ? checking||retryPrices||search.data.supplierFailed?null: (
-        <div className="empty">{search.data.total>search.data.limit?'На этой странице предложений с ценой нет. Проверьте соседнюю страницу.':scoped?(search.data.total?'Для этой техники предложений с подтверждённой ценой пока нет.':'Для этой техники пока нет подтверждённых совпадений по запросу.'):'По запросу нет предложений с подтверждённой ценой.'}
+        <div className="empty">{pageOutsideResults?'Эта страница больше недоступна. Вернитесь к началу результатов.':search.data.total>search.data.limit?'На этой странице предложений с ценой нет. Проверьте соседнюю страницу.':scoped?(search.data.total?'Для этой техники предложений с подтверждённой ценой пока нет.':'Для этой техники пока нет подтверждённых совпадений по запросу.'):'По запросу нет предложений с подтверждённой ценой.'}
           {filtered?<button className="btn small" onClick={clearFilters}>Искать без фильтров</button>
             :term&&<p>Попробуйте одно слово, например «фонарь», или введите номер детали.</p>}
         </div>
@@ -852,10 +854,10 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
           {quotes.filter(x=>!x.original).map(p=><LivePartCard key={JSON.stringify([p.category,p.brand,p.article])} part={p} scoped={scoped}/>)}
         </div>
       )}
-      {safeSearch && search.data && search.data.total > search.data.limit && (
+      {safeSearch && search.data && (page>0||search.data.total > search.data.limit) && (
         <div className="between">
-          <button className="btn ghost small" disabled={page === 0} onClick={()=>{setPage(n=>Math.max(0,n-1));results.current?.scrollIntoView();}}>Назад</button>
-          <span className="note">Страница {page + 1} из {Math.ceil(search.data.total / search.data.limit)}</span>
+          <button className="btn ghost small" disabled={page === 0} onClick={()=>{setPage(n=>pageOutsideResults?0:Math.max(0,n-1));results.current?.scrollIntoView();}}>{pageOutsideResults?'К первой странице':'Назад'}</button>
+          <span className="note">{pageOutsideResults?'Страница больше недоступна':`Страница ${page+1} из ${Math.ceil(search.data.total/search.data.limit)}`}</span>
           <button className="btn ghost small" disabled={(page + 1) * search.data.limit >= search.data.total}
             onClick={()=>{setPage(n=>n+1);results.current?.scrollIntoView();}}>Дальше</button>
         </div>
