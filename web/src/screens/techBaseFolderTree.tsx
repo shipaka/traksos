@@ -101,6 +101,16 @@ function FolderTree({audience,session,documents,onCodes,materialStatus,materialR
  const [section,setSection]=useState<TechMaterialSection>('overview');
  const heading=useRef<HTMLHeadingElement>(null),wantFocus=useRef(false),returnLink=useRef<HTMLButtonElement>(null),returnTo=useRef<string|null>(null);
  const retrySource=useRef<HTMLButtonElement|null>(null);
+ const [structureRetrying,setStructureRetrying]=useState(false);
+ const structureRetrySource=useRef<HTMLButtonElement|null>(null);
+ useLayoutEffect(()=>{
+  const source=structureRetrySource.current;
+  if(tree.loading||!source)return;
+  structureRetrySource.current=null;
+  if(tree.data&&(document.activeElement===source||(!source.isConnected&&document.activeElement===document.body))){
+   heading.current?.focus({preventScroll:true});
+  }
+ },[tree.loading,tree.data]);
  const yearInput=useRef<HTMLInputElement>(null),yearErrorId=useId();
  const yearResetSource=useRef<HTMLButtonElement|null>(null);
  useLayoutEffect(()=>{
@@ -169,7 +179,14 @@ function FolderTree({audience,session,documents,onCodes,materialStatus,materialR
   <h3 ref={heading} tabIndex={-1}>{shown?'Карточка раздела':stages[trail.length]??'Материалы раздела'}</h3>
   <p className="note">Разделы существуют и без карточек. Название блока не подтверждает, что он установлен на каждой машине.</p>
   {tree.loading&&<p role="status">Загружаем структуру…</p>}
-  {tree.error&&<><p role="alert">{tree.error}</p><button type="button" className="btn ghost small" onClick={()=>void tree.reload()}>Повторить загрузку структуры</button></>}
+  {tree.error&&<p role="alert">{tree.error}</p>}
+  {(tree.error||structureRetrying)&&<button type="button" className="btn ghost small" aria-disabled={structureRetrying}
+   onClick={async e=>{
+    if(structureRetrying)return;
+    structureRetrySource.current=e.detail===0?e.currentTarget:null;
+    setStructureRetrying(true);
+    try{await tree.reload()}finally{setStructureRetrying(false)}
+   }}>{structureRetrying?'Структура загружается…':'Повторить загрузку структуры'}</button>}
   {data&&<>
    {model&&<label className="stack">Год выпуска для проверки применимости<input ref={yearInput} className="field" inputMode="numeric" maxLength={5} value={year}
      aria-invalid={invalidYear||undefined} aria-describedby={invalidYear?yearErrorId:undefined} onChange={e=>{setYear(e.currentTarget.value);setSelected(null);setPage(0)}}/></label>}

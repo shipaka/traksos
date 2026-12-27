@@ -801,8 +801,9 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
       ) : (
         <div className="shop-products">
           {quotes.filter(x=>x.original).map(p=><LivePartCard key={JSON.stringify([p.category,p.brand,p.article])} part={p} scoped={scoped}/>)}
-          {items.map((p: any) => (
-            <article key={p.id} className="card shop-result">
+          {items.map((p: any) => {
+            const availability=cartLineAvailability(p,Math.max(1,cart[p.id]??0));
+            return (<article key={p.id} className="card shop-result">
               <div className="shop-identity">
                 <button className="journey-zoom" type="button" aria-label={'Посмотреть фото · '+p.name}
                   aria-expanded={galleryProduct===p.id} onClick={()=>setGalleryProduct(x=>x===p.id?null:p.id)}>
@@ -837,7 +838,7 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
               <div className="shop-heading shop-buy">
                 <div>
                   <strong>{rub(p.price)}</strong>
-                  <div className={p.inStock?'shop-ready':'note'}>{p.inStock?'В наличии':p.leadDays?`Под заказ · от ${p.leadDays} дн.`:'Под заказ'}</div>
+                  <div className={availability==='в наличии'?'shop-ready':'note'}>{p.inStock?(availability==='в наличии'?'В наличии':availability):p.leadDays?`Под заказ · от ${p.leadDays} дн.`:'Под заказ'}</div>
                 </div>
                 {!cart[p.id]?<button className="btn small" aria-label={`Добавить: ${p.name}`} onClick={()=>add(p.id)}>В корзину</button>:
                   <div className="shop-step">
@@ -846,8 +847,8 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
                     <button aria-label={`Добавить: ${p.name}`} disabled={cart[p.id]>=99} onClick={()=>add(p.id)}>+</button>
                   </div>}
               </div>
-            </article>
-          ))}
+            </article>);
+          })}
           {quotes.filter(x=>!x.original).map(p=><LivePartCard key={JSON.stringify([p.category,p.brand,p.article])} part={p} scoped={scoped}/>)}
         </div>
       )}
