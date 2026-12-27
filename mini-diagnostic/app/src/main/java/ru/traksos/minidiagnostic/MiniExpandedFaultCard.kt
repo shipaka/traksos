@@ -86,8 +86,8 @@ internal fun MiniExpandedFaultCard(help:MiniFaultHelp,contextLine:String?=null,
                         MiniDownloadedRepairSupplement(downloadedKey,repair)
                         if(downloadedKey==null)MiniLinkedReferenceSearch(help.code)
                         image()
-                        MiniFaultSection("Источники и материалы"){
-                            Text(help.source?:"Точная заводская инструкция или схема для этого кода не подключена.",
+                        MiniFaultSection("Источник расшифровки"){
+                            Text(help.decodingSourceLabel,
                                 style=MaterialTheme.typography.bodySmall)
                         }
                         extra()
