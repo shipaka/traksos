@@ -193,9 +193,11 @@ try{
    assert.equal(originalCrumbs.length,8);
    const related=tree.getByRole('region',{name:'Связанный дверной узел'}).getByRole('link');
    assert.equal(await related.getAttribute('href'),'#/techbase/master/material/actros-cab-door-m3/r1');
+   const targetRead=p.waitForResponse(response=>new URL(response.url()).pathname==='/api/techbase/materials/actros-cab-door-m3/r1'&&response.status()===200);
    await related.click();
    await p.waitForURL('**/#/techbase/master/material/actros-cab-door-m3/r1');
-   await p.locator('main.techbase-page .techbase-document').waitFor();
+   await targetRead;
+   await p.locator('main.techbase-page > article.techbase-document').waitFor();
    assert.ok(reads.some(([a,s])=>a==='/api/techbase/materials/actros-cab-door-m3/r1'&&s===200));
    await p.goBack();
    await tree.waitFor();await tree.getByRole('figure').waitFor();
