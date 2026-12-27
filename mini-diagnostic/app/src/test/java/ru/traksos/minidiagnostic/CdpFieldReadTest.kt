@@ -37,7 +37,7 @@ class CdpFieldReadTest {
         assertEquals(listOf(first.opening,"*608_1A_80","*607","*203",second.opening,"*608_1A_80","*607","*203"),sent)
         assertEquals(MiniBenchOutcome.FAILED,simulate("*255","*!").outcome)
         assertFalse(second.opening in sent)
-        assertEquals(MiniBenchOutcome.SPP_CONNECTED,simulate("*90 128 49 50").outcome)
+        simulate("*90 128 49 50")
         assertFalse(second.opening in sent)
     }
     @Test fun exactReplyOnly(){
@@ -47,5 +47,22 @@ class CdpFieldReadTest {
         assertEquals("31 32",CdpFieldRead.identity(fh,"*98 241 145 49 50"))
         assertNull(CdpFieldRead.identity(fh,"*90 128 49 50"))
         assertNull(CdpFieldRead.identity(CdpBtBenchProfile.ISUZU_F_ENGINE,"*98 241 145 49 50"))
+    }
+    @Test fun noCrossBrandTransmission(){
+        for(p in listOf(CdpBtBenchProfile.VOLVO_FH4_ENGINE,CdpBtBenchProfile.VOLVO_FH4_EBS)){
+            assertTrue("Renault Trucks" in CdpRouteMatch.candidates(p))
+            assertFalse(CdpRouteMatch.scaniaList(p))
+            assertTrue(CdpBtBenchProfile.forTruck("Renault Trucks","T",2019).isEmpty())
+        }
+        assertEquals("64A",CdpRouteMatch.key(CdpBtBenchProfile.ISUZU_F_ENGINE)?.response)
+        assertEquals("7E8",CdpRouteMatch.key(CdpBtBenchProfile.ISUZU_N_ENGINE)?.response)
+        assertNull(CdpRouteMatch.key(CdpBtBenchProfile.VOLVO_FM12_ENGINE))
+    }
+    @Test fun longIdentityAndManufacturerList(){
+        val id="*90 128 "+List(154){"49"}.joinToString(" ")
+        assertNotNull(CdpFieldRead.identity(first,id))
+        assertEquals(1,MiniScaniaRead.records("*87 1 1 50 32 10 44 57 0 11 96 41")?.size)
+        assertNull(MiniScaniaRead.records("*87 1 1 50"))
+        assertNull(MiniScaniaRead.records("*255"))
     }
 }

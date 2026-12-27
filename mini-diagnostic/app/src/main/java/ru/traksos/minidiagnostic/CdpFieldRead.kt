@@ -25,7 +25,7 @@ internal object CdpFieldRead {
         }
         if(!reply.startsWith(prefix))return null
         val parts=reply.removePrefix(prefix).split(' ')
-        if(parts.size !in 1..128)return null
+        if(parts.size !in 1..1024)return null
         val bytes=parts.map { word ->
             val n=word.toIntOrNull() ?: return null
             if(n !in 0..255 || word!=n.toString())return null
@@ -46,6 +46,41 @@ internal object CdpFieldRead {
             failed("Обмен прерван. Проверьте связь с адаптером.")
         }
     }
+    // Experimental S-series read. Only an observed 5A 80 reply can reach this path.
+    private fun readList(p:CdpBtBenchProfile,ask:(String,Long)->String,event:(String)->Unit):MiniBenchResult {
+        require(CdpRouteMatch.scaniaList(p))
+        var records:List<String>?=null
+        var closed=false
+        var requested=false
+        try {
+            val status=Regex("[*]1 [0-9]{4}")
+            val ready=status.matches(ask("*203",5000L)) &&
+                (p==CdpBtBenchProfile.SCANIA_S_COORDINATOR || status.matches(ask("*203",5000L)))
+            if(ready){
+                event("FIELD_SCANIA_LIST_REQUEST")
+                requested=true
+                records=MiniScaniaRead.records(ask("*608_17_FF_FF",5000L))
+                event(if(records==null)"FIELD_LIST_UNRECOGNIZED" else "FIELD_LIST_RECEIVED")
+            }
+            closed=ask(p.closing,5000L)=="*1" && KnorrRead.idle{cmd->ask(cmd,5000L)}
+            if(closed)event("FIELD_CLOSE_OK")
+        }catch(e:Exception){
+            if(e is InterruptedException)Thread.currentThread().interrupt()
+        }
+        val codes=records
+        val complete=closed && codes!=null
+        val note=when{
+            !requested -> "Канал не подтвердил готовность. Ошибки не запрашивались."
+            codes==null -> "Список ошибок не получен или формат ответа отличается."
+            codes.isEmpty() && !closed -> "Пустой список не подтверждён."
+            codes.isEmpty() -> "Блок вернул пустой список."
+            else -> "Записей в формате Scania · "+codes.size+"\n"+codes.joinToString("\n")
+        }
+        return MiniBenchResult(if(complete)MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.FAILED,
+            "Пробное чтение Scania S · идентификация получена. "+note+
+                if(closed)"" else "\nЗавершение обмена не подтверждено.",
+            blocks=listOf(MiniScanBlock(p.name,p.title,codes.orEmpty(),complete,responded=true)))
+    }
     internal fun attempt(p:CdpBtBenchProfile,ask:(String,Long)->String,event:(String)->Unit):MiniBenchResult {
             require(supports(p))
             fun failed(note:String)=MiniBenchResult(MiniBenchOutcome.FAILED,note+" Ошибки не прочитаны.")
@@ -63,6 +98,8 @@ internal object CdpFieldRead {
                 else CdpReadObservation.exact(reply)
             val note=if(id!=null)"Получен ответ на запрос идентификации · "+id else state.label
             event(if(id!=null)"FIELD_ID_REPLY" else "FIELD_"+state.name)
+            if(id!=null && CdpRouteMatch.scaniaList(p) && ScaniaS6.hasIdentity(reply))
+                return readList(p,ask,event)
             if(id==null && state==CdpReadObservation.UNKNOWN)
                 return failed(note+". Сеанс остановлен, сохраните журнал.")
             if(ask(p.closing,5000L)!="*1" || !KnorrRead.idle { cmd->ask(cmd,5000L) })
