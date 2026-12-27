@@ -557,7 +557,7 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
   const clearFilters=()=>{selectCategory('all');setTechnical(emptyTechnical());setInStock(false);};
   useEffect(()=>setExpandedTechnical(null),[cat,technicalQuery]);
   const rawArticle = params.get('article') ?? '';
-  const article = /^[A-Za-z0-9][A-Za-z0-9 ._/-]{1,39}$/.test(rawArticle) ? rawArticle : '';
+  const article = /^[A-Za-z0-9][A-Za-z0-9 ._/+-]{1,39}$/.test(rawArticle) ? rawArticle : '';
   const example = params.get('example') === '1' && !!article;
   const diagnosticAllowed=!lab&&!scoped&&!example&&!technicalActive&&!inStock&&['all','trailer_ebs'].includes(cat);
   const diagnosticActive=diagnosticAllowed&&diagnosticOpen?.actor===me?.id&&diagnosticOpen?.token===getToken()&&!!diagnosticOpen&&!!c.data?.enabled;

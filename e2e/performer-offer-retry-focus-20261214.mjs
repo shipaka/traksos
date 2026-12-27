@@ -16,7 +16,7 @@ try{for(const role of cases)for(const [w,h,surface,motion] of [[1440,900,'pc','n
  const ctx=await b.newContext({viewport:{width:w,height:h},locale:'ru-RU',serviceWorkers:'block',reducedMotion:motion,...(surface==='pc'?{}:{isMobile:true,hasTouch:true,userAgent:surface==='mobile'?devices['Pixel 7'].userAgent:undefined})});
  const p=await ctx.newPage();p.setDefaultTimeout(7500);
  const items=entries(role);
- let stage='start', rows=items, ws;const reads=[],writes=[],errors=[];
+ let stage='start', rows=items, ws, availability='normal';const reads=[],writes=[],errors=[];
  let release;let gate=null;
  p.on('pageerror',e=>errors.push(String(e)));
  try{
@@ -28,10 +28,10 @@ try{for(const role of cases)for(const [w,h,surface,motion] of [[1440,900,'pc','n
    if(a==='/api/auth/realtime-ticket'&&q.method()==='POST')return j({ticket:'fixture-only'});
    if(q.method()!=='GET'){writes.push(a);return r.abort();}
    if(a==='/api/health')return j({ok:true,sandbox:true,buildRevision:buildRev});
-   const profile={kind:role,line_status:'online',verification:'approved',extras:{}};
+   const profile={kind:role,line_status:'online',verification:'approved',paused:availability==='paused',extras:{vacation:availability==='vacation'}};
    if(a==='/api/me')return j({id:'fixture-master',name:'Учебный мастер',roles:[role],performer:profile});
    if(a==='/api/performer/profile')return j(profile);
-   if(a==='/api/orders')return j([{id:'active-fixture',number:5151,status:'accepted',service:'electric',address:'Учебная активная работа'}]);
+   if(a==='/api/orders')return j(availability==='normal'?[{id:'active-fixture',number:5151,status:'accepted',service:'electric',address:'Учебная активная работа'}]:[]);
    if(a==='/api/performer/auctions'){const current=stage;reads.push(current);if(gate&&current==='pending')await gate;return current==='fail'?j({error:'fixture',message:'Учебная ошибка очереди'},503):j(rows);}
    if(a==='/api/performer/balance')return j({to_pay:0,cash_debt:0});
    if(a.startsWith('/api/'))return j([]);
@@ -99,6 +99,14 @@ try{for(const role of cases)for(const [w,h,surface,motion] of [[1440,900,'pc','n
   assert.deepEqual(await focus(),movedDuringRetry,'a completed retry must not steal focus');
   if(surface!=='mobile')assert.ok(await p.getByRole('status').filter({hasText:'Новых предложений пока нет.'}).isVisible());
   else assert.match(await p.locator('#work-mobile-incoming-results').innerText(),/Ничего не найдено/);
+  if(surface==='mobile')for(const [state,label] of [['paused','ПРИЁМ ЗАЯВОК НА ПАУЗЕ'],['vacation','В ОТПУСКЕ']]){
+   availability=state;stage='recover';rows=[];
+   await p.reload();
+   const empty=p.getByRole('region',{name:'Нет текущих работ'});
+   await empty.getByRole('heading',{name:'Новые заявки приостановлены'}).waitFor();
+   assert.ok(await empty.getByText(label,{exact:true}).isVisible());
+   assert.equal(await empty.getByText('Ожидаем подходящий вызов',{exact:true}).count(),0);
+  }
   assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
   console.log(JSON.stringify({role,w,h,surface,motion,reads,focusAfterFailure:true,focusAfterRetry:true,noSteal:true,empty:true,recovered:true,layout:await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)}));
  }catch(e){console.log('FAILSTATE',w,reads,errors,await p.locator('main').first().innerText().then(x=>x.slice(0,3200)).catch(()=>''));throw e;}finally{await ctx.close();}

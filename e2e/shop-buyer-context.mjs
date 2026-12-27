@@ -166,6 +166,21 @@ try {
    await car.selectOption('');
    await p.waitForFunction(()=>[...document.querySelectorAll('button')].some(b=>b.textContent==='Оформить заказ'&&!b.disabled));
    assert.ok(await submit.isEnabled());
+   // A compound exact article retains a literal plus on a URL-encoded link.
+   const compound='00-123+04', articleLink='/#/shop/parts?article='+encodeURIComponent(compound);
+   const scopedRequest=p.waitForRequest(req=>{
+     const url=new URL(req.url());
+     return url.pathname==='/api/shop/search'&&url.searchParams.get('q')===compound&&url.searchParams.get('vehicleId')===available;
+   });
+   await p.goto(origin+articleLink+'&vehicleId='+available);
+   await scopedRequest;
+   assert.equal(await p.getByRole('searchbox',{name:'Поиск запчастей по названию или артикулу'}).inputValue(),compound);
+   await p.getByText('✓ Подходит выбранной технике').waitFor();
+   const beforeExample=queries.length,beforeAvailability=availabilityReads.length;
+   await p.goto(origin+articleLink+'&example=1');
+   await p.getByRole('heading',{name:'Проверка поиска по артикулу'}).waitFor();
+   assert.equal(await p.locator('code').textContent(),compound);
+   assert.equal(queries.length,beforeExample);assert.equal(availabilityReads.length,beforeAvailability);
    assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
    console.log('PASS buyer context',w,h);
   }finally{await ctx.close();}

@@ -334,6 +334,8 @@ function MobilePerformerWork({p, personName, ratingLabel, active, awaiting, jobs
   onOfferDone:()=>void; balance:any; online:boolean; jobsError:string|null; offersError:string|null;
   jobsLoading:boolean; offersLoading:boolean; onJobsRetry:()=>void;}) {
   const first = active[0];
+  const intakeBlocked=p.extras?.vacation===true||p.paused===true;
+  const intakeLabel=p.extras?.vacation===true?'В ОТПУСКЕ':'ПРИЁМ ЗАЯВОК НА ПАУЗЕ';
   const [searchIntent,setSearchIntent] = useState<{scope:'incoming'|'mine'|'archive';count:number}>({scope:'mine',count:0});
   const workRoot=useRef<HTMLElement>(null);
   usePerformerOfferFocus(workRoot,!!offersError);
@@ -402,13 +404,13 @@ function MobilePerformerWork({p, personName, ratingLabel, active, awaiting, jobs
         {active.length > 1 && <span className="note">Других активных заявок: {active.length-1}</span>}
       </section>
       : !jobsError&&<section className="work-mobile-current work-mobile-empty card" aria-label="Нет текущих работ">
-          <span className="work-mobile-kicker">{online ? 'НА ЛИНИИ' : 'СЕЙЧАС НЕ НА ЛИНИИ'}</span>
+          <span className="work-mobile-kicker">{intakeBlocked ? intakeLabel : online ? 'НА ЛИНИИ' : 'СЕЙЧАС НЕ НА ЛИНИИ'}</span>
           <h2>{jobsLoading?'Проверяем текущие работы…':offersError?'Нет текущих работ':offersLoading?'Проверяем новые предложения…':
-            incoming.length?'Есть новые предложения':online?'Ожидаем подходящий вызов':'Включите доступность, когда готовы'}</h2>
+            incoming.length?'Есть новые предложения':intakeBlocked?'Новые заявки приостановлены':online?'Ожидаем подходящий вызов':'Включите доступность, когда готовы'}</h2>
           <p className="note">{offersError?'Список входящих не подтверждён. Повторите его загрузку выше.':
             offersLoading?'Статус входящих появится после ответа сервера.':
             incoming.length?'Откройте «Новые вызовы» и проверьте условия отклика.':
-            'Входящие предложения появятся здесь, когда их отправит сервер. Статус меняется выше.'}</p>
+            intakeBlocked?'Проверьте доступность выше, когда будете готовы снова принимать заявки.':'Входящие предложения появятся здесь, когда их отправит сервер. Статус меняется выше.'}</p>
         </section>}
     <WorkerNotices />
     <MobileWorkSearch jobs={jobs} incoming={incoming} intent={searchIntent} jobsError={jobsError} offersError={offersError} jobsLoading={jobsLoading} offersLoading={offersLoading}/>

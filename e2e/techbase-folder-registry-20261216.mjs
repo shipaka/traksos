@@ -137,6 +137,10 @@ try{
    const localCode=tree.getByRole('textbox',{name:'Код в выбранном блоке'});
    await localCode.fill('FFFFFFF');
    await tree.getByText('В выбранном блоке совпадений нет.',{exact:true}).waitFor();
+   await button('Сбросить код').press('Enter');
+   assert.equal(await localCode.inputValue(),'');
+   assert.ok(await localCode.evaluate(el=>document.activeElement===el),'keyboard clear restores local code field focus');
+   assert.equal(await button('Сбросить код').count(),0);
    await localCode.fill('40 f0 e3');
    const code=tree.getByRole('button',{name:/A16 40F0E3/});
    await code.waitFor();
