@@ -17,6 +17,7 @@ const mockApi=[
  "export const rub=n=>String(n)+' ₽';export const fmtTime=()=>'';export const onEvent=()=>()=>{};"
 ].join('\n');
 const mockUI=[
+  "export const useToast=()=>()=>{};",
  "import React from 'react';",
  "export function useMe(){const [id,setId]=React.useState(window.__ciActor);React.useEffect(()=>{const update=()=>setId(window.__ciActor);window.addEventListener('ci-actor-change',update);return ()=>window.removeEventListener('ci-actor-change',update)},[]);return {me:id?{id,name:id,roles:window.__ciRole==='admin'?['admin']:['client'],company_inn:null}:null,mode:window.__ciRole};}",
  "export function useLoad(fn,deps){const [data,setData]=React.useState(null),[error,setError]=React.useState(null);const f=React.useRef(fn);f.current=fn;const reload=async()=>{try{setData(await f.current());setError(null)}catch(e){setData(null);setError(String(e.message))}};React.useEffect(()=>{setData(null);void reload()},deps);return {data,error,reload};}",
