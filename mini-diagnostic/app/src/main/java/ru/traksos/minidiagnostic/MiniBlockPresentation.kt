@@ -154,6 +154,9 @@ private fun MiniScanBlock.scopedReference():String?{
 // Plain wording for the scoped Scania reference records. Only observations for the driver.
 // The original reference, applicability warnings and bytes remain in the technical disclosure.
 private fun miniDriverScania(scope:String,code:String):Pair<String,String>? {
+    MiniLocalCodes.scania(scope,code)?.let {
+        return it.meaning to "Сохраните код и название блока. Попросите мастера сверить номер ЭБУ и версию ПО."
+    }
     val light="На стоянке проверьте, какие огни включаются. Сообщите мастеру, с какой стороны есть проблема."
     val heat="Отметьте, меняются ли температура и обдув при обычной настройке климата. Передайте код мастеру."
     val brake="Проверьте предупреждения на панели. При нарушении торможения безопасно остановитесь и вызовите помощь. Передайте этот код специалисту по тормозам."

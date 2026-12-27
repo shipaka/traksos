@@ -83,8 +83,6 @@ internal fun MiniTechBaseDtcScreen(historySeed:MiniDtcHistorySeed?=null,onClose:
             scrollState=resultScroll.takeIf{choice==null}
         ){
             if(!historyCurrent)Text("Исходная запись больше не привязана к текущему доступу. Вернитесь в историю.")
-            else if(!online)Text("Нет сети. Краткие расшифровки доступны в офлайн-справочнике.")
-            else if(!active)Text("Для поиска по общей ТехБазе нужна действующая подписка мастера.")
             else if(choice!=null){
                 if(error.isNotEmpty())Text(error,color=MaterialTheme.colorScheme.error)
                 else if(detail?.id==choice?.id)detail?.let{MiniTechBaseMaterialDetails(it)}
@@ -109,6 +107,19 @@ internal fun MiniTechBaseDtcScreen(historySeed:MiniDtcHistorySeed?=null,onClose:
                     isError=!query.fmiInputValid(),
                     supportingText={if(!query.fmiInputValid())Text("FMI: от 0 до 31, до 2 цифр.")},
                     singleLine=true,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Number),modifier=Modifier.fillMaxWidth().testTag("traksos_mini_dtc_fmi"))
+                if(!query.bySpn)Text("Scania · укажите блок и номер, например COO 520 или EMS 4106.")
+                }
+                val local=remember(query){MiniLocalCodes.lookup(query)}
+                if(local!=null){
+                    Text("В телефоне · без фильтра по машине",style=MaterialTheme.typography.titleMedium)
+                    Text(local)
+                }else if(!query.bySpn && query.codeInputValid()){
+                    Text("В телефоне нет совпадения. Проверьте обозначение блока и код.")
+                }
+                if(!online)Text("Нет сети. Подробные карточки ТехБазы доступны при подключении.")
+                else if(!active)Text("Для поиска по общей ТехБазе нужна действующая подписка мастера.")
+                if(active){
+                if(historySeed==null){
                 FilterChip(query.filterVehicle,{change(query.copy(filterVehicle=!query.filterVehicle))},{Text("Уточнить по машине")})
                 if(query.filterVehicle){
                     Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
@@ -122,7 +133,7 @@ internal fun MiniTechBaseDtcScreen(historySeed:MiniDtcHistorySeed?=null,onClose:
                         keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Number),modifier=Modifier.fillMaxWidth())
                 }
                 }
-                Button(onClick={search(1)},enabled=query.valid(),modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).testTag("traksos_mini_dtc_submit")){Text("Найти")}
+                Button(onClick={search(1)},enabled=query.valid(),modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).testTag("traksos_mini_dtc_submit")){Text("Найти в ТехБазе")}
                 if(error.isNotEmpty())Text(error,color=MaterialTheme.colorScheme.error)
                 else if(requested!=null&&results==null)LinearProgressIndicator(Modifier.fillMaxWidth())
                 results?.let{found->
@@ -149,6 +160,7 @@ internal fun MiniTechBaseDtcScreen(historySeed:MiniDtcHistorySeed?=null,onClose:
                             OutlinedButton(onClick={search(page+1)},enabled=found.hasMore,modifier=Modifier.weight(1f)){Text("Далее")}
                         }
                     }
+                }
                 }
             }
         }
