@@ -45,12 +45,15 @@ internal object CdpJ1939Envelope {
         // In a dedicated group read, reject even normally valid base reads
         // and emissions probes at both the planner and the port boundary.
         if (groupOnly && (!includeParameters || extra==null || extra.shortProfile)) return null
+        val selectedInformation=extra==ExtraSnapshot.CALIBRATION || extra==ExtraSnapshot.READINESS ||
+            extra==ExtraSnapshot.OBD_FAULTS
+        val restrictBase=groupOnly || extra?.pairedSeries==true || selectedInformation
         val allowed = command == RESET_OR_CLOSE || command == route.initCommand ||
             CdpEmissionRead.entries.any {
-                ((!groupOnly && extra?.pairedSeries!=true) || it==CdpEmissionRead.DM1 || it==CdpEmissionRead.DM2) &&
+                (!restrictBase || it==CdpEmissionRead.DM1 || it==CdpEmissionRead.DM2) &&
                     (it!=CdpEmissionRead.DM2 || includeStored) && request(it)==command
             } || (includeParameters && (extra?.permits(command)==true ||
-                (!groupOnly && extra?.pairedSeries!=true && CdpJ1939ParameterRead.entries.any { it.command==command })))
+                (!restrictBase && CdpJ1939ParameterRead.entries.any { it.command==command })))
         return if (allowed) (command + "\r").toByteArray(Charsets.US_ASCII) else null
     }
 
