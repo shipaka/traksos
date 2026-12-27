@@ -508,6 +508,70 @@ def reveal_s6_engine():
     raise RuntimeError("Unable to reveal disabled first Scania block")
 
 
+def capture_identity_read_entries(output):
+    """Show the real SAE metadata actions without an adapter or vehicle I/O."""
+    launch()
+    wait_for("Подключение", "База ошибок", "Справочники", "Диагностика")
+    tap("Диагностика", exact=True)
+    wait_for("Фирменная диагностика", "Универсальная SAE J1939")
+    tap("Универсальная SAE J1939", exact=True)
+    wait_for("По марке и модели", "Без марки и модели")
+    tap("По марке и модели", exact=True)
+    wait_for("Выберите марку", "Поиск марки")
+    reveal("Scania", exact=True)
+    tap("Scania", exact=True)
+    wait_for("Модель / серия · Scania")
+    reveal("G-серия", exact=True)
+    tap("G-серия", exact=True)
+    reveal_guided_year("2011", True, click=True)
+    wait_for("Комплектация · G-серия / 2011")
+    reveal("G", exact=True)
+    tap("G", exact=True)
+    wait_for("Проверка машины", "Scania · G · 2011")
+
+    # Advanced tools only navigate to SYSTEM. No read is started, and this
+    # scenario never grants Bluetooth permission or presses a read action.
+    tap("Дополнительно", exact=True)
+    wait_for("Дополнительно", "Настройки подключения")
+    tap("Настройки подключения", exact=True)
+    wait_for("Настройки подключения", "Найти грузовик по модели")
+    tap("Настройки", exact=True)
+    reveal("Технический раздел", exact=True)
+    tap("Технический раздел", exact=True)
+    tap("Диагностика", exact=True)
+    reveal("Инструменты диагностики", exact=True)
+    tap("Инструменты диагностики", exact=True)
+    wait_for("Чтение через Autocom")
+    reveal("По блокам", exact=True)
+    tap("По блокам", exact=True)
+    wait_for("Выберите систему", "Двигатель")
+    tap("Двигатель", exact=True)
+    wait_for("Чтение через Autocom", "Сменить блок")
+    tap("Об ЭБУ", exact=True)
+    wait_for("Scania · G · 2011", "Сведения из ответов ЭБУ")
+
+    completed = []
+    entries = (
+        ("11m-sae-identity-disabled", "Идентификация ЭБУ J1939"),
+        ("11n-sae-calibration-disabled", "Калибровки ЭБУ · ID и CVN J1939"),
+        ("11o-sae-readiness-disabled", "Готовность диагностики J1939"),
+    )
+    for name, title in entries:
+        # Exact-action reveal requires an enabled control. Check readable
+        # bounds independently, including for a disabled button.
+        reveal_narrow_tile(title)
+        frame = hierarchy()
+        root, _ = frame
+        if exact_clickable_enabled(root, title) is not False:
+            raise RuntimeError(f"SAE metadata action must be disabled without an adapter: {title!r}")
+        completed.append(save(output, name, title, exact_labels=(title,),
+                              forbidden=("Отменить чтение",), reveal_contract=lambda: frame))
+
+    tap("Главная", exact=True)
+    wait_for("Подключение", "База ошибок")
+    return completed
+
+
 SAE_ROUTE_LABEL = "Scania · SAE J1939 отдельно"
 SAE_ROUTE_NOTE = ("Фирменное чтение и SAE J1939 независимы. Для SAE выберите только "
                   "подтверждённый по документации маршрут; фирменный профиль не переносится.")
@@ -1495,11 +1559,11 @@ def main():
                               "Техническая база и параметры", "Чтение через Autocom", "Группа параметров · ",
                               forbidden=("Демо", "ДЕМО", "деморежиме", "Записать демо")))
         tap("Об ЭБУ")
-        completed.append(save(output, "11j-identity", "Информация ЭБУ", "Справочный раздел"))
+        completed.append(save(output, "11j-identity", "Об ЭБУ", "Сведения из ответов ЭБУ"))
         tap("Сменить блок")
         completed.append(save(output, "11k-block-picker", "Выбор блока", "ABS / EBS"))
         tap("ABS / EBS")
-        completed.append(save(output, "11l-brakes", "ABS / EBS", "Информация ЭБУ", "Сменить блок"))
+        completed.append(save(output, "11l-brakes", "ABS / EBS", "Сведения из ответов ЭБУ", "Сменить блок"))
         tap("Сменить блок")
         wait_for("Выбор блока", "Двигатель")
         tap("Двигатель")
@@ -1513,6 +1577,7 @@ def main():
         wait_for("Группа параметров")
         tap("Главная")
         completed.append(save(output, "11g-resume", "Подключение", "Продолжить · Hyundai · HD78", "База ошибок", "Справочники"))
+        completed.extend(capture_identity_read_entries(output))
         # Narrow display and larger accessibility font. No attempt to claim
         # physical-phone or all-navigation-mode coverage from this emulator.
         adb("shell", "wm", "size", "960x1920")

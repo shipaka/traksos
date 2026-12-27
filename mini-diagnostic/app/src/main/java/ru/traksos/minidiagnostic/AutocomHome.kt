@@ -825,6 +825,7 @@ fun AutocomHome() {
     var liveVehicleAlias by remember { mutableStateOf("") }
     var liveSessionId by remember { mutableLongStateOf(0L) }
     var lastMode by remember { mutableStateOf("link") }
+    var lastExtra by remember { mutableStateOf<ExtraSnapshot?>(null) }
     var lastReport by remember { mutableStateOf("") }
     var btBenchReport by remember { mutableStateOf("") }
     var btBenchLastProfile by remember { mutableStateOf<CdpBtBenchProfile?>(null) }
@@ -1257,7 +1258,7 @@ fun AutocomHome() {
         lastReadAlias=vehicleAlias.trim()
         lastSelectedRead=selection
         lastReadBranch=miniSelectedAttemptBranch(mode,readBranch)
-        lastSelectedLiveSession=null;scan.clearDisplaySession()
+        lastSelectedLiveSession=null;lastExtra=null;scan.clearDisplaySession()
         if(selection!=null)lastGenericRead=false
         lastSelectedReport=""
         lastReadScope=when {
@@ -1322,6 +1323,7 @@ fun AutocomHome() {
             if(mode=="j1939pilot" && selection!=null)lastSelectedLiveSession=liveSessionId
         }
         lastMode = mode
+        lastExtra=extra.takeIf{mode=="j1939pilot" && includeParameters && selection!=null && !genericRead}
         lastGenericRead=genericRead
         if(mode!="link" && mode!="btBench" && !genericRead){lastReadBranch = miniSelectedAttemptBranch(mode,readBranch);lastSelectedRead = selection}
         if(mode=="btBench")btBenchReport="" else if(!genericRead)lastReport = ""
@@ -1969,6 +1971,11 @@ fun AutocomHome() {
                     if(extraMode==ExtraSnapshot.COMMON) Text("Один маршрут · 4 группы после DM1. Обороты, температуры, масло и питание по адресам ответивших блоков. Вход после замка не подтверждает зажигание.")
                     if(extraMode==ExtraSnapshot.POWER) Text("Один запрос VEP1 после чтения ошибок. Показания только от адресов из DM1. Положение ключа неизвестно. Для Actros MP3 с K-Line выберите отдельный снимок.")
                     if(extraMode==ExtraSnapshot.STANDARD) Text("АКБ и ЭБУ в В, моточасы, температура воздуха и давление. Только J1939. Для MP3 с K-Line выберите отдельный снимок Actros.")
+                    MiniIdentityReadEntry.forProfile(extraMode)?.let { entry ->
+                        Text(entry.purpose)
+                        Text(MiniIdentityReadEntry.scopeNote,style=MaterialTheme.typography.bodySmall)
+                    }
+                    if(extraMode==ExtraSnapshot.OBD_FAULTS)Text("После DM1 читаются отдельные списки: ожидающие, связанные с MIL, ранее связанные с MIL, все ожидающие и постоянные ошибки. Категории и адреса сохраняются отдельно. Неполный ответ не означает ноль ошибок; ожидающие и постоянные коды не помечаются как активные DM1.")
                     if(extraMode?.pairedSeries==true)Text("До 5 циклов: расход топлива и впуск последовательно, всего до 10 запросов, пауза между циклами 1 с. Только одинаковые устойчивые адреса из DM1. При отказе, изменении источников, обрыве или нехватке журнала цикл остановится. Не одновременно.")
                     Text("Разовый снимок выбранного профиля или серия до 5 чтений одной группы с паузой 1 с. Для серии выберите один подтверждённый маршрут.")
                     Row(verticalAlignment=Alignment.CenterVertically) {
@@ -3490,7 +3497,8 @@ fun AutocomHome() {
                 if(showBlockReader)selectedReadPanel()
                 MiniFunctionTiles(truck=kind==VehicleKind.TRUCK) { feature=it;step=MiniMobileStep.DETAIL }
             } else {
-                if(feature!=MiniDiagnosticFunction.PARAMETERS && feature!=MiniDiagnosticFunction.ERRORS) MiniFunctionStatus(feature)
+                if(feature!=MiniDiagnosticFunction.PARAMETERS && feature!=MiniDiagnosticFunction.ERRORS &&
+                    !(kind==VehicleKind.TRUCK && feature==MiniDiagnosticFunction.IDENTITY)) MiniFunctionStatus(feature)
                 when(feature){
                     MiniDiagnosticFunction.PARAMETERS -> {
                         OutlinedButton(onClick={modelWorkshopOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Техническая база и параметры")}
@@ -3522,6 +3530,58 @@ fun AutocomHome() {
                     }
                     MiniDiagnosticFunction.IDENTITY -> {
                         if(kind==VehicleKind.TRUCK){
+                            val identitySelection=MiniSelectedRead.truck(kind,maker,family,readYear,system)
+                            val available=MiniIdentityReadEntry.available(identitySelection)
+                            val ready=adapterKind==MiniAdapterKind.AUTOCOM && allowed() &&
+                                bluetoothHealth==MiniBluetoothHealth.READY && selectedAdapterReady()
+                            val entryEnabled=canSwitch && !scan.running && !manualPicker && !adapterPicker &&
+                                !usbProbeOpen && !j1939PilotConfirm && ownedLink.phase!=MiniSppPhase.CONNECTING
+                            val ownsResult=MiniIdentityReadEntry.ownsResult(identitySelection,lastSelectedRead,
+                                vehicleAlias,lastReadAlias,liveVehicle,liveVehicleAlias,lastMode,lastExtra,lastGenericRead,
+                                lastSelectedLiveSession,liveSessionId)
+                            if(ownsResult){
+                                OutlinedCard(Modifier.fillMaxWidth()){
+                                    Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+                                        Text(requireNotNull(MiniIdentityReadEntry.forProfile(lastExtra)).title,fontWeight=FontWeight.Bold)
+                                        if(busy){
+                                            Text(status)
+                                            LinearProgressIndicator(Modifier.fillMaxWidth())
+                                            OutlinedButton(onClick={cancelProbe()},modifier=Modifier.fillMaxWidth()){
+                                                Text("Отменить чтение")
+                                            }
+                                        }else if(lastSelectedReport.isNotBlank()){
+                                            Text("Результат последней попытки · не активное соединение",style=MaterialTheme.typography.bodySmall)
+                                            DiagnosticReportText(lastSelectedReport)
+                                        }
+                                    }
+                                }
+                            }
+                            Text("Сведения из ответов ЭБУ",fontWeight=FontWeight.Bold)
+                            Text(MiniIdentityReadEntry.scopeNote,style=MaterialTheme.typography.bodySmall)
+                            if(identitySelection==null){
+                                Text("Для чтения укажите модель и год грузовика.")
+                                OutlinedButton(onClick={yearPicker=true},enabled=entryEnabled&&family!=null){Text("Выбрать год")}
+                                if(yearPicker)MiniSelectionDialog("Год выпуска",TruckReadChoice.years,readYear,{it.toString()},
+                                    onSelect={readYear=it;yearPicker=false},onClose={yearPicker=false})
+                            }else if(!available){
+                                Text("Для этой комплектации маршрут SAE J1939 не подтверждён. Доступны справочный профиль и поиск ЭБУ по артикулу.")
+                            }else{
+                                for(entry in MiniIdentityReadEntry.entries){
+                                    OutlinedButton(onClick={
+                                        val choice=manualRead ?: return@OutlinedButton
+                                        if(!MiniIdentityReadEntry.available(identitySelection))return@OutlinedButton
+                                        openSelectedNetwork(identitySelection,choice,entry.profile)
+                                        includeStoredPilot=false
+                                    },enabled=entryEnabled&&ready&&manualRead!=null,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+                                        Text(entry.title)
+                                    }
+                                    Text(entry.purpose,style=MaterialTheme.typography.bodySmall)
+                                }
+                                if(!ready){
+                                    Text("Для чтения выберите сопряжённый Autocom и разрешите Bluetooth.")
+                                    OutlinedButton(onClick={connectionDetails=true},enabled=entryEnabled){Text("Подключение адаптера")}
+                                }
+                            }
                             OutlinedButton(onClick={profileOpen=true},modifier=Modifier.fillMaxWidth()){Text("Справочный профиль ЭБУ")}
                         }
                         OutlinedButton(onClick={partCatalogOpen=true},modifier=Modifier.fillMaxWidth()){Text("Найти ЭБУ по артикулу")}
