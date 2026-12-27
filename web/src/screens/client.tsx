@@ -1807,7 +1807,14 @@ function GarageForAccount({focusVehicleId,userId}:{
   },[multipleTrucks,insuranceReading,garageServices.loading,garageServices.data,garageServices.error]);
   const normalized = (value: unknown) => String(value ?? '').toLocaleLowerCase('ru-RU').replace(/[\s-]+/g, '');
   const query = normalized(vehicleQuery);
-  const visibleTrucks = trucks.filter(v => !query || normalized([v.brand, v.model, v.year, v.plate, v.trailer_plate].join(' ')).includes(query));
+  const matchesTruck=(v:any,q:string)=>!q||normalized([v.brand,v.model,v.year,v.plate,v.trailer_plate].join(' ')).includes(q);
+  const visibleTrucks=trucks.filter(v=>matchesTruck(v,query));
+  function changeVehicleQuery(value:string){
+    const next=normalized(value);
+    const active=visibleTrucks.find(v=>(trucks.length===1&&!unavailableTruck)||v.id===expandedVehicleId);
+    if(active&&!matchesTruck(active,next)&&detailsExitGuard.current?.()===false)return;
+    setVehicleQuery(value);
+  }
   const validPlates=form.plate.length<=15&&form.trailerPlate.length<=15;
   const validCreateVin=!form.vin.trim()||/^[A-HJ-NPR-Z0-9]{17}$/.test(form.vin.trim().toUpperCase());
   const scrollToSection = (id:string,keyboard:boolean,block:ScrollLogicalPosition='start') => {
@@ -1940,7 +1947,7 @@ function GarageForAccount({focusVehicleId,userId}:{
       </section>}
       {list.data && trucks.length > 0 && <section className="card flat stack" aria-label="Поиск транспорта">
         <label className="stack" style={{gap:4}}><span className="label">Найти машину</span>
-          <input ref={garageSearch} className="field" type="search" value={vehicleQuery} onChange={e=>setVehicleQuery(e.target.value)} placeholder="Марка, модель, год или госномер" />
+          <input ref={garageSearch} className="field" type="search" value={vehicleQuery} onChange={e=>changeVehicleQuery(e.target.value)} placeholder="Марка, модель, год или госномер" />
         </label>
         <div className="row" style={{flexWrap:'wrap',gap:8}}>
           {!isDriver && <button type="button" className="btn ghost small" onClick={e=>scrollToSection('garage-add-form',e.detail===0)}>Добавить машину</button>}
@@ -2000,7 +2007,7 @@ function GarageForAccount({focusVehicleId,userId}:{
             <a className="btn ghost small" href={`#/shop/history/${v.id}`}>История покупок</a>
           </div>
           {!isDriver&&detailsReceipt?.id===v.id&&<p role="status">{detailsReceipt.text}</p>}
-          <VehicleExtendedDetails vehicle={v} isDriver={isDriver} exitGuard={collapsible?detailsExitGuard:undefined} initialOpen={focusVehicleId===v.id&&new URLSearchParams(location.hash.split('?')[1]??'').get('section')==='details'} onSaved={receipt=>{setDetailsReceipt(receipt?{id:v.id,text:receipt}:null);void list.reload();}} />
+          <VehicleExtendedDetails vehicle={v} isDriver={isDriver} exitGuard={detailsExitGuard} initialOpen={focusVehicleId===v.id&&new URLSearchParams(location.hash.split('?')[1]??'').get('section')==='details'} onSaved={receipt=>{setDetailsReceipt(receipt?{id:v.id,text:receipt}:null);void list.reload();}} />
           <VehicleServiceApplication vehicleId={v.id} onCreated={() => setServiceHistoryVersion(v => v + 1)} />
           <VehicleServiceHistory id={v.id} isDriver={isDriver} garageChecking={list.loading} refreshVersion={serviceHistoryVersion} hideActivePreview={multipleTrucks&&!garageServices.error&&!garageServices.loading} />
           <VehicleHistory id={v.id} initialOpen={focusVehicleId===v.id} />

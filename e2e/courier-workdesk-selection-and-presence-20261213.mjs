@@ -14,7 +14,7 @@ async function run(width,height,phone=false){
  const p=await ctx.newPage();p.setDefaultTimeout(7500);
  let rows=[A,B,C],presenceFail=true,holdPresence=null,presenceReadStarted=false,holdJobs=null;
  const waitFor=async test=>{for(let i=0;i<100&&!test();i++)await new Promise(r=>setTimeout(r,25));assert.ok(test());};
- const errors=[],writes=[],sockets=[],reads=[],metrics={width,height,phone,wide};
+ const errors=[],writes=[],presenceWrites=[],sockets=[],reads=[],metrics={width,height,phone,wide};
  try{
  p.on('pageerror',e=>errors.push(String(e)));
  await ctx.addInitScript(()=>{localStorage.setItem('traksos.cookie','1');localStorage.setItem('traksos.mode','courier');localStorage.setItem('traksos.token','fixture-courier-workdesk-only');});
@@ -22,6 +22,7 @@ async function run(width,height,phone=false){
  await ctx.route('**/*',async r=>{
   const q=r.request(),u=new URL(q.url()),a=u.pathname;if(u.origin!==base)return r.abort(); const ok=json=>r.fulfill({json});
   if(q.method()==='POST'&&a==='/api/auth/realtime-ticket')return ok({ticket:'fixture-only'});
+  if(q.method()==='PUT'&&a==='/api/courier/presence'){presenceWrites.push(q.postDataJSON());return ok({});}
   if(q.method()!=='GET'){writes.push(a);return r.abort();}
   if(a==='/api/health')return ok({ok:true,sandbox:true,buildRevision:rev});
   if(a==='/api/me')return ok({id:'qa-courier',name:'Учебный курьер',roles:['courier']});
@@ -49,6 +50,21 @@ async function run(width,height,phone=false){
  await p.waitForFunction(()=>document.querySelector('main [role=switch]')?.getAttribute('aria-checked')==='true');
  await p.waitForFunction(()=>document.activeElement?.getAttribute('role')==='switch');
  metrics.presenceFocus=await focus();
+ if(width===390){
+   let release;
+   presenceReadStarted=false;
+   holdPresence=new Promise(r=>{release=r;});
+   await sw.click();
+   await waitFor(()=>presenceReadStarted);
+   assert.deepEqual(presenceWrites,[{online:false}]);
+   assert.equal(await p.locator('.toast').filter({hasText:'Вы не на линии'}).count(),0);
+   assert.ok(await sw.isDisabled());
+   assert.match(await sw.innerText(),/Сверяем статус…/);
+   release();holdPresence=null;
+   await p.waitForFunction(()=>{const e=document.querySelector('main [role=switch]');return e?.getAttribute('aria-checked')==='true'&&!e.disabled&&e.textContent.includes('На линии');});
+   assert.equal(await p.locator('.toast').filter({hasText:'Вы не на линии'}).count(),0);
+   console.log('PASS courier presence only displays reconciled result');
+ }
  const counters=section.locator(wide?'.courier-pc-stats':'.courier-overview');
  await counters.getByText('6',{exact:true}).waitFor();
  const cards=counters.locator('a');
@@ -121,6 +137,7 @@ async function run(width,height,phone=false){
    await retry.waitFor();await retry.focus();
    await p.keyboard.press('Enter');await retry.waitFor();assert.equal(await retry.evaluate(e=>document.activeElement===e),true);
    let release;
+   presenceReadStarted=false;
    holdPresence=new Promise(r=>{release=r;});
    await p.keyboard.press('Enter');await waitFor(()=>presenceReadStarted);
    const other=wide?section.getByRole('link',{name:'Продолжить доставку',exact:true}):section.getByRole('link',{name:/Другие доставки/});
@@ -132,7 +149,7 @@ async function run(width,height,phone=false){
   await section.getByRole('link',{name:'Поддержка по этой доставке',exact:true}).press('Enter');
   await p.waitForURL(base+'/#/support/new?delivery='+encodeURIComponent(C.id));
  }
- assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
+ assert.deepEqual(writes,[]);assert.deepEqual(presenceWrites,width===390?[{online:false}]:[]);assert.deepEqual(errors,[]);
  res.push({...metrics,writes,reads,errors});console.log(JSON.stringify({...metrics,writes,errors}));
  }catch(e){console.error(JSON.stringify({...metrics,writes,reads,errors,e:String(e),body:(await p.locator('body').innerText()).slice(0,2800)}));throw e;}
  finally{await ctx.close();}

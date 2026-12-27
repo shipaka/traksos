@@ -92,8 +92,7 @@ function CourierStatusSwitch(){
       if(writeLock.current||!p.data||p.error)return;
       writeLock.current=true;setReconciling(true);
       try{
-        await run(()=>put('/api/courier/presence',{online:!p.data?.online}),
-          p.data.online?'Вы не на линии':'Вы на линии');
+        await run(()=>put('/api/courier/presence',{online:!p.data?.online}),null);
         // Even a lost PUT response may have changed the server state.
         await p.reload();
       }finally{writeLock.current=false;setReconciling(false);}
