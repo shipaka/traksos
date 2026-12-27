@@ -14,6 +14,9 @@ import {readMaterialParameters,readMaterialPneumaticPorts,readMaterialStructure,
 import {TechMaterialFigure,validIllustratedMaterial} from './techMaterialFigure.tsx';
 
 type Audience='driver'|'master';
+const isFamilyIdentity=(structure:TechMaterialStructure|null,figure:Parameters<typeof TechMaterialFigure>[0]['material'])=>
+  !figure.placementSketch&&structure?.coverage.location==='unconfirmed'&&structure.coverage.diagram==='functional'&&
+  ['gaz-valdai-family-identity','dongfeng-family-identity','jac-family-identity','faw-family-identity'].includes(structure.block.id);
 const hasApprovedIsuzuReference=(m:{id:string;version:string;audience:Audience})=>
  m.id==='isuzu-n-4hk1-nox-v1403'&&m.version==='r1'&&m.audience==='master';
 type Material={id:string;version:string;audience:Audience;title:string;system:string;warning:string;
@@ -74,7 +77,7 @@ export function TechMaterialVersion({id,version,audience,embedded=false,section=
         <p className="note">{d.modelYearFrom||d.modelYearTo?'Годы: '+(d.modelYearFrom??'не указан')+' — '+(d.modelYearTo??'не указан'):'Точный год источником не подтверждён'} · Версия {d.version}</p>
         {embedded?<MaterialSections key={d.id+'/'+d.version} material={d} figure={d.illustratedMaterial} requested={section} onSectionChange={onSectionChange} onRelatedMaterialOpen={onRelatedMaterialOpen}/>:
           <><p>{d.warning}</p>
-            <TechMaterialFigure material={d.illustratedMaterial} zoomApprovedReference={hasApprovedIsuzuReference(d)}/>
+            <TechMaterialFigure material={d.illustratedMaterial} zoomApprovedReference={hasApprovedIsuzuReference(d)} familyIdentity={isFamilyIdentity(readMaterialStructure(d.materialStructure,d.version),d.illustratedMaterial)}/>
             <MaterialParameters rows={readMaterialParameters(d.materialParameters,d.version)}/>
             <MaterialPneumaticPorts rows={readMaterialPneumaticPorts(d.materialPneumaticPorts,d.version)}/>
             <RelatedCodes key={JSON.stringify([me?.id,d.audience,d.id,d.version])} material={d}/></>}
@@ -849,10 +852,11 @@ function MaterialSections({material,figure,requested,onSectionChange,onRelatedMa
   const parametersAvailable=rows.length>0||ports.length>0;
   const locationAvailable=!!figure.notes?.placement&&structure?.coverage.location!=='unconfirmed';
   const indicatorGuide=isMaz5440SBrakePanel(figure.placementSketch);
+  const familyIdentity=isFamilyIdentity(structure,figure);
   const choices=[
     ['overview','Обзор',true],
     ['location','Расположение',locationAvailable],
-    ['diagram',indicatorGuide?'Памятка':'Схема',true],
+    ['diagram',familyIdentity?'Идентификация':indicatorGuide?'Памятка':'Схема',true],
     ['parameters','Параметры',parametersAvailable],
     ['codes','Коды',true],
   ] as const;
@@ -875,8 +879,8 @@ function MaterialSections({material,figure,requested,onSectionChange,onRelatedMa
       {figure.notes&&<><p>{figure.notes.purpose}</p><p>{figure.notes.checks}</p></>}
     </section>}
     {section==='location'&&figure.notes&&<section aria-label="Расположение узла"><p>{figure.notes.placement}</p></section>}
-    {section==='diagram'&&<>{indicatorGuide?<p className="note">Справочная нумерация индикаторов и клавиш, не схема проводки или расположения на плате.</p>:structure?.coverage.diagram==='functional'&&<p className="note">Функциональная карта. Трасса и распиновка не подтверждены.</p>}
-      <TechMaterialFigure material={figure} zoomApprovedReference={hasApprovedIsuzuReference(material)}/></>}
+    {section==='diagram'&&<>{familyIdentity?<p className="note">Справка для выбора семейства. Не заводская схема.</p>:indicatorGuide?<p className="note">Справочная нумерация индикаторов и клавиш, не схема проводки или расположения на плате.</p>:structure?.coverage.diagram==='functional'&&<p className="note">Функциональная карта. Трасса и распиновка не подтверждены.</p>}
+      <TechMaterialFigure material={figure} zoomApprovedReference={hasApprovedIsuzuReference(material)} familyIdentity={familyIdentity}/></>}
     {section==='parameters'&&<><MaterialParameters rows={rows}/><MaterialPneumaticPorts rows={ports}/></>}
     {section==='codes'&&<ReadRelatedCodes material={material} onOpen={onRelatedMaterialOpen}/>}
   </div>;

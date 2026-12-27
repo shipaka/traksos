@@ -216,6 +216,17 @@ try{
    await localCode.fill('31f0e2');
    await tree.getByRole('button',{name:/ITH 31F0E2/}).waitFor();
    assert.equal(await tree.getByRole('button',{name:/HVAC 31F0E2/}).count(),0);
+   await follow(['Структура','Грузовики','ГАЗ','Валдай 8','Обслуживание и эксплуатация','Общие процедуры','Материалы блока','Проверки и ремонт']);
+   await button('Валдай 8 · выбор семейства').click();
+   await tree.getByText('Справка для выбора семейства. Не подтверждает год выпуска, VIN-применимость или совместимость запчастей и диагностики. Только грузовые исполнения.',{exact:true}).waitFor();
+   assert.ok(await tree.getByRole('button',{name:'Расположение',exact:true}).isDisabled());
+   assert.ok(await tree.getByRole('button',{name:'Параметры',exact:true}).isDisabled());
+   assert.equal(await tree.getByRole('button',{name:'Схема',exact:true}).count(),0);
+   await tree.getByRole('button',{name:'Идентификация',exact:true}).click();
+   await tree.getByText('Карта идентификации',{exact:true}).waitFor();
+   await tree.getByRole('list',{name:'Шаги идентификации'}).waitFor();
+   assert.equal(await tree.getByText('Схема связи',{exact:true}).count(),0);
+   console.log('PASS',width,'family identity label rather than wiring diagram (embedded)');
    await p.getByRole('navigation',{name:'Разделы ТехБазы'}).getByRole('button',{name:'Коды',exact:true}).click();
    const dtc=p.getByRole('region',{name:'Коды неисправностей'});
    const lastSearch=()=>reads.filter(([a])=>a==='/api/techbase/dtc').at(-1)?.[2];
@@ -279,6 +290,17 @@ try{
    assert.equal(await dtc.getByText('OEM · QA-FORD · QA-C',{exact:true}).count(),1);
    assert.equal(await dtc.locator('a[href^="https://example.invalid"]').count(),0);
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1));
+   const standalone=await c.newPage();standalone.on('pageerror',e=>errors.push(e.message));standalone.setDefaultTimeout(8000);
+   try{
+    const identityRead=standalone.waitForResponse(response=>new URL(response.url()).pathname==='/api/techbase/materials/gaz-valdai-8-identity/r1'&&response.status()===200);
+    await standalone.goto(base+'/#/techbase/master/material/gaz-valdai-8-identity/r1');
+    await identityRead;
+    const identityDocument=standalone.locator('main.techbase-page > article.techbase-document');
+    await identityDocument.getByText('Карта идентификации',{exact:true}).waitFor();
+    await identityDocument.getByRole('list',{name:'Шаги идентификации'}).waitFor();
+    assert.equal(await identityDocument.getByText('Схема связи',{exact:true}).count(),0);
+    console.log('PASS',width,'family identity label rather than wiring diagram (standalone)');
+   }finally{await standalone.close();}
    await p.evaluate(()=>window.dispatchEvent(new Event('traksos-auth-session-change')));
    await tree.waitFor({state:'detached'});
    assert.deepEqual(errors,[]);
