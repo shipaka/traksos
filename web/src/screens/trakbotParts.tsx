@@ -7,6 +7,7 @@ type Part={article:string;manufacturer:string;title:string;make:string;model:str
 type Lookup={status:'match'|'clarify'|'not_found';message:string;items:Part[]};
 type Input={query:string;make:string;model:string;year:string};
 const empty:Input={query:'',make:'',model:'',year:''};
+const yearFormatError='Укажите год выпуска четырьмя цифрами (1980–2100) или оставьте поле пустым.';
 export type PartVehicleContext={make:string;model:string;year:string;searchCatalog?:(query:string)=>void};
 const authEvents=['traksos-auth-session-change','traksos-auth-external-change','traksos-auth-expired'];
 const articlePattern=/^[A-Za-z0-9][A-Za-z0-9 ._/-]{1,39}$/;
@@ -78,6 +79,7 @@ function TrakBotPartsLookup({id,onNavigate,vehicle,keepFocusVisible=false}:{id:s
   const [busy,setBusy]=useState(false);
   const active=useRef<AbortController|null>(null);
   const queryInput=useRef<HTMLInputElement>(null);
+  const yearInput=useRef<HTMLInputElement>(null);
   const errorId=useId();
   const cancel=()=>{
     const request=active.current;
@@ -114,7 +116,7 @@ function TrakBotPartsLookup({id,onNavigate,vehicle,keepFocusVisible=false}:{id:s
     }
     if(vehicle?.searchCatalog){vehicle.searchCatalog(query);return;}
     const modelYear=year?Number(year):undefined;
-    if(modelYear!==undefined&&(!/^\d{4}$/.test(year)||modelYear<1980||modelYear>2100)){setError('Укажите год выпуска четырьмя цифрами (1980–2100) или оставьте поле пустым.');return;}
+    if(modelYear!==undefined&&(!/^\d{4}$/.test(year)||modelYear<1980||modelYear>2100)){setError(yearFormatError);if(yearInput.current){yearInput.current.closest('details')?.setAttribute('open','');yearInput.current.focus();}return;}
     const controller=new AbortController(),epoch=getSessionEpoch();
     active.current=controller;setResult(null);setError('');setBusy(true);
     const current=()=>active.current===controller&&!controller.signal.aborted&&getSessionEpoch()===epoch;
@@ -138,7 +140,7 @@ function TrakBotPartsLookup({id,onNavigate,vehicle,keepFocusVisible=false}:{id:s
     <form className="stack" aria-label="Найти запчасть по справочнику" onSubmit={submit}>
       <label className="stack">Название детали или артикул
         <input ref={queryInput} className="field" maxLength={120} value={input.query} autoComplete="off"
-          aria-describedby={error?errorId:undefined} onChange={event=>change('query',event.target.value)}/>
+          aria-describedby={error&&error!==yearFormatError?errorId:undefined} onChange={event=>change('query',event.target.value)}/>
       </label>
       {!vehicle?.searchCatalog&&<details>
         <summary>Уточнить машину (необязательно)</summary>
@@ -147,8 +149,9 @@ function TrakBotPartsLookup({id,onNavigate,vehicle,keepFocusVisible=false}:{id:s
             autoComplete="off" value={input.make} onChange={event=>change('make',event.target.value)}/></label>
           <label className="stack">Модель машины для подбора<input className="field" maxLength={60}
             autoComplete="off" value={input.model} onChange={event=>change('model',event.target.value)}/></label>
-          <label className="stack">Год машины для подбора<input className="field" inputMode="numeric" maxLength={4}
-            autoComplete="off" value={input.year} onChange={event=>change('year',event.target.value.replace(/\D/g,'').slice(0,4))}/></label>
+          <label className="stack">Год машины для подбора<input ref={yearInput} className="field" inputMode="numeric"
+            autoComplete="off" value={input.year} aria-invalid={error===yearFormatError||undefined}
+            aria-describedby={error===yearFormatError?errorId:undefined} onChange={event=>change('year',event.target.value)}/></label>
         </div>
       </details>}
       <button className="btn small" type="submit" disabled={busy}>Найти запчасть</button>

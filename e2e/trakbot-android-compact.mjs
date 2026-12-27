@@ -232,6 +232,31 @@ try {
       await parts.click();
       const lookup=dialog.getByRole('textbox',{name:'Название детали или артикул'});
       await lookup.waitFor({state:'visible'});
+      const partRequests=[];
+      await page.route('**/api/trakbot/parts/lookup', route=>{
+        partRequests.push(route.request().postDataJSON());
+        return route.fulfill({status:200,json:{status:'not_found',message:'Учебный результат подбора',items:[]}});
+      });
+      await dialog.getByText('Уточнить машину (необязательно)',{exact:true}).click();
+      await lookup.fill('фильтр');
+      const yearInput=dialog.getByRole('textbox',{name:'Год машины для подбора'});
+      const submitParts=dialog.getByRole('button',{name:'Найти запчасть',exact:true});
+      for(const invalid of ['20240','2024x','2024 9']){
+        await yearInput.fill('');await yearInput.focus();await page.keyboard.insertText(invalid);
+        assert(await yearInput.inputValue()===invalid,'Pasted year may not be silently corrected');
+        await submitParts.click();
+        const yearError=dialog.getByRole('alert').getByText('Укажите год выпуска четырьмя цифрами (1980–2100) или оставьте поле пустым.',{exact:true});
+        await yearError.waitFor();
+        assert(await yearInput.getAttribute('aria-invalid')==='true'&&
+          await yearInput.getAttribute('aria-describedby')===await yearError.getAttribute('id')&&
+          await yearInput.evaluate(el=>document.activeElement===el),'Invalid year should identify and focus its field');
+        assert(partRequests.length===0,'Invalid pasted year must not call parts lookup');
+      }
+      await yearInput.fill('2024');
+      await submitParts.click();
+      await dialog.getByText('Учебный результат подбора',{exact:true}).waitFor();
+      assert(partRequests.length===1&&partRequests[0].year===2024,'Corrected year should be sent exactly once');
+      console.log('PASS TrakBot manual year rejects pasted invalid data',width,height);
       await lookup.press('Escape');
       await parts.waitFor({state:'visible',timeout:5000});
       assert(await lookup.count()===0,'optional parts lookup must close without replacing the chat');
