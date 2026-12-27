@@ -5,7 +5,7 @@ import { TechMaterialFigure,validIllustratedMaterial,type IllustratedMaterial } 
 import { TechBaseDtc } from './techBaseDtc.tsx';
 import { techMaterialPath } from './techMaterialVersion.tsx';
 import {catalogYearGroup,catalogModelMatches,materialSearchMatches,type TechScope,type MaterialDiagnosticKey} from './techBaseSearchPresentation20261209.ts';
-import type {TechMaterialStructure} from './techMaterialStructure20261215.ts';
+import {readMaterialStructure,type TechMaterialStructure} from './techMaterialStructure20261215.ts';
 import {hasExactTechMaterial,TechBaseNavigator,type TechReaderPosition} from './techBaseNavigator20261215.tsx';
 import {useTechBaseRecent} from './techBaseRecent.ts';
 import {relatedTruckComponents} from './techBaseRelatedComponents20261214.ts';
@@ -26,6 +26,15 @@ type TechDoc = {
   materialDiagnosticKey?:MaterialDiagnosticKey;
 };
 type Payload = { audiences: Audience[]; documents: TechDoc[] };
+// Explicit identity-search aliases only; generic catalog aliases may contain diagnostic code labels.
+function familyIdentityAliases(d:TechDoc):readonly string[]{
+  if(d.kind!=='truck'||d.audience!=='master'||d.applicability!=='model'||d.models.length!==1||d.catalogOnly||d.illustratedRef?.id!==d.id)return [];
+  const s=readMaterialStructure(d.materialStructure,d.illustratedRef?.version);
+  return s?.coverage.location==='unconfirmed'&&s.coverage.diagram==='functional'&&
+    ['gaz-valdai-family-identity','dongfeng-family-identity','jac-family-identity','faw-family-identity'].includes(s.block.id)
+    ? d.catalogSearchAliases??[]:[];
+}
+const exactIdentityAlias=(value:string)=>value.trim().toLowerCase().replace(/\s+/g,' ');
 type GarageVehicle = { id:string; brand:string; model?:string|null; year?:number|null; plate?:string|null };
 const KIND_LABELS = { all:'Все типы', truck:'Грузовики', trailer:'Прицепы', component:'Узлы и агрегаты' };
 const TYPE_LABELS: Record<string,string> = { operation:'Эксплуатация',maintenance:'ТО',diagnostics:'Диагностика',wiring:'Схемы',parts:'Запчасти',service:'Ремонт' };
@@ -243,9 +252,10 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
   const makes = [...new Set((payload?.documents??[]).filter(d=>kind==='all'||d.kind===kind)
     .map(d=>d.vehicleMake||d.componentMake||'').filter(Boolean))].sort();
   const canonicalMake = makes.find(m=>makeKey(m)===makeKey(selectedMake))||selectedMake;
+  const manualFamilySearch=isMaster&&!chosen&&!!selectedMake;
   const models = [...new Set((payload?.documents??[]).filter(d=>
     (kind==='all'||kind===d.kind)&&(!selectedMake||makeKey(d.vehicleMake||d.componentMake||'')===makeKey(selectedMake)))
-    .flatMap(d=>d.models))].sort();
+    .flatMap(d=>manualFamilySearch?[...d.models,...familyIdentityAliases(d)]:d.models))].sort();
   useEffect(()=>{
     if(!modelFocus)return;
     const field=modelInput.current;
@@ -258,14 +268,18 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
     // Never treat a component reference as validated for the selected truck.
     if (selectedMake && d.kind === 'component' && kind !== 'component') return false;
     if (selectedMake && makeKey(d.vehicleMake||d.componentMake||'') !== makeKey(selectedMake)) return false;
-    if (selectedModel && d.models.length && !d.models.some(m=>catalogModelMatches(d.vehicleMake,m,selectedModel))) return false;
+    if (selectedModel && d.models.length && !d.models.some(m=>catalogModelMatches(d.vehicleMake,m,selectedModel))
+        && !(manualFamilySearch&&familyIdentityAliases(d).some(a=>exactIdentityAlias(a)===exactIdentityAlias(selectedModel)))) return false;
     if (selectedYear && d.modelYearFrom && selectedYear < d.modelYearFrom) return false;
     if (selectedYear && d.modelYearTo && selectedYear > d.modelYearTo) return false;
     if (!materialSearchMatches(query,d)) return false;
     return true;
-  }),[payload,kind,documentType,query,selectedMake,selectedModel,selectedYear]);
+  }),[payload,kind,documentType,query,selectedMake,selectedModel,selectedYear,manualFamilySearch]);
   const systems = [...new Set(matchingScope.map(d=>d.system))].sort();
   const docs=matchingScope.filter(d=>!system||d.system===system);
+  const identityModels=manualFamilySearch&&selectedModel?[...new Set(docs.filter(d=>
+    familyIdentityAliases(d).some(a=>exactIdentityAlias(a)===exactIdentityAlias(selectedModel))).map(d=>d.models[0]))]:[];
+  const scopedStartModel=identityModels.length===1?identityModels[0]:selectedModel;
   const relatedComponents=isMaster?relatedTruckComponents((payload?.documents??[]).filter(d=>!d.catalogOnly),{kind,make:selectedMake,documentType,system,query},makeKey):[];
   const knownDocs=docs.filter(d=>catalogYearGroup(selectedYear,d.modelYearFrom,d.modelYearTo)==='confirmed');
   const unknownDocs=docs.filter(d=>catalogYearGroup(selectedYear,d.modelYearFrom,d.modelYearTo)==='unknown');
@@ -502,7 +516,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
       {!folderOpen&&canBrowseScoped&&<button type="button" className="btn ghost small" aria-pressed={showScopedTree}
         onClick={()=>setScopedTreeKey(showScopedTree?null:scopeKey)}>{showScopedTree?'Показать список результатов':'Открыть отфильтрованный каталог по разделам'}</button>}
       {!folderOpen&&showScopedTree&&<TechBaseNavigator key={scopeKey} entries={docs} audience={audience}
-        year={selectedYear} startMake={canonicalMake} startModel={selectedModel}
+        year={selectedYear} startMake={canonicalMake} startModel={scopedStartModel}
         returnPosition={takeReaderPosition(scopeKey)} onOpenFullPage={pos=>rememberCatalogReader(pos,scopeKey)}/>}
       <div className="stack" ref={listLinks}>
       {!folderOpen&&!showTree&&!showScopedTree&&groups.map(group => <details className="techbase-system" key={group.name} open={groups.length===1||undefined}>

@@ -46,13 +46,13 @@ const POP: Record<string, string> = { top: 'Обращаются чаще все
 
 const query = () => new URLSearchParams(location.hash.split('?')[1] ?? '');
 const mskDay = (shift = 0) => new Date(Date.now() + 3 * 3600_000 + shift * 86400_000).toISOString().slice(0, 10);
-const fmtDay = (d?: string | null) => {
+const fmtDay = (d?: string | null, includeYear=false) => {
   const day = typeof d === 'string' ? d.slice(0, 10) : '';
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return 'Дата уточняется';
   const [y, m, dd] = day.split('-').map(Number);
   const date = new Date(Date.UTC(y, m - 1, dd));
   if (date.toISOString().slice(0, 10) !== day) return 'Дата уточняется';
-  return date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+  return date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', ...(includeYear?{year:'numeric' as const}:{}), timeZone: 'UTC' });
 };
 const carName = (v: any) => [v?.brand, v?.model, v?.year].filter(Boolean).join(' ') || 'Машина';
 const toggle = (list: string[], x: string) => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x]);
@@ -1890,6 +1890,13 @@ function BookingPagePanel({ id }: { id: string }) {
 export const isOpenBooking = (b: { status: string }) =>
   !['closed', 'declined', 'cancelled'].includes(b.status);
 
+function bookingListTime(b:{status:string;whenTime?:unknown;whenTimeInvalid?:boolean;acceptTime?:unknown;acceptTimeInvalid?:boolean}):string{
+  const desired=validStoClock(b.whenTime)&&!b.whenTimeInvalid?b.whenTime:null;
+  const agreed=validStoClock(b.acceptTime)&&!b.acceptTimeInvalid?b.acceptTime:null;
+  if(b.status==='new'||b.status==='clarify')return desired?'Желаемое время: '+desired:'Желаемое время уточняется';
+  if(b.status==='cancelled'||b.status==='declined')return agreed?'Ранее согласованное время: '+agreed:desired?'Желаемое время (не подтверждено): '+desired:'Время не подтверждено';
+  return agreed?'Согласованное время: '+agreed:'Согласованное время уточняется';
+}
 /** Pure list, reused when the parent already owns the bookings query and counter. */
 export function BookingList({ rows }: { rows: any[] }) {
   if (!rows.length) return null;
@@ -1898,8 +1905,9 @@ export function BookingList({ rows }: { rows: any[] }) {
       {rows.map((b: any) => (
         <a key={b.id} href={`#/booking/${b.id}`} className="list-item">
           <div className="stack" style={{ gap: 2 }}>
-            <b>Рембаза «{b.center.name}» · {b.needName}</b>
-            <span className="note">{fmtDay(b.whenDay)} · {carName(b.vehicle)} {b.vehicle?.plate ?? ''}</span>
+            <b>Рембаза «{b.center.name}» · {b.needName}{Number.isSafeInteger(b.number)&&b.number>0?' · №'+b.number:''}</b>
+            <span className="note">{fmtDay(b.whenDay,true)} · {carName(b.vehicle)} {b.vehicle?.plate ?? ''}</span>
+            <span className="note">{bookingListTime(b)}</span>
           </div>
           <span className={`pill ${TONE[b.status]}`}>{b.statusName}</span>
         </a>

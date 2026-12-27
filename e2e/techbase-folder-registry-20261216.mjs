@@ -301,6 +301,20 @@ try{
     assert.equal(await identityDocument.getByText('Схема связи',{exact:true}).count(),0);
     console.log('PASS',width,'family identity label rather than wiring diagram (standalone)');
    }finally{await standalone.close();}
+   await p.getByRole('navigation',{name:'Разделы ТехБазы'}).getByRole('button',{name:'По модели',exact:true}).click();
+   const filters=p.getByRole('region',{name:'Поиск технических материалов'});
+   await filters.getByLabel('Марка техники',{exact:true}).fill('ГАЗ');
+   const manualModel=filters.getByLabel('Модель',{exact:true});
+   await manualModel.fill('Valdai 8');
+   await p.getByRole('heading',{name:'Валдай 8 · выбор семейства',exact:true}).waitFor();
+   assert.equal(await p.getByRole('heading',{name:'Валдай 45 · выбор семейства',exact:true}).count(),0);
+   await manualModel.fill('Valdai 45 PRO');
+   await p.getByRole('heading',{name:'Валдай 45 PRO · выбор семейства',exact:true}).waitFor();
+   assert.equal(await p.getByRole('heading',{name:'Валдай 45 · выбор семейства',exact:true}).count(),0);
+   await manualModel.fill('Valdai 8 PRO');
+   await p.getByText('Для выбранных условий пока нет подтверждённых материалов. Мы не показываем схемы другой машины как подходящие.',{exact:true}).waitFor();
+   assert.equal(await p.getByRole('heading',{name:'Валдай 8 · выбор семейства',exact:true}).count(),0);
+   console.log('PASS',width,'manual exact family alias matches only its reference');
    await p.evaluate(()=>window.dispatchEvent(new Event('traksos-auth-session-change')));
    await tree.waitFor({state:'detached'});
    assert.deepEqual(errors,[]);

@@ -106,7 +106,8 @@ try{
   await p.addInitScript(t=>{localStorage.setItem('traksos.token',t);localStorage.setItem('traksos.mode','client');localStorage.setItem('traksos.cookie','1')},token);
   let reads=0,release;
   const writes=[];
-  const row={id:bookingId,center:{name:'Учебная рембаза'},needName:'Осмотр',whenDay:'2026-12-12',status:'confirmed',statusName:'Подтверждена'};
+  const row={id:bookingId,number:8401,center:{name:'Учебная рембаза'},needName:'Осмотр',whenDay:'2026-12-12',status:'expected',statusName:'Ожидает приезда',whenTime:'09:00',acceptTime:'12:00',vehicle:{brand:'Volvo',model:'FH'}};
+  const row2={...row,id:'d8510000-0000-4000-8000-000000000003',number:8402,whenTime:'10:00',acceptTime:'14:30'};
   await p.route('**/api/**',async r=>{
    const u=new URL(r.request().url());
    if(r.request().method()!=='GET'){
@@ -119,14 +120,14 @@ try{
     await new Promise(done=>setTimeout(done,95));
     if([1,2,4,6,8,10].includes(read))return r.fulfill({status:503,json:{error:'Временная учебная ошибка записей'}});
     if(read===7||read===9)await new Promise(done=>{release=done;});
-    return r.fulfill({json:read===3?[]:[row]}).catch(()=>{});
+    return r.fulfill({json:read===3?[]:[row,row2]}).catch(()=>{});
    }
    return r.continue();
   });
   const section=p.getByRole('region',{name:'Активные записи на СТО'});
   const again=section.getByRole('button',{name:'Повторить загрузку записей',exact:true});
   const empty=section.getByRole('heading',{name:'Записи на СТО · 0',exact:true});
-  const full=section.getByRole('heading',{name:'Записи на СТО · 1',exact:true});
+  const full=section.getByRole('heading',{name:'Записи на СТО · 2',exact:true});
   const waitFocus=async loc=>p.waitForFunction(e=>document.activeElement===e,await loc.elementHandle());
   const waitRelease=async()=>{for(let i=0;i<100&&!release;i++)await new Promise(r=>setTimeout(r,25));assert.equal(typeof release,'function');};
   await p.goto(base+'/#/orders');
@@ -139,6 +140,14 @@ try{
   await p.reload();await again.press('Enter');await waitFocus(full);await awaitVisibleFocus(p);
   await p.keyboard.press('Tab');assert.equal((await focus(p))[2],'#/booking/'+bookingId);
   assert.equal(reads,5);
+  for(const entry of [row,row2]){
+   const card=section.locator('a[href="#/booking/'+entry.id+'"]');
+   assert.ok((await card.innerText()).includes('№'+entry.number));
+   assert.ok((await card.innerText()).includes('2026'));
+   assert.ok((await card.innerText()).includes('Согласованное время: '+entry.acceptTime));
+   assert.ok(!(await card.innerText()).includes(entry.whenTime));
+  }
+  console.log('PASS STO list distinguishes booking number and agreed time',role,w,h);
   if(process.env.QA_LOG)await p.screenshot({path:`${process.env.QA_LOG}/bookings-full-${role}-${w}.png`});
   await p.reload();await again.press('Enter');await waitRelease();
   const now=p.getByRole('tab',{name:/Сейчас/});await now.focus();

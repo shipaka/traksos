@@ -73,6 +73,15 @@ try {
    await p.getByText('← К разделам').click();
    await p.locator('a[href="#/shop/parts"]').click();
    await p.locator('.shop-account').getByText('Учебный клиент').waitFor();
+   const historyLinks=async(label,href,subtitle)=>{
+    const top=p.locator('.shop-heading').getByRole('link',{name:label,exact:true});
+    const bottom=p.locator('a.linkrow').filter({hasText:label});
+    await bottom.waitFor();
+    assert.equal(await top.getAttribute('href'),href);
+    assert.equal(await bottom.getAttribute('href'),href);
+    assert.equal(await bottom.getByText(subtitle,{exact:true}).count(),1);
+   };
+   await historyLinks('Мои покупки','#/shop/history','Повторить заказ или подобрать аналоги');
    const add=p.getByRole('button',{name:'Добавить: '+product.name});
    const findPart=async()=>{await p.getByRole('searchbox',{name:'Поиск запчастей по названию или артикулу'}).fill('фонарь');};
    assert.equal(await p.locator('.shop-result').count(),0);
@@ -128,6 +137,7 @@ try {
    await p.getByText('К карточке прицепа').waitFor();
    await findPart();
    await p.getByText(/Для этой техники пока нет подтверждённых/).waitFor();
+   await historyLinks('Покупки по технике','#/shop/history/trailer-t1','Покупки по этому прицепу');
    assert.equal(await p.locator('.shop-result').count(),0);
    await p.getByRole('button',{name:'Сменить технику'}).click();
    await garage.selectOption('vehicleId='+available);
@@ -144,6 +154,8 @@ try {
    await findPart();
    await p.getByText('✓ Подходит выбранной технике').waitFor();
    assert.equal(await p.locator('.shop-result').count(),1);
+   await historyLinks('Покупки по технике','#/shop/history/'+available,'Покупки по этой машине');
+   console.log('PASS',w,'catalog history links preserve selected truck and trailer');
    const productCard=p.locator('.shop-result').filter({hasText:product.name});
    await productCard.locator('.shop-ready').filter({hasText:/^В наличии$/}).waitFor();
    await add.click();await add.click();

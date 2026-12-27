@@ -876,7 +876,7 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
         }}>{syncing ? 'Сохраняем…' : 'Сохранить справочник для слабого интернета'}</button>
       </div>}
       {!scoped&&offlineNote && <span className="note" role="status">{offlineNote}</span>}
-      <a className="linkrow" href="#/shop/history"><span><b>Мои покупки</b><small>Повторить заказ или подобрать аналоги</small></span><span aria-hidden="true">›</span></a>
+      <a className="linkrow" href={historyHref}><span><b>{hasGarageContext?'Покупки по технике':'Мои покупки'}</b><small>{hasGarageContext?contextTrailerId?'Покупки по этому прицепу':'Покупки по этой машине':'Повторить заказ или подобрать аналоги'}</small></span><span aria-hidden="true">›</span></a>
     </main>
   );
 }
