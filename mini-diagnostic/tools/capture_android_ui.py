@@ -1059,6 +1059,35 @@ def capture_scan_preview_filters(output, stem):
     return screens
 
 
+def capture_equipment_preview(output):
+    """Fixed, offline debug examples only. Never interact with an actual read."""
+    screens = []
+    for case in ("core", "short"):
+        adb("shell", "am", "force-stop", PACKAGE)
+        adb("shell", "am", "start", "-n", PACKAGE + "/.MainActivity",
+            "--ez", "mini_ui_scan_preview", "true", "--es", "mini_ui_equipment", case)
+        if case == "core":
+            expected = ("Важно · проверьте основные блоки", "Без ответа — Двигатель")
+            frame = demo_fault_frame(*expected, forbidden=("Двигатель EMS S6",))
+            screens.append(save(output, "17-core-warning", SCAN_PREVIEW_MARKER, *expected,
+                                forbidden=SCAN_PREVIEW_FORBIDDEN, reveal_contract=lambda: frame))
+        else:
+            code = "Демо-код 1200"
+            root, _ = demo_fault_frame("К списку блоков", "Комбинация приборов", code,
+                                       forbidden=("Карточка ошибки", "Что делать"))
+            action = exact_action_point(root, code)
+            if not action or exact_clickable_enabled(root, code) is not True:
+                raise RuntimeError("Demo instrument error is not actionable")
+            adb("shell", "input", "tap", str(action[0]), str(action[1]))
+            time.sleep(.8)
+            expected = (code, "Описание", "Что делать", "Открыть карточку")
+            frame = demo_fault_frame(*expected, forbidden=("Карточка ошибки",))
+            screens.append(save(output, "18-inline-error", SCAN_PREVIEW_MARKER, *expected,
+                                forbidden=SCAN_PREVIEW_FORBIDDEN, enabled_actions=("Открыть карточку",),
+                                reveal_contract=lambda: frame))
+    return screens
+
+
 def capture_scan_preview(output, stem, *, check_filters=False):
     # This launch has no adapter, no permissions, and no diagnostic callbacks.
     adb("shell", "am", "force-stop", PACKAGE)
@@ -1442,6 +1471,7 @@ def main():
         adb("shell", "wm", "size", "1080x2340")
         adb("shell", "settings", "put", "system", "font_scale", "1.0")
         completed.extend(capture_scan_preview(output, "16-scan-demo", check_filters=True))
+        completed.extend(capture_equipment_preview(output))
         (output / "result.json").write_text(json.dumps({
             "status": "passed", "screens": completed, "apiLevel": sdk,
             "scope": "Android 35 emulator; offline UI only; visual approval required"
