@@ -94,6 +94,8 @@ try{
     for(let i=0;i<count;i++){await topics.nth(i).click();assert.equal(await next.isDisabled(),i<count-1);}
     await next.click();
    }
+   const portal=page.locator('main.shop-entrance a[href="#/shop/parts"]');await portal.waitFor();assert.equal(await tour.count(),0);
+   await portal.click();await page.waitForURL('**/#/shop/parts');
    const shop=page.getByRole('heading',{name:'Каталог запчастей пока закрыт',exact:true});await shop.waitFor();assert.ok(shopReads>0);
    const state=()=>page.evaluate(id=>JSON.parse(localStorage.getItem('traksos.first-role-tour.v1:'+id)??'null'),id);
    assert.equal((await state()).completed,true);await page.reload();await shop.waitFor();assert.equal(await tour.count(),0);assert.equal((await state()).completed,true);

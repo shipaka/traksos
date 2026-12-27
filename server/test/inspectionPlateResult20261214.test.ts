@@ -26,13 +26,15 @@ test('full plate aliases and exact inspection result retain authorized scope', {
   const v=await vehicle(owner.id,'А123ВС78','XTEST000000000001');
   const v2=await vehicle(otherOwner.id,'A123BC78','XTEST000000000002');
   const v3=await vehicle(owner.id,'А124ВС78','XTEST000000000003');
-  const request=async(ownerId:string,vehicleId:string,assigned:string)=>{
-   const row=await t.db.one<{id:string}>(`insert into vehicle_service_requests(owner_id,requested_by,vehicle_id,kind,assigned_to,status)
-     values ($1,$1,$2,'inspection',$3,'sent_to_partner') returning id`,[ownerId,vehicleId,assigned]);
+  // The queue also searches request IDs. Use deterministic IDs without the
+  // plate fragment '123' so that this partial-plate assertion cannot match a random UUID.
+  const request=async(ownerId:string,vehicleId:string,assigned:string,requestId:string)=>{
+   const row=await t.db.one<{id:string}>(`insert into vehicle_service_requests(id,owner_id,requested_by,vehicle_id,kind,assigned_to,status)
+     values ($4,$1,$1,$2,'inspection',$3,'sent_to_partner') returning id`,[ownerId,vehicleId,assigned,requestId]);
    assert.ok(row);return row.id;
   };
-  const id=await request(owner.id,v,p.id),outside=await request(otherOwner.id,v2,other.id);
-  const reassignmentId=await request(owner.id,v3,p.id);
+  const id=await request(owner.id,v,p.id,'c0a57e11-1111-4111-8111-000000000001'),outside=await request(otherOwner.id,v2,other.id,'c0a57e11-1111-4111-8111-000000000002');
+  const reassignmentId=await request(owner.id,v3,p.id,'c0a57e11-1111-4111-8111-000000000003');
   for(const q of ['A123BC78','а123вс78',' a 123 bc 78 ','А123BC78']){
    const page=await svc.inspectionPage(operator,'active',1,q);
    assert.deepEqual(page.items.map(row=>row.id),[id]);
