@@ -84,6 +84,7 @@ function SupportNewSession({ orderId,deliveryId,pickupDraft,origin,idea }: { ide
   const sessionToken = useRef(getToken());
   const pending = useRef<{reportKey:string;text:string}|null>(null);
   const [uncertain,setUncertain] = useState(false);
+  const [ordinaryUnconfirmed,setOrdinaryUnconfirmed] = useState(false);
   const [localError,setLocalError] = useState('');
   const { busy, run } = useAction();
   const toast = useToast();
@@ -113,16 +114,18 @@ function SupportNewSession({ orderId,deliveryId,pickupDraft,origin,idea }: { ide
       {!topics.data && !topics.error && <span className="note" role="status">Получаем доступные темы поддержки…</span>}
       {idea ? <p className="note">Что было неудобно или чего не хватило? Команда рассмотрит предложение. Ответ появится в разделе «Поддержка».</p> :
       <div className="row" role="group" aria-label="Тема обращения">{(topics.data ?? []).map((t: string) =>
-        <button type="button" key={t} className="chip" disabled={busy || uncertain} aria-pressed={topic === t} onClick={() => setTopic(t)}>{t}</button>)}</div>}
-      <textarea className="field" aria-label={idea?'Ваше предложение':'Описание проблемы'} disabled={busy || uncertain || !pickupStageConfirmed} maxLength={2000} placeholder={idea?'Что можно улучшить в TrakSOS?':'Что случилось — коротко'} value={text} onChange={(e) => setText(e.target.value)} />
+        <button type="button" key={t} className="chip" disabled={busy || uncertain || ordinaryUnconfirmed} aria-pressed={topic === t} onClick={() => setTopic(t)}>{t}</button>)}</div>}
+      <textarea className="field" aria-label={idea?'Ваше предложение':'Описание проблемы'} disabled={busy || uncertain || ordinaryUnconfirmed || !pickupStageConfirmed} maxLength={2000} placeholder={idea?'Что можно улучшить в TrakSOS?':'Что случилось — коротко'} value={text} onChange={(e) => setText(e.target.value)} />
       {technical && !capabilityKnown && !uncertain && <div className="stack" role="status">
         <span className="note">Проверяем доступность безопасной отправки.</span>
         {capability.error && <button type="button" className="btn ghost small" onClick={()=>void capability.reload()}>Повторить проверку</button>}
       </div>}
       {uncertain && <p className="note" role="alert">Ответ не подтверждён. Повторите отправку этого обращения. Не создавайте новое, пока не проверите список обращений.</p>}
+      {ordinaryUnconfirmed && <div className="stack"><p className="note" role="alert">Подтверждение не получено. Проверьте список обращений перед новой отправкой.</p><a className="btn ghost small" href="#/support">К списку обращений</a></div>}
       {localError && <p className="note" role="alert">{localError}</p>}
-      <button type="button" className="btn" disabled={busy || (!!deliveryId&&!confirmedDelivery) || !pickupStageConfirmed || !topics.data?.includes(topic) || text.trim().length < 3 || (technical&&!capabilityKnown&&!uncertain)} onClick={async () => {
+      <button type="button" className="btn" disabled={busy || ordinaryUnconfirmed || (!!deliveryId&&!confirmedDelivery) || !pickupStageConfirmed || !topics.data?.includes(topic) || text.trim().length < 3 || (technical&&!capabilityKnown&&!uncertain)} onClick={async () => {
         if (sendingRef.current || (deliveryId&&!confirmedDelivery) || !pickupStageConfirmed || !sessionToken.current || getToken()!==sessionToken.current) return;
+        if (ordinaryUnconfirmed) return;
         sendingRef.current = true;
         setLocalError('');
         try {
@@ -138,6 +141,7 @@ function SupportNewSession({ orderId,deliveryId,pickupDraft,origin,idea }: { ide
           }
           const payload=pending.current;
           let rejected = false;
+          let ordinaryUnknown = true;
           const r = await run(async () => {
             try {
               return await (useRetry && payload
@@ -146,6 +150,7 @@ function SupportNewSession({ orderId,deliveryId,pickupDraft,origin,idea }: { ide
             } catch (error) {
               // A validation rejection is definitive; a lost acknowledgement is not.
               rejected = error instanceof ApiError && (error.status === 400 || error.status === 422);
+              ordinaryUnknown = !(error instanceof ApiError) || error.status === 0 || error.status >= 500 || [408,409,429].includes(error.status);
               throw error;
             }
           }, null);
@@ -160,6 +165,7 @@ function SupportNewSession({ orderId,deliveryId,pickupDraft,origin,idea }: { ide
             setUncertain(false);
             setLocalError('Запрос отклонён. Исправьте данные и отправьте снова.');
           }else if(useRetry)setUncertain(true);
+          else if(ordinaryUnknown)setOrdinaryUnconfirmed(true);
         } finally { sendingRef.current = false; }
       }}>{uncertain?'Повторить отправку':idea?'Отправить предложение':'Отправить'}</button>
     </main>
