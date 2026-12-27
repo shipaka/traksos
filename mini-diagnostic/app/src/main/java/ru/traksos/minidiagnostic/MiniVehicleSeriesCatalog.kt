@@ -4,7 +4,7 @@ package ru.traksos.minidiagnostic
 internal data class MiniVehicleSeries(val id:String,val title:String,val exactModels:List<String>)
 internal data class MiniSeriesVariant(val model:String,val available:Boolean)
 internal data class MiniSeriesYear(val year:Int,val available:Boolean) {
-    val pickerLabel:String get()=if(available)year.toString() else "$year · чтение недоступно"
+    val pickerAvailabilityNote:String get()=if(available)"" else "Чтение недоступно"
 }
 
 internal object MiniVehicleSeriesCatalog {

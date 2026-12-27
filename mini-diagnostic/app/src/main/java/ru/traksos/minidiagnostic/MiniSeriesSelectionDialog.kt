@@ -83,8 +83,8 @@ internal fun MiniSeriesSelectionDialog(maker:TruckCandidate,branch:MiniReadBranc
                                 if(variants.size==1 && variants.single().available)commit(variants.single().model,row.year)
                                 else if(variants.any{it.available})year=row.year
                             }
-                            if(guided)MiniGuidedChoiceRow(row.pickerLabel,row.available,row.year==initialYear,choose)
-                            else MiniSeriesRow(row.pickerLabel,enabled=row.available,selected=row.year==initialYear,onClick=choose)
+                            if(guided)MiniGuidedChoiceRow(row.year.toString(),row.available,row.year==initialYear,choose)
+                            else MiniSeriesRow(row.year.toString(),row.pickerAvailabilityNote,enabled=row.available,selected=row.year==initialYear,onClick=choose)
                         }
                     }
                 }
