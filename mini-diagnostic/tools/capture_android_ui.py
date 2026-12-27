@@ -511,6 +511,7 @@ def reveal_s6_engine():
 def capture_identity_read_entries(output):
     """Show the real SAE metadata actions without an adapter or vehicle I/O."""
     launch()
+    wait_for("Подключение", "База ошибок", "Справочники", "Диагностика")
     tap("Диагностика", exact=True)
     wait_for("Фирменная диагностика", "Универсальная SAE J1939")
     tap("Универсальная SAE J1939", exact=True)

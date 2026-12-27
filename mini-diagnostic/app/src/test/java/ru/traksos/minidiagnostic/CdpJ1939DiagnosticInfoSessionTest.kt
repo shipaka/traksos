@@ -78,7 +78,7 @@ class CdpJ1939DiagnosticInfoSessionTest {
         check(ExtraSnapshot.FULL.keys.size==27 && ExtraSnapshot.EXTENDED.keys.size==66)
         check((ExtraSnapshot.FULL.keys+ExtraSnapshot.EXTENDED.keys+ExtraSnapshot.IDENTITY.keys)
             .none{it in setOf(54016,65230,49408,64952,64950)})
-        check(ExtraSnapshot.entries.none{64950 in it.keys}) // DM24 needs a separately validated addressed path.
+        check(ExtraSnapshot.entries.none{64950 in it.keys}) // DM24 needs separate CDP request-path validation.
         for(cmd in listOf("*608V00_FE_CC","*608V00_FE_D3","*608V00_DF_00","*608V00_FD_B6"))
             for(profile in profiles)check(CdpJ1939Envelope.wire(cmd,includeParameters=true,extra=profile)==null)
     }
