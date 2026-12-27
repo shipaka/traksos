@@ -9,7 +9,7 @@ const ENTRY_KIND: Record<string, string> = {
   earning: 'Начислено за заявку', payout: 'Выплата', adjustment: 'Корректировка', refund_charge: 'Удержание за возврат',
   cash_commission: 'Комиссия с наличных', cash_commission_paid: 'Комиссия оплачена',
 };
-import { useLoad, useAction, useMe, Loading, Back, go } from '../ui.tsx';
+import { useLoad, useAction, useMe, useToast, Loading, Back, go } from '../ui.tsx';
 import {SupportDiagnosticThreadPanel} from './supportDiagnosticThreadPanel.tsx';
 import {readDiagnosticOrigin,diagnosticOriginQuery,type DiagnosticOrigin} from './supportDiagnosticOrigin.ts';
 import {keepQueueControlVisible} from './queueControlVisibility20261211.ts';
@@ -86,6 +86,7 @@ function SupportNewSession({ orderId,deliveryId,pickupDraft,origin,idea }: { ide
   const [uncertain,setUncertain] = useState(false);
   const [localError,setLocalError] = useState('');
   const { busy, run } = useAction();
+  const toast = useToast();
   // Backend deduplicates order-linked tickets, but not standalone requests.
   // A synchronous lock prevents two near-simultaneous taps making two tickets
   // before React's busy state has had a chance to re-render the button.
@@ -147,11 +148,12 @@ function SupportNewSession({ orderId,deliveryId,pickupDraft,origin,idea }: { ide
               rejected = error instanceof ApiError && (error.status === 400 || error.status === 422);
               throw error;
             }
-          }, 'Обращение зарегистрировано');
+          }, null);
           if (!alive.current || getToken()!==sessionToken.current) return;
           if(r && typeof r.id==='string' && /^[0-9a-f-]{36}$/.test(r.id)){
             pending.current=null;
             setUncertain(false);
+            toast('Обращение зарегистрировано');
             location.replace(`#/support/${r.id}`+(technical && useRetry?diagnosticOriginQuery(origin):''));
           }else if(useRetry && rejected){
             pending.current=null;

@@ -58,9 +58,23 @@ try{
     assert.deepEqual(await p.evaluate(()=>window.__stand.calls),[]);
    }else{
     const panel=p.getByRole('region',{name:'Учебное подтверждение выезда'});
-    await panel.getByRole('button',{name:'Подготовить тестовый выезд'}).click();
+    const offlineMessage=panel.getByText('Нет сети. Для проверки записи и отправки действий требуется подключение.',{exact:true});
+    const statusButton=panel.getByRole('button',{name:'Проверить статус записи'});
+    const offline=async(value)=>{
+      await c.setOffline(value);await p.waitForFunction(online=>navigator.onLine===online,!value);
+      await offlineMessage.waitFor({state:value?'visible':'hidden'});
+    };
+    const prepare=panel.getByRole('button',{name:'Подготовить тестовый выезд'});
+    await prepare.waitFor();await offline(true);
+    assert.equal(await prepare.isEnabled(),false);assert.equal(await statusButton.isEnabled(),false);
+    assert.deepEqual(await p.evaluate(()=>[window.__stand.calls.length,window.__stand.reads]),[0,0]);
+    await offline(false);await prepare.click();
     assert.equal(await p.evaluate(()=>window.__stand.written),0);
-    await panel.getByRole('button',{name:'Подтвердить тестовый выезд'}).click();
+    const confirm=panel.getByRole('button',{name:'Подтвердить тестовый выезд'});
+    await confirm.waitFor();await offline(true);
+    assert.equal(await confirm.isEnabled(),false);assert.equal(await statusButton.isEnabled(),false);
+    assert.deepEqual(await p.evaluate(()=>[window.__stand.calls.length,window.__stand.reads]),[1,0]);
+    await offline(false);await confirm.click();
     await panel.getByRole('alert').getByText('Нет связи',{exact:true}).waitFor();
     assert.equal(await panel.getByRole('button',{name:'Подтвердить тестовый выезд'}).count(),0);
     await panel.getByRole('button',{name:'Проверить статус записи'}).click();
@@ -70,8 +84,12 @@ try{
     assert.equal(counts.written,1);assert.equal(counts.reads,2);assert.equal(counts.calls.length,2);
     const cancel=panel.getByRole('button',{name:'Отменить тестовый выезд'});
     assert.equal(await cancel.isEnabled(),false);
+    await offline(true);
     await panel.getByLabel('Причина отмены').fill('Учебный выезд больше не нужен');
-    await cancel.click();
+    assert.equal(await cancel.isEnabled(),false);assert.equal(await statusButton.isEnabled(),false);
+    assert.deepEqual(await p.evaluate(()=>[window.__stand.written,window.__stand.voided,window.__stand.reads]),[1,0,2]);
+    await offline(false);assert.equal(await cancel.isEnabled(),true);await cancel.click();
+    console.log('PASS sandbox booking offline controls',width,height);
     await panel.getByRole('alert').getByText('Нет связи',{exact:true}).waitFor();
     assert.equal(await cancel.count(),0);
     await panel.getByRole('button',{name:'Проверить статус записи'}).click();

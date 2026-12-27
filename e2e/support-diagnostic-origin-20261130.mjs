@@ -42,6 +42,7 @@ const bundle=await build({
         };
         export const post=async(path,body)=>{
           window.mock.calls.push({method:'POST',path,body});
+          if(window.mock.malformedFirst&&path==='/api/support/technical-report'&&window.mock.calls.filter(c=>c.method==='POST').length===1)return {};
           return path.endsWith('/diagnostic')?{attached:true,replayed:false}:{id:'${id}'};
         };
         export const fmtTime=x=>x,fmtPhone=x=>x,rub=x=>String(x),onEvent=()=>()=>{};
@@ -54,7 +55,7 @@ const bundle=await build({
           useEffect(()=>{let live=true;fn().then(v=>{if(live)setData(v)});return()=>{live=false}},deps);
           return {data,error:null,reload:async()=>setData(await fn())};
         }
-        export function useAction(){const [busy,setBusy]=useState(false);return {busy,run:async fn=>{setBusy(true);try{return await fn()}finally{setBusy(false)}}}}
+        export function useAction(){const [busy,setBusy]=useState(false);return {busy,run:async(fn,okText='Готово')=>{setBusy(true);try{const result=await fn();if(okText)(window.__fixtureToasts??=[]).push(okText);return result}finally{setBusy(false)}}}}
         export const Loading=()=> <span>Загрузка</span>;
         export const Back=()=> <a href="#/support">Назад</a>;
         export const go=()=>{};
@@ -69,6 +70,7 @@ try{
       {query:'diagnosticOrigin=order_detail',enabled:true,origin:'order_detail'},
       {query:'diagnosticOrigin=orders&token=private-fixture',enabled:true,origin:null},
       {query:'diagnosticOrigin=garage',enabled:false,origin:'garage'},
+      {query:'diagnosticOrigin=order_detail',enabled:true,origin:'order_detail',malformedFirst:true},
     ]){
       const page=await browser.newPage({viewport:{width,height:844},locale:'ru-RU'});
       const errors=[],unexpected=[];
@@ -79,7 +81,7 @@ try{
       });
       try{
         await page.goto('http://localhost:8766/#/support/new?'+scenario.query);
-        await page.evaluate(enabled=>{window.mock={calls:[],enabled}},scenario.enabled);
+        await page.evaluate(s=>{window.mock={calls:[],enabled:s.enabled,malformedFirst:!!s.malformedFirst};window.__fixtureToasts=[];},scenario);
         await page.addScriptTag({content:bundle.outputFiles[0].text});
         const topic=page.getByRole('button',{name:'Не работает приложение',exact:true});
         await topic.waitFor();
@@ -88,7 +90,24 @@ try{
         await page.getByRole('textbox',{name:'Описание проблемы'}).fill('Synthetic technical issue');
         assert.equal(await page.evaluate(()=>window.mock.calls.filter(c=>c.method==='POST').length),0);
         await page.getByRole('button',{name:'Отправить',exact:true}).click();
+        const receipts=()=>page.evaluate(()=>window.__fixtureToasts.filter(x=>x==='Обращение зарегистрировано').length);
+        if(scenario.malformedFirst){
+          await page.getByText(/^Ответ не подтверждён\./).waitFor();
+          assert.equal(await receipts(),0,'malformed acknowledgement must not show success');
+          const first=await page.evaluate(()=>window.mock.calls.filter(c=>c.method==='POST'));
+          assert.equal(first.length,1);assert.equal(first[0].path,'/api/support/technical-report');
+          assert.deepEqual(Object.keys(first[0].body).sort(),['reportKey','text']);
+          assert.match(first[0].body.reportKey,/^[0-9a-f-]{36}$/);
+          await page.getByRole('button',{name:'Повторить отправку',exact:true}).click();
+          await page.waitForFunction(id=>location.hash==='#/support/'+id+'?diagnosticOrigin=order_detail',id);
+          assert.deepEqual(await page.evaluate(()=>window.mock.calls.filter(c=>c.method==='POST')),[first[0],first[0]]);
+          assert.equal(await receipts(),1,'validated retry shows exactly one success');
+          assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
+          console.log('PASS support acknowledgement and identical retry',width);
+          continue;
+        }
         await page.waitForFunction(id=>location.hash.startsWith('#/support/'+id),id);
+        assert.equal(await receipts(),1,'validated acknowledgement shows success');
         const expectedHash='#/support/'+id+(scenario.enabled&&scenario.origin?'?diagnosticOrigin='+scenario.origin:'');
         assert.equal(await page.evaluate(()=>location.hash),expectedHash);
         const posts=()=>page.evaluate(()=>window.mock.calls.filter(c=>c.method==='POST'));
