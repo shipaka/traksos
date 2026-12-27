@@ -2631,7 +2631,14 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             if(truck!=null && busReady && !scan.running && readBranch!=MiniReadBranch.OEM)MiniAutocomMatrix.card(truck,networkHint) else null
         }
         var equipped by remember(card){mutableStateOf(false)}
+        var catalogOpen by remember(truck,vehicleAlias,selectedAddress,readBranch,tab,step,foreground){mutableStateOf(false)}
         fun readOrSpecify(only:String?=null,fromCard:Boolean=false){
+            if(!advanced && only==null && truck!=null && readBranch==MiniReadBranch.OEM &&
+                MiniConnectionCatalog.fieldOnly(truck)){
+                if(s6Ready)catalogOpen=true
+                else logUnsent(truck,"FIELD_NOT_READY","Проверьте Bluetooth и выбранный адаптер. Запросы не отправлены.")
+                return
+            }
             if(!advanced && truck!=null && (MiniSelectedSae.requiresDocumentDialog(truck,readBranch) ||
                 readBranch==MiniReadBranch.NETWORK && (MiniSelectedSae.scania(truck) || MiniIncompleteProfiles.alternative(truck)!=null))){
                 if(only==null && s6Ready)openSelectedNetwork(truck,TruckReadChoice.automatic)
@@ -2823,6 +2830,20 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     vehicleAlias,liveVehicleAlias,readBranch,lastReadBranch,lastSelectedLiveSession,liveSessionId,
                     lastGenericRead,snapshots.isNotEmpty()||liveBatches.isNotEmpty(),exactScope=true))
                     J1939SnapshotPanel(snapshots,liveBatches,busy&&!lastGenericRead&&lastMode=="j1939pilot",liveSessionId)
+            }
+        }
+        if(catalogOpen && truck!=null && foreground && readBranch==MiniReadBranch.OEM && !advanced){
+            val catalogKey=listOf(truck.make,truck.model,truck.year,vehicleAlias.trim(),selectedAddress).joinToString("|")
+            val choices=MiniConnectionCatalog.choices(truck)
+            CdpCatalogDialog(truck.label,catalogKey,choices,s6Ready && request==null,scanReady,
+                busy && lastMode=="btBench" && fieldKey==catalogKey,
+                btBenchReport.takeIf{fieldKey==catalogKey}.orEmpty(),{catalogOpen=false},{cancelProbe()}){profile->
+                if(s6Ready && request==null && profile in MiniConnectionCatalog.choices(truck)){
+                    fieldKey=catalogKey
+                    if((sppOpened || MiniSppSessionOwner.state.value.phase==MiniSppPhase.CONNECTED) && !disconnectLink())
+                        btBenchReport="Предыдущий сеанс не завершён. Запросы не отправлены."
+                    else runProbe("btBench",btBench=profile,selectionEvents=CdpFieldRead.events(profile))
+                }
             }
         }
         val technicalVehicleContent:@Composable ()->Unit={
@@ -3051,8 +3072,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 val available=foreground && !busy && !lastVehicleSaving && !journalExporting &&
                     !parameterRecording && !journalClearConfirm && !scan.running
                 SorlTrailerPanel(available)
-                val fieldVehicleKey="ISO7638|$trailerMakerName|$trailerModel"
-                CdpFieldPanel(fieldVehicleKey,CdpBtBenchProfile.trailers,available,scanReady,
+                val fieldVehicleKey="ISO7638|$trailerMakerName|$trailerModel|$selectedAddress"
+                CdpFieldPanel(fieldVehicleKey,MiniConnectionCatalog.trailers,available,scanReady,
                     busy && lastMode=="btBench" && fieldKey==fieldVehicleKey,btBenchReport.takeIf{fieldKey==fieldVehicleKey}.orEmpty(),{cancelProbe()}){profile->
                     fieldKey=fieldVehicleKey
                     if((sppOpened || MiniSppSessionOwner.state.value.phase==MiniSppPhase.CONNECTED) && !disconnectLink())
@@ -3133,7 +3154,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 }
             }
             val generalAllowed=advanced || readBranch==MiniReadBranch.AUTO || truck?.let{v->
-                if(readBranch==MiniReadBranch.OEM)MiniOemCoverageIndex.status(v.make,v.model,v.year).canReadAll
+                if(readBranch==MiniReadBranch.OEM)MiniConnectionCatalog.oem(v)
                 else MiniNetworkCoverageIndex.status(v.make,v.model,v.year)!=MiniNetworkCoverage.UNBOUND
             }==true
             // The chosen vehicle identity stays next to the read action even
@@ -3150,6 +3171,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 val generic=!s6 && direct==0 && scan.routes.isEmpty() &&
                     !MiniNinePinRead.canSpecifyBus(truck,false) && MiniNinePinRead.offer(truck,false)==null && MiniVariantChoice.offer(truck,false)==null
                 val access=when {
+                    readBranch==MiniReadBranch.OEM && MiniConnectionCatalog.fieldOnly(truck) -> "Доступна проверка отдельных блоков по выбранной машине."
                     readBranch==MiniReadBranch.OEM && !s6 && direct==0 -> "Фирменный профиль пока не привязан. Доступные данные сохраняются в каталоге; сетевой опрос автоматически не запускается."
                     readBranch==MiniReadBranch.NETWORK && MiniSelectedSae.scania(truck) -> "SAE J1939 · эксперимент. Подтвердите схему и кабель; ответы ЭБУ пока не проверены."
                     readBranch==MiniReadBranch.NETWORK && direct>0 && scan.routes.isEmpty() -> "Отдельный маршрут J1939 для этой комплектации не подтверждён."
@@ -3182,8 +3204,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                         }
                     }
                 }
-                val fieldVehicleKey=listOf(truck.make,truck.model,truck.year).joinToString("|")
-                if(readBranch==MiniReadBranch.OEM)CdpFieldPanel(fieldVehicleKey,CdpBtBenchProfile.forTruck(truck.make,truck.model,truck.year),foreground && !busy && !scan.running && !journalExporting && !parameterRecording && !journalClearConfirm && !lastVehicleSaving,scanReady,
+                val fieldVehicleKey=listOf(truck.make,truck.model,truck.year,vehicleAlias.trim(),selectedAddress).joinToString("|")
+                if(readBranch==MiniReadBranch.OEM)CdpFieldPanel(fieldVehicleKey,MiniConnectionCatalog.choices(truck),foreground && !busy && !scan.running && !journalExporting && !parameterRecording && !journalClearConfirm && !lastVehicleSaving,scanReady,
                     busy && lastMode=="btBench" && fieldKey==fieldVehicleKey,btBenchReport.takeIf{fieldKey==fieldVehicleKey}.orEmpty(),{cancelProbe()}){profile->
                     fieldKey=fieldVehicleKey
                     if((sppOpened || MiniSppSessionOwner.state.value.phase==MiniSppPhase.CONNECTED) && !disconnectLink())

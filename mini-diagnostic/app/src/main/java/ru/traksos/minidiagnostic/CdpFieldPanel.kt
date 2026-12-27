@@ -1,6 +1,8 @@
 package ru.traksos.minidiagnostic
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -32,4 +34,14 @@ internal fun CdpFieldPanel(key:String,profiles:List<CdpBtBenchProfile>,available
     }
     if(busy)OutlinedButton(onClick=cancel){Text("Прервать проверку связи")}
     if(report.isNotBlank())Text(report)
+}
+
+@Composable
+internal fun CdpCatalogDialog(label:String,key:String,choices:List<CdpBtBenchProfile>,available:Boolean,
+    ready:Boolean,busy:Boolean,report:String,close:()->Unit,cancel:()->Unit,start:(CdpBtBenchProfile)->Unit){
+    AlertDialog(onDismissRequest={if(!busy)close()},title={Text(label)},text={
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())){
+            CdpFieldPanel(key,choices,available,ready,busy,report,cancel,start)
+        }
+    },confirmButton={TextButton(enabled=!busy,onClick=close){Text("Закрыть")}})
 }

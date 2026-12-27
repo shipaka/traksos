@@ -47,8 +47,8 @@ internal fun miniGuidedPrevious(page:MiniGuidedPage,kind:VehicleKind)=when(page)
 }
 internal fun miniGuidedReadAllowed(branch:MiniReadBranch,vehicle:MiniSelectedRead?):Boolean=
     vehicle!=null && when(branch){
-        MiniReadBranch.OEM->MiniOemCoverageIndex.status(vehicle.make,vehicle.model,vehicle.year).canReadAll
-        MiniReadBranch.NETWORK->MiniNetworkCoverageIndex.status(vehicle.make,vehicle.model,vehicle.year)!=MiniNetworkCoverage.UNBOUND
+        MiniReadBranch.OEM->MiniConnectionCatalog.oem(vehicle)
+        MiniReadBranch.NETWORK->MiniConnectionCatalog.network(vehicle)
         MiniReadBranch.AUTO->false
     }
 
@@ -388,12 +388,13 @@ internal fun MiniGuidedReviewDialog(vehicle:MiniSelectedRead,branch:MiniReadBran
                     }
                 }
                 Spacer(Modifier.height(layout.gap.dp))
-                Button(onClick={confirm=true},enabled=readEnabled,shape=buttonShape,
+                Button(onClick={if(branch==MiniReadBranch.OEM && MiniConnectionCatalog.fieldOnly(vehicle) && linkReady)read() else confirm=true},enabled=readEnabled,shape=buttonShape,
                     colors=ButtonDefaults.buttonColors(containerColor=Color.Transparent,contentColor=scheme.onPrimary,
                         disabledContainerColor=Color.Transparent,disabledContentColor=scheme.onSurface.copy(alpha=.48f)),
                     modifier=Modifier.fillMaxWidth().heightIn(min=layout.readHeight.dp).clip(buttonShape)
                         .background(readBrush,buttonShape),contentPadding=PaddingValues(horizontal=18.dp,vertical=14.dp)){
-                    Text(if(branch==MiniReadBranch.OEM)"Читать всю машину" else "Читать машину",
+                    Text(if(branch==MiniReadBranch.OEM && MiniConnectionCatalog.fieldOnly(vehicle))"Выбрать блок"
+                        else if(branch==MiniReadBranch.OEM)"Читать всю машину" else "Читать машину",
                         style=if(layout.compact)MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge,
                         fontWeight=FontWeight.SemiBold)
                 }
@@ -404,7 +405,7 @@ internal fun MiniGuidedReviewDialog(vehicle:MiniSelectedRead,branch:MiniReadBran
                         Text("Выбрать блок",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
                     }
                 }
-                if(!readAllowed)Text("Общее чтение пока недоступно.",style=MaterialTheme.typography.bodySmall)
+                if(!readAllowed)Text((if(branch==MiniReadBranch.OEM)MiniConnectionCatalog.reason(vehicle) else null) ?: "Общее чтение пока недоступно.",style=MaterialTheme.typography.bodySmall)
                 if(message.isNotBlank())Text(message,style=MaterialTheme.typography.bodySmall)
                 Spacer(Modifier.height(8.dp))
                 TextButton(onClick=more,enabled=enabled,modifier=Modifier.heightIn(min=48.dp)){

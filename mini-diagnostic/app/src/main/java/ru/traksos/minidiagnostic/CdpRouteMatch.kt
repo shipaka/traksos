@@ -23,9 +23,5 @@ internal object CdpRouteMatch {
                 it.id==k.response && it.make!=p.make
         }.map{it.make}.toSet()
     }
-    fun scaniaList(p:CdpBtBenchProfile)=when(p){
-        CdpBtBenchProfile.SCANIA_S_ENGINE_18,CdpBtBenchProfile.SCANIA_S_ENGINE_1C,
-        CdpBtBenchProfile.SCANIA_S_COORDINATOR -> true
-        else -> false
-    }
+    fun scaniaList(p:CdpBtBenchProfile)=MiniConnectionCatalog.route(p).diagnostic.list!=null
 }
