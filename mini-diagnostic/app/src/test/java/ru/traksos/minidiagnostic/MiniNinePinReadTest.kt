@@ -208,4 +208,33 @@ class MiniNinePinReadTest {
             blocks=ok.blocks,transportIssue=true)).isEmpty())
         assertTrue(v.forSystem(TruckSystem.ENGINE).networkSuggestion(routes,events,ok).isEmpty())
     }
+    @Test fun ural53622UsesTheSameConfirmedNetworkInBothPickers(){
+        val lines=listOf(CdpJ1939Route.CAN_6_14_250,CdpJ1939Route.CAN_6_14_500)
+        val catalog=TruckCatalog.candidates.single{it.maker=="Урал"}
+        for(model in listOf("5557","44202","43206")){
+            assertTrue(model in catalog.families)
+            assertFalse(MiniAdditionalJ1939.ural(truck("Урал",model,2015)))
+            for(year in listOf(2016,2020,2026)){
+                val v=truck("Урал",model,year)
+                assertFalse(MiniAdditionalJ1939.ural(v.forSystem(TruckSystem.ENGINE)))
+                assertEquals(MiniNetworkCoverage.CONFIRM,MiniNetworkCoverageIndex.status(v.make,model,year))
+                val selected=requireNotNull(MiniSelectedSae.offer(v))
+                assertTrue(selected.note.contains("ЯМЗ-53622-10"))
+                assertTrue(selected.note.contains("$model-"))
+                assertEquals(lines,selected.routes)
+                assertEquals(lines,MiniNinePinRead.availableLines(v,false))
+                assertFalse(selected.allows(lines,false,false))
+                assertFalse(selected.allows(lines,true,false))
+                assertNull(MiniNinePinRead.verifiedLines(v,false,lines))
+                assertTrue(MiniAutoRead.resolve(v,null,emptyList()) is MiniAutoRead.Blocked)
+                for(line in lines){
+                    assertTrue(selected.allows(listOf(line),true,true))
+                    val choice=requireNotNull(MiniNinePinRead.once(v,false,line))
+                    assertTrue(choice.vehicleCheck.contains("ЯМЗ-53622-10"))
+                    assertNull(choice.consume(v,true,false,true,false))
+                }
+            }
+        }
+        assertFalse(MiniAdditionalJ1939.ural(truck("Урал","6370",2020)))
+    }
 }
