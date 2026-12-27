@@ -36,6 +36,9 @@ try{
    const reads=[],errors=[];
    let materialsMode='unavailable',materialRequests=0,releasePartial;
    const holdPartial=new Promise(done=>{releasePartial=done;});
+   let structureRequests=0,releaseStructure,structureStarted;
+   const holdStructure=new Promise(done=>{releaseStructure=done;});
+   const structureRetryStarted=new Promise(done=>{structureStarted=done;});
    await c.route('**/*',async r=>{
     const req=r.request(),u=new URL(req.url()),a=u.pathname;
     if(u.origin!==base)return r.abort();
@@ -44,6 +47,14 @@ try{
     if(a==='/api/me')return r.fulfill({json:{id:'qa-master',name:'Учебный мастер',roles:['master']}});
     if(a==='/api/health')return r.fulfill({json:{ok:true,sandbox:true}});
     if(a==='/api/techbase'||a.startsWith('/api/techbase/')){
+     if(a==='/api/techbase/structure'){
+      structureRequests++;
+      if(structureRequests===1){
+       reads.push([a,503,u.searchParams]);
+       return r.fulfill({status:503,json:{error:'qa-structure-unavailable',message:'Временная недоступность структуры'}});
+      }
+      if(structureRequests===2){structureStarted();await holdStructure;}
+     }
      if(a==='/api/techbase'){
       materialRequests++;
       if(materialsMode==='unavailable'){
@@ -82,6 +93,21 @@ try{
    const tree=p.getByRole('region',{name:'Структура каталога техники'});
    const button=name=>tree.getByRole('button',{name,exact:true});
    const follow=async names=>{for(const n of names)await button(n).click();};
+   await tree.getByRole('alert').getByText('Временная недоступность структуры',{exact:true}).waitFor();
+   const retryStructure=button('Повторить загрузку структуры');
+   await retryStructure.press('Enter');
+   const pendingStructure=button('Структура загружается…');
+   await pendingStructure.waitFor();
+   await structureRetryStarted;
+   assert.equal(await pendingStructure.getAttribute('aria-disabled'),'true');
+   assert.equal(await pendingStructure.evaluate(el=>document.activeElement===el),true);
+   await pendingStructure.press('Enter');
+   assert.equal(structureRequests,2);
+   releaseStructure();
+   await p.waitForFunction(()=>document.activeElement?.textContent==='Тип техники');
+   await button('Грузовики').waitFor();
+   assert.equal(structureRequests,2);
+   console.log('PASS',width,'structure retry preserves keyboard focus and avoids duplicate reads');
    await follow(['Грузовики','МАЗ','5440С5','Электрика и питание','АКБ и выключатель питания','Батареи','Проверки и ремонт']);
    const empty='В этом разделе пока нет подтверждённых материалов.';
    const year=tree.getByRole('textbox',{name:'Год выпуска для проверки применимости'});

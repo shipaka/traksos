@@ -5,7 +5,7 @@ const root=resolve(process.env.QA_WEB_DIST??'web/dist');
 const origin='http://parts-shop-test.invalid';
 const available='11111111-2222-4333-8444-000000000001', missing='11111111-2222-4333-8444-000000000002';
 const vin='XTC549010N0123456';
-const part={id:'11111111-2222-4333-8444-000000000003',name:'Учебный грузовой фильтр',brand:'MOCK',article:'SYN123456',category:'filtration',price:1234500,inStock:true,fitConfirmed:true,oeKind:'original'};
+const part={id:'11111111-2222-4333-8444-000000000003',name:'Учебный грузовой фильтр',brand:'MOCK',article:'SYN123456',category:'filtration',price:1234500,inStock:true,stock:2,fitConfirmed:true,oeKind:'original'};
 const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml'};
 const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,args:['--disable-dev-shm-usage']});
 try {
