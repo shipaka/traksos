@@ -19,7 +19,6 @@ fun AutocomTimedTraceDialog(onClose:()->Unit) {
             verticalArrangement=Arrangement.spacedBy(8.dp)) {
             Text("Один изолированный сеанс VCI. Вставьте весь отчёт проверки Bluetooth или отдельную запись TX/RX. Только анализ, без отправки команд.")
             Text("Нормализованный формат: время в мс, TX или RX, затем HEX-байты через пробел. TX — полный кадр, RX допускает фрагменты.")
-            Text("Синтетический пример:\n0 TX 2A 32 30 41 0D\n12 RX 2A 43 44\n15 RX 50 2B 0D")
             BenchCaptureTransport.entries.filter { it!=BenchCaptureTransport.UNKNOWN }.forEach { option ->
                 OutlinedButton(onClick={transport=option;result=null},modifier=Modifier.fillMaxWidth()) {
                     Text((if(transport==option)"✓ " else "")+option.name)

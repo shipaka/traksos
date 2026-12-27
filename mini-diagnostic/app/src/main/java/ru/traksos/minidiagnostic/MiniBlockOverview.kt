@@ -391,14 +391,14 @@ internal fun MiniBlockOverview(rows:List<MiniScanBlock>,planned:List<Pair<String
 
 /** A separate dialog keeps the parent's list, filter and scroll position alive. */
 @Composable
-internal fun MiniBlockCodes(item:MiniBlockItem,vehicle:String,enabled:Boolean=true,demo:Boolean=false){
+internal fun MiniBlockCodes(item:MiniBlockItem,vehicle:String,enabled:Boolean=true){
     val row=item.block ?: return
     if(row.codes.isEmpty())return
     val scheme=MaterialTheme.colorScheme
-    val entries=remember(row,demo){row.codes.indices.map{requireNotNull(miniDriverFault(row,it,demo))}}
-    var selected by remember(vehicle,row,enabled,demo){mutableStateOf<Int?>(null)}
+    val entries=remember(row){row.codes.indices.map{requireNotNull(miniDriverFault(row,it))}}
+    var selected by remember(vehicle,row,enabled){mutableStateOf<Int?>(null)}
     if(miniInlineCodes(entries.size)){
-        MiniDriverAccordion(item,vehicle,entries,enabled,demo){selected=it}
+        MiniDriverAccordion(item,vehicle,entries,enabled){selected=it}
     }else entries.forEach{entry->
         key(entry.blockId,entry.index){
             val color=if(entry.ambiguous)blockAmber else scheme.primary
@@ -424,7 +424,7 @@ internal fun MiniBlockCodes(item:MiniBlockItem,vehicle:String,enabled:Boolean=tr
     }
     val current=selected?.let{entries.getOrNull(it)}
     if(enabled && current!=null){
-        MiniDriverFaultDialog(vehicle,item,current,entries.size,demo,{selected=null}){next->
+        MiniDriverFaultDialog(vehicle,item,current,entries.size,{selected=null}){next->
             if(next in entries.indices)selected=next
         }
     }
@@ -432,12 +432,11 @@ internal fun MiniBlockCodes(item:MiniBlockItem,vehicle:String,enabled:Boolean=tr
 
 @Composable
 internal fun MiniDriverFaultDialog(vehicle:String,item:MiniBlockItem,entry:MiniDriverFault,total:Int,
-    demo:Boolean,close:()->Unit,go:(Int)->Unit){
+    close:()->Unit,go:(Int)->Unit){
     val row=item.block ?: return
     val scheme=MaterialTheme.colorScheme
     MiniFullscreenDialog("Карточка ошибки",close){
-        if(demo)Text("ДЕМО · без подключения",Modifier.padding(horizontal=16.dp,vertical=6.dp),
-            color=scheme.primary,style=MaterialTheme.typography.labelLarge)
+        MiniReviewMarker()
         Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=10.dp),
             verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)){
@@ -457,7 +456,7 @@ internal fun MiniDriverFaultDialog(vehicle:String,item:MiniBlockItem,entry:MiniD
                             fontWeight=FontWeight.Bold,color=scheme.primary)}
                         if(item.earlier)Text("Предыдущее чтение",color=blockAmber,fontWeight=FontWeight.Bold)
                         if(!row.listRead)Text("Список получен не полностью",color=blockAmber)
-                        if(!demo)Text(entry.status,style=MaterialTheme.typography.bodyMedium,color=scheme.onSurfaceVariant)
+                        Text(entry.status,style=MaterialTheme.typography.bodyMedium,color=scheme.onSurfaceVariant)
                         HorizontalDivider(color=scheme.outlineVariant)
                         Text("Описание",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
                         if(entry.ambiguous)Text(MiniScaniaFaultReference.ambiguityTitle,color=blockAmber,fontWeight=FontWeight.Bold)
@@ -473,13 +472,11 @@ internal fun MiniDriverFaultDialog(vehicle:String,item:MiniBlockItem,entry:MiniD
                         Text(entry.action,style=MaterialTheme.typography.bodyLarge)
                     }
                 }
-                if(!demo){
-                    WorkshopDisclosure("Для мастера",technical){technical=!technical}
-                    if(technical)SelectionContainer{
-                        Column(verticalArrangement=Arrangement.spacedBy(6.dp)){
-                            Text(row.readSourceLabel(),style=MaterialTheme.typography.labelLarge)
-                            Text(entry.technical,style=MaterialTheme.typography.bodyMedium)
-                        }
+                WorkshopDisclosure("Для мастера",technical){technical=!technical}
+                if(technical)SelectionContainer{
+                    Column(verticalArrangement=Arrangement.spacedBy(6.dp)){
+                        Text(row.readSourceLabel(),style=MaterialTheme.typography.labelLarge)
+                        Text(entry.technical,style=MaterialTheme.typography.bodyMedium)
                     }
                 }
             }

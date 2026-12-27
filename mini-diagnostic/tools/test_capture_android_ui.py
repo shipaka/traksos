@@ -15,6 +15,40 @@ DUMP = call("shell", "uiautomator", "dump", ui.DUMP, timeout=20)
 CAT = call("shell", "cat", ui.DUMP)
 
 
+class FixtureInstallTests(unittest.TestCase):
+    serial = "emulator-5554"
+    devices = b"List of devices attached\nemulator-5554\tdevice\n"
+
+    def test_installs_only_on_the_original_emulator(self):
+        with TemporaryDirectory() as work:
+            apk = Path(work) / "mini-ui-fixture.apk"
+            apk.touch()
+            with patch.object(ui, "adb", side_effect=[self.devices, b"35", b"", b"Performing Streamed Install\nSuccess\n"]) as adb:
+                ui.install_ui_fixture(self.serial, apk)
+            self.assertEqual(adb.call_args_list, [
+                call("devices"),
+                call("-s", self.serial, "shell", "getprop", "ro.build.version.sdk"),
+                call("-s", self.serial, "shell", "am", "force-stop", ui.PACKAGE),
+                call("-s", self.serial, "install", "-r", str(apk.resolve()), timeout=90),
+            ])
+
+    def test_rejects_physical_changed_multiple_and_legacy_devices_before_install(self):
+        for responses in ([self.devices.replace(b"emulator-5554", b"phone")],
+                          [self.devices.replace(b"5554", b"5556"), b"35"],
+                          [self.devices + b"phone\tdevice\n"], [self.devices, b"29"]):
+            with self.subTest(responses=responses), patch.object(ui, "adb", side_effect=responses) as adb:
+                with self.assertRaises(RuntimeError):
+                    ui.install_ui_fixture(self.serial, Path("fixture.apk"))
+                self.assertFalse(any("install" in c.args for c in adb.call_args_list))
+
+    def test_requires_confirmation_before_fixture_screens(self):
+        with TemporaryDirectory() as work, patch.object(ui, "adb", side_effect=[self.devices, b"35", b"", b"Failure"]):
+            apk = Path(work) / "mini-ui-fixture.apk"
+            apk.touch()
+            with self.assertRaisesRegex(RuntimeError, "not installed"):
+                ui.install_ui_fixture(self.serial, apk)
+
+
 class FreshHierarchyTest(unittest.TestCase):
     def test_removes_previous_xml_before_each_dump(self):
         with patch.object(ui, "adb", side_effect=[b"", b"ok", GOOD]) as adb:

@@ -251,7 +251,7 @@ internal class MiniFamilyRoutes {
             state.legacyPrefix=-1
             if(cmd!="*608_00_C2" || prefix in 1..3 || opening==null){boundary(device);return}
             val label="J1587 · запрос MID $mid · PID 194"
-            val context=if(prefix==4)" · совпал префикс демо, не подтверждение физической связи" else ""
+            val context=if(prefix==4)" · совпал префикс тестовой записи, не подтверждение физической связи" else ""
             if(line=="*255"){
                 route("$label$context · нет данных, не ноль ошибок")
                 state.chain=Chain(label+context,opening,observeCloseOnly=true)

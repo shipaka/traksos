@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 /** Read-only navigation. No adapter callbacks or live status are installed here. */
 @Composable
 internal fun MiniSavedReadingDialog(saved:MiniSavedReading,stamp:String,back:()->Unit,
-    report:(()->Unit)?,demo:Boolean=false){
+    report:(()->Unit)?){
     val scheme=MaterialTheme.colorScheme
     val caption="История · "+stamp+"\n"+saved.vehicle
     val filter=remember(saved){mutableStateOf(MiniBlockFilter.ALL)}
@@ -42,8 +42,7 @@ internal fun MiniSavedReadingDialog(saved:MiniSavedReading,stamp:String,back:()-
         searching -> "Поиск в записи"
         else -> "Сохранённое чтение"
     },{leave()}){
-        if(demo)Text("ДЕМО · без подключения",Modifier.padding(horizontal=16.dp,vertical=5.dp),
-            color=scheme.primary,style=MaterialTheme.typography.labelLarge)
+        MiniReviewMarker()
         Text("История · "+stamp,Modifier.padding(horizontal=16.dp,vertical=6.dp),
             style=MaterialTheme.typography.labelMedium,color=scheme.primary)
         when{
@@ -53,7 +52,7 @@ internal fun MiniSavedReadingDialog(saved:MiniSavedReading,stamp:String,back:()-
                     Text(saved.vehicle,style=MaterialTheme.typography.titleMedium)
                     if(saved.partial)Text("Сеанс записан не полностью",color=scheme.primary)
                     MiniBlockDetail(focused)
-                    MiniBlockCodes(focused,caption,demo=demo)
+                    MiniBlockCodes(focused,caption)
                 }
             }
             searching -> SavedLookup(saved,query,{query=it},{hit->
@@ -81,8 +80,8 @@ internal fun MiniSavedReadingDialog(saved:MiniSavedReading,stamp:String,back:()-
         val index=selection?.index
         val row=selection?.item?.block
         if(selection!=null && row!=null && index!=null){
-            val entry=miniDriverFault(row,index,demo)
-            if(entry!=null)MiniDriverFaultDialog(caption,selection.item,entry,row.codes.size,demo,{direct=null}){next->
+            val entry=miniDriverFault(row,index)
+            if(entry!=null)MiniDriverFaultDialog(caption,selection.item,entry,row.codes.size,{direct=null}){next->
                 if(next in row.codes.indices)direct=selection.copy(index=next)
             }
         }

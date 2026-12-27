@@ -15,7 +15,6 @@ fun OfflineKwpContent(targetId:String?) {
     var tester by remember { mutableStateOf("") }
     var ecu by remember { mutableStateOf("") }
     var tooLong by remember { mutableStateOf(false) }
-    var synthetic by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf<OfflineKwpResult?>(null) }
     val clipboard=LocalClipboardManager.current
     Text("Офлайн-разбор KWP / ISO 14230",fontWeight=FontWeight.Bold)
@@ -26,25 +25,20 @@ fun OfflineKwpContent(targetId:String?) {
     Text("Для проверки ожидаемого физического ответа укажите оба адреса из журнала. Если они неизвестны, оставьте оба поля пустыми.")
     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
         OutlinedTextField(value=tester,onValueChange={
-            tester=it.take(17); result=null; synthetic=false
+            tester=it.take(17); result=null
         },modifier=Modifier.weight(1f),label={ Text("Тестер HEX") },singleLine=true)
         OutlinedTextField(value=ecu,onValueChange={
-            ecu=it.take(17); result=null; synthetic=false
+            ecu=it.take(17); result=null
         },modifier=Modifier.weight(1f),label={ Text("ЭБУ HEX") },singleLine=true)
     }
     OutlinedTextField(value=input,onValueChange={
-        result=null; synthetic=false
+        result=null
         tooLong=it.length>OfflineKwpReview.MAX_INPUT
         if(!tooLong)input=it
     },modifier=Modifier.fillMaxWidth(),label={Text("Кадр HEX")},minLines=3,maxLines=6,isError=tooLong)
     if(tooLong)Text("Ввод слишком длинный. Предыдущий текст не заменён.",color=MaterialTheme.colorScheme.error)
-    OutlinedButton(onClick={
-        tester="12"; ecu="34"; input="82 12 34 55 66 83"
-        synthetic=true; tooLong=false; result=null
-    },modifier=Modifier.fillMaxWidth()) { Text("Вставить синтетический пример") }
-    if(synthetic)Text("СИНТЕТИЧЕСКИЙ ПРИМЕР — условные адреса и данные",color=MaterialTheme.colorScheme.error)
     Button(onClick={
-        result=OfflineKwpReview.parse(input,tester,ecu,synthetic)
+        result=OfflineKwpReview.parse(input,tester,ecu,false)
     },enabled=input.isNotBlank() && !tooLong,modifier=Modifier.fillMaxWidth()) { Text("Проверить кадр") }
     result?.let { r ->
         val report=OfflineKwpReview.reportText(r)

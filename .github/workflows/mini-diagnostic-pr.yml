@@ -78,6 +78,9 @@ jobs:
       - name: Test and assemble isolated debug APK
         working-directory: mini-diagnostic
         run: gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug
+      - name: Check that the driver debug APK contains no simulated diagnostics
+        working-directory: mini-diagnostic
+        run: python tools/verify_driver_apk.py app/build/outputs/apk/debug/app-debug.apk
       - name: Verify photographs packaged in debug APK
         working-directory: mini-diagnostic
         run: python tools/prepare_debug_module_photos.py --verify-apk app/build/outputs/apk/debug/app-debug.apk
@@ -89,13 +92,16 @@ jobs:
         run: python tools/apk_asset_inventory.py app/build/outputs/apk/debug/app-debug.apk --flavor debug-review --output mini-debug-asset-inventory.json
       - uses: actions/upload-artifact@v4
         with:
-          name: traksos-mini-diagnostic-demo
+          name: traksos-mini-diagnostic-debug
           path: mini-diagnostic/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
       - name: Compile minified unsigned release (no publishing keys)
         working-directory: mini-diagnostic
         run: gradle --no-daemon :app:assembleRelease
+      - name: Check that the release APK contains no simulated diagnostics
+        working-directory: mini-diagnostic
+        run: python tools/verify_driver_apk.py app/build/outputs/apk/release/app-release-unsigned.apk
       - name: Verify source manifest in release APK
         working-directory: mini-diagnostic
         run: python tools/verify_source_manifest.py app/build/outputs/apk/release/app-release-unsigned.apk --output mini-source-review.json
@@ -140,9 +146,21 @@ jobs:
           path: mini-diagnostic/app/build/test-results/testDebugUnitTest/
           if-no-files-found: warn
           retention-days: 7
+      - name: Build the separate offline UI fixture for the API 35 emulator
+        working-directory: mini-diagnostic
+        run: |
+          set -euo pipefail
+          gradle --no-daemon -PminiUiFixture=true :app:assembleUiFixture
+          cp app/build/outputs/apk/uiFixture/*.apk mini-ui-fixture.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: traksos-mini-ui-fixture
+          path: mini-diagnostic/mini-ui-fixture.apk
+          if-no-files-found: error
+          retention-days: 1
   visual-review:
-    # Render the exact APK already built in demo. No production credentials,
-    # physical adapter, ECU operations, or release publication.
+    # Check the driver APK first. Only the final synthetic scenarios use the
+    # separate fixture. Neither phase communicates with an adapter or ECU.
     needs: demo
     # Pin a known Android SDK runner instead of the changing ubuntu-latest image.
     runs-on: ubuntu-24.04
@@ -157,8 +175,12 @@ jobs:
           java-version: '17'
       - uses: actions/download-artifact@v4
         with:
-          name: traksos-mini-diagnostic-demo
+          name: traksos-mini-diagnostic-debug
           path: mini-ui-apk
+      - uses: actions/download-artifact@v4
+        with:
+          name: traksos-mini-ui-fixture
+          path: mini-ui-fixture
       - name: Boot isolated Android 35 emulator
         shell: bash
         run: |
@@ -218,7 +240,7 @@ jobs:
           set -euo pipefail
           out=mini-ui-review
           mkdir -p "$out"
-          if python mini-diagnostic/tools/capture_android_ui.py --output "$out" >"$out/first-attempt.log" 2>&1; then
+          if python mini-diagnostic/tools/capture_android_ui.py --fixture-apk mini-ui-fixture/mini-ui-fixture.apk --output "$out" >"$out/first-attempt.log" 2>&1; then
             cat "$out/first-attempt.log"
             exit 0
           else
@@ -246,7 +268,7 @@ jobs:
           fi
           echo 'Android 35 Pixel Launcher ANR before Mini home; restarting only the launcher and checking all screens again.'
           timeout 10 adb -s "$serial" shell am force-stop com.google.android.apps.nexuslauncher
-          python mini-diagnostic/tools/capture_android_ui.py --output "$out"
+          python mini-diagnostic/tools/capture_android_ui.py --fixture-apk mini-ui-fixture/mini-ui-fixture.apk --output "$out"
       - name: Preserve screenshots and navigation evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -276,7 +298,7 @@ jobs:
           java-version: '17'
       - uses: actions/download-artifact@v4
         with:
-          name: traksos-mini-diagnostic-demo
+          name: traksos-mini-diagnostic-debug
           path: mini-ui-apk
       - name: Enable KVM for the isolated emulator
         run: |

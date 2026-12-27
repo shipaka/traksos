@@ -36,7 +36,7 @@ internal enum class MiniMobileTab(val title:String) {
 internal enum class MiniMobileStep { ADAPTER, VEHICLE, SYSTEM, FUNCTIONS, DETAIL }
 internal enum class MiniDiagnosticFunction(val title:String,val subtitle:String,val icon:String) {
     ERRORS("Ошибки","Активные и сохранённые","!"),
-    PARAMETERS("Параметры","Текущие значения и графики","~"),
+    PARAMETERS("Параметры","Показания и единицы измерения","~"),
     CALIBRATION("Калибровки","Адаптации и настройки","="),
     ACTUATORS("Тесты","Исполнительные механизмы","+"),
     IDENTITY("Информация ЭБУ","Артикул, версия ПО и HW","i"),
@@ -148,10 +148,7 @@ internal fun MiniFunctionTiles(truck:Boolean=false,onSelect:(MiniDiagnosticFunct
                 Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)){
                     Text(fn.title,style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
                     Text(fn.subtitle,style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(when {
-                        fn==MiniDiagnosticFunction.PARAMETERS -> "Демо · запись"
-                        else -> "Справка / офлайн"
-                    },
+                    Text(if(fn==MiniDiagnosticFunction.PARAMETERS)"Справочник параметров" else "Справка / офлайн",
                         style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.primary)
                 }
                 Text("›",color=MaterialTheme.colorScheme.onSurfaceVariant)
@@ -178,7 +175,7 @@ internal fun MiniFunctionTiles(truck:Boolean=false,onSelect:(MiniDiagnosticFunct
 internal fun MiniFunctionStatus(fn:MiniDiagnosticFunction){
     val explanation=when(fn){
         MiniDiagnosticFunction.ERRORS -> "Ниже можно найти код или разобрать сохранённый ответ. Результаты чтения Autocom показаны в отчёте сеанса."
-        MiniDiagnosticFunction.PARAMETERS -> "После проверки профиля ЭБУ здесь будут значения с единицами измерения, графики, время обновления и отметки недоступных параметров. Сейчас реальных данных нет."
+        MiniDiagnosticFunction.PARAMETERS -> "Измеренные значения смотрите в отчёте о чтении. В справочнике указаны названия параметров и единицы измерения."
         MiniDiagnosticFunction.CALIBRATION -> "Калибровки и адаптации требуют отдельного проверенного профиля, условий безопасности и подтверждения записи. Команды не реализованы."
         MiniDiagnosticFunction.ACTUATORS -> "Тесты исполнительных механизмов требуют точного профиля и контроля условий автомобиля. Команды не реализованы."
         MiniDiagnosticFunction.IDENTITY -> "Можно изучить справочный профиль и найти артикул. Автоматическая идентификация ЭБУ пока не подтверждена."
@@ -267,7 +264,7 @@ internal fun MiniSystemTiles(kind:VehicleKind,maker:String?,enabled:Boolean,onSe
 }
 
 // An indeterminate animation reflects only a real pending Bluetooth probe.
-// A closed socket, recorded result or demo never animates as a live ECU scan.
+// A closed socket or recorded result never animates as a live ECU scan.
 @Composable
 internal fun MiniProbeActivity(opened:Boolean){
     Column(Modifier.fillMaxWidth().padding(vertical=8.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){

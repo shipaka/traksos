@@ -27,7 +27,6 @@ fun OfflineCaptureContent(targetId:String?) {
         return
     }
     var input by remember { mutableStateOf("") }
-    var synthetic by remember { mutableStateOf(false) }
     var tooLong by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf<CaptureResult?>(null) }
     val clipboard=LocalClipboardManager.current
@@ -37,19 +36,14 @@ fun OfflineCaptureContent(targetId:String?) {
     if(selected!=null) Text("Выбрано вручную: "+selected.maker+" · "+selected.model+". Это не идентификация источника.")
     Text("Таблицы отображаемых кодов не применяются к сырым DTC без подтверждённого профиля.",color=MaterialTheme.colorScheme.error)
     OutlinedTextField(value=input,onValueChange={
-        result=null; synthetic=false
+        result=null
         tooLong=it.length>16384
         // Reject oversized edits; never silently truncate a diagnostic response.
         if(!tooLong)input=it
     },label={ Text("Полный ответ HEX") },modifier=Modifier.fillMaxWidth(),minLines=3,maxLines=6,isError=tooLong)
     if(tooLong)Text("Слишком большой ввод. Предыдущий текст не заменён.",color=MaterialTheme.colorScheme.error)
-    OutlinedButton(onClick={
-        input="59 02 49 AB CD EF 09 00 00 01 08"
-        synthetic=true; tooLong=false; result=null
-    },modifier=Modifier.fillMaxWidth()) { Text("Вставить синтетический пример") }
-    if(synthetic)Text("СИНТЕТИЧЕСКИЙ ПРИМЕР — не данные реального блока",color=MaterialTheme.colorScheme.error)
     Button(onClick={
-        result=OfflineCaptureReview.parse(input,synthetic,System.currentTimeMillis())
+        result=OfflineCaptureReview.parse(input,false,System.currentTimeMillis())
     },enabled=input.isNotBlank() && !tooLong,modifier=Modifier.fillMaxWidth()) { Text("Разобрать ответ") }
     result?.let { r ->
         Text(OfflineCaptureReview.reportText(r),style=MaterialTheme.typography.bodySmall)

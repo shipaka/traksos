@@ -4,14 +4,10 @@ import java.io.File
 
 // These filters describe file provenance only; they never validate an ECU session.
 internal enum class MiniParameterHistoryFilter(val title:String){
-    ALL("Все"), DEMO("Демо"), ECU("ЭБУ"), RECOVERED("Прерванные");
+    ALL("Все"), RECOVERED("Прерванные");
 
-    fun matches(file:File):Boolean = when(this){
-        ALL -> true
-        DEMO -> file.name.startsWith("params-DEMO-")
-        ECU -> file.name.startsWith("params-VERIFIED_ECU-")
-        RECOVERED -> file.name.endsWith(".partial.csv")
-    }
+    fun matches(file:File):Boolean = file.name.startsWith("params-VERIFIED_ECU-") &&
+        (this==ALL || file.name.endsWith(".partial.csv"))
 }
 
 internal fun miniParameterHistoryPage(files:List<File>,filter:MiniParameterHistoryFilter,page:Int):Pair<Int,List<File>> {
