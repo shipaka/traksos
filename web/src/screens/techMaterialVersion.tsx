@@ -82,7 +82,7 @@ export function TechMaterialVersion({id,version,audience,embedded=false,section=
         <ActrosCabDtcNode material={d}/>
         <ActrosBodyReferenceLinks material={d} onOpen={onRelatedMaterialOpen}/>
         <ActrosClcsValveReferences material={d} onOpen={onRelatedMaterialOpen}/>
-        <ActrosTcmNode material={d}/>
+        <ActrosTcmNode material={d} onOpen={onRelatedMaterialOpen}/>
         <ActrosTcmSharedSensorLinks material={d} onOpen={onRelatedMaterialOpen}/>
         <ActrosTcmSensorReferences material={d} onOpen={onRelatedMaterialOpen}/>
         <ActrosShiftNodeReferences material={d} onOpen={onRelatedMaterialOpen}/>
@@ -221,14 +221,14 @@ function ActrosClcsExactCodes({links,onOpen}:{links:ReturnType<typeof actrosClcs
  </section>;
 }
 
-function ActrosTcmNode({material}:{material:Material}){
+function ActrosTcmNode({material,onOpen}:{material:Material;onOpen?:MouseEventHandler<HTMLAnchorElement>}){
  if(material.audience!=='master'||material.version!=='r1')return null;
  const match=/^actros-963-tcm-dtc-([0-9a-f]{6})$/.exec(material.id);
  const ref=match&&actrosTcmNodeKey(match[1]);
  if(!ref)return null;
  const title=ref==='y900-positioner'?'Y900 · позиционер коробки':ref==='b505-oil-temperature'?'B505 · датчик температуры масла':'A5 · блок коробки и разъёмы';
  return <section aria-label="Связанный узел коробки" className="stack">
-  <a href={techMaterialPath('master','mercedes-actros-mp4-powershift-'+ref,'r1')!}>{title}</a>
+  <a href={techMaterialPath('master','mercedes-actros-mp4-powershift-'+ref,'r1')!} onClick={onOpen}>{title}</a>
   <p className="note">Это карта узла или блока, записавшего код, не место повреждения цепи.</p>
  </section>;
 }

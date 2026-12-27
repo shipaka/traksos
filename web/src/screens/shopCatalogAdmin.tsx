@@ -190,14 +190,14 @@ export function AdminShopCatalog() {
           confirmed+=answer.processed;
           newRows+=answer.newRows; existingRows+=answer.existingRows; attempted=0;
           setProgress('Сервер подтвердил '+confirmed+' из '+snapshot.length+
-            '. Эти позиции отправлены только на ручную проверку.');
+            '. Импорт не публикует справочные записи и не выставляет товары на продажу.');
         }
         if(confirmed!==snapshot.length) throw new Error('Неполное подтверждение загрузки');
         return true;
       },null);
       if(!sameSession(actor,token,revision))return;
       if(success){
-        setReceipt('Подтверждено сервером: '+confirmed+' позиций. Новых: '+newRows+'; уже известных: '+existingRows+'. Принято на ручную проверку, ничего не выставлено на продажу.');
+        setReceipt('Подтверждено сервером: '+confirmed+' позиций. Новых: '+newRows+'; уже известных: '+existingRows+'. Новые и изменённые записи требуют ручной проверки; неизменённые сохраняют прежний статус. Импорт ничего не выставляет на продажу.');
         setPreview(null);setRows([]);setProgress('');
         ++formRevision.current;
         if(inputRef.current)inputRef.current.value='';
@@ -298,7 +298,7 @@ export function AdminShopCatalog() {
         <button className="btn" disabled={busy || !approvedPreview}
           onClick={() => void importAll()}>Загрузить на проверку</button>
       </div>
-      <span className="note">За один запрос передаётся максимум 150 деталей. При обрыве связи прогресс показывает только подтверждённые сервером партии; сначала вручную сверьте неопределённую партию, затем выполните новую предпроверку. Записи остаются на ручной модерации, а не в продаже.</span>
+      <span className="note">За один запрос передаётся максимум 150 деталей. При обрыве связи прогресс показывает только подтверждённые сервером партии; сначала вручную сверьте неопределённую партию, затем выполните новую предпроверку. Новые и изменённые записи остаются на ручной модерации, неизменённые сохраняют прежний статус. Импорт не создаёт предложения о продаже.</span>
     </div>
     <div className="card stack">
       <b>Проверка импортированных артикулов</b>
