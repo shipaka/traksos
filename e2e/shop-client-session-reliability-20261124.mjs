@@ -131,7 +131,11 @@ try{
         return {requestKey,order};
       }
       if(path==='/api/orders')throw Error('Сеть недоступна для списка заявок');
-      if(path==='/api/vehicles')return window.__ciVehicles??[];
+      if(path==='/api/vehicles'){
+        if(window.__ciVehicleHistoryReads)window.__ciVehicleHistoryReads.push(path);
+        if(window.__ciVehicleUnavailable)throw Error('CI: vehicle list temporarily unavailable');
+        return window.__ciVehicles??[];
+      }
       if(path==='/api/me/mini-trailers'){
         if(window.__ciTrailerUnavailable)throw Error('CI: trailer list temporarily unavailable');
         return {items:window.__ciTrailers??[]};
@@ -152,6 +156,7 @@ try{
       }
       if(path.startsWith('/api/shop/search?'))return {items:[],total:0,page:0,limit:24,technicalFilterVersion:1};
       if(path.startsWith('/api/shop/history?')){
+        if(window.__ciVehicleHistoryReads)window.__ciVehicleHistoryReads.push(path);
         const order={id:'B-order',number:'B',status:'new',statusName:'Новый',
           total:12000,delivery:'pickup',createdAt:'2026-11-24',
           items:[{productId:idB,name:'Деталь Б',qty:1}]};
@@ -327,11 +332,25 @@ try{
   assert.equal(await page.getByText('Проверяем данные автомобиля…').count(),0);
   await page.evaluate(()=>{
     window.__ciVehicles=[{id:'ci-vehicle',brand:'Scania',model:'R440',year:2013}];
+    window.__ciVehicleUnavailable=true;window.__ciVehicleHistoryReads=[];location.hash='#/shop/history/ci-vehicle';
     window.__ciVehicle='ci-vehicle';window.__ciScreen='history';
     window.dispatchEvent(new Event('ci-screen-change'));
   });
+  await page.getByText('Техника: не удалось проверить данные',{exact:true}).waitFor();
+  const retryVehicle=page.getByRole('button',{name:'Повторить проверку техники',exact:true});await retryVehicle.waitFor();
+  const visibleOrder=page.getByText(/Заказ №B/).first();await visibleOrder.waitFor();
+  const vehicleHistoryReads=await page.evaluate(()=>window.__ciVehicleHistoryReads.slice());
+  assert.deepEqual(vehicleHistoryReads.slice().sort(),['/api/shop/history?page=0&vehicleId=ci-vehicle','/api/vehicles']);
+  const postsBeforeVehicleRetry=await page.evaluate(()=>window.__ciOrders.length);
+  await page.evaluate(()=>{window.__ciVehicleUnavailable=false;});await retryVehicle.click();
   await page.getByText('Техника: Scania R440 2013').waitFor();
+  assert.equal(await retryVehicle.count(),0);
+  assert.deepEqual(await page.evaluate(()=>window.__ciVehicleHistoryReads),[...vehicleHistoryReads,'/api/vehicles']);
+  assert.equal(await page.evaluate(()=>window.__ciOrders.length),postsBeforeVehicleRetry);
+  assert.ok(await visibleOrder.isVisible());
+  await page.evaluate(()=>{window.__ciVehicleHistoryReads=null;});
   assert.equal(await page.locator('a[href="#/garage/ci-vehicle"]').count(),1);
+  console.log('PASS independent vehicle history retry without order or history reload');
   // Re-enter the real Shop on each route, as the named cabinet does.
   const openShop=async route=>{
     await page.evaluate(()=>{
