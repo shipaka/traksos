@@ -531,6 +531,10 @@ def capture_identity_read_entries(output):
 
     # Advanced tools only navigate to SYSTEM. No read is started, and this
     # scenario never grants Bluetooth permission or presses a read action.
+    tap("Дополнительно", exact=True)
+    wait_for("Дополнительно", "Настройки подключения")
+    tap("Настройки подключения", exact=True)
+    wait_for("Настройки подключения", "Найти грузовик по модели")
     tap("Настройки", exact=True)
     reveal("Технический раздел", exact=True)
     tap("Технический раздел", exact=True)
