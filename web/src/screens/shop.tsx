@@ -580,7 +580,13 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
   const safeSearch=term===debouncedTerm&&!vinTyped&&!shopSearchContainsVin(debouncedTerm)&&!clarification&&resolveTruckShopJargon(debouncedTerm)?.kind!=='clarify';
   const chooseJargon=(query:string)=>{setTerm(query);setDebouncedTerm(query);setPage(0);searchField.current?.focus({preventScroll:true});};
   useEffect(() => { setTerm(article);setDebouncedTerm(article);setPage(0); }, [article]);
-  const [page, setPage] = useState(0);
+  const [pagination,setPagination]=useState({scope:contextSuffix,page:0});
+  const page=pagination.scope===contextSuffix?pagination.page:0;
+  const setPage=(next:number|((old:number)=>number))=>setPagination(old=>{
+    const current=old.scope===contextSuffix?old.page:0;
+    return {scope:contextSuffix,page:typeof next==='function'?next(current):next};
+  });
+  useEffect(()=>{setPagination(old=>old.scope===contextSuffix?old:{scope:contextSuffix,page:0});},[contextSuffix]);
   const assistant=!diagnosticActive&&!lab&&!params.has('article')&&(!scoped||vehicle)&&renderPartsAssistant?.(
     scoped?{...(garagePartVehicle??{make:'',model:'',year:''}),searchCatalog:(q:string)=>{
       clearFilters();chooseJargon(q);searchField.current?.scrollIntoView({block:'center'});

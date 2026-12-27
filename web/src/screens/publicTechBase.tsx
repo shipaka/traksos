@@ -5,11 +5,21 @@ import { renderPublicActrosPlacement } from './publicActrosPlacement.tsx';
 import { TechFigureZoom } from './techFigureZoom.tsx';
 import { openedTechBaseReference,useTechBaseRecent } from './techBaseRecent.ts';
 
-type Summary = { id: string; version: string; title: string; make: string | null; models: string[]; system: string; codes: string[] };
+type Summary = { id: string; version: string; title: string; make: string | null; models: string[]; system: string; codes: string[]; yearFrom?:number; yearTo?:number };
 type Card = Summary & {
   applicability: string; description: string; location: string; firstChecks: string;
   diagram: string[]; illustrationLabel: string; placementSketch?: unknown;
 };
+
+function publicYearNote(item:Summary):string {
+  const from=typeof item.yearFrom==='number'&&Number.isInteger(item.yearFrom)?item.yearFrom:undefined;
+  const to=typeof item.yearTo==='number'&&Number.isInteger(item.yearTo)?item.yearTo:undefined;
+  if(from!==undefined&&to!==undefined&&from<=to)
+    return (from===to?'Год: '+from:'Годы: '+from+'–'+to)+' · сверить комплектацию';
+  if(from!==undefined&&to===undefined)return 'С '+from+'; верхняя граница не подтверждена. Сверьте исполнение.';
+  if(from===undefined&&to!==undefined)return 'До '+to+'; нижняя граница не подтверждена. Сверьте исполнение.';
+  return 'Диапазон лет не подтверждён. Сверьте исполнение.';
+}
 
 type SystemSection = { label: string; items: Summary[] };
 type VehicleSection = { key: string; label: string; systems: SystemSection[] };
@@ -128,6 +138,7 @@ export function PublicTechBase() {
       <ul>{recentCards.map(item=><li key={item.id+'-'+item.version}>
         <button type="button" className="btn ghost" aria-label={'Повторно открыть: '+item.title}
           onClick={event=>openCard(item,event.currentTarget)}>{item.title}<br/><small>{[item.make,...item.models,item.system].filter(Boolean).join(' · ')}</small></button>
+        <small className="note" style={{display:'block',marginTop:'.2rem'}}>{publicYearNote(item)}</small>
       </li>)}</ul>
     </section>}
     {listError ? <p role="alert">Не удалось открыть список. Повторите поиск.</p>
@@ -164,6 +175,7 @@ export function PublicTechBase() {
                 <button className="btn ghost" type="button"
                   aria-expanded={selected?.id === item.id && selected?.version === item.version}
                   onClick={event=>openCard(item,event.currentTarget)}>{item.title}</button>
+                <small className="note" style={{display:'block',marginTop:'.2rem'}}>{publicYearNote(item)}</small>
               </li>)}</ul>
             </details>)}
           </section>;

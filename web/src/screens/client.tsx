@@ -646,6 +646,7 @@ function NewOrderForAccount({service,formScope,canSwitchSpecialty}:{
   };
   const [method, setMethod] = useState<'cash' | 'online' | 'invoice'>('online');
   const [estimateResult, setEst] = useState<{ key: string; price: any } | null>(null);
+  const [estimateAttempt,setEstimateAttempt]=useState(0);
   const [destination, setDestination] = useState(prefill.destination ?? '');
   const [cargo, setCargo] = useState<'tractor' | 'semitrailer' | 'coupling' | 'truck12' | 'bus' | 'special'>('tractor');
   const [loaded, setLoaded] = useState<'empty' | 'loaded' | 'adr'>('empty');
@@ -703,7 +704,7 @@ function NewOrderForAccount({service,formScope,canSwitchSpecialty}:{
         });
     }, 250);
     return () => { active = false; window.clearTimeout(timer); };
-  }, [estimateKey]);
+  }, [estimateKey,estimateAttempt]);
 
   function locate() {
     // Drop the former point before requesting a fresh one. Late callbacks may
@@ -1034,8 +1035,10 @@ function NewOrderForAccount({service,formScope,canSwitchSpecialty}:{
           ) : (
             <span className="note">Сначала выберите регион. Сумма выезда не появится, пока не будет указана тарифная зона.</span>
           )}
-          {coverageError && <div role="alert" className="banner warn">{coverageError}</div>}
         </>}
+        {coverageError && <div role="alert" className="banner warn">{coverageError}
+          <button type="button" className="btn ghost small" onClick={()=>setEstimateAttempt(n=>n+1)}>Повторить проверку сметы</button>
+        </div>}
         {regionId !== 'other' && <div className="grid2">
           <button type="button" className="seg" aria-pressed={!night} onClick={() => setNight(false)}>Днём</button>
           <button type="button" className="seg" aria-pressed={!!night} onClick={() => setNight(true)}>Ночь 22–7</button>

@@ -34,7 +34,9 @@ try{
     assert.equal(await p.getByRole('textbox',{name:'Телефон',exact:false}).count(),0);
     await p.getByRole('searchbox',{name:'Марка, модель или код ошибки'}).fill('U029D');
     await p.getByRole('button',{name:'Найти',exact:true}).click();
-    await p.locator('.public-techbase-index').getByRole('button',{name:/Isuzu N-Series.*NOx/}).click();
+    const isuzuResult=p.locator('.public-techbase-index').getByRole('button',{name:/Isuzu N-Series.*NOx/});
+    await isuzuResult.locator('..').getByText('Год: 2011 · сверить комплектацию',{exact:true}).waitFor();
+    await isuzuResult.click();
     const card=p.getByRole('article',{name:/Isuzu N-Series.*NOx/});
     await card.getByRole('heading',{name:'Что проверить сначала'}).waitFor();
     assert.equal(await card.getByRole('figure').getByRole('listitem').count(),3);
@@ -136,7 +138,9 @@ try{
    await system.selectOption({label:'КПП 715 · PowerShift 3'});
    await p.getByRole('heading',{name:'Найдено материалов: 3',exact:true}).waitFor();
    const gearbox=p.locator('.public-techbase-index').getByRole('button',{name:/Actros MP4.*A5 TCM/});
+   await gearbox.locator('..').getByText('С 2011; верхняя граница не подтверждена. Сверьте исполнение.',{exact:true}).waitFor();
    await gearbox.click();
+   console.log('PASS public TechBase exact and open-ended year qualification',width);
    await p.getByRole('article',{name:/Actros MP4.*A5 TCM/}).waitFor();
    await p.getByRole('button',{name:'К списку материалов',exact:true}).click();
    await p.waitForFunction(() => document.activeElement?.textContent?.includes('A5 TCM'));
