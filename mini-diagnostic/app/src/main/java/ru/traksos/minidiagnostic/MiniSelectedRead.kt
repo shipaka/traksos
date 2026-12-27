@@ -73,6 +73,8 @@ internal fun selectedTruckPanel(
 }
 
 internal val AddressedFaultProfile.catalogSystem:TruckSystem get()=when(this){
+    AddressedFaultProfile.FR -> TruckSystem.VEHICLE_CONTROL
+    AddressedFaultProfile.GM -> TruckSystem.BODY
     AddressedFaultProfile.MR -> TruckSystem.ENGINE
     AddressedFaultProfile.BS -> TruckSystem.BRAKES
     AddressedFaultProfile.GS -> TruckSystem.TRANSMISSION

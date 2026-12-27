@@ -4,6 +4,29 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class MiniSelectedReadTest {
+    @Test fun mp3SystemChoiceMatchesResultAndJournalAcrossRecordedYears() {
+        val routes=listOf(CdpJ1939Route.CAN_6_14_250)
+        val truck=TruckCandidate("Mercedes-Benz",listOf("Actros MP3"))
+        for(year in 2009..2013) for((system,expected) in listOf(
+            TruckSystem.VEHICLE_CONTROL to AddressedFaultProfile.FR,
+            TruckSystem.BODY to AddressedFaultProfile.GM
+        )){
+            val selected=requireNotNull(MiniSelectedRead.truck(VehicleKind.TRUCK,truck,"Actros MP3",year,system))
+            val choice=selected.blockChoices().single()
+            assertEquals(expected,choice.exactFor(selected))
+            assertEquals(system.title,MiniScanBlock(expected.name,expected.label,emptyList(),true).readGroup())
+            assertEquals(MiniAutoRead.Direct(listOf(expected)),MiniAutoRead.resolve(selected,expected,routes))
+            val events=selected.journalEvents(expected)
+            assertTrue("SEL_SYSTEM_"+system.name in events)
+            assertTrue("SEL_ECU_"+expected.name in events)
+            assertTrue("SEL_YEAR_"+year in events)
+            val other=if(expected==AddressedFaultProfile.FR)AddressedFaultProfile.GM else AddressedFaultProfile.FR
+            assertTrue(MiniAutoRead.resolve(selected,other,routes) is MiniAutoRead.Blocked)
+            assertTrue(MiniAutoRead.resolve(selected,null,routes) is MiniAutoRead.Blocked)
+            assertTrue(runCatching{selected.journalEvents(other)}.isFailure)
+        }
+    }
+
     @Test fun everyTruckFamilyAndSystemCanCarryNetworkSelectionWithoutInventingAddress() {
         var count=0
         for(truck in TruckCatalog.candidates) for(model in truck.families) for(system in TruckSystem.entries){
