@@ -9,14 +9,15 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from supplied_catalogues import BATCH, PROTECTED, pack, validate_record, open_snapshot
+from supplied_catalogues import BATCH, PROTECTED, SOURCE_SHA256, pack, validate_record, open_snapshot
 
 
 def record(brand='Synthetic Maker',article='00-123+04'):
     return {'batch_id':BATCH,'product_id':'synthetic-'+brand+'-'+article,
         'brand':brand,'article':article,'name':'Synthetic truck mirror',
         'category':'cabin','runtime_include':True,'source_id':'tangde',
-        'source_pages':[1],'source_sha256':'0'*64,'search_aliases':'зеркало',
+        'source_pages':[1],'source_sha256':SOURCE_SHA256['tangde'],'search_aliases':'зеркало',
+        'vin_verified':False,'references_verified_as_analogs':False,
         'applications':[{'make':'Scania','series':'R','model':'R','engine':'',
                          'dates':'','limits':'Synthetic test only'}]}
 
@@ -142,6 +143,23 @@ class SuppliedCatalogueTests(unittest.TestCase):
             row=record();row['applications'][0].update(make=make,series=series,model=series)
             with self.subTest(make=make,series=series):
                 with self.assertRaises(ValueError):validate_record(row)
+
+    def test_source_digest_and_reference_flags_are_fail_closed(self):
+        for change in (
+                {'source_sha256':'1'*64},
+                {'source_sha256':SOURCE_SHA256['wabco']},
+                {'vin_verified':True},
+                {'vin_verified':None},
+                {'references_verified_as_analogs':True},
+                {'references_verified_as_analogs':0}):
+            with self.subTest(change=change):
+                row=record();row.update(change)
+                with self.assertRaises(ValueError):validate_record(row)
+        for field in ('source_sha256','vin_verified','references_verified_as_analogs'):
+            row=record();del row[field]
+            with self.subTest(field=field):
+                with self.assertRaises(ValueError):validate_record(row)
+        self.assertEqual(validate_record(record()),record())
 
     def test_partial_output_never_inherits_a_success_report(self):
         with tempfile.TemporaryDirectory() as tmp:

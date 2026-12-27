@@ -21,6 +21,17 @@ from pack_batch21 import hard_nontruck
 BATCH = 'supplied-20261226'
 SOURCES = {'tangde':85, 'topcover':114, 'wabco':148, 'sinotruk':48,
            'luzar':52, 'oe_germany':14, 'krauf':249}
+# Pin the whole-PDF digests declared for this immutable supplied batch.
+# A digest attests identity, not redistribution permission or fitment.
+SOURCE_SHA256 = {
+    'tangde':'5c1bae70ebf286944bd25b0733a4df417a155dd6fdfa88ce280d4ea8084457f1',
+    'topcover':'23fb3832caf1465bcb8b02e577831876c6faca33dcf1b9cf57901835524452e7',
+    'wabco':'dac576da71c4c3fd1d5efcc262cbe59339dd35c212c0f9e525812b5366a6beba',
+    'sinotruk':'0f4a438eca329e3a4edf997b1ef291f8a53fde8e466d94fb6a2d801999860671',
+    'luzar':'769ac4ffc68a156baeba2ccec384ccbc1a10a7c30a040262536567f2bff90a47',
+    'oe_germany':'28a264252c89cec163378ff90207360c6388304370eab9dfcc77a3f5d0797422',
+    'krauf':'6e530495d5dec7858fca98381f0c2ed263b074305389daf754fb353fa57fd4f4',
+}
 CATEGORIES = frozenset(('engine fuel cooling filtration transmission drivetrain '
     'brakes steer suspension electric sensors exhaust hydraulic cabin wheels climate '
     'trailer_axles trailer_brakes trailer_ebs trailer_suspension trailer_coupling '
@@ -76,8 +87,10 @@ def validate_record(row):
         raise ValueError('missing source locator')
     if any(type(p) is not int or p < 1 or p > SOURCES[source] for p in pages):
         raise ValueError('source page outside supplied PDF')
-    if not re.fullmatch(r'[0-9a-f]{64}', row.get('source_sha256','')):
-        raise ValueError('missing source checksum')
+    if row.get('source_sha256') != SOURCE_SHA256[source]:
+        raise ValueError('source checksum does not match supplied batch')
+    if row.get('vin_verified') is not False or row.get('references_verified_as_analogs') is not False:
+        raise ValueError('reference-only records must explicitly deny verified VIN or analog claims')
     apps = row.get('applications')
     if not isinstance(apps, list):
         raise ValueError('applications must be an explicit list')
