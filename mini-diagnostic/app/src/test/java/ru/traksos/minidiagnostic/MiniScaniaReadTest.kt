@@ -254,4 +254,116 @@ class MiniScaniaReadTest {
             }
         }
     }
+
+    @Test fun listDisconnectKeepsIdentityWithoutClaimingZeroOrStartingNextAddress(){
+        for(only in listOf(null,"0B")){
+            val port=Port()
+            val events=mutableListOf<String>()
+            val updates=mutableListOf<MiniScanBlock>()
+            val result=MiniScaniaRead.read(only,{cmd->
+                if(port.address=="0B" && cmd=="*608_17_FF_FF")throw java.io.IOException()
+                port.ask(cmd)
+            },{events.add(it)}){row,_->updates.add(row)}
+            val last=result.blocks.last()
+            assertEquals(last,updates.last())
+            assertTrue(last.responded)
+            assertFalse(last.complete)
+            assertTrue(last.codes.isEmpty())
+            assertTrue("ответил на идентификацию" in last.summary)
+            assertTrue("S6_0B_IDENTITY_ONLY" in events)
+            assertTrue("S6_0B_STOP_AT_LIST" in events)
+            assertFalse("S6_0B_ZERO_DTC" in events)
+            assertEquals(if(only==null)listOf("00","0B") else listOf("0B"),port.opened)
+            val skipped=events.filter{it.startsWith("S6_NOT_STARTED_")}
+                .flatMap{it.removePrefix("S6_NOT_STARTED_").split('_')}
+            assertEquals(if(only==null)ScaniaS6.addresses().drop(2) else emptyList<String>(),skipped)
+            assertTrue(events.all{it.matches(Regex("[A-Z0-9_]{1,64}"))})
+        }
+    }
+
+    @Test fun missingFirstIdentityAndFailedCloseHaveDifferentEvidence(){
+        val events=mutableListOf<String>()
+        val first=MiniScaniaRead.read("17",Port().apply{disconnect="17"},{events.add(it)}){_,_->}
+        assertFalse(first.blocks.single().responded)
+        assertTrue("S6_17_STOP_AT_IDENTITY" in events)
+        events.clear()
+        val end=MiniScaniaRead.read("17",Port().apply{closeFailure="17"},{events.add(it)}){_,_->}
+        assertTrue(end.blocks.single().codes.isNotEmpty())
+        assertFalse(end.blocks.single().complete)
+        assertTrue("S6_17_STOP_AT_CLOSE" in events)
+        assertFalse("S6_17_IDENTITY_ONLY" in events)
+    }
+
+    @Test fun cancellationKeepsFreshIdentityBeforeRepeatStatusOrListCanReturn(){
+        for(stage in listOf("REPEAT_ID","STATUS","LIST")){
+            val scan=MiniScanState()
+            val old=MiniScanBlock("S6_00","Двигатель",listOf("Код 4106"),true)
+            scan.rows=listOf(old)
+            scan.beginScania("00")
+            val port=Port()
+            val events=mutableListOf<String>()
+            var identities=0
+            var cancelled=false
+            val result=MiniScaniaRead.read("00",{cmd->
+                val stop=when(stage){
+                    "REPEAT_ID" -> cmd=="*608_1A_80" && identities>0
+                    "STATUS" -> cmd=="*203" && port.address=="00"
+                    else -> cmd=="*608_17_FF_FF"
+                }
+                if(stop){
+                    val fresh=scan.rows.single()
+                    assertTrue("Identity must be visible before waiting for $stage",fresh.responded)
+                    assertFalse(fresh.complete)
+                    assertTrue(fresh.codes.isEmpty())
+                    assertNull(fresh.oemReference)
+                    assertFalse("Ошибок нет" in fresh.summary)
+                    scan.restorePreviousIfNoResponse()
+                    scan.running=false
+                    cancelled=true
+                    throw java.io.IOException("synthetic user cancellation")
+                }
+                port.ask(cmd).also{if(cmd=="*608_1A_80")identities++}
+            },{events.add(it)},scan::updateScania)
+            assertTrue(cancelled)
+            assertEquals(MiniBenchOutcome.FAILED,result.outcome)
+            assertFalse(scan.showingPrevious)
+            assertTrue(scan.rows.single().responded)
+            assertFalse(scan.rows.single().complete)
+            assertTrue(scan.rows.single().codes.isEmpty())
+            assertTrue("ещё не получен" in scan.rows.single().summary)
+            assertEquals(listOf("00"),port.opened)
+            assertTrue(port.requested.isEmpty())
+            assertEquals(1,events.count{it=="S6_00_IDENTITY_RECEIVED"})
+            assertFalse("S6_00_ZERO_DTC" in events)
+            assertFalse(events.any{it.startsWith("S6_NOT_STARTED_")})
+        }
+    }
+
+    @Test fun invalidFirstIdentityNeverPublishesAnEcuResponse(){
+        for(identity in listOf("*255","*! 0x02","*90 128 0 0 0 0",
+            "*90 128 255 255 255 255","*90 128 65 66 67","*90 128 65 66 X 68")){
+            val port=Port().apply{identities["00"]=identity}
+            val events=mutableListOf<String>()
+            val updates=mutableListOf<MiniScanBlock>()
+            val result=MiniScaniaRead.read("00",port,{events.add(it)}){row,_->updates.add(row)}
+            assertTrue(updates.none{it.responded || it.complete || it.codes.isNotEmpty() || it.oemReference!=null})
+            assertFalse(result.blocks.single().responded)
+            assertTrue(port.requested.isEmpty())
+            assertFalse(events.any{it.endsWith("_IDENTITY_RECEIVED") || it.endsWith("_ZERO_DTC")})
+        }
+    }
+
+    @Test fun interruptionNamesExpectedSystemsWithoutPromotingCatalogHints(){
+        val port=Port().apply{disconnect="0B"}
+        val notes=mutableListOf<String>()
+        val result=MiniScaniaRead.read(null,port,{}){_,note->notes.add(note)}
+        assertTrue(notes.any{it.startsWith("Блок 2/27 · Подключение · Тормоза EBS · 0B")})
+        assertTrue("Тормоза EBS · 0B · идентификация" in result.message)
+        assertTrue("Не опрашивались · 25" in result.message)
+        assertTrue(ScaniaS6.candidateTitle("03") in result.message)
+        val pending=result.blocks.single{it.id=="S6_0B"}
+        assertEquals("ЭБУ 0B",pending.title)
+        assertFalse(pending.responded)
+        assertNull(pending.oemReference)
+    }
 }

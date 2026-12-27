@@ -54,6 +54,8 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
     private val fence = MiniSppTransportFence.process
     private var retained = false
     private var journalSession: AutocomLocalJournal.Session? = null
+    private var pendingOemRows: MiniOemRowDelivery? = null
+    private var pendingOemReceiver: ((MiniScanBlock,String)->Unit)? = null
     @Volatile private var epoch = 0L
     // Main-thread lifecycle events refer only to this existing session. No TX.
     fun lifecycleEvent(code:String):Boolean {
@@ -64,9 +66,14 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
     fun enabled(): Boolean = adapter?.isEnabled == true
     fun paired(): List<BluetoothDevice> = if (adapter?.isEnabled == true)
         adapter.bondedDevices.orEmpty().sortedWith(compareBy<BluetoothDevice> { CdpAdapterDiscovery.priority(it.name) }.thenBy { it.name.orEmpty() }) else emptyList()
-    fun stop(reason: String = "CANCELLED", detail: String = "", terminal: String? = null): MiniSppCloseResult {
+    fun stop(reason: String = "CANCELLED", detail: String = "", terminal: String? = null,
+             preservePending: Boolean = false): MiniSppCloseResult {
         epoch++
         handler.removeCallbacksAndMessages(null)
+        val receiver=pendingOemReceiver
+        val observations=pendingOemRows?.close(preservePending).orEmpty()
+        pendingOemRows=null
+        pendingOemReceiver=null
         val oldLease = lease
         val socket = active
         lease = null
@@ -78,6 +85,9 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         retained = false
         val close = MiniSppCloseResult(socketClosed=closed)
         val saved = session?.let { journal.end(it,close.terminal(outcome),close.detail(detail)) } ?: true
+        // The socket/lease and journal are finalized before any UI callback.
+        // Callers preserving observations still own the old screen at this point.
+        if(receiver!=null)MiniOemRowDelivery.deliver(observations,receiver)
         return close.copy(journalSaved=saved)
     }
     fun start(device: BluetoothDevice, listen: Boolean = false, metadata: Boolean = false, identityOnly: Boolean = false, j1939Bench: Boolean = false, j1939Pilot: Boolean = false, pilotRoutes: Set<CdpJ1939Route> = setOf(CdpJ1939Route.CAN_6_14_250), includeStored: Boolean = false, includeParameters: Boolean = false, seriesRead: CdpJ1939ParameterRead? = null, extra: ExtraSnapshot? = null, groupOnly: Boolean = false, mp3: Mp3Operation? = null, scania:Boolean=false, trailerRead:Boolean=false, wabco:Boolean=false, scaniaTarget:String?=null, btBench:CdpBtBenchProfile?=null, selectionEvents: List<String> = emptyList(), vehicleSelection:String="", unsent:(String)->Unit={}, onOpened: () -> Unit = {}, onLinkLost: (MiniBenchResult) -> Unit = {}, progress: (String) -> Unit = {}, onNetworkRows:(List<MiniScanBlock>,String)->Unit={_,_->}, onOemRow:(MiniScanBlock,String)->Unit={_,_->}, onSnapshot: (J1939SnapshotPreview) -> Unit = {}, onLiveBatch:(J1939LiveBatch)->Unit={}, result: (MiniBenchResult) -> Unit) {
@@ -119,6 +129,9 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             result(MiniBenchResult(MiniBenchOutcome.FAILED,"Не удалось начать локальный журнал. Проверьте свободное место и лимит журнала (1000 сеансов или 64 МиБ). Экспортируйте записи и при необходимости очистите журнал. Команды не отправлялись.",journalIssue=true)); return
         }
         journalSession = session
+        val oemRows=MiniOemRowDelivery()
+        pendingOemRows=oemRows
+        pendingOemReceiver=onOemRow
         fun fail(reason: String) {
             val close = stop("FAILED",reason,terminal="FAILED")
             result(MiniBenchResult(MiniBenchOutcome.FAILED,reason)
@@ -165,7 +178,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                 else message.message.takeLast(300)
             val roleEvent=if(j1939Pilot)message.blocks.networkInterestResult(selectionEvents) else null
             val roleSaved=roleEvent==null || runCatching{session.event(roleEvent)}.isSuccess
-            val close=stop(terminal=message.outcome.name,detail=tail)
+            val close=stop(terminal=message.outcome.name,detail=tail,preservePending=true)
             val finalized = if(close.socketClosed) message.copy(message=message.message+"\nBluetooth-сокет закрыт.") else message
             result(finalized.transportFinalized(close.socketClosed).journalFinalized(close.journalSaved && roleSaved,
                 "Журнал сохранён локально.","Ошибка завершения журнала: запись может быть неполной."))
@@ -246,7 +259,11 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                 session.event("SPP_CONNECTED")
                 report("Bluetooth SPP подключён.")
                 if (trailerRead || scania || mp3!=null || j1939Bench || j1939Pilot || btBench!=null) j1939BenchReceive(socket, { token == epoch }, session, j1939Pilot, pilotRoutes, genericRead, includeStored, includeParameters, seriesRead, mp3, extra, groupOnly, scania, trailerRead, wabco, "KNORR_IDENTIFY_ONLY" in selectionEvents, scaniaTarget, btBench, ::report,
-                    {block,note->handler.post { if(token==epoch)onOemRow(block,note) }},
+                    {block,note->
+                        if(oemRows.offer(block,note))handler.post {
+                            if(token==epoch)MiniOemRowDelivery.deliver(oemRows.drain(),onOemRow)
+                        }
+                    },
                     {blocks,note->handler.post { if(token==epoch)onNetworkRows(blocks,note) }},
                     {batch->handler.post { if(token==epoch)onLiveBatch(batch) }}) { row ->
                     handler.post { if (token == epoch) onSnapshot(row) }
@@ -1127,15 +1144,17 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         reconnect=MiniReconnectPolicy()
         val failed=reason=="BLUETOOTH_UNAVAILABLE" || reason=="FAILED"
         val stoppingScan=if(lastGenericRead)genericScan else scan
+        val diagnostic=lastMode in listOf("j1939bench","j1939pilot","mp3snapshot","scaniaS6","knorrTebs","wabcoTebs")
+        val detail=if(diagnostic)"Диагностическая проверка прервана; завершение сеанса ЭБУ не подтверждено. Автоматического повтора нет." else "Проверка прервана."
+        // Flush observed OEM replies while this scan and its callback still own
+        // the screen, before deciding whether to restore a previous reading.
+        val close=if(lastMode=="link")MiniSppSessionOwner.stop(context,reason) else probe.stop(reason,detail+" Причина: "+reason,terminal=if(failed)"FAILED" else null,preservePending=true)
         if(stoppingScan.running && !lastGenericRead && lastMode=="j1939pilot" && !stoppingScan.parametersOnly)
             stoppingScan.rows=stoppingScan.rows.map{if(it.id in stoppingScan.oldIds)it else it.interruptedList()}
         if(stoppingScan.running){stoppingScan.restorePreviousIfNoResponse();stoppingScan.preferred=null;stoppingScan.running=false;stoppingScan.notice=if(failed)
             "Чтение прервано: "+(if(reason=="BLUETOOTH_UNAVAILABLE")"потеряна доступность Bluetooth." else "не удалось записать событие журнала.")+" Полученные ответы сохранены отдельно. Завершение связи не подтверждено."
             else "Чтение остановлено. Завершение связи не подтверждено. На неподвижной машине отсоедините адаптер."}
         sppOpened=false
-        val diagnostic=lastMode in listOf("j1939bench","j1939pilot","mp3snapshot","scaniaS6","knorrTebs","wabcoTebs")
-        val detail=if(diagnostic)"Диагностическая проверка прервана; завершение сеанса ЭБУ не подтверждено. Автоматического повтора нет." else "Проверка прервана."
-        val close=if(lastMode=="link")MiniSppSessionOwner.stop(context,reason) else probe.stop(reason,detail+" Причина: "+reason,terminal=if(failed)"FAILED" else null)
         journalRevision++; journalMessage=if(close.journalSaved) "Сеанс сохранён" else "Ошибка записи журнала"
         benchState=if(failed && benchState.adapter==MiniAdapterKind.AUTOCOM)
             benchState.complete(benchState.epoch,MiniAdapterKind.AUTOCOM,MiniBenchResult(MiniBenchOutcome.FAILED,detail+" Причина: "+reason,

@@ -239,7 +239,7 @@ internal object MiniFamilyHistory {
                 val note=when{
                     !row.responded -> "Идентификация не подтверждена"
                     row.codes.isNotEmpty() -> row.codes.joinToString("\n\n"){archive.display(row,it)}
-                    !row.complete -> "Список не прочитан"
+                    !row.complete -> row.readNote ?: "Блок ответил · список не подтверждён полностью"
                     archive.clean -> "Получен пустой список"
                     else -> "Отсутствие ошибок не подтверждено"
                 }
