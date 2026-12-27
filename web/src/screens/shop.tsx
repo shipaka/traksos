@@ -5,6 +5,7 @@ import { useLoad, useAction, useMe, go, Loading, Field, Back, RubInput, useToast
 import { resolveTruckShopJargon, shopSearchContainsVin } from '../../../server/src/domain/shopSearchTerms.ts';
 import type { PartVehicleContext } from './trakbotParts.tsx';
 import { pricedPage } from '../shopPricedPage.ts';
+import { readShopSuppliedReference } from '../shopSuppliedReferenceView.ts';
 import { syncOfflineParts, searchOfflineParts } from '../shopOffline.ts';
 import { syncOfflineReferences, searchOfflineReferences } from '../shopReferenceOffline.ts';
 import { syncShopOfflineIndexes } from '../shopOfflineSyncResult.ts';
@@ -659,7 +660,12 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
   // A supplier cross-reference alone is not vehicle fitment, including on an older server.
   const quotes:LivePart[]=safeSearch&&readyForSearch&&browsingResults&&(scoped?search.data?.oeMode:search.data?.archiveMode)
     ? (search.data.quotes??[]).filter((part:LivePart)=>!(contextVehicleId||contextualVehicle.data?.kind==='vehicle')||part.original===true):[];
-  const found=items.length+quotes.length;
+  const reference=!liveOnly&&safeSearch&&browsingResults&&debouncedTerm.trim()
+    ? readShopSuppliedReference(search.data,page) : null;
+  const referenceSection=reference&&reference.category!=='traksos'&&
+    (cat==='all'||cat===reference.category) ? d.categories?.[reference.category] : null;
+  const catalogReference=reference&&typeof referenceSection==='string'&&referenceSection ? reference : null;
+  const found=items.length+quotes.length+Number(!!catalogReference);
   const pageOutsideResults=!!(safeSearch&&search.data&&!search.data.supplierFailed&&page>0&&search.data.page===page&&
     Number.isInteger(search.data.limit)&&search.data.limit>0&&Number.isInteger(search.data.total)&&search.data.total>=0&&page*search.data.limit>=search.data.total);
   const checking=pending&&!supply.error;
@@ -771,11 +777,11 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
       </section>}
       <div className="shop-heading shop-results" ref={results}>
         <strong role="status">{term!==debouncedTerm?'Ищем…':safeSearch&&search.data?
-          (lab?'Устройства':cat==='all'?'Товары':d.categories[cat])+(checking?'':' · '+found):'Подбор деталей'}</strong>
+          (lab?'Устройства':cat==='all'?(catalogReference?'Результаты':'Товары'):d.categories[cat])+(checking?'':' · '+found):'Подбор деталей'}</strong>
         {(term||filtered)&&<button className="btn ghost small" onClick={()=>{clearFilters();chooseJargon('');}}>Сбросить поиск</button>}
       </div>
       {browsingResults&&safeSearch&&readyForSearch&&!search.data&&!search.error&&<div className="card" role="status">
-        <strong>{scoped?'Ищем оригиналы и аналоги для вашей техники…':'Подбираем детали и проверяем цены…'}</strong>
+        <strong>{scoped?'Ищем оригиналы и аналоги для вашей техники…':'Ищем детали…'}</strong>
         <progress style={{width:'100%',accentColor:'#ef6728'}} aria-label="Подбор предложений"/>
       </div>}
       {search.data?.supplierFailed&&<div className="card" role="status">
@@ -858,6 +864,13 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
             </article>);
           })}
           {quotes.filter(x=>!x.original).map(p=><LivePartCard key={JSON.stringify([p.category,p.brand,p.article])} part={p} scoped={scoped}/>)}
+          {catalogReference&&<article className="card shop-result shop-supplied-reference" aria-label="Справочная карточка">
+            <span className="note">Справочная карточка</span>
+            <b>{catalogReference.name}</b>
+            <span>{catalogReference.brand} · {catalogReference.article}</span>
+            <span className="note">Раздел «{referenceSection}»</span>
+            <div className="note">Цена и наличие не подтверждены<br/>Применяемость к вашей машине не подтверждена</div>
+          </article>}
         </div>
       )}
       {safeSearch && search.data && (page>0||search.data.total > search.data.limit) && (

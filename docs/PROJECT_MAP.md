@@ -82,6 +82,10 @@ Web показывает ветви switch (a) в [main.tsx](../web/src/main.tsx
 | Поддержка, уведомления, гарантия | support, warrantyClaims → support, /api/support, /api/orders | Создать обращение, сверить номер, видимость и ответ после обновления |
 | Модератор #/moderation, админ #/admin, сотрудники #/platform-staff | moderatorDesk, admin, platformStaffPilot → moderation, http/*Routes | Проверить спор и журнал действий. Отдельно убедиться, что модератор не получил финансовые полномочия администратора |
 
+### Точные справочные номера предоставленных каталогов
+
+Обычная строка магазина → `ShopService.search` → `shopSuppliedExact.ts` → 43 проверенные карточки из `supplied-exact-references.json`. Отдельное поле `catalogReferences` не участвует в цене, остатке, галерее или корзине; действующие локальные товары сохраняют проверку продаваемости. Гаражные и технические фильтры исключают справку. Печатные номера TangDe и три подтверждённых написания LUZAR не расширяют общие VIN/SQL-правила. [Разбор партии и источники](SHOP_SUPPLIED_EXACT_2026-12-28.md). Серверные проверки: `shopSuppliedExact20261228.test.ts`, `shopSuppliedReferenceView20261228.test.ts`; браузер: `shop-supplied-exact-20261228.mjs`.
+
 ## Приложения
 
 **TrakSOS Android** — ru.traksos.app, отладочный вариант с суффиксом .preview. [Gradle](../android/app/build.gradle.kts) задаёт APP_URL. [MainActivity](../android/app/src/main/java/ru/traksos/app/MainActivity.kt) управляет WebView, локальными ресурсами, уведомлениями и вызовами. [Мост](../web/src/native.ts) связывает оболочку с интерфейсом. [Сборка](../.github/workflows/android-pr-check.yml) переносит web/dist в assets/www. При старом виде сравните SHA APK, набор assets, сервер и кэш. #/android-review показывает оформление. Действия проверяйте в авторизованном WebView. Проверить «Назад», клавиатуру, сворачивание, возврат из уведомления, блокировку и обновление поверх предыдущей подписи.
