@@ -91,7 +91,8 @@ try {
    await p.getByRole('button',{name:'Дальше',exact:true}).click();
    await p.getByRole('button',{name:'Повторить запрос',exact:true}).waitFor();
    await p.getByRole('button',{name:'Повторить запрос',exact:true}).click();
-   await p.getByText('Эта страница больше недоступна. Вернитесь к началу результатов.',{exact:true}).waitFor();
+   await p.locator('.empty').filter({hasText:'Эта страница больше недоступна. Вернитесь к началу результатов.'}).waitFor();
+   await p.getByText('Страница больше недоступна',{exact:true}).waitFor();
    await p.getByRole('button',{name:'К первой странице',exact:true}).click();
    await p.locator('.shop-result').filter({hasText:part.name}).waitFor();
    assert.equal(await find.inputValue(),'учебная страница');

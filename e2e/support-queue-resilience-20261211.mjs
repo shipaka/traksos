@@ -78,7 +78,7 @@ try{for(const [width,height] of dims)await Promise.all(Object.keys(routes).map(a
         await input.focus();await input.selectText();await p.keyboard.insertText(invalid);
         assert.equal(await input.inputValue(),invalid);
         await input.press('Enter');
-        const validation=queue.getByRole('alert').getByText('Введите от 1 до 10 цифр номера (знак № в начале допускается).',{exact:true});
+        const validation=queue.getByRole('alert').filter({hasText:/^Введите от 1 до 10 цифр номера \(знак № в начале допускается\)\.$/});
         await validation.waitFor();
         assert.equal(await input.getAttribute('aria-invalid'),'true');
         assert.equal(await input.getAttribute('aria-describedby'),await validation.getAttribute('id'));
