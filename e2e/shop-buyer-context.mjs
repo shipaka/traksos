@@ -16,6 +16,7 @@ try {
   try{
    const writes=[],errors=[],queries=[],referenceQueries=[],availabilityReads=[];
    let omitOther=false;
+   const contextPages=[];
    const fits=async()=>assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'overflow '+w);
    const p=await ctx.newPage();p.on('pageerror',e=>errors.push(String(e)));
    await ctx.addInitScript(()=>{localStorage.setItem('traksos.cookie','1');localStorage.setItem('traksos.mode','client');localStorage.setItem('traksos.token','fixture-account-parts');});
@@ -39,6 +40,11 @@ try {
       queries.push(url.searchParams.get('category'));
       if(url.searchParams.has('trailerId'))return json({fitmentVersion:1,items:[],total:0,limit:24});
       if(url.searchParams.has('vehicleId')){
+        if(url.searchParams.get('q')==='учебная страница техники'){
+          const id=url.searchParams.get('vehicleId'),page=Number(url.searchParams.get('page')||0);
+          contextPages.push([id,page]);
+          return json({fitmentVersion:1,items:[{...product,fitConfirmed:true}],total:id===available?25:1,limit:24,page});
+        }
         if(url.searchParams.get('vehicleId')===available&&url.searchParams.get('q')==='учебные аналоги'){
           const cross={brand:'DT',article:'SAME-001',name:'Учебный аналог',original:false,oeBrand:'Тест',productId:null};
           return json({fitmentVersion:1,oeMode:true,items:[],total:2,limit:24,quotes:[
@@ -179,6 +185,27 @@ try {
    await garage.selectOption('vehicleId='+available);
    await p.getByText('КамАЗ 54901 2022',{exact:true}).waitFor();
    assert.ok(!p.url().includes(vin));
+   await field.fill('учебная страница техники');
+   await p.getByText('Страница 1 из 2',{exact:true}).waitFor();
+   await p.getByRole('button',{name:'Дальше',exact:true}).click();
+   await p.getByText('Страница 2 из 2',{exact:true}).waitFor();
+   const newScopeResponse=id=>p.waitForResponse(r=>{
+     const u=new URL(r.url());
+     return u.pathname==='/api/shop/search'&&u.searchParams.get('q')==='учебная страница техники'&&u.searchParams.get('vehicleId')===id;
+   });
+   await p.getByRole('button',{name:'Сменить технику'}).click();
+   await Promise.all([newScopeResponse(second),garage.selectOption('vehicleId='+second)]);
+   await p.getByText('МАЗ 5440',{exact:true}).waitFor();
+   await p.getByText('✓ Подходит выбранной технике').waitFor();
+   assert.equal(await field.inputValue(),'учебная страница техники');
+   assert.ok(contextPages.some(([id,page])=>id===second&&page===0));
+   assert.ok(contextPages.filter(([id])=>id===second).every(([,page])=>page===0));
+   await p.getByRole('button',{name:'Сменить технику'}).click();
+   await Promise.all([newScopeResponse(available),garage.selectOption('vehicleId='+available)]);
+   await p.getByText('Страница 1 из 2',{exact:true}).waitFor();
+   assert.deepEqual(contextPages.at(-1),[available,0]);
+   assert.equal(await field.inputValue(),'учебная страница техники');
+   console.log('PASS',w,'garage context switch starts first catalogue page without losing query');
    await field.fill('учебные аналоги');
    await p.getByText('Для этой техники предложений с подтверждённой ценой пока нет.',{exact:false}).waitFor();
    assert.equal(await p.getByText('Аналог для Тест OE-LIGHT',{exact:true}).count(),0);

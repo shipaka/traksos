@@ -79,9 +79,27 @@ try{
       assert.match(await page.locator('.callbar').innerText(),/тарифная зона/);
       assert.equal(await page.locator('#f-agree').count(),0,
         'region change must not automatically assign an SPb price zone');
-      await page.getByRole('button',{name:/Санкт-Петербург, в пределах КАД/}).click();
-      await page.locator('#f-where input.field').first().fill('Санкт-Петербург, Лиговский проспект 10');
-      await page.getByText(/Тариф предварительный/).waitFor({timeout:15000});
+      const retryBodies=[];
+      const retryPattern='**/api/pricing/estimate';
+      const firstFailedEstimate=async route=>{
+        retryBodies.push(route.request().postDataJSON());
+        if(retryBodies.length===1)return route.fulfill({status:503,json:{error:'Учебный сбой сметы'}});
+        return route.continue();
+      };
+      await page.route(retryPattern,firstFailedEstimate);
+      try {
+        await page.getByRole('button',{name:/Санкт-Петербург, в пределах КАД/}).click();
+        const retryEstimate=page.getByRole('button',{name:'Повторить проверку сметы',exact:true});
+        await retryEstimate.waitFor();
+        assert.equal(await page.locator('#f-agree').count(),0);
+        assert.equal(await page.locator('#f-where .step-n.done').count(),0);
+        await retryEstimate.click();
+        await page.getByText(/Тариф предварительный/).waitFor({timeout:15000});
+        assert.equal(retryBodies.length,2);
+        assert.deepEqual(retryBodies[1],retryBodies[0]);
+        assert.equal(await retryEstimate.count(),0);
+        console.log('PASS identical estimate retry after transient error',name);
+      }finally{await page.unroute(retryPattern,firstFailedEstimate);}
       assert.equal(await page.locator('#f-agree').count(),1);
       await page.locator('#f-where .step-n.done').waitFor();
       const consent=page.locator('#f-agree input[type=checkbox]');
