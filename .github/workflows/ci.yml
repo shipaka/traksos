@@ -365,6 +365,7 @@ jobs:
         run: |
           npx playwright install --with-deps chromium
           node e2e/shop-buyer-context.mjs
+          SCREENSHOT_DIR=e2e/shots/shop-supplied-exact node e2e/shop-supplied-exact-20261228.mjs
           node e2e/web-start-gate-20261214.mjs
           node e2e/direct-call-readback-20261214.mjs
           node e2e/customer-desk-freshness-20261214.mjs
