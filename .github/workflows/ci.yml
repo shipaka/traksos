@@ -416,6 +416,7 @@ jobs:
           mkdir -p e2e/shots/grouped-header-menu
           QA_SHOTS=e2e/shots/grouped-header-menu node e2e/web-header-account-menu-groups-20261213.mjs
           node e2e/account-menu-tour-return-20261213.mjs
+          node e2e/first-role-tour-cabinet-20261227.mjs
           node e2e/owner-fleet-preview-count-20261213.mjs
           node e2e/mini-section-retry-focus-20261212.mjs
           node e2e/technical-case-recovery-20261213.mjs
