@@ -30,6 +30,7 @@ private fun MiniSeriesRow(title:String,subtitle:String="",enabled:Boolean=true,s
 internal fun MiniSeriesSelectionDialog(maker:TruckCandidate,branch:MiniReadBranch,
     initialModel:String?=null,initialYear:Int?=null,startAtYear:Boolean=false,
     guided:Boolean=false,resumeAtSelection:Boolean=false,
+    showTechnicalChannels:Boolean=false,
     onClose:()->Unit,onSelect:(String,Int)->Unit){
     val groups=remember(maker){MiniVehicleSeriesCatalog.groups(maker.maker,maker.families)}
     var groupId by rememberSaveable(maker.maker,branch,initialModel,startAtYear){
@@ -49,7 +50,8 @@ internal fun MiniSeriesSelectionDialog(maker:TruckCandidate,branch:MiniReadBranc
     fun available(model:String,y:Int)=canModel[model]==true && miniCatalogYearAvailable(branch,maker.maker,model,y)
     fun valid(model:String,y:Int)=model in maker.families && y in MiniVehicleSeriesCatalog.validYears(maker.maker,model,yearsFor[model].orEmpty()) && available(model,y)
     fun commit(model:String,y:Int){if(valid(model,y))onSelect(model,y)}
-    var channels by rememberSaveable(maker.maker,groupId,branch){mutableStateOf(false)}
+    var expandedChannels by rememberSaveable(maker.maker,groupId,branch){mutableStateOf(false)}
+    val channels=showTechnicalChannels && !guided && expandedChannels
     fun previous(){if(year!=null)year=null else if(group!=null && !startAtYear)groupId=null else onClose()}
     val groupAvailability=remember(maker,branch,groups){groups.associate{g->g.id to g.exactModels.any{model->
         canModel[model]==true && MiniVehicleSeriesCatalog.validYears(maker.maker,model,yearsFor[model].orEmpty()).any{y->available(model,y)}
@@ -57,7 +59,7 @@ internal fun MiniSeriesSelectionDialog(maker:TruckCandidate,branch:MiniReadBranc
     MiniFullscreenDialog(when{group==null->"Модель / серия · ${maker.maker}";year==null->"Год выпуска · ${if(startAtYear && yearScope?.exactModels?.size==1)yearScope.exactModels.single() else group.title}";else->"Комплектация · ${group.title} / $year"},onClose={previous()},showConnection=!guided){
         Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal=16.dp,vertical=8.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
             if(!guided)TextButton(onClick={previous()}){Text("‹ Назад")}
-            if(group!=null)TextButton(onClick={channels=!channels}){
+            if(showTechnicalChannels && !guided && group!=null)TextButton(onClick={expandedChannels=!expandedChannels}){
                 Text(if(channels)"Скрыть каналы" else "Показать каналы и скорости")
             }
             when {
