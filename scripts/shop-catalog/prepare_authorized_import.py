@@ -30,7 +30,8 @@ SHARED_CATEGORIES = frozenset("kit socket plug cable light fuse air fasteners be
 # No free-form broad categories, own lab products, buses, passenger vehicles,
 # or military products are admitted. Scope is an explicit declaration per row.
 NON_FREIGHT = re.compile(r"\b(?:bus|buses|coach|passenger(?:[ -]+car)?|military|"
-                        r"автобус\w*|легков\w*|пассажирск\w*|военн\w*|бронетехник\w*)\b", re.I)
+                        r"car|cars|minibus|minibuses|microbus|microbuses|minivan|minivans|suv|suvs|"
+                        r"автобус\w*|микроавтобус\w*|минив[эе]н\w*|легков\w*|пассажирск\w*|военн\w*|бронетехник\w*)\b", re.I)
 CONTROL = re.compile(r"[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]")
 ID_RAW = re.compile(r"[A-Za-zА-Яа-яЁё0-9+ ._/-]+\Z")
 ID_EXACT = re.compile(r"[A-ZА-ЯЁ0-9+]{4,24}\Z")

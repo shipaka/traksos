@@ -9,7 +9,7 @@ import subprocess
 import tempfile
 import unittest
 from prepare_authorized_import import (CSV_FIELDS, MAX_BYTES, MAX_ROWS, prepare,
-    file_sha, sha256, number_key, Record, write_outputs, json_text)
+    file_sha, sha256, number_key, Record, write_outputs, json_text, valid_row)
 
 HEADER=CSV_FIELDS+("vehicle_scope","source_locator")
 def item(article,brand="SYNTHETIC",name="SYNTHETIC TEST ONLY",scope="truck",category="electric",locator="Synthetic fixture; no real source"):
@@ -71,6 +71,18 @@ class AuthorizedImport(unittest.TestCase):
             result2=prepare(src,grant,shop,root/"out2");self.assertEqual(result,result2)
             for path in (root/"out").iterdir(): self.assertEqual(path.read_bytes(),(root/"out2"/path.name).read_bytes())
             with self.assertRaises(ValueError): prepare(src,grant,shop,root/"out")
+
+    def test_explicit_mixed_passenger_labels_are_held(self):
+        for label in ("Cars and trucks", "Truck/minibus", "Truck microbuses",
+                      "Minivan / truck", "SUV and trucks", "для микроавтобусов и грузовиков",
+                      "для минивэнов и грузовиков", "минивен / грузовик"):
+            with self.subTest(label=label):
+                data=dict(zip(HEADER,item("F998877",name=label)))
+                self.assertEqual(valid_row(data),"mixed_or_nonfreight_label")
+        data=dict(zip(HEADER,item("F998877",name="Truck circuit carrier")))
+        self.assertIsNone(valid_row(data))
+        data["searchTerms"]="truck; car"
+        self.assertEqual(valid_row(data),"mixed_or_nonfreight_label")
 
     def test_rights_and_checksum_fail_closed_no_output_directory(self):
         with tempfile.TemporaryDirectory() as temp:
