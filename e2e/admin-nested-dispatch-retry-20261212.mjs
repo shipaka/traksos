@@ -82,7 +82,7 @@ try{
     await panel.getByRole('button',{name:'Обновить данные'}).press('Enter');await retry.waitFor();await live.waitFor();
     release=await heldRetry();await search.focus();demandFail=false;release();
     await history.waitFor();assert.ok(await focused(search),'history success does not steal focus');
-    liveFail=true;await panel.getByRole('button',{name:'Обновить данные'}).press('Enter');await retry.waitFor();assert.equal(await live.count(),0);assert.ok(await history.isVisible());
+    liveFail=true;await panel.getByRole('button',{name:'Обновить данные'}).press('Enter');await retry.waitFor();assert.equal(await live.count(),0);await history.waitFor();assert.ok(await history.isVisible());
     liveFail=false;await retry.focus();await p.keyboard.press('Enter');await live.waitFor();
     console.log('LIVE_ONLY',w,h,JSON.stringify(await describe(p)));
     assert.ok(await history.isVisible());assert.ok(await panel.getByText(/Получено 1 из 7/).isVisible());
