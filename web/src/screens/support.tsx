@@ -124,7 +124,8 @@ function SupportNewSession({ orderId,deliveryId,pickupDraft,origin,idea }: { ide
       {ordinaryUnconfirmed && <div className="stack"><p className="note" role="alert">Подтверждение не получено. Проверьте список обращений перед новой отправкой.</p><a className="btn ghost small" href="#/support">К списку обращений</a></div>}
       {localError && <p className="note" role="alert">{localError}</p>}
       <button type="button" className="btn" disabled={busy || ordinaryUnconfirmed || (!!deliveryId&&!confirmedDelivery) || !pickupStageConfirmed || !topics.data?.includes(topic) || text.trim().length < 3 || (technical&&!capabilityKnown&&!uncertain)} onClick={async () => {
-        if (sendingRef.current || ordinaryUnconfirmed || (deliveryId&&!confirmedDelivery) || !pickupStageConfirmed || !sessionToken.current || getToken()!==sessionToken.current) return;
+        if (sendingRef.current || (deliveryId&&!confirmedDelivery) || !pickupStageConfirmed || !sessionToken.current || getToken()!==sessionToken.current) return;
+        if (ordinaryUnconfirmed) return;
         sendingRef.current = true;
         setLocalError('');
         try {
