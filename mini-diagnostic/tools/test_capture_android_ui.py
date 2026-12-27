@@ -826,6 +826,26 @@ class ScanPreviewContractTests(unittest.TestCase):
         return self.fixture("Карточка ошибки", "Двигатель EMS S6", f"Демо-код {999+number}", f"{number} из 9",
                             "Описание", "Предыдущая", "Следующая", detail=True, **kwargs)
 
+    def test_core_alert_and_short_list_are_offline_and_one_tap(self):
+        alert = self.fixture("Важно · проверьте основные блоки", "Без ответа — Двигатель")
+        before = self.fixture("К списку блоков", "Комбинация приборов ICL2 C", "Демо-код 1200", detail=True)
+        after = self.fixture("Демо-код 1200", "Описание", "Что делать", "Открыть карточку", detail=True)
+        for frame, label in ((before, "Демо-код 1200"), (after, "Открыть карточку")):
+            for node in frame[0].iter("node"):
+                if node.get("text") == label:
+                    node.attrib.update(clickable="true", enabled="true")
+        with patch.object(ui, "wait_for", side_effect=[alert,before,after]), TemporaryDirectory() as work, \
+                patch.object(ui,"adb",return_value=b"\x89PNG\r\n\x1a\n") as adb, patch.object(ui.time, "sleep"):
+            self.assertEqual(ui.capture_equipment_preview(Path(work)), ["17-core-warning", "18-inline-error"])
+        self.assertEqual(len([c for c in adb.call_args_list if c.args[:2]==("shell","input")]), 1)
+
+    def test_core_alert_rejects_real_session_before_any_input(self):
+        alert = self.fixture("Важно · проверьте основные блоки", "Без ответа — Двигатель", marker="")
+        with patch.object(ui,"wait_for",return_value=alert), patch.object(ui,"adb") as adb:
+            with self.assertRaises(RuntimeError):
+                ui.capture_equipment_preview(Path("."))
+        self.assertFalse(any(c.args[:2]==("shell","input") for c in adb.call_args_list))
+
     def test_normal_preview_filters_missing_then_codes_and_opens_local_detail(self):
         overview = self.fixture("Двигатель EMS S6", "Ответил · есть коды")
         missing = self.fixture("Нет данных ЭБУ", "По каталогу · 03")
