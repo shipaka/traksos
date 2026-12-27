@@ -243,7 +243,10 @@ internal fun miniDriverFault(row:MiniScanBlock,index:Int,demo:Boolean=false):Min
         val fmi=v[3].toIntOrNull()?.takeIf{it in 0..31} ?: return@let null
         val spn=v[2].toIntOrNull()
         if(spn!=null && spn !in 0..524287)return@let null
-        MiniFaultPresentation.j1939(spn,fmi,row.networkSystem,v[1])
+        val generic=MiniFaultPresentation.j1939(spn,fmi,row.networkSystem,v[1])
+        val variants=if(spn!=null && row.networkSystem!=null)
+            MiniLocalCodes.variants(spn,fmi,row.networkSystem) else null
+        if(variants==null)generic else generic.copy(plain=generic.plain+"\n"+variants)
     }
     val description=when{
         demo -> raw.lines().getOrNull(1) ?: "Учебная запись"

@@ -209,6 +209,21 @@ internal object MiniLocalCodes {
         return "$part — $mode"
     }
 
+    // The source address narrows the system, never the ECU model.
+    fun variants(spn:Int,fmi:Int,system:TruckSystem?=null):String? {
+        val lines=buildList<String> {
+            if(system==null || system==TruckSystem.BRAKES){
+                MiniWabcoMbsp.find(spn,fmi)?.let{add(MiniWabcoMbsp.scope+" · "+it)}
+                bendix(spn,fmi)?.let{add("Bendix EC-60 Advanced (SD-13-4869) · "+it)}
+            }
+            if(system==null || system==TruckSystem.ENGINE){
+                MiniMaxxForce2010.find(spn,fmi)?.let{add(MiniMaxxForce2010.scope+" · "+it)}
+            }
+        }
+        if(lines.isEmpty())return null
+        return "Справочно · сверьте модель блока\n"+lines.joinToString("\n")
+    }
+
     fun lookup(q:MiniDtcQuery):String? {
         if(!q.codeInputValid()) return null
         if(q.bySpn) {
@@ -216,10 +231,10 @@ internal object MiniLocalCodes {
             val n=q.value.trim().toInt()
             val f=q.fmi.trim().toIntOrNull()
             val info=MiniFaultPresentation.j1939(n,f?:31)
-            val example=f?.let{bendix(n,it)}
+            val example=f?.let{variants(n,it)}
             return listOfNotNull("SPN $n · "+info.title,
                 f?.let{"FMI $it · "+info.meaning},
-                example?.let{"Только для Bendix EC-60 Advanced (SD-13-4869), если блок подтверждён: $it"}
+                example
             ).joinToString("\n")
         }
         val match=Regex("""(?:SCANIA\s+)?(EMS|COO|ICL|BMS|CUV|ECAS|ACC)\s+([0-9]{1,5})""")
