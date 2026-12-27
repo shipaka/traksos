@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { customerStageFor, practiceKindFor, practiceStages } from '../../web/src/screens/trainingDemoModel.ts';
 import {
-  scenarioLibrary, scenariosForRole, allowedScenario, chooseScenarioOption,
+  scenarioLibrary, scenariosForRole, allowedScenario, chooseScenarioOption, scenarioCabinetLink,
   type CourseRole, type ScenarioChoice, type ScenarioStep,
 } from '../../web/src/screens/scenarioLibrary.ts';
 
@@ -455,7 +455,13 @@ test('support queue course prioritizes the nearest first-response deadline for s
   assert.equal(allowedScenario('owner','admin-escalation'),null);
   const step=course.steps.find(s=>s.situation.includes('много новых обращений'));
   assert.ok(step);
-  assert.match(step.why,/по ближайшему сроку до ограничения в 200 записей/);
+  assert.match(step.why,/по ближайшему сроку во всей выбранной очереди/);
+  assert.match(step.why,/по 30 обращений/);
+  assert.doesNotMatch(step.why,/200 записей/);
+  assert.equal(scenarioCabinetLink(course,'admin'),'/admin/section/support');
+  assert.equal(scenarioCabinetLink(course,'moderator'),'/moderation/support');
+  for(const role of roles.filter(r=>r!=='admin'&&r!=='moderator'))assert.equal(allowedScenario(role,course.id),null);
+  assert.equal(scenarioCabinetLink(allowedScenario('owner','app-not-working')!,'owner'),'/support/new');
   assert.match(step.why,/даже если просрочка ещё не отмечена/);
   assert.equal(step.choices[0].recommended,true);
   assert.match(step.choices[0].feedback,/не меняет правила эскалации/);

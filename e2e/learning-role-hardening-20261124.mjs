@@ -170,6 +170,27 @@ try{
   await page.getByText('Курс недоступен').waitFor();
   await page.locator('[aria-label^="Курсы пройдены: 0 из"]').waitFor();
 
+  // Staff rehearsal uses the exact role-specific queue link, not the personal inbox.
+  for(const [role,route] of [['admin','/admin/section/support'],['moderator','/moderation/support']]){
+    await change({userId:'CI-SLA',mode:role,roles:[role],caseId:'admin-escalation'});
+    await page.getByText('Решение 1 из 4').waitFor();
+    for(let step=0;step<4;step++){
+      const label=await page.evaluate(({role,step})=>window.__recommended(role,'admin-escalation',step),{role,step});
+      if(!label)throw Error('Missing staff answer');
+      await answerButton(label).click();
+      await page.getByRole('button',{name:step===3?'Показать итог':'Следующая ситуация'}).click();
+    }
+    await page.getByText('Вы разобрали ситуацию').waitFor();
+    const link=page.getByRole('link',{name:/Где это в настоящем кабинете:/});
+    if(await link.getAttribute('href')!=='#'+route)throw Error('Incorrect staff queue CTA for '+role);
+    await link.click();
+    await page.waitForFunction(route=>location.hash==='#'+route,route);
+  }
+  await change({mode:'client',roles:['owner']});
+  await page.getByText('Курс недоступен').waitFor();
+  if(await page.getByRole('link',{name:/Где это в настоящем кабинете:/}).count())throw Error('Unrelated owner sees staff CTA');
+  console.log('PASS staff training: admin and moderator queue links, unrelated owner denied');
+
   // #432 / #834-10: the real Help search has an explicit local reset.
   await change({page:'help',mode:'client',roles:['owner']});
   const search=page.getByRole('searchbox',{name:'Поиск по справке и ситуациям'});
