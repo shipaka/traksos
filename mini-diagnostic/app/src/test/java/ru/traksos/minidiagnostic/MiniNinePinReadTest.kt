@@ -227,6 +227,13 @@ class MiniNinePinReadTest {
                 assertFalse(selected.allows(lines,true,false))
                 assertNull(MiniNinePinRead.verifiedLines(v,false,lines))
                 assertTrue(MiniAutoRead.resolve(v,null,emptyList()) is MiniAutoRead.Blocked)
+                for(branch in listOf(MiniReadBranch.AUTO,MiniReadBranch.NETWORK)){
+                    val wrong=CdpJ1939Route.CAN_3_11_250
+                    assertTrue(branch.resolve(v,null,listOf(wrong),null,false) is MiniAutoRead.Blocked)
+                    assertTrue(branch.resolve(v,null,lines,null,false) is MiniAutoRead.Blocked)
+                    val plan=branch.resolve(v,null,listOf(lines.last()),wrong,false)
+                    assertEquals(MiniAutoRead.Network(setOf(lines.last())),plan)
+                }
                 for(line in lines){
                     assertTrue(selected.allows(listOf(line),true,true))
                     val choice=requireNotNull(MiniNinePinRead.once(v,false,line))
