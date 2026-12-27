@@ -865,6 +865,17 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
           })}
           {quotes.filter(x=>!x.original).map(p=><LivePartCard key={JSON.stringify([p.category,p.brand,p.article])} part={p} scoped={scoped}/>)}
           {catalogReference&&<article className="card shop-result shop-supplied-reference" aria-label="Справочная карточка">
+            <style>{`
+              @media (min-width: 900px) {
+                .app[class*="role-"] .desktop-content main.shop-buyer .shop-supplied-reference,
+                .app[class*="role-"] .desktop-content main.shop-buyer .shop-supplied-reference > b {
+                  color: var(--owner20-white) !important;
+                }
+                .app[class*="role-"] .desktop-content main.shop-buyer .shop-supplied-reference > .note {
+                  color: var(--owner20-muted) !important;
+                }
+              }
+            `}</style>
             <span className="note">Справочная карточка</span>
             <b>{catalogReference.name}</b>
             <span>{catalogReference.brand} · {catalogReference.article}</span>

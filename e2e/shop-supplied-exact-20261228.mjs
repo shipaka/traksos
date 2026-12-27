@@ -107,9 +107,27 @@ try{
         assert.doesNotMatch(await reference.innerText(),/₽|В наличии|Под заказ/);
         assert.equal(await reference.locator('button,a,img').count(),0);
         assert.equal(await heading.innerText(),'Результаты · 1');
-        if(screenshotDir&&row===tangde){
-          await reference.scrollIntoViewIfNeeded();
-          await page.screenshot({path:resolve(screenshotDir,`shop-supplied-exact-${width}.png`)});
+        if(row===tangde){
+          const contrast=await reference.evaluate(card=>{
+            const luminance=color=>{
+              const channels=color.match(/[\d.]+/g).slice(0,3).map(n=>Number(n)/255);
+              const [r,g,b]=channels.map(value=>value<=0.04045?value/12.92:((value+0.055)/1.055)**2.4);
+              return 0.2126*r+0.7152*g+0.0722*b;
+            };
+            const surface=getComputedStyle(card);
+            const backgrounds=(surface.backgroundImage.match(/rgba?\([^)]+\)/g)??[surface.backgroundColor]).map(luminance);
+            return Array.from(card.querySelectorAll(':scope > :is(b,span,div)'),line=>{
+              const foreground=luminance(getComputedStyle(line).color);
+              const ratio=Math.min(...backgrounds.map(bg=>(Math.max(foreground,bg)+0.05)/(Math.min(foreground,bg)+0.05)));
+              return {text:line.textContent,ratio};
+            });
+          });
+          assert.ok(contrast.length>=5,'all reference text lines have measured contrast');
+          for(const {text,ratio} of contrast)assert.ok(ratio>=4.5,`reference contrast ${ratio.toFixed(2)} at ${width}px: ${text}`);
+          if(screenshotDir){
+            await reference.scrollIntoViewIfNeeded();
+            await page.screenshot({path:resolve(screenshotDir,`shop-supplied-exact-${width}.png`)});
+          }
         }
       }
 
