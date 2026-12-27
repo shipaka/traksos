@@ -39,6 +39,9 @@ internal enum class ExtraSnapshot(val title:String, val keys:List<Int>, val cata
     COURSE("Курс и скорость навигации",listOf(65256),true),
     COMMON("Общий снимок J1939 · двигатель и питание",listOf(61444,65262,65263,65271)),
     IDENTITY("Идентификация ЭБУ J1939 · эксперимент",listOf(64965,65259,65242)),
+    CALIBRATION("Калибровки ЭБУ · ID и CVN J1939",listOf(54016)),
+    READINESS("Готовность диагностики J1939",listOf(65230,49408,64952)),
+    OBD_FAULTS("Ошибки OBD · ожидающие и постоянные",listOf(65231,65236,64949,64898,64896)),
     FULL("Стандартный проход J1939 · 27 групп",
         listOf(COMMON,GEAR,BRAKE,DRIVE,FUEL,INJECTION,INTAKE,SCR,NOX,STANDARD)
             .flatMap { it.keys }.distinct()),
@@ -51,7 +54,8 @@ internal enum class ExtraSnapshot(val title:String, val keys:List<Int>, val cata
 
     val requiresEngineSource get()=this==SCANIA || this==ENGINE
     val pairedSeries get()=this==FUEL_AIR_SERIES
-    val shortProfile get()=pairedSeries || requiresEngineSource || this==POWER || this==COMMON || sweep || this==IDENTITY
+    val shortProfile get()=pairedSeries || requiresEngineSource || this==POWER || this==COMMON || sweep ||
+        this==IDENTITY || this==CALIBRATION || this==READINESS || this==OBD_FAULTS
     fun request(pgn:Int):String {
         require(pgn in keys)
         return "*608V00_"+pgn.toString(16).uppercase().chunked(2).joinToString("_")
@@ -66,6 +70,8 @@ internal enum class ExtraSnapshot(val title:String, val keys:List<Int>, val cata
             return decoder.decode(pgn,raw,sources,group,onObservations)
         }
         if(this==IDENTITY) return CdpJ1939Identity.decode(pgn,raw,sources)
+        if(this==CALIBRATION || this==READINESS) return CdpJ1939DiagnosticInfo.decode(pgn,raw,sources)
+        if(this==OBD_FAULTS) return CdpJ1939EmissionInfo.decode(pgn,raw,sources)
         val parts=raw.split('&')
         if(parts.size>64) return null
         val rows=mutableListOf<String>()
