@@ -41,7 +41,7 @@ internal object MiniScaniaRead {
                 firstIdentity=null
                 listReceived=false
                 publish(address,MiniScanBlock("S6_"+address,"ЭБУ "+address,emptyList(),false),
-                    "Подключение к ЭБУ "+address)
+                    "Подключение · "+ScaniaS6.candidateTitle(address))
                 event("S6_"+address+"_START")
             }
             override fun noData(address:String){
@@ -73,7 +73,19 @@ internal object MiniScaniaRead {
                 }
                 link.ask(cmd).also{raw->
                     if(cmd=="*608_17_FF_FF")extended=records(raw)
-                    if(cmd=="*608_1A_80" && firstIdentity==null)firstIdentity=raw
+                    if(cmd=="*608_1A_80" && firstIdentity==null){
+                        firstIdentity=raw
+                        if(ScaniaS6.hasIdentity(raw)){
+                            // Cancellation stops accepting callbacks. Publish the
+                            // observed reply before the next potentially blocking
+                            // request, while this read still owns the live screen.
+                            val id=rows.keys.last()
+                            val note="Блок ответил на идентификацию. Список ошибок ещё не получен."
+                            publish(id,rows.getValue(id).copy(responded=true,readNote=note),
+                                ScaniaS6.candidateTitle(id)+" · "+note)
+                            event("S6_"+id+"_IDENTITY_RECEIVED")
+                        }
+                    }
                 }
             },progress){id,title,codes,identified->
                 val details=extended?.takeIf{rows->rows.map{it.substringBefore('\n')}==codes}
@@ -105,11 +117,11 @@ internal object MiniScaniaRead {
                     "CLOSE" -> "завершение связи"
                     else -> "подготовка адаптера"
                 }
-                stoppedAt="ЭБУ $id · $step"
+                stoppedAt=ScaniaS6.candidateTitle(id)+" · "+step
                 event("S6_"+id+"_STOP_AT_"+stage)
                 // A reply to identification survives a later transport failure.
                 // Keep any already published codes and never promote an unfinished list.
-                if(!row.responded && firstIdentity?.let{ScaniaS6.hasIdentity(it)}==true){
+                if(!listReceived && firstIdentity?.let{ScaniaS6.hasIdentity(it)}==true){
                     val note="Блок ответил на идентификацию. Чтение прервано."
                     publish(id,row.copy(responded=true,readNote=note),note)
                     event("S6_"+id+"_IDENTITY_ONLY")
@@ -132,7 +144,10 @@ internal object MiniScaniaRead {
             if(!finished){
                 add("Опрос прерван. Завершение связи не подтверждено.")
                 if(stoppedAt.isNotEmpty())add(stoppedAt)
-                if(skipped.isNotEmpty())add("Не опрашивались · "+skipped.size+" · "+skipped.joinToString())
+                if(skipped.isNotEmpty()){
+                    add("Не опрашивались · "+skipped.size)
+                    skipped.forEach{add(ScaniaS6.candidateTitle(it))}
+                }
             }
             blocks.forEach{add(it.title+" · "+it.summary+" "+it.codes.joinToString("\n"))}
         }.joinToString("\n")
