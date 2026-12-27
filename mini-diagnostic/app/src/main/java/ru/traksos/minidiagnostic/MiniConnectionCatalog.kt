@@ -63,8 +63,17 @@ internal object MiniConnectionCatalog {
     fun selected(v:MiniSelectedRead)=lookup(v.make,v.model,v.year).filter{v.system==null || v.system==it.system}
     fun choices(v:MiniSelectedRead)=selected(v).filter{it.primary}.map{it.profile}
     val trailers=routes.filter{it.primary && it.socket==Socket.ISO_7638}.map{it.profile}
-    fun fieldOnly(v:MiniSelectedRead)=choices(v).isNotEmpty() && !MiniScaniaRead.supported(v) &&
-        v.addressedProfiles().none{it.canReadList}
+    // Delegated readers keep their existing cable and session checks. The network
+    // plan is independent of the OEM plan, even when both use the same bitrate.
+    class Plan(val vehicle:MiniSelectedRead){
+        val observed by lazy { selected(vehicle) }
+        val blocks by lazy { vehicle.addressedProfiles() }
+        val scania by lazy { MiniScaniaRead.supported(vehicle) }
+        val sae by lazy { MiniSelectedSae.offer(vehicle) }
+        val fieldOnly by lazy { observed.any{it.primary} && !scania && blocks.none{it.canReadList} }
+    }
+    fun plan(v:MiniSelectedRead)=Plan(v)
+    fun fieldOnly(v:MiniSelectedRead)=plan(v).fieldOnly
     fun reason(v:MiniSelectedRead)=selected(v).firstNotNullOfOrNull{it.restriction}
     fun oem(v:MiniSelectedRead)=MiniOemCoverageIndex.status(v.make,v.model,v.year).canReadAll || fieldOnly(v)
     fun network(v:MiniSelectedRead)=MiniNetworkCoverageIndex.status(v.make,v.model,v.year)!=MiniNetworkCoverage.UNBOUND

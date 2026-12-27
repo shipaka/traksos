@@ -1252,7 +1252,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             CdpFieldRead.valid(btBench,selectionEvents)))
         require(genericRead==(MiniGenericJ1939.journalEvent in selectionEvents))
         if(MiniSelectedSae.event in selectionEvents){
-            val offer=requireNotNull(MiniSelectedSae.offer(selection))
+            val offer=requireNotNull(selection?.let{MiniConnectionCatalog.plan(it).sae})
             require(mode=="j1939pilot" && !genericRead && offer.allows(pilotRoutes,true,seriesRead!=null || extra!=null))
             require(selectionEvents.filter{it.startsWith("SELECTED_SAE_")}==offer.events(pilotRoutes.toList(),true,seriesRead!=null || extra!=null))
         }
@@ -1843,7 +1843,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     }
     faultVehicle?.let { vehicle ->
         val selection=faultSelection ?: MiniSelectedRead.exact(vehicle)
-        val profiles=selection.addressedProfiles()
+        val profiles=MiniConnectionCatalog.plan(selection).blocks
         val readable=profiles.filter{it.canReadList}
         val linkOnly=faultChoice?.canReadList==false
         val canBatch=faultBatch && readable.size>1 && faultConfirmed && !busy && !sppOpened && !parameterRecording && !journalExporting
@@ -1925,7 +1925,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         if(!advanced && guidedPage==MiniGuidedPage.RESULT)guidedPage=MiniGuidedPage.REVIEW
     },showConnection=true) {
         var chooseGroup by remember { mutableStateOf(false) }
-        val selectedOffer=if(genericConfirm)null else MiniSelectedSae.offer(selectedRead)
+        val selectedOffer=if(genericConfirm)null else selectedRead?.let{MiniConnectionCatalog.plan(it).sae}
         var selectedVerified by remember(selectedRead,genericConfirm){mutableStateOf(false)}
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement=Arrangement.spacedBy(8.dp)){
@@ -2589,7 +2589,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 }
             })
         }
-        val scaniaAvailable=MiniScaniaRead.supported(truck) && (advanced || readBranch!=MiniReadBranch.NETWORK)
+        val connectionPlan=remember(truck){truck?.let{MiniConnectionCatalog.plan(it)}}
+        val scaniaAvailable=connectionPlan?.scania==true && (advanced || readBranch!=MiniReadBranch.NETWORK)
         val s6=scaniaAvailable && (scan.routes.isEmpty() || readBranch==MiniReadBranch.OEM)
         val s6Ready=scanReady && foreground && !advanced && !busy && !lastVehicleSaving &&
             !journalExporting && !parameterRecording && !journalClearConfirm && !scan.running
@@ -3155,7 +3156,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }
             val generalAllowed=advanced || readBranch==MiniReadBranch.AUTO || truck?.let{v->
                 if(readBranch==MiniReadBranch.OEM)MiniConnectionCatalog.oem(v)
-                else MiniNetworkCoverageIndex.status(v.make,v.model,v.year)!=MiniNetworkCoverage.UNBOUND
+                else MiniConnectionCatalog.network(v)
             }==true
             // The chosen vehicle identity stays next to the read action even
             // when the model selector has scrolled out of view.
@@ -3187,7 +3188,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     else -> "Подключение не определено. При нажатии Mini запишет причину в журнал без отправки запросов."
                 }
                 Text(access,style=MaterialTheme.typography.bodySmall)
-                if(readBranch!=MiniReadBranch.OEM && MiniSelectedSae.offer(truck)!=null){
+                if(readBranch!=MiniReadBranch.OEM && connectionPlan?.sae!=null){
                     OutlinedButton(onClick={openSelectedNetwork(truck,TruckReadChoice.automatic)},
                         enabled=foreground && scanReady && !busy && !scan.running && !journalExporting && !parameterRecording && !lastVehicleSaving && request==null,
                         modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){

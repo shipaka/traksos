@@ -32,6 +32,10 @@ class MiniConnectionCatalogTest {
     }
     @Test fun exactVehicleAndSystem(){
         val v=requireNotNull(MiniSelectedRead.truck(VehicleKind.TRUCK,TruckCandidate("Volvo",listOf("FH4")),"FH4",2019,null))
+        val plan=db.plan(v)
+        assertEquals(v.addressedProfiles(),plan.blocks)
+        assertEquals(MiniSelectedSae.offer(v),plan.sae)
+        assertEquals(MiniScaniaRead.supported(v),plan.scania)
         assertEquals(2,db.choices(v).size)
         assertEquals(listOf(CdpBtBenchProfile.VOLVO_FH4_EBS),db.choices(v.forSystem(TruckSystem.BRAKES)))
         assertTrue(db.choices(v.forSystem(TruckSystem.SUSPENSION)).isEmpty())
