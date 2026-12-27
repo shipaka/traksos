@@ -24,4 +24,13 @@ class MiniChannelSummaryTest {
             assertEquals("Вне диапазона профиля",summary(p.make,p.label,p.years.first-1))
         }
     }
+    @Test fun historicalConnectorsStaySeparateFromReadOptions(){
+        val x=miniChassisNotes("Shacman","X6000",2023)
+        assertTrue(x.contains("6/14") && x.contains("500 кбит/с"))
+        assertTrue(miniChassisNotes("Shacman","X5000",2023).isBlank())
+        assertTrue(miniChassisNotes("IVECO","Trakker",2009).contains("72021"))
+        assertTrue(miniChassisNotes("Renault Trucks","Magnum",2009).contains("12-pin"))
+        assertTrue(miniChassisNotes("MAN","TGX",2020).contains("X200"))
+        assertTrue(miniChassisNotes("MAN","TGX",1989).isBlank())
+    }
 }

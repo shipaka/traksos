@@ -131,5 +131,16 @@ private fun MiniChannelDetails(maker:TruckCandidate,model:String,year:Int){
     Column(Modifier.fillMaxWidth().padding(10.dp)){
         Text("$model · $year",fontWeight=FontWeight.SemiBold)
         Text(summary,style=MaterialTheme.typography.bodySmall)
+        val notes=remember(maker,model,year){miniChassisNotes(maker.maker,model,year)}
+        if(notes.isNotBlank()){
+            var expanded by remember(maker,model,year){mutableStateOf(false)}
+            TextButton(onClick={expanded=!expanded}){
+                Text(if(expanded)"Скрыть схемы" else "Разъёмы машины и источники")
+            }
+            if(expanded){
+                Text("Справка по семейству. Год документа не подтверждает комплектацию. Контакты относятся к машине, не к CDP+.",fontWeight=FontWeight.SemiBold)
+                Text(notes,style=MaterialTheme.typography.bodySmall)
+            }
+        }
     }
 }

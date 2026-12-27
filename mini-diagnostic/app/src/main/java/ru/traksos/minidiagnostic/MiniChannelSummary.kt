@@ -39,3 +39,39 @@ internal fun miniChannelSummary(maker:TruckCandidate,model:String,year:Int):Stri
         if(cummins || md)add("Справка · США/Канада, VECU5 с Cummins, 9 контактов. C/D — DL10 двигателя, F/G — отдельная DL1. Скорости уточнить по исполнению. Не объединять пары. Это не выбор линии.")
     }.joinToString("\n")
 }
+
+/** Vehicle-side references only. Never pass these pins to a transport selector. */
+internal fun miniChassisNotes(make:String,model:String,year:Int):String {
+    val brand=when(make){
+        "Renault Trucks" -> "Renault"
+        "Shacman" -> "SHACMAN"
+        "IVECO" -> "Iveco"
+        else -> make
+    }
+    val exact=when {
+        brand=="Mercedes-Benz" && model in listOf("Actros 2","Actros 3","Actros 4") ->
+            "Actros MP"+model.last()
+        else -> model
+    }
+    return KwpVehicleRouteReference.candidates(brand,exact,year).joinToString("\n\n"){doc->
+        val origin=when(doc.level){
+            KwpVehicleRouteReference.SourceLevel.OEM_REFERENCE -> "Заводская документация"
+            KwpVehicleRouteReference.SourceLevel.SCANNER_REFERENCE -> "Справочник сканера"
+            KwpVehicleRouteReference.SourceLevel.SECONDARY_CONFLICTING -> "Есть противоречия в источниках"
+            KwpVehicleRouteReference.SourceLevel.SECONDARY_UNCONFIRMED -> "Вторичный источник, требует проверки"
+        }
+        buildList<String>{
+            add(doc.connector+" · "+origin+" · "+doc.sourceYear)
+            add(doc.scope)
+            doc.buses.forEach{bus->
+                val speed=bus.bitrateKbps?.let{"$it кбит/с"} ?: "скорость не указана"
+                add("${bus.kind} · ${bus.pinA}/${bus.pinB} · $speed · ${bus.label}")
+            }
+            KwpVehicleRouteReference.linesForYear(doc,year).forEach{line->
+                add("Контакт ${line.pin} · "+listOfNotNull(line.name,line.wire,line.endpoint).joinToString(" · "))
+            }
+            add(doc.excluded)
+            add(doc.source)
+        }.joinToString("\n")
+    }
+}
