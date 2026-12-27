@@ -48,13 +48,20 @@ try{
    await panel.getByText('Показано 1 из 3',{exact:true}).waitFor();
    await panel.getByLabel('Марка',{exact:true}).selectOption('volvo');
    await panel.getByText('По этим фильтрам предложений нет.',{exact:true}).waitFor();
-   await panel.getByRole('button',{name:'Сбросить фильтры'}).click();
+   const reset=panel.getByRole('button',{name:'Сбросить фильтры',exact:true});
+   await reset.focus();
+   assert.ok(await reset.evaluate(el=>document.activeElement===el));
+   await reset.press('Enter');
    await panel.getByText('Показано 3 из 3',{exact:true}).waitFor();
+   assert.equal(await reset.count(),0);
+   const allOffers=panel.getByRole('button',{name:'Все',exact:true});
+   assert.equal(await allOffers.getAttribute('aria-pressed'),'true');
+   assert.ok(await allOffers.evaluate(el=>document.activeElement===el));
    assert.equal(await panel.getByRole('link',{name:'По записи · график'}).getAttribute('href'),'#/work/me/schedule');
    assert.ok(await panel.getByText('Статус предоплаты в этой ленте пока недоступен.').isVisible());
    if(width<900)assert.ok(await p.getByRole('region',{name:'Активная заявка',exact:true}).isVisible());
    assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
-   console.log('PASS',width,'SOS, radius, unknown-distance, brand, reset, no writes');
+   console.log('PASS',width,'SOS, radius, unknown-distance, brand, keyboard reset focus, no writes');
   }finally{await c.close();}
  }
 }finally{await browser.close();}
