@@ -75,7 +75,7 @@ function SandboxBookingCard({reservationId,proposal,initialBooking,canCancel,dis
   proposal?:{version:number;priceId:string};initialBooking?:Booking;canCancel:boolean;disabled:boolean}){
   const path=root+'/'+encodeURIComponent(reservationId);
   const [draft,setDraft]=useState<Draft|null>(null),[booking,setBooking]=useState<Booking|null>(initialBooking??null);
-  const [busy,setBusy]=useState(false),[uncertain,setUncertain]=useState<'confirm'|'cancel'|null>(null),[error,setError]=useState('');
+  const [busy,setBusy]=useState(false),[uncertain,setUncertain]=useState<'confirm'|'cancel'|'read'|null>(null),[error,setError]=useState('');
   const [offerRetry,setOfferRetry]=useState(false);
   const [online,setOnline]=useState(()=>navigator.onLine);
   useEffect(()=>{
@@ -129,7 +129,8 @@ function SandboxBookingCard({reservationId,proposal,initialBooking,canCancel,dis
       if(!current())return;
       const result=await read();
       if(!current())return;
-      if(initialBooking&&(!result||result.orderId!==initialBooking.orderId))throw invalid();
+      const known=booking??initialBooking;
+      if(known&&(!result||result.orderId!==known.orderId||result.startsAt!==known.startsAt||result.endsAt!==known.endsAt))throw invalid();
       setBooking(result);
       if(result){
         setUncertain(action==='cancel'&&result.status==='scheduled'?'cancel':null);setDraft(null);key.current=null;setOfferRetry(false);
@@ -155,6 +156,7 @@ function SandboxBookingCard({reservationId,proposal,initialBooking,canCancel,dis
     }catch(e){
       if(current()){
         if(action==='confirm'||action==='cancel')setUncertain(action);
+        else if(action==='read'&&booking&&!uncertain)setUncertain('read');
         setError(e instanceof Error?e.message:'Результат не подтверждён');
       }
     }finally{lock.current=false;if(current())setBusy(false);}
@@ -162,7 +164,7 @@ function SandboxBookingCard({reservationId,proposal,initialBooking,canCancel,dis
   return <section className="card stack" aria-label={proposal?'Учебное подтверждение выезда':'Плановый выезд'}>
     {proposal&&<><h3>Подтверждение на тестовом стенде</h3>
     <p className="note">Занимает время в учебном календаре. Деньги не списываются, уведомления о выезде не отправляются.</p></>}
-    {booking?<><p role="status">{statuses[booking.status]} · {fmt.format(new Date(booking.startsAt))} — {fmt.format(new Date(booking.endsAt))} МСК</p>
+    {booking?<>{uncertain==='read'&&<p className="note" role="status">Последнее подтверждённое состояние. Текущее состояние не проверено.</p>}<p role="status">{statuses[booking.status]} · {fmt.format(new Date(booking.startsAt))} — {fmt.format(new Date(booking.endsAt))} МСК</p>
       <a href={'#/order/'+encodeURIComponent(booking.orderId)}>Открыть подтверждённую заявку</a>
       {canCancel&&booking.status==='scheduled'&&!uncertain&&<>
         <label className="stack">Причина отмены<input className="field" value={cancelReason} maxLength={300} disabled={busy} onChange={e=>setCancelReason(e.currentTarget.value)}/></label>
