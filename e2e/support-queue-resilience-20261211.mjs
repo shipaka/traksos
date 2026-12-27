@@ -58,7 +58,7 @@ try{for(const [width,height] of dims)await Promise.all(Object.keys(routes).map(a
     const queue=p.getByRole('button',{name:'Открытые',exact:true}).locator('..').locator('..');
     const tab=queue.getByRole('button',{name:'Открытые',exact:true});
     const loaded=page=>queue.getByText(new RegExp('страница '+page+' из','i')).first();
-    const input=queue.getByRole('searchbox');
+    const input=queue.getByRole('searchbox',{name:'Номер обращения, заявки или доставки',exact:true});
     const next=queue.getByRole('button',{name:'Следующая страница',exact:true});
     const previous=queue.getByRole('button',{name:'Предыдущая страница',exact:true});
     const retry=queue.getByRole('button',{name:/^Повторить загрузку/});
