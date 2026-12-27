@@ -569,6 +569,12 @@ try {
           route+': TrakBot must follow mobile legal content instead of covering it: '+JSON.stringify(legalBot));
       }
       await page.screenshot({path:legalShots+'/'+route.replace('/','-')+'-'+width+'.png',animations:'disabled'});
+      if(route.startsWith('offer/')){
+        const back=page.getByRole('link',{name:'← К документам',exact:true});
+        check(await back.getAttribute('href')==='#/offers','Guest document return must keep the public catalog');
+        await back.click();
+        await page.getByRole('heading',{name:'Оферты и документы',exact:true}).waitFor();
+      }
     }
     for(const route of ['help','explore/guide','explore/pricing']){
       await page.goto(BASE+'/#/'+route);
@@ -797,6 +803,23 @@ try {
       if(path.startsWith('/api/')&&!['GET','HEAD','OPTIONS'].includes(req.method())&&path!=='/api/auth/realtime-ticket')
         searchWrites.push([req.method(),path]);
     });
+    for(const [route,label] of [['client','← К справке'],['unknown-ci-document','К справке']]){
+      await signedInPage.goto(BASE+'/#/offer/'+route,{waitUntil:'domcontentloaded'});
+      const back=signedInPage.locator('main.public-offer-page').getByRole('link',{name:label,exact:true});
+      await back.waitFor();
+      check(await back.getAttribute('href')==='#/help','Signed-in document return must open existing role-aware help');
+      await back.click();
+      await signedInPage.getByRole('heading',{name:'Справка',exact:true}).waitFor();
+      await signedInPage.waitForURL(u=>u.hash==='#/help');
+      // The isolated API deliberately returns {} for economics. A malformed
+      // response must keep Help and its legal navigation available.
+      await signedInPage.getByRole('alert').filter({hasText:'Не удалось загрузить актуальные условия.'}).waitFor({state:'visible'});
+      await signedInPage.getByRole('button',{name:'Повторить загрузку',exact:true}).waitFor({state:'visible'});
+      const contract=signedInPage.getByRole('link',{name:'Оферта для клиентов',exact:true});
+      await contract.waitFor({state:'visible'});
+      check(await contract.count()===1&&await contract.getAttribute('href')==='#/offer/client','Client help lost its contract link');
+    }
+    check(searchWrites.length===0,'Document navigation must not create a request: '+JSON.stringify(searchWrites));
     await signedInPage.goto(BASE+'/#/menu',{waitUntil:'domcontentloaded'});
     await signedInPage.waitForURL(u=>u.hash==='#/menu');
     const exactSearch=signedInPage.locator('.app.role-client').getByRole('combobox',{name:'Поиск разделов и услуг'});
