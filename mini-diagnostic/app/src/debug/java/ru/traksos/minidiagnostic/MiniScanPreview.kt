@@ -58,6 +58,14 @@ internal fun MiniScanPreview(intent: Intent?, content: @Composable () -> Unit) {
                 readNote=CdpReadObservation.NO_DATA.label) else row
         }
     }
+    if(example=="archive"){
+        val saved=remember(rows){MiniSavedReading("Scania · G · 2011",rows,false)}
+        var archiveOpen by remember{mutableStateOf(true)}
+        if(archiveOpen){
+            MiniSavedReadingDialog(saved,"25.12.2026 10:00",{archiveOpen=false},report=null,demo=true)
+            return
+        }
+    }
     val connection = remember {
         MiniConnectionUi("Autocom / Delphi", "Не подключён", "ЭБУ: не подключён",
             "Проверка завершена", MiniConnectionTone.NEUTRAL, historical = true,

@@ -3,6 +3,10 @@ package ru.traksos.minidiagnostic
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -22,12 +26,17 @@ internal fun BluetoothReadingHistory(journal:AutocomLocalJournal,revision:Long,e
     if(!open)return
     var sessions by remember(revision){mutableStateOf<List<Pair<File,String>>?>(null)}
     var file by remember(revision){mutableStateOf<File?>(null)}
-    var rows by remember(file){mutableStateOf<List<String>?>(null)}
+    var review by remember(revision,file){mutableStateOf<MiniLocalReview?>(null)}
+    val rows=review?.technical
+    var fullText by remember(revision,file){mutableStateOf(false)}
+    var sessionSearch by remember(revision){mutableStateOf("")}
+    val sessionList=rememberLazyListState()
     var query by remember(file){mutableStateOf("")}
     var error by remember(file){mutableStateOf(false)}
     LaunchedEffect(revision,file){
         try{
             val target=file
+            if(target==null && sessions!=null)return@LaunchedEffect
             if(target==null) sessions=withContext(Dispatchers.IO){
                 val fmt=java.text.SimpleDateFormat("dd.MM.yyyy HH:mm:ss",java.util.Locale.ROOT)
                 journal.readingFiles().mapNotNull{f->
@@ -44,14 +53,21 @@ internal fun BluetoothReadingHistory(journal:AutocomLocalJournal,revision:Long,e
                         else->return@mapNotNull null
                     }
                     val date=head.substringAfter("UTC_EPOCH_MS=").substringBefore(' ').toLongOrNull()?:f.lastModified()
-                    val context=MiniSelectedJournalContext.selected(prefix)?.label
-                        ?: MiniSelectedJournalContext.blocked(prefix)
-                    f to (label+" · "+fmt.format(java.util.Date(date))+
-                        (context?.let{"\nВыбор: $it"}.orEmpty()))
+                    val selection=MiniSelectedJournalContext.selected(prefix)
+                    val context=selection?.label ?: MiniSelectedJournalContext.blocked(prefix)
+                    val role=selection?.ecu?.let(::miniEquipment)
+                    val title=if(selection!=null)selection.make+" · "+selection.model+" · "+selection.year else label
+                    val subtitle=when{
+                        role!=null -> "Выбран блок · "+role.name+" "+role.mark
+                        selection?.mode=="SCANIA_OEM" -> "Выбрано чтение машины"
+                        else -> context
+                    }
+                    f to (title+"\n"+fmt.format(java.util.Date(date))+
+                        (subtitle?.let{"\n$it"}.orEmpty()))
                 }
-            }else rows=withContext(Dispatchers.IO){
+            }else review=withContext(Dispatchers.IO){
                 require(target.length() in 1L..AutocomLocalJournal.MAX_BYTES.toLong())
-                BluetoothReadingReview.rows(target.readText())
+                miniSavedReading(target.readText())
             }
         }catch(e:CancellationException){throw e}
         catch(e:Exception){error=true}
@@ -98,17 +114,58 @@ internal fun BluetoothReadingHistory(journal:AutocomLocalJournal,revision:Long,e
             }},confirmButton={TextButton(onClick={previous()}){Text("Назад")}})
         return
     }
-    fun back(){if(file==null)open=false else file=null}
-    AlertDialog(onDismissRequest={back()},title={Text("История Bluetooth")},text={
+    val selectedLabel=sessions?.firstOrNull{it.first==file}?.second.orEmpty()
+    val saved=review?.saved
+    if(file==null){
+        val list=sessions
+        MiniFullscreenDialog("История Bluetooth",{open=false}){
+            Column(Modifier.fillMaxWidth().weight(1f).imePadding().padding(horizontal=16.dp,vertical=8.dp),
+                verticalArrangement=Arrangement.spacedBy(10.dp)){
+                when{
+                    error -> Text("Не удалось открыть журнал.")
+                    list==null -> Text("Читаю журнал…")
+                    list.isEmpty() -> Text("Нет сохранённых попыток диагностики")
+                    else -> {
+                        OutlinedTextField(sessionSearch,{sessionSearch=it.take(60)},modifier=Modifier.fillMaxWidth(),
+                            singleLine=true,label={Text("Машина, блок или дата")})
+                        val found=remember(list,sessionSearch){
+                            list.filter{it.second.contains(sessionSearch.trim(),ignoreCase=true)}
+                        }
+                        if(found.isEmpty())Text("Совпадений нет")
+                        else LazyColumn(state=sessionList,modifier=Modifier.weight(1f),
+                            verticalArrangement=Arrangement.spacedBy(8.dp)){
+                            items(found,key={it.first.name}){(f,label)->
+                                val lines=label.lines()
+                                Surface(onClick={file=f},modifier=Modifier.fillMaxWidth(),
+                                    color=MaterialTheme.colorScheme.surfaceVariant,shape=RoundedCornerShape(14.dp)){
+                                    Row(Modifier.fillMaxWidth().heightIn(min=68.dp).padding(14.dp),
+                                        verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
+                                        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){
+                                            Text(lines.first(),style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
+                                            lines.drop(1).forEach{Text(it,style=MaterialTheme.typography.bodyMedium)}
+                                        }
+                                        Text("›",style=MaterialTheme.typography.titleLarge,color=MaterialTheme.colorScheme.primary)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return
+    }
+    if(!error && saved!=null && !fullText){
+        val stamp=selectedLabel.lines().getOrNull(1).orEmpty()
+        MiniSavedReadingDialog(saved,stamp,{file=null},{fullText=true})
+        return
+    }
+    fun back(){if(fullText)fullText=false else file=null}
+    AlertDialog(onDismissRequest={back()},title={Text(if(fullText)"Полный отчёт" else "История Bluetooth")},text={
         Column{
             if(error) Text("Запись недоступна")
-            else if(file==null){
-                val list=sessions
-                if(list==null)Text("Читаю журнал…")
-                else if(list.isEmpty())Text("Нет сохранённых попыток диагностики")
-                else LazyColumn{items(list){(f,label)->TextButton(onClick={file=f}){Text(label)}}}
-            }else{
-                Text(sessions?.firstOrNull{it.first==file}?.second.orEmpty())
+            else{
+                Text(selectedLabel)
                 val data=rows
                 if(data==null)Text("Обработка…") else {
                     if(data.first().startsWith("J1939")) TextButton(onClick={detail=true}){Text("Пересчитать по расширенной таблице")}
@@ -134,5 +191,5 @@ internal fun BluetoothReadingHistory(journal:AutocomLocalJournal,revision:Long,e
                 }
             }
         }
-    },confirmButton={TextButton(onClick={back()}){Text(if(file==null)"Закрыть" else "К списку")}})
+    },confirmButton={TextButton(onClick={back()}){Text(if(fullText)"К блокам" else "К списку")}})
 }
