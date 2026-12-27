@@ -58,6 +58,7 @@ try{
    await signup.getByRole('button',{name:'Зарегистрироваться',exact:true}).click();
    const tour=page.locator('.trakbot-onboarding'),group=tour.getByRole('group',{name:'Учебные кнопки'});
    await group.waitFor();assert.equal(codeCount,1);assert.equal(verifyCount,1);
+   await tour.getByText(/Сам обзор не привязывает машину/).waitFor();
    await tour.getByRole('link',{name:'Нужна срочная помощь'}).click();
    await page.locator('main.client-sos-directions').getByRole('heading',{name:'Помощь в дороге',exact:true}).waitFor();
    await page.locator('main.client-sos-directions .client-sos-choice').first().waitFor();assert.equal(await tour.count(),0);
@@ -91,7 +92,10 @@ try{
    for(const [index,count] of [3,4,3,4].entries()){
     const next=tour.getByRole('button',{name:index===3?'Завершить обзор':'Дальше',exact:true});
     assert.equal(await next.isDisabled(),true);const topics=group.getByRole('button');assert.equal(await topics.count(),count);
-    for(let i=0;i<count;i++){await topics.nth(i).click();assert.equal(await next.isDisabled(),i<count-1);}
+    for(let i=0;i<count;i++){
+     await topics.nth(i).click();assert.equal(await next.isDisabled(),i<count-1);
+     if(index===0&&i===2){const hint=await tour.locator('.trakbot-onboarding-hint').innerText();assert.match(hint,/Водитель автопарка/);assert.match(hint,/приглашению или QR-коду/);}
+    }
     await next.click();
    }
    const portal=page.locator('main.shop-entrance a[href="#/shop/parts"]');await portal.waitFor();assert.equal(await tour.count(),0);

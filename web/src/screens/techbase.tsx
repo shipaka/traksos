@@ -9,7 +9,7 @@ import type {TechMaterialStructure} from './techMaterialStructure20261215.ts';
 import {hasExactTechMaterial,TechBaseNavigator,type TechReaderPosition} from './techBaseNavigator20261215.tsx';
 import {useTechBaseRecent} from './techBaseRecent.ts';
 import {relatedTruckComponents} from './techBaseRelatedComponents20261214.ts';
-import {TechBaseFolderTree} from './techBaseFolderTree.tsx';
+import {TechBaseFolderTree,type FolderReaderPosition} from './techBaseFolderTree.tsx';
 
 type Audience = 'driver' | 'master';
 type TechDoc = {
@@ -43,7 +43,7 @@ type AudienceTransfer={session:string;from:Audience;to:Audience;filters:Audience
 let audienceTransfer:AudienceTransfer|null=null;
 type CatalogReturn={
   marker:string;session:string;audience:Audience;route:string;scopedKey:string|null;
-  filters:AudienceFilters;system:string;documentType:string;query:string;position?:TechReaderPosition;listId?:string;
+  filters:AudienceFilters;system:string;documentType:string;query:string;position?:TechReaderPosition;listId?:string;folderPosition?:FolderReaderPosition;
 };
 // Only the opaque key goes into browser history; all typed filters stay in memory.
 let catalogReturn:CatalogReturn|null=null;
@@ -87,7 +87,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
   const [preferResults,setPreferResults]=useState(!!returning?.listId);
   const [scopedTreeKey,setScopedTreeKey]=useState<string|null>(returning?.scopedKey??null);
   const [view,setView] = useState<'materials'|'codes'>('materials');
-  const [folderOpen,setFolderOpen]=useState(false);
+  const [folderOpen,setFolderOpen]=useState(!!returning?.folderPosition);
   const codesEntry = useRef<HTMLDivElement>(null);
   const moveToCodes = useRef(false);
   const [codeScopeRequest, setCodeScopeRequest] = useState(0);
@@ -103,6 +103,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
   const [documentType,setDocumentType] = useState(returning?.documentType??'');
   const [query,setQuery] = useState(returning?.query??'');
   const returnToReader=useRef(returning?.position);
+  const returnToFolder=useRef(returning?.folderPosition);
   const returnToList=useRef(returning?.listId);
   const listLinks=useRef<HTMLDivElement>(null);
   const [materialRecovery,setMaterialRecovery]=useState<'all'|'system'|null>(null);
@@ -211,7 +212,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
     setSystem(resume?.system??''); setDocumentType(resume?.documentType??'');
     setKind(filters?.kind??(initialVehicleId?'truck':'all')); setQuery(resume?.query??''); setView('materials');
     setMaterialRecovery(null);setPreferResults(false);setScopedTreeKey(resume?.scopedKey??null);materialFocus.current=null;
-    if(!resume){returnToReader.current=undefined;returnToList.current=undefined;}
+    if(!resume){returnToReader.current=undefined;returnToList.current=undefined;returnToFolder.current=undefined;setFolderOpen(false);}
   }, [transferSession,initialVehicleId,incoming,returning,audience]);
   useEffect(() => {
     if (isMaster) return;
@@ -274,13 +275,13 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
   const scopeKey=JSON.stringify([transferSession,kind,selectedMake,selectedModel,selectedYear,year,system,documentType,query]);
   const canBrowseScoped=isMaster&&manualScope&&hasExactTechMaterial(docs,audience);
   const showScopedTree=canBrowseScoped&&scopedTreeKey===scopeKey;
-  function rememberCatalogReader(position:TechReaderPosition|undefined,scopedKey:string|null,listId?:string){
+  function rememberCatalogReader(position:TechReaderPosition|undefined,scopedKey:string|null,listId?:string,folderPosition?:FolderReaderPosition){
     if(!me?.id||vehicleId||initialVehicleId)return;
     const marker=String(++nextCatalogMarker);
     try{
       history.replaceState({...history.state,traksosTechCatalogReturn:marker},'');
       catalogReturn={marker,session:transferSession,audience,route:location.hash,scopedKey,
-        filters:{kind,make,model,year},system,documentType,query,position,listId};
+        filters:{kind,make,model,year},system,documentType,query,position,listId,folderPosition};
     }catch{ /* Opening the material remains available without history support. */ }
   }
   function takeReaderPosition(scopedKey:string|null){
@@ -290,6 +291,9 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
     if(!returnToReader.current||!(showTree||showScopedTree))return;
     returnToReader.current=undefined;
   },[showTree,showScopedTree]);
+  useEffect(()=>{
+    if(folderOpen&&!initialVehicleId&&!vehicleId)returnToFolder.current=undefined;
+  },[folderOpen,initialVehicleId,vehicleId]);
   function openListMaterial(e:MouseEvent<HTMLAnchorElement>,id:string){
     if(e.defaultPrevented||e.button!==0||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
     rememberCatalogReader(undefined,null,id);
@@ -397,6 +401,8 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
       </div>}
       {folderOpen&&!initialVehicleId&&!vehicleId&&<TechBaseFolderTree key={transferSession+':'+audience}
         audience={audience} session={transferSession} documents={payload?.documents??[]}
+        returnPosition={returning?.session===transferSession&&returning.audience===audience?returnToFolder.current:undefined}
+        onOpenRelated={pos=>rememberCatalogReader(undefined,null,undefined,pos)}
         materialStatus={catalogRetrying?'loading':error?(payload?'partial':'error'):payload?'ready':'loading'}
         materialRetrying={catalogRetrying}
         onRetryMaterials={e=>retrySection('catalog',e,false)}
