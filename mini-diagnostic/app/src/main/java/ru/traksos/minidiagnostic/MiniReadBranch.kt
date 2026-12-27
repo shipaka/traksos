@@ -31,10 +31,7 @@ internal enum class MiniReadBranch(val title:String,val detail:String) {
         // If both independent routes exist, an explicit network selection
         // wins over the automatic resolver\'s default addressed priority.
         if(this==NETWORK && target==null && !checkOnly && vehicle.system==null && confirmed.isNotEmpty()){
-            val routes=linkedSetOf<CdpJ1939Route>()
-            if(preferred!=null && preferred in confirmed)routes.add(preferred)
-            routes.addAll(confirmed)
-            return MiniAutoRead.Network(routes)
+            return MiniAutoRead.networkPlan(vehicle,confirmed,preferred)
         }
         val plan=MiniAutoRead.resolve(vehicle,target,confirmed,preferred,checkOnly)
         return if(permits(plan))plan else MiniAutoRead.Blocked("READ_MODE_MISMATCH")
