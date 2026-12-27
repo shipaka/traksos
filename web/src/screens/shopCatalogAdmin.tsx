@@ -201,7 +201,6 @@ export function AdminShopCatalog() {
         setPreview(null);setRows([]);setProgress('');
         ++formRevision.current;
         if(inputRef.current)inputRef.current.value='';
-        stats.reload();setRevision(n=>n+1);
       }else{
         setPreview(null);
         setProgress(''); setUncertain(true);
@@ -209,6 +208,8 @@ export function AdminShopCatalog() {
           (attempted ? '. Неопределённая партия: позиции '+(confirmed+1)+'–'+(confirmed+attempted) : '. Нет неподтверждённой отправленной партии')+
           '. Не отправлялось: '+(snapshot.length-confirmed-attempted)+'. Сверьте артикулы этой партии в справочнике. Не повторяйте загрузку до сверки.');
       }
+      // A partial/uncertain result can have committed rows; refresh reads, never retry writes.
+      stats.reload();setRevision(n=>n+1);
     } finally {
       requestBusy.current=false;
     }
