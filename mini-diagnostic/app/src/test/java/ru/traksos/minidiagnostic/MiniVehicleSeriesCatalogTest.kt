@@ -8,10 +8,10 @@ class MiniVehicleSeriesCatalogTest {
     private fun group(model:String)=MiniVehicleSeriesCatalog.groupFor(scania.maker,scania.families,model)!!
     private val yearList:(String)->List<Int> = {MiniReadModels.years("Scania",it)}
     private val allowed:(String,Int)->Boolean={model,year->miniCatalogYearAvailable(MiniReadBranch.OEM,"Scania",model,year)}
-    @Test fun all2134ExactKeysSurviveExactlyOnce(){
+    @Test fun allCatalogExactKeysSurviveExactlyOnce(){
         val input=TruckCatalog.candidates.flatMap{c->c.families.map{c.maker to it}}
         val output=TruckCatalog.candidates.flatMap{c->MiniVehicleSeriesCatalog.groups(c.maker,c.families).flatMap{g->g.exactModels.map{c.maker to it}}}
-        assertEquals(2134,input.size)
+        assertEquals(2136,input.size)
         assertEquals(input.size,output.size)
         assertEquals(input.groupingBy{it}.eachCount(),output.groupingBy{it}.eachCount())
     }
