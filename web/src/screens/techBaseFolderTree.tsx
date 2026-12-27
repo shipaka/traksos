@@ -81,10 +81,12 @@ export function readTechBaseFolderDirectory(raw:unknown,audience:Audience):Paylo
 }
 const stages=['Тип техники','Марка','Серия или модель','Система','Блок','Подтип','Тип материала'];
 const collator=new Intl.Collator('ru',{numeric:true});
+export type FolderReaderPosition={trail:Item[];page:number;material:Placement['ref'];section:TechMaterialSection;year:string;codeQuery:string;filledOnly:boolean};
 type FolderProps={
  audience:Audience;session:string;documents:readonly Entry[];onCodes:(vehicle:Vehicle)=>void;
  materialStatus:'loading'|'error'|'partial'|'ready';materialRetrying:boolean;
  onRetryMaterials:(event:MouseEvent<HTMLButtonElement>)=>void;
+ returnPosition?:FolderReaderPosition;onOpenRelated?:(position:FolderReaderPosition)=>void;
 };
 export function TechBaseFolderTree(props:FolderProps){
  const [active,setActive]=useState(true);
@@ -95,11 +97,11 @@ export function TechBaseFolderTree(props:FolderProps){
  },[]);
  return active?<FolderTree key={props.session} {...props}/>:null;
 }
-function FolderTree({audience,session,documents,onCodes,materialStatus,materialRetrying,onRetryMaterials}:FolderProps){
+function FolderTree({audience,session,documents,onCodes,materialStatus,materialRetrying,onRetryMaterials,returnPosition,onOpenRelated}:FolderProps){
  const tree=usePrivateRead(async()=>readTechBaseFolderDirectory(await get('/api/techbase/structure?audience='+audience),audience),'tech-folders:'+session+':'+audience);
- const [trail,setTrail]=useState<Item[]>([]),[selected,setSelected]=useState<Placement|null>(null),[year,setYear]=useState(''),[page,setPage]=useState(0);
- const [section,setSection]=useState<TechMaterialSection>('overview');
- const heading=useRef<HTMLHeadingElement>(null),wantFocus=useRef(false),returnLink=useRef<HTMLButtonElement>(null),returnTo=useRef<string|null>(null);
+ const [trail,setTrail]=useState<Item[]>(returnPosition?.trail??[]),[selected,setSelected]=useState<Pick<Placement,'ref'>|null>(returnPosition?{ref:returnPosition.material}:null),[year,setYear]=useState(returnPosition?.year??''),[page,setPage]=useState(returnPosition?.page??0);
+ const [section,setSection]=useState<TechMaterialSection>(returnPosition?.section??'overview');
+ const heading=useRef<HTMLHeadingElement>(null),wantFocus=useRef(false),returnLink=useRef<HTMLButtonElement>(null),returnTo=useRef<string|null>(returnPosition?returnPosition.material.id+'/'+returnPosition.material.version:null);
  const retrySource=useRef<HTMLButtonElement|null>(null);
  const [structureRetrying,setStructureRetrying]=useState(false);
  const structureRetrySource=useRef<HTMLButtonElement|null>(null);
@@ -135,7 +137,7 @@ function FolderTree({audience,session,documents,onCodes,materialStatus,materialR
  const model=brand?.series.find(x=>x.id===seriesId);
  const system=data?.systems.find(x=>x.id===systemId);
  const block=system?.blocks.find(x=>x.id===blockId);
- const [codeQuery,setCodeQuery]=useState('');
+ const [codeQuery,setCodeQuery]=useState(returnPosition?.codeQuery??'');
  const codeInput=useRef<HTMLInputElement>(null),codeResetSource=useRef<HTMLButtonElement|null>(null);
  useLayoutEffect(()=>{
   const source=codeResetSource.current;
@@ -145,7 +147,7 @@ function FolderTree({audience,session,documents,onCodes,materialStatus,materialR
    (codeInput.current??heading.current)?.focus();
   }
  },[codeQuery]);
- const [filledOnly,setFilledOnly]=useState(false);
+ const [filledOnly,setFilledOnly]=useState(returnPosition?.filledOnly??false);
  const options=(trail.length===0?[{id:'truck',label:'Грузовики'},{id:'trailer',label:'Прицепы'}]:
   trail.length===1?data?.brands.filter(x=>x.kind===kind):
   trail.length===2?brand?.series:trail.length===3?data?.systems:
@@ -162,6 +164,13 @@ function FolderTree({audience,session,documents,onCodes,materialStatus,materialR
  rows.sort((a,b)=>collator.compare(a.title,b.title));
  const shown=rows.find(p=>p.ref.id===selected?.ref.id&&p.ref.version===selected?.ref.version);
  const groupPages=Math.max(1,Math.ceil(rows.length/20)),activePage=Math.min(page,groupPages-1);
+ function openRelated(e:MouseEvent<HTMLAnchorElement>){
+  if(e.defaultPrevented||e.button!==0||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||!shown)return;
+  const href=e.currentTarget.getAttribute('href');
+  const exact=href?.match(/^#\/techbase\/(driver|master)\/material\/([a-z0-9][a-z0-9-]{0,95})\/(r[1-9][0-9]{0,5})$/);
+  if(exact?.[1]!==audience)return;
+  onOpenRelated?.({trail,page:activePage,material:shown.ref,section,year,codeQuery,filledOnly});
+ }
  useEffect(()=>{
   if(!wantFocus.current)return;
   wantFocus.current=false;
@@ -234,7 +243,7 @@ function FolderTree({audience,session,documents,onCodes,materialStatus,materialR
        onClick={()=>onCodes({kind:brand.kind,make:brand.label,model:model.label,year})}>Поиск кодов по этой модели</button></>}
    </>}
    {shown&&<><button type="button" className="btn ghost small" onClick={()=>{wantFocus.current=true;setSelected(null)}}>К материалам раздела</button>
-     <TechMaterialVersion key={shown.ref.id+'/'+shown.ref.version} audience={audience} id={shown.ref.id} version={shown.ref.version} embedded section={section} onSectionChange={setSection}/></>}
+     <TechMaterialVersion key={shown.ref.id+'/'+shown.ref.version} audience={audience} id={shown.ref.id} version={shown.ref.version} embedded section={section} onSectionChange={setSection} onRelatedMaterialOpen={openRelated}/></>}
   </>}
  </section>;
 }

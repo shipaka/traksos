@@ -536,13 +536,13 @@ function Sticker({ car }: { car: any }) {
       <div style="max-width:320px;margin:auto;border:2px solid #000;border-radius:16px;padding:16px">
       <h2 style="margin:0 0 4px">TrakSOS — помощь на дороге</h2><div>${esc(car.brand)} ${esc(car.model)} · ${esc(car.plate)}</div>
       <div style="width:240px;margin:12px auto">${svg}</div>
-      <div>Сканируйте QR → войдите по паролю.<br>Нет аккаунта? Регистрация с SMS.<br>Затем подтвердите привязку к машине.</div></div><script>setTimeout(()=>print(),300)</script>`);
+      <div>Сканируйте QR → войдите по паролю.<br>Нет аккаунта? Регистрация с SMS.<br>Если открылся первый обзор, завершите его.<br>Затем нажмите «Я водитель этой машины».<br>Если страница закрылась, отсканируйте наклейку снова.</div></div><script>setTimeout(()=>print(),300)</script>`);
     w.document.close();
   }
   return (
     <div className="stack" style={{ alignItems: 'center' }}>
       <div style={{ width: 200, background: '#fff', borderRadius: 12, padding: 8 }} dangerouslySetInnerHTML={{ __html: svg }} role="img" aria-label={`QR-код для входа водителя ${car.brand} ${car.plate ?? ''}`} />
-      <span className="note" style={{ textAlign: 'center' }}>Водитель сканирует наклейку: с аккаунтом входит по паролю, без аккаунта регистрируется и подтверждает номер по SMS один раз. Затем нажимает «Я водитель этой машины», чтобы получить доступ. Предыдущий водитель теряет доступ.</span>
+      <span className="note" style={{ textAlign: 'center' }}>Водитель сканирует наклейку: с аккаунтом входит по паролю, без аккаунта регистрируется и подтверждает номер по SMS один раз. Если открылся первый обзор, завершает его. Затем нажимает «Я водитель этой машины», чтобы получить доступ. Если страница закрылась, сканирует наклейку снова. Предыдущий водитель теряет доступ.</span>
       <div className="grid2" style={{ width: '100%' }}>
         <button className="btn ghost small" onClick={print}>Распечатать</button>
         <button className="btn ghost small" onClick={async () => {try{if(!navigator.clipboard)throw Error('clipboard');await navigator.clipboard.writeText(url);setMessage('Ссылка скопирована.');}catch{setMessage('Не удалось скопировать. Выделите ссылку вручную ниже.');}}}>Скопировать ссылку</button>

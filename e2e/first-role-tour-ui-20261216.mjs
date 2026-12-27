@@ -41,6 +41,7 @@ try{
     await page.goto(origin+'/#/shop');await page.addScriptTag({content:outputFiles[0].text});
     const group=page.getByRole('group',{name:'Учебные кнопки'});
     await group.waitFor();
+    await page.getByText(/Сам обзор не привязывает машину/).waitFor();
     assert.equal(await page.getByRole('link',{name:'Нужна срочная помощь'}).getAttribute('href'),'#/sos');
     for(const [index,count] of [3,4,3,4].entries()){
       const next=page.getByRole('button',{name:index===3?'Завершить обзор':'Дальше',exact:true});
@@ -48,6 +49,11 @@ try{
       const topics=group.getByRole('button');assert.equal(await topics.count(),count);
       for(let j=0;j<count;j++){
         await topics.nth(j).press('Enter');
+        if(index===0&&j===2){
+          const hint=await page.locator('.trakbot-onboarding-hint').innerText();
+          assert.match(hint,/Водитель автопарка/);assert.match(hint,/приглашению или QR-коду/);
+          console.log('PASS first-use fleet-driver instruction without changing joining or tour controls');
+        }
         if(index===1&&j===1){
           assert.match(await topics.nth(j).innerText(),/Выездной мастер/);
           assert.equal(await page.locator('.trakbot-onboarding-hint').innerText(),"Опишите проблему и выберите «Сейчас» для срочного выезда. Запись на время ещё недоступна; для будущего выезда можно сохранить черновик.");
