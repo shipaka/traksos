@@ -33,7 +33,21 @@ class TruckReadChoiceTest {
         val partial = choice("IVECO","Eurocargo")
         assertTrue(partial.references.isEmpty())
         assertTrue(partial.limitation.orEmpty().contains("12–18 т"))
+        assertTrue(partial.limitation.orEmpty().contains("250 кбит/с"))
         assertNull(choice("IVECO","Eurocargo",2009).limitation)
         assertNull(choice("IVECO","Eurocargo CNG Euro 6").limitation)
+    }
+    @Test fun connectionNotesFollowTheDocumentedConnectorAndYear() {
+        fun note(make: String, model: String, year: Int) = requireNotNull(
+            TruckReadChoice.manual(TruckCandidate(make, listOf(model)), model, year)
+        ).limitation.orEmpty()
+
+        for (model in listOf("LF", "CF65", "CF75", "CF85", "XF")) {
+            assertTrue(note("DAF", model, 2009).contains("H на 6, L на 14"))
+            assertTrue(note("DAF", model, 2016).isEmpty())
+        }
+        assertTrue(note("DAF", "XG", 2009).isEmpty())
+        assertTrue(note("МАЗ", "5440", 2014).contains("C/D"))
+        assertTrue(note("МАЗ", "206", 2014).isEmpty())
     }
 }
