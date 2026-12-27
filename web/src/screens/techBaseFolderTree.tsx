@@ -126,6 +126,15 @@ function FolderTree({audience,session,documents,onCodes,materialStatus,materialR
  const system=data?.systems.find(x=>x.id===systemId);
  const block=system?.blocks.find(x=>x.id===blockId);
  const [codeQuery,setCodeQuery]=useState('');
+ const codeInput=useRef<HTMLInputElement>(null),codeResetSource=useRef<HTMLButtonElement|null>(null);
+ useLayoutEffect(()=>{
+  const source=codeResetSource.current;
+  if(!source)return;
+  codeResetSource.current=null;
+  if(document.activeElement===source||(!source.isConnected&&document.activeElement===document.body)){
+   (codeInput.current??heading.current)?.focus();
+  }
+ },[codeQuery]);
  const [filledOnly,setFilledOnly]=useState(false);
  const options=(trail.length===0?[{id:'truck',label:'Грузовики'},{id:'trailer',label:'Прицепы'}]:
   trail.length===1?data?.brands.filter(x=>x.kind===kind):
@@ -191,9 +200,9 @@ function FolderTree({audience,session,documents,onCodes,materialStatus,materialR
            onRetryMaterials(e);
          }}>{materialRetrying?'Карточки загружаются…':'Повторить загрузку карточек'}</button>}
      {inCodes&&(selection.rows.length>0||codeQuery)&&<div className="stack">
-       <label className="stack">Код в выбранном блоке<input className="field" autoComplete="off" spellCheck={false}
+       <label className="stack">Код в выбранном блоке<input ref={codeInput} className="field" autoComplete="off" spellCheck={false}
          value={codeQuery} onChange={e=>{setCodeQuery(e.currentTarget.value);setPage(0)}} placeholder="Код или его начало"/></label>
-       {codeQuery&&<button type="button" className="btn ghost small" onClick={()=>{setCodeQuery('');setPage(0)}}>Сбросить код</button>}
+       {codeQuery&&<button type="button" className="btn ghost small" onClick={e=>{codeResetSource.current=e.detail===0?e.currentTarget:null;setCodeQuery('');setPage(0)}}>Сбросить код</button>}
        {codeQuery.trim()&&selection.rows.length>0&&<span role="status">{rows.length?'Найдено в блоке · '+rows.length:'В выбранном блоке совпадений нет.'}</span>}
      </div>}
      {materialStatus==='ready'&&!selection.rows.length&&!invalidYear&&<p role="status">{year?'Нет подтверждённых материалов для этого года.':'В этом разделе пока нет подтверждённых материалов.'}</p>}
