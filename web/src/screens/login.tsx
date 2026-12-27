@@ -145,6 +145,8 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
   const [inviteNewPassword, setInviteNewPassword] = useState('');
   const [loginError, setLoginError] = useState('');
   const [codeError, setCodeError] = useState('');
+  const phoneFormatError = 'Введите номер полностью: +7 и 10 цифр.';
+  const smsPhoneRef = useRef<HTMLInputElement>(null);
   const [codeStatus, setCodeStatus] = useState('');
   const [codeFieldError, setCodeFieldError] = useState('');
   const smsCodeRef = useRef<HTMLInputElement>(null);
@@ -365,7 +367,8 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
     setJoinFieldError(null);
     const digits = phone.replace(/\D/g, '');
     if (digits.length !== 11 || !/^[78]/.test(digits)) {
-      setCodeError('Введите номер полностью: +7 и 10 цифр.');
+      setCodeError(phoneFormatError);
+      smsPhoneRef.current?.focus();
       return;
     }
     if (intent === 'join' && !role) {
@@ -718,7 +721,8 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
             </details>}
           </div>}
           <Field label="Телефон">
-            <input className="field" type="tel" inputMode="tel" autoComplete="tel" value={phone} disabled={intent === 'join' && busy} onChange={(e) => changeAuthPhone(e.target.value)} />
+            <input className="field" ref={smsPhoneRef} type="tel" inputMode="tel" autoComplete="tel" value={phone}
+              aria-invalid={codeError===phoneFormatError} aria-describedby={codeError===phoneFormatError?'auth-phone-format-error':undefined} disabled={intent === 'join' && busy} onChange={(e) => changeAuthPhone(e.target.value)} />
           </Field>
           {insurerOnly && <div className="card stack" role="alert">
             <b>Для этого номера доступен только страховой кабинет</b>
@@ -729,7 +733,7 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
             <input type="checkbox" checked={agree} disabled={intent === 'join' && busy} onChange={(e) => setAgree(e.target.checked)} style={{ marginTop: 3 }} />
             <span>{intent === 'activate' ? 'Согласен на ' : <>Согласен с {intent === 'join' ? <a href={partnerJoinOffer(role)} target="_blank" rel="noreferrer">агентским договором</a> : <a href="#/offer/client" target="_blank" rel="noreferrer">офертой</a>} и на </>}<a href="#/offer/privacy" target="_blank" rel="noreferrer">обработку персональных данных</a></span>
           </label>}
-          {codeError && <div className="card" role="alert" style={{ borderColor: 'var(--danger, #e25b69)' }}>{codeError}</div>}
+          {codeError && <div className="card" role="alert" id={codeError===phoneFormatError?'auth-phone-format-error':undefined} style={{ borderColor: 'var(--danger, #e25b69)' }}>{codeError}</div>}
           {codeStatus && <div className="note" role="status">{codeStatus}</div>}
           <button className="btn" disabled={busy || resendSeconds > 0}>{busy ? 'Отправляем…' : resendSeconds > 0 ? 'Получить код через '+resendSeconds+' с' : 'Получить код'}</button>
           {intent !== 'login' && <button type="button" className="btn ghost" onClick={startPasswordLogin}>Уже есть аккаунт? Войти по паролю</button>}

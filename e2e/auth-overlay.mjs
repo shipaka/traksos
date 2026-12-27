@@ -76,6 +76,21 @@ try {
     const carried = (await signup.locator('input[type=tel]').inputValue()).replace(/\D/g,'');
     if (carried !== '79991112233') throw Error(width + ': phone lost when switching from login to registration: ' + carried);
     if (!await landing.isVisible()) throw Error(width + ': signup replaced public landing');
+    // Local validation returns keyboard focus to the invalid registration field.
+    let invalidPhoneRequests=0;
+    await page.route('**/api/auth/code',route=>{invalidPhoneRequests++;return route.fulfill({status:400,json:{error:'unexpected_request'}});});
+    try{
+      const phoneField=signup.locator('input[type=tel]');
+      await phoneField.fill('+7 99');
+      await signup.getByRole('button',{name:'Получить код',exact:true}).click();
+      await signup.getByRole('alert').filter({hasText:'Введите номер полностью: +7 и 10 цифр.'}).waitFor();
+      if(!await phoneField.evaluate(el=>document.activeElement===el)||await phoneField.getAttribute('aria-invalid')!=='true'||
+          await phoneField.getAttribute('aria-describedby')!=='auth-phone-format-error')
+        throw Error(width+': invalid registration phone did not receive focus and error association');
+      await phoneField.fill('+7 999 111 22 33');
+      if(await phoneField.getAttribute('aria-invalid')!=='false'||await phoneField.getAttribute('aria-describedby')!==null||invalidPhoneRequests!==0)
+        throw Error(width+': local phone correction retained error or requested SMS');
+    }finally{await page.unroute('**/api/auth/code');}
     await page.screenshot({ path: 'e2e/shots/auth-overlay/register-' + width + '.png', animations: 'disabled' });
 
     await signup.getByRole('button', { name: 'Уже есть аккаунт? Войти по паролю' }).click();
