@@ -158,6 +158,32 @@ try{
     await link.waitFor();
     assert.equal(await rd.getByRole('button',{name:'Коды',exact:true}).getAttribute('aria-pressed'),'true');
    }
+   // The legacy code → gearbox reference must also preserve the embedded reader.
+   {
+    const m=await getMaterial(dtc+'01f5e3');
+    await p.goto(base+'/#/techbase/master',{waitUntil:'domcontentloaded'});
+    const form=p.getByRole('region',{name:'Поиск технических материалов'});
+    await form.getByLabel('Марка техники').fill('Mercedes-Benz');
+    await form.getByLabel('Модель',{exact:true}).fill('Actros MP4');
+    await form.getByLabel('Название, модель или система').fill(m.title.replace('Actros 963 · ',''));
+    await p.getByRole('button',{name:'Открыть отфильтрованный каталог по разделам',exact:true}).click();
+    const options=p.locator('.techbase-tree-options');
+    for(const n of [m.system,m.materialStructure.block.label,m.materialStructure.component.label,'Диагностика',m.title]){
+     await options.getByRole('button',{name:n,exact:true}).click();
+    }
+    const reader=p.getByRole('region',{name:'Чтение выбранного материала'});
+    await reader.getByRole('heading',{name:m.title,exact:true}).waitFor();
+    await reader.getByRole('button',{name:'Схема',exact:true}).click();
+    const link=reader.getByRole('region',{name:'Связанный узел коробки'}).getByRole('link');
+    const target=old+'y900-positioner', expected=await getMaterial(target);
+    assert.equal(await link.getAttribute('href'),'#/techbase/master/material/'+target+'/r1');
+    await link.scrollIntoViewIfNeeded();
+    await (w<900?link.tap():link.click());
+    await p.getByRole('heading',{name:expected.title,exact:true}).waitFor();
+    await p.goBack();await p.waitForURL(u=>u.hash==='#/techbase/master');
+    await link.waitFor();
+    assert.equal(await reader.getByRole('button',{name:'Схема',exact:true}).getAttribute('aria-pressed'),'true');
+   }
    assert.deepEqual(errors,[]);
    console.log('PASS '+w+'×'+h+' shared TCM scope, 7 exact reverse groups, B500 exclusion and embedded Back');
   }finally{await context.close();}
