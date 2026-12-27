@@ -19,12 +19,17 @@ try{
    reducedMotion:height<=568?'reduce':'no-preference',hasTouch:surface!=='pc',
    ...(surface==='mobile'?{isMobile:true,userAgent:phone.userAgent}:{})});
   const p=await context.newPage(), writes=[], errors=[];
+  let failCardOnce=true;const initialCardReads=[];
   p.setDefaultTimeout(8500);p.on('pageerror',e=>errors.push(String(e)));
   try{
    await context.addInitScript(()=>localStorage.setItem('traksos.cookie','1'));
    await context.route('**/*',r=>{
     const q=r.request(),u=new URL(q.url());
     if(q.method()!=='GET'){writes.push(u.pathname);return r.abort();}
+    if(u.origin===base.origin&&u.pathname===cardPath+'/r1'){
+     initialCardReads.push(u.pathname);
+     if(failCardOnce){failCardOnce=false;return r.fulfill({status:503,contentType:'application/json',body:'{}'});}
+    }
     return u.origin===base.origin?r.continue():r.abort();
    });
    const company=()=>p.goto(new URL('/#/company',base).href);
@@ -36,9 +41,22 @@ try{
     await p.getByRole('button',{name:'Найти',exact:true}).click();
     const isuzuResult=p.locator('.public-techbase-index').getByRole('button',{name:/Isuzu N-Series.*NOx/});
     await isuzuResult.locator('..').getByText('Год: 2011 · сверить комплектацию',{exact:true}).waitFor();
+    const first=failCardOnce;
     await isuzuResult.click();
+    if(first){
+     await p.getByRole('alert').filter({hasText:'Не удалось открыть именно эту версию карточки.'}).waitFor();
+     await p.getByRole('button',{name:'Повторить открытие',exact:true}).click();
+    }
     const card=p.getByRole('article',{name:/Isuzu N-Series.*NOx/});
     await card.getByRole('heading',{name:'Что проверить сначала'}).waitFor();
+    if(first){
+     assert.deepEqual(initialCardReads,[cardPath+'/r1',cardPath+'/r1']);
+     assert.equal(await p.getByRole('searchbox',{name:'Марка, модель или код ошибки'}).inputValue(),'U029D');
+     await p.getByRole('button',{name:'К списку материалов',exact:true}).click();
+     await p.waitForFunction(()=>document.activeElement?.textContent?.includes('Isuzu N-Series'));
+     await isuzuResult.click();await card.getByRole('heading',{name:'Что проверить сначала'}).waitFor();
+     console.log('PASS public TechBase retry same revision after transient failure',width);
+    }
     assert.equal(await card.getByRole('figure').getByRole('listitem').count(),3);
     assert.equal(await card.getByRole('button',{name:'Увеличить схему'}).count(),0);
     assert.equal(await card.getByRole('link').count(),0);

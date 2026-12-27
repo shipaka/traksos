@@ -846,6 +846,56 @@ class ScanPreviewContractTests(unittest.TestCase):
                 ui.capture_equipment_preview(Path("."))
         self.assertFalse(any(c.args[:2]==("shell","input") for c in adb.call_args_list))
 
+    def saved_frame(self, *rows, query=None, focused=True):
+        root, _ = self.fixture(*rows, detail=True)
+        if query is not None:
+            ET.SubElement(root[0], "node", package=ui.PACKAGE, text=query,
+                          attrib={"class": "android.widget.EditText"}, enabled="true",
+                          focused=str(focused).lower(), bounds="[30,90][910,150]")
+            ET.SubElement(root, "node", package="com.android.inputmethod.latin", bounds="[0,1300][960,1920]")
+        for node in root.iter("node"):
+            if node.get("text") == "Найти код или блок":
+                node.attrib.update(clickable="true", enabled="true")
+        return root, ET.tostring(root)
+
+    def test_saved_preview_search_opens_correct_record_and_preserves_query(self):
+        engine, code = "Двигатель EMS S6", "Демо-код 1001"
+        initial = self.saved_frame("Сохранённое чтение", "Scania · G · 2011", "Найти код или блок", engine)
+        search = self.saved_frame("Код или название блока", query="")
+        found = self.saved_frame("Код или название блока", engine, code, query="1001")
+        detail = self.saved_frame("Карточка ошибки", code, "2 из 9", engine, "История")
+        ET.SubElement(detail[0], "node", package=ui.PACKAGE, bounds="[0,0][960,1920]")
+        with patch.object(ui, "wait_for", side_effect=[initial, search, found, detail, detail, found]), \
+                patch.object(ui, "adb", return_value=b"\x89PNG\r\n\x1a\n") as adb, TemporaryDirectory() as work:
+            names = ui.capture_saved_preview(Path(work))
+            self.assertEqual(names, ["19-saved-blocks", "19a-saved-search", "19b-saved-fault"])
+            for name in names:
+                self.assertTrue((Path(work)/(name+".png")).is_file())
+            self.assertEqual([x.args[2:] for x in adb.call_args_list if x.args[:2] == ("shell", "input")],
+                             [("tap", "475", "405"), ("text", "1001"), ("tap", "475", "405"), ("keyevent", "4")])
+
+    def test_saved_preview_requires_focused_empty_field_before_input(self):
+        initial = self.saved_frame("Сохранённое чтение", "Scania · G · 2011", "Найти код или блок", "Двигатель EMS S6")
+        for query, focused in (("",False), ("1001",True)):
+            search = self.saved_frame("Код или название блока", query=query, focused=focused)
+            with patch.object(ui, "wait_for", side_effect=[initial,search]), TemporaryDirectory() as work, \
+                    patch.object(ui, "adb", return_value=b"\x89PNG\r\n\x1a\n") as adb:
+                with self.assertRaises(RuntimeError):
+                    ui.capture_saved_preview(Path(work))
+                self.assertFalse(any(c.args[:3] == ("shell","input","text") for c in adb.call_args_list))
+
+    def test_saved_preview_rejects_foreign_window_covered_action_and_wrong_return_query(self):
+        engine, code = "Двигатель EMS S6", "Демо-код 1001"
+        overlay = self.saved_frame(engine, code, query="1001")
+        ET.SubElement(overlay[0], "node", package="other")
+        covered = self.saved_frame(engine, code, query="1001")
+        covered[0][-1].set("bounds", "[0,270][960,1920]")
+        real = self.saved_frame(engine, code, query="1001")
+        real[0].find(".//node[@text='" + ui.SCAN_PREVIEW_MARKER + "']").set("text", "")
+        for frame in (overlay, covered, real, self.saved_frame(engine, code, query="")):
+            with patch.object(ui, "wait_for", return_value=frame), self.assertRaises(RuntimeError):
+                ui.saved_preview_frame(code, engine, query="1001", action=code)
+
     def test_normal_preview_filters_missing_then_codes_and_opens_local_detail(self):
         overview = self.fixture("Двигатель EMS S6", "Ответил · есть коды")
         missing = self.fixture("Нет данных ЭБУ", "По каталогу · 03")
