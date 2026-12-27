@@ -160,6 +160,8 @@ try{
    await battery.waitFor();
    await p.waitForFunction(()=>document.activeElement?.textContent?.includes('Стартерные батареи в контейнере'));
    await follow(['Структура','Грузовики','Mercedes-Benz','Actros MP4','Кабина и кузов','Двери, стеклоочистители и кабина','A16 · дверь водителя','Коды ошибок']);
+   await tree.getByText('Общий поиск охватывает все блоки выбранной модели. Проверьте прежний код или оставьте поле пустым, чтобы посмотреть коды модели. Запрос отправляется после нажатия кнопки поиска.',{exact:true}).waitFor();
+   assert.ok(await button('Поиск кодов по этой модели').isVisible());
    const localCode=tree.getByRole('textbox',{name:'Код в выбранном блоке'});
    await localCode.fill('FFFFFFF');
    await tree.getByText('В выбранном блоке совпадений нет.',{exact:true}).waitFor();

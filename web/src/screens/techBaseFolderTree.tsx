@@ -239,7 +239,7 @@ function FolderTree({audience,session,documents,onCodes,materialStatus,materialR
      })}</div>
      {groupPages>1&&<div className="row"><button type="button" className="btn ghost small" disabled={activePage===0} onClick={()=>setPage(activePage-1)}>Предыдущая</button>
        <span>{activePage+1} / {groupPages}</span><button type="button" className="btn ghost small" disabled={activePage+1>=groupPages} onClick={()=>setPage(activePage+1)}>Следующая</button></div>}
-     {channelId==='codes'&&brand&&model&&!invalidYear&&<><span className="note">В общем поиске по модели нужно заново указать код. Он охватывает все блоки.</span><button type="button" className="btn ghost small"
+     {channelId==='codes'&&brand&&model&&!invalidYear&&<><span className="note">Общий поиск охватывает все блоки выбранной модели. Проверьте прежний код или оставьте поле пустым, чтобы посмотреть коды модели. Запрос отправляется после нажатия кнопки поиска.</span><button type="button" className="btn ghost small"
        onClick={()=>onCodes({kind:brand.kind,make:brand.label,model:model.label,year})}>Поиск кодов по этой модели</button></>}
    </>}
    {shown&&<><button type="button" className="btn ghost small" onClick={()=>{wantFocus.current=true;setSelected(null)}}>К материалам раздела</button>

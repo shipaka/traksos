@@ -1,4 +1,4 @@
-import { useId,useState,type ReactNode } from 'react';
+import { useId,useRef,useState,type ReactNode } from 'react';
 import { SERVICES } from '../dict.ts';
 import './performerQueueFilters.css';
 type Offer={is_sos?:unknown;brand?:unknown;service?:unknown;distance_km?:unknown};
@@ -20,6 +20,7 @@ export function PerformerQueueFilters<T extends Offer>({items,loading=false,erro
  const [brand,setBrand]=useState('');
  const [service,setService]=useState('');
  const id=useId();
+ const allOffers=useRef<HTMLButtonElement>(null);
  const brandValues=choices(items,'brand'),serviceValues=choices(items,'service');
  const filtered=urgent||radius!==''||brand!==''||service!=='';
  const visible=error||loading?[]:items.filter(o=>(!urgent||o.is_sos===true)
@@ -30,7 +31,7 @@ export function PerformerQueueFilters<T extends Offer>({items,loading=false,erro
   <div className="performer-queue-filters" role="group" aria-label="Какие заявки показывать">
    <div className="performer-queue-top">
     <div role="group" aria-label="Срочность заявок" className="performer-queue-segments">
-     <button type="button" className="btn ghost small" aria-pressed={!urgent} onClick={()=>setUrgent(false)}>Все</button>
+     <button ref={allOffers} type="button" className="btn ghost small" aria-pressed={!urgent} onClick={()=>setUrgent(false)}>Все</button>
      <button type="button" className="btn ghost small" aria-pressed={urgent} onClick={()=>setUrgent(true)}>Срочные</button>
     </div>
     <a href="#/work/me/schedule">По записи · график</a>
@@ -52,7 +53,7 @@ export function PerformerQueueFilters<T extends Offer>({items,loading=false,erro
    </details>
    <p className="note">Статус предоплаты в этой ленте пока недоступен.</p>
    <p className="note" role="status" tabIndex={focusEmptyResult&&!error&&!loading&&!visible.length?-1:undefined} data-performer-offer-result={focusEmptyResult&&!error&&!loading&&!visible.length?"empty":undefined}>{error?'Предложения недоступны. Повторите загрузку.':loading?'Загружаем предложения…':visible.length?'Показано '+visible.length+' из '+items.length:items.length?'По этим фильтрам предложений нет.':'Новых предложений пока нет.'}</p>
-   {filtered&&<button type="button" className="btn ghost small" onClick={()=>{setUrgent(false);setRadius('');setBrand('');setService('');}}>Сбросить фильтры</button>}
+   {filtered&&<button type="button" className="btn ghost small" onClick={()=>{allOffers.current?.focus();setUrgent(false);setRadius('');setBrand('');setService('');}}>Сбросить фильтры</button>}
   </div>
   {children(visible)}
  </>;

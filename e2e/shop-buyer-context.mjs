@@ -15,6 +15,7 @@ try {
   const ctx=await browser.newContext({viewport:{width:w,height:h},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',...(w<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
   try{
    const writes=[],errors=[],queries=[],referenceQueries=[],availabilityReads=[];
+   let omitOther=false;
    const fits=async()=>assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'overflow '+w);
    const p=await ctx.newPage();p.on('pageerror',e=>errors.push(String(e)));
    await ctx.addInitScript(()=>{localStorage.setItem('traksos.cookie','1');localStorage.setItem('traksos.mode','client');localStorage.setItem('traksos.token','fixture-account-parts');});
@@ -32,7 +33,7 @@ try {
     if(path==='/api/shop')return json({enabled:true,checkoutIdempotencyVersion:1,delivery:{pickup:true},products:[],categoryGroups:[{id:'truck',title:'Грузовые автомобили',categories:['brakes','filtration','electric','light','air','trailer_lights']}],
       categories:{traksos:'Разработки TrakSOS',brakes:'Тормозная система',filtration:'Фильтры и расходники',electric:'Электрика',light:'Свет',air:'Пневматика',trailer_lights:'Фонари прицепов'}});
     if(path==='/api/shop/availability'){availabilityReads.push(url.search);return json({offers:[]});}
-    if(path==='/api/shop/selection')return json({fitmentVersion:1,products:[product,other].filter(x=>url.searchParams.get('ids').split(',').includes(x.id))
+    if(path==='/api/shop/selection')return json({fitmentVersion:1,products:[product,other].filter(x=>url.searchParams.get('ids').split(',').includes(x.id)&&(!omitOther||x.id!==other.id))
       .map(x=>({...x,fitConfirmed:url.searchParams.get('vehicleId')===available&&x.id===product.id}))});
     if(path==='/api/shop/search'){
       queries.push(url.searchParams.get('category'));
@@ -131,6 +132,41 @@ try {
    await add.click();
    await p.getByRole('button',{name:'Уменьшить: '+product.name}).click();
    await p.getByRole('button',{name:'Корзина, товаров: 0'}).waitFor();
+   // Checkout preview must not display a partial subtotal as a final price.
+   omitOther=true;
+   const addOther=p.getByRole('button',{name:'Добавить: '+other.name,exact:true});
+   const removeMissing=p.getByRole('button',{name:'Убрать недоступную позицию',exact:true});
+   const chooseGoods=p.getByRole('link',{name:'Выбрать товары',exact:true});
+   const partialSubmit=p.getByRole('button',{name:'Оформить заказ',exact:true});
+   const amount=label=>p.locator('.journey-total dt').filter({hasText:new RegExp('^'+label+'$')}).locator('xpath=following-sibling::dd[1]');
+   await add.click();await addOther.click();
+   await p.getByRole('button',{name:'Корзина, товаров: 2'}).click();
+   await removeMissing.waitFor();
+   await amount('Товары с подтверждённой ценой').waitFor();
+   assert.match(await amount('Товары с подтверждённой ценой').innerText(),/3\s*125\s*₽/);
+   assert.equal(await amount('Итого').innerText(),'Уточняется');
+   await p.getByRole('button',{name:/Самовывоз/}).click();
+   assert.ok(await partialSubmit.isDisabled());
+   await fits();
+   await removeMissing.click();
+   await amount('Товары').waitFor();
+   assert.match(await amount('Итого').innerText(),/3\s*125\s*₽/);
+   await p.waitForFunction(()=>[...document.querySelectorAll('button')].some(b=>b.textContent==='Оформить заказ'&&!b.disabled));
+   assert.ok(await partialSubmit.isEnabled());
+   await p.getByRole('button',{name:'Меньше',exact:true}).click();
+   await chooseGoods.click();await findPart();
+   await addOther.click();
+   await p.getByRole('button',{name:'Корзина, товаров: 1'}).click();
+   await p.locator('.empty').filter({hasText:'Нет доступных позиций. Уберите недоступные товары.'}).waitFor();
+   await removeMissing.waitFor();
+   assert.equal(await p.getByText('Проверяем актуальную цену и наличие…',{exact:true}).count(),0);
+   assert.equal(await p.locator('.journey-total').count(),0);
+   assert.equal(await partialSubmit.count(),0);
+   await removeMissing.click();
+   await chooseGoods.click();
+   omitOther=false;
+   await p.getByRole('button',{name:'Корзина, товаров: 0'}).waitFor();
+   console.log('PASS',w,'checkout partial and all missing price truth without writes');
    await p.getByRole('button',{name:'Выбрать технику',exact:true}).click();
    const garage=p.getByLabel('Техника из гаража',{exact:true});
    await garage.selectOption('trailerId=t1');

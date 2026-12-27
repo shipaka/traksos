@@ -1294,6 +1294,7 @@ function BuyerCheckout(){
   const lines=Object.entries(cart).map(([id,qty])=>({p:productsById.get(id),qty}))
     .filter((entry):entry is {p:any;qty:number}=>!!entry.p);
   const missing=selection.data?allIds.filter(id=>!productsById.has(id)):[];
+  const pricesComplete=!!selection.data&&!selection.error&&lines.length===allIds.length;
   const fullyVerified=!!selectedIds&&!!selection.data&&!selection.error&&
     (!contextSuffix||lines.every(({p})=>p.fitConfirmed===true))&&lines.length===allIds.length&&lines.length>0&&lines.length<=50;
   const goods=lines.reduce((sum,item)=>sum+item.p.price*item.qty,0);
@@ -1441,7 +1442,7 @@ function BuyerCheckout(){
       </div>}
       {recoveryPanel}
       {d.checkoutIdempotencyVersion!==1&&<p className="banner warn">Безопасное оформление пока недоступно на сервере.</p>}
-      {!lines.length ? <div className="empty">{selection.error ?? (selectedIds ? 'Проверяем актуальную цену и наличие…' : 'Корзина пуста')}{!selectedIds&&!selection.error&&<a className="btn" href={contextSuffix?'#/shop'+contextSuffix:partsContext().get('section')==='traksos'?'#/shop/traksos':'#/shop/parts'}>Выбрать товары</a>}</div> : <>
+      {!lines.length ? <div className="empty">{selection.error ?? (selectedIds ? (missing.length===allIds.length&&missing.length>0?'Нет доступных позиций. Уберите недоступные товары.':'Проверяем актуальную цену и наличие…') : 'Корзина пуста')}{!selectedIds&&!selection.error&&<a className="btn" href={contextSuffix?'#/shop'+contextSuffix:partsContext().get('section')==='traksos'?'#/shop/traksos':'#/shop/parts'}>Выбрать товары</a>}</div> : <>
         <div className="stack">
           {lines.map(({ p, qty }) => (
             <div key={p.id} className="card shop-item">
@@ -1504,9 +1505,9 @@ function BuyerCheckout(){
         )}
         <Field label="Комментарий · по желанию"><input className="field" value={comment} onChange={(e) => setComment(e.target.value)} /></Field>
         <dl className="kv journey-total">
-          <dt>Товары</dt><dd>{rub(goods)}</dd>
+          <dt>{pricesComplete?'Товары':'Товары с подтверждённой ценой'}</dt><dd>{rub(goods)}</dd>
           {delivery === 'delivery' && <><dt>Доставка</dt><dd>{rub(dl.deliveryPrice)}</dd></>}
-          <dt>Итого</dt><dd><b>{rub(total)}</b></dd>
+          <dt>Итого</dt><dd><b>{pricesComplete?rub(total):'Уточняется'}</b></dd>
         </dl>
         <button className="btn" disabled={!maySubmit} onClick={submit}>{pending?'Повторить с теми же параметрами':'Оформить заказ'}</button>
         <span className="note">Что есть в наличии — отложим сразу. Под заказ — уточним срок и напишем.</span>
