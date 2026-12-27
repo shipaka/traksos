@@ -212,7 +212,21 @@ internal object MiniLocalCodes {
     // The source address narrows the system, never the ECU model.
     fun variants(spn:Int,fmi:Int,system:TruckSystem?=null):String? {
         val lines=buildList<String> {
+            if(system==null || system==TruckSystem.TRANSMISSION){
+                val hd=MiniEndurant.find(false,spn,fmi)
+                val xd=MiniEndurant.find(true,spn,fmi)
+                if(hd!=null && hd==xd)add("Eaton Endurant HD / XD · "+hd)
+                else {
+                    hd?.let{add("Eaton Endurant HD · "+it)}
+                    xd?.let{add("Eaton Endurant XD · "+it)}
+                }
+            }
+            if(system==null || system==TruckSystem.SUSPENSION){
+                MiniEcas12.find(spn,fmi)?.let{add("WABCO OptiRide CAN II 12 В · "+it)}
+                MiniEcas24.find(spn,fmi)?.let{add("WABCO OptiRide CAN II 24 В · "+it)}
+            }
             if(system==null || system==TruckSystem.BRAKES){
+                MiniAbsE.find(spn,fmi)?.let{add("WABCO ABS E (MM0112) · "+it)}
                 MiniWabcoMbsp.find(spn,fmi)?.let{add(MiniWabcoMbsp.scope+" · "+it)}
                 bendix(spn,fmi)?.let{add("Bendix EC-60 Advanced (SD-13-4869) · "+it)}
             }
@@ -237,6 +251,7 @@ internal object MiniLocalCodes {
                 example
             ).joinToString("\n")
         }
+        MiniEndurant.byCode(q.value)?.let{return it}
         val match=Regex("""(?:SCANIA\s+)?(EMS|COO|ICL|BMS|CUV|ECAS|ACC)\s+([0-9]{1,5})""")
             .matchEntire(q.value.trim().uppercase()) ?: return null
         val (family,code)=match.destructured

@@ -32,6 +32,7 @@ internal fun MiniTechBaseDtcScreen(historySeed:MiniDtcHistorySeed?=null,onClose:
     var accountGeneration by remember{mutableIntStateOf(0)}
     var now by remember{mutableLongStateOf(System.currentTimeMillis())}
     var query by remember(historySeed){mutableStateOf(historySeed?.query?:MiniDtcQuery())}
+    var profile by remember(historySeed,accountGeneration){mutableStateOf<MiniWabcoProfile?>(null)}
     var historyInvalidated by remember(historySeed){mutableStateOf(false)}
     DisposableEffect(prefs){
         val listener=SharedPreferences.OnSharedPreferenceChangeListener{_,key->
@@ -47,7 +48,7 @@ internal fun MiniTechBaseDtcScreen(historySeed:MiniDtcHistorySeed?=null,onClose:
     LaunchedEffect(cm){while(true){now=System.currentTimeMillis();online=miniHasServerNetwork(cm);delay(1000)}}
     val historyCurrent=miniDtcHistoryScopeCurrent(historySeed,prefs.getString("account",""),historyInvalidated)
     val active=historyCurrent&&miniSharedCanShow(online,MiniPrivateHistory.linked(context),MiniPrivateHistory.expiry(context),now)
-    key(active,accountGeneration){
+    key(active,accountGeneration,profile){
         var requested by remember{mutableStateOf<MiniDtcQuery?>(null)}
         var page by remember{mutableIntStateOf(1)}
         var count by remember{mutableIntStateOf(0)}
@@ -96,7 +97,25 @@ internal fun MiniTechBaseDtcScreen(historySeed:MiniDtcHistorySeed?=null,onClose:
                 }else{
                 Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
                     FilterChip(query.bySpn,{change(query.selectFormat(bySpn=true))},{Text("SPN/FMI")})
-                    FilterChip(!query.bySpn,{change(query.selectFormat(bySpn=false))},{Text("Точный код")})
+                    FilterChip(!query.bySpn,{profile=null;change(query.selectFormat(bySpn=false))},{Text("Точный код")})
+                }
+                if(query.bySpn){
+                    var expanded by remember{mutableStateOf(false)}
+                    Box {
+                        OutlinedButton(onClick={expanded=true}){
+                            Text(profile?.let{"WABCO · "+it.title} ?: "J1939 · выбрать справочник")
+                        }
+                        DropdownMenu(expanded=expanded,onDismissRequest={expanded=false}){
+                            DropdownMenuItem(text={Text("Общий J1939 и ТехБаза")},onClick={expanded=false;profile=null})
+                            MiniWabcoProfile.values().forEach { option ->
+                                DropdownMenuItem(text={Text("WABCO · "+option.title)},onClick={
+                                    expanded=false
+                                    profile=option
+                                })
+                            }
+                        }
+                    }
+                    if(profile!=null)Text("Только в телефоне. Без FMI показаны все варианты для SPN.")
                 }
                 OutlinedTextField(query.value,{change(query.copy(value=miniDtcRetainInvalidInput(it)))},
                     label={Text(if(query.bySpn)"SPN" else "Код как в диагностике")},singleLine=true,
@@ -107,18 +126,19 @@ internal fun MiniTechBaseDtcScreen(historySeed:MiniDtcHistorySeed?=null,onClose:
                     isError=!query.fmiInputValid(),
                     supportingText={if(!query.fmiInputValid())Text("FMI: от 0 до 31, до 2 цифр.")},
                     singleLine=true,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Number),modifier=Modifier.fillMaxWidth().testTag("traksos_mini_dtc_fmi"))
-                if(!query.bySpn)Text("Scania · укажите блок и номер, например COO 520 или EMS 4106.")
+                if(!query.bySpn)Text("Примеры ввода: COO 520, EMS 4106, HD 100 или XD 949.")
                 }
-                val local=remember(query){MiniLocalCodes.lookup(query)}
+                val local=remember(query,profile){if(profile==null)MiniLocalCodes.lookup(query) else profile?.display(query)}
                 if(local!=null){
-                    Text("В телефоне · без фильтра по машине",style=MaterialTheme.typography.titleMedium)
+                    Text(profile?.title ?: "В телефоне · без фильтра по машине",style=MaterialTheme.typography.titleMedium)
                     Text(local)
                 }else if(!query.bySpn && query.codeInputValid()){
                     Text("В телефоне нет совпадения. Проверьте обозначение блока и код.")
                 }
-                if(!online)Text("Нет сети. Подробные карточки ТехБазы доступны при подключении.")
+                if(profile!=null)Text("Для поиска на сервере выберите «Общий J1939 и ТехБаза».")
+                else if(!online)Text("Нет сети. Подробные карточки ТехБазы доступны при подключении.")
                 else if(!active)Text("Для поиска по общей ТехБазе нужна действующая подписка мастера.")
-                if(active){
+                if(active && profile==null){
                 if(historySeed==null){
                 FilterChip(query.filterVehicle,{change(query.copy(filterVehicle=!query.filterVehicle))},{Text("Уточнить по машине")})
                 if(query.filterVehicle){
