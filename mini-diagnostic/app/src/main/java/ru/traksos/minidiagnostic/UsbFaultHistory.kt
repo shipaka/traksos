@@ -107,15 +107,19 @@ internal class UsbFaultHistory {
         }else if(exchanges.isEmpty())invalid=true
         else if(!invalid)exchanges.last().append(bytes,us)
     }
-    fun finishSpp(){
-        selected?.let { summarize(it) }
+    fun finishSpp()=finishLocalSpp(null)
+
+    // Only the single-session local viewer requests a structured result.
+    // The archive importer and USB review keep their existing text output.
+    fun finishLocalSpp(onBlock:((MiniScanBlock)->Unit)?){
+        selected?.let { summarize(it,onBlock) }
         exchanges.clear()
         selected=null
         invalid=false
         source=""
     }
 
-    private fun summarize(session:MiniSppArchive.AddressedSession){
+    private fun summarize(session:MiniSppArchive.AddressedSession,onBlock:((MiniScanBlock)->Unit)?){
         val profile=session.profile
         val q=exchanges.toMutableList()
         if(q.isEmpty())return
@@ -232,6 +236,8 @@ internal class UsbFaultHistory {
                 addressed.add("$source · "+profile.label+times()+
                     "\nБлок ответил. Закрытие подтверждено. Адаптер свободен."+
                     "\nСписок ошибок не запрашивался.")
+                onBlock?.invoke(MiniScanBlock(profile.name,profile.screenName,emptyList(),
+                    complete=false,linkOnly=true,responded=true))
                 return
             }
             if(i==q.lastIndex)return stop(i,"Следующая отправка не подтверждена")
@@ -260,9 +266,18 @@ internal class UsbFaultHistory {
             closing.reply()=="*1" -> "Закрытие подтверждено"+closing.timing()
             else -> "Закрытие не подтверждено · "+closing.reason()+closing.timing()
         }
+        val complete=session.completed && closing?.reply()=="*1"
         record(source,profile,list.frame,observed,
             (if(checked)"\nПредварительный опрос завершён"+times() else "")+"\nСписок ошибок"+list.timing()+details.joinToString(""){"\n"+it}+"\n"+end,
-            complete=session.completed && closing?.reply()=="*1")
+            complete=complete)
+        // screenCodes alone returns an empty list for malformed replies too.
+        // An interrupted session can establish observed codes, never a zero.
+        if(onBlock!=null && (session.completed || session.failedOrCancelled) &&
+            profile.summary(observed,complete)!=null){
+            val codes=profile.screenCodes(observed)
+            if(complete || codes.isNotEmpty())
+                onBlock(MiniScanBlock(profile.name,profile.screenName,codes,complete))
+        }
     }
 
     fun boundary(usb:String) { current.remove(usb) }

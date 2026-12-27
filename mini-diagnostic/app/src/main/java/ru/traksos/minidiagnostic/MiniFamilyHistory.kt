@@ -177,7 +177,10 @@ internal object MiniFamilyHistory {
         return replayScania(record,log)
     }
 
-    fun rows(log:String):List<String>{
+    fun rows(log:String):List<String> = review(log){}
+
+    // One verified replay supplies both views of the same immutable log.
+    internal fun review(log:String,onScania:(ScaniaArchive)->Unit):List<String>{
         val lines=log.removeSuffix("\n").lineSequence().iterator()
         val mode=(if(lines.hasNext())header.matchEntire(lines.next())?.groupValues?.get(1) else null)
             ?: return listOf("Некорректная запись","Ожидался один сеанс.")
@@ -218,6 +221,7 @@ internal object MiniFamilyHistory {
         var coverage:String?=null
         val complete=if(mode=="scaniaS6"){
             val archive=replayScania(record,log)
+            onScania(archive)
             // A complete replay can still contain *255 or an unread list.
             // Count only closed, identified lists, never journal event labels.
             if(archive.fullyReplayed){

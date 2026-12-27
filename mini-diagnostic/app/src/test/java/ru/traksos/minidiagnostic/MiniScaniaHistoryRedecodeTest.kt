@@ -145,6 +145,13 @@ class MiniScaniaHistoryRedecodeTest {
             val a=MiniFamilyHistory.scania(log)!!
             assertTrue(a.safeScope);assertFalse(a.clean);assertFalse(a.fullyReplayed)
             assertEquals(terminal,a.terminal)
+            val saved=requireNotNull(miniSavedReading(log).saved)
+            assertTrue(saved.partial)
+            // Preparation of the next ECU is not a failed answer.
+            assertEquals(listOf("S6_00","S6_0B"),saved.blocks.map{it.id})
+            assertEquals(miniClosedEmpty,saved.blocks.first().readNote)
+            assertTrue(saved.blocks.first().listRead)
+            assertEquals(MiniBlockPhase.NO_DATA,saved.items.single{it.id=="S6_0B"}.phase)
             val csv=MiniScaniaHistoryExport.render(1,log).joinToString("")
             assertTrue(csv.contains("\"00\",\"\",\"CLOSED_EMPTY_BLOCK_PARTIAL_SESSION\",\"\",\"UNKNOWN\""))
             assertTrue(csv.contains("Observed empty list for this closed block only; overall scan incomplete."))
@@ -159,5 +166,55 @@ class MiniScaniaHistoryRedecodeTest {
             }
             assertArrayEquals(original,file.readBytes())
         }
+    }
+
+    @Test fun oneConfirmedListIsSearchableWithoutAddingTheOtherTwentySixTargets(){
+        val (journal,log)=capture("00",ems,"*87 2 34 0 1 2 3 4 5 6 7 8 22 25 0 0 0 0 0 0 0 0")
+        val before=exported(journal)
+        val view=miniSavedReading(log)
+        assertEquals(BluetoothReadingReview.rows(log),view.technical)
+        val saved=requireNotNull(view.saved)
+        assertFalse(saved.partial)
+        assertEquals("Scania",saved.vehicle)
+        val item=saved.items.single()
+        assertEquals("S6_00",item.id)
+        assertEquals(1,miniSavedHits(saved.items,"Код 5657").single().index)
+        assertEquals("S6_00",miniSavedHits(saved.items,"двигатель").single().item.id)
+        assertTrue(miniSavedHits(saved.items,"9999").isEmpty())
+        assertTrue(miniSavedHits(saved.items,"HEX").isEmpty())
+        assertTrue(miniSavedHits(saved.items,"PRIVATE").isEmpty())
+        val row=saved.blocks.single()
+        assertTrue(requireNotNull(miniDriverFault(row,0)).ambiguous)
+        assertTrue(requireNotNull(miniDriverFault(row,1)).referenceOnly)
+        assertArrayEquals(before,exported(journal))
+    }
+
+    @Test fun damagedRecordDoesNotGainAnIdentityOrEmptyResult(){
+        val (_,log)=capture("1E",cuv,"*87 1 0 23 0 0 0 0 0 0 0 0")
+        val row=requireNotNull(miniSavedReading(log.dropLast(1)).saved).blocks.single()
+        assertFalse(row.complete)
+        assertNull(row.oemReference)
+        assertEquals("Код 23",requireNotNull(miniDriverFault(row,0)).code)
+        assertFalse(requireNotNull(miniDriverFault(row,0)).referenceOnly)
+        val empty=capture("1E",cuv,"*87 0").second
+        assertTrue(requireNotNull(miniSavedReading(empty).saved).blocks.single().listRead)
+        assertFalse(requireNotNull(miniSavedReading(empty.dropLast(1)).saved).blocks.single().listRead)
+        assertNull(miniSavedReading(log+empty).saved)
+        assertNull(miniSavedReading("START UTC_EPOCH_MS=1 MODE=scaniaS6\n1 EVENT SPP_CONNECTED\n2 END CANCELLED\n").saved)
+    }
+
+    @Test fun missingAnswerIsNotAnEmptyListAndSearchDoesNotMergeDuplicateCodes(){
+        val identified=capture("1E",cuv,"*255","SPP_NO_ECU_DATA").second
+        val incomplete=requireNotNull(miniSavedReading(identified).saved).items.single()
+        assertEquals(MiniBlockPhase.INCOMPLETE,incomplete.phase)
+        assertFalse(incomplete.noAnswer)
+        val log=capture("1E","*255","*255","SPP_NO_ECU_DATA").second
+        val saved=requireNotNull(miniSavedReading(log).saved)
+        assertFalse(saved.blocks.single().listRead)
+        assertTrue(saved.items.single().noAnswer)
+        val rows=listOf(MiniScanBlock("S6_00","Двигатель",listOf("Код 42","Код 42"),true),
+            MiniScanBlock("S6_0B","Тормоза",listOf("Код 42"),true))
+        val hits=miniSavedHits(MiniSavedReading("Scania",rows,false).items,"42")
+        assertEquals(listOf("S6_00" to 0,"S6_00" to 1,"S6_0B" to 0),hits.map{it.item.id to it.index})
     }
 }
