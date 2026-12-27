@@ -182,7 +182,7 @@ export function PublicTechBase() {
         })}
       </div>}
     {selected && <button className="btn ghost public-techbase-back" type="button" onClick={() => closeCard(true)}>К списку материалов</button>}
-    {selected && (cardError ? <p role="alert">Не удалось открыть именно эту версию карточки. Попробуйте ещё раз.</p>
+    {selected && (cardError ? <div className="stack"><p role="alert">Не удалось открыть именно эту версию карточки. Попробуйте ещё раз.</p><button className="btn ghost" type="button" onClick={()=>{setCardError(false);setCard(null);setSelected({...selected});}}>Повторить открытие</button></div>
       : !card ? <p role="status">Открываем карточку…</p>
       : <article className="public-techbase-detail" aria-labelledby="public-techbase-card-title">
         <h2 id="public-techbase-card-title" ref={detailTitle} tabIndex={-1}>{card.title}</h2>

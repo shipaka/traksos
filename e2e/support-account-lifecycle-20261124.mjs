@@ -545,7 +545,7 @@ try{
   await finish('GET',capability,capabilityIndex,'resolve',{enabled:true});
   await page.getByRole('button',{name:'Повторить загрузку тем'}).click();
   await wait('GET','/api/support/topics',topicsIndex+2);
-  await finish('GET','/api/support/topics',topicsIndex+1,'resolve',['Не работает приложение']);
+  await finish('GET','/api/support/topics',topicsIndex+1,'resolve',['Не работает приложение','Другое']);
   await topicButton.click();await reportText.fill('Исправляемый учебный отчёт');
   let reportIndex=await counts('POST',technicalPath);
   await send.click();await wait('POST',technicalPath,reportIndex+1);
@@ -553,6 +553,21 @@ try{
   await page.getByText('Запрос отклонён. Исправьте данные и отправьте снова.').waitFor();
   assert(!await reportText.isDisabled()&&!await topicButton.isDisabled(),'Definitive rejection locked draft');
   assert(await reportText.inputValue()==='Исправляемый учебный отчёт','Definitive rejection discarded draft');
+  const ordinaryPath='/api/support';const ordinary=page.getByRole('button',{name:'Другое',exact:true});
+  await ordinary.click();await reportText.fill('Учебное обычное обращение');
+  const ordinaryIndex=await counts('POST',ordinaryPath);
+  await send.click();await wait('POST',ordinaryPath,ordinaryIndex+1);
+  await finish('POST',ordinaryPath,ordinaryIndex,'reject',{status:400,message:'Invalid report'});
+  await page.waitForFunction(()=>!document.querySelector('textarea')?.disabled);
+  assert(await reportText.inputValue()==='Учебное обычное обращение','Definitive ordinary rejection discarded draft');
+  await send.click();await wait('POST',ordinaryPath,ordinaryIndex+2);
+  await finish('POST',ordinaryPath,ordinaryIndex+1,'resolve',{accepted:true});
+  await page.getByText('Подтверждение не получено. Проверьте список обращений перед новой отправкой.',{exact:true}).waitFor();
+  assert(await reportText.isDisabled()&&await ordinary.isDisabled()&&await send.isDisabled(),'Unconfirmed ordinary receipt permits duplicate send');
+  assert(await reportText.inputValue()==='Учебное обычное обращение','Unconfirmed ordinary receipt discarded draft');
+  assert(await page.getByRole('link',{name:'К списку обращений',exact:true}).getAttribute('href')==='#/support');
+  assert(await counts('POST',ordinaryPath)===ordinaryIndex+2,'Ordinary request was automatically resent');
+  console.log('PASS ordinary support uncertain receipt retains draft and blocks resend');
   assert(errors.length===0,'React runtime errors: '+errors.join('; '));
   console.log('PASS: support thread, drafts, status filter, notifications and double POST scoped to account');
 
