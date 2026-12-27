@@ -4,13 +4,15 @@ package ru.traksos.minidiagnostic
 internal object CdpFieldRead {
     fun supports(p:CdpBtBenchProfile)=MiniConnectionCatalog.route(p).field
     fun entry(p:CdpBtBenchProfile)=MiniConnectionCatalog.route(p).primary
-    fun events(p:CdpBtBenchProfile):List<String>{
+    const val pairEvent="FIELD_FH4_ENGINE_EBS"
+    fun events(p:CdpBtBenchProfile,pair:Boolean=false):List<String>{
         require(entry(p))
-        return listOf("FIELD_CABLE_POWER_CONFIRMED","FIELD_PROFILE_"+p.name)
+        require(!pair || p==CdpBtBenchProfile.VOLVO_FH4_ENGINE)
+        return listOf("FIELD_CABLE_POWER_CONFIRMED","FIELD_PROFILE_"+p.name)+if(pair)listOf(pairEvent) else emptyList()
     }
     fun valid(p:CdpBtBenchProfile,events:List<String>) =
         events==listOf("BT_BENCH_ISOLATED_CONFIRMED","BT_BENCH_PROFILE_"+p.name) ||
-            (entry(p) && events==this.events(p))
+            (entry(p) && events==this.events(p)) || (p==CdpBtBenchProfile.VOLVO_FH4_ENGINE && events==this.events(p,true))
 
     fun identity(p:CdpBtBenchProfile,reply:String):String? {
         if(!supports(p))return null
@@ -25,6 +27,18 @@ internal object CdpFieldRead {
         }
         if(bytes.all{it==0 || it==255})return null
         return bytes.joinToString(" "){it.toString(16).uppercase().padStart(2,'0')}
+    }
+    fun paired(ask:(String,Long)->String,event:(String)->Unit):MiniBenchResult {
+        return pair { p->run(p,true,ask,event) }
+    }
+    internal fun pair(read:(CdpBtBenchProfile)->MiniBenchResult):MiniBenchResult {
+        val first=read(CdpBtBenchProfile.VOLVO_FH4_ENGINE)
+        val head="Двигатель · "+first.message
+        if(first.outcome !in setOf(MiniBenchOutcome.SPP_CONNECTED,MiniBenchOutcome.SPP_NO_ECU_DATA) || first.transportIssue)
+            return first.copy(message=head+"\nEBS не запрашивался.")
+        val second=read(CdpBtBenchProfile.VOLVO_FH4_EBS)
+        val result=if(second.outcome==MiniBenchOutcome.SPP_NO_ECU_DATA)first.outcome else second.outcome
+        return second.copy(outcome=result,message=head+"\nEBS · "+second.message)
     }
     fun run(p:CdpBtBenchProfile,confirmed:Boolean,ask:(String,Long)->String,event:(String)->Unit):MiniBenchResult {
         require(confirmed && entry(p))
@@ -102,6 +116,8 @@ internal object CdpFieldRead {
             if(ask(route.adapter.closing,5000L)!="*1" || !KnorrRead.idle { cmd->ask(cmd,5000L) })
                 return failed(note+". Готовность адаптера после закрытия не подтверждена.")
             event("FIELD_CLOSE_OK")
+            if(p==CdpBtBenchProfile.VOLVO_FH4_ENGINE && id==null && state!=CdpReadObservation.NO_DATA)
+                return failed(note+". Продолжение остановлено.")
             val fallback=route.diagnostic.fallback
             if(fallback!=null && opened && reply=="*255"){
                 event("FIELD_EMS_SECOND_ADDRESS")
