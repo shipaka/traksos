@@ -173,8 +173,12 @@ test('ordinary shop search keeps filtered local results and pages the supplied r
       assert.equal(inStock.inStockOnly, true);
 
       const technicalPath = '/api/admin/shop/products/' + exact.id + '/technical-specs';
+      // Setting the SKU identity creates an empty technical-specs revision.
+      const initialTechnical = ok(await t.api('GET', technicalPath, undefined, admin.token)).item;
+      assert.ok(initialTechnical?.revision);
+      assert.equal(initialTechnical.attributes, null);
       ok(await t.api('PUT', technicalPath, {
-        expectedRevision: null, attributes: { voltages: [24] }, sourceNote: 'Учебный источник',
+        expectedRevision: initialTechnical.revision, attributes: { voltages: [24] }, sourceNote: 'Учебный источник',
       }, admin.token));
       const filtered = await service.search(climate, 'climate', 0, 24, { voltage: 24 });
       assert.deepEqual(filtered.items.map(p => p.id), [exact.id]);
