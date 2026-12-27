@@ -122,13 +122,15 @@ internal object MiniSppArchive {
                 if (connected && complete && chunks.isEmpty()) linkOnly++
                 // An unconfirmed trailing TX must not produce any generic
                 // transfer or metadata observation. For Scania only, a strict
-                // parser may recover previously complete blocks, with a real
-                // FAILED/CANCELLED terminal. No pending bytes are replayed.
+                // parser may recover previously confirmed ECU observations,
+                // including identity or a list before its close, with a real
+                // FAILED/CANCELLED terminal. No pending bytes are replayed;
+                // only wire replay, never event labels, proves a response.
                 val partialLog=familyLog?.toString()?.takeIf{
                     scania && started && ended && !bad && connected && pending!=null &&
                         failedOrCancelled && chunks.any { it.tx } &&
                         MiniFamilyHistory.scania(it)?.let { a ->
-                            a.safeScope && a.blocks.any { row -> row.complete && row.responded }
+                            a.safeScope && a.blocks.any { row -> row.responded }
                         }==true
                 }
                 if(partialLog!=null && family!=null){
@@ -323,6 +325,6 @@ internal object MiniSppArchive {
         require(headerSeen)
         if (number==0) return "Bluetooth SPP · журнал пуст"
         return "Bluetooth SPP · принято сеансов $imported · пропущено $ignored из $number · повторы UUID $duplicates. \nПодключение SPP · $links · из них без обмена · $linkOnly\nСеансы с ответом CDP+ · $models · с ответом 3201 · $versions\nНомера TX/RX — строки TXT. Пропущены незавершённые, повреждённые или без подтверждённых передач."+
-            if(familyPartial>0)"\nScania: частичных сеансов с сохранёнными закрытыми блоками $familyPartial. Последняя отправка не подтверждена; её данные не использованы." else ""
+            if(familyPartial>0)"\nScania: частичных сеансов с сохранёнными данными блоков $familyPartial. Последняя отправка не подтверждена; её данные не использованы." else ""
     }
 }
