@@ -1,5 +1,6 @@
 import {CARRIER_SUPRA_HE_ST_REFERENCES} from './techbaseCarrierSupraHe.ts';
 import {THERMOKING_ADVANCER_EMEA_REFERENCES} from './techbaseThermoKingAdvancer.ts';
+import {VALDAI_FAMILY_REFERENCES} from './techbaseValdaiReference.ts';
 import {GAZELLE_NEXT_CARGO_REFERENCES} from './techbaseGazelleNextCargo.ts';
 import {JOST_KKS_2020_REFERENCES} from './techbaseJostKksReference.ts';
 import {HENDRICKSON_TRAILER_SUSPENSION} from './techbaseHendricksonTrailerSuspension.ts';
@@ -169,6 +170,7 @@ export type TechDocument = {
 
 export const TECHBASE_CATALOG: readonly TechDocument[] = [
   ...GAZELLE_NEXT_CARGO_REFERENCES,
+  ...VALDAI_FAMILY_REFERENCES,
   ...JOST_KKS_2020_REFERENCES,
   ...THERMOKING_ADVANCER_EMEA_REFERENCES,
   ...CARRIER_SUPRA_HE_ST_REFERENCES,
