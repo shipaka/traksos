@@ -811,6 +811,10 @@ try {
       await back.click();
       await signedInPage.getByRole('heading',{name:'Справка',exact:true}).waitFor();
       await signedInPage.waitForURL(u=>u.hash==='#/help');
+      // The isolated API deliberately returns {} for economics. A malformed
+      // response must keep Help and its legal navigation available.
+      await signedInPage.getByRole('alert').filter({hasText:'Не удалось загрузить актуальные условия.'}).waitFor({state:'visible'});
+      await signedInPage.getByRole('button',{name:'Повторить загрузку',exact:true}).waitFor({state:'visible'});
       const contract=signedInPage.getByRole('link',{name:'Оферта для клиентов',exact:true});
       await contract.waitFor({state:'visible'});
       check(await contract.count()===1&&await contract.getAttribute('href')==='#/offer/client','Client help lost its contract link');
