@@ -1153,7 +1153,10 @@ export function ShopHistory({ vehicleId }: { vehicleId?: string }) {
     {vehicleId ? <a className="note" href={'#/garage/'+encodeURIComponent(vehicleId)}>← К моей технике</a> : <Back to="shop" label="Магазин" />}
     <div className="journey-hero"><h1 ref={titleRef} tabIndex={-1}>История покупок</h1><ShopArt kind="history"/></div>
     <MyBuyerPhotos key={(me?.id??'guest')+':'+getSessionEpoch()}/>
-    {vehicleId && <div className="note" role="status">Техника: {vehicleContext.error?'не удалось проверить данные':!vehicleContext.data?'проверяем…':label||'недоступна'}</div>}
+    {vehicleId && <>
+      <div className="note" role="status">Техника: {vehicleContext.error?'не удалось проверить данные':!vehicleContext.data?'проверяем…':label||'недоступна'}</div>
+      {vehicleContext.error && <button type="button" className="btn ghost small" onClick={vehicleContext.reload}>Повторить проверку техники</button>}
+    </>}
     {!history.data ? <div className="stack">
       <Loading error={history.error} />
       {history.error && <button className="btn ghost small" onClick={history.reload}>
