@@ -29,6 +29,7 @@ const mockApi=[
   "export const onEvent=()=>()=>{};",
 ].join('\n');
 const mockUI=[
+  "export const useToast=()=>()=>{};",
   "import React from 'react';",
   "export const useMe=()=>({me:{id:'admin-CI',roles:['admin'],company_inn:null}});",
   "export function useLoad(fn,deps){",

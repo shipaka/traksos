@@ -1,7 +1,7 @@
 // Магазин: витрина, корзина, заказ; админ — выключатель, товары, заказы.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { get, post, put, del, rub, fmtTime, API_URL, getToken, getSessionEpoch, authedImage, onEvent } from '../api.ts';
-import { useLoad, useAction, useMe, go, Loading, Field, Back, RubInput } from '../ui.tsx';
+import { useLoad, useAction, useMe, go, Loading, Field, Back, RubInput, useToast } from '../ui.tsx';
 import { resolveTruckShopJargon, shopSearchContainsVin } from '../../../server/src/domain/shopSearchTerms.ts';
 import type { PartVehicleContext } from './trakbotParts.tsx';
 import { pricedPage } from '../shopPricedPage.ts';
@@ -1211,6 +1211,7 @@ export function ShopCart() {
 }
 
 function BuyerCheckout(){
+  const checkoutToast=useToast();
   const contextParams = new URLSearchParams(partsContextSuffix(partsContext()));
   const selectedVehicleFromLink = contextParams.get('vehicleId');
   const selectedTrailerFromLink=contextParams.get('trailerId');
@@ -1408,6 +1409,7 @@ function BuyerCheckout(){
         if(sameReceiptCart(payload.items,readCartFor(actor)))setCart({});
         clearPendingCheckout(sessionStorage,actor,key);
         setPending(null);
+        checkoutToast('Заказ оформлен. Он доступен в разделе «Мои покупки».');
         go('shop');
       }else{
         setRecoveryError('Не получили подтверждение. Проверьте отправленный заказ.');

@@ -35,6 +35,7 @@ const mockApi=[
   "export const onEvent=()=>()=>{};",
 ].join('\n');
 const mockUI=[
+  "export const useToast=()=>text=>window.__ciCheckoutToasts.push(text);",
   "import React from 'react';",
   "export function useMe(){",
   " const [id,setId]=React.useState(window.__ciActor);",
@@ -111,7 +112,7 @@ try{
     const aCart=Object.fromEntries([[idA,1],...Array.from({length:50},(_,i)=>['zz-ci-old-'+String(i).padStart(2,'0'),1])]);
     localStorage.setItem('traksos.cart.user.A',JSON.stringify(aCart));
     localStorage.setItem('traksos.cart.user.B',JSON.stringify({[idB]:1}));
-    window.__ciOrders=[];window.__ciKeys=[];window.__ciSaved={};window.__ciReject=reject;window.__ciFailPost=!reject;
+    window.__ciCheckoutToasts=[];window.__ciOrders=[];window.__ciKeys=[];window.__ciSaved={};window.__ciReject=reject;window.__ciFailPost=!reject;
     window.__ciHoldASelection=true;
     window.__ciSelectionRequests=[];
     window.__ciAnalogReads=[];window.__ciSyncCalls=[];
@@ -238,6 +239,7 @@ try{
   await submit.click();
   if(process.env.QA_CHECKOUT_MODE==='reject'){
     await page.getByText(/Этот способ получения сейчас недоступен/).waitFor();
+    assert.deepEqual(await page.evaluate(()=>window.__ciCheckoutToasts),[],'unconfirmed order must not show success');
     assert.equal(await page.evaluate(()=>sessionStorage.getItem('traksos.shop.pending.v1:B')),null);
     assert.equal(await page.evaluate(()=>Object.keys(window.__ciSaved).length),0);
     await page.getByRole('button',{name:/^Доставка/}).click();
@@ -250,6 +252,7 @@ try{
   }else{
     await page.getByText(/Предыдущая отправка требует проверки/).waitFor();
     await page.getByText(/Не получили подтверждение/).waitFor();
+    assert.deepEqual(await page.evaluate(()=>window.__ciCheckoutToasts),[],'unconfirmed order must not show success');
     assert.equal(await page.evaluate(()=>window.__ciOrders.length),1,'ambiguous POST must never auto-repeat');
     const firstKey=await page.evaluate(()=>window.__ciKeys[0]);
     assert.match(firstKey,/^shop-[0-9a-f]{32}$/);
@@ -289,6 +292,8 @@ try{
       assert.deepEqual(await page.evaluate(()=>window.__ciKeys),[firstKey,firstKey]);
     }
     }
+  assert.deepEqual(await page.evaluate(()=>window.__ciCheckoutToasts), ['read','malformed'].includes(process.env.QA_CHECKOUT_MODE??'')?[]:['Заказ оформлен. Он доступен в разделе «Мои покупки».']);
+  console.log('PASS checkout acknowledgement only after matching confirmed order');
   assert.equal(await page.evaluate(()=>Object.keys(window.__ciSaved).length),1);
   await page.evaluate(()=>{
     window.__ciScreen='history';
