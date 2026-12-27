@@ -98,6 +98,9 @@ jobs:
           node-version: 22
       - run: npm install
         timeout-minutes: 10
+      - name: Restore a synthetic PostgreSQL archive into a separate disposable database
+        timeout-minutes: 5
+        run: bash scripts/ci-backup-restore-smoke.sh
       - name: Проверка конфигурации браузерных React-тестов до долгих прогонов
         run: node scripts/verify-browser-harness-jsx.mjs
       - name: Предрелизная проверка Docker Compose и резервного копирования
