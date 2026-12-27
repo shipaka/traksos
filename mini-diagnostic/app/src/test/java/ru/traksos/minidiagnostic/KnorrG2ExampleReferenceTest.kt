@@ -7,7 +7,7 @@ class KnorrG2ExampleReferenceTest {
         assertTrue(r.exactPair)
         assertEquals("Датчик скорости колеса S-C",r.component)
         assertTrue(r.condition!!.contains("на массу"))
-        assertTrue(r.source!!.contains("Demo Mode"))
+        assertTrue(r.source!!.contains("пример из руководства, показания условные"))
         assertEquals(2,KnorrG2ExampleReference.count)
         val tim=KnorrG2ExampleReference.lookup("000D00")!!
         assertTrue(tim.exactPair)

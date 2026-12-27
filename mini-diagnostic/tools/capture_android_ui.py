@@ -1,4 +1,4 @@
-"""Capture the real isolated debug APK on Android; no vehicle I/O.
+"""Capture the driver APK, then use an isolated fixture for synthetic results.
 
 Run after installing the debug APK on a dedicated emulator. Never on a user's
 phone: display size, density and font scale are changed for the test.
@@ -1256,23 +1256,45 @@ def capture_scan_preview(output, stem, *, check_filters=False):
     raise RuntimeError("Mini scan preview did not settle")
 
 
+def isolated_emulator(expected_sdk):
+    devices = adb("devices").decode().splitlines()[1:]
+    entries = [line.split() for line in devices if line.strip()]
+    if (len(entries) != 1 or len(entries[0]) != 2 or entries[0][1] != "device"
+            or not re.fullmatch(r"emulator-[0-9]+", entries[0][0])):
+        raise RuntimeError("Exactly one dedicated Android emulator is required")
+    serial = entries[0][0]
+    sdk = int(adb("-s", serial, "shell", "getprop", "ro.build.version.sdk").decode().strip())
+    if sdk != expected_sdk:
+        raise RuntimeError(f"Android {expected_sdk} required; observed API {sdk}")
+    return serial
+
+
+def install_ui_fixture(serial, apk):
+    # A test run takes several minutes. Recheck the device immediately before
+    # installation and bind both operations to the originally selected emulator.
+    if isolated_emulator(35) != serial:
+        raise RuntimeError("The Android 35 emulator changed during the driver checks")
+    adb("-s", serial, "shell", "am", "force-stop", PACKAGE)
+    result = adb("-s", serial, "install", "-r", str(apk.resolve(strict=True)), timeout=90)
+    if b"Success" not in result.splitlines():
+        raise RuntimeError("The offline UI fixture was not installed")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--legacy-smoke", action="store_true",
-                        help="Exercise reference and connection UI on the Android 29 emulator")
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--legacy-smoke", action="store_true",
+                      help="Exercise the driver APK only on the Android 29 emulator")
+    mode.add_argument("--fixture-apk", type=Path,
+                      help="Install the offline fixture on API 35 after all driver screens pass")
     args = parser.parse_args()
+    if args.fixture_apk is not None and not args.fixture_apk.is_file():
+        parser.error("The UI fixture APK is missing")
     output = args.output
     output.mkdir(parents=True, exist_ok=True)
-    # Fail closed if pointed at any non-emulator or multiple devices.
-    devices = adb("devices").decode().splitlines()[1:]
-    online = [line.split()[0] for line in devices if line.strip() and line.split()[-1] == "device"]
-    if len(online) != 1 or not online[0].startswith("emulator-"):
-        raise RuntimeError("Exactly one dedicated Android emulator is required")
-    sdk = int(adb("shell", "getprop", "ro.build.version.sdk").decode().strip())
-    expected_sdk = 29 if args.legacy_smoke else 35
-    if sdk != expected_sdk:
-        raise RuntimeError(f"Android {expected_sdk} required; observed API {sdk}")
+    sdk = 29 if args.legacy_smoke else 35
+    serial = isolated_emulator(sdk)
     completed = []
     try:
         # 360 x 780 dp, default font size, actual system bars.
@@ -1533,7 +1555,9 @@ def main():
         tap("Ошибки")
         completed.append(save(output, "11h-errors", "Ошибки блока", "Двигатель", "Справочники блока и коды", "Чтение через Autocom"))
         tap("Параметры")
-        completed.append(save(output, "11i-parameters", "Снимок J1939 доступен", "Техническая база и параметры", "Чтение через Autocom"))
+        completed.append(save(output, "11i-parameters", "Hyundai · HD78 · 2023 · Двигатель",
+                              "Техническая база и параметры", "Чтение через Autocom", "Группа параметров · ",
+                              forbidden=("Демо", "ДЕМО", "деморежиме", "Записать демо")))
         tap("Об ЭБУ")
         completed.append(save(output, "11j-identity", "Об ЭБУ", "Сведения из ответов ЭБУ"))
         tap("Сменить блок")
@@ -1601,6 +1625,8 @@ def main():
         reveal_guided_year("2011",True,click=True);reveal("G",exact=True);tap("G",exact=True)
         completed.append(save(output,"14d-guided-narrow-review","Проверка машины","Scania · G · 2011",
                               "Читать всю машину","Выбрать блок",forbidden=review_hidden,reveal_contract=oem_review_frame))
+        driver_count = len(completed)
+        install_ui_fixture(serial, args.fixture_apk)
         completed.extend(capture_scan_preview(output, "15-scan-demo-narrow"))
         adb("shell", "wm", "size", "1080x2340")
         adb("shell", "settings", "put", "system", "font_scale", "1.0")
@@ -1609,6 +1635,7 @@ def main():
         completed.extend(capture_saved_preview(output))
         (output / "result.json").write_text(json.dumps({
             "status": "passed", "screens": completed, "apiLevel": sdk,
+            "driverScreens": completed[:driver_count], "fixtureScreens": completed[driver_count:],
             "scope": "Android 35 emulator; offline UI only; visual approval required"
         }, ensure_ascii=False, indent=2), encoding="utf-8")
     except Exception:

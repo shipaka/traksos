@@ -7,8 +7,8 @@ class MiniConnectionStatusTest {
     private val adapter=MiniAdapterKind.AUTOCOM
     private val ready=MiniBenchState().select(adapter)
     private fun ui(bench:MiniBenchState=ready,health:MiniBluetoothHealth=MiniBluetoothHealth.READY,
-        probing:Boolean=false,opened:Boolean=false,selected:Boolean=true,demo:Boolean=false,journal:String="",retained:Boolean=false,blocked:Boolean=false)=
-        MiniConnectionStatus.derive(adapter,health,selected,bench,probing,opened,"details",journal,demo,retainedLink=retained,transportBlocked=blocked)
+        probing:Boolean=false,opened:Boolean=false,selected:Boolean=true,journal:String="",retained:Boolean=false,blocked:Boolean=false)=
+        MiniConnectionStatus.derive(adapter,health,selected,bench,probing,opened,"details",journal,retainedLink=retained,transportBlocked=blocked)
     @Test fun retainedBluetoothDoesNotClaimEcuConnection(){
         val running=ready.begin()
         val completed=running.complete(running.epoch,adapter,MiniBenchResult(MiniBenchOutcome.SPP_CONNECTED,"OK"))
@@ -51,10 +51,10 @@ class MiniConnectionStatusTest {
         assertEquals(MiniConnectionTone.ERROR,ui(failed).tone)
         assertEquals("Не подключён",ui(running.cancel()).link)
     }
-    @Test fun demoDoesNotSimulatePhysicalConnection(){
-        val status=ui(demo=true)
-        assertEquals("Не подключён",status.link)
-        assertTrue(status.ecu.contains("ДЕМО"))
+    @Test fun transportDoesNotPresentVehicleData(){
+        val status=ui(opened=true,retained=true)
+        assertEquals("ЭБУ: не подключён",status.ecu)
+        assertEquals("Связь не подтверждена",status.stages().vehicle)
     }
     @Test fun missingSelectionAndJournalErrorAreVisible(){
         assertTrue(ui(selected=false).hint.contains("Выберите"))
@@ -68,18 +68,16 @@ class MiniConnectionStatusTest {
         val completed=running.complete(running.epoch,adapter,MiniBenchResult(MiniBenchOutcome.SPP_CONNECTED,"OK"))
         assertEquals("Не подключён",ui(completed).clientView().compactLabels().adapter)
     }
-    @Test fun compactTextExposesFailureAndDemo(){
+    @Test fun compactTextExposesFailure(){
         val failed=ui(health=MiniBluetoothHealth.OFF).clientView().compactLabels()
         assertEquals("Нет связи",failed.adapter)
         assertEquals("Не подключён",failed.ecu)
-        assertEquals("Демо · нет связи",ui(demo=true).clientView().compactLabels().ecu)
     }
-    @Test fun demoStreamStatusRemainsExplicitlySimulated(){
-        val states=mapOf("данные поступают" to "Демо · поток",
-            "обрыв" to "Демо · обрыв","восстановление" to "Демо · восстановление",
-            "данные устарели" to "Демо · устарели","ожидание данных" to "Демо · ожидание")
-        states.forEach{(state,label)->
-            assertEquals(label,ui(demo=true).copy(ecu="ЭБУ: нет реальной связи · ДЕМО: "+state).clientView().compactLabels().ecu)
+    @Test fun freeTextDoesNotDetermineVehicleConnection(){
+        for(hint in listOf("Опрос завершён","Данные поступают","Старый сеанс")){
+            val status=ui().copy(ecu=hint,historical=true).clientView()
+            assertEquals("Не подключён",status.compactLabels().ecu)
+            assertEquals("Связь не подтверждена",status.stages().vehicle)
         }
     }
     @Test fun narrowStatusKeepsTextInsteadOfDecorativeIcons(){
@@ -110,7 +108,7 @@ class MiniConnectionStatusTest {
         assertEquals("Включён",lost.phone)
         assertEquals("Autocom / Delphi · нет связи",lost.adapter)
         assertEquals("Выключен",ui(health=MiniBluetoothHealth.OFF).clientView().stages().phone)
-        assertEquals("Демо · нет связи",ui(demo=true).clientView().stages().vehicle)
+        assertEquals("Связь не подтверждена",lost.vehicle)
     }
     @Test fun narrowBluetoothKeepsPermissionAndTransportStatesTruthful(){
         assertEquals("Bluetooth · нужно разрешение",ui(health=MiniBluetoothHealth.PERMISSION_REQUIRED).clientView().narrowHeadline())

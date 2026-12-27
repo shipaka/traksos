@@ -32,11 +32,11 @@ internal fun miniToggleFault(current:MiniDriverFault?,next:MiniDriverFault):Mini
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun MiniDriverAccordion(item:MiniBlockItem,vehicle:String,entries:List<MiniDriverFault>,
-    enabled:Boolean,demo:Boolean,open:(Int)->Unit){
+    enabled:Boolean,open:(Int)->Unit){
     val row=item.block ?: return
     val scheme=MaterialTheme.colorScheme
     val caution=Color(0xFFFFC374)
-    var expanded by remember(vehicle,row,enabled,demo){mutableStateOf<MiniDriverFault?>(null)}
+    var expanded by remember(vehicle,row,enabled){mutableStateOf<MiniDriverFault?>(null)}
     entries.forEach{entry->
         key(entry.blockId,entry.index){
             val active=expanded==entry
@@ -63,7 +63,7 @@ internal fun MiniDriverAccordion(item:MiniBlockItem,vehicle:String,entries:List<
                                 }
                                 Text(brief,maxLines=2,overflow=TextOverflow.Ellipsis,style=MaterialTheme.typography.bodyMedium)
                             }
-                            if(!demo && (active || row.activeResult!=null))
+                            if(active || row.activeResult!=null)
                                 Text(entry.status,style=MaterialTheme.typography.labelMedium,color=scheme.onSurfaceVariant)
                         }
                         Canvas(Modifier.size(20.dp)){

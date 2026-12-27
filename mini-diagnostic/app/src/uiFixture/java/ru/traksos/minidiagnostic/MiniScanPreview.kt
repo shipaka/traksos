@@ -30,14 +30,7 @@ private fun previewRows(plan: List<Pair<String, String>>): List<MiniScanBlock> {
                 responded = false, readNote = CdpReadObservation.NO_DATA.label)
         } else {
             val codes = List(answer.second) {
-                val example = if (id=="S6_00") when (it) {
-                    0 -> "Блок временно потерял связь с датчиком."
-                    1 -> "Двигатель получил нестабильный сигнал от датчика температуры."
-                    2 -> "Питание блока прерывалось."
-                    else -> "Пример записи без расшифровки."
-                } else if(id=="S6_17" && it==0)"На панели приборов было низкое напряжение питания."
-                    else "Учебная запись блока."
-                "Демо-код ${1000 + index * 100 + it}\n"+example
+                "Демо-код ${1000 + index * 100 + it}"
             }
             MiniScanBlock(id, answer.first, codes, complete = true)
         }
@@ -62,7 +55,7 @@ internal fun MiniScanPreview(intent: Intent?, content: @Composable () -> Unit) {
         val saved=remember(rows){MiniSavedReading("Scania · G · 2011",rows,false)}
         var archiveOpen by remember{mutableStateOf(true)}
         if(archiveOpen){
-            MiniSavedReadingDialog(saved,"25.12.2026 10:00",{archiveOpen=false},report=null,demo=true)
+            MiniSavedReadingDialog(saved,"25.12.2026 10:00",{archiveOpen=false},report=null)
             return
         }
     }
@@ -99,8 +92,14 @@ internal fun MiniScanPreview(intent: Intent?, content: @Composable () -> Unit) {
                 Text("Scania · G · 2011", style = MaterialTheme.typography.titleMedium)
                 val item = miniBlockBoard(rows, plan, null, false, false).items.first { it.id == block.id }
                 MiniBlockDetail(item)
-                MiniBlockCodes(item, "Scania · G · 2011", demo = true)
+                MiniBlockCodes(item, "Scania · G · 2011")
             }
         }
     }
+}
+
+@Composable
+internal fun MiniReviewMarker() {
+    Text("ДЕМО · без подключения", Modifier.padding(horizontal=16.dp,vertical=5.dp),
+        color=MaterialTheme.colorScheme.primary,style=MaterialTheme.typography.labelLarge)
 }

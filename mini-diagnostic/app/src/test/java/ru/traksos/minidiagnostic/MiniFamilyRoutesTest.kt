@@ -317,7 +317,7 @@ class MiniFamilyRoutesTest {
         prefix("A3","*194 0","*1")
         prefix("E8","*255","*25")
         assertEquals(2,routes.faults().size)
-        assertTrue(routes.faults().all{"совпал префикс демо" in it && "источник не указан" in it && "пустая таблица" in it})
+        assertTrue(routes.faults().all{"совпал префикс тестовой записи" in it && "источник не указан" in it && "пустая таблица" in it})
         assertTrue(routes.faults().first().contains("MID 136") && routes.faults().first().contains("закрытие не подтверждено"))
         assertTrue(routes.faults().last().contains("MID 163") && routes.faults().last().contains("закрытие TX"))
         assertTrue(routes.routes().any{"MID 232" in it && "не ноль ошибок" in it})

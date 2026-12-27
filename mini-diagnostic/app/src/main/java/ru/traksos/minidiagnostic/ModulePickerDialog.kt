@@ -40,6 +40,7 @@ fun ModulePickerDialog(currentId:String?,onSelect:(String?)->Unit,onClose:()->Un
     var query by remember { mutableStateOf("") }
     var manufacturer by remember { mutableStateOf<String?>(null) }
     var selected by remember { mutableStateOf<ResearchTarget?>(null) }
+    var guideOpen by remember(selected?.id) { mutableStateOf(false) }
     val context=LocalContext.current
     val all=remember(query) { ModuleSearch.find(query) }
     val visible=remember(all,manufacturer,query){all.filter { manufacturer==null || it.maker==manufacturer }.let {
@@ -51,6 +52,10 @@ fun ModulePickerDialog(currentId:String?,onSelect:(String?)->Unit,onClose:()->Un
         if(selected!=null) selected=null
         else if(manufacturer!=null || query.isNotBlank()) { manufacturer=null; query="" }
         else onClose()
+    }
+    if(guideOpen){
+        DiagnosticGuideDialog(selected?.id){guideOpen=false}
+        return
     }
     Dialog(onDismissRequest={ back() },properties=DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false)) {
         Surface(Modifier.fillMaxSize().miniDialogSafeArea(),color=MaterialTheme.colorScheme.background) {
@@ -78,10 +83,10 @@ fun ModulePickerDialog(currentId:String?,onSelect:(String?)->Unit,onClose:()->Un
                         if(item.scope==ScopeGroup.FUTURE_MARKET)
                             Text("Другой рынок или интерфейс; подключение не предусмотрено.",color=MaterialTheme.colorScheme.error,fontSize=13.sp)
                         MiniModuleReferenceLinks(item)
-                        Text("Демонстрационный выбор · реальная связь не подтверждена",fontSize=12.sp,color=MaterialTheme.colorScheme.primary)
+                        Text("Открытие справки не запускает опрос блока.",fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    Button(onClick={ onSelect(item.id) },modifier=Modifier.fillMaxWidth().heightIn(min=54.dp)) {
-                        Text("Выбрать "+item.model,fontWeight=FontWeight.Bold)
+                    Button(onClick={guideOpen=true},modifier=Modifier.fillMaxWidth().heightIn(min=54.dp)) {
+                        Text("Подключение и коды ошибок",fontWeight=FontWeight.Bold)
                     }
                 } else {
                     OutlinedTextField(value=query,onValueChange={ query=it.take(80); manufacturer=null },

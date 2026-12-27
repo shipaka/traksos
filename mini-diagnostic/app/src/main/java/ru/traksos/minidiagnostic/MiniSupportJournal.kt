@@ -65,7 +65,7 @@ internal class MiniSupportJournal(private val context:Context) {
             val display=MiniDisplayGapStore(context).read()
             text("display-gaps.txt",display?.joinToString("\n"){it.toString()} ?: "READ_FAILED")
             val params=MiniParameterStore(File(context.noBackupFilesDir,"parameter-recordings-v1"))
-            miniSupportParameterFiles(params.files()).forEach{file->
+            miniSupportParameterFiles(params.ecuFiles()).forEach{file->
                 entry("parameters/"+file.name){file.inputStream().use{it.copyTo(zip)}}
             }
             if(includeOwnerTrace)synchronized(lock){

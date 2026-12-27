@@ -24,6 +24,14 @@ val founderPublicKey=providers.environmentVariable("TRAKSOS_MINI_FOUNDER_PUBLIC_
 val founderRequired=providers.environmentVariable("TRAKSOS_MINI_FOUNDER_REQUIRED").orNull=="true"
 require(founderPublicKey.isEmpty() || (founderPublicKey.length<=2048 && founderPublicKey.matches(Regex("[A-Za-z0-9+/=]+")))) { "Invalid founder public key" }
 val pilotBuild = providers.environmentVariable("TRAKSOS_MINI_PILOT_BUILD").orNull=="true"
+// The emulator fixture is a separate APK. No property can substitute its
+// launch code into the APKs installed on drivers' phones.
+val miniUiFixture = providers.gradleProperty("miniUiFixture").orNull == "true"
+if (miniUiFixture) {
+    require(!pilotBuild && !hasReleaseSigning && miniResearchBase.isEmpty()) {
+        "Offline UI fixtures cannot be built in a pilot, signed or connected environment"
+    }
+}
 if(founderRequired){ require(pilotBuild && founderPublicKey.isNotBlank()) { "Founder gate requires pilot and public key" } }
 if(pilotBuild){
     require(hasReleaseSigning) {"Pilot releases require the persistent private APK signing configuration"}
@@ -39,7 +47,7 @@ android {
         minSdk = 24
         targetSdk = 35
         versionCode = providers.environmentVariable("TRAKSOS_MINI_VERSION_CODE").orNull?.toInt() ?: 2
-        versionName = providers.environmentVariable("TRAKSOS_MINI_VERSION_NAME").orNull ?: "0.2-demo"
+        versionName = providers.environmentVariable("TRAKSOS_MINI_VERSION_NAME").orNull ?: "0.2"
         buildConfigField("String", "MINI_API_URL", "\""+miniResearchBase+"\"")
         buildConfigField("boolean", "MINI_PILOT_BUILD", pilotBuild.toString())
         buildConfigField("boolean", "MINI_FOUNDER_REQUIRED", founderRequired.toString())
@@ -55,6 +63,14 @@ android {
         }
     }
     buildTypes {
+        if (miniUiFixture) {
+            val standardDebug = getByName("debug")
+            create("uiFixture") {
+                initWith(standardDebug)
+                matchingFallbacks += listOf("debug")
+                versionNameSuffix = "-ui-fixture"
+            }
+        }
         getByName("release") {
             isDebuggable = false
             isMinifyEnabled = true
@@ -70,6 +86,18 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
 }
+// Share only the normal startup function. Keep distinct Android source roots
+// and do not import unrelated release-only sources into the debug build.
+val miniDebugEntryDir = layout.buildDirectory.dir("generated/miniDebugEntry")
+val copyMiniDebugEntry = tasks.register<Sync>("copyMiniDebugEntry") {
+    from(layout.projectDirectory.dir("src/release/java")) {
+        include("ru/traksos/minidiagnostic/MiniScanPreview.kt")
+    }
+    into(miniDebugEntryDir)
+}
+android.sourceSets.getByName("debug").java.srcDir(miniDebugEntryDir)
+tasks.named("preBuild").configure { dependsOn(copyMiniDebugEntry) }
+
 dependencies {
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("androidx.work:work-runtime-ktx:2.9.1")

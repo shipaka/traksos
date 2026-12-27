@@ -82,7 +82,6 @@ internal fun miniBlockBoard(
 internal fun miniBlockLinkText(ui:MiniConnectionUi?):String=when{
     ui==null -> "Связь не проверена"
     ui.transportBlocked -> "Отключение не подтверждено"
-    ui.ecu.contains("ДЕМО") -> "Демо · без связи"
     ui.bluetoothHealth==MiniBluetoothHealth.OFF -> "Bluetooth выключен"
     ui.bluetoothHealth==MiniBluetoothHealth.PERMISSION_REQUIRED -> "Нужен доступ к Bluetooth"
     ui.bluetoothHealth==MiniBluetoothHealth.PAIRING_LOST -> "Сопряжение потеряно"
@@ -225,7 +224,7 @@ private fun miniDriverScania(scope:String,code:String):Pair<String,String>? {
     }
 }
 
-internal fun miniDriverFault(row:MiniScanBlock,index:Int,demo:Boolean=false):MiniDriverFault?{
+internal fun miniDriverFault(row:MiniScanBlock,index:Int):MiniDriverFault?{
     val raw=row.codes.getOrNull(index) ?: return null
     val scope=row.scopedReference()
     val shown=miniOemCodeDisplay(raw,scope)
@@ -243,16 +242,14 @@ internal fun miniDriverFault(row:MiniScanBlock,index:Int,demo:Boolean=false):Min
         MiniFaultPresentation.j1939(spn,fmi,row.networkSystem,v[1])
     }
     val description=when{
-        demo -> raw.lines().getOrNull(1) ?: "Учебная запись"
         matched!=null -> matched.first
         sae!=null -> listOf(sae.title,sae.meaning,sae.plain).distinct().joinToString("\n")
         else -> "Для этого блока пока нет точной расшифровки."
     }
     val action=when{
-        demo -> "Сохраните код и название блока. Расскажите мастеру, когда появилось предупреждение."
         matched!=null -> matched.second
         sae!=null -> sae.next
-        else -> "Сфотографируйте предупреждение на панели. Покажите мастеру код вместе с названием блока и попросите сверить версию блока."
+        else -> "Покажите мастеру код и название блока. Попросите сверить версию блока."
     }
     return MiniDriverFault(row.id,index,sae?.code ?: heading,
         sae?.status ?: "Активность неизвестна",description,action,matched!=null,ambiguous,shown)

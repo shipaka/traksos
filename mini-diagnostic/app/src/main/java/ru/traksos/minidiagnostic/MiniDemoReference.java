@@ -26,7 +26,7 @@ final class MiniDemoReference {
             case "*66F_88":
             case "*66F_A3":
             case "*66F_E8":
-                return " · Такое поле есть и в демо. Марка и блок не определены";
+                return " · Совпало только поле команды. Марка и блок не определены";
             default: return "";
         }
     }

@@ -193,7 +193,7 @@ class MiniBlockPresentationTest {
         assertEquals("Не подключён",miniBlockLinkText(open.copy(historical=true)))
         assertEquals("Подключение…",miniBlockLinkText(open.copy(tone=MiniConnectionTone.WORKING)))
         assertEquals("Не подключён",miniBlockLinkText(open.copy(tone=MiniConnectionTone.ERROR)))
-        assertEquals("Демо · без связи",miniBlockLinkText(open.copy(ecu="ЭБУ: нет связи · ДЕМО")))
+        assertEquals("Не подключён",miniBlockLinkText(open.copy(historical=true,ecu="Старый сеанс")))
         assertEquals("Связь не проверена",miniBlockLinkText(null))
         for(health in MiniBluetoothHealth.entries){
             val ui=open.copy(bluetoothHealth=health,retainedLink=true)

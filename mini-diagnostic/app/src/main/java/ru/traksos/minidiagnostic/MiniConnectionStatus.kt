@@ -29,10 +29,10 @@ internal object MiniConnectionStatus {
     // No persistent real ECU session exists in this build.
     fun derive(adapter:MiniAdapterKind?, health:MiniBluetoothHealth, selected:Boolean,
         bench:MiniBenchState, probing:Boolean, sppOpened:Boolean,
-        detail:String, journalWarning:String, demo:Boolean=false, retainedLink:Boolean=false,
+        detail:String, journalWarning:String, retainedLink:Boolean=false,
         transportBlocked:Boolean=false):MiniConnectionUi {
         val name=adapter?.title ?: "Адаптер не выбран"
-        val ecu=if(demo)"ЭБУ: нет связи · ДЕМО" else "ЭБУ: не подключён"
+        val ecu="ЭБУ: не подключён"
         val failure=when(health){
             MiniBluetoothHealth.OFF -> "Bluetooth выключен"
             MiniBluetoothHealth.PERMISSION_REQUIRED -> "Нет разрешения Bluetooth"
@@ -102,15 +102,8 @@ internal fun MiniConnectionUi.compactLabels():MiniCompactConnectionLabels {
         MiniConnectionTone.ERROR -> "Нет связи"
         MiniConnectionTone.NEUTRAL -> if(link=="Не подтверждён")"Не подтверждён" else "Не подключён"
     }
-    val ecuState=when{
-        ecu.contains("ДЕМО: обрыв") -> "Демо · обрыв"
-        ecu.contains("ДЕМО: восстановление") -> "Демо · восстановление"
-        ecu.contains("ДЕМО: данные устарели") -> "Демо · устарели"
-        ecu.contains("ДЕМО: данные поступают") -> "Демо · поток"
-        ecu.contains("ДЕМО: ожидание") -> "Демо · ожидание"
-        ecu.contains("ДЕМО") -> "Демо · нет связи"
-        else -> "Не подключён"
-    }
+    // A Bluetooth connection alone is not an ECU response.
+    val ecuState="Не подключён"
     return MiniCompactConnectionLabels(adapterState,ecuState)
 }
 internal data class MiniConnectionStages(val phone:String,val adapter:String,val vehicle:String)
@@ -124,7 +117,7 @@ internal fun MiniConnectionUi.stages():MiniConnectionStages {
         MiniBluetoothHealth.UNKNOWN -> "Проверяем"
     }
     val adapterState=if(adapter=="Адаптер не выбран") "Не выбран" else adapter+" · "+labels.adapter.lowercase()
-    val vehicle=if(labels.ecu.startsWith("Демо")) labels.ecu else "Связь не подтверждена"
+    val vehicle="Связь не подтверждена"
     return MiniConnectionStages(phone,adapterState,vehicle)
 }
 internal fun miniConnectionShowIcons(widthDp:Float,fontScale:Float):Boolean =

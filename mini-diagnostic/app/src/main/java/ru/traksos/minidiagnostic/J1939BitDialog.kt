@@ -23,7 +23,6 @@ internal fun J1939BitDialog(onClose:()->Unit) {
     var query by remember { mutableStateOf("") }
     var pgn by remember { mutableStateOf("") }
     var data by remember { mutableStateOf("") }
-    var sample by remember { mutableStateOf(false) }
     var limit by remember(catalog,query,pgn,data) { mutableIntStateOf(20) }
     val picker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if(uri!=null && !busy) {
@@ -57,16 +56,14 @@ internal fun J1939BitDialog(onClose:()->Unit) {
         } else TextButton(onClick={catalog=J1939BitCatalog.builtIn;note=""}) { Text("Выгрузить таблицу из памяти") }
         if(note.isNotBlank())Text(note)
         OutlinedTextField(query,{if(it.length<=80)query=it},label={Text("Поиск по SPN, группе или названию")},singleLine=true,modifier=Modifier.fillMaxWidth())
-        OutlinedTextField(pgn,{if(it.length<=6 && it.all{c->c in '0'..'9'}){pgn=it;sample=false}},
+        OutlinedTextField(pgn,{if(it.length<=6 && it.all{c->c in '0'..'9'}){pgn=it}},
             label={Text("PGN · десятичный")},singleLine=true,modifier=Modifier.fillMaxWidth())
-        OutlinedTextField(data,{if(it.length<=5400){data=it;sample=false}else{data="";sample=false;note="Запись длиннее допустимого размера."}},
+        OutlinedTextField(data,{if(it.length<=5400){data=it}else{data="";note="Запись длиннее допустимого размера."}},
             label={Text("Байты HEX или CAN ID#данные")},maxLines=4,modifier=Modifier.fillMaxWidth())
         Text("Для полей после байта 8 нужна собранная нагрузка PGN. Для одного кадра укажите 8 цифр ID и 8 байтов через #, PGN можно оставить пустым.",style=MaterialTheme.typography.bodySmall)
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
-            TextButton(onClick={query="";pgn="65265";data="04 00 00 11 00 00 00 00";sample=true}){Text("Учебный пример")}
-            TextButton(onClick={pgn="";query="";data="";sample=false}){Text("Сбросить ввод")}
+            TextButton(onClick={pgn="";query="";data=""}){Text("Сбросить ввод")}
         }
-        if(sample) Text("Учебная запись · данные вымышлены")
         if(data.isNotBlank() && frame==null) Text("Проверьте HEX, длину и соответствие PGN идентификатору.",color=MaterialTheme.colorScheme.error)
         else {
             frame?.let { f -> Text("PGN ${f.pgn} · байтов ${f.bytes.size}"+(f.source?.let{" · SA $it"}?:"")) }

@@ -138,11 +138,10 @@ internal fun PhoneDtcCatalog(onClose: () -> Unit) {
                     Text("Actros MP3 · samples.csv, Mini-MP3-280.csv или Scania · candump ID#HEX, до 4 МиБ.",style=MaterialTheme.typography.bodySmall)
                     Text(selectedField, style=MaterialTheme.typography.titleMedium)
                     val scania=selectedField.startsWith("EMS")
-                    Text(if(scania) "Scania EMS S8 · CAN Interface 03:05. Введите 8 байтов без CAN ID. Пример учебный. Применимость к тягачу не проверена."
-                        else "Actros MP3 2013 · только поле данных ответа без заголовка и эха. Пример из записи.")
+                    Text(if(scania) "Scania EMS S8 · CAN Interface 03:05. Введите 8 байтов без CAN ID. Применимость к тягачу не проверена."
+                        else "Actros MP3 2013 · только поле данных ответа без заголовка и эха.")
                     OutlinedTextField(rawBytes,{rawBytes=it.take(100)},label={Text("Данные HEX")},singleLine=true)
-                    TextButton(onClick={rawBytes=BrandParameterCalc.examples.getValue(selectedField)}){Text(if(scania) "Учебный пример" else "Пример из записи")}
-                    Text(BrandParameterCalc.decode(selectedField,rawBytes))
+                    if(rawBytes.isNotBlank())Text(BrandParameterCalc.decode(selectedField,rawBytes))
                     Text("Выберите блок и группу",style=MaterialTheme.typography.titleSmall)
                 }
                 items(BrandParameterCalc.examples.keys.toList()){ key ->
