@@ -33,4 +33,11 @@ class MiniChannelSummaryTest {
         assertTrue(miniChassisNotes("MAN","TGX",2020).contains("X200"))
         assertTrue(miniChassisNotes("MAN","TGX",1989).isBlank())
     }
+    @Test fun fieldEvidenceIsSpecificToOneSelection(){
+        val g=summary("Scania","G",2011)
+        assertTrue(g.contains("C479") && g.contains("8 списков") && g.contains("Кандидат"))
+        assertFalse(summary("Scania","G",2012).contains("8 списков"))
+        assertFalse(summary("Scania","R",2011).contains("8 списков"))
+        assertFalse(summary("Scania","G",2017).contains("Scania S6"))
+    }
 }

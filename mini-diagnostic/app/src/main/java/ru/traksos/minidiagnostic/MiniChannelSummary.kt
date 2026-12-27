@@ -10,7 +10,12 @@ internal fun miniChannelSummary(maker:TruckCandidate,model:String,year:Int):Stri
     val secondary=MiniNinePinRead.secondary(v,false)
     return buildList<String>{
         add("Фирменное · "+oem.label)
-        if(oem.scaniaAddresses>0)add("Scania S6 · 250 кбит/с · отдельный фирменный профиль")
+        if(oem.scaniaAddresses>0){
+            add("Scania S6 · 250 кбит/с · фирменная диагностика по зелёной CAN через C479")
+            if(model=="G" && year==2011)
+                add("Выезд Mini v11 · 8 списков из 27 адресов, 39 кодов. Селектор 1 команды 66A не определяет пару контактов.")
+            add("Кандидат для проверки на K1 — 6/14 по вторичной таблице P/R/T. Для G нужна схема шасси. Не переносить на J1939 или питание.")
+        }
         if(offer==null){
             add("SAE J1939 · линия и скорость не установлены")
             MiniPilotJ1939.reference(make,model)?.let{add(it)}
@@ -53,7 +58,12 @@ internal fun miniChassisNotes(make:String,model:String,year:Int):String {
             "Actros MP"+model.last()
         else -> model
     }
-    return KwpVehicleRouteReference.candidates(brand,exact,year).joinToString("\n\n"){doc->
+    val scania=if(ScaniaS6.supports(make,model,year))
+        "Фирменная сеть · Scania, проверка VCI2 и C479, стр. 7\n"+
+        "https://www.vk-sto.by/DOC/narushenie_svjazi_s_bortovymi_blokami_upravlenija_.pdf#page=7\n"+
+        "Справочная таблица по другим сериям · "+KwpVehicleRouteReference.SCANIA_SOCKET+"\n"
+        else ""
+    return scania+KwpVehicleRouteReference.candidates(brand,exact,year).joinToString("\n\n"){doc->
         val origin=when(doc.level){
             KwpVehicleRouteReference.SourceLevel.OEM_REFERENCE -> "Заводская документация"
             KwpVehicleRouteReference.SourceLevel.SCANNER_REFERENCE -> "Справочник сканера"
