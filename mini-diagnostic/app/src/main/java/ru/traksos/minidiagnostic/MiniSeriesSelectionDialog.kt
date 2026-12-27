@@ -49,6 +49,7 @@ internal fun MiniSeriesSelectionDialog(maker:TruckCandidate,branch:MiniReadBranc
     fun available(model:String,y:Int)=canModel[model]==true && miniCatalogYearAvailable(branch,maker.maker,model,y)
     fun valid(model:String,y:Int)=model in maker.families && y in MiniVehicleSeriesCatalog.validYears(maker.maker,model,yearsFor[model].orEmpty()) && available(model,y)
     fun commit(model:String,y:Int){if(valid(model,y))onSelect(model,y)}
+    var channels by rememberSaveable(maker.maker,groupId,branch){mutableStateOf(false)}
     fun previous(){if(year!=null)year=null else if(group!=null && !startAtYear)groupId=null else onClose()}
     val groupAvailability=remember(maker,branch,groups){groups.associate{g->g.id to g.exactModels.any{model->
         canModel[model]==true && MiniVehicleSeriesCatalog.validYears(maker.maker,model,yearsFor[model].orEmpty()).any{y->available(model,y)}
@@ -56,6 +57,9 @@ internal fun MiniSeriesSelectionDialog(maker:TruckCandidate,branch:MiniReadBranc
     MiniFullscreenDialog(when{group==null->"Модель / серия · ${maker.maker}";year==null->"Год выпуска · ${if(startAtYear && yearScope?.exactModels?.size==1)yearScope.exactModels.single() else group.title}";else->"Комплектация · ${group.title} / $year"},onClose={previous()},showConnection=!guided){
         Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal=16.dp,vertical=8.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
             if(!guided)TextButton(onClick={previous()}){Text("‹ Назад")}
+            if(group!=null)TextButton(onClick={channels=!channels}){
+                Text(if(channels)"Скрыть каналы" else "Показать каналы и скорости")
+            }
             when {
                 group==null -> {
                     OutlinedTextField(query,{query=it.take(100)},singleLine=true,modifier=Modifier.fillMaxWidth(),label={Text("Поиск серии или модели")})
@@ -83,6 +87,14 @@ internal fun MiniSeriesSelectionDialog(maker:TruckCandidate,branch:MiniReadBranc
                                 if(variants.size==1 && variants.single().available)commit(variants.single().model,row.year)
                                 else if(variants.any{it.available})year=row.year
                             }
+                            if(channels){
+                                val variants=remember(group,row.year,yearScope,branch){
+                                    MiniVehicleSeriesCatalog.variants(maker.maker,yearScope ?: group,row.year,{yearsFor[it].orEmpty()},::available)
+                                }
+                                variants.forEach { variant ->
+                                    MiniChannelDetails(maker,variant.model,row.year)
+                                }
+                            }
                             if(guided)MiniGuidedChoiceRow(row.year.toString(),row.available,row.year==initialYear,choose)
                             else MiniSeriesRow(row.year.toString(),enabled=row.available,selected=row.year==initialYear,onClick=choose)
                         }
@@ -102,6 +114,7 @@ internal fun MiniSeriesSelectionDialog(maker:TruckCandidate,branch:MiniReadBranc
                                 MiniReadBranch.OEM->MiniOemCoverageIndex.status(maker.maker,row.model,selectedYear).label
                                 MiniReadBranch.NETWORK->if(maker.maker=="Scania")"Эксперимент · подтвердить схему и кабель" else MiniNetworkCoverageIndex.status(maker.maker,row.model,selectedYear).label
                             }
+                            if(channels)MiniChannelDetails(maker,row.model,selectedYear)
                             if(guided)MiniGuidedChoiceRow(row.model,row.available,row.model==initialModel){commit(row.model,selectedYear)}
                             else MiniSeriesRow(row.model,note,enabled=row.available,selected=row.model==initialModel){commit(row.model,selectedYear)}
                         }
@@ -109,5 +122,14 @@ internal fun MiniSeriesSelectionDialog(maker:TruckCandidate,branch:MiniReadBranc
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun MiniChannelDetails(maker:TruckCandidate,model:String,year:Int){
+    val summary=remember(maker,model,year){miniChannelSummary(maker,model,year)}
+    Column(Modifier.fillMaxWidth().padding(10.dp)){
+        Text("$model · $year",fontWeight=FontWeight.SemiBold)
+        Text(summary,style=MaterialTheme.typography.bodySmall)
     }
 }
