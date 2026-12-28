@@ -42,6 +42,9 @@ class ActrosFieldScanTest {
         check(card(gm,"4044").description.contains("левого"))
         check(card(gm,"4144").description.contains("правого"))
         check(gm.actrosText("Код 9714\nGM · запись HEX 97 14 25 01 03 0C 70 0C 12")?.contains("кабины")==true)
+        check(card(AddressedFaultProfile.ECU_91,"6C1E").description.contains("стоп-сигнала"))
+        check(card(AddressedFaultProfile.ECU_3D,"6C1E").description.contains("стояночного"))
+        check(!card(AddressedFaultProfile.ECU_32,"6C1E").referenceOnly)
         check(!card(AddressedFaultProfile.GM,"4340").referenceOnly)
     }
 }

@@ -15,6 +15,34 @@ internal fun AddressedFaultProfile.actrosText(raw:String):String? {
             else -> null
         }
     }
+    // AD00.19-N-9039GA / 9041GA / 9045GA. Candidate modules are not ECU identities.
+    if(fieldRequest!=null)return when(this){
+        AddressedFaultProfile.ECU_3D -> when(raw){
+            "Код 641E" -> "FM · Обрыв в цепи левого переднего указателя поворота"
+            "Код 681E" -> "FM · Обрыв в цепи левого переднего контурного фонаря"
+            "Код 6C1E" -> "FM · Обрыв в цепи левого переднего стояночного огня"
+            "Код 711E" -> "FM · Обрыв в цепи правого переднего стояночного огня"
+            else -> null
+        }
+        AddressedFaultProfile.ECU_91 -> when(raw){
+            "Код 681E" -> "Обрыв в цепи левого заднего противотуманного фонаря"
+            "Код 691E" -> "Обрыв в цепи левой подсветки номерного знака"
+            "Код 6B1E" -> "Обрыв в цепи правого заднего габаритного огня"
+            "Код 29C8" -> "Недостоверный сигнал слева при подъёме ведущего моста"
+            "Код 2AC8" -> "Недостоверный сигнал справа при подъёме ведущего моста"
+            "Код 6C1E" -> "Обрыв в цепи правого стоп-сигнала"
+            "Код 651E" -> "Обрыв в цепи левого заднего габаритного огня"
+            "Код 6622" -> "Неисправна одна или несколько ламп левого стоп-сигнала"
+            else -> null
+        }?.let{"Если блок HM · "+it}
+        AddressedFaultProfile.ECU_32 -> when(raw){
+            "Код E414" -> "Устарели данные виртуальных блоков в резервной копии"
+            "Код E30B" -> "VIN одного из блоков отличается от VIN в GM"
+            "Код E309" -> "Дата последней разблокировки одного из блоков отличается от записи ZDS"
+            else -> null
+        }?.let{"Если блок ZDS · "+it}
+        else -> null
+    }
     val family=when(this){
         AddressedFaultProfile.MR -> BulletinFamily.MB_LEGACY_MR
         AddressedFaultProfile.FR -> BulletinFamily.MB_LEGACY_FR

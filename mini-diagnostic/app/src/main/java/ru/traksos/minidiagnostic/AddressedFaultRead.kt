@@ -44,9 +44,9 @@ internal enum class AddressedFaultProfile(
     ECU_A1(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ · A1","*64B_07_81_A1_F2_3E","*607_81_BA_F2_82",CdpActrosMp3RecordedReply.Profile.MR,"*609_114_3_87_A1_F2_A1_FF_FF_FF_FF_FF_FF"),
     ECU_13(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ · 13","*644_07_81_13_F2_3E","*607_81_BA_F2_82",CdpActrosMp3RecordedReply.Profile.GM,"*608_84_13_F2_18_02_FF_FF"),
     ECU_20(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ · 20","*644_07_81_20_F2_3E","*607_81_BA_F2_82",CdpActrosMp3RecordedReply.Profile.GM,"*608_84_20_F2_18_02_FF_FF"),
-    ECU_91(AddressedVehicle.ACTROS_MP3_2013,"Подвеска · 91","*644_07_80_91_F2_02_3E_01","*607_81_BA_F2_82",CdpActrosMp3RecordedReply.Profile.GM,"*608_80_91_F2_04_18_02_FF_FF"),
+    ECU_91(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ 91 · вероятно HM","*644_07_80_91_F2_02_3E_01","*607_81_BA_F2_82",CdpActrosMp3RecordedReply.Profile.GM,"*608_80_91_F2_04_18_02_FF_FF"),
     ECU_3D(AddressedVehicle.ACTROS_MP3_2013,"Передний модуль · 3D","*644_07_81_3D_F2_3E","*607_81_BA_F2_82",CdpActrosMp3RecordedReply.Profile.GM,"*608_84_3D_F2_18_02_FF_FF"),
-    ECU_32(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ · 32","*644_07_80_32_F2_02_3E_01","*607_81_BA_F2_82",CdpActrosMp3RecordedReply.Profile.GM,"*608_80_32_F2_04_18_02_FF_FF");
+    ECU_32(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ 32 · вероятно ZDS","*644_07_80_32_F2_02_3E_01","*607_81_BA_F2_82",CdpActrosMp3RecordedReply.Profile.GM,"*608_80_32_F2_04_18_02_FF_FF");
 
     val canReadList:Boolean get()=when(this){
         MR,BS,GS,FR,GM,INS,EAPU->true

@@ -83,6 +83,6 @@ internal val AddressedFaultProfile.catalogSystem:TruckSystem get()=when(this){
     AddressedFaultProfile.BS -> TruckSystem.BRAKES
     AddressedFaultProfile.GS -> TruckSystem.TRANSMISSION
     AddressedFaultProfile.INS -> TruckSystem.INSTRUMENTS
-    AddressedFaultProfile.SUSPENSION,AddressedFaultProfile.ECU_91 -> TruckSystem.SUSPENSION
+    AddressedFaultProfile.SUSPENSION -> TruckSystem.SUSPENSION
     else -> TruckSystem.UNKNOWN
 }
