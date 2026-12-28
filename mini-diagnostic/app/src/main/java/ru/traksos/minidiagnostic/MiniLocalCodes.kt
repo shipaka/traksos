@@ -262,6 +262,7 @@ internal object MiniLocalCodes {
             if(system==null || system==TruckSystem.BRAKES){
                 MiniAbsE.find(spn,fmi)?.let{add("WABCO ABS E (MM0112) · "+it)}
                 MiniWabcoMbsp.find(spn,fmi)?.let{add(MiniWabcoMbsp.scope+" · "+it)}
+                MiniBendix80.find(spn,fmi)?.let{add(MiniBendix80.title+" · "+it)}
                 bendix(spn,fmi)?.let{add("Bendix EC-60 Advanced (SD-13-4869) · "+it)}
             }
             if(system==null || system==TruckSystem.ENGINE){
@@ -289,6 +290,7 @@ internal object MiniLocalCodes {
                 example
             ).joinToString("\n")
         }
+        MiniBendix80.manual(q.value)?.let{return it}
         val engines=listOfNotNull(MiniShacmanEdc17.manual(q.value),MiniWise15.manual(q.value))
         if(engines.isNotEmpty())return engines.joinToString("\n")
         MiniCumminsB101.manual(q.value)?.let{return it}

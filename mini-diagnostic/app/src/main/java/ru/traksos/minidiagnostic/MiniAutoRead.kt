@@ -42,6 +42,10 @@ internal sealed class MiniAutoRead {
         /** Revalidate at both entry points, including restored route selections. */
         fun networkPlan(vehicle:MiniSelectedRead,confirmed:List<CdpJ1939Route>,
                         preferred:CdpJ1939Route?):MiniAutoRead {
+
+            MiniShacmanRead.offer(vehicle)?.let {
+                if(!it.allows(confirmed,true,false))return Blocked("NO_VERIFIED_ROUTE")
+            }
             if(confirmed.isEmpty() || vehicle.system!=null)return Blocked("NO_VERIFIED_ROUTE")
             MiniEngineNetwork.find(vehicle)?.let{equipment->
                 if(confirmed.size!=1 || confirmed.first() !in equipment.routes)return Blocked("NO_VERIFIED_ROUTE")
