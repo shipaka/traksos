@@ -61,7 +61,7 @@ internal sealed class MiniNinePinRead(val vehicle:MiniSelectedRead) {
     }
     private class Verified(v:MiniSelectedRead,lines:List<CdpJ1939Route>):MiniNinePinRead(v){
         override val routes=lines.toList()
-        override val vehicleCheck="Для этой машины проверены все выбранные диагностические сети J1939 и их скорости."+MiniAdditionalJ1939.confirmation(v).let{if(it==null)"" else "\n"+it}
+        override val vehicleCheck="Для этой машины проверены все выбранные диагностические сети J1939 и их скорости."+(MiniShacmanRead.offer(v)?.note ?: MiniAdditionalJ1939.confirmation(v)).let{if(it==null)"" else "\n"+it}
         override val cableCheck="Кабель подключает выбранные сети к CDP+ по схеме\n"+routes.joinToString("\n"){it.label}
         override val refusal="J1939_DOCUMENTS_NOT_CONFIRMED"
         override fun events()=routes.map{"J1939_ONCE_"+it.name}
@@ -79,6 +79,8 @@ internal sealed class MiniNinePinRead(val vehicle:MiniSelectedRead) {
             CdpJ1939Route.entries.filter { once(v,configured,it)!=null }
 
         fun once(v:MiniSelectedRead,configured:Boolean,line:CdpJ1939Route):MiniNinePinRead?{
+            if(MiniShacmanRead.offer(v)!=null && (v.model!="X6000" ||
+                line !in listOf(CdpJ1939Route.CAN_6_14_500,CdpJ1939Route.CAN_3_11_500)))return null
             if(MiniPilotJ1939.pilot(v.make,v.model) || MiniSelectedSae.documentCandidateAlias(v))return null
             if(MiniAdditionalJ1939.requiresConfirmedDirect(v) && line.pins!="6/14")return null
             if(configured || v.system!=null || v.addressedProfiles().isNotEmpty() ||
