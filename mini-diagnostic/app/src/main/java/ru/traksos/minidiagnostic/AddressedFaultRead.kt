@@ -12,14 +12,15 @@ internal enum class AddressedVehicle(val make:String,val model:String,val year:I
             // The profile records the source vehicle. Keep the actual year in MiniSelectedRead.
             if(year==null || year !in mp3Years)return emptyList()
             val exact=entries.singleOrNull { it.make==make && it.model==model }?:return emptyList()
-            return AddressedFaultProfile.entries.filter{it.vehicle==exact}
+            return AddressedFaultProfile.entries.filter{it.vehicle==exact && it.fieldRequest==null}
         }
     }
 }
 
 internal enum class AddressedFaultProfile(
     val vehicle:AddressedVehicle, val label:String, val opening:String, val closing:String,
-    private val format:CdpActrosMp3RecordedReply.Profile
+    private val format:CdpActrosMp3RecordedReply.Profile,
+    val fieldRequest:String?=null
 ) {
     // First list requests in original captures A 56072/66418 and B 16310/48924/76554/134220.
     MR(AddressedVehicle.ACTROS_MP3_2013,"MR · двигатель · A8",Mp3Snapshot.MR.init,Mp3Snapshot.MR.close,CdpActrosMp3RecordedReply.Profile.MR),
@@ -33,16 +34,54 @@ internal enum class AddressedFaultProfile(
     EAPU(AddressedVehicle.ACTROS_MP3_2013,"EAPU · 40","*644_07_80_40_F2_01_3E","*607_80_40_F2_01_82",CdpActrosMp3RecordedReply.Profile.EAPU),
     // Only the F186 probe and close below may be sent. List formats are archive references.
     SUSPENSION(AddressedVehicle.ACTROS_MP3_2013,"Подвеска · 91 · только связь","*644_07_81_91_F2_3E","*607_81_91_F2_82",CdpActrosMp3RecordedReply.Profile.SUSPENSION),
-    FM(AddressedVehicle.ACTROS_MP3_2013,"FM · 3D · только связь","*644_07_81_3D_F2_3E","*607_81_3D_F2_82",CdpActrosMp3RecordedReply.Profile.FM);
+    FM(AddressedVehicle.ACTROS_MP3_2013,"FM · 3D · только связь","*644_07_81_3D_F2_3E","*607_81_3D_F2_82",CdpActrosMp3RecordedReply.Profile.FM),
+    // USB 28 Dec. Reuse envelope width only. Direct list probe, no session escalation.
+    ECU_07(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ · 07","*644_07_81_07_F2_3E","*607_81_BA_F2_82",
+        CdpActrosMp3RecordedReply.Profile.MR,"*609_114_3_87_07_F2_A1_FF_FF_FF_FF_FF_FF"),
+    ECU_97(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ · 97","*644_07_81_97_F2_3E","*607_81_BA_F2_82",
+        CdpActrosMp3RecordedReply.Profile.GM,"*608_84_97_F2_18_02_FF_FF"),
+    ECU_98(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ · 98","*644_07_80_98_F2_02_3E_01","*607_81_BA_F2_82",
+        CdpActrosMp3RecordedReply.Profile.GM,"*608_84_98_F2_18_02_FF_FF"),
+    ECU_1A(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ · 1A","*644_07_81_1A_F2_3E","*607_81_BA_F2_82",
+        CdpActrosMp3RecordedReply.Profile.GM,"*608_84_1A_F2_18_02_FF_FF"),
+    ECU_9D(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ · 9D","*644_07_81_9D_F2_3E","*607_81_BA_F2_82",
+        CdpActrosMp3RecordedReply.Profile.GM,"*608_84_9D_F2_18_02_FF_FF"),
+    ECU_A1(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ · A1","*64B_07_81_A1_F2_3E","*607_81_BA_F2_82",
+        CdpActrosMp3RecordedReply.Profile.MR,"*609_114_3_87_A1_F2_A1_FF_FF_FF_FF_FF_FF"),
+    ECU_13(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ · 13","*644_07_81_13_F2_3E","*607_81_BA_F2_82",
+        CdpActrosMp3RecordedReply.Profile.GM,"*608_84_13_F2_18_02_FF_FF"),
+    ECU_20(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ · 20","*644_07_81_20_F2_3E","*607_81_BA_F2_82",
+        CdpActrosMp3RecordedReply.Profile.GM,"*608_84_20_F2_18_02_FF_FF"),
+    ECU_91(AddressedVehicle.ACTROS_MP3_2013,"Подвеска · 91","*644_07_80_91_F2_02_3E_01","*607_81_BA_F2_82",
+        CdpActrosMp3RecordedReply.Profile.GM,"*608_80_91_F2_04_18_02_FF_FF"),
+    ECU_3D(AddressedVehicle.ACTROS_MP3_2013,"Передний модуль · 3D","*644_07_81_3D_F2_3E","*607_81_BA_F2_82",
+        CdpActrosMp3RecordedReply.Profile.GM,"*608_84_3D_F2_18_02_FF_FF"),
+    ECU_32(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ · 32","*644_07_80_32_F2_02_3E_01","*607_81_BA_F2_82",
+        CdpActrosMp3RecordedReply.Profile.GM,"*608_80_32_F2_04_18_02_FF_FF");
 
     val canReadList:Boolean get()=when(this){
         MR,BS,GS,FR,GM,INS,EAPU->true
         SUSPENSION,FM->false
+        else -> fieldRequest!=null
     }
 
-    fun screenCodes(raw:String)=CdpActrosMp3RecordedReply.parseAddressed(format,raw)?.codes?.map{"Код $it"}.orEmpty()
+    fun screenCodes(raw:String)=decodedCodes(raw)?.map{"Код $it"}.orEmpty()
 
-    val request get()=format.request
+    val request get()=fieldRequest ?: format.request
+    private fun decodedCodes(raw:String):List<String>? {
+        if(fieldRequest==null)return CdpActrosMp3RecordedReply.parseAddressed(format,raw)?.codes
+        val b=listWords(raw)?.map{it.toInt()} ?: return null
+        if(b.size<2)return null
+        val hex=format.width==3
+        val size=if(hex)3 else 4
+        if(hex && (b[0]!=88 || b.size!=2+b[1]*3))return null
+        if(!hex && (b[1]!=225 || b[0]!=b.size || (b.size-2)%4!=0))return null
+        val codes=b.drop(2).chunked(size).map{row->
+            if(!hex && (row[0]>99 || row[1]>99))return null
+            row.take(2).joinToString(""){it.toString(if(hex)16 else 10).uppercase().padStart(2,'0')}
+        }
+        return codes.takeIf{"0000" !in it && "FFFF" !in it && it.distinct().size==it.size}
+    }
     private fun listWords(raw:String):List<String>? {
         if(!canReadList)return null
         // *88 0 is a complete five-character empty reply only for a matching profile.
@@ -65,17 +104,17 @@ internal enum class AddressedFaultProfile(
             4,5 -> words[1]=="225" && words[0].toInt()==words.size && (words.size-2)%format.width==0
             else -> false
         }
-        return framed && CdpActrosMp3RecordedReply.parseAddressed(format,raw)==null
+        return framed && decodedCodes(raw)==null
     }
 
     fun summary(raw:String,complete:Boolean=true):String? {
         if(listWords(raw)==null)return null
-        val parsed=CdpActrosMp3RecordedReply.parseAddressed(format,raw)?:return null
-        if(!complete && parsed.codes.isEmpty())
+        val codes=decodedCodes(raw)?:return null
+        if(!complete && codes.isEmpty())
             return label+"\nСеанс прерван. Отсутствие ошибок не подтверждено."
         val prefix=if(complete)"" else "Частичный результат. Сеанс не завершён.\n"
-        return label+"\n"+prefix+if(parsed.codes.isEmpty())"Блок вернул пустой список."
-            else (if(format.width==3)"Коды HEX · " else "Коды из списка · ")+parsed.codes.joinToString(", ")+"\nАктивность кодов не определена."
+        return label+"\n"+prefix+if(codes.isEmpty())"Блок вернул пустой список."
+            else (if(format.width==3)"Коды HEX · " else "Коды из списка · ")+codes.joinToString(", ")+"\nАктивность кодов не определена."
     }
 }
 
@@ -83,6 +122,7 @@ internal enum class AddressedFaultProfile(
 internal object AddressedFaultRead {
     // actros 40404..40630, b 145860..145994. No arbitrary service or target.
     private val gmDetails=mapOf(
+        "9714" to "*608_83_BA_F2_17_97_14",
         "4044" to "*608_83_BA_F2_17_40_44", "4144" to "*608_83_BA_F2_17_41_44",
         "1023" to "*608_83_BA_F2_17_10_23", "B223" to "*608_83_BA_F2_17_B2_23",
         "A061" to "*608_83_BA_F2_17_A0_61", "7044" to "*608_83_BA_F2_17_70_44",
@@ -118,6 +158,7 @@ internal object AddressedFaultRead {
         require(!checkOnly || precheck)
         require(!verifyRefusalIdle || !checkOnly)
         if(!profile.canReadList && !checkOnly)return false to "Для этого блока доступна только проверка связи."
+        if(profile.fieldRequest!=null && precheck)return false to "Для этого адреса доступно только прямое чтение списка."
         val identity=AutocomMetadataDriver.run(port,clock,pause,active,identityOnly=true)
         if(PhoneAdapterCheck.from(identity)!=PhoneAdapterCheck.MATCH ||
             identity.observations.singleOrNull{it.key==BenchMetaKey.FIRMWARE}?.value!="3201")

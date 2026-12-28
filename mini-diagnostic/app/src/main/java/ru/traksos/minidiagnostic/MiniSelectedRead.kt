@@ -2,15 +2,19 @@ package ru.traksos.minidiagnostic
 
 /** Selection is journal metadata, never a transport route or an ECU address. */
 internal data class MiniSelectedRead private constructor(
-    val make:String, val model:String, val year:Int, val system:TruckSystem?
+    val make:String, val model:String, val year:Int, val system:TruckSystem?, private val fieldScan:Boolean=false
 ) {
     val label:String get() = listOfNotNull(make,model,year.toString(),system?.title).joinToString(" · ")
 
     val journalSystem:String get() = system?.name ?: "NETWORK"
 
+    fun withActrosScan()=if(AddressedVehicle.profiles(make,model,year).isEmpty())this else copy(fieldScan=true)
+
     /** Match the whole selected vehicle before looking at a system. */
     fun addressedProfiles():List<AddressedFaultProfile> =
-        AddressedVehicle.profiles(make,model,year).filter { system==null || it.catalogSystem==system }
+        AddressedVehicle.profiles(make,model,year).let{base->
+            if(!fieldScan || base.isEmpty())base else base.filter{it.canReadList}+AddressedFaultProfile.entries.filter{it.fieldRequest!=null}
+        }.filter { system==null || it.catalogSystem==system }
 
     fun forSystem(value:TruckSystem):MiniSelectedRead = copy(system=value)
 
@@ -79,6 +83,6 @@ internal val AddressedFaultProfile.catalogSystem:TruckSystem get()=when(this){
     AddressedFaultProfile.BS -> TruckSystem.BRAKES
     AddressedFaultProfile.GS -> TruckSystem.TRANSMISSION
     AddressedFaultProfile.INS -> TruckSystem.INSTRUMENTS
-    AddressedFaultProfile.SUSPENSION -> TruckSystem.SUSPENSION
+    AddressedFaultProfile.SUSPENSION,AddressedFaultProfile.ECU_91 -> TruckSystem.SUSPENSION
     else -> TruckSystem.UNKNOWN
 }
