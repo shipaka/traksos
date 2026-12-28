@@ -256,6 +256,46 @@ class NativePilotEvidence(unittest.TestCase):
             editor.set('resource-id','traksos_mini_shared_'+key)
         return t,port
 
+    def test_hidden_keyboard_on_fixed_reader_restores_height_before_controls(self):
+        full,port=self.tagged_form("model")
+        port.set("bounds","[0,243][1080,1824]")
+        ET.SubElement(full,"node",{"package":pilot.PACKAGE,"text":pilot.READER,"bounds":"[20,100][850,180]"})
+        low,short=self.tagged_form("model")
+        short.set("bounds","[0,243][1080,1008]")
+        with tempfile.TemporaryDirectory() as work:
+            initial=pilot.record_focus(Path(work),pilot.MODEL_EDITOR,"before-tap",full)
+        self.assertEqual(list(initial),[0,243,1080,1824])
+        self.assertFalse(pilot.ime_is_visible(low))
+        self.assertTrue(pilot.reader_resized_for_input(initial,low,pilot.MODEL_EDITOR))
+        with patch.object(pilot,"wait_for",side_effect=[(low,b""),(full,b"")]) as wait, \
+             patch.object(pilot,"back") as back,patch.object(pilot.time,"sleep"):
+            pilot.restore_reader_after_edit(initial,low,pilot.MODEL_EDITOR,"")
+            back.assert_called_once_with()
+            self.assertEqual(wait.call_count,2)
+
+    def test_resize_needs_an_exact_focused_named_editor_on_same_form(self):
+        tree,port=self.tagged_form("model")
+        before=pilot.reader_viewport(tree)
+        self.assertFalse(pilot.reader_resized_for_input(before,tree,pilot.MODEL_EDITOR))
+        port.set("bounds","[0,120][720,900]")
+        self.assertFalse(pilot.reader_resized_for_input(before,tree,pilot.MODEL_EDITOR))
+        port.set("bounds","[0,120][1080,960]")
+        self.assertFalse(pilot.reader_resized_for_input(before,tree,pilot.MAKE_EDITOR))
+        port.set("package","other.app")
+        self.assertFalse(pilot.reader_resized_for_input(before,tree,pilot.MODEL_EDITOR))
+
+    def test_unrestored_form_never_taps_or_presses_back_twice(self):
+        tree,port=self.tagged_form("model")
+        before=pilot.reader_viewport(tree)
+        port.set("bounds","[0,120][1080,960]")
+        ET.SubElement(tree,"node",{"package":pilot.PACKAGE,"text":pilot.READER,"bounds":"[20,30][850,80]"})
+        with patch.object(pilot,"wait_for",return_value=(tree,b"")),patch.object(pilot,"back") as back, \
+             patch.object(pilot.time,"sleep"),patch.object(pilot,"adb") as device:
+            with self.assertRaises(RuntimeError):
+                pilot.restore_reader_after_edit(before,tree,pilot.MODEL_EDITOR,"")
+            back.assert_called_once_with()
+            device.assert_not_called()
+
     def test_make_tag_preserves_exact_editor_guard_for_orientation_search(self):
         tree,port=self.tagged_form("make")
         maker=next(n for n in port if n.get("resource-id")=="traksos_mini_shared_make")
