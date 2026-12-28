@@ -4,6 +4,20 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class MiniJ1939CivilReferenceTest {
+    @Test fun connectorCodeDoesNotDefineASharedTruckRoute(){
+        fun note(model:String)=MiniJ1939CivilReference.text("Shacman",model)
+        assertTrue(note("F3000").contains("SX3225"))
+        assertTrue(note("F3000").contains("J1939 и J1708"))
+        assertTrue(note("M3000").contains("1.35/1.34"))
+        for(model in listOf("H3000","L3000")){
+            assertTrue(note(model).contains("X205"))
+            assertFalse(note(model).contains("6/14"))
+        }
+        assertFalse(note("M3000S").contains("1.35/1.34"))
+        assertTrue(note("X5000").contains("C-CAN 250"))
+        assertTrue(note("X6000").contains("J1939-73"))
+    }
+
     @Test fun ordinaryCatalogNewCivilModelsVisibleButNoAutomaticRead(){
         val added=MiniJ1939CivilReference.additions
         assertEquals(17,added.sumOf{it.families.size})
