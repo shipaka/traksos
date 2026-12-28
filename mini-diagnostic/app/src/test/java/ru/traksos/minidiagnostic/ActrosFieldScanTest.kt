@@ -34,8 +34,10 @@ class ActrosFieldScanTest {
         check(AddressedFaultRead.gmRequests("*88 3 64 68 101 65 68 229 151 20 37").last().first=="9714")
         val mr=AddressedFaultProfile.MR
         val bs=AddressedFaultProfile.BS
-        check(mr.describeActros(listOf("Код 0204","Код 8415","Код 3906","Код 2804","Код 6029")).all{"Справочно" in it})
-        check(bs.describeActros(listOf("Код 4340")).single().contains("колеса"))
-        check(!AddressedFaultProfile.GM.describeActros(listOf("Код 4340")).single().contains("колеса"))
+        fun card(p:AddressedFaultProfile,code:String)=checkNotNull(miniDriverFault(
+            MiniScanBlock(p.name,p.screenName,listOf("Код "+code),true),0))
+        check(listOf("0204","8415","3906","2804","6029").all{card(mr,it).referenceOnly})
+        check(card(bs,"4340").description.contains("колеса"))
+        check(!card(AddressedFaultProfile.GM,"4340").referenceOnly)
     }
 }
