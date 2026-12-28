@@ -18,6 +18,13 @@ class MiniFleetIndexTest {
     }
     @Test fun fieldAdditions(){
         val idx=MiniFleetIndex.bundled
+        check(MiniNoxReference.rows.size==27)
+        for(code in listOf("P1950","P1951","P1956","P1957")){
+            val rows=idx.lookup(MiniDtcQuery(false,code.lowercase()))
+            check(rows.any{it.family=="bulletin:MERCEDES_NOX_V56"})
+            check(rows.none{it.family=="bulletin:MAN_NOX_V56"})
+        }
+        check(idx.lookup(MiniDtcQuery(false,"P2BA7")).count{it.family.endsWith("_NOX_V56")}==2)
         check(MiniWsReference.rows.size==35 && MiniMackReference.rows.size==63)
         check(MiniLocalCodes.lookup(MiniDtcQuery(false,"WS C760"))!!.contains("температура моторного масла"))
         check(AddressedFaultProfile.ECU_98.actrosText("Код C760")!!.contains("Если"))
