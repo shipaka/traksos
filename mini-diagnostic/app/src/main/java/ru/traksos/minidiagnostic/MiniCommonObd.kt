@@ -2,6 +2,18 @@ package ru.traksos.minidiagnostic
 
 /** Only complete five-character OBD codes. Never infer these from a raw UDS number. */
 internal object MiniCommonObd {
+    val mercedes by lazy {
+        mapOf("U1140" to "Нет связи. Конкретный узел по этой записи не определён.",
+            "P14AB" to "Превышен второй порог выбросов",
+            "P14AC" to "Превышен второй порог выбросов, причина не установлена",
+            "P14AD" to "Качество раствора мочевины",
+            "P14AE" to "Недостаточная дозировка реагента",
+            "P2201" to "Недостоверное значение при контроле NOx",
+            "P2202" to "Значение ниже диапазона измерения при контроле NOx"
+        ).map{(code,label)->TruckReferenceExportRow("bulletin:MERCEDES_NOX_LF4","literal",code,label,
+            "https://www.hella-gutmann.com/fileadmin/user_upload/Download-Dateien/Manuals/DE/manuals_quickstarts/mega_compaa_Nachtrag_LF4.pdf#page=9",
+            "Только Mercedes-Benz · 457.9, 541.9, 542.9, 900.9, 902.9, 924.9, 926.9 · Hella Gutmann LF4. Сверьте двигатель.")}
+    }
     val rows by lazy {
         val out=mutableListOf<TruckReferenceExportRow>()
         fun add(code:String,label:String){

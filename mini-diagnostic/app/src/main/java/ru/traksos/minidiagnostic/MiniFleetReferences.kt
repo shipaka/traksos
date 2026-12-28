@@ -45,7 +45,7 @@ internal class MiniFleetIndex(rows:List<TruckReferenceExportRow>){
     }
     companion object{
         private val formats=setOf("manufacturer_display_pair","spn_fmi","manufacturer_spn_fmi","manufacturer_fc_spn_fmi","extended_dtc_spn_fmi","manufacturer_dtc_spn_fmi")
-        val bundled by lazy{ MiniFleetIndex(TechBaseReferenceSnapshot.rows()+MiniWsReference.rows+MiniMackReference.rows+MiniNoxReference.rows+MiniCommonObd.rows) }
+        val bundled by lazy{ MiniFleetIndex(TechBaseReferenceSnapshot.rows()+MiniWsReference.rows+MiniMackReference.rows+MiniNoxReference.rows+MiniCommonObd.rows+MiniCommonObd.mercedes) }
         fun network(code:String):MiniDtcQuery?{
             val m=Regex("""SPN ([0-9]{1,6}) / FMI ([0-9]{1,2})""").matchEntire(code) ?: return null
             return MiniDtcQuery(value=m.groupValues[1],fmi=m.groupValues[2]).takeIf{it.valid()}

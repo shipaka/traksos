@@ -22,6 +22,7 @@ class MiniCardLookupTest {
             val rows=MiniCardLookup.find(index,c,make)
             check(rows.any{it.family=="standard:OBD" || it.family=="bulletin:MERCEDES_NOX_V56"})
         }
+        check(MiniCardLookup.find(index,"U1140",make).first().family=="bulletin:MERCEDES_NOX_LF4")
         check(MiniCardLookup.find(index,"Код 0004",make,"ECU_A1").isEmpty())
         check(MiniCardLookup.find(index,"P1956",make).first().family=="bulletin:MERCEDES_NOX_V56")
     }
