@@ -50,7 +50,9 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
             }
             val obd=MiniObdVehicle.offer(v)
             if(obd!=null){
-                val check=obd.check+" Прямой 16-контактный кабель, стандартный OBD CAN на 6/14. Адаптер выполнит автопоиск."
+                val fit=MiniObdApplications.find(v)
+                val check=if(fit==null)obd.check+" Прямой 16-контактный кабель, стандартный OBD CAN на 6/14. Адаптер выполнит автопоиск."
+                    else fit.equipment+" Пробное чтение общих ошибок двигателя. По схеме машины подтвердите OBD на контактах 6/14 и прямой 16-контактный кабель. Адаптер проверит протокол сам."
                 if(primary.isEmpty()){
                     primary.add(MiniDriverStep.Engine(obd))
                     checks.add(check)
@@ -90,7 +92,7 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
 
         fun candidates(make:TruckCandidate,series:MiniVehicleSeries,year:Int):List<MiniDriverPlan>{
             val exact=series.exactModels.filter{it in make.families}.mapNotNull{m->
-                if(year !in MiniVehicleSeriesCatalog.validYears(make.maker,m,MiniReadModels.years(make.maker,m)))null
+                if(year !in MiniObdApplications.years(make.maker,m))null
                 else MiniSelectedRead.truck(VehicleKind.TRUCK,make,m,year,null)?.let{forTruck(it)}
             }
             // Do not infer a new model from horsepower. For a common route prefer

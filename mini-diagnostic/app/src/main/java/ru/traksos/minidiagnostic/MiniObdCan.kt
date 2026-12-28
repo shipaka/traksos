@@ -4,27 +4,41 @@ package ru.traksos.minidiagnostic
  * a model-wide service guarantee. One field capture supplies the CDP grammar.
  * Pinouts, model restrictions and sources: docs/PROJECT_MAP.md, #447.
  */
-internal enum class MiniObdVehicle(val title:String,val check:String,val expected:String?=null) {
+internal enum class MiniObdVehicle(val title:String,val check:String,val expected:String?=null,
+    private val requiredKbps:Int?=null) {
     ACTROS("Mercedes-Benz Actros MP3","Исполнение MP3 с EOBD CAN. В записи Autocom получены оба списка при 29 бит, 250 кбит/с. Проверьте колодку своего шасси."),
     FAW_J7("FAW J7 LNG","Китай, двигатель CA6SM4-53E61, CAN1. Дизель и CAN2 исключены.","29-500"),
     FAW_J6V("FAW J6V LNG","Китай, двигатель CA6SM4, CAN1. Дизель и CAN2 исключены.","29-500"),
     VOLVO_VN("Volvo VN","США / Канада, VECU4 с двигателем Volvo и OBD13 либо VN(4) по схеме 12.2025."),
     VOLVO_VHD("Volvo VHD","США / Канада, VECU4 с двигателем Volvo, OBD13."),
     VOLVO_VAH("Volvo VAH","США / Канада, VECU4 с двигателем Volvo, OBD13."),
-    MACK_PI("Mack Pinnacle (PI)",MACK_HD),
-    MACK_AN("Mack Anthem (AN)",MACK_HD),
-    MACK_GR("Mack Granite (GR)",MACK_HD),
-    MACK_LR("Mack LR",MACK_HD),
-    MACK_TE("Mack TerraPro (TE)",MACK_HD),
+    MACK_PI("Mack Pinnacle (PI)",MACK_HD,requiredKbps=500),
+    MACK_AN("Mack Anthem (AN)",MACK_HD,requiredKbps=500),
+    MACK_GR("Mack Granite (GR)",MACK_HD,requiredKbps=500),
+    MACK_LR("Mack LR",MACK_HD,requiredKbps=500),
+    MACK_TE("Mack TerraPro (TE)",MACK_HD,requiredKbps=500),
     MACK_MD6("Mack MD6",MACK_MD),
     MACK_MD7("Mack MD7",MACK_MD),
+    VOLVO_V5("Volvo VN / VHD / VAH · VECU5","США / Канада, 2021–2024. VECU5, дизель Volvo D11 или D13, 16-контактный OBD13. Исключены Cummins и электромобили.",requiredKbps=500),
+    MACK_V4("Mack · VECU4","США / Канада. Дизель Mack MP7 или MP8 с OBD13. Pinnacle, Granite, TerraPro 2013–2020, LR 2016–2020, Anthem 2018–2020. Исключены Cummins, газ и электроисполнения.",requiredKbps=500),
+    DAILY_12("IVECO Daily · 2012","Европа, дизель 110 л.с., 2012. Подтвердите EOBD CAN по документам машины. FMS не подтверждает чтение ошибок.","29-250"),
+    MASTER_M9T("Renault Master III · 2012","Дизель M9T 150 л.с., 2012. Не выбирать для Master II.","11-500"),
+    JUMPER_13("Citroën Jumper · 2013","2.2 HDi 115 л.с., Euro 5, 2013. Схема без сажевого фильтра. При наличии фильтра сверьте распиновку по отдельной документации.","29-500"),
+    SPRINTER_906("Mercedes-Benz Sprinter · W906","Только 318 CDI 3.0 184 л.с. (2006, 2008), 515 CDI 150 л.с. (2007) или 316 CDI 2.1 160 л.с. по таблице (2010). Исключена старая колодка на 14 контактов.","11-500"),
+    TRANSIT("Ford Transit · TDCi","Дизель 2.2 TDCi 85 л.с. (2007–2008), 130 (2007), 115 (2008), 140 (2009, 2012) или 2.4 TDCi 140 (2007–2008). Исключён Transit Connect.","11-500"),
     ISUZU("Isuzu 4HK1 · B31","Мексика, 4HK1 Euro V по схеме 2020, B31. Схема подтверждает CAN. Отдельно сверьте поддержку OBD по ISO 15765-4."),
     OTHER("Другой грузовик с OBD CAN","Только при явном подтверждении OBD по ISO 15765-4 на этой колодке. Одной пары CAN недостаточно.");
+
+    fun acceptsChannel(channel:String):Boolean =
+        channel in setOf("11-250","11-500","29-250","29-500") &&
+            (expected==null || expected==channel) &&
+            (requiredKbps==null || channel.substringAfter('-')==requiredKbps.toString())
 
     fun events()=listOf("OBD614_DIRECT_CONFIRMED","OBD614_"+name)
     companion object {
         fun offer(v:MiniSelectedRead):MiniObdVehicle? {
             if(v.system!=null)return null
+            MiniObdApplications.find(v)?.let{return it.profile}
             val model=v.model.substringBefore(" · ")
             return when(v.make) {
                 "Mercedes-Benz" -> ACTROS.takeIf{v.model in setOf("Actros MP3","Actros 3","Actros") && v.year in 2009..2013}
@@ -59,7 +73,7 @@ internal enum class MiniObdVehicle(val title:String,val check:String,val expecte
         }
     }
 }
-private const val MACK_HD="США, дизель, VECU5, 16-контактный OBD13. Схема подтверждает ISO CAN. Отдельно проверьте поддержку OBD для двигателя."
+private const val MACK_HD="США, дизель Mack MP7 или MP8, VECU5, 16-контактный OBD13. Исключены Cummins и электроисполнения. Отдельно проверьте поддержку OBD для двигателя."
 private const val MACK_MD="США, дизель, MD 2022–2025, OBD13. Сверьте поддержку OBD двигателя на этой колодке. Для круглого разъёма этот режим не подходит."
 
 internal object MiniObdCan {
@@ -134,7 +148,8 @@ internal object MiniObdCan {
             }
             lines.add("ISO 15765-4 · "+channel.substringBefore('-')+" бит · "+channel.substringAfter('-')+" кбит/с")
             event("OBD614_CAN_"+channel.replace('-','_'))
-            if(vehicle.expected!=null && channel!=vehicle.expected){
+            if(!vehicle.acceptsChannel(channel)){
+                event("OBD614_CHANNEL_MISMATCH")
                 lines.add("Параметры отличаются от схемы выбранного двигателя. Чтение остановлено.")
                 return
             }

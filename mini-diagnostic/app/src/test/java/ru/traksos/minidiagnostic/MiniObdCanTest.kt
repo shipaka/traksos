@@ -75,4 +75,34 @@ class MiniObdCanTest {
         assertNull(MiniObdVehicle.offer(truck("Isuzu","NQR",2011)))
         assertTrue(MiniObdVehicle.entries.all{it.events().all{e->e.matches(Regex("[A-Z0-9_]{1,64}"))}})
     }
+
+    @Test fun applicationsReuseOnlyTheConfirmedReadCommands(){
+        val rates=mapOf(
+            MiniObdVehicle.DAILY_12 to setOf("29-250"),
+            MiniObdVehicle.JUMPER_13 to setOf("29-500"),
+            MiniObdVehicle.SPRINTER_906 to setOf("11-500"),
+            MiniObdVehicle.TRANSIT to setOf("11-500"),
+            MiniObdVehicle.MASTER_M9T to setOf("11-500"),
+            MiniObdVehicle.VOLVO_V5 to setOf("11-500","29-500"),
+            MiniObdVehicle.MACK_V4 to setOf("11-500","29-500"))
+        assertEquals(rates.keys,MiniObdApplications.applications.map{it.profile}.toSet())
+        for((vehicle,allowed) in rates){
+            for(channel in listOf("11-250","11-500","29-250","29-500")){
+                val answer=mapOf("*652_9_8" to "*ISO 15765-4 (CAN "+channel+")",
+                    "*608 01 03" to "*01 43 00","*608 01 07" to "*01 47 00")
+                val r=replay(answer,vehicle)
+                val tail=sent.dropWhile{it!="*650"}
+                val expected=if(channel in allowed) listOf("*608 02 01 00","*608 01 03","*608 01 07") else emptyList()
+                assertEquals(vehicle.name+channel,listOf("*650","*652_9_8")+expected+listOf("*607","*203"),tail)
+                assertEquals(if(channel in allowed)MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.SPP_NO_ECU_DATA,r.outcome)
+                if(channel in allowed){
+                    val bad=replay(answer+("*608 02 01 00" to "*01 41 00 00 00 00 00"),vehicle)
+                    assertEquals(MiniBenchOutcome.SPP_NO_ECU_DATA,bad.outcome)
+                    assertFalse("*608 01 03" in sent)
+                }
+            }
+            replay(mapOf("*652_9_8" to "*J1939"),vehicle)
+            assertFalse(sent.any{it.startsWith("*608")})
+        }
+    }
 }

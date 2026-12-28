@@ -71,7 +71,8 @@ internal data class DriverFamily(val group:MiniVehicleSeries,val plans:Map<Int,L
 internal fun driverFamilies(make:TruckCandidate):List<DriverFamily> =
     MiniVehicleSeriesCatalog.groups(make.maker,make.families).mapNotNull{group->
         val candidates=group.exactModels.filter{model->
-            miniCatalogModelAvailable(MiniReadBranch.OEM,make.maker,model) ||
+            MiniObdApplications.hasModel(make.maker,model) ||
+                miniCatalogModelAvailable(MiniReadBranch.OEM,make.maker,model) ||
                 miniCatalogModelAvailable(MiniReadBranch.NETWORK,make.maker,model) ||
                 make.maker=="Mack" || make.maker=="Volvo" && model.startsWith("V") ||
                 make.maker=="Mercedes-Benz" && model.startsWith("Actros") ||
@@ -79,7 +80,7 @@ internal fun driverFamilies(make:TruckCandidate):List<DriverFamily> =
         }
         if(candidates.isEmpty())return@mapNotNull null
         val chosen=group.copy(exactModels=candidates)
-        val years=candidates.flatMap{MiniVehicleSeriesCatalog.validYears(make.maker,it,MiniReadModels.years(make.maker,it))}
+        val years=candidates.flatMap{MiniObdApplications.years(make.maker,it)}
             .distinct().sortedDescending()
         val plans=years.associateWith{MiniDriverPlan.candidates(make,chosen,it)}.filterValues{it.isNotEmpty()}
         if(plans.isEmpty())null else DriverFamily(chosen,plans)
@@ -87,8 +88,9 @@ internal fun driverFamilies(make:TruckCandidate):List<DriverFamily> =
 
 /** Filter by executable plans off the UI thread, not just by catalogue presence. */
 internal val miniDriverIndex by lazy {
-    MiniTruckPicker.candidates.mapNotNull{item->
-        if(item.maker in setOf("Mack","Volvo","Mercedes-Benz","FAW") ||
+    MiniTruckPicker.candidates.mapNotNull{original->
+        val item=MiniObdApplications.driverChoice(original)
+        if(MiniObdApplications.hasMake(item.maker) || item.maker in setOf("Mack","Volvo","Mercedes-Benz","FAW") ||
             miniCatalogMakeAvailable(MiniReadBranch.OEM,item) || miniCatalogMakeAvailable(MiniReadBranch.NETWORK,item))
             driverFamilies(item).takeIf{it.isNotEmpty()}?.let{item to it}
         else null
@@ -192,6 +194,11 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
             val count=plan.primary.size
             if(count>1)Text("Проверим блоки по очереди · "+count)
             if(!ready || adapterKey==null){
+                v?.let{MiniObdApplications.find(it)}?.let{application->
+                    Text(application.equipment,style=MaterialTheme.typography.bodyMedium)
+                    Text("Пробное чтение общих ошибок двигателя. Сначала сверьте исполнение по документам машины.",
+                        style=MaterialTheme.typography.bodySmall)
+                }
                 Button(onClick=connect,enabled=available,modifier=Modifier.fillMaxWidth()){Text("Подключить адаптер")}
             }else{
                 Text(miniReadSafety,style=MaterialTheme.typography.bodyMedium)

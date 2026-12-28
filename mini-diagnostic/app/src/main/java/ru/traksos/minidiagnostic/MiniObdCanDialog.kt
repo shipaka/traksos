@@ -54,7 +54,8 @@ internal fun MiniObdCanDialog(screen:MiniObdScreen,available:Boolean,ready:Boole
                 LinearProgressIndicator(Modifier.fillMaxWidth())
                 OutlinedButton(onClick=cancel,modifier=Modifier.fillMaxWidth()){Text("Остановить чтение")}
             }else{
-                Text(profile.check)
+                Text(screen.source?.let{MiniObdApplications.find(it)}?.equipment ?: profile.check)
+                profile.expected?.let{Text("Ожидается "+it.substringBefore('-')+" бит, "+it.substringAfter('-')+" кбит/с.",style=MaterialTheme.typography.bodySmall)}
                 Text("Только прямая 16-контактная колодка и совместимый CDP+. Адаптер сам ищет протокол. Для чтения нужен ответ ISO 15765-4. Стирания ошибок нет.")
                 Text(miniReadSafety,style=MaterialTheme.typography.bodySmall)
                 if(!ready || adapterKey==null){
