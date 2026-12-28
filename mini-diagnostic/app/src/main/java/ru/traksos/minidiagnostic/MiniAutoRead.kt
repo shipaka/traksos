@@ -43,6 +43,9 @@ internal sealed class MiniAutoRead {
         fun networkPlan(vehicle:MiniSelectedRead,confirmed:List<CdpJ1939Route>,
                         preferred:CdpJ1939Route?):MiniAutoRead {
             if(confirmed.isEmpty() || vehicle.system!=null)return Blocked("NO_VERIFIED_ROUTE")
+            MiniLegacyCdRead.offer(vehicle)?.let {
+                if(confirmed!=it.candidateLines)return Blocked("NO_VERIFIED_ROUTE")
+            }
             if(MiniAdditionalJ1939.requiresConfirmedDirect(vehicle) &&
                 MiniNinePinRead.verifiedLines(vehicle,false,confirmed)==null)
                 return Blocked("NO_VERIFIED_ROUTE")

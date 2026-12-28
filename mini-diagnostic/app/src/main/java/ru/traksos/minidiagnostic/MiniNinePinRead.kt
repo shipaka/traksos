@@ -106,6 +106,7 @@ internal sealed class MiniNinePinRead(val vehicle:MiniSelectedRead) {
             if(canSpecifyBus(v,configured)) Cascadia(v,bus) else null
         fun offer(v:MiniSelectedRead,configured:Boolean):MiniNinePinRead? {
             if(configured || v.system!=null || v.addressedProfiles().isNotEmpty())return null
+            MiniLegacyCdRead.offer(v)?.let{return it}
             if(newCascadiaLabel(v.make,v.model))
                 return if(v.year in newCascadiaYears)NewCascadia(v) else null
             if(fawLabel(v.make,v.model))return if(v.year in fawYears)FawLNG(v) else null
