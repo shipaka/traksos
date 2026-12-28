@@ -168,7 +168,13 @@ internal class UsbFaultHistory {
             q.getOrNull(after)?.command?.startsWith("*608_83_BA_F2_17_")==true){
             val list=q[listIndex]
             if(list.command!=profile.request)return stop(listIndex,"Не подтверждён запрос списка GM")
-            val wanted=AddressedFaultRead.gmRequests(list.reply().orEmpty())
+            // v12 closed after its own allowlist. Accept only the entire old sequence,
+            // not a missing middle exchange, missing close or arbitrary prefix.
+            val rawList=list.reply().orEmpty()
+            val old=AddressedFaultRead.gmRequests(rawList,include9714=false)
+            val oldSequence=old.map{it.second}+profile.closing
+            val wanted=if(q.drop(after).map{it.command}==oldSequence)old
+                else AddressedFaultRead.gmRequests(rawList)
             if(wanted.isEmpty())return stop(listIndex,"Нет соответствующих кодов GM")
             for((code,command) in wanted){
                 val step=q.getOrNull(after) ?: return stop(listIndex,"Неполная запись подробностей GM")
