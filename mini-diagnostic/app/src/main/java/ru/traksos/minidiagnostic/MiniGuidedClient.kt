@@ -148,7 +148,7 @@ internal fun miniGuidedHeroLayout(height:Float,width:Float,fontScale:Float):Mini
 
 /** Static conceptual artwork. No model-specific vehicle, live values, or
  * connection/status inference are drawn. A decorative canvas adds no click target. */
-private enum class GuidedHeroArtKind { OEM, NETWORK, SCAN }
+internal enum class GuidedHeroArtKind { OEM, NETWORK, SCAN }
 
 @Composable
 private fun GuidedHeroArt(kind:GuidedHeroArtKind,height:Dp,enabled:Boolean=true){
@@ -249,7 +249,7 @@ private fun GuidedArrow(){
 }
 
 @Composable
-private fun GuidedModePanel(title:String,kind:GuidedHeroArtKind,layout:MiniGuidedHeroLayout,
+internal fun GuidedModePanel(title:String,kind:GuidedHeroArtKind,layout:MiniGuidedHeroLayout,
     enabled:Boolean,onClick:()->Unit){
     val scheme=MaterialTheme.colorScheme
     val shape=RoundedCornerShape(23.dp)
@@ -315,7 +315,7 @@ internal fun MiniGuidedChoiceRow(title:String,enabled:Boolean=true,selected:Bool
 
 @Composable
 internal fun MiniGuidedModesDialog(enabled:Boolean,close:()->Unit,choose:(MiniReadBranch)->Unit,obd:(()->Unit)?=null){
-    MiniFullscreenDialog("Диагностика",close,canClose=enabled){
+    MiniFullscreenDialog("Ручной поиск",close,canClose=enabled){
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().guidedAmbient(MaterialTheme.colorScheme.primary)){
             val layout=miniGuidedHeroLayout(maxHeight.value,maxWidth.value,LocalDensity.current.fontScale)
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=16.dp,vertical=12.dp),
@@ -328,7 +328,7 @@ internal fun MiniGuidedModesDialog(enabled:Boolean,close:()->Unit,choose:(MiniRe
                 }
                 if(obd!=null){
                     Spacer(Modifier.height(layout.gap.dp))
-                    MiniGuidedChoiceRow("OBD · ошибки двигателя по CAN",enabled,onClick=obd)
+                    MiniGuidedChoiceRow("OBD · ISO 15765-4 · ошибки двигателя",enabled,onClick=obd)
                 }
             }
         }

@@ -1,0 +1,73 @@
+package ru.traksos.minidiagnostic
+
+import org.junit.Assert.*
+import org.junit.Test
+
+class MiniDriverPlanTest {
+    private fun truck(make:String,model:String,year:Int)=MiniSelectedRead.truck(
+        VehicleKind.TRUCK,TruckCandidate(make,listOf(model)),model,year,null)!!
+
+    @Test fun noManualAccessFromSubscriptionAlone(){
+        assertFalse(MiniMasterAccess.permits(false,true,true,100,101))
+        assertFalse(MiniMasterAccess.permits(true,false,true,100,101))
+        assertFalse(MiniMasterAccess.permits(true,true,false,100,101))
+        assertFalse(MiniMasterAccess.permits(true,true,true,100,100))
+        assertFalse(MiniMasterAccess.permits(true,true,true,0,100))
+        assertTrue(MiniMasterAccess.permits(true,true,true,100,101))
+    }
+
+    @Test fun readOnlyQueueStopsOnUncertainSessionOrCancellation(){
+        val ok=MiniBenchResult(MiniBenchOutcome.SPP_CONNECTED,"")
+        assertTrue(MiniDriverPlan.canContinue(ok))
+        assertFalse(MiniDriverPlan.canContinue(ok.copy(transportIssue=true)))
+        assertFalse(MiniDriverPlan.canContinue(ok.copy(journalIssue=true)))
+        assertFalse(MiniDriverPlan.canContinue(ok.copy(outcome=MiniBenchOutcome.CANCELLED)))
+        val refused=ok.copy(outcome=MiniBenchOutcome.FAILED)
+        assertFalse(MiniDriverPlan.canContinue(refused))
+        assertTrue(MiniDriverPlan.canContinue(refused.copy(addressedCleanRefusal=true)))
+        assertFalse(MiniDriverPlan.canContinue(refused.copy(addressedCleanRefusal=true,journalIssue=true)))
+    }
+
+    @Test fun addressedAndObdAreDistinctAndNoSystemCanWidenItsScope(){
+        val v=truck("Mercedes-Benz","Actros MP3",2013)
+        val p=requireNotNull(MiniDriverPlan.forTruck(v))
+        assertTrue(p.current())
+        assertNull(MiniDriverPlan.forTruck(v.forSystem(TruckSystem.BRAKES)))
+        assertTrue(p.primary.any{it is MiniDriverStep.Address})
+        assertEquals(v.addressedProfiles().filter{it.canReadList},p.primary.filterIsInstance<MiniDriverStep.Address>().map{it.profile})
+        assertEquals(p.primary,p.steps(false))
+        assertEquals(MiniDriverStep.Engine(MiniObdVehicle.ACTROS),p.steps(true).last())
+        assertFalse(p.copy(primary=emptyList()).current())
+        assertNull(MiniDriverPlan.forTruck(truck("Unknown","Unlisted",2013)))
+    }
+
+    @Test fun separateLNGConnectionsAreNeverInferredForDiesels(){
+        val model="J7 · LNG CA6SM4-53E61 · J1939 CAN2"
+        val p=requireNotNull(MiniDriverPlan.forTruck(truck("FAW",model,2023)))
+        assertEquals(listOf(MiniDriverStep.Engine(MiniObdVehicle.FAW_J7)),p.steps(false))
+        assertTrue(p.extra.single() is MiniDriverStep.Network)
+        assertTrue(p.additionalCheck.isNotBlank())
+        assertNull(MiniObdVehicle.offer(truck("FAW",model,2022)))
+        assertNull(MiniObdVehicle.offer(truck("FAW","J7 diesel",2023)))
+    }
+
+    @Test fun sameSeriesIsNotAnAddressAndUnlistedEngineDoesNotAddChoices(){
+        val m=TruckCandidate("Scania",listOf("R","R 300","R 710"))
+        val group=MiniVehicleSeriesCatalog.groups(m.maker,m.families).first{"R" in it.exactModels}
+        val selected=MiniDriverPlan.candidates(m,group,2011)
+        assertTrue(selected.size<=1)
+        assertTrue(MiniDriverPlan.candidates(m,group.copy(exactModels=listOf("absent")),2011).isEmpty())
+        val s=MiniDriverPlan.forTruck(truck("Scania","G",2012))
+        assertTrue(s?.primary?.contains(MiniDriverStep.Scania)==true)
+        assertFalse(s!!.steps(true).any{it is MiniDriverStep.Network})
+    }
+
+    @Test fun trailerReaderDoesNotExpandIntoTruckOrWrongSupplier(){
+        for(wabco in listOf(true,false)){
+            val p=MiniDriverPlan.trailer(wabco)
+            assertTrue(p.current())
+            assertNull(p.truck)
+            assertEquals(listOf(MiniDriverStep.Trailer(wabco)),p.steps(true))
+        }
+    }
+}

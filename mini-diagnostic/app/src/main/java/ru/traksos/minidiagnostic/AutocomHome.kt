@@ -955,6 +955,19 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     }
     var branchCatalog by remember { mutableStateOf<MiniReadBranch?>(null) }
     val truck=MiniSelectedRead.truck(kind,maker,family,readYear,null)
+    val driver=remember{MiniDriverSearch()}
+    var masterWindow by remember { mutableStateOf<MiniPrivateHistory.ManualWindow?>(null) }
+    fun manualAllowed()=accountLinked && !miniAccountOpen && masterWindow?.valid(context)==true
+    LaunchedEffect(foreground,accountLinked,miniAccountOpen){
+        if(!accountLinked || miniAccountOpen)masterWindow=null
+        if(foreground && accountLinked && !miniAccountOpen)while(true){
+            masterWindow=withContext(Dispatchers.IO){
+                runCatching{MiniPrivateHistory.checkManual(context.applicationContext)}.getOrNull()
+            }
+            delay(240_000L)
+        }
+    }
+    val manualAccess=manualAllowed()
     LaunchedEffect(guidedPage,truck,readBranch){
         if(!advanced && ((guidedPage !in listOf(MiniGuidedPage.MODE,MiniGuidedPage.DETAILS) && readBranch==MiniReadBranch.AUTO) ||
             (guidedPage in listOf(MiniGuidedPage.REVIEW,MiniGuidedPage.MORE,MiniGuidedPage.BLOCKS,MiniGuidedPage.RESULT) && truck==null))){
@@ -976,6 +989,18 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }
         if(selectedAddress!=null)resultAdapter=selectedAddress
         if(adapterKind!=MiniAdapterKind.AUTOCOM){scan.routes=MiniReadModels.routes(truck);scan.preferred=null;scan.networkChoice=null;scan.retainAsPrevious("Показаны результаты предыдущего чтения.")}
+    }
+    LaunchedEffect(manualAccess,busy,foreground,tab,step){
+        if(!manualAccess && !busy && foreground){
+            advanced=false
+            if(driver.page==MiniSearchPage.MANUAL)driver.page=MiniSearchPage.HOME
+            guidedPendingRead=null;guidedPage=MiniGuidedPage.MODE;guidedResume=false
+            genericOpen=false;genericConfirm=false;j1939PilotConfirm=false;branchCatalog=null
+            trailerAdapterDraft=null;genericAdapterDraft=null;trailerReviewAction=null
+            scan.networkChoice=null;obdScreen.close()
+            if(tab==MiniMobileTab.DIAGNOSTICS && step !in listOf(MiniMobileStep.ADAPTER,MiniMobileStep.VEHICLE))
+                step=MiniMobileStep.VEHICLE
+        }
     }
     var activeOnly by remember(scan){mutableStateOf(false)}
     // A delayed callback can only populate its own foreground session.
@@ -1158,7 +1183,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         reconnect=MiniReconnectPolicy()
         val failed=reason=="BLUETOOTH_UNAVAILABLE" || reason=="FAILED"
         val stoppingScan=if(lastGenericRead)genericScan else scan
-        val diagnostic=lastMode in listOf("obdCan","j1939bench","j1939pilot","mp3snapshot","scaniaS6","knorrTebs","wabcoTebs")
+        val diagnostic=lastMode in listOf("driver","obdCan","j1939bench","j1939pilot","mp3snapshot","scaniaS6","knorrTebs","wabcoTebs")
         val detail=if(diagnostic)"Диагностическая проверка прервана; завершение сеанса ЭБУ не подтверждено. Автоматического повтора нет." else "Проверка прервана."
         // Flush observed OEM replies while this scan and its callback still own
         // the screen, before deciding whether to restore a previous reading.
@@ -1179,6 +1204,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             (if(diagnostic&&close.socketClosed)" На неподвижном автомобиле отсоедините адаптер." else "")+
             (if(!close.safeToContinue)"\n"+close.note() else "")
         status = cancelledReport
+        if(lastMode=="driver"){driver.stop(cancelledReport);lastReport=cancelledReport;return}
         if(!lastGenericRead && lastMode=="j1939pilot")
             scan.selectedView=scan.selectedView?.merge(emptyList(),transportIssue=true)
         if(lastGenericRead){
@@ -1205,6 +1231,33 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             (if(close.safeToContinue)"" else "\n"+close.note())
         lastReport=status
         return close.safeToContinue
+    }
+    fun beginDriver(plan:MiniDriverPlan,extra:Boolean){
+        val device=selected ?: return
+        if(!genericAdapterReady() || lastVehicleSaving || scan.running || manualPicker || adapterPicker ||
+            usbProbeOpen || advanced || tab!=MiniMobileTab.DIAGNOSTICS || step!=MiniMobileStep.VEHICLE ||
+            driver.page!=MiniSearchPage.REVIEW || driver.running || driver.selected!=plan || !plan.current())return
+        if((sppOpened || MiniSppSessionOwner.state.value.phase==MiniSppPhase.CONNECTED) && !disconnectLink()){
+            driver.notice="Предыдущее подключение не закрыто. Запросы не отправлены."
+            return
+        }
+        ownerAction("START_DRIVER_SEARCH")
+        lastMode="driver";lastGenericRead=false;busy=true;sppOpened=false
+        reconnect=MiniReconnectPolicy();benchState=benchState.begin()
+        batchPrefix="";lastReport="";lastSelectedLiveSession=null
+        val token=benchState.epoch
+        driver.start(plan,extra,probe,device,valid={
+            foreground && busy && lastMode=="driver" && selected==device && benchState.epoch==token &&
+                adapterKind==MiniAdapterKind.AUTOCOM && selectedAdapterReady() &&
+                currentHealth()==MiniBluetoothHealth.READY && !journalExporting &&
+                tab==MiniMobileTab.DIAGNOSTICS && step==MiniMobileStep.VEHICLE
+        },update={status=it},done={reply->
+            if(benchState.epoch==token){
+                benchState=benchState.complete(token,MiniAdapterKind.AUTOCOM,reply)
+                busy=false;status=driver.notice;journalRevision++
+                lastReport=plan.title+"\n"+driver.notice+"\n"+driver.reports.joinToString("\n"){it.second}
+            }
+        })
     }
     fun logUnsent(vehicle:MiniSelectedRead,reason:String,explanation:String,target:AddressedFaultProfile?=null,
         attemptBranch:MiniReadBranch=readBranch){
@@ -1249,6 +1302,13 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }
     }
     fun runProbe(mode: String, extra:ExtraSnapshot?=null, onlySelected:Boolean=false, mp:Mp3Operation?=null, pilotRoutes: Set<CdpJ1939Route> = setOf(CdpJ1939Route.CAN_6_14_250), includeStored: Boolean = false, includeParameters: Boolean = false, seriesRead: CdpJ1939ParameterRead? = null, selection: MiniSelectedRead? = null, selectionEvents: List<String> = emptyList(), batch: MiniAddressedBatch? = null, scaniaTarget:String?=null, genericRead:Boolean=false, btBench:CdpBtBenchProfile?=null, obd:MiniObdVehicle?=null) {
+        if(mode !in setOf("link","identity","metadata") && !manualAllowed()){
+            if(!busy){
+                status="Ручной поиск доступен только мастерам."
+                if(scan.running){scan.restorePreviousIfNoResponse();scan.running=false;scan.notice=status}
+            }
+            return
+        }
         if (busy || journalExporting || journalClearConfirm || manualPicker || adapterPicker || usbProbeOpen){
             if(scan.running && selection!=null && !journalExporting)logUnsent(selection,"WORKSPACE_BUSY",
                 "Чтение не началось. Завершите предыдущую операцию.",(mp as? Mp3Operation.Faults)?.profile,
@@ -1768,6 +1828,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     fun startMachine(vehicle:MiniSelectedRead,target:AddressedFaultProfile?=null,checkOnly:Boolean=false,hd:MiniHdRequest?=null,
                      ninePin:MiniNinePinRead?=null,vehicleVerified:Boolean=false,cableVerified:Boolean=false,repeatRow:MiniScanBlock?=null){
         if(busy || journalExporting || parameterRecording || journalClearConfirm || advanced)return
+        if(!manualAllowed())return
         val plan=if(repeatRow!=null){
             if(vehicle!=truck || vehicle.system!=null || (readBranch!=MiniReadBranch.NETWORK && vehicle.addressedProfiles().isNotEmpty()) ||
                 target!=null || checkOnly || hd!=null || ninePin!=null || scan.running || repeatRow.id!=scan.focus)return
@@ -2371,6 +2432,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }
         Text("Подключение адаптера не означает связь с ЭБУ.",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        val historyAndSettings:@Composable ()->Unit={
         if(tab==MiniMobileTab.HISTORY){
         Text("История",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
         Card(Modifier.fillMaxWidth()){
@@ -2448,8 +2510,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }
         MiniSettingsAction("Технический раздел",
             if(advanced)"Вернуть простое чтение" else "Показать дополнительные инструменты в диагностике",
-            settingsEnabled){
-                advanced=!advanced
+            settingsEnabled && manualAccess){
+                if(manualAllowed())advanced=!advanced
                 scan.focus=null
 
                 if(!advanced && kind==VehicleKind.TRUCK && step in listOf(MiniMobileStep.FUNCTIONS,MiniMobileStep.DETAIL))step=MiniMobileStep.SYSTEM
@@ -2499,6 +2561,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }
         MiniSettingsAction("О разработчике","Реквизиты и информация о приложении",settingsEnabled){developerOpen=true}
         }
+        }
+        historyAndSettings()
         if(tab==MiniMobileTab.DIAGNOSTICS && adapterKind==MiniAdapterKind.AUTOCOM &&
             step in listOf(MiniMobileStep.ADAPTER, MiniMobileStep.VEHICLE, MiniMobileStep.SYSTEM)){
             val knownAdapter = selectedAdapterReady()
@@ -2786,7 +2850,15 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 val navigationReady=!busy&&!scan.running&&!journalExporting&&!parameterRecording&&!lastVehicleSaving&&!journalClearConfirm&&request==null&&guidedPendingRead==null
                 val exactResult=truck!=null && truck==lastSelectedRead && lastReadAlias==vehicleAlias.trim() &&
                     lastReadBranch==readBranch && !lastGenericRead
-                if(obdScreen.visible){
+                if(driver.page!=MiniSearchPage.MANUAL || !manualAccess){
+                    MiniSearchDialog(driver,manualAccess,navigationReady && foreground,scanReady,selectedAddress,exit={
+                        val destination=guidedReturnTab
+                        guidedReturnTab=null;step=MiniMobileStep.ADAPTER
+                        if(destination!=null)tab=destination
+                    },connect={
+                        if(navigationReady){guidedReturnFromAdapter=true;step=MiniMobileStep.ADAPTER}
+                    },cancel={cancelProbe()},begin={plan,extra->beginDriver(plan,extra)})
+                }else if(obdScreen.visible){
                     MiniObdCanDialog(obdScreen,navigationReady && foreground,scanReady,selectedAddress,
                         busy && lastMode=="obdCan",connect={
                             obdScreen.close()
@@ -2805,11 +2877,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     busy&&lastMode in setOf("knorrTebs","wabcoTebs"),status,
                     lastReport.takeIf{lastMode in setOf("knorrTebs","wabcoTebs")&&it.startsWith(trailerLabel(lastMode)+"\n")}.orEmpty(),selectedAddress,
                     busy&&!lastGenericRead,status,lastSelectedReport.takeIf{exactResult}.orEmpty(),
-                    close={
-                        val destination=guidedReturnTab
-                        guidedReturnTab=null;step=MiniMobileStep.ADAPTER
-                        if(destination!=null)tab=destination
-                    },back={previousStep()},
+                    close={driver.page=MiniSearchPage.HOME;guidedPage=MiniGuidedPage.MODE},back={previousStep()},
                     mode={choice->
                         if(navigationReady){
                             ownerAction("MODE_"+choice.name);readBranch=choice;guidedResume=false;guidedReadMessage="";guidedResultFromMore=false
@@ -3721,7 +3789,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
       if(!keyboardVisible)MiniMobileNav(tab,!busy && !parameterRecording && !journalExporting){next->
           ownerAction("TAB_"+next.name)
           if(miniGuidedDirectEntry(tab,next,step,advanced)){
-              if(!guidedReturnFromAdapter){guidedReturnTab=tab;guidedPage=MiniGuidedPage.MODE;guidedResume=false}
+              if(!guidedReturnFromAdapter){driver.page=MiniSearchPage.HOME;guidedReturnTab=tab;guidedPage=MiniGuidedPage.MODE;guidedResume=false}
               step=MiniMobileStep.VEHICLE
           }
           tab=next
