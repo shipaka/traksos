@@ -392,7 +392,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                     report(btBench.title+" · проверка связи с блоком")
                     if(paired){
                         require(btBench==CdpBtBenchProfile.VOLVO_FH4_ENGINE)
-                        return CdpFieldRead.paired({cmd,ms->ask(cmd,ms)}){session.event(it)}
+                        return CdpFieldRead.paired(report,{cmd,ms->ask(cmd,ms)}){session.event(it)}
                     }
                     return CdpFieldRead.run(btBench,fieldRead,{cmd,ms->ask(cmd,ms)}){session.event(it)}
                 }
@@ -1399,7 +1399,10 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 }
             },
             progress = { message ->
-                if (busy && benchState.epoch == token) status = (batch?.progressLabel()?.plus("\n") ?: "")+readLabel + message
+                if (busy && benchState.epoch == token) {
+                    status = (batch?.progressLabel()?.plus("\n") ?: "")+readLabel + message
+                    if(CdpFieldRead.pairEvent in selectionEvents)btBenchReport=status
+                }
             }) { reply ->
             val next = benchState.complete(token, MiniAdapterKind.AUTOCOM, reply)
             if (next != benchState) {

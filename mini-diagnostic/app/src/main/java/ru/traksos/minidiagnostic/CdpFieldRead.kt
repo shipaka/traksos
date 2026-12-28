@@ -28,14 +28,15 @@ internal object CdpFieldRead {
         if(bytes.all{it==0 || it==255})return null
         return bytes.joinToString(" "){it.toString(16).uppercase().padStart(2,'0')}
     }
-    fun paired(ask:(String,Long)->String,event:(String)->Unit):MiniBenchResult {
-        return pair { p->run(p,true,ask,event) }
+    fun paired(progress:(String)->Unit,ask:(String,Long)->String,event:(String)->Unit):MiniBenchResult {
+        return pair(progress) { p->run(p,true,ask,event) }
     }
-    internal fun pair(read:(CdpBtBenchProfile)->MiniBenchResult):MiniBenchResult {
+    internal fun pair(progress:(String)->Unit={},read:(CdpBtBenchProfile)->MiniBenchResult):MiniBenchResult {
         val first=read(CdpBtBenchProfile.VOLVO_FH4_ENGINE)
         val head="Двигатель · "+first.message
         if(first.outcome !in setOf(MiniBenchOutcome.SPP_CONNECTED,MiniBenchOutcome.SPP_NO_ECU_DATA) || first.transportIssue)
             return first.copy(message=head+"\nEBS не запрашивался.")
+        progress(head+"\nПроверяем EBS…")
         val second=read(CdpBtBenchProfile.VOLVO_FH4_EBS)
         val result=if(second.outcome==MiniBenchOutcome.SPP_NO_ECU_DATA)first.outcome else second.outcome
         return second.copy(outcome=result,message=head+"\nEBS · "+second.message)
