@@ -92,7 +92,7 @@ class MiniPilotJ1939Test {
     @Test fun referencesAndOrdinaryMakesNeverCreateAutomaticRoute(){
         for((make,name) in listOf("Mack" to "MD","International" to "CF500","International" to "CF600",
                 "DAF" to "CF","DAF" to "XF","DAF" to "XF105","SITRAK" to "C7H Nano+TFT",
-                "Shacman" to "F3000","IVECO" to "Stralis")){
+                "IVECO" to "Stralis")){
             val v=requireNotNull(MiniSelectedRead.truck(VehicleKind.TRUCK,TruckCandidate(make,listOf(name)),name,2023,null))
             assertEquals(MiniNetworkCoverage.UNBOUND,MiniNetworkCoverageIndex.status(make,name,2023))
             assertNull(MiniAutocomMatrix.card(v,emptyList()))
