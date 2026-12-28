@@ -248,8 +248,10 @@ internal fun miniDriverFault(row:MiniScanBlock,index:Int,demo:Boolean=false):Min
             MiniLocalCodes.variants(spn,fmi,row.networkSystem) else null
         if(variants==null)generic else generic.copy(plain=generic.plain+"\n"+variants)
     }
+    val isuzu=MiniIsuzu4HK1.fromBlock(row.title,heading)
     val description=when{
         demo -> raw.lines().getOrNull(1) ?: "Учебная запись"
+        isuzu!=null -> isuzu
         matched!=null -> matched.first
         sae!=null -> listOf(sae.title,sae.meaning,sae.plain).distinct().joinToString("\n")
         else -> "Для этого блока пока нет точной расшифровки."
