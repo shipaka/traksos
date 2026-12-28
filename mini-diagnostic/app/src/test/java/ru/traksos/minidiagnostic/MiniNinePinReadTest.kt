@@ -208,10 +208,12 @@ class MiniNinePinReadTest {
             blocks=ok.blocks,transportIssue=true)).isEmpty())
         assertTrue(v.forSystem(TruckSystem.ENGINE).networkSuggestion(routes,events,ok).isEmpty())
     }
-    @Test fun ural53622UsesTheSameConfirmedNetworkInBothPickers(){
+    @Test fun uralEquipmentUsesTheSameConfirmedNetworkInBothPickers(){
         val lines=listOf(CdpJ1939Route.CAN_6_14_250,CdpJ1939Route.CAN_6_14_500)
         val catalog=TruckCatalog.candidates.single{it.maker=="Урал"}
-        for(model in listOf("5557","44202","43206")){
+        for((model,engine) in mapOf("5557" to "ЯМЗ-53622-10","44202" to "ЯМЗ-53622-10",
+            "43206" to "ЯМЗ-53622-10","55571" to "ЯМЗ-53642-10",
+            "5557 Next" to "ЯМЗ-53623-10","44202 Next" to "ЯМЗ-53613-10")){
             assertTrue(model in catalog.families)
             assertFalse(MiniAdditionalJ1939.ural(truck("Урал",model,2015)))
             for(year in listOf(2016,2020,2026)){
@@ -219,8 +221,8 @@ class MiniNinePinReadTest {
                 assertFalse(MiniAdditionalJ1939.ural(v.forSystem(TruckSystem.ENGINE)))
                 assertEquals(MiniNetworkCoverage.CONFIRM,MiniNetworkCoverageIndex.status(v.make,model,year))
                 val selected=requireNotNull(MiniSelectedSae.offer(v))
-                assertTrue(selected.note.contains("ЯМЗ-53622-10"))
-                assertTrue(selected.note.contains("$model-"))
+                assertTrue(selected.note.contains(engine))
+                assertTrue(selected.note.contains(model.substringBefore(" ")+"-"))
                 assertEquals(lines,selected.routes)
                 assertEquals(lines,MiniNinePinRead.availableLines(v,false))
                 assertFalse(selected.allows(lines,false,false))
@@ -237,7 +239,7 @@ class MiniNinePinReadTest {
                 for(line in lines){
                     assertTrue(selected.allows(listOf(line),true,true))
                     val choice=requireNotNull(MiniNinePinRead.once(v,false,line))
-                    assertTrue(choice.vehicleCheck.contains("ЯМЗ-53622-10"))
+                    assertTrue(choice.vehicleCheck.contains(engine))
                     assertNull(choice.consume(v,true,false,true,false))
                 }
             }
