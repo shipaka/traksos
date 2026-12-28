@@ -78,7 +78,7 @@ internal object MiniPilotJ1939 {
         make=="DAF" && model in setOf("CF","CF65","CF75","CF85","CF 65","CF 75","CF 85","XF","XF105","XF 105") ->
             "Справка A100: год и сеть диагностики не подтверждены"
         make=="SITRAK" && model in setOf("C7H","C9H","C7H Nano+TFT") -> "Справка: сеть диагностики не подтверждена"
-        make=="Shacman" && model=="F3000" -> "Справка ISM: требуется точная скорость и кабель"
+        make=="Shacman" && model=="F3000" -> "Cummins ISM · уточните выход переходника и скорость"
         make=="IVECO" && model in setOf("Stralis","Trakker") -> "Справка: SAE J1939 диагностика не подтверждена"
         else -> null
     }
