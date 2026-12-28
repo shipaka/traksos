@@ -16,6 +16,9 @@ class MiniJ1939CivilReferenceTest {
         assertFalse(note("M3000S").contains("1.35/1.34"))
         assertTrue(note("X5000").contains("C-CAN 250"))
         assertTrue(note("X6000").contains("J1939-73"))
+        assertTrue(note("X6000").contains("12/13 отсутствует в Mini"))
+        assertTrue(note("M3000").contains("1.35 — CAN H, 1.34 — CAN L"))
+        assertFalse(note("H3000").contains("1.35"))
     }
 
     @Test fun ordinaryCatalogNewCivilModelsVisibleButNoAutomaticRead(){
