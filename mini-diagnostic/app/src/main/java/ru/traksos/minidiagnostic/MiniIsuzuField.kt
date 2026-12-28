@@ -3,7 +3,6 @@ package ru.traksos.minidiagnostic
 /** A field attempt without a made-up model or a year. No guessed OEM address,
  * speed, pin switch, proprietary request or network fallback. */
 internal object MiniIsuzuField {
-    const val title="Isuzu · Без модели и года"
     const val check="Для прямого 16-контактного кабеля. По схеме машины проверьте питание и поддержку OBD по CAN на 6/14. Mini проверит протокол и прочитает общие ошибки двигателя и выбросов."
     const val warning="У NQR75 с колодкой B-79 контакты 6, 14 и 16 не задействованы. Этот режим для неё не подходит. Если назначение разъёма неизвестно, не подключайте адаптер."
     const val reportHelp="Сохраните результат даже при отказе. Настройки → Скачать журнал. В ZIP войдут команды и ответы адаптера."
@@ -41,26 +40,26 @@ internal object MiniIsuzuField {
     fun snapshot(mask:List<Int>,storedCount:Int,query:(String)->List<Int>?,
                  event:(String)->Unit,line:(String)->Unit) {
         if(supports(mask,1)){
-            event("ISUZU_OBD_CHECK_REQUEST")
+            event("FIELD_OBD_CHECK_REQUEST")
             val state=monitor(query("*608 02 01 01"))
             if(state==null){
-                event("ISUZU_OBD_CHECK_INVALID")
+                event("FIELD_OBD_CHECK_INVALID")
                 line("Статус CHECK не получен. Дополнительный опрос остановлен.")
                 return
             }
             val (on,count)=state
-            event("ISUZU_OBD_CHECK_"+(if(on)"ON_" else "OFF_")+count)
+            event("FIELD_OBD_LAMP_"+(if(on)"ON_" else "OFF_")+count)
             line("CHECK по данным ЭБУ · "+(if(on)"включён" else "выключен")+
                 "\nСчётчик ошибок ЭБУ · "+count)
             if(storedCount!=count){
-                event("ISUZU_OBD_COUNT_MISMATCH")
+                event("FIELD_OBD_COUNT_MISMATCH")
                 line("Счётчик и список расходятся. Сохраните журнал для сверки.")
             }
         }
         if(supports(mask,0x0c)){
-            event("ISUZU_OBD_RPM_REQUEST")
+            event("FIELD_OBD_RPM_REQUEST")
             val speed=rpm(query("*608 02 01 0C"))
-            event(if(speed==null)"ISUZU_OBD_RPM_INVALID" else "ISUZU_OBD_RPM_OK")
+            event(if(speed==null)"FIELD_OBD_RPM_INVALID" else "FIELD_OBD_RPM_VALUE_"+speed.replace(',','_'))
             line(if(speed==null)"Обороты не получены." else "Обороты двигателя · "+speed+" об/мин")
         }
     }

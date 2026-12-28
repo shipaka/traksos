@@ -4,7 +4,7 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class MiniIsuzuFieldTest {
-    private val engine=MiniDriverStep.Engine(MiniObdVehicle.ISUZU_AUTO)
+    private val engine=MiniDriverStep.Engine(MiniObdVehicle.FIELD_AUTO)
     private fun truck(model:String,year:Int,make:String="Isuzu")=requireNotNull(
         MiniSelectedRead.truck(VehicleKind.TRUCK,TruckCandidate(make,listOf(model)),model,year,null))
     private val sent=mutableListOf<String>()
@@ -31,10 +31,10 @@ class MiniIsuzuFieldTest {
     }
 
     @Test fun noVehicleGuessOrSilentFallback(){
-        val p=MiniDriverPlan.isuzu()
+        val p=MiniDriverPlan.field(MiniFieldKind.ELF)
         assertTrue(p.current())
         assertNull(p.truck)
-        assertTrue("Isuzu" in p.title && "без модели" in p.title.lowercase())
+        assertEquals("Isuzu · ELF · N-серия",p.title)
         assertTrue("6/14" in p.requirement)
         assertTrue("B-79" in MiniIsuzuField.warning)
         assertEquals(listOf(engine),p.steps(false))
@@ -43,13 +43,13 @@ class MiniIsuzuFieldTest {
         assertFalse(p.copy(requirement="").current())
         assertFalse(p.copy(primary=listOf(MiniDriverStep.Engine(MiniObdVehicle.OTHER))).current())
         assertFalse(p.copy(truck=truck("NQR",2021)).current())
-        assertTrue("OBD614_ISUZU_AUTO" in engine.profile.events())
+        assertTrue("OBD614_FIELD_AUTO" in engine.profile.events())
         assertThrows(IllegalArgumentException::class.java){
             MiniObdCan.run(engine.profile,false,{_,_->throw AssertionError()},{},{})
         }
     }
 
-    @Test fun exactBranchesKeepLinkCheckAndRequireSeparateObdConfirmation(){
+    @Test fun exactBranchesUseOneApprovalForAutomaticQueue(){
         val groups=miniDriverIndex.entries.single{it.key.maker=="Isuzu"}.value
         for((model,year,profile) in listOf(
                 Triple("F series",2016,CdpBtBenchProfile.ISUZU_F_ENGINE),
@@ -57,9 +57,9 @@ class MiniIsuzuFieldTest {
             val v=truck(model,year)
             val p=groups.flatMap{it.plans[year].orEmpty()}.single{it.truck==v}
             val link=MiniDriverStep.Field(profile)
-            assertEquals(listOf(link),p.steps(false))
+            assertEquals(listOf(engine,link),p.steps(false))
             assertEquals(listOf(engine,link),p.steps(true))
-            assertTrue("6/14" in p.additionalCheck && p.current())
+            assertTrue("6/14" in p.requirement && p.current() && p.extra.isEmpty())
             assertNull(MiniIsuzuField.fieldProfile(truck(model,year+1)))
             assertNull(MiniIsuzuField.fieldProfile(v.forSystem(TruckSystem.BRAKES)))
             assertNull(MiniIsuzuField.fieldProfile(truck(model,year,"Other")))
@@ -76,9 +76,9 @@ class MiniIsuzuFieldTest {
         assertTrue(r.message,listOf("P0650","U1140","Сохранённые · 9","Ожидающие · 6",
             "CHECK по данным ЭБУ · включён","Счётчик ошибок ЭБУ · 9","0 об/мин").all{it in r.message})
         assertEquals(trace.keys.toList(),sent)
-        assertTrue("ISUZU_OBD_PID_MASK_D83A0011" in events)
+        assertTrue("FIELD_OBD_PID_MASK_D83A0011" in events)
         assertTrue(events.all{it.matches(Regex("[A-Z0-9_]{1,64}"))})
-        assertFalse("ISUZU_OBD_COUNT_MISMATCH" in events)
+        assertFalse("FIELD_OBD_COUNT_MISMATCH" in events)
     }
 
     @Test fun allFourChannelsNeedTheirOwnHandshake(){
@@ -95,7 +95,7 @@ class MiniIsuzuFieldTest {
         }
         for(rx in listOf("*01 41 00 00 00 00 00","*02 41 00 D8 3A 00 11","*FF")){
             val r=replay("*608 02 01 00" to rx)
-            assertTrue("ISUZU_OBD_PID00_INVALID" in events)
+            assertTrue("FIELD_OBD_PID00_INVALID" in events)
             assertFalse("*608 01 03" in sent)
             assertTrue("Ошибки не прочитаны" in r.message)
         }

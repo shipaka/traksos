@@ -45,6 +45,7 @@ internal class MiniSupportJournal(private val context:Context) {
             text("README.txt","TrakSOS Mini Diagnostic support export\nAPK versionCode: "+BuildConfig.VERSION_CODE+
                 "\nLocal observations and offline imports only; not verified ECU readings.\n"+
                 "Autocom RX/TX may contain identifiers; review before sharing. No account credentials or location exported.\n"+
+                "vehicle-attempts.csv groups completed field sessions by automatic attempt ID. One attempt may span two sessions. Blank is unknown, not zero.\n"+
                 "adapter-routes.csv lists observed attempts and replies only. Requested pairs and SAE J1962 standard pairs are not measured pins. S6_LIST counts records, not active faults.\n"+
                 "autocom-events.csv contains a shareable relative timeline without raw payloads or free-form detail. The entire ZIP is not anonymized.\n"+
                 "Owner trace contains screen/context changes and named diagnostic/navigation actions with wall and monotonic time; not keyboard text or every tap; bounded to 512 KiB.\n"+
@@ -53,6 +54,7 @@ internal class MiniSupportJournal(private val context:Context) {
                 "Reports, gaps and parameters reflect retained local records and their storage limits.\n")
             entry("autocom.txt"){wire.exportCompletedTo(zip)}
             text("autocom-statistics.csv",wire.statistics().csv())
+            entry("vehicle-attempts.csv"){MiniFieldVisit.write(zip,wire.readingFiles().asReversed())}
             entry("adapter-routes.csv"){MiniRouteEvidence.write(zip,wire.readingFiles().asReversed())}
             entry("autocom-events.csv"){MiniSafeWireTimeline.write(zip,wire.readingFiles().asReversed())}
             entry("scania-dtc-redecoded.csv"){MiniScaniaHistoryExport.write(zip,wire.readingFiles().asReversed())}

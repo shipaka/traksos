@@ -63,6 +63,7 @@ internal fun MiniSearchDialog(search:MiniDriverSearch,master:Boolean,available:B
 internal class DriverPickerState{
     var maker by mutableStateOf<TruckCandidate?>(null)
     var family by mutableStateOf<DriverFamily?>(null)
+    var model by mutableStateOf<MiniFieldKind?>(null)
     var year by mutableStateOf<Int?>(null)
 }
 
@@ -102,14 +103,16 @@ private fun MiniDriverPicker(search:MiniDriverSearch){
     val picker=search.picker
     val make=picker.maker
     val series=picker.family
+    val model=picker.model
     val year=picker.year
-    var query by remember(make,series,year){mutableStateOf("")}
+    var query by remember(make,series,year,model){mutableStateOf("")}
     val index by produceState<Map<TruckCandidate,List<DriverFamily>>?>(null){
         value=withContext(Dispatchers.Default){miniDriverIndex}
     }
     val families=make?.let{index?.get(it)}
     fun back(){
         when{
+            model!=null->picker.model=null
             year!=null->{picker.year=null;if(series?.plans?.size==1)picker.family=null}
             series!=null->picker.family=null
             make!=null->picker.maker=null
@@ -122,35 +125,42 @@ private fun MiniDriverPicker(search:MiniDriverSearch){
     }
     val title=when{
         make==null->"Выберите марку"
+        model!=null->model.model+" · исполнение"
         series==null->make.maker+" · модель"
         year==null->series.group.title+" · год выпуска"
         else->"Выберите исполнение"
     }
     MiniFullscreenDialog(title,{back()},showConnection=false){
         Column(Modifier.weight(1f).fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-            if(series==null)OutlinedTextField(query,{query=it.take(60)},modifier=Modifier.fillMaxWidth(),
+            if(series==null && model==null)OutlinedTextField(query,{query=it.take(60)},modifier=Modifier.fillMaxWidth(),
                 singleLine=true,label={Text(if(make==null)"Поиск марки" else "Поиск модели")})
-            val brands=index?.keys.orEmpty()
+            val brands=MiniFieldKind.brands(index?.keys.orEmpty())
             LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)){
                 when{
                     index==null->item{LinearProgressIndicator(Modifier.fillMaxWidth())}
                     make==null->{
-                        val visible=brands.filter{miniMakeTerms(it.maker).contains(query.trim(),true)}
+                        val visible=brands.filter{MiniFieldKind.matchBrand(it.maker,query)}
                         if(visible.isEmpty())item{Text("Нет подходящей марки")}
                         items(visible,key={it.maker}){item->MiniGuidedChoiceRow(item.maker){picker.maker=item}}
                     }
-                    series==null->{
-                        val visible=families?.filter{MiniVehicleSeriesCatalog.matches(it.group,query)}
-                        if(make.maker=="Isuzu"){
-                            item(key="ISUZU_WITHOUT_YEAR"){
-                                MiniGuidedChoiceRow("Модель или год неизвестны"){
-                                    search.select(MiniDriverPlan.isuzu())
-                                }
-                            }
-                            item(key="ISUZU_DLC_NOTE"){
-                                Text(MiniIsuzuField.warning,style=MaterialTheme.typography.bodySmall)
+                    model!=null->{
+                        items(model.choices(families.orEmpty()),key={it.first}){choice->
+                            MiniGuidedChoiceRow(choice.first){search.select(choice.second)}
+                        }
+                    }
+                    MiniFieldKind.models(make.maker).isNotEmpty()->{
+                        val models=MiniFieldKind.models(make.maker).filter{it.matches(query)}
+                        if(models.isEmpty())item{Text("Подходящих моделей нет. Попробуйте другое название.")}
+                        items(models,key={it.name}){row->
+                            MiniGuidedChoiceRow(row.model){
+                                val options=row.choices(families.orEmpty())
+                                if(options.size==1)search.select(options.single().second)
+                                else picker.model=row
                             }
                         }
+                    }
+                    series==null->{
+                        val visible=families?.filter{MiniVehicleSeriesCatalog.matches(it.group,query)}
                         if(visible==null)item{LinearProgressIndicator(Modifier.fillMaxWidth())}
                         else if(visible.isEmpty())item{Text("Подходящих моделей нет. Попробуйте другое название.")}
                         else items(visible,key={it.group.id}){row->
@@ -180,30 +190,40 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
     var extra by remember(plan,available,ready,adapterKey){mutableStateOf(false)}
     var showSetup by remember(plan){mutableStateOf(false)}
     val v=plan.truck
+    val visit=search.attempt
+    val number=visit?.let{"Опрос "+it.id+" · "}.orEmpty()
+    val exact=v?.let{MiniIsuzuField.fieldProfile(it)}!=null
     if(search.showResult && v!=null){
         val blocks=search.rows.takeIf{it.isNotEmpty()}?.let{MiniBlockSnapshot(it,previous=false,notice=search.notice)}
         val report=search.reports.joinToString("\n\n"){it.first+"\n"+it.second}
-        MiniGuidedResultDialog(v,MiniReadBranch.AUTO,search.running,search.notice,search.notice+"\n"+report,
+        MiniGuidedResultDialog(v,MiniReadBranch.AUTO,search.running,number+search.notice,number+search.notice+"\n"+report,
             {search.showResult=false},cancel,blocks){
+            if(visit!=null && !search.running){
+                Text(MiniIsuzuField.reportHelp,style=MaterialTheme.typography.bodySmall)
+                OutlinedButton(onClick={search.nextVehicle()},enabled=available){Text("Следующая машина")}
+            }
             if(blocks!=null)search.reports.filter{it.first=="Двигатель и выбросы"}.forEach{WorkshopReport(it.second)}
         }
         return
     }
     MiniScrollableDialog("Автоматический поиск",{
-        search.page=if(v==null && !plan.isuzuWithoutYear)MiniSearchPage.TRAILER else MiniSearchPage.TRUCK
+        search.page=if(v==null && plan.fieldKind==null)MiniSearchPage.TRAILER else MiniSearchPage.TRUCK
     },canClose=!search.running,showConnection=false){
         val photo=remember(plan){miniSeriesPhoto(plan.title)}
         if(photo!=null)MiniSeriesImage(photo,Modifier.fillMaxWidth().height(128.dp))
         Text(plan.title,style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
-        if(search.notice.isNotBlank())Text(search.notice)
+        if(search.notice.isNotBlank())Text(number+search.notice)
         if(v==null)search.reports.forEach{WorkshopReport(it.second)}
-        if(plan.isuzuWithoutYear){
-            if(search.showResult && !search.running)
-                Text(MiniIsuzuField.reportHelp,style=MaterialTheme.typography.bodyMedium)
-            if(!search.running){
-                if(!ready || adapterKey==null)Text(plan.requirement,style=MaterialTheme.typography.bodyMedium)
-                Text(MiniIsuzuField.warning,style=MaterialTheme.typography.bodySmall)
+        if(!search.running){
+            if(visit!=null && search.showResult){
+                Text(MiniIsuzuField.reportHelp,style=MaterialTheme.typography.bodySmall)
+                OutlinedButton(onClick={search.nextVehicle()},enabled=available,modifier=Modifier.fillMaxWidth()){
+                    Text("Следующая машина")
+                }
             }
+            if((plan.fieldKind!=null || exact) && (!ready || adapterKey==null))
+                Text(plan.requirement,style=MaterialTheme.typography.bodyMedium)
+            plan.fieldKind?.let{Text(it.warning,style=MaterialTheme.typography.bodySmall)}
         }
         if(search.running){
             LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -216,10 +236,6 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                     Text(application.equipment,style=MaterialTheme.typography.bodyMedium)
                     Text("Пробное чтение общих ошибок двигателя. Сначала сверьте исполнение по документам машины.",
                         style=MaterialTheme.typography.bodySmall)
-                }
-                if(v!=null && MiniIsuzuField.fieldProfile(v)!=null){
-                    Text(plan.requirement)
-                    Text(plan.additionalCheck,style=MaterialTheme.typography.bodySmall)
                 }
                 Button(onClick=connect,enabled=available,modifier=Modifier.fillMaxWidth()){Text("Подключить адаптер")}
             }else{
@@ -234,17 +250,14 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                 }
                 Row(verticalAlignment=Alignment.CenterVertically){
                     Checkbox(confirmed,{confirmed=it},enabled=available)
-                    Text(if(plan.isuzuWithoutYear || (v?.make=="Isuzu" && extra))
+                    Text(if(plan.fieldKind!=null || exact)
                         "По схеме проверил OBD CAN на 6/14, питание и прямой кабель. Разрешаю автопоиск."
                         else "Проверил исполнение, разъём, питание и кабель по схеме")
                 }
                 Button(onClick={if(confirmed && available){confirmed=false;begin(plan,extra)}},
                     enabled=confirmed && available,modifier=Modifier.fillMaxWidth().heightIn(min=56.dp)){
                     Text(if(plan.primary.singleOrNull()==MiniDriverStep.Trailer(true))"Проверить связь"
-                        else if(plan.isuzuWithoutYear)"Читать двигатель"
-                        else if(v==null)"Читать прицеп"
-                        else if(v.make=="Isuzu" && !extra && plan.primary.singleOrNull() is MiniDriverStep.Field)
-                            "Проверить связь" else "Читать машину")
+                        else if(v==null && plan.fieldKind==null)"Читать прицеп" else "Читать машину")
                 }
                 if(count>1 || extra){
                     TextButton(onClick={showSetup=!showSetup}){Text("Какие блоки проверим")}

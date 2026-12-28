@@ -17,15 +17,30 @@ internal class MiniDriverSearch {
         private set
     var rows by mutableStateOf<List<MiniScanBlock>>(emptyList())
         private set
+    var attempt by mutableStateOf<MiniFieldVisit?>(null)
+        private set
     private var epoch=0L
     fun select(plan:MiniDriverPlan){
         if(running)return
         showResult=false
         selected=plan
+        attempt=null
         reports=emptyList()
         rows=emptyList()
         notice=""
         page=MiniSearchPage.REVIEW
+    }
+    fun nextVehicle(){
+        if(running)return
+        epoch++
+        selected=null
+        attempt=null
+        notice=""
+        reports=emptyList()
+        rows=emptyList()
+        showResult=false
+        picker=DriverPickerState()
+        page=MiniSearchPage.TRUCK
     }
     fun stop(note:String){
         epoch++
@@ -47,6 +62,8 @@ internal class MiniDriverSearch {
     fun start(plan:MiniDriverPlan,extra:Boolean,probe:SppProbe,device:BluetoothDevice,
               valid:()->Boolean,update:(String)->Unit,done:(MiniBenchResult)->Unit){
         require(!running && page==MiniSearchPage.REVIEW && selected==plan && plan.current())
+        val visit=MiniFieldVisit.start(plan)
+        attempt=visit
         val steps=plan.steps(extra)
         val token=++epoch
         running=true
@@ -94,7 +111,7 @@ internal class MiniDriverSearch {
                 trailerRead=trailer!=null,wabco=trailer?.wabco==true,
                 mp3=addressed?.let{Mp3Operation.Faults(it,verifyRefusalIdle=true)},
                 btBench=field,obd=obd,j1939Pilot=net!=null,pilotRoutes=routes.toSet(),
-                includeStored=net!=null,vehicleSelection=vehicle?.label ?: plan.title,
+                includeStored=net!=null,vehicleSelection=visit?.journalLabel(plan.title) ?: vehicle?.label ?: plan.title,
                 selectionEvents=events,
                 progress={text->if(token==epoch)update(prefix+"\n"+text)},
                 onOemRow={block,_->if(token==epoch)merge(listOf(block))},
@@ -111,7 +128,7 @@ internal class MiniDriverSearch {
                             reply.journalIssue -> "Опрос остановлен. Ошибка записи журнала. Проверьте уже полученные ответы на экране."
                             !safe -> "Опрос остановлен. Проверьте результаты ниже."
                             !anyResponse && rows.none{it.responded} &&
-                                steps.any{it==MiniDriverStep.Engine(MiniObdVehicle.ISUZU_AUTO)} ->
+                                steps.any{it==MiniDriverStep.Engine(MiniObdVehicle.FIELD_AUTO)} ->
                                 "Полный список ошибок не получен. Проверьте ответы ниже."
                             !anyResponse && rows.none{it.responded} -> "Связь с блоками не подтверждена. Ошибки не прочитаны."
                             else -> "Опрос завершён · "+reports.size+" из "+steps.size+". Проверьте результаты ниже."

@@ -26,7 +26,7 @@ internal enum class MiniObdVehicle(val title:String,val check:String,val expecte
     JUMPER_13("Citroën Jumper · 2013","2.2 HDi 115 л.с., Euro 5, 2013. Схема без сажевого фильтра. При наличии фильтра сверьте распиновку по отдельной документации.","29-500"),
     SPRINTER_906("Mercedes-Benz Sprinter · W906","Только 318 CDI 3.0 184 л.с. (2006, 2008), 515 CDI 150 л.с. (2007) или 316 CDI 2.1 160 л.с. по таблице (2010). Исключена старая колодка на 14 контактов.","11-500"),
     TRANSIT("Ford Transit · TDCi","Дизель 2.2 TDCi 85 л.с. (2007–2008), 130 (2007), 115 (2008), 140 (2009, 2012) или 2.4 TDCi 140 (2007–2008). Исключён Transit Connect.","11-500"),
-    ISUZU_AUTO("Isuzu · OBD двигателя",MiniIsuzuField.check+" "+MiniIsuzuField.warning),
+    FIELD_AUTO("Двигатель · автоматический поиск",MiniIsuzuField.check),
     ISUZU("Isuzu 4HK1 · B31","Мексика, 4HK1 Euro V по схеме 2020, B31. Схема подтверждает CAN. Отдельно сверьте поддержку OBD по ISO 15765-4."),
     OTHER("Другой грузовик с OBD CAN","Только при явном подтверждении OBD по ISO 15765-4 на этой колодке. Одной пары CAN недостаточно.");
 
@@ -132,7 +132,7 @@ internal object MiniObdCan {
         var closed=false
         var lost=false
         var completeFrame=true
-        val isuzu=vehicle==MiniObdVehicle.ISUZU_AUTO || vehicle==MiniObdVehicle.ISUZU
+        val snapshotEnabled=vehicle==MiniObdVehicle.FIELD_AUTO || vehicle==MiniObdVehicle.ISUZU
         var stage="запуск OBD"
         fun query(command:String,timeout:Long=6000L):String {
             completeFrame=false
@@ -161,15 +161,15 @@ internal object MiniObdCan {
             val supported=bytes(query("*608 02 01 00"))
             if(supported==null || supported.size!=7 || supported[1]!=0x41 || supported[2]!=0 ||
                 supported.drop(3).all{it==0}){
-                if(isuzu)event("ISUZU_OBD_PID00_INVALID")
+                if(snapshotEnabled)event("FIELD_OBD_PID00_INVALID")
                 lines.add("Нет подтверждения стандартного OBD от ЭБУ. Списки не запрашивались.")
                 return
             }
             event("OBD614_PID00_OK")
-            if(isuzu){
+            if(snapshotEnabled){
                 val pids=(1..32).filter{MiniIsuzuField.supports(supported,it)}
                 lines.add("Двигатель ответил по OBD. В первой группе поддержано параметров · "+pids.size)
-                event("ISUZU_OBD_PID_MASK_"+supported.drop(3).joinToString(""){it.toString(16).padStart(2,'0').uppercase()})
+                event("FIELD_OBD_PID_MASK_"+supported.drop(3).joinToString(""){it.toString(16).padStart(2,'0').uppercase()})
             }
             stage="сохранённые ошибки"
             val first=codes(query("*608 01 03"),3)
@@ -184,7 +184,7 @@ internal object MiniObdCan {
             pending=second
             lines.add(render("Ожидающие",second))
             event("OBD614_PENDING_"+second.size)
-            if(isuzu){
+            if(snapshotEnabled){
                 progress(lines.joinToString("\n"))
                 MiniIsuzuField.snapshot(supported,first.size,{cmd->
                     stage=if(cmd.endsWith("01 01"))"статус CHECK" else "обороты двигателя"
@@ -197,7 +197,7 @@ internal object MiniObdCan {
         }catch(e:Exception){
             if(e is InterruptedException)Thread.currentThread().interrupt()
             lost=true
-            if(isuzu)lines.add("Не завершён этап «"+stage+"».")
+            if(snapshotEnabled)lines.add("Не завершён этап «"+stage+"».")
             lines.add("Обмен прерван. Сохранены только полученные ответы.")
         }finally{
             // A late reply must never be treated as confirmation of close.
