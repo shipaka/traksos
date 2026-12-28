@@ -265,6 +265,7 @@ internal object MiniLocalCodes {
                 bendix(spn,fmi)?.let{add("Bendix EC-60 Advanced (SD-13-4869) · "+it)}
             }
             if(system==null || system==TruckSystem.ENGINE){
+                MiniMaxxForce7.pair(spn,fmi)?.let{add(MiniMaxxForce7.scope+" · DTC "+it.code+" · "+it.label)}
                 MiniMaxxForce2010.find(spn,fmi)?.let{add(MiniMaxxForce2010.scope+" · "+it)}
             }
         }
@@ -285,6 +286,7 @@ internal object MiniLocalCodes {
                 example
             ).joinToString("\n")
         }
+        MiniMaxxForce7.manual(q.value)?.let{return it}
         MiniEatonShift.byCode(q.value)?.let{return it}
         MiniEndurant.byCode(q.value)?.let{return it}
         val match=Regex("""(?:SCANIA\s+)?(EMS|COO|ICL|BMS|CUV|ECAS|ACC)\s+([0-9]{1,5})""")
