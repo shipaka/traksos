@@ -2377,7 +2377,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                          }else if(selected!=null && bluetoothHealth==MiniBluetoothHealth.READY && allowed()){
                             if(selectedAdapterReady()){
             if(advanced){
-                                OutlinedButton(onClick={kind=VehicleKind.TRUCK;step=MiniMobileStep.VEHICLE},enabled=!busy&&!journalExporting&&!parameterRecording,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Вручную · марка, модель и год")}
+                                OutlinedButton(onClick={kind=VehicleKind.TRUCK;step=MiniMobileStep.VEHICLE},enabled=!busy&&!journalExporting&&!parameterRecording,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Выбрать машину")}
                                 OutlinedButton(onClick={kwpVehicleSearchOpen=true},enabled=!journalExporting&&!parameterRecording,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Подбор протокола по марке · K-Line / KWP (справочно)")}
             }
                             }
@@ -2509,7 +2509,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             if(cableSetup)MiniCableSettings(truck,scan){cableSetup=false}
         }
         MiniSettingsAction("Технический раздел",
-            if(advanced)"Вернуть простое чтение" else "Показать дополнительные инструменты в диагностике",
+            if(!manualAccess)"Доступен мастерам" else if(advanced)"Вернуть простое чтение" else "Показать дополнительные инструменты в диагностике",
             settingsEnabled && manualAccess){
                 if(manualAllowed())advanced=!advanced
                 scan.focus=null

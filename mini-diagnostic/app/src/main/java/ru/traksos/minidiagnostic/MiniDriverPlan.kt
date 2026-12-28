@@ -17,7 +17,10 @@ internal sealed class MiniDriverStep(val title:String){
 internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRead?,
     val primary:List<MiniDriverStep>,val extra:List<MiniDriverStep>,
     val requirement:String,val additionalCheck:String){
-    val title get()=truck?.let { it.make+" · "+it.model.substringBefore(" · ")+" · "+it.year } ?: primary.first().title
+    val modelLabel get()=truck?.model.orEmpty().replace(" · J1939 CAN2","")
+        .replace(" · штатный OBD J1939 напрямую"," · штатный разъём")
+        .replace(" · OBD13 напрямую"," · штатный 16-контактный разъём")
+    val title get()=truck?.let { it.make+" · "+modelLabel+" · "+it.year } ?: primary.first().title
     fun steps(confirmed:Boolean)=if(confirmed)primary+extra else primary
     fun current():Boolean = truck?.let{forTruck(it)==this} ?: (primary.singleOrNull() as? MiniDriverStep.Trailer)?.let{trailer(it.wabco)==this}==true
     companion object {

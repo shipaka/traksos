@@ -32,13 +32,18 @@ internal fun MiniSearchDialog(search:MiniDriverSearch,master:Boolean,available:B
                     GuidedModePanel("Ручной поиск",GuidedHeroArtKind.NETWORK,layout,available && master){
                         if(master)search.page=MiniSearchPage.MANUAL
                     }
-                    if(!master)Text("Доступен мастерам после проверки учётной записи",
+                    if(!master)Text(if(BuildConfig.MINI_API_URL.isBlank())
+                        "Только для мастеров. В этой сборке нет подключения к серверу для проверки роли."
+                        else "Только для мастеров. Для проверки роли нужны вход в кабинет и интернет.",
                         style=MaterialTheme.typography.bodySmall,modifier=Modifier.padding(top=8.dp))
                 }
             }
         }
         MiniSearchPage.KIND->MiniScrollableDialog("Автоматический поиск",{search.page=MiniSearchPage.HOME},showConnection=false){
-            MiniGuidedChoiceRow("Грузовик",available){search.page=MiniSearchPage.TRUCK}
+            MiniGuidedChoiceRow("Грузовик",available){
+                search.picker=DriverPickerState()
+                search.page=MiniSearchPage.TRUCK
+            }
             MiniGuidedChoiceRow("Прицеп / полуприцеп",available){search.page=MiniSearchPage.TRAILER}
         }
         MiniSearchPage.TRAILER->MiniScrollableDialog("Система прицепа",{search.page=MiniSearchPage.KIND},showConnection=false){
@@ -55,9 +60,15 @@ internal fun MiniSearchDialog(search:MiniDriverSearch,master:Boolean,available:B
     }
 }
 
-private data class DriverFamily(val group:MiniVehicleSeries,val plans:Map<Int,List<MiniDriverPlan>>)
+internal class DriverPickerState{
+    var maker by mutableStateOf<TruckCandidate?>(null)
+    var family by mutableStateOf<DriverFamily?>(null)
+    var year by mutableStateOf<Int?>(null)
+}
 
-private fun driverFamilies(make:TruckCandidate):List<DriverFamily> =
+internal data class DriverFamily(val group:MiniVehicleSeries,val plans:Map<Int,List<MiniDriverPlan>>)
+
+internal fun driverFamilies(make:TruckCandidate):List<DriverFamily> =
     MiniVehicleSeriesCatalog.groups(make.maker,make.families).mapNotNull{group->
         val candidates=group.exactModels.filter{model->
             miniCatalogModelAvailable(MiniReadBranch.OEM,make.maker,model) ||
@@ -74,29 +85,38 @@ private fun driverFamilies(make:TruckCandidate):List<DriverFamily> =
         if(plans.isEmpty())null else DriverFamily(chosen,plans)
     }
 
+/** Filter by executable plans off the UI thread, not just by catalogue presence. */
+internal val miniDriverIndex by lazy {
+    MiniTruckPicker.candidates.mapNotNull{item->
+        if(item.maker in setOf("Mack","Volvo","Mercedes-Benz","FAW") ||
+            miniCatalogMakeAvailable(MiniReadBranch.OEM,item) || miniCatalogMakeAvailable(MiniReadBranch.NETWORK,item))
+            driverFamilies(item).takeIf{it.isNotEmpty()}?.let{item to it}
+        else null
+    }.toMap()
+}
+
 @Composable
 private fun MiniDriverPicker(search:MiniDriverSearch){
-    var maker by remember{mutableStateOf<TruckCandidate?>(null)}
-    var family by remember{mutableStateOf<DriverFamily?>(null)}
-    var year by remember{mutableStateOf<Int?>(null)}
-    val make=maker
-    val series=family
+    val picker=search.picker
+    val make=picker.maker
+    val series=picker.family
+    val year=picker.year
     var query by remember(make,series,year){mutableStateOf("")}
-    val families by produceState<List<DriverFamily>?>(null,make){
-        value=null
-        if(make!=null)value=withContext(Dispatchers.Default){driverFamilies(make)}
+    val index by produceState<Map<TruckCandidate,List<DriverFamily>>?>(null){
+        value=withContext(Dispatchers.Default){miniDriverIndex}
     }
+    val families=make?.let{index?.get(it)}
     fun back(){
         when{
-            year!=null->{year=null;if(series?.plans?.size==1)family=null}
-            series!=null->family=null
-            make!=null->maker=null
+            year!=null->{picker.year=null;if(series?.plans?.size==1)picker.family=null}
+            series!=null->picker.family=null
+            make!=null->picker.maker=null
             else->search.page=MiniSearchPage.KIND
         }
     }
     fun selectYear(group:DriverFamily,y:Int){
         val options=group.plans.getValue(y)
-        if(options.size==1)search.select(options.single()) else year=y
+        if(options.size==1)search.select(options.single()) else picker.year=y
     }
     val title=when{
         make==null->"Выберите марку"
@@ -108,27 +128,23 @@ private fun MiniDriverPicker(search:MiniDriverSearch){
         Column(Modifier.weight(1f).fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
             if(series==null)OutlinedTextField(query,{query=it.take(60)},modifier=Modifier.fillMaxWidth(),
                 singleLine=true,label={Text(if(make==null)"Поиск марки" else "Поиск модели")})
-            val brands=remember{
-                MiniTruckPicker.candidates.filter{item->
-                    item.maker in setOf("Mack","Volvo","Mercedes-Benz","FAW") ||
-                        miniCatalogMakeAvailable(MiniReadBranch.OEM,item) || miniCatalogMakeAvailable(MiniReadBranch.NETWORK,item)
-                }
-            }
+            val brands=index?.keys.orEmpty()
             LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)){
                 when{
+                    index==null->item{LinearProgressIndicator(Modifier.fillMaxWidth())}
                     make==null->{
                         val visible=brands.filter{miniMakeTerms(it.maker).contains(query.trim(),true)}
                         if(visible.isEmpty())item{Text("Нет подходящей марки")}
-                        items(visible,key={it.maker}){item->MiniGuidedChoiceRow(item.maker){maker=item}}
+                        items(visible,key={it.maker}){item->MiniGuidedChoiceRow(item.maker){picker.maker=item}}
                     }
                     series==null->{
                         val visible=families?.filter{MiniVehicleSeriesCatalog.matches(it.group,query)}
                         if(visible==null)item{LinearProgressIndicator(Modifier.fillMaxWidth())}
-                        else if(visible.isEmpty())item{Text("Для этой модели пока нет однозначного подключения. Обратитесь к мастеру.")}
+                        else if(visible.isEmpty())item{Text("Подходящих моделей нет. Попробуйте другое название.")}
                         else items(visible,key={it.group.id}){row->
                             val only=row.plans.keys.singleOrNull()
                             MiniGuidedChoiceRow(row.group.title+(only?.let{" · "+it} ?: "")){
-                                family=row
+                                if(only==null || row.plans.getValue(only).size>1)picker.family=row
                                 if(only!=null)selectYear(row,only)
                             }
                         }
@@ -136,11 +152,8 @@ private fun MiniDriverPicker(search:MiniDriverSearch){
                     year==null->items(series.plans.keys.toList()){y->
                         MiniGuidedChoiceRow(y.toString()){selectYear(series,y)}
                     }
-                    else->items(series.plans[year ?: -1].orEmpty()){plan->
-                        val v=requireNotNull(plan.truck)
-                        val label=v.model.replace(" · J1939 CAN2","").replace(" · штатный OBD J1939 напрямую"," · штатный разъём")
-                            .replace(" · OBD13 напрямую"," · штатный 16-контактный разъём")
-                        MiniGuidedChoiceRow(label){search.select(plan)}
+                    else->items(series.plans[year].orEmpty()){plan->
+                        MiniGuidedChoiceRow(plan.modelLabel){search.select(plan)}
                     }
                 }
             }
@@ -186,20 +199,20 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                 if(plan.extra.isNotEmpty()){
                     Row(verticalAlignment=Alignment.CenterVertically){
                         Checkbox(extra,{extra=it;confirmed=false},enabled=available)
-                        Text("Подтверждаю совместимость дополнительного подключения")
+                        Text(if(plan.extra.first() is MiniDriverStep.Engine)"Проверить также ошибки двигателя" else "Проверить также вторую сеть машины")
                     }
                     Text(plan.additionalCheck,style=MaterialTheme.typography.bodySmall)
                 }
                 Row(verticalAlignment=Alignment.CenterVertically){
                     Checkbox(confirmed,{confirmed=it},enabled=available)
-                    Text("Машина, разъём, питание и кабель соответствуют описанию")
+                    Text("Проверил исполнение, разъём, питание и кабель по схеме")
                 }
                 Button(onClick={if(confirmed && available){confirmed=false;begin(plan,extra)}},
                     enabled=confirmed && available,modifier=Modifier.fillMaxWidth().heightIn(min=56.dp)){
                     Text(if(plan.primary.singleOrNull()==MiniDriverStep.Trailer(true))"Проверить связь"
                         else if(v==null)"Читать прицеп" else "Читать машину")
                 }
-                if(count>1){
+                if(count>1 || extra){
                     TextButton(onClick={showSetup=!showSetup}){Text("Какие блоки проверим")}
                     if(showSetup)Text(plan.steps(extra).joinToString("\n"){it.title})
                 }

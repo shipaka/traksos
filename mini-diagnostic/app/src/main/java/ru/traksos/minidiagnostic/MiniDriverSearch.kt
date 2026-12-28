@@ -6,6 +6,7 @@ import androidx.compose.runtime.*
 internal enum class MiniSearchPage { HOME, KIND, TRUCK, TRAILER, REVIEW, MANUAL }
 
 internal class MiniDriverSearch {
+    var picker=DriverPickerState()
     var page by mutableStateOf(MiniSearchPage.HOME)
     var selected by mutableStateOf<MiniDriverPlan?>(null)
     var showResult by mutableStateOf(false)
@@ -53,6 +54,7 @@ internal class MiniDriverSearch {
         reports=emptyList()
         rows=emptyList()
         val vehicle=plan.truck
+        var anyResponse=false
         fun end(result:MiniBenchResult,note:String){
             stop(note)
             done(result)
@@ -94,19 +96,21 @@ internal class MiniDriverSearch {
                 btBench=field,obd=obd,j1939Pilot=net!=null,pilotRoutes=routes.toSet(),
                 includeStored=net!=null,vehicleSelection=vehicle?.label ?: step.title,
                 selectionEvents=events,
-                progress={text->if(token==epoch){notice=prefix+"\n"+text;update(notice)}},
+                progress={text->if(token==epoch)update(prefix+"\n"+text)},
                 onOemRow={block,_->if(token==epoch)merge(listOf(block))},
                 onNetworkRows={items,_->if(token==epoch)merge(items)}
             ){reply->
                 if(token==epoch && running){
                     merge(reply.blocks)
                     reports=reports+(step.title to reply.message)
+                    if(reply.outcome==MiniBenchOutcome.SPP_CONNECTED || reply.blocks.any{it.responded})anyResponse=true
                     val safe=MiniDriverPlan.canContinue(reply)
                     if(safe && index+1<steps.size)advance(index+1)
                     else {
                         val note=when {
-                            !safe -> "Опрос остановлен. Сохранены полученные ответы."
-                            rows.none{it.complete} && repliesWithoutData(reply,steps) -> "Связь с блоками не подтверждена. Ошибки не прочитаны."
+                            reply.journalIssue -> "Опрос остановлен. Ошибка записи журнала. Проверьте уже полученные ответы на экране."
+                            !safe -> "Опрос остановлен. Проверьте результаты ниже."
+                            !anyResponse && rows.none{it.responded} -> "Связь с блоками не подтверждена. Ошибки не прочитаны."
                             else -> "Опрос завершён · "+reports.size+" из "+steps.size+". Проверьте результаты ниже."
                         }
                         end(reply,note)
@@ -116,6 +120,4 @@ internal class MiniDriverSearch {
         }
         advance(0)
     }
-    private fun repliesWithoutData(reply:MiniBenchResult,steps:List<MiniDriverStep>)=
-        steps.size==1 && reply.outcome==MiniBenchOutcome.SPP_NO_ECU_DATA
 }

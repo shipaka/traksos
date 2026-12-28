@@ -62,6 +62,31 @@ class MiniDriverPlanTest {
         assertFalse(s!!.steps(true).any{it is MiniDriverStep.Network})
     }
 
+    @Test fun everyDisplayedMakeHasARealPlanAndEveryVariantChangesTheCheck(){
+        val index=miniDriverIndex
+        assertTrue(index.keys.any{it.maker=="Scania"})
+        assertTrue(index.keys.any{it.maker=="Mercedes-Benz"})
+        for((make,groups) in index){
+            assertTrue(groups.isNotEmpty())
+            for(group in groups){
+                assertTrue(group.plans.isNotEmpty())
+                for((year,options) in group.plans){
+                    assertTrue(options.isNotEmpty())
+                    assertEquals(options.size,options.distinctBy{listOf(it.primary,it.extra,it.requirement,it.additionalCheck)}.size)
+                    for(p in options){
+                        assertTrue(p.current())
+                        assertTrue(p.primary.isNotEmpty())
+                        assertEquals(make.maker,p.truck?.make)
+                        assertEquals(year,p.truck?.year)
+                        assertTrue(requireNotNull(p.truck).model in group.group.exactModels)
+                        assertEquals(p.additionalCheck.isNotBlank(),p.extra.isNotEmpty())
+                    }
+                }
+            }
+        }
+        println("DRIVER_CATALOG "+index.entries.joinToString { it.key.maker+"="+it.value.size })
+    }
+
     @Test fun trailerReaderDoesNotExpandIntoTruckOrWrongSupplier(){
         for(wabco in listOf(true,false)){
             val p=MiniDriverPlan.trailer(wabco)
