@@ -32,8 +32,12 @@ internal fun BluetoothReadingHistory(journal:AutocomLocalJournal,revision:Long,e
     var sessionSearch by remember(revision){mutableStateOf("")}
     val sessionList=rememberLazyListState()
     var query by remember(file){mutableStateOf("")}
-    var error by remember(file){mutableStateOf(false)}
-    LaunchedEffect(revision,file){
+    var loadState by remember{mutableStateOf(MiniHistoryLoadState(revision,file?.path))}
+    val load=loadState.forTarget(revision,file?.path)
+    val error=load.error
+    fun retry(){loadState=load.retry()}
+    LaunchedEffect(revision,file,load.attempt){
+        loadState=load
         try{
             val target=file
             if(target==null && sessions!=null)return@LaunchedEffect
@@ -70,7 +74,7 @@ internal fun BluetoothReadingHistory(journal:AutocomLocalJournal,revision:Long,e
                 miniSavedReading(target.readText())
             }
         }catch(e:CancellationException){throw e}
-        catch(e:Exception){error=true}
+        catch(e:Exception){if(loadState==load)loadState=load.failed()}
     }
     var detail by remember(file){mutableStateOf(false)}
     if(detail && file!=null){ArchiveSignalsDialog(file){detail=false};return}
@@ -122,7 +126,10 @@ internal fun BluetoothReadingHistory(journal:AutocomLocalJournal,revision:Long,e
             Column(Modifier.fillMaxWidth().weight(1f).imePadding().padding(horizontal=16.dp,vertical=8.dp),
                 verticalArrangement=Arrangement.spacedBy(10.dp)){
                 when{
-                    error -> Text("Не удалось открыть журнал.")
+                    error -> {
+                        Text("Не удалось открыть журнал.")
+                        OutlinedButton(onClick={retry()},modifier=Modifier.fillMaxWidth()){Text("Повторить")}
+                    }
                     list==null -> Text("Читаю журнал…")
                     list.isEmpty() -> Text("Нет сохранённых попыток диагностики")
                     else -> {
@@ -163,7 +170,10 @@ internal fun BluetoothReadingHistory(journal:AutocomLocalJournal,revision:Long,e
     fun back(){if(fullText)fullText=false else file=null}
     AlertDialog(onDismissRequest={back()},title={Text(if(fullText)"Полный отчёт" else "История Bluetooth")},text={
         Column{
-            if(error) Text("Запись недоступна")
+            if(error){
+                Text("Запись недоступна")
+                OutlinedButton(onClick={retry()},modifier=Modifier.fillMaxWidth()){Text("Повторить")}
+            }
             else{
                 Text(selectedLabel)
                 val data=rows
