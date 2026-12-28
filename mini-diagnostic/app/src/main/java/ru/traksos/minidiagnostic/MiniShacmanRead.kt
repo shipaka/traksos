@@ -14,8 +14,9 @@ internal object MiniShacmanRead {
             "F3000" -> MiniSelectedSae.Offer(CdpJ1939Route.entries.toList(),
                 "Только Cummins ISM China V, проверочный разъём двигателя J1939. Исключите J1708. Укажите один фактический выход переходника на CDP+ и подтверждённую скорость. 11/12 не равно 12/13."+check,"SHACMAN_ISM")
             // Single field report 2023. No inference from the telematics speed.
-            "X3000" -> if(v.year==2023)MiniSelectedSae.Offer(listOf(low,high),
-                "Только Weichai EDC17CV44 с подтверждённой диагностикой двигателя на 1/9 и отдельным изолированным переходником на 6/14 CDP+. Штатный прямой кабель не подходит. Скорость по схеме конкретного ЭБУ. Не меняйте проводку машины."+check,"SHACMAN_X3") else null
+            "X3000","SX32586V384","SX32586V385","SX33186V366" -> if(v.year==2023)MiniSelectedSae.Offer(listOf(low,high),
+                (if(v.model=="X3000")"Только Weichai " else "Только X3000 Weichai WP12.430E50, ")+
+                "Bosch EDC17CV44. Сверьте маркировку ЭБУ. Только подтверждённый J1939 двигателя на 1H/9L через отдельный изолированный переходник на 6H/14L CDP+. Прямой кабель для этой пары не подходит. Скорость по схеме ЭБУ, при неизвестной скорости или 1 Мбит/с отмените. Не меняйте проводку машины."+check,"SHACMAN_X3") else null
             // X5000 manual II pp.344-345. D_CAN via GW, not C_CAN.
             "X5000" -> MiniSelectedSae.Offer(listOf(high),
                 "Только исполнение с D_CAN через шлюз, 6H/14L, 500 кбит/с и прямым кабелем. Сеть шасси 250 сюда не относится. 12/13 не подключать как 11/12."+check,"SHACMAN_X5")

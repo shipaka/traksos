@@ -32,6 +32,25 @@ class MiniShacmanReadTest {
         assertFalse(offer("F3000").allows(listOf(b,third),true,false))
     }
 
+    @Test fun sxIndexDoesNotSubstituteForEngineOrCable(){
+        for(model in listOf("SX32586V384","SX32586V385","SX33186V366")){
+            val v=truck(model)
+            val candidate=requireNotNull(MiniConnectionCatalog.plan(v).sae)
+            assertTrue(candidate.note.contains("WP12.430E50"))
+            assertTrue(candidate.note.contains("EDC17CV44"))
+            assertEquals(listOf(a,b),candidate.routes)
+            assertTrue(candidate.automaticRoutes().isEmpty())
+            assertFalse(candidate.allows(listOf(a,b),true,false))
+            assertTrue(MiniConnectionCatalog.network(v))
+            assertFalse(MiniConnectionCatalog.oem(v))
+            assertNull(MiniShacmanRead.offer(truck(model,2024)))
+            assertTrue(MiniAutoRead.networkPlan(v,listOf(third),null) is MiniAutoRead.Blocked)
+        }
+        for(model in listOf("SX33186W366C","SX4256NV324","SX 331","SX 425")){
+            assertNull(MiniShacmanRead.offer(truck(model)))
+        }
+    }
+
     @Test fun directAndAdaptedAreSeparateSessions(){
         val x=offer("X6000")
         assertTrue(x.allows(listOf(b,t),true,false))
