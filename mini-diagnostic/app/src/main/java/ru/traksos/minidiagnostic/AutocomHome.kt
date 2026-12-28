@@ -1933,6 +1933,9 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     },showConnection=true) {
         var chooseGroup by remember { mutableStateOf(false) }
         val selectedOffer=if(genericConfirm)null else selectedRead?.let{MiniConnectionCatalog.plan(it).sae}
+        val sharedPin=genericConfirm && MiniGenericJ1939.sharedPin(confirmedRoutes)
+        var switchingVerified by remember(confirmedRoutes,genericConfirm){mutableStateOf(false)}
+        val cableReady=!sharedPin || switchingVerified
         val automaticLine=selectedOffer?.routes?.singleOrNull()
         var selectedVerified by remember(selectedRead,genericConfirm){mutableStateOf(false)}
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -1966,6 +1969,10 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     }
                 }
                 HorizontalDivider()
+                if(sharedPin){
+                    Text("У 3/11 и 11/12 общий контакт 11. Обычный пассивный переходник не разделяет эти сети. Если нужна смена кабеля, выполните отдельные сеансы. 12/13 не равно 11/12.",color=MaterialTheme.colorScheme.error)
+                    WorkshopCheck("Проверены питание, массы и схема изолированного переключения сетей для каждого шага без смены кабеля",switchingVerified){switchingVerified=it}
+                }
                 Text("2 · Что прочитать",style=MaterialTheme.typography.titleMedium,color=MaterialTheme.colorScheme.primary)
                 Text("Активные ошибки DM1 входят в каждый сеанс. Отсутствие ответа или сообщение только о состоянии ламп не означает ноль ошибок.")
                 WorkshopCheck("Ранее активные ошибки DM2",includeStoredPilot){includeStoredPilot=it}
@@ -2037,7 +2044,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 })
                 Text(listOfNotNull("DM1",if(includeStoredPilot)"DM2" else null,
                     if(includeParameterPilot) extraMode?.title ?: seriesChoice?.title ?: "Базовые параметры" else null).joinToString(" · "))
-                val genericRoutesAllowed=MiniGenericJ1939.permitsExtra(extraMode,selectedRead,false) &&
+                val genericRoutesAllowed=cableReady && MiniGenericJ1939.permitsExtra(extraMode,selectedRead,false) &&
                     MiniGenericJ1939.canStart(confirmedRoutes,seriesChoice!=null || extraMode!=null,selectedRead)
                 val genericAction=miniGenericStartAction(genericRoutesAllowed,genericAdapterReady(),genericDraftContext())
                 Button(modifier=Modifier.fillMaxWidth().heightIn(min=54.dp),enabled=if(genericConfirm)genericAction!=MiniGenericStartAction.BLOCKED else
@@ -2045,7 +2052,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     selectedOffer?.allows(confirmedRoutes,selectedVerified,seriesChoice!=null || extraMode!=null)==true,onClick = {
             if(genericConfirm){
                 val action=miniGenericStartAction(
-                    MiniGenericJ1939.permitsExtra(extraMode,selectedRead,false) &&
+                    cableReady && MiniGenericJ1939.permitsExtra(extraMode,selectedRead,false) &&
                         MiniGenericJ1939.canStart(confirmedRoutes,seriesChoice!=null || extraMode!=null,selectedRead),
                     genericAdapterReady(),genericDraftContext())
                 if(action==MiniGenericStartAction.BLOCKED)return@Button
