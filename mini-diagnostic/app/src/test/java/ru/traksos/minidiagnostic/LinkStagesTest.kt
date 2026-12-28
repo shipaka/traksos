@@ -24,7 +24,7 @@ class LinkStagesTest {
         assertTrue(LinkStages.rows(pending+"\n9000 RX "+hex("*!\r")).last().contains("получен отказ"))
     }
     @Test fun ninePrechecks(){
-        for(p in AddressedFaultProfile.entries){
+        for(p in AddressedFaultProfile.entries.filter{it.fieldRequest==null}){
             val plan=AddressedPrecheck.forProfile(p)
             val long=p in setOf(AddressedFaultProfile.GM,AddressedFaultProfile.INS,AddressedFaultProfile.EAPU,
                 AddressedFaultProfile.SUSPENSION,AddressedFaultProfile.FM)

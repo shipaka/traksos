@@ -84,6 +84,8 @@ internal fun MiniDriverAccordion(item:MiniBlockItem,vehicle:String,entries:List<
                             else if(entry.referenceOnly)Text("Возможное значение. Версия блока не подтверждена.",
                                 style=MaterialTheme.typography.bodySmall,color=caution)
                             SelectionContainer{Text(entry.description,style=MaterialTheme.typography.bodyLarge)}
+                            if(!demo && row.networkSystem!=null && row.activeResult!=null)
+                                MiniFleetIndex.network(entry.code)?.let{MiniFleetMatches(it)}
                             Text("Что делать",style=MaterialTheme.typography.titleSmall,fontWeight=FontWeight.Bold,color=scheme.primary)
                             Text(entry.action,style=MaterialTheme.typography.bodyLarge)
                             OutlinedButton(onClick={open(entry.index)},enabled=enabled,

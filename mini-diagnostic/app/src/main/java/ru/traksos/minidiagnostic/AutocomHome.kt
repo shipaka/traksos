@@ -951,7 +951,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         if(step==MiniMobileStep.VEHICLE&&guidedReturnFromAdapter)guidedReturnFromAdapter=false
     }
     var branchCatalog by remember { mutableStateOf<MiniReadBranch?>(null) }
-    val truck=MiniSelectedRead.truck(kind,maker,family,readYear,null)
+    val truck=MiniSelectedRead.truck(kind,maker,family,readYear,null)?.withActrosScan()
     LaunchedEffect(guidedPage,truck,readBranch){
         if(!advanced && ((guidedPage !in listOf(MiniGuidedPage.MODE,MiniGuidedPage.DETAILS) && readBranch==MiniReadBranch.AUTO) ||
             (guidedPage in listOf(MiniGuidedPage.REVIEW,MiniGuidedPage.MORE,MiniGuidedPage.BLOCKS,MiniGuidedPage.RESULT) && truck==null))){
@@ -3193,6 +3193,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }
             if(truck!=null && !advanced){
                 val direct=truck.addressedProfiles().count{it.canReadList}
+                if(direct==18) Text("Actros MP3 · 18 адресов. 11 дополнительных — пробное чтение. Защищённые процедуры не запускаются.")
                 val generic=!s6 && direct==0 && scan.routes.isEmpty() &&
                     !MiniNinePinRead.canSpecifyBus(truck,false) && MiniNinePinRead.offer(truck,false)==null && MiniVariantChoice.offer(truck,false)==null
                 val access=when {

@@ -74,7 +74,30 @@ def extract_plans(directory):
     profiles = read_profiles(directory/"CdpActrosMp3RecordedReply.java")
     by_name = {v["profile"]:(k,v) for k,v in profiles.items()}
     plans = {}
+    # Separate direct-only plans from the historical nine precheck plans.
+    # Check every literal against the 28 Dec USB scan, including the repeated
+    # BA termination used by that scan. Never derive a command from user input.
+    direct = "07 97 98 1A 9D A1 13 20 91 3D 32".split()
+    pending = set(direct)
     for line in rows(body+";"):
+        if line.startswith("ECU_"):
+            m = re.fullmatch(r'ECU_([0-9A-F]{2})\(AddressedVehicle\.ACTROS_MP3_2013,"[^"]+",'+CMD+','+CMD+r',CdpActrosMp3RecordedReply\.Profile\.([A-Z]+),'+CMD+r'\)[,;]', line)
+            if not m or m[1] not in pending:
+                raise ValueError("Unexpected direct list binding")
+            a, opening, closing, fmt, request = m.groups()
+            pending.remove(a)
+            step = "64B" if a == "A1" else "644"
+            expected = f"*{step}_07_81_{a}_F2_3E"
+            if a in ("91", "98", "32"):
+                expected = f"*644_07_80_{a}_F2_02_3E_01"
+            query = f"*608_84_{a}_F2_18_02_FF_FF"
+            if a in ("91", "32"):
+                query = f"*608_80_{a}_F2_04_18_02_FF_FF"
+            if a in ("07", "A1"):
+                query = f"*609_114_3_87_{a}_F2_A1_FF_FF_FF_FF_FF_FF"
+            if (opening, closing, fmt, request) != (expected, "*607_81_BA_F2_82", "MR" if a in ("07", "A1") else "GM", query):
+                raise ValueError("Direct list binding changed")
+            continue
         m = re.fullmatch(r'([A-Z]+)\(AddressedVehicle\.ACTROS_MP3_2013,"[^"]+",([^,]+),([^,]+),CdpActrosMp3RecordedReply\.Profile\.([A-Z]+)\)[,;]', line)
         if not m or m[1] != m[4] or m[1] in plans or m[1] not in by_name:
             raise ValueError("Profile binding changed")
@@ -82,7 +105,7 @@ def extract_plans(directory):
         request, profile = by_name[name]
         plans[name] = {"opening":resolve(opening, name,{}),"closing":resolve(closing,name,{}),
                        "request":request,"format":profile}
-    if set(plans) != PROFILE_NAMES or driver.count("val request get()=format.request") != 1:
+    if pending or set(plans) != PROFILE_NAMES or driver.count("val request get()=fieldRequest ?: format.request") != 1:
         raise ValueError("Addressed profile set/getter changed")
     pre = texts["AddressedPrecheck.kt"]
     if pre.count('val commands=listOf(opening)+List(copies){query}+listOf(closing,"*203","*203")') != 1:
@@ -91,6 +114,10 @@ def extract_plans(directory):
         raise ValueError("Precheck defaults changed")
     body = exactly(r"fun forProfile\(p:AddressedFaultProfile\):AddressedPrecheck=when\(p\)\{(.*?)\}", pre)
     clean = re.sub(r"\s+", "", body)
+    guard = ",".join("AddressedFaultProfile.ECU_"+a for a in direct)+'->error("Directlistonly")'
+    if not clean.startswith(guard):
+        raise ValueError("Direct plans must not use a precheck")
+    clean = clean[len(guard):]
     pattern = r"AddressedFaultProfile\.([A-Z]+)->AddressedPrecheck\(([^,]+),([^,]+),([^,)]+)(?:,(2|f186=true))?\)"
     matches = list(re.finditer(pattern, clean))
     if "".join(m[0] for m in matches) != clean or len(matches) != len(plans):

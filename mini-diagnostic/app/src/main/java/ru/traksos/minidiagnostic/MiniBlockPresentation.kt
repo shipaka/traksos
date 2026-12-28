@@ -154,6 +154,9 @@ private fun MiniScanBlock.scopedReference():String?{
 // Plain wording for the scoped Scania reference records. Only observations for the driver.
 // The original reference, applicability warnings and bytes remain in the technical disclosure.
 private fun miniDriverScania(scope:String,code:String):Pair<String,String>? {
+    MiniLocalCodes.scania(scope,code)?.let {
+        return it.meaning to "Сохраните код и название блока. Попросите мастера сверить номер ЭБУ и версию ПО."
+    }
     val light="На стоянке проверьте, какие огни включаются. Сообщите мастеру, с какой стороны есть проблема."
     val heat="Отметьте, меняются ли температура и обдув при обычной настройке климата. Передайте код мастеру."
     val brake="Проверьте предупреждения на панели. При нарушении торможения безопасно остановитесь и вызовите помощь. Передайте этот код специалисту по тормозам."
@@ -228,22 +231,31 @@ private fun miniDriverScania(scope:String,code:String):Pair<String,String>? {
 internal fun miniDriverFault(row:MiniScanBlock,index:Int,demo:Boolean=false):MiniDriverFault?{
     val raw=row.codes.getOrNull(index) ?: return null
     val scope=row.scopedReference()
-    val shown=miniOemCodeDisplay(raw,scope)
+    val actros=if(!demo && row.networkSystem==null && row.oemReference==null)
+        AddressedFaultProfile.entries.singleOrNull{it.name==row.id && it.screenName==row.title} else null
+    val mb=actros?.actrosText(raw)
+    val shown=if(mb==null)miniOemCodeDisplay(raw,scope) else raw.substringBefore('\n')+"\n"+mb+raw.removePrefix(raw.substringBefore('\n'))
     val heading=raw.substringBefore('\n')
     val ambiguous=MiniScaniaFaultReference.ambiguous(scope,raw)
     val number=Regex("Код ([0-9]{1,5})").matchEntire(heading)?.groupValues?.get(1)
     val matched=if(scope!=null && number!=null && shown!=raw &&
-        !shown.lines().contains("Расшифровка отсутствует"))miniDriverScania(scope,number) else null
+        !shown.lines().contains("Расшифровка отсутствует"))miniDriverScania(scope,number)
+            ?: scaniaCatalogDescription(scope,number)?.let{it to "Сверьте номер блока и версию ПО с источником в подробностях."}
+        else null
     val network=if(row.networkSystem!=null && row.activeResult!=null)
         Regex("""(Активная|Сохранённая) · SPN (\d{1,6}|не определён) / FMI (\d{1,2})""").matchEntire(heading) else null
     val sae=network?.groupValues?.let{v->
         val fmi=v[3].toIntOrNull()?.takeIf{it in 0..31} ?: return@let null
         val spn=v[2].toIntOrNull()
         if(spn!=null && spn !in 0..524287)return@let null
-        MiniFaultPresentation.j1939(spn,fmi,row.networkSystem,v[1])
+        val generic=MiniFaultPresentation.j1939(spn,fmi,row.networkSystem,v[1])
+        val variants=if(spn!=null && row.networkSystem!=null)
+            MiniLocalCodes.variants(spn,fmi,row.networkSystem) else null
+        if(variants==null)generic else generic.copy(plain=generic.plain+"\n"+variants)
     }
     val description=when{
         demo -> raw.lines().getOrNull(1) ?: "Учебная запись"
+        mb!=null -> mb
         matched!=null -> matched.first
         sae!=null -> listOf(sae.title,sae.meaning,sae.plain).distinct().joinToString("\n")
         else -> "Для этого блока пока нет точной расшифровки."
@@ -255,5 +267,15 @@ internal fun miniDriverFault(row:MiniScanBlock,index:Int,demo:Boolean=false):Min
         else -> "Сфотографируйте предупреждение на панели. Покажите мастеру код вместе с названием блока и попросите сверить версию блока."
     }
     return MiniDriverFault(row.id,index,sae?.code ?: heading,
-        sae?.status ?: "Активность неизвестна",description,action,matched!=null,ambiguous,shown)
+        sae?.status ?: "Активность неизвестна",description,action,matched!=null || mb!=null,ambiguous,shown)
+}
+
+private fun scaniaCatalogDescription(scope:String,code:String):String? {
+    val (family,prefix)=when(scope){
+        MiniScaniaFaultReference.cuv -> BulletinFamily.SCANIA_VIS_CUV_R13 to "VIS/CUV "
+        MiniScaniaFaultReference.ecas -> BulletinFamily.SCANIA_SMS_6_REF to "SMS "
+        MiniScaniaFaultReference.acc -> BulletinFamily.SCANIA_CCS_ACC_R11 to "CCS/ACC "
+        else -> return MiniScaniaFieldCandidates.find(scope,code)?.meaning
+    }
+    return TruckBulletinCatalog.lookup(family,prefix+code)?.description
 }

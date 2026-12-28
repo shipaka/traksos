@@ -112,7 +112,9 @@ internal object MiniSppArchive {
                 selected?.let { profile ->
                     if(!profile.canReadList && !(precheck && checkOnly))bad=true
                     val fifth=chunks.asSequence().filter{it.tx}.drop(4).firstOrNull()
-                    if(fifth!=null){
+                    if(profile.fieldRequest!=null){
+                        if(precheck || checkOnly)bad=true
+                    }else if(fifth!=null){
                         val probe=AddressedPrecheck.forProfile(profile).query+"\r"
                         if(precheck!=(String(fifth.bytes,Charsets.US_ASCII)==probe))bad=true
                     }

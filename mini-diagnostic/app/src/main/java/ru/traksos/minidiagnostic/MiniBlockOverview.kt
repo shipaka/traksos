@@ -464,6 +464,8 @@ internal fun MiniDriverFaultDialog(vehicle:String,item:MiniBlockItem,entry:MiniD
                         else if(entry.referenceOnly)Text("Возможное значение. Версия блока не подтверждена.",
                             style=MaterialTheme.typography.bodySmall,color=blockAmber)
                         SelectionContainer{Text(entry.description,style=MaterialTheme.typography.bodyLarge)}
+                        if(!demo && row.networkSystem!=null && row.activeResult!=null)
+                            MiniFleetIndex.network(entry.code)?.let{MiniFleetMatches(it)}
                     }
                 }
                 Surface(Modifier.fillMaxWidth(),color=scheme.primary.copy(alpha=.075f),

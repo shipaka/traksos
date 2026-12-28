@@ -35,6 +35,7 @@ internal val AddressedFaultProfile.screenName get()=when(this){
     AddressedFaultProfile.GM -> "Основной модуль"
     AddressedFaultProfile.FM -> "Передний модуль"
     AddressedFaultProfile.EAPU -> "Подготовка сжатого воздуха"
+    else -> label
 }
 
 // Allison 6th Generation Controls Datalink Communications, 2022-04-14,
