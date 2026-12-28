@@ -29,8 +29,21 @@ class MiniCanGuideTest {
         }
     }
 
+    @Test fun shacmanConnectorNamesAreNotInterchangeable(){
+        for(model in listOf("M3000","H3000","L3000")){
+            val row=find("Shacman",model,2023)[UNDATED]!!.single{it.point.contains("X205")}
+            assertTrue(row.disputed)
+            assertFalse(row.diagnostic)
+            assertEquals("—",row.speed)
+            assertEquals(if(model=="M3000")"6/14" else "—",row.pair)
+        }
+        val cummins=find("Shacman","SX33186W366C",2023)[UNDATED]!!.single()
+        assertTrue(cummins.variant.contains("Cummins"))
+        assertEquals("—",cummins.pair)
+    }
+
     @Test fun bundledSourcesAndDates(){
-        assertEquals(408,rows.size)
+        assertEquals(418,rows.size)
         assertEquals(49,rows.map{it.make}.distinct().size)
         for(r in rows){
             assertTrue(r.sources.startsWith("https://"))
@@ -117,7 +130,7 @@ class MiniCanGuideTest {
     @Test fun allIndividualTruckRecordsResolveInTheActualMenu(){
         val seriesOnly=setOf("100 Series","200–500 Series","5500i–9900i","7300–9900")
         val individual=rows.filter{it.scope=="model" && it.model !in seriesOnly}
-        assertEquals(287,individual.size)
+        assertEquals(297,individual.size)
         for(r in individual){
             val models=TruckCatalog.candidates.single{it.maker==r.make}.families
             val year=r.start ?: r.end ?: 2020
