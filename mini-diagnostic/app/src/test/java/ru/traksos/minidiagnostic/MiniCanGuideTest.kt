@@ -10,8 +10,27 @@ class MiniCanGuideTest {
         .first{it.isFile}.useLines{MiniCanGuide.parse(it)}
     private fun find(make:String,model:String,year:Int)=MiniCanGuide.group(rows,make,model,year)
 
+    @Test fun connectorEvidenceIsScoped(){
+        for(model in listOf("CF","XF","LF","CF65")){
+            val r=find("DAF",model,2009)[UNDATED]!!.single{it.years=="ред. 2009" && it.point=="HD-OBD A100"}
+            assertEquals("6/14",r.pair)
+            assertEquals("—",r.speed)
+            assertTrue(r.note.contains("4/5") && r.note.contains("16 —"))
+        }
+        val bc=find("IVECO","Stralis",2007)[UNDATED]!!.filter{it.variant.startsWith("BC2")}
+        assertEquals(setOf("BC2 · ECB","BC2 · VDB"),bc.map{it.variant}.toSet())
+        assertTrue(bc.all{it.pair=="—" && it.speed=="—"})
+        for((make,model,year) in listOf(Triple("Volvo","VNL",2012),Triple("Volvo","VNM",2012),
+            Triple("Mack","Granite",2017),Triple("Mack","Titan",2017))){
+            val r=find(make,model,year)[YEAR]!!.single{it.note.contains("J — плюс зажигания")}
+            assertEquals("C/D",r.pair)
+            assertEquals("250",r.speed)
+            assertFalse(find(make,model,year+1)[YEAR].orEmpty().contains(r))
+        }
+    }
+
     @Test fun bundledSourcesAndDates(){
-        assertEquals(400,rows.size)
+        assertEquals(408,rows.size)
         assertEquals(49,rows.map{it.make}.distinct().size)
         for(r in rows){
             assertTrue(r.sources.startsWith("https://"))
@@ -61,7 +80,7 @@ class MiniCanGuideTest {
         assertTrue(find("МАЗ","5440В5",2015)[UNDATED]!!.single().title.contains("228 кВт"))
         assertEquals(setOf("250"),find("Kenworth","T680",2016)[YEAR]!!.map{it.speed}.toSet())
         assertEquals(setOf("C/D","F/G"),find("Kenworth","T680",2017)[YEAR]!!.map{it.pair}.toSet())
-        assertEquals(112,rows.count{it.diagnostic})
+        assertEquals(120,rows.count{it.diagnostic})
     }
 
     @Test fun verifyAllDocumentedMiniGroupsAgainstTheActualSelector(){
@@ -98,7 +117,7 @@ class MiniCanGuideTest {
     @Test fun allIndividualTruckRecordsResolveInTheActualMenu(){
         val seriesOnly=setOf("100 Series","200–500 Series","5500i–9900i","7300–9900")
         val individual=rows.filter{it.scope=="model" && it.model !in seriesOnly}
-        assertEquals(279,individual.size)
+        assertEquals(287,individual.size)
         for(r in individual){
             val models=TruckCatalog.candidates.single{it.maker==r.make}.families
             val year=r.start ?: r.end ?: 2020
