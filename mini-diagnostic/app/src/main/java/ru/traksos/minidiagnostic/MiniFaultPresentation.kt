@@ -5,7 +5,10 @@ package ru.traksos.minidiagnostic
 internal data class MiniFaultHelp(
     val code:String,val title:String,val meaning:String,val plain:String,
     val next:String,val source:String?=null,val status:String="Статус не установлен"
-)
+){
+    // Decoding provenance says nothing about a separate repair card or diagram.
+    val decodingSourceLabel:String get()=source?.takeIf{it.isNotBlank()}?:"Источник расшифровки не указан."
+}
 internal object MiniFaultPresentation {
     private const val UNKNOWN="Точная причина и деталь не установлены."
     private const val SAFE="Сохраните код и обстоятельства появления. Сверьте предупреждения панели и руководство автомобиля; обратитесь к специалисту. Не заменяйте детали по одному коду."

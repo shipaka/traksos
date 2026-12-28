@@ -145,6 +145,9 @@ class MiniScaniaHistoryRedecodeTest {
             val a=MiniFamilyHistory.scania(log)!!
             assertTrue(a.safeScope);assertFalse(a.clean);assertFalse(a.fullyReplayed)
             assertEquals(terminal,a.terminal)
+            val technical=MiniFamilyHistory.rows(log)
+            assertTrue(technical.first().contains("данные частичные"))
+            assertEquals(1,technical.count{it.endsWith(miniClosedEmpty)})
             val saved=requireNotNull(miniSavedReading(log).saved)
             assertTrue(saved.partial)
             // Preparation of the next ECU is not a failed answer.
@@ -160,6 +163,7 @@ class MiniScaniaHistoryRedecodeTest {
             assertFalse(csv.contains("EMPTY_LIST_CONFIRMED"))
             assertFalse(csv.contains("COMPLETE_LIST"))
             for(damaged in listOf(log.dropLast(1),log.replace(" END $terminal"," END SPP_CONNECTED"))){
+                assertFalse(MiniFamilyHistory.rows(damaged).any{it.endsWith(miniClosedEmpty)})
                 val unsafe=MiniScaniaHistoryExport.render(1,damaged).joinToString("")
                 assertFalse(unsafe.contains("CLOSED_EMPTY_BLOCK_PARTIAL_SESSION"))
                 assertFalse(unsafe.contains("EMPTY_LIST_CONFIRMED"))

@@ -245,6 +245,7 @@ internal object MiniFamilyHistory {
                     row.codes.isNotEmpty() -> row.codes.joinToString("\n\n"){archive.display(row,it)}
                     !row.complete -> row.readNote ?: "Блок ответил · список не подтверждён полностью"
                     archive.clean -> "Получен пустой список"
+                    archive.safeScope && archive.terminal in setOf("FAILED","CANCELLED") -> miniClosedEmpty
                     else -> "Отсутствие ошибок не подтверждено"
                 }
                 output.add("$label · $note")
