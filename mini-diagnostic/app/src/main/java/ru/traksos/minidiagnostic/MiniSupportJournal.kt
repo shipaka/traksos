@@ -112,7 +112,7 @@ internal object MiniRouteEvidence {
                 reply=""
                 pending=data.removeSuffix("\r")
                 if(!data.endsWith("\r") || '\r' in pending) pending=""
-                if(pending.startsWith("*608_") && opened) continue
+                if((pending.startsWith("*608_") || pending=="*203") && opened) continue
                 opened=false
                 val p=pilot.matchEntire(pending)
                 val a=s6.matchEntire(pending)
