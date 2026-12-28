@@ -290,6 +290,7 @@ internal object MiniLocalCodes {
                 example
             ).joinToString("\n")
         }
+        MiniIsuzu4HK1.manual(q.value)?.let{return it}
         MiniBendix80.manual(q.value)?.let{return it}
         val engines=listOfNotNull(MiniShacmanEdc17.manual(q.value),MiniWise15.manual(q.value))
         if(engines.isNotEmpty())return engines.joinToString("\n")
