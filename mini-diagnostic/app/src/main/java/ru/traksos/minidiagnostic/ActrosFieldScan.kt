@@ -19,6 +19,9 @@ internal fun AddressedFaultProfile.actrosText(raw:String):String? {
     if(fieldRequest!=null)return when(this){
         // F186 in the field capture: A9434460523 and A0004463232.
         // B09925280B pp. 135, 169, 172. A different variant may use another module.
+        // AD00.19-N-9032EA. A0004469429 in the field capture.
+        AddressedFaultProfile.ECU_9D -> if(raw=="Код 0200")
+            "Если блок ZHE · Неоднократное погасание пламени автономного отопителя" else null
         AddressedFaultProfile.ECU_97 -> if(raw=="Код 2317")
             "Если блок MSF · Проверьте состав панели переключателей. Выключатель отсутствует, лишний или неисправен." else null
         AddressedFaultProfile.ECU_20 -> if(raw=="Код 2B14")
@@ -42,6 +45,7 @@ internal fun AddressedFaultProfile.actrosText(raw:String):String? {
             else -> null
         }?.let{"Если блок HM · "+it}
         AddressedFaultProfile.ECU_32 -> when(raw){
+            "Код E408" -> "В зеркальной памяти хранятся более новые данные внешних блоков"
             "Код E414" -> "Устарели данные виртуальных блоков в резервной копии"
             "Код E30B" -> "VIN одного из блоков отличается от VIN в GM"
             "Код E309" -> "Дата последней разблокировки одного из блоков отличается от записи ZDS"
