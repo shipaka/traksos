@@ -314,7 +314,7 @@ internal fun MiniGuidedChoiceRow(title:String,enabled:Boolean=true,selected:Bool
 }
 
 @Composable
-internal fun MiniGuidedModesDialog(enabled:Boolean,close:()->Unit,choose:(MiniReadBranch)->Unit){
+internal fun MiniGuidedModesDialog(enabled:Boolean,close:()->Unit,choose:(MiniReadBranch)->Unit,obd:(()->Unit)?=null){
     MiniFullscreenDialog("Диагностика",close,canClose=enabled){
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().guidedAmbient(MaterialTheme.colorScheme.primary)){
             val layout=miniGuidedHeroLayout(maxHeight.value,maxWidth.value,LocalDensity.current.fontScale)
@@ -325,6 +325,10 @@ internal fun MiniGuidedModesDialog(enabled:Boolean,close:()->Unit,choose:(MiniRe
                     GuidedModePanel(miniGuidedModeTitle(branch),
                         if(branch==MiniReadBranch.OEM)GuidedHeroArtKind.OEM else GuidedHeroArtKind.NETWORK,
                         layout,enabled){choose(branch)}
+                }
+                if(obd!=null){
+                    Spacer(Modifier.height(layout.gap.dp))
+                    MiniGuidedChoiceRow("OBD · ошибки двигателя по CAN",enabled,onClick=obd)
                 }
             }
         }
@@ -353,7 +357,7 @@ internal fun MiniGuidedBranchDialog(branch:MiniReadBranch,enabled:Boolean,close:
 
 @Composable
 internal fun MiniGuidedReviewDialog(vehicle:MiniSelectedRead,branch:MiniReadBranch,enabled:Boolean,
-    readAllowed:Boolean,linkReady:Boolean,message:String,close:()->Unit,read:()->Unit,more:()->Unit,blocks:()->Unit){
+    readAllowed:Boolean,linkReady:Boolean,message:String,close:()->Unit,read:()->Unit,more:()->Unit,blocks:()->Unit,obd:((MiniSelectedRead?)->Unit)?=null){
     // One-use confirmation keyed to exact vehicle, mode and current admission.
     // The existing resolver rechecks its own guards again in the callback.
     var confirm by remember(vehicle,branch,enabled,readAllowed,linkReady){mutableStateOf(false)}
@@ -403,6 +407,11 @@ internal fun MiniGuidedReviewDialog(vehicle:MiniSelectedRead,branch:MiniReadBran
                     OutlinedButton(onClick=blocks,enabled=enabled,shape=buttonShape,
                         border=BorderStroke(1.dp,scheme.primary),modifier=Modifier.fillMaxWidth().heightIn(min=58.dp)){
                         Text("Выбрать блок",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
+                    }
+                }
+                if(obd!=null && MiniObdVehicle.offer(vehicle)!=null){
+                    OutlinedButton(onClick={obd(vehicle)},enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=50.dp)){
+                        Text("Прочитать общие ошибки OBD")
                     }
                 }
                 if(!readAllowed)Text((if(branch==MiniReadBranch.OEM)MiniConnectionCatalog.reason(vehicle) else null) ?: "Общее чтение пока недоступно.",style=MaterialTheme.typography.bodySmall)
@@ -567,14 +576,14 @@ internal fun MiniGuidedClientFlow(page:MiniGuidedPage,branch:MiniReadBranch,vehi
     generic:()->Unit,select:(MiniSelectedRead)->Unit,read:()->Unit,connect:()->Unit,more:()->Unit,blocks:()->Unit,details:()->Unit,result:()->Unit,
     onAddress:(AddressedFaultProfile)->Unit,onScania:(String)->Unit,connectTrailer:(MiniGuidedTrailerAction)->Unit,
     readTrailer:(MiniGuidedTrailerAction)->Unit,cancel:()->Unit,trailerReview:MiniGuidedTrailerAction?,clearTrailerReview:()->Unit,
-    resultBlocks:MiniBlockSnapshot?,parameters:@Composable ()->Unit){
+    resultBlocks:MiniBlockSnapshot?,obd:((MiniSelectedRead?)->Unit)?=null,parameters:@Composable ()->Unit){
     when(page){
-        MiniGuidedPage.MODE->MiniGuidedModesDialog(enabled,close,mode)
+        MiniGuidedPage.MODE->MiniGuidedModesDialog(enabled,close,mode,obd?.let{open->{open(null)}})
         MiniGuidedPage.CHOICE->MiniGuidedBranchDialog(branch,enabled,back,truck,trailer,generic)
         MiniGuidedPage.CATALOG->MiniReadCatalog(branch,back,guided=true,initial=vehicle.takeIf{resume},select=select)
         MiniGuidedPage.REVIEW->if(vehicle!=null)MiniGuidedReviewDialog(vehicle,branch,enabled,
-            miniGuidedReadAllowed(branch,vehicle),linkReady,readMessage,back,read,more,blocks)
-            else MiniGuidedModesDialog(enabled,close,mode)
+            miniGuidedReadAllowed(branch,vehicle),linkReady,readMessage,back,read,more,blocks,obd)
+            else MiniGuidedModesDialog(enabled,close,mode,obd?.let{open->{open(null)}})
         MiniGuidedPage.MORE->MiniGuidedMoreDialog(branch,enabled,hasResult,back,blocks,details,result)
         MiniGuidedPage.BLOCKS->if(vehicle!=null&&branch==MiniReadBranch.OEM)
             MiniGuidedBlocksDialog(vehicle,blockReady,back,onAddress,onScania,resultBlocks,connect,enabled && !linkReady)

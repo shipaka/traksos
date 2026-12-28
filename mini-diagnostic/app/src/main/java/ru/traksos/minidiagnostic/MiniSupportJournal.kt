@@ -90,7 +90,7 @@ internal object MiniRouteEvidence {
         out.write("session,command,requested_pair,kbps,address,observation,count,standard_pair\n".toByteArray())
         files.forEachIndexed { index,file ->
             file.useLines { lines -> scan(lines){ row ->
-                out.write((""+(index+1)+","+row+","+(if(row.contains(",ISO15765_4_29BIT,")) "6/14" else "")+"\n").toByteArray())
+                out.write((""+(index+1)+","+row+","+(if(row.contains(",ISO15765_4_29BIT,") || row.contains(",ISO15765_4_11BIT,")) "6/14" else "")+"\n").toByteArray())
             } }
         }
     }
@@ -159,8 +159,9 @@ internal object MiniRouteEvidence {
                 rx=="*1" -> emit(route+",ADAPTER_1,")
                 rx=="*!" -> emit(route+",ADAPTER_BANG,")
                 rx=="*255" -> emit(route+",NO_DATA_255,")
-                cmd=="*652_9_8" && rx=="*ISO 15765-4 (CAN 29-250)" ->
-                    emit("652_9_8,unknown,250,,ISO15765_4_29BIT,")
+                cmd=="*652_9_8" -> MiniObdCan.protocol(rx)?.let{channel->
+                    emit("652_9_8,unknown,"+channel.substringAfter('-')+",,ISO15765_4_"+channel.substringBefore('-')+"BIT,")
+                }
                 route.startsWith("66C_") && rx=="*2" -> emit(route+",ADAPTER_2,")
                 (route.startsWith("66B_") || route.startsWith("66A_1_500,")) && rx=="*256" ->
                     emit(route+",ADAPTER_256,")

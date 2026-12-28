@@ -1,0 +1,182 @@
+package ru.traksos.minidiagnostic
+
+/** These are candidates for a direct, documented J1962 connection. None constitutes
+ * a model-wide service guarantee. One field capture supplies the CDP grammar.
+ * Pinouts, model restrictions and sources: docs/PROJECT_MAP.md, #447.
+ */
+internal enum class MiniObdVehicle(val title:String,val check:String,val expected:String?=null) {
+    ACTROS("Mercedes-Benz Actros MP3","Исполнение MP3 с EOBD CAN. В записи Autocom получены оба списка при 29 бит, 250 кбит/с. Проверьте колодку своего шасси."),
+    FAW_J7("FAW J7 LNG","Китай, двигатель CA6SM4-53E61, CAN1. Дизель и CAN2 исключены.","29-500"),
+    FAW_J6V("FAW J6V LNG","Китай, двигатель CA6SM4, CAN1. Дизель и CAN2 исключены.","29-500"),
+    VOLVO_VN("Volvo VN","США / Канада, VECU4 с двигателем Volvo и OBD13 либо VN(4) по схеме 12.2025."),
+    VOLVO_VHD("Volvo VHD","США / Канада, VECU4 с двигателем Volvo, OBD13."),
+    VOLVO_VAH("Volvo VAH","США / Канада, VECU4 с двигателем Volvo, OBD13."),
+    MACK_PI("Mack Pinnacle (PI)",MACK_HD),
+    MACK_AN("Mack Anthem (AN)",MACK_HD),
+    MACK_GR("Mack Granite (GR)",MACK_HD),
+    MACK_LR("Mack LR",MACK_HD),
+    MACK_TE("Mack TerraPro (TE)",MACK_HD),
+    MACK_MD6("Mack MD6",MACK_MD),
+    MACK_MD7("Mack MD7",MACK_MD),
+    ISUZU("Isuzu 4HK1 · B31","Мексика, 4HK1 Euro V по схеме 2020, B31. Схема подтверждает CAN. Отдельно сверьте поддержку OBD по ISO 15765-4."),
+    OTHER("Другой грузовик с OBD CAN","Только при явном подтверждении OBD по ISO 15765-4 на этой колодке. Одной пары CAN недостаточно.");
+
+    fun events()=listOf("OBD614_DIRECT_CONFIRMED","OBD614_"+name)
+    companion object {
+        fun offer(v:MiniSelectedRead):MiniObdVehicle? {
+            if(v.system!=null)return null
+            val model=v.model.substringBefore(" · ")
+            return when(v.make) {
+                "Mercedes-Benz" -> ACTROS.takeIf{v.model in setOf("Actros MP3","Actros 3","Actros") && v.year in 2009..2013}
+                "FAW" -> if(v.year!=2023) null else when(v.model){
+                    "J7","J7 · LNG CA6SM4-53E61 · J1939 CAN2" -> FAW_J7
+                    "J6V","J6V · LNG CA6SM4 · J1939 CAN2" -> FAW_J6V
+                    else -> null
+                }
+                "Volvo" -> if(v.year !in 2013..2021 && !(model in setOf("VN","VNL") && v.year in 2025..2026))null
+                    else if(v.model!=model && !v.model.endsWith("VECU4 · OBD13 напрямую"))null
+                    else when(model){
+                        "VN","VNL","VNM","VNX","VNR" -> VOLVO_VN
+                        "VAH" -> VOLVO_VAH
+                        "VHD" -> VOLVO_VHD
+                        else -> null
+                    }
+                "Mack" -> if(v.model!=model && !v.model.endsWith("OBD13 напрямую") &&
+                    !v.model.endsWith("шасси (16 контактов)")) null else when(model){
+                    "MD6" -> MACK_MD6.takeIf{v.year in 2022..2025}
+                    "MD7" -> MACK_MD7.takeIf{v.year in 2022..2025}
+                    else -> if(v.year !in 2022..2026)null else when(model){
+                        "Anthem","AN" -> MACK_AN
+                        "Granite","GR" -> MACK_GR
+                        "Pinnacle","PI" -> MACK_PI
+                        "TerraPro","TE" -> MACK_TE
+                        "LR" -> MACK_LR
+                        else -> null
+                    }
+                }
+                else -> null
+            }
+        }
+    }
+}
+private const val MACK_HD="США, дизель, VECU5, 16-контактный OBD13. Схема подтверждает ISO CAN. Отдельно проверьте поддержку OBD для двигателя."
+private const val MACK_MD="США, дизель, MD 2022–2025, OBD13. Сверьте поддержку OBD двигателя на этой колодке. Для круглого разъёма этот режим не подходит."
+
+internal object MiniObdCan {
+    private val found=Regex("""\*ISO 15765-4 \(CAN (11|29)-(250|500)\)""")
+    fun protocol(reply:String):String?=found.matchEntire(reply)?.let{it.groupValues[1]+"-"+it.groupValues[2]}
+
+    // CDP emits one hexadecimal payload with a leading 01 marker in this recording.
+    // Reject multiplexed, padded, truncated and out-of-order payloads.
+    private fun bytes(reply:String):List<Int>? {
+        if(!reply.startsWith("*01 ") || reply.length !in 9..1539)return null
+        return reply.drop(1).split(' ').map {
+            if(it.length!=2 || it.any{c->c !in "0123456789ABCDEFabcdef"})return null
+            it.toInt(16)
+        }
+    }
+    fun codes(reply:String,mode:Int):List<String>? {
+        if(mode!=3 && mode!=7)return null
+        val b=bytes(reply) ?: return null
+        if(b[1]!=0x40+mode || b.size!=3+2*b[2])return null
+        return List(b[2]){index->
+            val hi=b[3+2*index]
+            val lo=b[4+2*index]
+            if(hi==0 && lo==0)return null
+            "PCBU"[hi shr 6].toString()+(((hi and 63) shl 8) or lo).toString(16).uppercase().padStart(4,'0')
+        }
+    }
+    private fun summary(code:String)=when(code){
+        "P0650" -> "Цепь контрольной лампы двигателя"
+        "U0001" -> "Высокоскоростная шина CAN"
+        "P204D" -> "Высокий сигнал датчика давления реагента"
+        "P2063" -> "Низкий уровень в цепи управления подачей реагента"
+        "P203F" -> "Низкий уровень реагента"
+        else -> null
+    }
+    private fun render(title:String,codes:List<String>):String =
+        if(codes.isEmpty())title+" · список пуст" else title+" · "+codes.size+"\n"+
+            codes.joinToString("\n"){code->summary(code)?.let{code+" — "+it} ?: code}
+
+    fun run(vehicle:MiniObdVehicle,confirmed:Boolean,ask:(String,Long)->String,
+            event:(String)->Unit,progress:(String)->Unit):MiniBenchResult {
+        require(confirmed)
+        if(CdpPreparation.run({cmd->ask(cmd,5000L)},ScaniaS6.AdapterIdentity())!="READY")
+            return MiniBenchResult(MiniBenchOutcome.FAILED,"Адаптер CDP+ не готов. Опрос не начат.")
+        return read(vehicle,ask,event,progress)
+    }
+
+    /** After the existing firmware and idle checks. Fixed commands only.
+     * 652_9_8 is protocol discovery, not proof of CDP relay positions.
+     */
+    internal fun read(vehicle:MiniObdVehicle,ask:(String,Long)->String,
+                      event:(String)->Unit={},progress:(String)->Unit={}):MiniBenchResult {
+        val lines=mutableListOf<String>()
+        var stored:List<String>?=null
+        var pending:List<String>?=null
+        var closed=false
+        var lost=false
+        var completeFrame=true
+        fun query(command:String,timeout:Long=6000L):String {
+            completeFrame=false
+            val reply=ask(command,timeout)
+            completeFrame=true
+            return reply
+        }
+        fun collect(){
+            progress("Проверяем OBD по CAN…")
+            if(query("*650")!="*1"){lines.add("Адаптер не подтвердил запуск OBD.");return}
+            val channel=protocol(query("*652_9_8",20000L))
+            if(channel==null){
+                event("OBD614_ISO_NOT_FOUND")
+                lines.add("Адаптер не подтвердил ISO 15765-4. Коды не запрашивались.")
+                return
+            }
+            lines.add("ISO 15765-4 · "+channel.substringBefore('-')+" бит · "+channel.substringAfter('-')+" кбит/с")
+            event("OBD614_CAN_"+channel.replace('-','_'))
+            if(vehicle.expected!=null && channel!=vehicle.expected){
+                lines.add("Параметры отличаются от схемы выбранного двигателя. Чтение остановлено.")
+                return
+            }
+            val supported=bytes(query("*608 02 01 00"))
+            if(supported==null || supported.size!=7 || supported[1]!=0x41 || supported[2]!=0 ||
+                supported.drop(3).all{it==0}){
+                lines.add("Нет подтверждения стандартного OBD от ЭБУ. Списки не запрашивались.")
+                return
+            }
+            event("OBD614_PID00_OK")
+            val first=codes(query("*608 01 03"),3)
+            if(first==null){lines.add("Ответ на запрос сохранённых кодов не распознан.");return}
+            stored=first
+            lines.add(render("Сохранённые",first))
+            progress(lines.joinToString("\n")+"\nЧитаем ожидающие коды…")
+            event("OBD614_STORED_"+first.size)
+            val second=codes(query("*608 01 07"),7)
+            if(second==null){lines.add("Список ожидающих кодов не получен.");return}
+            pending=second
+            lines.add(render("Ожидающие",second))
+            event("OBD614_PENDING_"+second.size)
+        }
+        try {
+            collect()
+        }catch(e:Exception){
+            if(e is InterruptedException)Thread.currentThread().interrupt()
+            lost=true
+            lines.add("Обмен прерван. Сохранены только полученные ответы.")
+        }finally{
+            // A late reply must never be treated as confirmation of close.
+            if(completeFrame && !lost)try {
+                closed=query("*607")=="*1" && KnorrRead.idle{cmd->query(cmd)}
+            }catch(e:Exception){if(e is InterruptedException)Thread.currentThread().interrupt()}
+        }
+        if(!closed)lines.add("Завершение сеанса не подтверждено. Проверьте адаптер перед повтором.")
+        if(stored==null)lines.add("Ошибки не прочитаны.")
+        else if(pending==null || !closed)lines.add("Результат неполный.")
+        val outcome=when{
+            !closed || lost -> MiniBenchOutcome.FAILED
+            stored==null -> MiniBenchOutcome.SPP_NO_ECU_DATA
+            else -> MiniBenchOutcome.SPP_CONNECTED
+        }
+        return MiniBenchResult(outcome,lines.joinToString("\n"),transportIssue=!closed)
+    }
+}
