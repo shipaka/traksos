@@ -363,18 +363,26 @@ internal object MiniNetworkCoverageIndex {
     fun hasMake(make:String)=known[make].orEmpty().isNotEmpty()
     fun hasModel(make:String,model:String)=model in known[make].orEmpty()
 }
+// A field connection can be selected even when the full-list reader is unavailable.
+// Keep the full-read coverage unchanged so link checks never count as DTC support.
+private fun miniFieldChoice(make:String,model:String,year:Int?=null)=
+    MiniConnectionCatalog.routes.any { r ->
+        val p=r.profile
+        r.primary && p.make==make && model in p.models && (year==null || year==p.year)
+    }
+
 internal fun miniCatalogMakeAvailable(branch:MiniReadBranch,make:TruckCandidate)=when(branch){
     MiniReadBranch.AUTO -> true
-    MiniReadBranch.OEM -> MiniOemCoverageIndex.hasMake(make.maker)
+    MiniReadBranch.OEM -> MiniOemCoverageIndex.hasMake(make.maker) || make.families.any{miniFieldChoice(make.maker,it)}
     MiniReadBranch.NETWORK -> MiniNetworkCoverageIndex.hasMake(make.maker)
 }
 internal fun miniCatalogModelAvailable(branch:MiniReadBranch,make:String,model:String)=when(branch){
     MiniReadBranch.AUTO -> true
-    MiniReadBranch.OEM -> MiniOemCoverageIndex.hasModel(make,model)
+    MiniReadBranch.OEM -> MiniOemCoverageIndex.hasModel(make,model) || miniFieldChoice(make,model)
     MiniReadBranch.NETWORK -> MiniNetworkCoverageIndex.hasModel(make,model)
 }
 internal fun miniCatalogYearAvailable(branch:MiniReadBranch,make:String,model:String,year:Int)=when(branch){
     MiniReadBranch.AUTO -> year in TruckReadChoice.years
-    MiniReadBranch.OEM -> MiniOemCoverageIndex.status(make,model,year).usable
+    MiniReadBranch.OEM -> MiniOemCoverageIndex.status(make,model,year).usable || miniFieldChoice(make,model,year)
     MiniReadBranch.NETWORK -> MiniNetworkCoverageIndex.status(make,model,year)!=MiniNetworkCoverage.UNBOUND
 }
