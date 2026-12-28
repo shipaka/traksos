@@ -28,7 +28,7 @@ internal object MiniSelectedSae {
             MiniIncompleteProfiles.variants.any{!it.nine && it.make==v.make && it.label==v.model}
 
     fun requiresDocumentConfirmation(v:MiniSelectedRead)=
-        MiniFirstRead.matches(v) || MiniIncompleteProfiles.exact(v)?.nine==false
+        MiniFirstRead.matches(v) || MiniIncompleteProfiles.exact(v)?.nine==false || MiniEngineNetwork.find(v)!=null
 
     fun requiresDocumentDialog(v:MiniSelectedRead,branch:MiniReadBranch)=
         requiresDocumentConfirmation(v) && branch!=MiniReadBranch.OEM &&
@@ -39,6 +39,7 @@ internal object MiniSelectedSae {
         // A system picker adds journal context only, never narrows a network to an ECU.
         val v=MiniSelectedRead.truck(VehicleKind.TRUCK,TruckCandidate(selection.make,listOf(selection.model)),selection.model,selection.year,null)
             ?: return null
+        MiniEngineNetwork.offer(v)?.let{return it}
         if(v.make=="Scania"){
             if(!scania(v))return null
             // Accessory docs (not an OEM service-DLC proof) show a separate 16-pin

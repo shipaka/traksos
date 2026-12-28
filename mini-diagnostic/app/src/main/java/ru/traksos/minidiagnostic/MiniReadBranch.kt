@@ -349,7 +349,7 @@ internal object MiniNetworkCoverageIndex {
 
     // Only the makes represented by the existing documented route families
     // are eligible; generic manual-line selection never establishes a binding.
-    private val eligibleMakes=setOf("Scania","Volvo","Renault Trucks","Mack","КамАЗ","MAN","Freightliner",
+    private val eligibleMakes=setOf("МАЗ","Scania","Volvo","Renault Trucks","Mack","КамАЗ","MAN","Freightliner",
         "Kenworth","Peterbilt","International","Shacman","ГАЗ","Isuzu","Урал","FAW","SITRAK")
     private val known by lazy {
         TruckCatalog.candidates.filter{it.maker in eligibleMakes}.associate{make->
