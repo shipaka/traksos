@@ -7,7 +7,7 @@ internal class Mp3PrecheckTrace {
         val sequence=check.commands+listOf(profile.opening,"*203",profile.request)
     }
     private companion object {
-        val starts=AddressedFaultProfile.entries.map { Plan(it) }.associateBy { it.check.opening }
+        val starts=AddressedFaultProfile.entries.filter{it.fieldRequest==null}.map { Plan(it) }.associateBy { it.check.opening }
     }
     private var plan:Plan?=null
     private var first=0

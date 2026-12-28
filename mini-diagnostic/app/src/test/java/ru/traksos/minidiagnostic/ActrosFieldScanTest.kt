@@ -38,6 +38,10 @@ class ActrosFieldScanTest {
             MiniScanBlock(p.name,p.screenName,listOf("Код "+code),true),0))
         check(listOf("0204","8415","3906","2804","6029").all{card(mr,it).referenceOnly})
         check(card(bs,"4340").description.contains("колеса"))
+        val gm=AddressedFaultProfile.GM
+        check(card(gm,"4044").description.contains("левого"))
+        check(card(gm,"4144").description.contains("правого"))
+        check(gm.actrosText("Код 9714\nGM · запись HEX 97 14 25 01 03 0C 70 0C 12")?.contains("кабины")==true)
         check(!card(AddressedFaultProfile.GM,"4340").referenceOnly)
     }
 }
