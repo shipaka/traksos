@@ -1383,7 +1383,7 @@ def main():
                               forbidden=("Автоматически","Найти грузовик по модели","Разрешить Bluetooth","Без марки и модели"),
                               reveal_contract=lambda:guided_ready("Диагностика",*direct_modes,actions=direct_modes)))
         back();wait_for("Подключение","База ошибок");tap("Подключение")
-        completed.append(save(output, "10-connection", "Подключение", "Выбрать машину",
+        completed.append(save(output, "10-connection", "Подключение", "Найти Bluetooth-адаптер",
                               "Разрешить Bluetooth","Выбрать адаптер вручную"))
         root,_=wait_for("Разрешить Bluetooth","Найти Bluetooth-адаптер")
         if exact_clickable_enabled(root,"Разрешить Bluetooth") is not True or \
@@ -1392,7 +1392,9 @@ def main():
         tap("Главная")
         wait_for("Подключение", "База ошибок")
         tap("Подключение")
-        completed.append(save(output, "10b-home-connection", "Подключение", "Выбрать машину"))
+        wait_for("Подключение", "Разрешить Bluetooth")
+        reveal("Выбрать машину", exact=True)
+        completed.append(save(output, "10b-home-connection", "Выбрать машину", enabled_actions=("Выбрать машину",)))
         tap("Выбрать машину")
         modes=("Фирменная диагностика","Универсальная SAE J1939")
         client_hidden=("Автоматически","Найти грузовик по модели","Bluetooth","Способ диагностики",

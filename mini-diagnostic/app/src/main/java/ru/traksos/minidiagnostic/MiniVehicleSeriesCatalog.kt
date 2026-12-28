@@ -3,7 +3,9 @@ package ru.traksos.minidiagnostic
 /** A display-only group; each member remains the original complete catalog key. */
 internal data class MiniVehicleSeries(val id:String,val title:String,val exactModels:List<String>)
 internal data class MiniSeriesVariant(val model:String,val available:Boolean)
-internal data class MiniSeriesYear(val year:Int,val available:Boolean)
+internal data class MiniSeriesYear(val year:Int,val available:Boolean) {
+    val pickerAvailabilityNote:String get()=if(available)"" else "Чтение недоступно"
+}
 
 internal object MiniVehicleSeriesCatalog {
     private val scaniaLegacy2=Regex("^(?:[PRT])?(?:82|92|112|142)(?:[A-Z][A-Z0-9.]*)?$")

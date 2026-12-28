@@ -16,6 +16,13 @@ class MiniFaultPresentationTest {
         assertTrue(h.meaning.contains("не расшифрован"))
         assertNull(h.source)
     }
+    @Test fun decodingSourceDoesNotAssertRepairAvailability(){
+        val raw=MiniFaultPresentation.unknown("123456","Статус не установлен")
+        assertEquals("123456",raw.code)
+        assertEquals("Источник расшифровки не указан.",raw.decodingSourceLabel)
+        assertEquals(raw.decodingSourceLabel,raw.copy(source="  ").decodingSourceLabel)
+        assertEquals("Справочник ЭБУ",raw.copy(source="Справочник ЭБУ").decodingSourceLabel)
+    }
     @Test fun safetyAdviceForBrakes(){
         assertTrue(MiniFaultPresentation.j1939(789,5,TruckSystem.BRAKES).next.contains("остановитесь"))
     }

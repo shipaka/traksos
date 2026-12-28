@@ -6,6 +6,14 @@ internal object MiniIsuzuJ1939Reference {
     private fun e(models:String,period:String,configuration:String,finding:String,limitation:String,vararg sources:String) =
         MiniJ1939CivilReference.Evidence("Isuzu",models.split('|'),period,configuration,finding,limitation,sources.toList())
     val entries = listOf(
+        e("N series|NQR", "NQR75, год не установлен, 6E-35", "4HK1 · только колодка B-79",
+            "По таблице B-79 контакты 6, 14 и 16 не используются. Массы 4/5. На 7 — Keyword, на 2 — Class 2 блока EHCU.",
+            "Не подключайте напрямую без проверки питания и кабеля. Контакт 16 в этой таблице не является источником питания. Не переносить на NQR90 и бензиновый PSI с 9 контактами.",
+            "https://truckstandard.ru/media/PDF/4HK1_NQR75_ENGINE_CONTROL_SYSTEM.pdf#page=35"),
+        e("F series|Forward", "MY2008–2009, руководство F/G", "6HK1 · только колодка FU23",
+            "На FU23 для проверки связи указаны CAN 6/14, Keyword 7, питание 16 и массы 4/5. Проверки CAN и Keyword разные.",
+            "Схема не подтверждает скорость, SAE DM1/DM2 или команду Autocom. Не переносить на колодку B-79 и другие исполнения.",
+            "https://pdfcoffee.com/isuzu-engine-control-system-6hk1-model-2008-2009-my-fampg-series-workshop-manual-pdf-free.html"),
         e("F series|Forward", "Январь 2013, 2-е издание руководства F/G (не MY)", "4HK1, русскоязычное OEM руководство, 1A-24, 1A-45–47",
             "Диагностическая CAN: DLC16 FU23 H6/L14, ECM FB24 H58/L78. Сеть сканера отдельна от межблочной CAN VNT/EHCU/DRM/IP; ABS Class2 контакт 2, SRS/IP контакт 7, HSA Class2 контакт 9.",
             "Точный рынок продаж, комплектация, скорость и SAE DM1/DM2 не установлены. Только справка; не разрешает SAE-опрос всей машины.",

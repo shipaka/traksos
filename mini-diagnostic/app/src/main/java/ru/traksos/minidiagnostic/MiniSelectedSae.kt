@@ -6,6 +6,7 @@ internal object MiniSelectedSae {
     const val event="SELECTED_SAE_DOCUMENTS_CONFIRMED"
     data class Offer(val routes:List<CdpJ1939Route>,val note:String,val scope:String){
         init { require(routes.isNotEmpty() && routes.distinct()==routes) }
+        fun automaticRoutes()=if(routes.size==1)routes else emptyList()
         fun allows(chosen:Collection<CdpJ1939Route>,verified:Boolean,single:Boolean):Boolean =
             verified && chosen.isNotEmpty() && chosen.all{it in routes} &&
                 chosen.distinctBy{it.routeCode}.size==chosen.size && (!single || chosen.size==1)

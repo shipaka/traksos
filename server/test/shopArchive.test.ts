@@ -294,3 +294,17 @@ test('scoped all-category search returns reviewed local crosses without category
     assert.doesNotMatch(JSON.stringify(after),/product_revision|fit_revision/);
   }finally{await t.close();}
 });
+
+test('truck series enrichment finds the exact manufacturer part in the expected assembly',()=>{
+  const examples = [
+    { query:'DAF CF 1147590', category:'filtration', brand:'DAF', article:'1147590' },
+    { query:'Mercedes-Benz ACTROS 0000180180', category:'engine', brand:'Mercedes-Benz', article:'0000180180' },
+    { query:'Volvo FE 1069140', category:'drivetrain', brand:'Volvo', article:'1069140' },
+    { query:'Scania 2 / 3 1010154', category:'brakes', brand:'Scania', article:'1010154' },
+  ];
+  for (const {query, category, brand, article} of examples) {
+    const matches = (part:{brand:string;article:string}) => part.brand===brand && part.article===article;
+    assert.ok(archivePage(category,query,0,24).rows.some(matches),query);
+    assert.ok(!archivePage('light',query,0,24).rows.some(matches),query);
+  }
+});
