@@ -519,6 +519,18 @@ internal fun MiniGuidedTrailerDialog(available:Boolean,scanReady:Boolean,adapter
             dismissButton={TextButton(onClick={pending=null}){Text("Отмена")}})
     }
 }
+/** These controls describe the block operations, not permission to transmit.
+ * The guided result has no authorized block-scoped handlers for these actions yet.
+ * Already-collected vehicle-wide parameters remain in their existing result panel. */
+@Composable
+private fun GuidedUnavailableBlockActions(){
+    Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(6.dp)){
+        MiniGuidedChoiceRow("Удалить ошибки",enabled=false){}
+        MiniGuidedChoiceRow("Параметры",enabled=false){}
+        MiniGuidedChoiceRow("Регулировки",enabled=false){}
+    }
+}
+
 @Composable
 internal fun MiniGuidedResultDialog(vehicle:MiniSelectedRead,branch:MiniReadBranch,busy:Boolean,status:String,report:String,
     close:()->Unit,cancel:()->Unit,results:MiniBlockSnapshot?,parameters:@Composable ()->Unit){
@@ -534,6 +546,7 @@ internal fun MiniGuidedResultDialog(vehicle:MiniSelectedRead,branch:MiniReadBran
                 .items.first{it.id==block.id}
             Text(vehicle.label,style=MaterialTheme.typography.titleMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
             MiniBlockDetail(item)
+            GuidedUnavailableBlockActions()
             MiniBlockCodes(item,vehicle.label)
         }
         return
