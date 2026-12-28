@@ -45,4 +45,19 @@ class MiniChannelEvidenceTest {
         assertEquals(MiniBenchOutcome.SPP_NO_ECU_DATA,r.outcome)
         assertTrue(r.message.contains(engine.name) && r.message.contains(ebs.name))
     }
+    @Test fun guidedPickerReachesFieldProfilesWithoutEnablingAdjacentYears(){
+        val oem=MiniReadBranch.OEM
+        for((make,model,year) in listOf(Triple("Scania","S",2018),Triple("Volvo","FH4",2019),
+            Triple("Isuzu","F series",2016),Triple("Isuzu","N series",2011))){
+            val maker=TruckCatalog.candidates.single{it.maker==make}
+            assertTrue(model in maker.families)
+            assertTrue(miniCatalogMakeAvailable(oem,maker))
+            assertTrue(miniCatalogModelAvailable(oem,make,model))
+            assertTrue(miniCatalogYearAvailable(oem,make,model,year))
+            val v=requireNotNull(MiniSelectedRead.truck(VehicleKind.TRUCK,maker,model,year,null))
+            assertTrue(miniGuidedReadAllowed(oem,v))
+            assertFalse(miniCatalogYearAvailable(oem,make,model,year-1))
+        }
+        assertFalse(miniCatalogYearAvailable(oem,"Volvo","FM12",2003))
+    }
 }
