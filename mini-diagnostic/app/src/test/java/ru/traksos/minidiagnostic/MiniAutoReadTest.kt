@@ -14,8 +14,12 @@ class MiniAutoReadTest {
         for(make in TruckCatalog.candidates)for(model in make.families){
             val vehicle=MiniSelectedRead.truck(VehicleKind.TRUCK,make,model,2020,null)!!
             assertTrue(MiniAutoRead.resolve(vehicle,null,emptyList(),second) is MiniAutoRead.Blocked)
-            val bound=MiniAutoRead.resolve(vehicle,null,listOf(first),second) as MiniAutoRead.Network
-            assertEquals(listOf(first),bound.routes.toList())
+            val required=if(vehicle.make=="Shacman" && model=="X5000"){
+                assertTrue(MiniAutoRead.resolve(vehicle,null,listOf(CdpJ1939Route.CAN_6_14_250),second) is MiniAutoRead.Blocked)
+                CdpJ1939Route.CAN_6_14_500
+            } else first
+            val bound=MiniAutoRead.resolve(vehicle,null,listOf(required),second) as MiniAutoRead.Network
+            assertEquals(listOf(required),bound.routes.toList())
             assertTrue(MiniAutoRead.resolve(vehicle,AddressedFaultProfile.MR,listOf(first)) is MiniAutoRead.Blocked)
             count++
         }
