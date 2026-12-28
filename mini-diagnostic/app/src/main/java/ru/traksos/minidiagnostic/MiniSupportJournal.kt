@@ -124,6 +124,11 @@ internal object MiniRouteEvidence {
                     }
                     a!=null && scania -> "66A_1,unknown,250,"+a.groupValues[1]
                     b!=null -> b.groupValues[1]+"_07,unknown,,"+b.groupValues[2]
+                    scania && (pending.startsWith("*66A_1_500_18DA00FA_18DAFA00_") ||
+                        pending.startsWith("*66A_1_500_1CDA00FA_1CDAFA00_")) -> "66A_1_500,unknown,500,00"
+                    pending.startsWith("*66B_1_125_18CEC8F1_18CEF1C8_") -> "66B_1_F1,unknown,125,C8"
+                    pending.startsWith("*66B_1_125_18CEC8E8_18CEE8C8_") -> "66B_1_E8,unknown,125,C8"
+                    pending=="*66C_6E_125_0_4F0_4F1" -> "66C_6E,6/14,125,4F0_4F1"
                     pending=="*652_9_8" -> "652_9_8,unknown,,"
                     else -> ""
                 }
@@ -143,7 +148,10 @@ internal object MiniRouteEvidence {
                 rx=="*255" -> emit(route+",NO_DATA_255,")
                 cmd=="*652_9_8" && rx=="*ISO 15765-4 (CAN 29-250)" ->
                     emit("652_9_8,unknown,250,,ISO15765_4_29BIT,")
-                route.startsWith("66A") && cmd.startsWith("*66A") && rx=="*256" -> {
+                route.startsWith("66C_") && rx=="*2" -> emit(route+",ADAPTER_2,")
+                (route.startsWith("66B_") || route.startsWith("66A_1_500,")) && rx=="*256" ->
+                    emit(route+",ADAPTER_256,")
+                route.startsWith("66A_1,") && cmd.startsWith("*66A") && rx=="*256" -> {
                     opened=true
                     emit(route+",ADAPTER_256,")
                 }
