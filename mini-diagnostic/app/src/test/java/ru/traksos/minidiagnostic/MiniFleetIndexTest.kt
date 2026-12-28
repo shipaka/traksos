@@ -17,6 +17,8 @@ class MiniFleetIndexTest {
         check(MiniFleetIndex.network("Код 100")==null)
     }
     @Test fun inventory(){
+        check(MiniLocalCodes.lookup(MiniDtcQuery(false,"GS 0162"))!!.contains("FR/FMR"))
+        check(MiniLocalCodes.lookup(MiniDtcQuery(false,"GS 162"))==null)
         val index=MiniFleetIndex.bundled
         for(row in TechBaseReferenceSnapshot.rows())check(row in index.lookup(MiniDtcQuery(false,row.code)))
         check(MiniLocalCodes.lookup(MiniDtcQuery(false,"GM 9714"))!!.contains("кабины"))
