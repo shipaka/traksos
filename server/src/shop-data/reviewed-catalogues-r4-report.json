@@ -1,0 +1,3075 @@
+{
+  "batch": "reviewed-20261228-r4",
+  "payload_sha256": "b93facc533cfb5a7168c394f27b94dc1168ed1ba5e92798b1c2abc04d29745e4",
+  "input_records": 251,
+  "outcomes": {
+    "added": 251
+  },
+  "added_by_source": {
+    "tangde-mirrors-martex": 190,
+    "tangde-lamps-martex": 50,
+    "krauf-kr2147m": 1,
+    "luzar-lrc081h5": 1,
+    "luzar-lrc1504": 1,
+    "luzar-lrc15104": 1,
+    "luzar-ll0101": 1,
+    "krauf-kr1127f": 1,
+    "luzar-lrac1504": 1,
+    "krauf-kr1068f": 1,
+    "luzar-lb03091": 1,
+    "luzar-lrchupr96100": 1,
+    "luzar-lrchupr96250": 1
+  },
+  "added_applications": 23,
+  "protected_table_sha256": {
+    "model": "5e2f1626c25ea10719f43d873af6a3d1fed3aff8be3ad6fd0867cc95fe3fe84f",
+    "comparison13": "df24c77433c88f05d157ce8e3fe63132e88ac115859aa3a20545c0e202edeea1",
+    "constraints14": "5a7e927b30883c1e5fb07de9c19fec81faa09aee977797ae468a7488f275d7cf",
+    "factory": "2a08ac6243346e7a468000f25ac8e26627186d3a1e5b373a686d7a8987093ad5",
+    "paths": "18ed38a816b00b381e6a0715dfa8f2c9bfc1c0c51ae0fc6a1c62d618e8cfe4d0",
+    "specs": "9663e37136f82a1078c214682b1e57920a041c7c4b343abb09c865a06f1a2ed8",
+    "units": "77270440770f06799c00cfcbebb75e9e2eaf6a3d58a8317e9affff957bf6a94f"
+  },
+  "old_items_preserved": true,
+  "old_applications_preserved": true,
+  "new_vin_approvals": 0,
+  "new_analog_links": 0,
+  "new_prices": 0,
+  "new_stock_records": 0,
+  "details": [
+    {
+      "product_id": "part_00fbfd4ea9aea5e62008",
+      "brand": "TangDe",
+      "article": "ZL04-58-009B",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_01672936f8a45e2714df",
+      "brand": "TangDe",
+      "article": "ZL04-50-010",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_0497c6db6dee7db4116d",
+      "brand": "TangDe",
+      "article": "ZL01-51-020H",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_058bbd964461632ee8b6",
+      "brand": "TangDe",
+      "article": "ZL01-51-017-1",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_095c1f5f25bf04283987",
+      "brand": "TangDe",
+      "article": "ZL01-58-009HB",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_09b5f56d6beed64d6e51",
+      "brand": "TangDe",
+      "article": "ZL02-51-002H",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_0b1173cfcd77e8c811ed",
+      "brand": "TangDe",
+      "article": "ZL01-58-009HG",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_0d46a01235a1ceaa3b86",
+      "brand": "TangDe",
+      "article": "ZL04-58-008G",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_0e48a6667ba1c2159f1b",
+      "brand": "TangDe",
+      "article": "ZL04-51-020",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_0f2b6fbc30921bc453e4",
+      "brand": "TangDe",
+      "article": "ZL04-58-007GR",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_0f68ba5daccf1a38ba0a",
+      "brand": "TangDe",
+      "article": "TD01-64-041",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_1029607959863e51a7e1",
+      "brand": "KRAUF",
+      "article": "KR2147M",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 1,
+      "evidence_refs": [
+        "krauf-kr2147m"
+      ]
+    },
+    {
+      "product_id": "part_109cd8ae235d178af7b6",
+      "brand": "TangDe",
+      "article": "ZL01-51-017HP-1",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_11e0179b8bc8de9e9780",
+      "brand": "TangDe",
+      "article": "TD01-64-068",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_1285eefbde8cb8336ea0",
+      "brand": "TangDe",
+      "article": "ZL05-51-022",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_1360d75c21825d12848a",
+      "brand": "TangDe",
+      "article": "ZL05-51-018",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_155215bbab472831f5bb",
+      "brand": "TangDe",
+      "article": "ZL01-58-008HPGL",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_15a84bf83df560dfcfe2",
+      "brand": "TangDe",
+      "article": "ZL01-50-014L",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_1685832a743a3f94e90a",
+      "brand": "TangDe",
+      "article": "ZL04-50-008",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_17067b7d45657b97f1aa",
+      "brand": "TangDe",
+      "article": "ZL12-51-017H",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_18289d59a5359474889d",
+      "brand": "TangDe",
+      "article": "TD02-50-010",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_19a2583413150817120c",
+      "brand": "TangDe",
+      "article": "ZL03-51-018H",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_1a029b29af1fb1a5d356",
+      "brand": "TangDe",
+      "article": "ZL01-50-011H",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_1a811a2ea6ec8e2c296f",
+      "brand": "TangDe",
+      "article": "TD01-50-002",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_1c0645c6197b9b420807",
+      "brand": "TangDe",
+      "article": "ZL13-51-022",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_1e56ec9283085d245881",
+      "brand": "TangDe",
+      "article": "TD02-50-037",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_1ef4f7f5f4cf10ab2233",
+      "brand": "TangDe",
+      "article": "ZL03-58-009H",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_1fdf0dc9834546c9f239",
+      "brand": "TangDe",
+      "article": "TD01-64-045",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_2068da09e2384d398e6d",
+      "brand": "TangDe",
+      "article": "ZL01-51-001",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_2097d9b0272188f61c0e",
+      "brand": "TangDe",
+      "article": "ZL05-51-016",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_209c8dcb552e35d42a13",
+      "brand": "TangDe",
+      "article": "ZL03-58-007HL",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_22523bbc98976e7b4114",
+      "brand": "TangDe",
+      "article": "ZL04-51-022",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_22e78011ae8c96edba79",
+      "brand": "TangDe",
+      "article": "ZL05-50-035HPR",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_239f1eac6645457690f6",
+      "brand": "TangDe",
+      "article": "TD02-51-011",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_26b5a708cf8647a2c20a",
+      "brand": "TangDe",
+      "article": "TD01-64-033",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_26ba431a0a09f8367915",
+      "brand": "TangDe",
+      "article": "ZL05-51-020",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_2ab7ab854cad7c327df0",
+      "brand": "LUZAR",
+      "article": "LRc 081H5",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 1,
+      "evidence_refs": [
+        "luzar-lrc081h5"
+      ]
+    },
+    {
+      "product_id": "part_2b82789b60c3bfda1988",
+      "brand": "TangDe",
+      "article": "TD01-64-044",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_2e147ae8177cab88ad67",
+      "brand": "TangDe",
+      "article": "TD01-50-004",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_2eb423be05ea2ca0f605",
+      "brand": "TangDe",
+      "article": "ZL04-58-009G",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_2f800b800fa67afd2fca",
+      "brand": "TangDe",
+      "article": "ZL04-50-007",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_2fb564880ddd5c9caf59",
+      "brand": "TangDe",
+      "article": "TD01-64-063",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_30792c23f1b07d48062b",
+      "brand": "TangDe",
+      "article": "ZL24-50-034I",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_30c2bb06201fcc831570",
+      "brand": "TangDe",
+      "article": "ZL01-50-035HL",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_30d3db01d640718b92c0",
+      "brand": "LUZAR",
+      "article": "LRc 1504",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 1,
+      "evidence_refs": [
+        "luzar-lrc1504"
+      ]
+    },
+    {
+      "product_id": "part_31f98f112e6f0d8600df",
+      "brand": "LUZAR",
+      "article": "LRc 15104",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 2,
+      "evidence_refs": [
+        "luzar-lrc15104"
+      ]
+    },
+    {
+      "product_id": "part_348476cf26e84d0a229a",
+      "brand": "TangDe",
+      "article": "ZL01-51-017H-1",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_352ae6108540fecf0ae5",
+      "brand": "TangDe",
+      "article": "ZL13-51-023",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_3719f55e91f2739fbccd",
+      "brand": "TangDe",
+      "article": "TD01-64-070",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_3743bb243aff3cee485e",
+      "brand": "TangDe",
+      "article": "ZL01-50-035L",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_37868495af1faf0ccb01",
+      "brand": "TangDe",
+      "article": "ZL01-51-019H",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_399d107775971aa96f83",
+      "brand": "TangDe",
+      "article": "TD01-64-064",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_3a1da5403e29e9eb35a4",
+      "brand": "TangDe",
+      "article": "ZL04-58-008B",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_3af06ae7cdf84f56c104",
+      "brand": "TangDe",
+      "article": "ZL10-51-020H",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_3b085908304a933d3548",
+      "brand": "TangDe",
+      "article": "ZL05-51-023",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_3b5f790fb0ff38a2a077",
+      "brand": "TangDe",
+      "article": "ZL05-50-035HPL",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_3ba65cfab2bdd73c4e13",
+      "brand": "TangDe",
+      "article": "TD02-51-013",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_3be35dbd80f0ca49d9ab",
+      "brand": "TangDe",
+      "article": "ZL01-50-010HP",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_3ccb3cf487c5f9e7bf5d",
+      "brand": "TangDe",
+      "article": "ZL01-50-035R",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_3cd1a6677b57abb75cab",
+      "brand": "TangDe",
+      "article": "ZL05-50-035HR",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_3dbd3bdebbe877a481cf",
+      "brand": "TangDe",
+      "article": "ZL04-58-007GL",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_3dbe7bc853d937a2b0a3",
+      "brand": "TangDe",
+      "article": "ZL01-51-017HP-2",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_40ba48df46adfce27efe",
+      "brand": "TangDe",
+      "article": "ZL12-51-017",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_4118b4244e4050cf5d10",
+      "brand": "TangDe",
+      "article": "ZL10-51-022H",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_4167ff203dc63a36a30b",
+      "brand": "TangDe",
+      "article": "TD01-64-039",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_4263b7a18da8c540884f",
+      "brand": "TangDe",
+      "article": "ZL01-50-011HP",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_44afcc46383001983f9d",
+      "brand": "TangDe",
+      "article": "ZL03-51-023H",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_44f794febce082017450",
+      "brand": "TangDe",
+      "article": "ZL03-50-010H",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_474e279233bd6bed417b",
+      "brand": "TangDe",
+      "article": "ZL01-58-008HPBR",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_47f5bd47ca424721769f",
+      "brand": "TangDe",
+      "article": "ZL04-51-021",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_480ae3d9a909fc62970d",
+      "brand": "TangDe",
+      "article": "ZL01-51-013-2",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_482256d55f0c0938590a",
+      "brand": "TangDe",
+      "article": "ZL12-51-023H",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_487092289eee8f2145dd",
+      "brand": "TangDe",
+      "article": "ZL01-50-012",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_4a549c5b3dd10a11643a",
+      "brand": "TangDe",
+      "article": "ZL01-51-016H-2",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_4c6d7f2e5a735ab96720",
+      "brand": "TangDe",
+      "article": "ZL01-58-007HGL",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_4dfa39d77ce87ca5c0eb",
+      "brand": "TangDe",
+      "article": "ZL13-51-021",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_4f9f489746a836e5e691",
+      "brand": "TangDe",
+      "article": "ZL01-50-010",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_50541c860b9187f20e2b",
+      "brand": "TangDe",
+      "article": "ZL04-58-007BR",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_50950f595d5173d26b29",
+      "brand": "TangDe",
+      "article": "ZL01-50-010H",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_50bff88ed187c4f620e7",
+      "brand": "TangDe",
+      "article": "ZL20-50-035L",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_51127a31825828971c0b",
+      "brand": "TangDe",
+      "article": "ZL03-51-019H",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_5143a1d4488d3be909f9",
+      "brand": "TangDe",
+      "article": "ZL01-58-007HGR",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_5199886c663d5485c167",
+      "brand": "TangDe",
+      "article": "ZL02-50-007",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_51bf1a2a8b6e77bfce97",
+      "brand": "TangDe",
+      "article": "ZL03-58-001H",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_528841d3679827443c2a",
+      "brand": "TangDe",
+      "article": "ZL01-51-016-1",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_533f79bef71d84895f46",
+      "brand": "TangDe",
+      "article": "ZL02-51-001H",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_5357deefb4e40ff4c070",
+      "brand": "TangDe",
+      "article": "ZL02-50-007H",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_537a8b4df3cee4a81ead",
+      "brand": "TangDe",
+      "article": "ZL01-51-026",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_54034b640e796691d191",
+      "brand": "TangDe",
+      "article": "ZL12-51-021H",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_562a1d294fb8728e6a66",
+      "brand": "TangDe",
+      "article": "ZL03-58-008HR",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_58cab9b244876993441e",
+      "brand": "TangDe",
+      "article": "TD01-64-031",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_590824fab8165966f432",
+      "brand": "TangDe",
+      "article": "ZL04-58-006",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_59bca2f07cdab6709513",
+      "brand": "TangDe",
+      "article": "ZL02-51-002",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_5b0f57e813782f6b9a34",
+      "brand": "TangDe",
+      "article": "TD02-51-007",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_5b14950ee2147d10939b",
+      "brand": "TangDe",
+      "article": "TD01-64-035",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_5bb9f8e843a55e600646",
+      "brand": "TangDe",
+      "article": "TD01-64-072",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_5bda945eb9b66a590a1b",
+      "brand": "TangDe",
+      "article": "ZL03-51-017",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_5eb4bbf05928930164ec",
+      "brand": "TangDe",
+      "article": "ZL01-51-018H",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_5ef774ee6eac7b9745bf",
+      "brand": "LUZAR",
+      "article": "LL 0101",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 3,
+      "evidence_refs": [
+        "luzar-ll0101"
+      ]
+    },
+    {
+      "product_id": "part_5ef813d31b990790d991",
+      "brand": "TangDe",
+      "article": "ZL01-58-007HPGR",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_5f9e7d43124d54ff75c5",
+      "brand": "TangDe",
+      "article": "ZL02-51-003",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_5fe98612ae7de0b3f72d",
+      "brand": "KRAUF",
+      "article": "KR1127F",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 6,
+      "evidence_refs": [
+        "krauf-kr1127f"
+      ]
+    },
+    {
+      "product_id": "part_611cd11e8aa15975feda",
+      "brand": "TangDe",
+      "article": "TD01-64-038",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_630216e1a9c3eafb92b7",
+      "brand": "TangDe",
+      "article": "ZL01-50-011",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_655c6ee92334cd00a06a",
+      "brand": "TangDe",
+      "article": "TD01-64-062",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_65dec4860874a3809a7b",
+      "brand": "TangDe",
+      "article": "ZL01-50-006",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_65fd171db9c347dfb956",
+      "brand": "TangDe",
+      "article": "ZL04-50-014",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_66512a934944a38290d3",
+      "brand": "TangDe",
+      "article": "ZL01-50-035HR",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_66d6a340f20a3339b4be",
+      "brand": "TangDe",
+      "article": "ZL02-50-008H",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_682275ba5665e82c0732",
+      "brand": "TangDe",
+      "article": "ZL04-58-007BL",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_68330b1a6b8bfbce10ed",
+      "brand": "TangDe",
+      "article": "ZL01-58-002",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_694eb98a911b7031ae8f",
+      "brand": "TangDe",
+      "article": "TD02-50-033",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_6a3f1e24d14e17c3dfac",
+      "brand": "TangDe",
+      "article": "TD02-51-012",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_6a80a5f9ef2397979930",
+      "brand": "TangDe",
+      "article": "ZL01-50-035HPL",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_6a8839a5f60e76aebf42",
+      "brand": "TangDe",
+      "article": "TD01-64-067",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_6b837d2205d5c1c40880",
+      "brand": "LUZAR",
+      "article": "LRAC 1504",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "luzar-lrac1504"
+      ]
+    },
+    {
+      "product_id": "part_6ca3c7d3ea70e9ab8e7d",
+      "brand": "TangDe",
+      "article": "ZL03-51-016H",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_6e3cbfae84b2ec24eb98",
+      "brand": "TangDe",
+      "article": "ZL10-51-021H",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_6ed4d95ba8e3bb44fb76",
+      "brand": "TangDe",
+      "article": "ZL05-50-035R",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_6fef0d347f037bc176dd",
+      "brand": "TangDe",
+      "article": "ZL01-51-017H-2",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_700e1759b50fd808b6ac",
+      "brand": "TangDe",
+      "article": "ZL05-51-017",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_73215dc7f3aa1a41a1b4",
+      "brand": "TangDe",
+      "article": "ZL03-50-012H",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_73f662f4bbac8758965a",
+      "brand": "TangDe",
+      "article": "ZL01-50-007H",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_741b310bf6e138c4dcb5",
+      "brand": "TangDe",
+      "article": "ZL04-51-026",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_75036597290f546cd621",
+      "brand": "TangDe",
+      "article": "ZL01-50-014HPR",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_75bce902946a3053f92b",
+      "brand": "TangDe",
+      "article": "ZL01-58-008HGR",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_76b31a2cafc3fab0eaef",
+      "brand": "TangDe",
+      "article": "ZL01-58-007HPBR",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_773a6311387b6525b9d5",
+      "brand": "TangDe",
+      "article": "ZL02-51-026",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_7753ae43ff5d086bee98",
+      "brand": "TangDe",
+      "article": "ZL01-50-008",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_777d7fb112ea8d751934",
+      "brand": "TangDe",
+      "article": "ZL01-50-013",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_78948c387f19205c2a73",
+      "brand": "TangDe",
+      "article": "ZL01-50-008HP",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_7dc43d66c9aed4ae0dbe",
+      "brand": "TangDe",
+      "article": "TD02-50-019",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_7e9522d80b12c81941ac",
+      "brand": "TangDe",
+      "article": "ZL02-51-001",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_7f8b6e9ef1212e6d767a",
+      "brand": "TangDe",
+      "article": "ZL01-50-007",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_8007164ffe9e8651ac27",
+      "brand": "TangDe",
+      "article": "TD01-64-032",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_82ad2f52586647d5688a",
+      "brand": "TangDe",
+      "article": "ZL03-50-014H",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_82f980f7482018f5c900",
+      "brand": "TangDe",
+      "article": "ZL01-51-019HP",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_8401508a8dfa4e200507",
+      "brand": "TangDe",
+      "article": "TD02-51-010",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_8412f43b4ca0eedf04dd",
+      "brand": "TangDe",
+      "article": "TD01-64-071",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_8430a8104ae3ef4e4e87",
+      "brand": "TangDe",
+      "article": "TD01-64-040",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_845ef1e3062040c06d89",
+      "brand": "TangDe",
+      "article": "TD01-64-037",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_853bba588fb04cc6b3ad",
+      "brand": "TangDe",
+      "article": "ZL01-51-023HP",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_85b1730cd80555628d7a",
+      "brand": "TangDe",
+      "article": "TD01-64-061",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_87022633da7c52470e10",
+      "brand": "TangDe",
+      "article": "ZL04-50-012",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_893bd0c7785bee33b5f6",
+      "brand": "TangDe",
+      "article": "ZL01-50-012HP",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_89aa6afbda1a436f2d39",
+      "brand": "TangDe",
+      "article": "ZL01-50-012H",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_8bfe3ee3d6f40a7e7a7a",
+      "brand": "TangDe",
+      "article": "TD01-50-001",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_8c1ed7928d156a4186b7",
+      "brand": "TangDe",
+      "article": "ZL01-58-002H",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_8c4404457dc5c6812eb8",
+      "brand": "TangDe",
+      "article": "ZL03-58-008HL",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_9058126656fd2492239e",
+      "brand": "TangDe",
+      "article": "ZL03-50-011",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_91438c9b3f8c6873d370",
+      "brand": "KRAUF",
+      "article": "KR1068F",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 6,
+      "evidence_refs": [
+        "krauf-kr1068f"
+      ]
+    },
+    {
+      "product_id": "part_9205b521cf6ef1bb6f41",
+      "brand": "TangDe",
+      "article": "ZL01-51-001HW",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_92ed657d4eb7bfe780d1",
+      "brand": "TangDe",
+      "article": "ZL05-50-035L",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_93f70266113a97882bd2",
+      "brand": "TangDe",
+      "article": "ZL01-50-014HPL",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_943dbe895810ec61bf2d",
+      "brand": "TangDe",
+      "article": "ZL12-51-020H",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_9479aa8c790ba93ef554",
+      "brand": "TangDe",
+      "article": "ZL03-58-001",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_94ffa1d21ab64d6e727b",
+      "brand": "TangDe",
+      "article": "ZL01-58-009HPB",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_967f8e1b557e1b76bfdf",
+      "brand": "TangDe",
+      "article": "ZL03-58-007HR",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_96ddeb6c60e78757fb62",
+      "brand": "TangDe",
+      "article": "ZL01-51-002H",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_98894fad8d936cb35832",
+      "brand": "TangDe",
+      "article": "ZL01-51-002",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_9992b09dadce127b59c2",
+      "brand": "TangDe",
+      "article": "TD02-51-001",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_9c386d95d562584200f8",
+      "brand": "TangDe",
+      "article": "TD01-50-008",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_9d44ef006396d651ec42",
+      "brand": "TangDe",
+      "article": "ZL01-50-035HPR",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_9d4ff7c4f967a17bd3e2",
+      "brand": "TangDe",
+      "article": "ZL01-51-004H",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_9d8a8d04428fcf8181bb",
+      "brand": "TangDe",
+      "article": "ZL04-51-019",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_9f31555e998a1206893e",
+      "brand": "TangDe",
+      "article": "ZL01-50-014HR",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_9f8a430ef5de5b0b25fb",
+      "brand": "TangDe",
+      "article": "ZL05-58-014",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_a00b73dabbac72c59e1c",
+      "brand": "TangDe",
+      "article": "ZL01-51-003",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_a09e23556b6707f85c70",
+      "brand": "TangDe",
+      "article": "ZL02-50-008",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_a1105f885a0bf56c6cf5",
+      "brand": "TangDe",
+      "article": "ZL03-51-022H",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_a11cab5e8a00fb871c4d",
+      "brand": "TangDe",
+      "article": "TD01-64-065",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_a4ad242406d56be1e07c",
+      "brand": "TangDe",
+      "article": "ZL03-51-015",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_a4d452cadf7bc3183c20",
+      "brand": "TangDe",
+      "article": "ZL01-51-015",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_a51179bd61c31cb86484",
+      "brand": "TangDe",
+      "article": "ZL24-50-034SL",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_a780f9d249ada3c6070a",
+      "brand": "TangDe",
+      "article": "ZL01-58-007HBL",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_aa36d78a811fd31bdaed",
+      "brand": "TangDe",
+      "article": "ZL03-50-011H",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_ae32e8656a55308f3f02",
+      "brand": "TangDe",
+      "article": "ZL01-51-016HP-1",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_afd9a3f030980923675e",
+      "brand": "TangDe",
+      "article": "ZL01-51-016H-1",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_b0ec1f9fb22037d8a403",
+      "brand": "TangDe",
+      "article": "ZL04-50-013",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_b160ecb9e3d27e7c411f",
+      "brand": "TangDe",
+      "article": "ZL03-50-013",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_b3447d0d16c6a93be02a",
+      "brand": "TangDe",
+      "article": "TD01-64-042",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_b40e55c6d8dcc426c7e4",
+      "brand": "TangDe",
+      "article": "TD01-50-007",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_b53b461c73829b56299e",
+      "brand": "TangDe",
+      "article": "ZL03-51-021H",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_b5c031279f4fcebdbadf",
+      "brand": "TangDe",
+      "article": "ZL10-51-023H",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_b5fea1201fdc31b82b7e",
+      "brand": "TangDe",
+      "article": "TD01-64-069",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_b608b598127b9707a068",
+      "brand": "TangDe",
+      "article": "ZL01-51-016HP-2",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_bb22576dd75bd4d0e799",
+      "brand": "TangDe",
+      "article": "TD01-64-036",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_bbb41a75a668c6550bc7",
+      "brand": "LUZAR",
+      "article": "LB 03091",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 1,
+      "evidence_refs": [
+        "luzar-lb03091"
+      ]
+    },
+    {
+      "product_id": "part_bc57645b24edd38d5d7c",
+      "brand": "TangDe",
+      "article": "ZL01-58-008HBR",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_bcd8a8e8d977a4a44aae",
+      "brand": "TangDe",
+      "article": "ZL01-51-021HP",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_bcec26610d1e223df9b5",
+      "brand": "TangDe",
+      "article": "ZL03-58-002",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_bd90aac3914f1c413fb3",
+      "brand": "TangDe",
+      "article": "TD01-64-066",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_bd9524b0c067cbdf4b31",
+      "brand": "TangDe",
+      "article": "ZL01-58-008HPBL",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_bf27af1cf7026b87b478",
+      "brand": "TangDe",
+      "article": "TD01-50-005",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_c18e91a4f4567b2c40b1",
+      "brand": "TangDe",
+      "article": "TD01-50-006",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_c1e02b81148629c44dfd",
+      "brand": "TangDe",
+      "article": "ZL20-50-034",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_c2e3e5428154f538760d",
+      "brand": "TangDe",
+      "article": "ZL01-50-008H",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_c472d437b8cc3a1ea1ee",
+      "brand": "TangDe",
+      "article": "TD02-51-008",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_c57779a8bf47a3ec994d",
+      "brand": "TangDe",
+      "article": "ZL02-51-004",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_cb0fdaa8d361771e2aaa",
+      "brand": "TangDe",
+      "article": "ZL01-58-007HPBL",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_cb38e9416e8ce95a9d37",
+      "brand": "TangDe",
+      "article": "ZL03-50-010",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_cd6f6358b3e5162847ab",
+      "brand": "TangDe",
+      "article": "ZL01-58-007HBR",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_ce37f540a6a75760f421",
+      "brand": "TangDe",
+      "article": "ZL05-50-036LW",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_d07a62503ef20d49a3f1",
+      "brand": "LUZAR",
+      "article": "LRc HUPr96100",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 1,
+      "evidence_refs": [
+        "luzar-lrchupr96100"
+      ]
+    },
+    {
+      "product_id": "part_d23a657fb56f54ca6c2e",
+      "brand": "TangDe",
+      "article": "ZL03-58-002H",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_d27252c94bc9bdf7c5af",
+      "brand": "TangDe",
+      "article": "ZL01-51-016-2",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_d2897fbb2612b5cfa348",
+      "brand": "TangDe",
+      "article": "ZL01-50-014R",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_d296c075a4cd5dbb76bb",
+      "brand": "TangDe",
+      "article": "ZL01-50-013H",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_d30c02d90d38b013bdee",
+      "brand": "TangDe",
+      "article": "ZL01-51-021H",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_d4ba84b02757300b39b4",
+      "brand": "TangDe",
+      "article": "ZL01-51-020HP",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_d51b0ebe024345805496",
+      "brand": "TangDe",
+      "article": "ZL01-51-017-2",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_d6a48224072fbdc425b2",
+      "brand": "TangDe",
+      "article": "ZL01-51-022H",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_d7bae9a93d353da500d8",
+      "brand": "TangDe",
+      "article": "TD02-51-005",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_d8e171314fb52bf2aa10",
+      "brand": "TangDe",
+      "article": "ZL01-51-018HP",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_daf00819104e6fccdf7f",
+      "brand": "TangDe",
+      "article": "ZL04-51-023",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_dc44605d347876bd4e67",
+      "brand": "TangDe",
+      "article": "ZL02-50-006",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_dc9182145cb6286c1653",
+      "brand": "TangDe",
+      "article": "ZL13-51-020",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_dded11160c2ee6bec088",
+      "brand": "TangDe",
+      "article": "ZL01-58-008HPGR",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_ded4ae62a1e5dff97bdd",
+      "brand": "TangDe",
+      "article": "ZL01-58-009HPG",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_e0571689bf5e9312468d",
+      "brand": "TangDe",
+      "article": "ZL01-58-008HGL",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_e0fb766a3dbbbc3cba25",
+      "brand": "TangDe",
+      "article": "ZL05-50-035HL",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_e24a979d8b15974c045f",
+      "brand": "TangDe",
+      "article": "ZL20-50-035R",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_e2bc57df6b6b761c2e95",
+      "brand": "TangDe",
+      "article": "ZL01-50-014HL",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_e38ef56fe517111e4dbd",
+      "brand": "TangDe",
+      "article": "ZL24-50-034SR",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_e3a34a5851c54c59b0bb",
+      "brand": "TangDe",
+      "article": "ZL03-50-013H",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_e69bcf189c1da915b9c6",
+      "brand": "TangDe",
+      "article": "ZL01-58-008HBL",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_e6e0c7c0c0e559e0883d",
+      "brand": "TangDe",
+      "article": "ZL01-51-013-1",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_e7bcfd352658b1ecd889",
+      "brand": "TangDe",
+      "article": "TD02-51-003",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_e7e1a6d50a7ac832eb8e",
+      "brand": "TangDe",
+      "article": "ZL01-58-001H",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_e88d15762d9e8734dd68",
+      "brand": "TangDe",
+      "article": "ZL01-58-006",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_e898de53d4327edacdb6",
+      "brand": "TangDe",
+      "article": "ZL01-51-022HP",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_ed22e0fa59f44236eb8a",
+      "brand": "TangDe",
+      "article": "ZL03-50-012",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_ed3ae29fc80416de4f93",
+      "brand": "TangDe",
+      "article": "ZL01-51-014",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_ede07721ce3b2cb6a950",
+      "brand": "TangDe",
+      "article": "ZL02-51-004H",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_ef9dcdffc7501ded002c",
+      "brand": "TangDe",
+      "article": "ZL01-51-023H",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_efe339b9677ba544cbbb",
+      "brand": "TangDe",
+      "article": "TD02-50-011",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_f0afe7c8554f3b68e9fd",
+      "brand": "TangDe",
+      "article": "TD01-64-034",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_f10120ec9879a4a7f394",
+      "brand": "TangDe",
+      "article": "ZL03-51-017H",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_f177ca42ad6acee456c7",
+      "brand": "TangDe",
+      "article": "TD02-51-002",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_f1d7906e80f791ae3da8",
+      "brand": "TangDe",
+      "article": "ZL04-50-011",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_f24fd2c26729f119470c",
+      "brand": "TangDe",
+      "article": "ZL01-58-007HPGL",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_f275426645413536a95c",
+      "brand": "TangDe",
+      "article": "ZL01-51-004",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_f481310d67e577551950",
+      "brand": "TangDe",
+      "article": "TD01-64-043",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_f521e898a5d996e28d1d",
+      "brand": "LUZAR",
+      "article": "LRc HUPr96250",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 1,
+      "evidence_refs": [
+        "luzar-lrchupr96250"
+      ]
+    },
+    {
+      "product_id": "part_f577cc494064d448819a",
+      "brand": "TangDe",
+      "article": "ZL03-50-014",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_f6585ebf172366b4ec8c",
+      "brand": "TangDe",
+      "article": "ZL04-51-018",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_f777c57628a7a6d2274a",
+      "brand": "TangDe",
+      "article": "ZL12-51-022H",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_f787369fe18f1a5c40f7",
+      "brand": "TangDe",
+      "article": "ZL03-51-016",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_f9007cbd625f85da04b4",
+      "brand": "TangDe",
+      "article": "TD01-50-003",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-lamps-martex"
+      ]
+    },
+    {
+      "product_id": "part_fb007b38fc6d4adf6949",
+      "brand": "TangDe",
+      "article": "ZL01-58-001",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    },
+    {
+      "product_id": "part_fe6ddffc5f58a1cacc07",
+      "brand": "TangDe",
+      "article": "ZL03-51-020H",
+      "state": "added",
+      "same_number_other_brand": false,
+      "existing_categories": [],
+      "added_applications": 0,
+      "evidence_refs": [
+        "tangde-mirrors-martex"
+      ]
+    }
+  ],
+  "added_applications_to_new": 23,
+  "added_applications_to_existing": 0,
+  "source_registry_sha256": "a2efaa413c9c4f6b5abf16ff2c2f40f2c3e67df78a769553061194a8bb6b7382",
+  "exact_reference_counts": {
+    "diagnostic-references.json": 78,
+    "supplied-exact-references.json": 43
+  },
+  "preserved_file_sha256": {
+    "review.json.gz": "ea5c152abac2bd3b68fa205dcc800325ed5d516125c7016418710e1cb4a764ce",
+    "reserve.0.gzpart": "5ef994aeaebc12ea0b56e8136337575f3feb060f96696b2b0e7b575689c61600",
+    "reserve.1.gzpart": "9e4cfa90b7b37501d6fd612dbb367b6aec70ec1f7a38537afeb96ec31fc65ca0",
+    "diagnostic-references.json": "0ea0d5aa48a12eb592bbeee10ddf361c7e5ba62034586853a1edfc8966ae2d4e",
+    "supplied-exact-references.json": "7561c0983bb2d9012989fee51da0dd21ad3e12ce80e44f336f23cb5497b6b1ef"
+  },
+  "index_sha256_before": "f02f052a6372b087761292a77c1c3c4e56d6992cd74c35f1df2d545e9ab767d5",
+  "index_sha256_after": "97c8b2e98f1a5c6ab9f20aa59d52715be908f2b4283bef96b5d35bb1061fe65c",
+  "items_before": 341738,
+  "items_after": 341989,
+  "applications_before": 225291,
+  "applications_after": 225314,
+  "model_groups_after": 6495,
+  "models_uncompressed_bytes": 6242935
+}

@@ -145,7 +145,7 @@ def table_digest(db, table):
     return h.hexdigest()
 
 
-def merge_rows(db, reserve, rows, payload_sha, groups, diagnostic_keys=frozenset()):
+def merge_rows(db, reserve, rows, payload_sha, groups, diagnostic_keys=frozenset(), batch_id=BATCH):
     """Return a report without modifying any existing item/application row."""
     db.execute('create temp table supplied_old_items as select * from items')
     db.execute('create temp table supplied_old_applications as select * from applications')
@@ -157,7 +157,7 @@ def merge_rows(db, reserve, rows, payload_sha, groups, diagnostic_keys=frozenset
         primary key(batch_id, product_id)) without rowid''')
     # Full facts live once in the versioned JSONL. Runtime keeps compact locators
     # and canonical record hashes, avoiding tens of MB of duplicate JSON in SQLite.
-    previous = dict(db.execute('select product_id,record_sha256 from supplied_catalogue_evidence where batch_id=?',(BATCH,)))
+    previous = dict(db.execute('select product_id,record_sha256 from supplied_catalogue_evidence where batch_id=?',(batch_id,)))
     expected = {r['product_id']:digest(json_bytes(r)) for r in rows}
     if previous and previous != expected:
         raise ValueError('this batch already exists with different records; use an explicit revision')
@@ -200,7 +200,7 @@ def merge_rows(db, reserve, rows, payload_sha, groups, diagnostic_keys=frozenset
             'existing_categories':sorted({x[0] for x in old})})
         if not previous:
             db.execute('insert into supplied_catalogue_evidence values(?,?,?,?,?,?,?,?)',
-                (BATCH,row['product_id'],row['brand'],row['article'],row['source_id'],
+                (batch_id,row['product_id'],row['brand'],row['article'],row['source_id'],
                  json_bytes(row['source_pages']).decode(),expected[row['product_id']],payload_sha))
     db.commit()
     for table in ('items','applications'):
@@ -210,7 +210,7 @@ def merge_rows(db, reserve, rows, payload_sha, groups, diagnostic_keys=frozenset
     for name,value in before.items():
         if table_digest(db,name) != value:
             raise ValueError('protected table changed: '+name)
-    return {'batch':BATCH,'payload_sha256':payload_sha,'input_records':len(rows),
+    return {'batch':batch_id,'payload_sha256':payload_sha,'input_records':len(rows),
         'outcomes':dict(status),'added_by_source':dict(by_source),'added_applications':added_apps,
         'protected_table_sha256':before,'old_items_preserved':True,'old_applications_preserved':True,
         'new_vin_approvals':0,'new_analog_links':0,'new_prices':0,'new_stock_records':0,
