@@ -56,7 +56,7 @@ internal object MiniScaniaFaultReference {
             "Источники: https://truckmanualshub.com/scania-ems-fault-codes-8192-11175/ ; https://procarmanuals.com/ems-scania-engine-control-unit-fault-codes-list-8192-11175/",
             "Активность ошибки не установлена"
         ).plus(raw.lines().drop(1)).joinToString("\n")
-        MiniScaniaFieldCandidates.find(scope,number)?.let{row->
+        (MiniScaniaFieldCandidates.find(scope,number) ?: MiniLocalCodes.scania(scope,number))?.let{row->
             return listOf(raw.substringBefore('\n'),
                 "Справочно: версия ЭБУ не подтверждена · "+row.meaning,
                 "Область источника: "+row.sourceScope,"Источник: "+row.source,

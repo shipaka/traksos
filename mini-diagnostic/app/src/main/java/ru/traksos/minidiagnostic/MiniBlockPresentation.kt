@@ -154,6 +154,9 @@ private fun MiniScanBlock.scopedReference():String?{
 // Plain wording for the scoped Scania reference records. Only observations for the driver.
 // The original reference, applicability warnings and bytes remain in the technical disclosure.
 private fun miniDriverScania(scope:String,code:String):Pair<String,String>? {
+    MiniLocalCodes.scania(scope,code)?.let {
+        return it.meaning to "Сохраните код и название блока. Попросите мастера сверить номер ЭБУ и версию ПО."
+    }
     val light="На стоянке проверьте, какие огни включаются. Сообщите мастеру, с какой стороны есть проблема."
     val heat="Отметьте, меняются ли температура и обдув при обычной настройке климата. Передайте код мастеру."
     val brake="Проверьте предупреждения на панели. При нарушении торможения безопасно остановитесь и вызовите помощь. Передайте этот код специалисту по тормозам."
@@ -240,7 +243,10 @@ internal fun miniDriverFault(row:MiniScanBlock,index:Int,demo:Boolean=false):Min
         val fmi=v[3].toIntOrNull()?.takeIf{it in 0..31} ?: return@let null
         val spn=v[2].toIntOrNull()
         if(spn!=null && spn !in 0..524287)return@let null
-        MiniFaultPresentation.j1939(spn,fmi,row.networkSystem,v[1])
+        val generic=MiniFaultPresentation.j1939(spn,fmi,row.networkSystem,v[1])
+        val variants=if(spn!=null && row.networkSystem!=null)
+            MiniLocalCodes.variants(spn,fmi,row.networkSystem) else null
+        if(variants==null)generic else generic.copy(plain=generic.plain+"\n"+variants)
     }
     val description=when{
         demo -> raw.lines().getOrNull(1) ?: "Учебная запись"
