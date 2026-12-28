@@ -94,7 +94,7 @@ internal class MiniDriverSearch {
                 trailerRead=trailer!=null,wabco=trailer?.wabco==true,
                 mp3=addressed?.let{Mp3Operation.Faults(it,verifyRefusalIdle=true)},
                 btBench=field,obd=obd,j1939Pilot=net!=null,pilotRoutes=routes.toSet(),
-                includeStored=net!=null,vehicleSelection=vehicle?.label ?: step.title,
+                includeStored=net!=null,vehicleSelection=vehicle?.label ?: plan.title,
                 selectionEvents=events,
                 progress={text->if(token==epoch)update(prefix+"\n"+text)},
                 onOemRow={block,_->if(token==epoch)merge(listOf(block))},
@@ -110,6 +110,9 @@ internal class MiniDriverSearch {
                         val note=when {
                             reply.journalIssue -> "Опрос остановлен. Ошибка записи журнала. Проверьте уже полученные ответы на экране."
                             !safe -> "Опрос остановлен. Проверьте результаты ниже."
+                            !anyResponse && rows.none{it.responded} &&
+                                steps.any{it==MiniDriverStep.Engine(MiniObdVehicle.ISUZU_AUTO)} ->
+                                "Полный список ошибок не получен. Проверьте ответы ниже."
                             !anyResponse && rows.none{it.responded} -> "Связь с блоками не подтверждена. Ошибки не прочитаны."
                             else -> "Опрос завершён · "+reports.size+" из "+steps.size+". Проверьте результаты ниже."
                         }

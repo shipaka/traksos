@@ -20,10 +20,24 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
     val modelLabel get()=truck?.model.orEmpty().replace(" · J1939 CAN2","")
         .replace(" · штатный OBD J1939 напрямую"," · штатный разъём")
         .replace(" · OBD13 напрямую"," · штатный 16-контактный разъём")
-    val title get()=truck?.let { it.make+" · "+modelLabel+" · "+it.year } ?: primary.first().title
-    fun steps(confirmed:Boolean)=if(confirmed)primary+extra else primary
-    fun current():Boolean = truck?.let{forTruck(it)==this} ?: (primary.singleOrNull() as? MiniDriverStep.Trailer)?.let{trailer(it.wabco)==this}==true
+    val isuzuWithoutYear get()=truck==null && primary.singleOrNull()==MiniDriverStep.Engine(MiniObdVehicle.ISUZU_AUTO)
+    val title get()=truck?.let { it.make+" · "+modelLabel+" · "+it.year }
+        ?: if(isuzuWithoutYear)MiniIsuzuField.title else primary.first().title
+    fun steps(confirmed:Boolean)=when {
+        !confirmed -> primary
+        // When both were explicitly confirmed, preserve actual DTC data even
+        // if the subsequent, separate OEM link check gets no response.
+        truck?.make=="Isuzu" && extra.singleOrNull()==MiniDriverStep.Engine(MiniObdVehicle.ISUZU_AUTO) -> extra+primary
+        else -> primary+extra
+    }
+    fun current():Boolean = when {
+        truck!=null -> forTruck(truck)==this
+        isuzuWithoutYear -> isuzu()==this
+        else -> (primary.singleOrNull() as? MiniDriverStep.Trailer)?.let{trailer(it.wabco)==this}==true
+    }
     companion object {
+        fun isuzu()=MiniDriverPlan(null,listOf(MiniDriverStep.Engine(MiniObdVehicle.ISUZU_AUTO)),
+            emptyList(),MiniIsuzuField.check,"")
         fun trailer(wabco:Boolean)=MiniDriverPlan(null,listOf(MiniDriverStep.Trailer(wabco)),emptyList(),
             "Убедитесь, что установлен "+(if(wabco)"WABCO TEBS E. Проверяем только связь с блоком." else "Knorr TEBS.")+
                 " Нужен совместимый адаптер ISO 7638 для ISO 11992.","")
@@ -43,15 +57,18 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
                     checks.add(when(v.make){
                         "Scania"->"Только S 2018 с двигателем DC16. Чтение пробное."
                         "Volvo"->"Только FH4 2019 с D13K или D16K. Проверяем связь, список ошибок пока недоступен."
-                        "Isuzu"->"Проверьте двигатель "+(if(v.year==2016)"4HK1" else "4HK1TS")+". Доступна только проверка связи."
+                        "Isuzu"->"Проверьте двигатель "+(if(v.year==2016)"4HK1" else "4HK1TS")+". Фирменный опрос проверит только связь с двигателем."
                         else->"Проверьте исполнение по заводской документации."
                     })
                 }
             }
-            val obd=MiniObdVehicle.offer(v)
+            val isuzu=MiniIsuzuField.fieldProfile(v)
+            val obd=if(isuzu!=null && primary.singleOrNull()==MiniDriverStep.Field(isuzu))
+                MiniObdVehicle.ISUZU_AUTO else MiniObdVehicle.offer(v)
             if(obd!=null){
                 val fit=MiniObdApplications.find(v)
-                val check=if(fit==null)obd.check+" Прямой 16-контактный кабель, стандартный OBD CAN на 6/14. Адаптер выполнит автопоиск."
+                val check=if(obd==MiniObdVehicle.ISUZU_AUTO)MiniIsuzuField.check+" Подтвердите обе проверки на одном кабеле."
+                    else if(fit==null)obd.check+" Прямой 16-контактный кабель, стандартный OBD CAN на 6/14. Адаптер выполнит автопоиск."
                     else fit.equipment+" Пробное чтение общих ошибок двигателя. По схеме машины подтвердите OBD на контактах 6/14 и прямой 16-контактный кабель. Адаптер проверит протокол сам."
                 if(primary.isEmpty()){
                     primary.add(MiniDriverStep.Engine(obd))

@@ -141,6 +141,16 @@ private fun MiniDriverPicker(search:MiniDriverSearch){
                     }
                     series==null->{
                         val visible=families?.filter{MiniVehicleSeriesCatalog.matches(it.group,query)}
+                        if(make.maker=="Isuzu"){
+                            item(key="ISUZU_WITHOUT_YEAR"){
+                                MiniGuidedChoiceRow("Модель или год неизвестны"){
+                                    search.select(MiniDriverPlan.isuzu())
+                                }
+                            }
+                            item(key="ISUZU_DLC_NOTE"){
+                                Text(MiniIsuzuField.warning,style=MaterialTheme.typography.bodySmall)
+                            }
+                        }
                         if(visible==null)item{LinearProgressIndicator(Modifier.fillMaxWidth())}
                         else if(visible.isEmpty())item{Text("Подходящих моделей нет. Попробуйте другое название.")}
                         else items(visible,key={it.group.id}){row->
@@ -180,13 +190,21 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
         return
     }
     MiniScrollableDialog("Автоматический поиск",{
-        search.page=if(v==null)MiniSearchPage.TRAILER else MiniSearchPage.TRUCK
+        search.page=if(v==null && !plan.isuzuWithoutYear)MiniSearchPage.TRAILER else MiniSearchPage.TRUCK
     },canClose=!search.running,showConnection=false){
         val photo=remember(plan){miniSeriesPhoto(plan.title)}
         if(photo!=null)MiniSeriesImage(photo,Modifier.fillMaxWidth().height(128.dp))
         Text(plan.title,style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
         if(search.notice.isNotBlank())Text(search.notice)
         if(v==null)search.reports.forEach{WorkshopReport(it.second)}
+        if(plan.isuzuWithoutYear){
+            if(search.showResult && !search.running)
+                Text(MiniIsuzuField.reportHelp,style=MaterialTheme.typography.bodyMedium)
+            if(!search.running){
+                if(!ready || adapterKey==null)Text(plan.requirement,style=MaterialTheme.typography.bodyMedium)
+                Text(MiniIsuzuField.warning,style=MaterialTheme.typography.bodySmall)
+            }
+        }
         if(search.running){
             LinearProgressIndicator(Modifier.fillMaxWidth())
             OutlinedButton(onClick=cancel){Text("Остановить чтение")}
@@ -198,6 +216,10 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                     Text(application.equipment,style=MaterialTheme.typography.bodyMedium)
                     Text("Пробное чтение общих ошибок двигателя. Сначала сверьте исполнение по документам машины.",
                         style=MaterialTheme.typography.bodySmall)
+                }
+                if(v!=null && MiniIsuzuField.fieldProfile(v)!=null){
+                    Text(plan.requirement)
+                    Text(plan.additionalCheck,style=MaterialTheme.typography.bodySmall)
                 }
                 Button(onClick=connect,enabled=available,modifier=Modifier.fillMaxWidth()){Text("Подключить адаптер")}
             }else{
@@ -212,12 +234,17 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                 }
                 Row(verticalAlignment=Alignment.CenterVertically){
                     Checkbox(confirmed,{confirmed=it},enabled=available)
-                    Text("Проверил исполнение, разъём, питание и кабель по схеме")
+                    Text(if(plan.isuzuWithoutYear || (v?.make=="Isuzu" && extra))
+                        "По схеме проверил OBD CAN на 6/14, питание и прямой кабель. Разрешаю автопоиск."
+                        else "Проверил исполнение, разъём, питание и кабель по схеме")
                 }
                 Button(onClick={if(confirmed && available){confirmed=false;begin(plan,extra)}},
                     enabled=confirmed && available,modifier=Modifier.fillMaxWidth().heightIn(min=56.dp)){
                     Text(if(plan.primary.singleOrNull()==MiniDriverStep.Trailer(true))"Проверить связь"
-                        else if(v==null)"Читать прицеп" else "Читать машину")
+                        else if(plan.isuzuWithoutYear)"Читать двигатель"
+                        else if(v==null)"Читать прицеп"
+                        else if(v.make=="Isuzu" && !extra && plan.primary.singleOrNull() is MiniDriverStep.Field)
+                            "Проверить связь" else "Читать машину")
                 }
                 if(count>1 || extra){
                     TextButton(onClick={showSetup=!showSetup}){Text("Какие блоки проверим")}
