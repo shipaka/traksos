@@ -75,16 +75,15 @@ internal fun MiniJ1939ParameterDialog(onClose:()->Unit){
                     Text("Подходящих кадров: "+r.rows.size+" · пропущено: "+r.skipped)
                     if(r.rows.isEmpty())Text("Нет поддерживаемых кадров указанного источника.")
                     if(r.rows.isNotEmpty()){
-                        Text("Сводка по всей записи",style=MaterialTheme.typography.titleSmall)
-                        remember(r){MiniJ1939ParameterReport.summarize(r)}.forEach{s->
-                            val unit=s.unit
-                            fun show(v:Double?)=v?.let{(if(s.signal.spn==584 || s.signal.spn==585) String.format(Locale.ROOT,"%.7f",it) else MiniJ1939ParameterReport.number(it))+" "+unit}?:"нет значения"
+                        Text("Сводка по распознанным полям записи",style=MaterialTheme.typography.titleSmall)
+                        val summaries=remember(r){MiniJ1939ParameterReport.summarize(r)}
+                        if(summaries.isEmpty())Text("Нет данных для сводки; отдельные кадры доступны ниже.")
+                        summaries.forEach{s->
                             Text(MiniJ1939ParameterReport.title(s.signal.channel)+s.position+" · SPN "+s.signal.spn+
                                 ": "+s.available+" значений, "+s.unavailable+" недоступно")
-                            Text("Мин: "+show(s.minimum)+" · Макс: "+show(s.maximum)+" · Последнее: "+show(s.latest),
-                                style=MaterialTheme.typography.bodySmall)
+                            Text(MiniJ1939ParameterReport.summaryValues(s),style=MaterialTheme.typography.bodySmall)
                         }
-                        Text("Минимум и максимум — наблюдения записи, не нормативы производителя.")
+                        Text("Минимум и максимум — наблюдения записи, не нормативы производителя. Кадры с неизвестной позицией колеса, оси или компонента не входят в сводку.")
                         if(r.rows.any{it.observation.pgn==65267}) Text("Запись и CSV содержат поля координат. Учитывайте это при передаче файла.")
                         OutlinedButton(onClick={
                             pendingExport=r
