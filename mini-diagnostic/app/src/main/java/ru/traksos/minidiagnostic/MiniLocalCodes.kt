@@ -245,6 +245,7 @@ internal object MiniLocalCodes {
     // The source address narrows the system, never the ECU model.
     fun variants(spn:Int,fmi:Int,system:TruckSystem?=null):String? {
         val lines=buildList<String> {
+            addAll(MiniAllisonCummins.variants(spn,fmi,system))
             if(system==null || system==TruckSystem.TRANSMISSION){
                 addAll(MiniEatonShift.variants(spn,fmi))
                 val hd=MiniEndurant.find(false,spn,fmi)
@@ -290,6 +291,7 @@ internal object MiniLocalCodes {
                 example
             ).joinToString("\n")
         }
+        MiniAllisonCummins.manual(q.value)?.let{return it}
         MiniIsuzu4HK1.manual(q.value)?.let{return it}
         MiniBendix80.manual(q.value)?.let{return it}
         val engines=listOfNotNull(MiniShacmanEdc17.manual(q.value),MiniWise15.manual(q.value))
