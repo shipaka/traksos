@@ -265,6 +265,7 @@ internal object MiniLocalCodes {
                 bendix(spn,fmi)?.let{add("Bendix EC-60 Advanced (SD-13-4869) · "+it)}
             }
             if(system==null || system==TruckSystem.ENGINE){
+                MiniWise15.find(spn,fmi)?.let{add(MiniWise15.title+" · "+it)}
                 MiniShacmanEdc17.find(spn,fmi)?.let{add(MiniShacmanEdc17.title+" · "+it)}
                 MiniCumminsB101.variant(spn,fmi)?.let{add(it)}
                 MiniMaxxForce7.pair(spn,fmi)?.let{add(MiniMaxxForce7.scope+" · DTC "+it.code+" · "+it.label)}
@@ -288,7 +289,8 @@ internal object MiniLocalCodes {
                 example
             ).joinToString("\n")
         }
-        MiniShacmanEdc17.manual(q.value)?.let{return it}
+        val engines=listOfNotNull(MiniShacmanEdc17.manual(q.value),MiniWise15.manual(q.value))
+        if(engines.isNotEmpty())return engines.joinToString("\n")
         MiniCumminsB101.manual(q.value)?.let{return it}
         MiniMaxxForce7.manual(q.value)?.let{return it}
         MiniEatonShift.byCode(q.value)?.let{return it}

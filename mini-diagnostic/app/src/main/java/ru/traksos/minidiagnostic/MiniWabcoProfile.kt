@@ -3,6 +3,7 @@ package ru.traksos.minidiagnostic
 // Manual lookup isolates local SPN numbers from generic SAE and from server requests.
 internal enum class MiniWabcoProfile(val title:String, val find:(Int,Int)->String?) {
     SHACMAN(MiniShacmanEdc17.title,MiniShacmanEdc17::find),
+    WISE15C(MiniWise15.title,MiniWise15::find),
     IABS("WABCO · Прицеп · iABS (MM19001)",MiniIabs::find),
     ECAS24("WABCO · OptiRide CAN II · 24 В",MiniEcas24::find),
     ECAS12("WABCO · OptiRide CAN II · 12 В",MiniEcas12::find),

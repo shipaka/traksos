@@ -90,6 +90,8 @@ Web показывает ветви switch (a) в [main.tsx](../web/src/main.tsx
 
 ## Приложения
 
+**Mini · J1939 двигателя (#447)** — MiniEngineNetwork.kt → MiniSelectedSae → MiniAutoRead. Фильтр по исполнению ЯМЗ и Cummins CM2150C. Указанный диапазон лет ограничивает поиск, схема шасси и кабель подтверждаются для каждого сеанса. Для круглого Type I допускается только C/D через переходник на 6/14 при 250 кбит/с. Для ЯМЗ нужна одна проверенная скорость. Проверки в MiniEngineNetworkTest.
+
 [Mini · офлайн-расшифровки J1939 и Scania, профили и источники](../mini-diagnostic/docs/offline-dtc-394-dec28.md)
 
 **TrakSOS Android** — ru.traksos.app, отладочный вариант с суффиксом .preview. [Gradle](../android/app/build.gradle.kts) задаёт APP_URL. [MainActivity](../android/app/src/main/java/ru/traksos/app/MainActivity.kt) управляет WebView, локальными ресурсами, уведомлениями и вызовами. [Мост](../web/src/native.ts) связывает оболочку с интерфейсом. [Сборка](../.github/workflows/android-pr-check.yml) переносит web/dist в assets/www. При старом виде сравните SHA APK, набор assets, сервер и кэш. #/android-review показывает оформление. Действия проверяйте в авторизованном WebView. Проверить «Назад», клавиатуру, сворачивание, возврат из уведомления, блокировку и обновление поверх предыдущей подписи.
