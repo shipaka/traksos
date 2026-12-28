@@ -126,7 +126,7 @@ internal fun MiniTechBaseDtcScreen(historySeed:MiniDtcHistorySeed?=null,onClose:
                     isError=!query.fmiInputValid(),
                     supportingText={if(!query.fmiInputValid())Text("FMI: от 0 до 31, до 2 цифр.")},
                     singleLine=true,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Number),modifier=Modifier.fillMaxWidth().testTag("traksos_mini_dtc_fmi"))
-                if(!query.bySpn)Text("Примеры ввода: COO 520, EMS 4106, HD 100 или XD 949.")
+                if(!query.bySpn)Text("Примеры ввода: COO 520, EMS 4106, HD 100, XD 949, Gen3 27, UltraShift PLUS 43 или Fuller Advantage 65.")
                 }
                 val local=remember(query,profile){if(profile==null)MiniLocalCodes.lookup(query) else profile?.display(query)}
                 if(local!=null){

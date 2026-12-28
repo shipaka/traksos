@@ -246,6 +246,7 @@ internal object MiniLocalCodes {
     fun variants(spn:Int,fmi:Int,system:TruckSystem?=null):String? {
         val lines=buildList<String> {
             if(system==null || system==TruckSystem.TRANSMISSION){
+                addAll(MiniEatonShift.variants(spn,fmi))
                 val hd=MiniEndurant.find(false,spn,fmi)
                 val xd=MiniEndurant.find(true,spn,fmi)
                 if(hd!=null && hd==xd)add("Eaton Endurant HD / XD · "+hd)
@@ -284,6 +285,7 @@ internal object MiniLocalCodes {
                 example
             ).joinToString("\n")
         }
+        MiniEatonShift.byCode(q.value)?.let{return it}
         MiniEndurant.byCode(q.value)?.let{return it}
         val match=Regex("""(?:SCANIA\s+)?(EMS|COO|ICL|BMS|CUV|ECAS|ACC)\s+([0-9]{1,5})""")
             .matchEntire(q.value.trim().uppercase()) ?: return null
