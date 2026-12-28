@@ -54,6 +54,8 @@ internal sealed class MiniAutoRead {
                 MiniNinePinRead.verifiedLines(vehicle,false,confirmed)==null)
                 return Blocked("NO_VERIFIED_ROUTE")
             // Reorder only the already verified set. Preserve other buses.
+            val typeOne=MiniInternationalTypeOne.offer(vehicle,false)
+            if(typeOne!=null && confirmed!=typeOne.candidateLines)return Blocked("NO_VERIFIED_ROUTE")
             val routes=linkedSetOf<CdpJ1939Route>()
             if(preferred!=null && preferred in confirmed)routes.add(preferred)
             routes.addAll(confirmed)

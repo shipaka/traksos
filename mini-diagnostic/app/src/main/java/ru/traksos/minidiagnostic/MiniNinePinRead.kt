@@ -114,7 +114,7 @@ internal sealed class MiniNinePinRead(val vehicle:MiniSelectedRead) {
             if(fawLabel(v.make,v.model))return if(v.year in fawYears)FawLNG(v) else null
             if(MiniPilotJ1939.exactLabel(v.make,v.model))return MiniPilotJ1939.offer(v)?.let{Pilot(v,it)}
             if(MiniAdditionalJ1939.isuzu(v))return Isuzu2021(v)
-            return MiniInternationalRead.offer(v,false) ?: Paccar.offer(v)
+            return MiniInternationalTypeOne.offer(v,false) ?: MiniInternationalRead.offer(v,false) ?: Paccar.offer(v)
         }
     }
 
