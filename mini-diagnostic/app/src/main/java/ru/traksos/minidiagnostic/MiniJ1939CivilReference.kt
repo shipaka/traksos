@@ -11,6 +11,18 @@ internal object MiniJ1939CivilReference {
     private fun e(make:String,models:String,period:String,configuration:String,finding:String,limitation:String,vararg sources:String)=
         Evidence(make,models.split('|'),period,configuration,finding,limitation,sources.toList())
     val entries=listOf(
+        e("Isuzu","H series","2007, США","H Series, дизель, два разъёма",
+            "DLC 16 контактов: GMLAN H6/L14 до 500 кбит/с, Class 2 на 2, питание 16, массы 4/5. Отдельный J1939: H C/L D, питание B, массы A/J.",
+            "Скорость GMLAN не определяет скорость J1939. Не переносить на F и N.",
+            "https://gm.saturn.team/Isuzu/Isuzu_H_Series/2007/87/60/6325/148101"),
+        e("MAN","F90|M90|F2000|M2000","Руководство EDC MS5","Только Bosch EDC MS5",
+            "Для диагностики описан MAN-cats 2.26.",
+            "Нет подтверждения распиновки, скорости и команды CDP+. Не наследовать X200 TGX.",
+            "https://manuals-free.com/uploads/files/2023-09/1693985894_00000027en.pdf#page=74"),
+        e("DAF","LF|CF65|CF 65|CF|CF75|CF 75|CF85|CF 85|XF|XF105|XF 105","BBI 2012 Euro III–V, не год машины","Только A100 по таблицам LF/CF65 и CF/XF",
+            "Диагностический CAN H6 (3783), L14 (3782). Массы 4/5, KL15 на 1, KL30 на 16. EBS K на 3.",
+            "Сверить исполнение A100. Скорость, DM1 и команды CDP+ не установлены. Не переносить на NGD или FMS.",
+            "https://www.dafbbi.com/-/media/files/bbi/euro-3-5/bodybuilder-guidelines/en/bbg201222en.pdf#page=404"),
         e("КамАЗ","54901|К5","16.01.2018, официальный релиз Liebherr, не MY","Гражданский К5 / КАМАЗ 910.10 (R6, Common Rail)",
             "Совместно разработано семейство двигателей и ЭБУ разработки Liebherr. Это не означает одну модель ЭБУ во всех К5.",
             "Точное исполнение ЭБУ, внешний DLC, скорость и SAE DM1/DM2 не установлены; не переносить с D936/D946 или M240.",

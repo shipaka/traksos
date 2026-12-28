@@ -14,7 +14,10 @@ class MiniJ1939CivilReferenceDataTest {
             assertEquals(" · SAE: справка",MiniJ1939CivilReference.selectionNote(make,model))
             assertTrue(MiniJ1939CivilReference.text(make,model).contains("не подтверждает подключение"))
         }
-        assertEquals(93,MiniJ1939CivilReference.entries.size)
+        assertEquals(98,MiniJ1939CivilReference.entries.size)
+        assertTrue(MiniJ1939CivilReference.text("Isuzu","H series").contains("GMLAN"))
+        assertTrue(MiniJ1939CivilReference.text("MAN","M90").contains("MS5"))
+        assertTrue(MiniJ1939CivilReference.text("DAF","XF 105").contains("3783"))
         val liebherr=MiniJ1939CivilReference.entries.filter{it.make=="КамАЗ" &&
             (it.sources.any{url->url.contains("liebherr-diesel-engines-for-kamaz.pdf")} ||
                 it.sources.any{url->url.contains("elektricheskaya-skhema-KAMAZ-54901.pdf")})}
