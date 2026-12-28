@@ -46,6 +46,9 @@ internal sealed class MiniAutoRead {
             MiniLegacyCdRead.offer(vehicle)?.let {
                 if(confirmed!=it.candidateLines)return Blocked("NO_VERIFIED_ROUTE")
             }
+            MiniEngineNetwork.find(vehicle)?.let{equipment->
+                if(confirmed.size!=1 || confirmed.first() !in equipment.routes)return Blocked("NO_VERIFIED_ROUTE")
+            }
             if(MiniAdditionalJ1939.requiresConfirmedDirect(vehicle) &&
                 MiniNinePinRead.verifiedLines(vehicle,false,confirmed)==null)
                 return Blocked("NO_VERIFIED_ROUTE")
