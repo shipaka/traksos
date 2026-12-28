@@ -17,6 +17,12 @@ internal fun AddressedFaultProfile.actrosText(raw:String):String? {
     }
     // AD00.19-N-9039GA / 9041GA / 9045GA. Candidate modules are not ECU identities.
     if(fieldRequest!=null)return when(this){
+        // F186 in the field capture: A9434460523 and A0004463232.
+        // B09925280B pp. 135, 169, 172. A different variant may use another module.
+        AddressedFaultProfile.ECU_97 -> if(raw=="Код 2317")
+            "Если блок MSF · Проверьте состав панели переключателей. Выключатель отсутствует, лишний или неисправен." else null
+        AddressedFaultProfile.ECU_20 -> if(raw=="Код 2B14")
+            "Если это дверной модуль · Обрыв в цепи обогрева наружного зеркала" else null
         AddressedFaultProfile.ECU_3D -> when(raw){
             "Код 641E" -> "FM · Обрыв в цепи левого переднего указателя поворота"
             "Код 681E" -> "FM · Обрыв в цепи левого переднего контурного фонаря"

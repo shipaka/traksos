@@ -37,13 +37,13 @@ internal enum class AddressedFaultProfile(
     FM(AddressedVehicle.ACTROS_MP3_2013,"FM · 3D · только связь","*644_07_81_3D_F2_3E","*607_81_3D_F2_82",CdpActrosMp3RecordedReply.Profile.FM),
     // USB 28 Dec. Reuse envelope width only. Direct list probe, no session escalation.
     ECU_07(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ · 07","*644_07_81_07_F2_3E","*607_81_BA_F2_82",CdpActrosMp3RecordedReply.Profile.MR,"*609_114_3_87_07_F2_A1_FF_FF_FF_FF_FF_FF"),
-    ECU_97(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ · 97","*644_07_81_97_F2_3E","*607_81_BA_F2_82",CdpActrosMp3RecordedReply.Profile.GM,"*608_84_97_F2_18_02_FF_FF"),
+    ECU_97(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ 97 · вероятно MSF","*644_07_81_97_F2_3E","*607_81_BA_F2_82",CdpActrosMp3RecordedReply.Profile.GM,"*608_84_97_F2_18_02_FF_FF"),
     ECU_98(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ · 98","*644_07_80_98_F2_02_3E_01","*607_81_BA_F2_82",CdpActrosMp3RecordedReply.Profile.GM,"*608_84_98_F2_18_02_FF_FF"),
     ECU_1A(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ · 1A","*644_07_81_1A_F2_3E","*607_81_BA_F2_82",CdpActrosMp3RecordedReply.Profile.GM,"*608_84_1A_F2_18_02_FF_FF"),
-    ECU_9D(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ · 9D","*644_07_81_9D_F2_3E","*607_81_BA_F2_82",CdpActrosMp3RecordedReply.Profile.GM,"*608_84_9D_F2_18_02_FF_FF"),
+    ECU_9D(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ 9D · вероятно отопитель","*644_07_81_9D_F2_3E","*607_81_BA_F2_82",CdpActrosMp3RecordedReply.Profile.GM,"*608_84_9D_F2_18_02_FF_FF"),
     ECU_A1(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ · A1","*64B_07_81_A1_F2_3E","*607_81_BA_F2_82",CdpActrosMp3RecordedReply.Profile.MR,"*609_114_3_87_A1_F2_A1_FF_FF_FF_FF_FF_FF"),
     ECU_13(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ · 13","*644_07_81_13_F2_3E","*607_81_BA_F2_82",CdpActrosMp3RecordedReply.Profile.GM,"*608_84_13_F2_18_02_FF_FF"),
-    ECU_20(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ · 20","*644_07_81_20_F2_3E","*607_81_BA_F2_82",CdpActrosMp3RecordedReply.Profile.GM,"*608_84_20_F2_18_02_FF_FF"),
+    ECU_20(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ 20 · вероятно модуль двери","*644_07_81_20_F2_3E","*607_81_BA_F2_82",CdpActrosMp3RecordedReply.Profile.GM,"*608_84_20_F2_18_02_FF_FF"),
     ECU_91(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ 91 · вероятно HM","*644_07_80_91_F2_02_3E_01","*607_81_BA_F2_82",CdpActrosMp3RecordedReply.Profile.GM,"*608_80_91_F2_04_18_02_FF_FF"),
     ECU_3D(AddressedVehicle.ACTROS_MP3_2013,"Передний модуль · 3D","*644_07_81_3D_F2_3E","*607_81_BA_F2_82",CdpActrosMp3RecordedReply.Profile.GM,"*608_84_3D_F2_18_02_FF_FF"),
     ECU_32(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ 32 · вероятно ZDS","*644_07_80_32_F2_02_3E_01","*607_81_BA_F2_82",CdpActrosMp3RecordedReply.Profile.GM,"*608_80_32_F2_04_18_02_FF_FF");

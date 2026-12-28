@@ -6,10 +6,12 @@ class ActrosFieldScanTest {
     @Test fun recordedLists() {
         val profiles=MiniSelectedRead.exact(AddressedVehicle.ACTROS_MP3_2013).withActrosScan().addressedProfiles()
         check(profiles.size==18 && profiles.all{it.canReadList})
+        val decoded=mutableSetOf<Pair<String,String>>()
         fun row(request:String,reply:String,expected:String) {
             val p=profiles.single{it.request==request}
             check(p.summary(reply)!=null){p.name}
             check(p.screenCodes(reply).joinToString(" "){it.removePrefix("Код ")}==expected){p.name}
+            for(raw in p.screenCodes(reply))if(p.actrosText(raw)!=null)decoded.add(p.name to raw)
             check(p.summary(reply+" 0")==null)
         }
         row("*609_115_3_87_02_F2_A1_FF_FF_FF_FF_FF_FF","*2 225","")
@@ -32,6 +34,7 @@ class ActrosFieldScanTest {
         row("*608_84_3D_F2_18_02_FF_FF","*88 4 108 30 229 100 30 37 104 30 37 113 30 37","6C1E 641E 681E 711E")
         row("*608_80_40_F2_04_18_02_FF_FF","*88 0","")
         check(AddressedFaultRead.gmRequests("*88 3 64 68 101 65 68 229 151 20 37").last().first=="9714")
+        check(decoded.size==26){decoded.toString()}
         val mr=AddressedFaultProfile.MR
         val bs=AddressedFaultProfile.BS
         fun card(p:AddressedFaultProfile,code:String)=checkNotNull(miniDriverFault(
