@@ -2238,6 +2238,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }
         if(tab==MiniMobileTab.DIAGNOSTICS && step==MiniMobileStep.ADAPTER && guidedPendingRead==null){
         Text("Подключение",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
+        Text("До подключения проверьте совместимость разъёма и кабеля. Если питание или масса не проверены либо не совпадают со схемой адаптера, не вставляйте штекер. Возможна поломка адаптера.",style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.error)
         Card(Modifier.fillMaxWidth()){
             Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
                 Row(verticalAlignment=Alignment.CenterVertically){
@@ -2914,7 +2915,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     if(family!=null && series?.title!=family)Text("Комплектация: $family",style=MaterialTheme.typography.bodySmall)
                     maker?.let{item->
                         if(familyMenu)MiniSeriesSelectionDialog(MiniTruckPicker.visibleCandidate(item),if(advanced)MiniReadBranch.AUTO else readBranch,
-                            initialModel=family,initialYear=readYear,onClose={familyMenu=false}){model,year->
+                            showTechnicalChannels=advanced,initialModel=family,initialYear=readYear,onClose={familyMenu=false}){model,year->
                             if(family!=model || readYear!=year){family=model;readYear=year;system=TruckSystem.UNKNOWN;vehicleAlias="";showVehicleReads=false}
                             yearStart=null;familyMenu=false
                         }
@@ -2926,7 +2927,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     }
                     if(yearPicker)maker?.let{item->
                         MiniSeriesSelectionDialog(item,if(advanced)MiniReadBranch.AUTO else readBranch,
-                            initialModel=family,initialYear=readYear,startAtYear=true,onClose={yearPicker=false}){model,year->
+                            showTechnicalChannels=advanced,initialModel=family,initialYear=readYear,startAtYear=true,onClose={yearPicker=false}){model,year->
                             if(family!=model || readYear!=year){family=model;readYear=year;system=TruckSystem.UNKNOWN;vehicleAlias="";showVehicleReads=false}
                             yearStart=null;yearPicker=false
                         }
