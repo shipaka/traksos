@@ -262,8 +262,10 @@ internal object MiniLocalCodes {
             if(system==null || system==TruckSystem.BRAKES){
                 MiniAbsE.find(spn,fmi)?.let{add("WABCO ABS E (MM0112) · "+it)}
                 MiniWabcoMbsp.find(spn,fmi)?.let{add(MiniWabcoMbsp.scope+" · "+it)}
+                MiniBendix80.find(spn,fmi)?.let{add(MiniBendix80.title+" · "+it)}
                 bendix(spn,fmi)?.let{add("Bendix EC-60 Advanced (SD-13-4869) · "+it)}
             }
+            addAll(MiniAllisonCummins.variants(spn,fmi,system))
             if(system==null || system==TruckSystem.ENGINE){
                 MiniWise15.find(spn,fmi)?.let{add(MiniWise15.title+" · "+it)}
                 MiniShacmanEdc17.find(spn,fmi)?.let{add(MiniShacmanEdc17.title+" · "+it)}
@@ -304,6 +306,10 @@ internal object MiniLocalCodes {
             return AddressedFaultProfile.entries.singleOrNull{it.name==key}?.actrosText("Код "+code)
                 ?.let{"Mercedes-Benz Actros MP3 · $block $code · сверьте исполнение блока\n"+it}
         }
+        MiniAllisonCummins.manual(q.value)?.let{return it}
+        listOfNotNull(MiniIsuzu4HK1.manual(q.value),MiniIsuzuFgCodes.manual(q.value))
+            .takeIf{it.isNotEmpty()}?.let{return it.joinToString("\n")}
+        MiniBendix80.manual(q.value)?.let{return it}
         val engines=listOfNotNull(MiniShacmanEdc17.manual(q.value),MiniWise15.manual(q.value))
         if(engines.isNotEmpty())return engines.joinToString("\n")
         MiniCumminsB101.manual(q.value)?.let{return it}

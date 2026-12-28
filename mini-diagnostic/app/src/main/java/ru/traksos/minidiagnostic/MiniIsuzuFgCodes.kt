@@ -111,6 +111,19 @@ internal object MiniIsuzuFgCodes {
         TruckReferenceExportRow(family,"literal","U0110","Нет связи с системой управления геометрией турбины VNT · Flash 87",source,scope),
         TruckReferenceExportRow(family,"literal","U0167","Нет связи с контроллером иммобилайзера · Flash 177",source,scope)
     ) }
+    private val request=Regex("""(?:(?:ISUZU|ИСУЗУ|ИСУДЗУ)(?:\s+6HK1)?|6HK1)\s+([PU][0-9A-F]{4})""")
+    private val engine=Regex("""(?i)\b([46]HK1)\b""")
+    private val dtc=Regex("""(?:(?:КОД|DTC|АКТИВНАЯ ·|СОХРАНЁННАЯ ·)\s+)?([PU][0-9A-F]{4})""")
+    fun manual(raw:String):String?{
+        val code=request.matchEntire(raw.trim().uppercase())?.groupValues?.get(1) ?: return null
+        val row=rows.singleOrNull{it.code==code} ?: return null
+        return "Isuzu F/G · 6HK1 · 2008–2009 · "+code+" · "+row.description+"\nСверьте исполнение двигателя."
+    }
+    fun fromBlock(title:String,heading:String):String? {
+        val motor=engine.findAll(title).map{it.value.uppercase()}.distinct().singleOrNull() ?: return null
+        val code=dtc.matchEntire(heading.trim().uppercase())?.groupValues?.get(1) ?: return null
+        return if(motor=="4HK1")MiniIsuzu4HK1.fromBlock(title,code) else manual("6HK1 "+code)
+    }
     fun flash(input:String):List<TruckReferenceExportRow>{
         val n=Regex("""(?:ISUZU )?6HK1 FLASH ([0-9]{1,3})""").matchEntire(input)?.groupValues?.get(1) ?: return emptyList()
         return rows.filter{it.description.endsWith(" · Flash "+n)}

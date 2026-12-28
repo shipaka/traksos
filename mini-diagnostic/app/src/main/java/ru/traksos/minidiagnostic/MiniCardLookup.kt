@@ -11,6 +11,22 @@ internal object MiniCardLookup {
     private val uds=Regex("[0-9A-F]{6}")
     private val legacy=Regex("(SID|PID) ([0-9]{1,3}) / FMI ([0-9]{1,2})")
     private val numeric=Regex("[0-9A-F]{1,5}")
+    // For transport result summaries: caller supplies an explicit profile, not a guessed ECU.
+    fun obdSummary(code:String,make:String="",engine:String=""):String? {
+        if(!obd.matches(code))return null
+        val generic=MiniCommonObd.rows.firstOrNull{it.code==code}?.description
+        if(make=="Isuzu" && engine in setOf("4HK1","6HK1")){
+            return MiniIsuzuFgCodes.fromBlock(engine,code)?.substringBefore('\n') ?: generic
+        }
+        if(make=="Mercedes-Benz" || make=="MAN"){
+            val group=if(make=="MAN")"MAN" else "MERCEDES"
+            val specific=(MiniNoxReference.rows+MiniCommonObd.mercedes).singleOrNull{
+                it.code==code && it.family.startsWith("bulletin:"+group+"_")
+            }
+            if(specific!=null)return specific.description+" · "+specific.scope
+        }
+        return generic
+    }
     fun make(vehicle:String)=vehicle.substringBefore(" · ").trim().uppercase()
     fun sameMake(family:String,vehicle:String):Boolean {
         val key=when(val name=make(vehicle)){

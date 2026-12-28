@@ -45,7 +45,9 @@ internal class MiniFleetIndex(rows:List<TruckReferenceExportRow>){
     }
     companion object{
         private val formats=setOf("manufacturer_display_pair","spn_fmi","manufacturer_spn_fmi","manufacturer_fc_spn_fmi","extended_dtc_spn_fmi","manufacturer_dtc_spn_fmi")
-        val bundled by lazy{ MiniFleetIndex(TechBaseReferenceSnapshot.rows()+MiniWsReference.rows+MiniMackReference.rows+MiniNoxReference.rows+MiniCommonObd.rows+MiniCommonObd.mercedes+MiniIsuzuFgCodes.rows) }
+        val bundled by lazy{ MiniFleetIndex(TechBaseReferenceSnapshot.rows()+MiniWsReference.rows+MiniMackReference.rows+MiniNoxReference.rows+MiniCommonObd.rows+MiniCommonObd.mercedes+MiniIsuzuFgCodes.rows+
+            MiniIsuzu4HK1.labels.map{(code,label)->TruckReferenceExportRow("bulletin:ISUZU_4HK1_2020","literal",code,label,
+                "https://www.isuzumex.com.mx/socioComercial/Manuales%2C%20Euro%20V/VL08%20D-Gr_4HK1_GExp_MEX/01_ENGINE_4HK1/1A%284HK1%29-Troubleshooting.pdf#page=52","Isuzu 4HK1 MY2020 · 1A-52 · сверьте исполнение ЭБУ.")}) }
         fun network(code:String):MiniDtcQuery?{
             val m=Regex("""SPN ([0-9]{1,6}) / FMI ([0-9]{1,2})""").matchEntire(code) ?: return null
             return MiniDtcQuery(value=m.groupValues[1],fmi=m.groupValues[2]).takeIf{it.valid()}

@@ -10,6 +10,21 @@ class MiniCardLookupTest {
         check(index.lookup(MiniDtcQuery(false,"227")).none{it.family=="bulletin:ISUZU_FG_6HK1_0809"})
         check(MiniCardLookup.find(index,"P0087","Isuzu · Forward").any{it.description.endsWith("Flash 225")})
     }
+    @Test fun engineIsolation(){
+        fun caption(title:String,code:String)=miniDriverFault(MiniScanBlock("isuzu",title,listOf("Код "+code),true),0)!!
+        check(caption("4HK1-TC","P0087").description.contains("4HK1"))
+        check(caption("6HK1","P0087").description.contains("Flash 225"))
+        check(!caption("4HK1 / 6HK1","P0087").referenceOnly)
+        check(!caption("4HK10","P0087").referenceOnly)
+        check(!caption("Isuzu","P0087").referenceOnly)
+        val both=MiniLocalCodes.lookup(MiniDtcQuery(false,"Isuzu P0087"))!!
+        check("4HK1" in both && "6HK1" in both)
+        check(MiniCardLookup.obdSummary("P0087","Isuzu","6HK1")!!.contains("Flash 225"))
+        check(MiniCardLookup.obdSummary("P1956","MAN")==null)
+        check(MiniCardLookup.obdSummary("U1140","Mercedes-Benz")!!.contains("LF4"))
+        check(MiniCardLookup.obdSummary("P0650")!=null)
+        check(MiniCardLookup.obdSummary("P0650 extra")==null)
+    }
     @Test fun allMakes(){
         val makers=TruckCatalog.candidates.map{it.maker}.distinct()
         check(makers.isNotEmpty())

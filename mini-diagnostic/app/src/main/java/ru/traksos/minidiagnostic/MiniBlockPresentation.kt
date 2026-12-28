@@ -253,9 +253,12 @@ internal fun miniDriverFault(row:MiniScanBlock,index:Int,demo:Boolean=false):Min
             MiniLocalCodes.variants(spn,fmi,row.networkSystem) else null
         if(variants==null)generic else generic.copy(plain=generic.plain+"\n"+variants)
     }
+    val isuzu=if(!demo && row.networkSystem==null && row.oemReference==null)
+        MiniIsuzuFgCodes.fromBlock(row.title,heading) else null
     val description=when{
         demo -> raw.lines().getOrNull(1) ?: "Учебная запись"
         mb!=null -> mb
+        isuzu!=null -> isuzu
         matched!=null -> matched.first
         sae!=null -> listOf(sae.title,sae.meaning,sae.plain).distinct().joinToString("\n")
         else -> "Для этого блока пока нет точной расшифровки."
@@ -267,7 +270,7 @@ internal fun miniDriverFault(row:MiniScanBlock,index:Int,demo:Boolean=false):Min
         else -> "Сфотографируйте предупреждение на панели. Покажите мастеру код вместе с названием блока и попросите сверить версию блока."
     }
     return MiniDriverFault(row.id,index,sae?.code ?: heading,
-        sae?.status ?: "Активность неизвестна",description,action,matched!=null || mb!=null,ambiguous,shown)
+        sae?.status ?: "Активность неизвестна",description,action,matched!=null || mb!=null || isuzu!=null,ambiguous,shown)
 }
 
 private fun scaniaCatalogDescription(scope:String,code:String):String? {
