@@ -5,6 +5,7 @@ import {fitColumn,matchedIds,type ShopTarget} from './shopFitment.ts';
 import {archivePage,archiveSeed,safePart,numberKey,type ArchivePart} from './shopArchive.ts';
 import {originalLookup} from './shopOriginals.ts';
 import {shopOffers} from './shopOffers.ts';
+import {findSuppliedExactReference} from './shopSuppliedExact.ts';
 import { createHash } from 'node:crypto';
 import { shopSearchPlan,referenceExactQueryNumber } from '../domain/shopSearchTerms.ts';
 import type { Db } from '../db/index.ts';
@@ -248,6 +249,7 @@ export class ShopService {
   async search(q = '', category = '', page = 0, limit = 24, technical:ShopTechnicalFilter={}, inStock=false, includeKits=false,target?:ShopTarget) {
     const setting = await this.settings.get('shop');
     if (!setting.enabled) return { items: [], total: 0, page: 0, limit: 24, technicalFilterVersion:1 };
+    const suppliedExact=findSuppliedExactReference(q);
     const originalLookup=this.lookup;
     const safePage = Number.isFinite(page) ? Math.max(0, Math.min(10000, Math.floor(page))) : 0;
     const take = Number.isFinite(limit) ? Math.max(1, Math.min(originalLookup?24:48, Math.floor(limit))) : 24;
@@ -266,13 +268,20 @@ export class ShopService {
       }
     }
     const filters = ['active=true'];
+    if(target)params.push(target.id);
+    let suppliedLocalExact='';
+    if(suppliedExact){
+      params.push(suppliedExact.reference.brand,suppliedExact.numberKeys);
+      suppliedLocalExact=`(lower(btrim(brand))=lower($${params.length-1})
+        and upper(translate(article,' ._/-',''))=any($${params.length}::text[]))`;
+      filters.push('price>0');
+    }
     let directExact='';
     if(target){
-      params.push(target.id);
       // An already-reviewed local replacement with actual local stock can be
       // found by its own exact identifier. It is not an OE supplier seed.
       if(oeMode&&target.kind==='vehicle'){
-        const exact: string[]=[];
+        const exact=suppliedLocalExact?[suppliedLocalExact]:[];
         const bare=referenceExactQueryNumber(q);
         if(bare){params.push(bare);exact.push(`upper(translate(coalesce(article,''),' ._/-',''))=$${params.length}`);}
         const qualified=q.trim().match(/^(.+?)\s+([^\s]+)$/u);
@@ -328,27 +337,47 @@ export class ShopService {
     }
     // Rank a complete part number ahead of incidental text hits. Keep all
     // manufacturers and retain category, stock and technical constraints.
-    let priority='';
+    const exactProducts=suppliedLocalExact?[suppliedLocalExact]:[];
+    let linked='';
     const number=q.trim().replace(/[ ._/-]/g,'');
     if(!nameTerms&&!requiredCategory&&terms.length&&q.length<=100&&
        /^[a-zа-яё0-9]{2,64}$/i.test(number)&&/[0-9]/.test(number)){
       params.push(number);
-      const exact=`lower(translate(coalesce(article,''),' ._/-',''))=lower($${params.length}::text)`;
-      const text=filters.splice(textStart).join(' and ');
+      exactProducts.push(`lower(translate(coalesce(article,''),' ._/-',''))=lower($${params.length}::text)`);
       // Only general search expands the local, approved one-hop cross list.
-      const linked=target?'':` or exists (
+      linked=target?'':` or exists (
         select 1 from shop_product_analogs a
         join shop_products seed on seed.id=case when a.product_id=shop_products.id then a.analog_id else a.product_id end
         where a.verified and (a.product_id=shop_products.id or a.analog_id=shop_products.id)
         and seed.active and seed.category=shop_products.category and seed.is_kit=shop_products.is_kit
         and lower(translate(coalesce(seed.article,''),' ._/-',''))=lower($${params.length}::text))`;
-      filters.push(`(${exact} or (${text})${linked}${directExact?` or ${directExact}`:''})`);
-      priority=`(${exact}) desc, `;
+    }
+    let priority='';
+    if(exactProducts.length){
+      const text=filters.splice(textStart).join(' and ');
+      filters.push(`(${exactProducts.join(' or ')} or (${text})${linked}${directExact?` or ${directExact}`:''})`);
+      priority=exactProducts.map(exact=>`(${exact}) desc nulls last, `).join('');
     }
     const technicalPredicate=technicalFilterPredicate(technical,params);
     if(technicalPredicate)filters.push(technicalPredicate);
+    const liveArchive=originalLookup&&!target&&!inStock&&!technicalPredicate&&category!=='kit'&&category!=='traksos'&&
+      ((category&&category!=='all')||q.trim().length>=2);
+    // These local items cannot make a separate remote availability request.
+    // Retain only confirmed local stock in paths that normally check offers.
+    if(suppliedExact&&!inStock&&(oeMode||liveArchive||!target&&shopOffers&&category!=='traksos'))filters.push('stock>0');
     const where = filters.join(' and ');
-    const total = await this.db.one<{ n: number }>(`select count(*)::int as n from shop_products where ${where}`, params);
+    const catalogReference=suppliedExact?.reference;
+    const referenceEligible=catalogReference&&!target&&!inStock&&!technicalPredicate&&
+      (!category||category==='all'||category===catalogReference.category);
+    const countParams=[...params];
+    let referenceAlreadyListed='';
+    if(referenceEligible){
+      // Check the whole filtered result, including products on another page.
+      countParams.push(catalogReference.category);
+      referenceAlreadyListed=`, bool_or(category=$${countParams.length} and ${suppliedLocalExact}) as has_reference`;
+    }
+    const total = await this.db.one<{ n: number; has_reference?: boolean | null }>(
+      `select count(*)::int as n${referenceAlreadyListed} from shop_products where ${where}`, countParams);
     // Capture the exact product and applicability review snapshot for a
     // scoped supplier lookup. It must still be valid after the await.
     const reviewColumns=(t:ShopTarget,param:string)=>`,shop_products.xmin::text as product_revision,
@@ -362,9 +391,19 @@ export class ShopService {
       from shop_products where ${where}
       order by ${priority}sort, name, id limit $${params.length + 1} offset $${params.length + 2}`, [...params, take, safePage * take]);
     const items=rows.map(p=>({...view(p),galleryId:p.gallery_id??null,fitConfirmed:!!target}));
+    if(suppliedExact){
+      // Local products keep their normal filters and order. The catalogue
+      // entry is a last, informational result and cannot seed supplier I/O.
+      const localTotal=total?.n??0;
+      const reference=referenceEligible&&!total?.has_reference?suppliedExact.reference:null;
+      const start=safePage*take;
+      const catalogReferences=reference&&start<=localTotal&&localTotal<start+take&&items.length<take?[reference]:[];
+      const localItems=oeMode?items.map((item,index)=>({...item,oeKind:rows[index]!.fit_original===false?'cross':'original'})):items;
+      return {items:localItems,catalogReferenceVersion:1,catalogReferences,total:localTotal+Number(!!reference),page:safePage,limit:take,
+        technicalFilterVersion:1,inStockOnly:inStock,fitmentVersion:1,offersEnabled:false};
+    }
     const remaining=take-items.length,offset=Math.max(0,safePage*take-(total?.n??0));
-    if(originalLookup&&!target&&!inStock&&!technicalPredicate&&category!=='kit'&&category!=='traksos'&&
-        ((category&&category!=='all')||q.trim().length>=2)){
+    if(liveArchive){
       const archive=archivePage(category,q,offset,remaining);
       const seeds=archive.rows.filter(safePart).map(archiveSeed);
       const live=await originalLookup(seeds,async articles=>{

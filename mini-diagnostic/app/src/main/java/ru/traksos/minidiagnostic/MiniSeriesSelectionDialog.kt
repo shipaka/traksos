@@ -84,7 +84,7 @@ internal fun MiniSeriesSelectionDialog(maker:TruckCandidate,branch:MiniReadBranc
                                 else if(variants.any{it.available})year=row.year
                             }
                             if(guided)MiniGuidedChoiceRow(row.year.toString(),row.available,row.year==initialYear,choose)
-                            else MiniSeriesRow(row.year.toString(),enabled=row.available,selected=row.year==initialYear,onClick=choose)
+                            else MiniSeriesRow(row.year.toString(),row.pickerAvailabilityNote,enabled=row.available,selected=row.year==initialYear,onClick=choose)
                         }
                     }
                 }

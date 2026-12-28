@@ -6,8 +6,8 @@ import org.junit.Test
 class MiniLocalCodesTest {
     @Test fun scopedScania() {
         val scopes=MiniScaniaFaultReference
-        for((scope,count) in listOf(scopes.coo to 100,scopes.icl to 22)){
-            val rows=(1..999).mapNotNull{MiniLocalCodes.scania(scope,it.toString())}
+        for((scope,count) in listOf(scopes.coo to 100,scopes.icl to 55)){
+            val rows=(1..9999).mapNotNull{MiniLocalCodes.scania(scope,it.toString())}
             assertEquals(count,rows.size)
             for(row in rows){
                 assertNull(MiniScaniaFieldCandidates.find(scope,row.number))
@@ -17,6 +17,8 @@ class MiniLocalCodesTest {
             }
         }
         fun find(s:String)=MiniLocalCodes.lookup(MiniDtcQuery(false,s))
+        assertTrue(find("ICL 4194")!!.contains("дисплея"))
+        assertTrue(find("ICL 550")!!.contains("массы"))
         assertNull(find("520"))
         assertNull(find("MAN COO 520"))
         assertTrue(find("COO 520")!!.contains("топлива"))

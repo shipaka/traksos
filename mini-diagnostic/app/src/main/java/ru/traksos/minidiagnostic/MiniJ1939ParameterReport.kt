@@ -45,6 +45,15 @@ internal object MiniJ1939ParameterReport {
             }
         }
     }
+    // A missing aggregate means no observed numeric values; a missing latest
+    // value is an unavailable field in the last matching observation.
+    fun summaryValues(s:MiniJ1939ChannelSummary):String {
+        fun show(v:Double?,missing:String)=v?.let{
+            (if(s.signal.spn==584 || s.signal.spn==585) String.format(Locale.ROOT,"%.7f",it) else number(it))+" "+s.unit
+        }?:missing
+        return "Мин: "+show(s.minimum,"нет измеренных значений")+" · Макс: "+show(s.maximum,"нет измеренных значений")+
+            " · Последнее: "+show(s.latest,"недоступно в последнем отсчёте поля")
+    }
     fun title(channel:String)=channels[channel]?.title?:channel
     fun number(value:Double)=String.format(Locale.ROOT,"%.6f",value)
     private fun quote(value:String)="\""+value.replace("\"","\"\"")+"\""

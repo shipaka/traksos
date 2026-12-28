@@ -4,6 +4,14 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class MiniVehicleSeriesCatalogTest {
+    @Test fun pickerExplainsUnavailableYearWithoutChangingItsAvailability(){
+        val years=MiniVehicleSeriesCatalog.years("Synthetic",MiniVehicleSeries("sample","Sample",listOf("Exact")),
+            {listOf(2024,2023)},{_,year->year==2024})
+        assertEquals(listOf(2024,2023),years.map{it.year})
+        assertEquals(listOf(true,false),years.map{it.available})
+        assertEquals(listOf("","Чтение недоступно"),years.map{it.pickerAvailabilityNote})
+    }
+
     private val scania get()=TruckCatalog.candidates.single{it.maker=="Scania"}
     private fun group(model:String)=MiniVehicleSeriesCatalog.groupFor(scania.maker,scania.families,model)!!
     private val yearList:(String)->List<Int> = {MiniReadModels.years("Scania",it)}
