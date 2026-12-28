@@ -45,7 +45,7 @@ internal class MiniSupportJournal(private val context:Context) {
             text("README.txt","TrakSOS Mini Diagnostic support export\nAPK versionCode: "+BuildConfig.VERSION_CODE+
                 "\nLocal observations and offline imports only; not verified ECU readings.\n"+
                 "Autocom RX/TX may contain identifiers; review before sharing. No account credentials or location exported.\n"+
-                "adapter-routes.csv lists observed attempts and replies only. Requested pairs are not measured pins. S6_LIST counts records, not active faults.\n"+
+                "adapter-routes.csv lists observed attempts and replies only. Requested pairs and SAE J1962 standard pairs are not measured pins. S6_LIST counts records, not active faults.\n"+
                 "autocom-events.csv contains a shareable relative timeline without raw payloads or free-form detail. The entire ZIP is not anonymized.\n"+
                 "Owner trace contains screen/context changes and named diagnostic/navigation actions with wall and monotonic time; not keyboard text or every tap; bounded to 512 KiB.\n"+
                 "Raw wire export contains completed sessions; any currently open link is excluded without disconnecting it.\n"+
@@ -87,10 +87,10 @@ internal object MiniRouteEvidence {
     private val k=Regex("""\*(644|64B)_07_8[017]_([0-9A-F]{2})_F2(_[0-9A-F]{2})+""")
     private val wire=Regex("""\d+ (TX_ATTEMPT|RX) ((?:[0-9A-F]{2} )*[0-9A-F]{2})""")
     fun write(out:OutputStream,files:List<File>){
-        out.write("session,command,requested_pair,kbps,address,observation,count\n".toByteArray())
+        out.write("session,command,requested_pair,kbps,address,observation,count,standard_pair\n".toByteArray())
         files.forEachIndexed { index,file ->
             file.useLines { lines -> scan(lines){ row ->
-                out.write((""+(index+1)+","+row+"\n").toByteArray())
+                out.write((""+(index+1)+","+row+","+(if(row.contains(",ISO15765_4_29BIT,")) "6/14" else "")+"\n").toByteArray())
             } }
         }
     }
@@ -126,7 +126,19 @@ internal object MiniRouteEvidence {
                     b!=null -> b.groupValues[1]+"_07,unknown,,"+b.groupValues[2]
                     scania && (pending.startsWith("*66A_1_500_18DA00FA_18DAFA00_") ||
                         pending.startsWith("*66A_1_500_1CDA00FA_1CDAFA00_")) -> "66A_1_500,unknown,500,00"
-                    pending.startsWith("*66B_1_125_18CEC8F1_18CEF1C8_") -> "66B_1_F1,unknown,125,C8"
+                    pending.startsWith("*66A_1_500_1CDA27FA_1CDAFA27_") -> "66A_1_500,unknown,500,27"
+                    pending.startsWith("*66B_1_125_18CEC8F1_18CEF1C8_000_0A_") -> "66B_F1_000_0A,unknown,125,C8"
+                    pending.startsWith("*66B_1_125_18CEC8F1_18CEF1C8_000_0B_") -> "66B_F1_000_0B,unknown,125,C8"
+                    pending.startsWith("*66B_1_125_18CEC8F1_18CEF1C8_050_0B_") -> "66B_F1_050_0B,unknown,125,C8"
+                    pending.startsWith("*66B_1_250_18CE0BF1_18CEF10B_") &&
+                        pending.endsWith("_0H10L08#") -> "66B_F1_0H10L08,unknown,250,0B"
+                    pending.startsWith("*667_0_500_24A_54A_64A_") -> "667_0,unknown,500,24A_54A_64A"
+                    pending.startsWith("*667_0_500_7E0_5E8_7E8_") -> "667_0,unknown,500,7E0_5E8_7E8"
+                    pending.startsWith("*668_1_500_18DA10F2_18DAF210_") -> "668_1,unknown,500,10"
+                    pending.startsWith("*668_1_500_18DA28F2_18DAF228_") -> "668_1,unknown,500,28"
+                    pending=="*619_07_80_28_F1_01_3E" -> "619_07,unknown,,28"
+                    pending=="*61D_0A_80_0B_FF_01_3E" -> "61D_0A,unknown,,0B"
+                    pending=="*652" -> "652,unknown,,"
                     pending.startsWith("*66B_1_125_18CEC8E8_18CEE8C8_") -> "66B_1_E8,unknown,125,C8"
                     pending=="*66C_6E_125_0_4F0_4F1" -> "66C_6E,6/14,125,4F0_4F1"
                     pending=="*652_9_8" -> "652_9_8,unknown,,"
@@ -144,6 +156,7 @@ internal object MiniRouteEvidence {
             if(!reply.endsWith("\r") || reply.count{it=='\r'}!=1)continue
             val rx=reply.dropLast(1)
             when {
+                rx=="*1" -> emit(route+",ADAPTER_1,")
                 rx=="*!" -> emit(route+",ADAPTER_BANG,")
                 rx=="*255" -> emit(route+",NO_DATA_255,")
                 cmd=="*652_9_8" && rx=="*ISO 15765-4 (CAN 29-250)" ->
