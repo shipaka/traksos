@@ -8,6 +8,10 @@ internal object MiniGenericJ1939 {
 
     // A user must explicitly confirm at least one documented physical route.
     // These are candidates from the existing transport enum, not inferred defaults.
+    // A passive harness cannot carry two independent buses on the same pin.
+    fun sharedPin(routes:Collection<CdpJ1939Route>)=
+        routes.any{it.pins=="3/11"} && routes.any{it.pins=="11/12"}
+
     fun freshRoutes():List<CdpJ1939Route> = emptyList()
     fun canStart(routes:Collection<CdpJ1939Route>, singleRouteProfile:Boolean,
                  selection:MiniSelectedRead?):Boolean =

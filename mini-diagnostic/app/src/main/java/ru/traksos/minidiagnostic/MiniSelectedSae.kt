@@ -8,7 +8,7 @@ internal object MiniSelectedSae {
         init { require(routes.isNotEmpty() && routes.distinct()==routes) }
         fun automaticRoutes()=if(routes.size==1)routes else emptyList()
         fun allows(chosen:Collection<CdpJ1939Route>,verified:Boolean,single:Boolean):Boolean =
-            verified && chosen.isNotEmpty() && chosen.all{it in routes} &&
+            verified && MiniShacmanRead.compatible(scope,chosen) && chosen.isNotEmpty() && chosen.all{it in routes} &&
                 chosen.distinctBy{it.routeCode}.size==chosen.size && (!single || chosen.size==1)
         fun events(chosen:List<CdpJ1939Route>,verified:Boolean,single:Boolean):List<String>{
             require(allows(chosen,verified,single))
@@ -16,6 +16,7 @@ internal object MiniSelectedSae {
         }
         fun toggle(chosen:List<CdpJ1939Route>,line:CdpJ1939Route,checked:Boolean):List<CdpJ1939Route>{
             if(line !in routes)return chosen
+            if(checked && !MiniShacmanRead.compatible(scope,chosen+line))return listOf(line)
             return if(checked)chosen.filterNot{it.routeCode==line.routeCode}+line else chosen-line
         }
     }
@@ -29,7 +30,7 @@ internal object MiniSelectedSae {
             MiniIncompleteProfiles.variants.any{!it.nine && it.make==v.make && it.label==v.model}
 
     fun requiresDocumentConfirmation(v:MiniSelectedRead)=
-        MiniFirstRead.matches(v) || MiniIncompleteProfiles.exact(v)?.nine==false || MiniEngineNetwork.find(v)!=null
+        MiniShacmanRead.offer(v)!=null || MiniFirstRead.matches(v) || MiniIncompleteProfiles.exact(v)?.nine==false || MiniEngineNetwork.find(v)!=null
 
     fun requiresDocumentDialog(v:MiniSelectedRead,branch:MiniReadBranch)=
         requiresDocumentConfirmation(v) && branch!=MiniReadBranch.OEM &&
@@ -49,6 +50,7 @@ internal object MiniSelectedSae {
             // The observed firm 66A 250 session is not an SAE 65B session.
             return Offer(listOf(CdpJ1939Route.CAN_6_14_250),"Эксперимент: подтвердите по схеме конкретного шасси, что сервисная сеть действительно SAE J1939 с диагностическими ответами. Если используется специальная колодка Scania 5H/9L, проверенный совместимый переходник должен выводить 5→6 и 9→14 CDP+. 250 кбит/с — только кандидат; скорость и диагностику подтвердите отдельно. 500 здесь не предлагается без отдельной схемы; при наличии такой схемы используйте отдельное общее SAE чтение. Не использовать FMS/bodywork: DM1 состояния ламп не означает доступ к DTC. Фирменное S6 не подтверждает этот маршрут.","SCANIA_PGR")
         }
+        MiniShacmanRead.offer(v)?.let{return it}
         MiniEngineNetwork.offer(v)?.let{return it}
         val explicit=MiniNinePinRead.offer(v,false)
         if(explicit!=null)return Offer(explicit.candidateLines,explicit.vehicleCheck+"\n"+explicit.cableCheck,"EXACT_OFFER")
