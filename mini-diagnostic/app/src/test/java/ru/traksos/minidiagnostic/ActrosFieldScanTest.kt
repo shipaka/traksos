@@ -34,7 +34,7 @@ class ActrosFieldScanTest {
         row("*608_84_3D_F2_18_02_FF_FF","*88 4 108 30 229 100 30 37 104 30 37 113 30 37","6C1E 641E 681E 711E")
         row("*608_80_40_F2_04_18_02_FF_FF","*88 0","")
         check(AddressedFaultRead.gmRequests("*88 3 64 68 101 65 68 229 151 20 37").last().first=="9714")
-        check(decoded.size==28){decoded.toString()}
+        check(decoded.size==29){decoded.toString()}
         val mr=AddressedFaultProfile.MR
         val bs=AddressedFaultProfile.BS
         fun card(p:AddressedFaultProfile,code:String)=checkNotNull(miniDriverFault(

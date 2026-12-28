@@ -289,9 +289,10 @@ internal object MiniLocalCodes {
                 example
             ).joinToString("\n")
         }
-        val mercedes=Regex("""(?:MERCEDES(?:-BENZ)?\s+)?(MR|BS|FR|GS|INS|GM|FM|HM|ZHE|ZDS|MSF)\s+([0-9A-F]{4})""").matchEntire(q.value.trim().uppercase())
+        val mercedes=Regex("""(?:MERCEDES(?:-BENZ)?\s+)?(WS|MR|BS|FR|GS|INS|GM|FM|HM|ZHE|ZDS|MSF)\s+([0-9A-F]{4})""").matchEntire(q.value.trim().uppercase())
         if(mercedes!=null){
             val (block,code)=mercedes.destructured
+            if(block=="WS")return MiniWsReference.text(code) ?: TruckBulletinCatalog.lookup(BulletinFamily.MB_LEGACY_WS,code)?.let{"WS · старый формат · "+it.description}
             val key=when(block){
                 "FM"->"ECU_3D"
                 "HM"->"ECU_91"

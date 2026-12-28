@@ -16,6 +16,17 @@ class MiniFleetIndexTest {
         check(MiniFleetIndex.network("SPN 100 / FMI 32")==null)
         check(MiniFleetIndex.network("Код 100")==null)
     }
+    @Test fun fieldAdditions(){
+        val idx=MiniFleetIndex.bundled
+        check(MiniWsReference.rows.size==35 && MiniMackReference.rows.size==63)
+        check(MiniLocalCodes.lookup(MiniDtcQuery(false,"WS C760"))!!.contains("температура моторного масла"))
+        check(AddressedFaultProfile.ECU_98.actrosText("Код C760")!!.contains("Если"))
+        check(AddressedFaultProfile.GM.actrosText("Код C760")==null)
+        for(code in listOf("0004","1896","3300","3204"))check(AddressedFaultProfile.ECU_A1.actrosText("Код "+code)==null)
+        check(idx.lookup(MiniDtcQuery(value="100")).any{it.family=="bulletin:MACK_ECM_2010"})
+        check(idx.lookup(MiniDtcQuery(value="100",fmi="3")).none{it.format=="spn_component_only"})
+        check(idx.lookup(MiniDtcQuery(value="520744",fmi="31")).any{it.format=="manufacturer_display_pair"})
+    }
     @Test fun inventory(){
         check(MiniLocalCodes.lookup(MiniDtcQuery(false,"GS 0162"))!!.contains("FR/FMR"))
         check(MiniLocalCodes.lookup(MiniDtcQuery(false,"GS 162"))==null)

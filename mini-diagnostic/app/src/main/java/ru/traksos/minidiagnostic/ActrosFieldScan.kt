@@ -2,6 +2,8 @@ package ru.traksos.minidiagnostic
 
 // Keep the first line stable for history, detail matching and export.
 internal fun AddressedFaultProfile.actrosText(raw:String):String? {
+    if(this==AddressedFaultProfile.ECU_98 && raw=="Код C760")
+        return MiniWsReference.text("C760")?.let{"Если адрес 98 относится к WS · "+it}
     // Mercedes-Benz B09925280B, GM pp. 59–65. Never match these against GS or BS.
     if(this==AddressedFaultProfile.GM){
         val lines=raw.lines()
