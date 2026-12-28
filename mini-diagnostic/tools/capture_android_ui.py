@@ -1309,7 +1309,8 @@ def capture_driver(output,stem,*,check_back):
         back();wait_for("Система прицепа")
         back();wait_for(*kinds)
         back();wait_for(*SEARCH_MODES)
-        back();wait_for("Подключение","Выбрать машину")
+        back();wait_for("Подключение","Разрешить Bluetooth")
+        reveal("Выбрать машину",exact=True)
         tap("Главная");wait_for("Подключение","База ошибок")
     return completed
 
