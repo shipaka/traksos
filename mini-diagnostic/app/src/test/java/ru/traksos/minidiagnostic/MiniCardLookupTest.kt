@@ -4,6 +4,12 @@ import org.junit.Test
 
 class MiniCardLookupTest {
     private val index=MiniFleetIndex.bundled
+    @Test fun isuzu(){
+        check(MiniIsuzuFgCodes.rows.map{it.code}.distinct().size==104)
+        check(index.lookup(MiniDtcQuery(false,"6hk1 flash 227")).map{it.code}.toSet()==setOf("P0093","P1093"))
+        check(index.lookup(MiniDtcQuery(false,"227")).none{it.family=="bulletin:ISUZU_FG_6HK1_0809"})
+        check(MiniCardLookup.find(index,"P0087","Isuzu · Forward").any{it.description.endsWith("Flash 225")})
+    }
     @Test fun allMakes(){
         val makers=TruckCatalog.candidates.map{it.maker}.distinct()
         check(makers.isNotEmpty())
