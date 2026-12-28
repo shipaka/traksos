@@ -414,7 +414,7 @@ internal fun MiniBlockCodes(item:MiniBlockItem,vehicle:String,enabled:Boolean=tr
                             entry.referenceOnly -> "Возможно · "+entry.description
                             else -> entry.description
                         }
-                        Text(brief,maxLines=2,overflow=TextOverflow.Ellipsis,style=MaterialTheme.typography.bodyMedium)
+                        Text(MiniCardLookup.brief(miniDriverRows(entry,vehicle,demo),brief,vehicle),maxLines=2,overflow=TextOverflow.Ellipsis,style=MaterialTheme.typography.bodyMedium)
                         if(row.activeResult!=null)Text(entry.status,style=MaterialTheme.typography.labelMedium,color=scheme.onSurfaceVariant)
                     }
                     Text("›",style=MaterialTheme.typography.headlineSmall,color=color)
@@ -464,8 +464,7 @@ internal fun MiniDriverFaultDialog(vehicle:String,item:MiniBlockItem,entry:MiniD
                         else if(entry.referenceOnly)Text("Возможное значение. Версия блока не подтверждена.",
                             style=MaterialTheme.typography.bodySmall,color=blockAmber)
                         SelectionContainer{Text(entry.description,style=MaterialTheme.typography.bodyLarge)}
-                        if(!demo && row.networkSystem!=null && row.activeResult!=null)
-                            MiniFleetIndex.network(entry.code)?.let{MiniFleetMatches(it)}
+                        MiniCardMatches(miniDriverRows(entry,vehicle,demo))
                     }
                 }
                 Surface(Modifier.fillMaxWidth(),color=scheme.primary.copy(alpha=.075f),
