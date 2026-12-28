@@ -30,7 +30,7 @@ internal object MiniSelectedSae {
             MiniIncompleteProfiles.variants.any{!it.nine && it.make==v.make && it.label==v.model}
 
     fun requiresDocumentConfirmation(v:MiniSelectedRead)=
-        MiniShacmanRead.offer(v)!=null || MiniFirstRead.matches(v) || MiniIncompleteProfiles.exact(v)?.nine==false
+        MiniShacmanRead.offer(v)!=null || MiniFirstRead.matches(v) || MiniIncompleteProfiles.exact(v)?.nine==false || MiniEngineNetwork.find(v)!=null
 
     fun requiresDocumentDialog(v:MiniSelectedRead,branch:MiniReadBranch)=
         requiresDocumentConfirmation(v) && branch!=MiniReadBranch.OEM &&
@@ -51,6 +51,7 @@ internal object MiniSelectedSae {
             return Offer(listOf(CdpJ1939Route.CAN_6_14_250),"Эксперимент: подтвердите по схеме конкретного шасси, что сервисная сеть действительно SAE J1939 с диагностическими ответами. Если используется специальная колодка Scania 5H/9L, проверенный совместимый переходник должен выводить 5→6 и 9→14 CDP+. 250 кбит/с — только кандидат; скорость и диагностику подтвердите отдельно. 500 здесь не предлагается без отдельной схемы; при наличии такой схемы используйте отдельное общее SAE чтение. Не использовать FMS/bodywork: DM1 состояния ламп не означает доступ к DTC. Фирменное S6 не подтверждает этот маршрут.","SCANIA_PGR")
         }
         MiniShacmanRead.offer(v)?.let{return it}
+        MiniEngineNetwork.offer(v)?.let{return it}
         val explicit=MiniNinePinRead.offer(v,false)
         if(explicit!=null)return Offer(explicit.candidateLines,explicit.vehicleCheck+"\n"+explicit.cableCheck,"EXACT_OFFER")
         if(MiniFirstRead.matches(v))return Offer(listOf(CdpJ1939Route.CAN_6_14_250),
