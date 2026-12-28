@@ -2778,106 +2778,110 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             delay((180_001L-(SystemClock.elapsedRealtime()-ticket.confirmedAtMs)).coerceAtLeast(1L))
             if(guidedPendingRead==ticket)cancelGuidedRead("Время подключения истекло. Повторите чтение.")
         }
-        if(tab==MiniMobileTab.DIAGNOSTICS && step==MiniMobileStep.VEHICLE && !advanced &&
-            guidedPage!=MiniGuidedPage.DETAILS && !genericOpen && !j1939PilotConfirm && variant==null &&
-            ninePin==null && !chooseBus && !chooseLine && scan.networkChoice==null){
-            val navigationReady=!busy&&!scan.running&&!journalExporting&&!parameterRecording&&!lastVehicleSaving&&!journalClearConfirm&&request==null&&guidedPendingRead==null
-            val exactResult=truck!=null && truck==lastSelectedRead && lastReadAlias==vehicleAlias.trim() &&
-                lastReadBranch==readBranch && !lastGenericRead
-            if(obdScreen.visible){
-                MiniObdCanDialog(obdScreen,navigationReady && foreground,scanReady,selectedAddress,
-                    busy && lastMode=="obdCan",connect={
-                        obdScreen.close()
-                        guidedReturnFromAdapter=true
-                        step=MiniMobileStep.ADAPTER
-                    },cancel={cancelProbe()}){profile->
-                    if(navigationReady && genericAdapterReady() && obdScreen.accepts(profile) &&
-                        (obdScreen.source==null || obdScreen.source==truck)){
-                        if((sppOpened || MiniSppSessionOwner.state.value.phase==MiniSppPhase.CONNECTED) && !disconnectLink())
-                            obdScreen.report="Предыдущее подключение не закрыто. Запросы не отправлены."
-                        else runProbe("obdCan",obd=profile,selectionEvents=profile.events())
-                    }
-                }
-            }else MiniGuidedClientFlow(guidedPage,readBranch,truck,guidedResume,navigationReady,scanReady,
-                exactResult&&lastSelectedReport.isNotBlank(),s6Ready&&request==null,guidedReadMessage,
-                busy&&lastMode in setOf("knorrTebs","wabcoTebs"),status,
-                lastReport.takeIf{lastMode in setOf("knorrTebs","wabcoTebs")&&it.startsWith(trailerLabel(lastMode)+"\n")}.orEmpty(),selectedAddress,
-                busy&&!lastGenericRead,status,lastSelectedReport.takeIf{exactResult}.orEmpty(),
-                close={
-                    val destination=guidedReturnTab
-                    guidedReturnTab=null;step=MiniMobileStep.ADAPTER
-                    if(destination!=null)tab=destination
-                },back={previousStep()},
-                mode={choice->
-                    if(navigationReady){
-                        ownerAction("MODE_"+choice.name);readBranch=choice;guidedResume=false;guidedReadMessage="";guidedResultFromMore=false
-                        kind=VehicleKind.TRUCK;makerName=null;family=null;readYear=null;vehicleAlias=""
-                        system=TruckSystem.UNKNOWN;yearStart=null;guidedPage=MiniGuidedPage.CHOICE
-                    }
-                },truck={guidedResume=false;guidedPage=MiniGuidedPage.CATALOG},
-                trailer={
-                    if(readBranch==MiniReadBranch.OEM){
-                        kind=VehicleKind.TRAILER;makerName=null;family=null;readYear=null;vehicleAlias=""
-                        trailerMakerName=null;trailerModel=null;system=TruckSystem.UNKNOWN
-                        guidedPage=MiniGuidedPage.TRAILER
-                    }
-                },generic={if(readBranch==MiniReadBranch.NETWORK)openGenericNetwork()},
-                select={selection->
-                    if(navigationReady && readBranch in miniGuidedModes()){
-                        kind=VehicleKind.TRUCK;makerName=selection.make;family=selection.model;readYear=selection.year
-                        trailerMakerName=null;trailerModel=null;vehicleAlias="";system=TruckSystem.UNKNOWN
-                        yearStart=null;showVehicleReads=false;guidedResume=false;guidedReadMessage="";guidedResultFromMore=false;guidedPage=MiniGuidedPage.REVIEW
-                    }
-                },read={
-                    if(navigationReady&&foreground&&truck!=null&&miniGuidedReadAllowed(readBranch,truck)){
-                        guidedReadMessage="";guidedResultFromMore=false
-                        if(scanReady)readOrSpecify(fromCard=true)
-                        else {
-                            val pinned=selectedAddress.takeIf{adapterKind==MiniAdapterKind.AUTOCOM&&selectedAdapterReady()}
-                            guidedPendingRead=MiniGuidedReadTicket(truck,readBranch,vehicleAlias.trim(),SystemClock.elapsedRealtime(),pinned)
-                            guidedReturnFromAdapter=true;step=MiniMobileStep.ADAPTER
-                            // If permission is absent, show only the explicit
-                            // permission action in the recovery window. A known
-                            // paired adapter is resolved automatically after it.
-                            if(adapterKind==MiniAdapterKind.AUTOCOM && allowed())refresh()
+        // Keep the guided flow outside the already large root Compose method.
+        val guidedContent:@Composable ()->Unit={
+            if(tab==MiniMobileTab.DIAGNOSTICS && step==MiniMobileStep.VEHICLE && !advanced &&
+                guidedPage!=MiniGuidedPage.DETAILS && !genericOpen && !j1939PilotConfirm && variant==null &&
+                ninePin==null && !chooseBus && !chooseLine && scan.networkChoice==null){
+                val navigationReady=!busy&&!scan.running&&!journalExporting&&!parameterRecording&&!lastVehicleSaving&&!journalClearConfirm&&request==null&&guidedPendingRead==null
+                val exactResult=truck!=null && truck==lastSelectedRead && lastReadAlias==vehicleAlias.trim() &&
+                    lastReadBranch==readBranch && !lastGenericRead
+                if(obdScreen.visible){
+                    MiniObdCanDialog(obdScreen,navigationReady && foreground,scanReady,selectedAddress,
+                        busy && lastMode=="obdCan",connect={
+                            obdScreen.close()
+                            guidedReturnFromAdapter=true
+                            step=MiniMobileStep.ADAPTER
+                        },cancel={cancelProbe()}){profile->
+                        if(navigationReady && genericAdapterReady() && obdScreen.accepts(profile) &&
+                            (obdScreen.source==null || obdScreen.source==truck)){
+                            if((sppOpened || MiniSppSessionOwner.state.value.phase==MiniSppPhase.CONNECTED) && !disconnectLink())
+                                obdScreen.report="Предыдущее подключение не закрыто. Запросы не отправлены."
+                            else runProbe("obdCan",obd=profile,selectionEvents=profile.events())
                         }
                     }
-                },connect={
-                    if(navigationReady){guidedReturnFromAdapter=true;step=MiniMobileStep.ADAPTER}
-                },more={guidedPage=MiniGuidedPage.MORE},blocks={
-                    if(readBranch==MiniReadBranch.OEM && navigationReady){
-                        blocksFromReview=guidedPage==MiniGuidedPage.REVIEW
-                        guidedPage=MiniGuidedPage.BLOCKS
-                    }
-                },
-                details={guidedPage=MiniGuidedPage.DETAILS},result={guidedResultFromMore=true;guidedPage=MiniGuidedPage.RESULT},
-                onAddress={profile->if(truck!=null){openMachine(false);startBlock(truck,MiniBlockChoice(profile.catalogSystem,profile))}},
-                onScania={address->readOrSpecify(address)},
-                connectTrailer={action->
-                    if(navigationReady && foreground && trailerDraftContext() && !scanReady){
-                        trailerReviewAction=null;trailerAdapterDraft=MiniTrailerAdapterDraft(action)
-                        guidedReturnFromAdapter=true;step=MiniMobileStep.ADAPTER
-                        if(adapterKind==MiniAdapterKind.AUTOCOM && allowed())refresh()
-                    }
-                },
-                readTrailer={action->
-                    if(navigationReady&&scanReady){
-                        if((sppOpened || MiniSppSessionOwner.state.value.phase==MiniSppPhase.CONNECTED) && !disconnectLink())
-                            blockedTrailer("Не удалось завершить предыдущее подключение.",action.mode)
-                        else runProbe(action.mode,selectionEvents=listOf(if(action.mode=="wabcoTebs")"WABCO_ISO7638_CONFIRMED" else "KNORR_ISO7638_CONFIRMED")+
-                            listOfNotNull(if(action.info)"KNORR_IDENTIFY_ONLY" else null))
-                    }
-                },cancel={cancelProbe()},trailerReview=trailerReviewAction,clearTrailerReview={trailerReviewAction=null},
-                obd={vehicle->if(navigationReady && foreground)obdScreen.open(vehicle)},
-                resultBlocks=scan.resultBlocks(exactResult || (guidedPage==MiniGuidedPage.BLOCKS &&
-                    scan.sameOemBlock(truck,lastSelectedRead,vehicleAlias,lastReadAlias,readBranch,lastReadBranch,lastGenericRead)),
-                    lastSelectedLiveSession,liveSessionId)){
-                if(exactResult && readBranch==MiniReadBranch.NETWORK && miniSelectedNetworkSnapshotVisible(truck,liveVehicle,
-                    vehicleAlias,liveVehicleAlias,readBranch,lastReadBranch,lastSelectedLiveSession,liveSessionId,
-                    lastGenericRead,snapshots.isNotEmpty()||liveBatches.isNotEmpty(),exactScope=true))
-                    J1939SnapshotPanel(snapshots,liveBatches,busy&&!lastGenericRead&&lastMode=="j1939pilot",liveSessionId)
+                }else MiniGuidedClientFlow(guidedPage,readBranch,truck,guidedResume,navigationReady,scanReady,
+                    exactResult&&lastSelectedReport.isNotBlank(),s6Ready&&request==null,guidedReadMessage,
+                    busy&&lastMode in setOf("knorrTebs","wabcoTebs"),status,
+                    lastReport.takeIf{lastMode in setOf("knorrTebs","wabcoTebs")&&it.startsWith(trailerLabel(lastMode)+"\n")}.orEmpty(),selectedAddress,
+                    busy&&!lastGenericRead,status,lastSelectedReport.takeIf{exactResult}.orEmpty(),
+                    close={
+                        val destination=guidedReturnTab
+                        guidedReturnTab=null;step=MiniMobileStep.ADAPTER
+                        if(destination!=null)tab=destination
+                    },back={previousStep()},
+                    mode={choice->
+                        if(navigationReady){
+                            ownerAction("MODE_"+choice.name);readBranch=choice;guidedResume=false;guidedReadMessage="";guidedResultFromMore=false
+                            kind=VehicleKind.TRUCK;makerName=null;family=null;readYear=null;vehicleAlias=""
+                            system=TruckSystem.UNKNOWN;yearStart=null;guidedPage=MiniGuidedPage.CHOICE
+                        }
+                    },truck={guidedResume=false;guidedPage=MiniGuidedPage.CATALOG},
+                    trailer={
+                        if(readBranch==MiniReadBranch.OEM){
+                            kind=VehicleKind.TRAILER;makerName=null;family=null;readYear=null;vehicleAlias=""
+                            trailerMakerName=null;trailerModel=null;system=TruckSystem.UNKNOWN
+                            guidedPage=MiniGuidedPage.TRAILER
+                        }
+                    },generic={if(readBranch==MiniReadBranch.NETWORK)openGenericNetwork()},
+                    select={selection->
+                        if(navigationReady && readBranch in miniGuidedModes()){
+                            kind=VehicleKind.TRUCK;makerName=selection.make;family=selection.model;readYear=selection.year
+                            trailerMakerName=null;trailerModel=null;vehicleAlias="";system=TruckSystem.UNKNOWN
+                            yearStart=null;showVehicleReads=false;guidedResume=false;guidedReadMessage="";guidedResultFromMore=false;guidedPage=MiniGuidedPage.REVIEW
+                        }
+                    },read={
+                        if(navigationReady&&foreground&&truck!=null&&miniGuidedReadAllowed(readBranch,truck)){
+                            guidedReadMessage="";guidedResultFromMore=false
+                            if(scanReady)readOrSpecify(fromCard=true)
+                            else {
+                                val pinned=selectedAddress.takeIf{adapterKind==MiniAdapterKind.AUTOCOM&&selectedAdapterReady()}
+                                guidedPendingRead=MiniGuidedReadTicket(truck,readBranch,vehicleAlias.trim(),SystemClock.elapsedRealtime(),pinned)
+                                guidedReturnFromAdapter=true;step=MiniMobileStep.ADAPTER
+                                // If permission is absent, show only the explicit
+                                // permission action in the recovery window. A known
+                                // paired adapter is resolved automatically after it.
+                                if(adapterKind==MiniAdapterKind.AUTOCOM && allowed())refresh()
+                            }
+                        }
+                    },connect={
+                        if(navigationReady){guidedReturnFromAdapter=true;step=MiniMobileStep.ADAPTER}
+                    },more={guidedPage=MiniGuidedPage.MORE},blocks={
+                        if(readBranch==MiniReadBranch.OEM && navigationReady){
+                            blocksFromReview=guidedPage==MiniGuidedPage.REVIEW
+                            guidedPage=MiniGuidedPage.BLOCKS
+                        }
+                    },
+                    details={guidedPage=MiniGuidedPage.DETAILS},result={guidedResultFromMore=true;guidedPage=MiniGuidedPage.RESULT},
+                    onAddress={profile->if(truck!=null){openMachine(false);startBlock(truck,MiniBlockChoice(profile.catalogSystem,profile))}},
+                    onScania={address->readOrSpecify(address)},
+                    connectTrailer={action->
+                        if(navigationReady && foreground && trailerDraftContext() && !scanReady){
+                            trailerReviewAction=null;trailerAdapterDraft=MiniTrailerAdapterDraft(action)
+                            guidedReturnFromAdapter=true;step=MiniMobileStep.ADAPTER
+                            if(adapterKind==MiniAdapterKind.AUTOCOM && allowed())refresh()
+                        }
+                    },
+                    readTrailer={action->
+                        if(navigationReady&&scanReady){
+                            if((sppOpened || MiniSppSessionOwner.state.value.phase==MiniSppPhase.CONNECTED) && !disconnectLink())
+                                blockedTrailer("Не удалось завершить предыдущее подключение.",action.mode)
+                            else runProbe(action.mode,selectionEvents=listOf(if(action.mode=="wabcoTebs")"WABCO_ISO7638_CONFIRMED" else "KNORR_ISO7638_CONFIRMED")+
+                                listOfNotNull(if(action.info)"KNORR_IDENTIFY_ONLY" else null))
+                        }
+                    },cancel={cancelProbe()},trailerReview=trailerReviewAction,clearTrailerReview={trailerReviewAction=null},
+                    obd={vehicle->if(navigationReady && foreground)obdScreen.open(vehicle)},
+                    resultBlocks=scan.resultBlocks(exactResult || (guidedPage==MiniGuidedPage.BLOCKS &&
+                        scan.sameOemBlock(truck,lastSelectedRead,vehicleAlias,lastReadAlias,readBranch,lastReadBranch,lastGenericRead)),
+                        lastSelectedLiveSession,liveSessionId)){
+                    if(exactResult && readBranch==MiniReadBranch.NETWORK && miniSelectedNetworkSnapshotVisible(truck,liveVehicle,
+                        vehicleAlias,liveVehicleAlias,readBranch,lastReadBranch,lastSelectedLiveSession,liveSessionId,
+                        lastGenericRead,snapshots.isNotEmpty()||liveBatches.isNotEmpty(),exactScope=true))
+                        J1939SnapshotPanel(snapshots,liveBatches,busy&&!lastGenericRead&&lastMode=="j1939pilot",liveSessionId)
+                }
             }
         }
+        guidedContent()
         if(catalogOpen && truck!=null && foreground && readBranch==MiniReadBranch.OEM && !advanced){
             val catalogKey=listOf(truck.make,truck.model,truck.year,vehicleAlias.trim(),selectedAddress).joinToString("|")
             val choices=MiniConnectionCatalog.choices(truck)
