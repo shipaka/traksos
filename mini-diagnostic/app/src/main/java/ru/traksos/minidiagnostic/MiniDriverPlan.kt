@@ -10,7 +10,11 @@ internal sealed class MiniDriverStep(val title:String){
             verifyRefusalIdle=profile.canReadList)
     }
     data class Engine(val profile:MiniObdVehicle):MiniDriverStep("Двигатель и выбросы")
-    data class Network(val route:CdpJ1939Route,val scope:String):MiniDriverStep("Общий опрос блоков")
+    data class Network(val route:CdpJ1939Route,val scope:String):MiniDriverStep(when {
+        scope.startsWith("DUAL_") && scope.endsWith("_CD") -> "Диагностическая сеть C/D"
+        scope.startsWith("DUAL_") && scope.endsWith("_FG") -> "Сеть шасси F/G"
+        else -> "Общий опрос блоков"
+    })
     data class Field(val profile:CdpBtBenchProfile):MiniDriverStep(
         if(profile==CdpBtBenchProfile.SCANIA_S_ENGINE_18)"Двигатель"
         else if(profile==CdpBtBenchProfile.SCANIA_S_COORDINATOR)"Координатор"
@@ -59,6 +63,14 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
                 " Нужен совместимый адаптер ISO 7638 для ISO 11992.","")
         fun forTruck(selection:MiniSelectedRead):MiniDriverPlan? {
             if(selection.system!=null)return null
+            // Only exact driver entries can select the documented harness.
+            if (MiniChassisLinks.lookup(selection.make,selection.model) != null) {
+                val p = MiniChassisLinks.find(selection) ?: return null
+                if (selection.addressedProfiles().isNotEmpty()) return null
+                val lines = listOf(p.primary,p.secondary).filterIsInstance<MiniDriverStep.Network>()
+                if (lines.any { MiniAutoRead.networkPlan(selection,listOf(it.route),null) !is MiniAutoRead.Network }) return null
+                return MiniDriverPlan(selection,listOf(p.primary),listOf(p.secondary),p.requirement,p.check)
+            }
             val v=selection.withActrosScan()
             val primary=mutableListOf<MiniDriverStep>()
             val extra=mutableListOf<MiniDriverStep>()
@@ -131,7 +143,7 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
 
         fun candidates(make:TruckCandidate,series:MiniVehicleSeries,year:Int):List<MiniDriverPlan>{
             val exact=series.exactModels.filter{it in make.families}.mapNotNull{m->
-                if(year !in MiniObdApplications.years(make.maker,m))null
+                if(year !in MiniChassisLinks.years(make.maker,m))null
                 else MiniSelectedRead.truck(VehicleKind.TRUCK,make,m,year,null)?.let{forTruck(it)}
             }
             // Do not infer a new model from horsepower. For a common route prefer

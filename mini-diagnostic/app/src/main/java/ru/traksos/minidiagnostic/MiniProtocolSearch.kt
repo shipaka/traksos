@@ -47,6 +47,7 @@ internal object MiniProtocolSearch {
     // invalidated by a change of vehicle, cable, selection or adapter.
     fun paired(plan:MiniDriverPlan):Boolean {
         val v=plan.truck ?: return false
+        MiniChassisLinks.find(v)?.let { return MiniChassisLinks.paired(plan,it) }
         val extra=plan.extra.singleOrNull() ?: return false
         return when(extra){
             is MiniDriverStep.Network -> {
