@@ -34,6 +34,18 @@ class MiniProfileConnectionsTest {
         }
     }
 
+    @Test fun connectorAdviceStaysScoped() {
+        val dxi = active.filter { it.connection.instructions.contains("0010") }
+        assertEquals(139, dxi.size)
+        assertTrue(dxi.all { it.make == "Renault Trucks" && it.connection.mid != null })
+        val actros = active.filter { it.connection.instructions.contains("X100.16") }
+        assertEquals(98, actros.size)
+        assertTrue(actros.all { it.make == "Mercedes-Benz" && it.model != "Unimog" })
+        val volvo = active.filter { it.connection.instructions.contains("OBD-16") }
+        assertEquals(10, volvo.size)
+        assertTrue(volvo.all { it.make == "Volvo" && it.pattern == "*" })
+    }
+
     @Test fun searchPreservesEvidenceBoundaries() {
         assertTrue(MiniProfileIndex.find("Mercedes 18DA3DF1").any { it.key == "18DAF13D" })
         assertTrue(MiniProfileIndex.find("Volvo MID 150").any { it.key == "96" && it.state == "key" })
