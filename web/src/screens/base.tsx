@@ -368,10 +368,11 @@ function BaseHomePanel({ initialTab,returnId,scope }: { initialTab: StationTab;r
   if (!center) return (
     <main className="base-workspace service-onboarding">{<WorkerNotices audience="service" />}
       <div className="base-onboarding-hero">
-        <h1 ref={queueHeading} tabIndex={-1}>Подключите рембазу</h1>
+        <h1 ref={queueHeading} tabIndex={-1}>{queueBlocked?'Подключение рембазы уточняется':'Подключите рембазу'}</h1>
         <div className="sub">Три шага — и клиенты TrakSOS начнут записываться к вам, а мастера советовать вас после диагностики</div>
         {!native.isApp&&<div className="base-command-actions"><a className="btn ghost small" href="#/trakbot">Открыть TrakBot</a></div>}
       </div>
+      {queueBlocked&&<div className="banner col" role="status"><span>{cab.loading?'Проверяем подключение рембазы…':'Не удалось проверить подключение рембазы.'} Пока показан результат последней успешной проверки.</span>{cab.error&&<button type="button" className="btn ghost small" disabled={cab.loading} onClick={cab.reload}>Повторить проверку подключения</button>}</div>}
       <div className="card col">
         <b>1. Заполните карточку сервиса</b>
         <span className="note">Название, адрес, часы, какие марки и работы берёте, есть ли стоянка и яма.</span>
