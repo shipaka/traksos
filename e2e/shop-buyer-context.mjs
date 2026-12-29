@@ -57,7 +57,7 @@ try {
       }
       const inStockOnly=url.searchParams.get('inStock')==='1';
       const items=['traksos','brakes'].includes(url.searchParams.get('category'))?[]:inStockOnly?[product]:[product,other];
-      return json({items,total:items.length,page:0,limit:24,inStockOnly});
+      return json({items,total:items.length,page:0,limit:24,inStockOnly,technicalFilterVersion:1});
     }
     if(path==='/api/shop/catalog/search'){
      if(url.searchParams.get('reference')==='diagnostic'){
@@ -145,7 +145,54 @@ try {
    assert.equal(await p.getByRole('region',{name:'Разделы каталога'}).count(),0);
    await p.getByRole('button',{name:'Все разделы',exact:true}).waitFor();
    assert.equal(await stock.getAttribute('aria-pressed'),'true');
-   await stock.click();
+   await p.getByRole('button',{name:'Фильтры',exact:true}).click();
+   // Field is a wrapping label with a caption span and all option text.
+   // Resolve the actual select first, and attach both promises together so a
+   // selector failure can't be hidden by an unhandled response timeout.
+   const voltageSelect=p.locator('label').filter({has:p.getByText('Напряжение',{exact:true})}).locator('select');
+   await voltageSelect.waitFor({state:'visible'});
+   assert.equal(await voltageSelect.count(),1);
+   await Promise.all([p.waitForResponse(response=>{
+    const u=new URL(response.url());
+    return u.pathname==='/api/shop/search'&&u.searchParams.get('voltage')==='24'&&u.searchParams.get('inStock')==='1';
+   }),voltageSelect.selectOption('24')]);
+   assert.equal(await voltageSelect.inputValue(),'24');
+   await p.getByText('Товары · 1',{exact:true}).waitFor();
+   await p.getByRole('button',{name:'Показать товары',exact:true}).click();
+   const beforeBrowse=queries.length;
+   await p.getByRole('button',{name:'Все разделы',exact:true}).click();
+   const browserRegion=p.getByRole('region',{name:'Каталог запчастей',exact:true});
+   const savedFilters=browserRegion.getByRole('region',{name:'Сохранённые фильтры',exact:true});
+   await savedFilters.getByText('При выборе раздела действуют фильтры: В наличии · Напряжение: 24 В',{exact:true}).waitFor();
+   await fits();
+   assert.equal(queries.length,beforeBrowse);
+   const keptFilters=p.waitForResponse(response=>{
+    const u=new URL(response.url());
+    return u.pathname==='/api/shop/search'&&u.searchParams.get('category')==='brakes'&&u.searchParams.get('voltage')==='24'&&u.searchParams.get('inStock')==='1';
+   });
+   await browserRegion.getByRole('button',{name:'Тормозная система',exact:true}).click();
+   await keptFilters;
+   await p.getByText('Тормозная система · 0',{exact:true}).waitFor();
+   await p.getByRole('button',{name:'← К узлам',exact:true}).click();
+   await savedFilters.waitFor();
+   const sectionSearch=browserRegion.getByRole('searchbox',{name:'Найти раздел',exact:true});
+   await sectionSearch.fill('суппорт');
+   await browserRegion.getByRole('button',{name:'Тормозная система',exact:true}).waitFor();
+   const beforeReset=queries.length;
+   await savedFilters.getByRole('button',{name:'Снять фильтры',exact:true}).press('Enter');
+   await savedFilters.waitFor({state:'hidden'});
+   assert.equal(await sectionSearch.inputValue(),'суппорт');
+   await p.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='Найти раздел');
+   await fits();
+   assert.equal(queries.length,beforeReset);
+   const withoutFilters=p.waitForResponse(response=>{
+    const u=new URL(response.url());
+    return u.pathname==='/api/shop/search'&&u.searchParams.get('category')==='brakes'&&!u.searchParams.has('voltage')&&!u.searchParams.has('inStock');
+   });
+   await browserRegion.getByRole('button',{name:'Тормозная система',exact:true}).click();
+   await withoutFilters;
+   await p.getByText('Тормозная система · 0',{exact:true}).waitFor();
+   await p.getByText('Сбросить поиск').click();
    await p.getByRole('region',{name:'Разделы каталога'}).waitFor();
    await field.fill('фона');
    await p.getByText('В раздел «Фонари прицепов» →').click();
