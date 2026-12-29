@@ -25,6 +25,9 @@ internal object ActrosRecordedDetails {
         (AddressedFaultProfile.ECU_9D to "0200") to "*608_83_9D_F2_17_02_00",
     )
 
+    fun searchCommands(profile:AddressedFaultProfile):List<String> =
+        commands.filterKeys{it.first==profile}.values.toList()
+
     fun requests(p: AddressedFaultProfile, reply: String): List<Pair<String,String>> {
         if (p.fieldRequest == null || !p.canReadList || p.summary(reply) == null) return emptyList()
         return p.screenCodes(reply).mapNotNull { line ->

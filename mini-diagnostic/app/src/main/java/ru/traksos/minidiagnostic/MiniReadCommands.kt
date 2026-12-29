@@ -2,7 +2,7 @@ package ru.traksos.minidiagnostic
 
 // Reverse index of primary steps only. Search text is never converted into a command or a plan.
 internal object MiniReadCommands {
-    data class Route(val label:String,val commands:List<String>)
+    data class Route(val label:String,val commands:List<String>,val conditional:List<String> = emptyList())
     data class Entry(val plan:MiniDriverPlan,val routes:List<Route>)
     data class Hit(val plan:MiniDriverPlan,val route:Route,val count:Int)
 
@@ -21,7 +21,8 @@ internal object MiniReadCommands {
     private val scania by lazy {
         ScaniaS6.addresses().map { id ->
             Route("Scania · "+ScaniaS6.candidateTitle(id),listOf(ScaniaS6.openingForAddress(id),
-                "*608_1A_80","*608_17_FF_FF"))
+                "*608_1A_80","*608_17_FF_FF"),
+                if(id=="30")listOf("*608_1A_8F","*608_1A_8E") else emptyList())
         }
     }
     fun routes(step:MiniDriverStep):List<Route> = when(step){
@@ -33,8 +34,13 @@ internal object MiniReadCommands {
                 CdpJ1939Envelope.request(CdpEmissionRead.DM2))))
         is MiniDriverStep.Engine -> listOf(Route("OBD · двигатель · 03 / 07",
             listOf("*650","*652_9_8","*608 02 01 00","*608 01 03","*608 01 07")))
-        is MiniDriverStep.Address -> if(!step.profile.canReadList) emptyList() else
-            listOf(Route(step.title,listOf(step.profile.opening,step.profile.request)))
+        is MiniDriverStep.Address -> if(!step.profile.canReadList) emptyList() else {
+            val p=step.profile
+            val pre=AddressedPrecheck.forProfile(p)
+            val details=if(p==AddressedFaultProfile.GM)AddressedFaultRead.gmSearchCommands()
+                else ActrosRecordedDetails.searchCommands(p)
+            listOf(Route(step.title,listOf(pre.opening,pre.query,p.opening,p.request).distinct(),details))
+        }
         is MiniDriverStep.Field -> {
             val first=MiniConnectionCatalog.route(step.profile)
             val second=first.diagnostic.fallback?.let{MiniConnectionCatalog.route(it)}
@@ -44,7 +50,15 @@ internal object MiniReadCommands {
                 Route(label,listOfNotNull(r.adapter.opening,r.diagnostic.next,read))
             }
         }
-        is MiniDriverStep.Trailer -> emptyList()
+        is MiniDriverStep.Trailer -> if(step.wabco)emptyList() else {
+            val commands=KnorrRead.searchCommands()
+            listOf(Route("Knorr TEBS · ISO 7638",commands.take(6),commands.drop(6)))
+        }
+    }
+
+    fun trailer():Entry {
+        val plan=MiniDriverPlan.trailer(false)
+        return Entry(plan,routes(plan.primary.single()))
     }
 
     fun entries(make:String?,index:Map<TruckCandidate,List<DriverFamily>>):List<Entry> {
@@ -65,7 +79,8 @@ internal object MiniReadCommands {
         return entries.mapNotNull { entry ->
             val pending=words.filterNot{entry.plan.title.contains(it,true)}
             val matches=if(pending.isEmpty())entry.routes else entry.routes.filter{route->
-                pending.all{word->route.label.contains(word,true) || route.commands.any{it.contains(word,true)}}
+                pending.all{word->route.label.contains(word,true) || route.commands.any{it.contains(word,true)} ||
+                    route.conditional.any{it.contains(word,true)}}
             }
             matches.firstOrNull()?.let{Hit(entry.plan,it,matches.size)}
         }
