@@ -1,0 +1,104 @@
+package ru.traksos.minidiagnostic
+
+/**
+ * Exact, manual EOBD checks for #447. A model/year is a search key only.
+ * An approved engine, its emissions service and connector must all match.
+ * No conversion of a J1939 route to an ISO channel or vice versa.
+ */
+internal data class MiniEngineDiagram private constructor(
+    val vehicle: MiniSelectedRead, val label: String, val equipment: String,
+    val profile: MiniObdVehicle
+) {
+    val step get() = MiniDriverStep.Engine(profile)
+    val requirement get() = equipment +
+        " Только прямой OBD-16, H6/L14, при подтверждённых ISO 15765-4 и обычных режимах OBD (ISO 15031-5)." +
+        " При одной лишь поддержке WWH-OBD, UDS, K-линии или J1939 отмените опрос." +
+        " После ответа на запрос поддерживаемых параметров читаем сохранённые и ожидающие коды двигателя. ABS и КПП отдельно не опрашиваются."
+
+    fun events(plan:MiniDriverPlan, actual:MiniDriverStep.Engine):List<String> {
+        require(plan.engineDiagram==this && actual==step && plan.current())
+        // AutocomHome requires the exact profile event list. The chosen rule is in vehicleSelection.
+        return profile.events()
+    }
+
+    companion object {
+        private data class Rule(val make:String,val model:String,val years:IntRange,
+                                val title:String,val detail:String,val ecb:Boolean)
+        private val rules = buildList {
+            fun entry(make:String,models:String,years:IntRange,title:String,note:String,ecb:Boolean=false) {
+                for (model in models.split('|')) add(Rule(make,model,years,title,note,ecb))
+            }
+            // KAMAZ training, External diagnostics, EOBD. Connector 12/13 is a separate bus.
+            fun kamaz(models:String,years:IntRange,title:String,note:String) {
+                entry("КамАЗ",models,years,title,"Только гражданское грузовое исполнение. "+note+
+                    " Сверьте схему КАМАЗ с двигательной EOBD 6/14. Исключить круглые колодки, 12/13 EBS/ECAS, 2/10 gVCU и отдельные K-линии.")
+            }
+            kamaz("5490|65206|65207",2015..2022,"OM 457 LA · MR2",
+                "Только К4 с дизелем Daimler OM 457 LA Евро-5 и MR2/ADM3. Исключить газ и Р6.")
+            kamaz("5490 NEO дизель",2017..2022,"OM 457 LA.V/3 · MR2",
+                "Только 5490-024-87 (S5) NEO, дизель OM 457 LA.V/3 и MR2/ADM3.")
+            kamaz("6580|65801|65802",2016..2022,"OM 457 LA · самосвал",
+                "Только самосвал К4 с дизелем OM 457 LA и MR2/ADM3. Исключить Cummins и двигатели КАМАЗ.")
+            kamaz("6520|65201|6522|65221|65222|65224|65225|6560",2013..2017,"740.632-400 · EDC7",
+                "Только Евро-4 с подтверждёнными 740.632-400 и Bosch EDC7. Сверьте полный индекс шасси. Исключить 740.63, М240 и К4 с OM 457.")
+            fun v8(models:String,engine:String)=kamaz(models,2013..2017,engine+" · EDC7",
+                "Только "+engine+" Евро-4 и Bosch EDC7. Сверьте полный индекс шасси и шильдик. Исключить М240 и Cummins.")
+            v8("43118|5350","740.622-280")
+            v8("43118|53504","740.662-300")
+            v8("63501","740.612-320")
+            v8("63501","740.602-360")
+            v8("43502","740.652-260")
+            kamaz("5308|53605|6540|43118|43501|43502|6520",2013..2016,"ISB 6.7 · CM2150E",
+                "Только Cummins ISB6.7 Евро-4 и CM2150E с выведенной на 16-контактный разъём EOBD. Отдельная Deutsch 9 не подходит.")
+            // MAN T106 p.75–77 distinguishes two sockets with the same X200 designation.
+            fun man(models:String,years:IntRange,engine:String) = entry("MAN",models,years,engine+" · X200",
+                "Только "+engine+" Евро-4/5. На X200 должно быть 16 контактов, HD-OBD H6 (186) и L14 (185). K3 отдельно. Не для 12-контактного X200, KWP через FFR или Euro VI.")
+            man("TGA",2005..2008,"D20")
+            man("TGL|TGM",2006..2013,"D08")
+            man("TGS|TGX",2007..2013,"D20 / D26")
+            // Euro IV/V options only. An ECB from this list cannot select VDB.
+            fun iveco(models:String,engine:String) = entry("IVECO",models,2007..2013,engine+" · ECB 250",
+                "Только "+engine+" Евро-4/5 с отдельной EOBD ECB 250 кбит/с. Исключить 30 контактов, VDB, Euro VI и газ.",true)
+            iveco("Eurocargo|Eurocargo Euro 4/5|Eurocargo ML Tector|120E18","Eurocargo Tector")
+            iveco("Stralis|Stralis AS Euro 4/5|Stralis AT/AD Euro 4/5","Stralis BC2 Cursor")
+            iveco("Trakker|Trakker Euro 4/5","Trakker Cursor")
+            entry("Mercedes-Benz","Atego|Atego 2",2007..2012,"Atego 2 · X13",
+                "Только Atego второго поколения Евро-4/5. Сверьте X13, CAN10 диагностики 250 кбит/с. Исключить Atego 967, внутренние шины и старую круглую колодку.",true)
+        }
+        private val byKey = rules.groupBy { it.make to it.model }
+        private val makes = MiniTruckPicker.candidates.associateBy { it.maker }
+        fun choices(v:MiniSelectedRead):List<MiniEngineDiagram> {
+            val candidates=byKey[v.make to v.model] ?: return emptyList()
+            if(v.system!=null || MiniSelectedRead.truck(VehicleKind.TRUCK,makes[v.make],v.model,v.year,null)!=v ||
+                v.addressedProfiles().isNotEmpty() || MiniDriverPlan.forTruck(v)!=null ||
+                MiniSelectedSae.offer(v)!=null) return emptyList()
+            return candidates.filter { v.year in it.years }.map {
+                MiniEngineDiagram(v,"OBD · "+it.title,it.detail,
+                    if(it.ecb)MiniObdVehicle.DIAGRAM_250 else MiniObdVehicle.OTHER)
+            }
+        }
+
+        // Join only the display index. Keep the existing J1939 choice and its validation intact.
+        val index:Map<TruckCandidate,List<DriverFamily>> by lazy {
+            val result=MiniVerifiedNetworkChoice.index.toMutableMap()
+            for ((brand,keys) in byKey.keys.groupBy { it.first }) {
+                val make=result.keys.singleOrNull { it.maker==brand } ?: makes.getValue(brand)
+                val families=result[make].orEmpty().toMutableList()
+                for((_,model) in keys) {
+                    val pos=families.indexOfFirst { it.group.exactModels==listOf(model) }
+                    val old=families.getOrNull(pos)
+                    val plans=MiniReadModels.years(brand,model).associateWith { year ->
+                        val v=MiniSelectedRead.truck(VehicleKind.TRUCK,make,model,year,null)
+                        val direct=v?.let { choices(it) }.orEmpty().map { MiniDriverPlan.byEngineDiagram(it) }
+                        old?.plans?.get(year).orEmpty()+direct
+                    }.filterValues { it.isNotEmpty() }
+                    if(plans.isEmpty()) continue
+                    val family=DriverFamily(old?.group ?: MiniVehicleSeries("diagram/$model",model,listOf(model)),plans)
+                    if(pos<0)families.add(family) else families[pos]=family
+                }
+                if(families.isNotEmpty())result[make]=families
+            }
+            result
+        }
+    }
+}

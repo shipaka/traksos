@@ -38,7 +38,7 @@ internal fun MiniObdCanDialog(screen:MiniObdScreen,available:Boolean,ready:Boole
         if(profile==null){
             Text("Проверка по CAN 6/14",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
             Text("Выберите исполнение. Это пробное чтение общих кодов двигателя. ABS, коробка и другие блоки отдельно не опрашиваются.")
-            MiniObdVehicle.entries.filterNot{it==MiniObdVehicle.FIELD_AUTO}.forEach{item->
+            MiniObdVehicle.entries.filterNot{it==MiniObdVehicle.FIELD_AUTO || it==MiniObdVehicle.DIAGRAM_250}.forEach{item->
                 MiniGuidedChoiceRow(item.title,available){screen.profile=item}
             }
         }else{

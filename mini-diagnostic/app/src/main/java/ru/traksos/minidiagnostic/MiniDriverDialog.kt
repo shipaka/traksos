@@ -123,7 +123,7 @@ private fun MiniDriverPicker(search:MiniDriverSearch){
     val diagram=picker.byDiagram
     val index by produceState<Map<TruckCandidate,List<DriverFamily>>?>(null,diagram){
         value=withContext(Dispatchers.Default){
-            if(diagram) MiniVerifiedNetworkChoice.index else miniDriverIndex
+            if(diagram) MiniEngineDiagram.index else miniDriverIndex
         }
     }
     val families=make?.let{index?.get(it)}
@@ -152,7 +152,7 @@ private fun MiniDriverPicker(search:MiniDriverSearch){
         Column(Modifier.weight(1f).fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
             if(series==null && model==null)OutlinedTextField(query,{query=it.take(60)},modifier=Modifier.fillMaxWidth(),
                 singleLine=true,label={Text(if(make==null)"Поиск марки" else "Поиск модели")})
-            if(diagram) Text("Для мастера · выберите одну сеть по схеме машины и переходника. При неизвестной скорости опрос не запускайте.",
+            if(diagram) Text("Выберите один способ по схеме шасси. OBD читает ошибки двигателя, J1939 опрашивает выбранную сеть. Если протокол или разводка неизвестны, отмените опрос.",
                 style=MaterialTheme.typography.bodySmall)
             val brands=if(diagram)index?.keys.orEmpty().toList() else MiniFieldKind.brands(index?.keys.orEmpty())
             LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)){
@@ -213,7 +213,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
     val novus=plan.fieldKind==MiniFieldKind.NOVUS
     val diagram=plan.diagram
     val cableReady=when {
-        diagram!=null -> master && cableVerified
+        plan.requiresMaster -> master && cableVerified
         novus -> cableVerified
         else -> true
     }
@@ -231,7 +231,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
         var compare by remember(plan,visit){mutableStateOf(false)}
         val links=remember(plan,visit,search.rows){MiniFieldReadout.communication(plan,search.rows)}
         val report=listOfNotNull(links,search.reports.joinToString("\n\n"){it.first+"\n"+it.second}).joinToString("\n\n")
-        MiniGuidedResultDialog(if(network!=null || v==null)plan.title else v.label,MiniReadBranch.AUTO,search.running,number+search.notice,number+search.notice+"\n"+report,
+        MiniGuidedResultDialog(if(plan.requiresMaster || network!=null || v==null)plan.title else v.label,MiniReadBranch.AUTO,search.running,number+search.notice,number+search.notice+"\n"+report,
             {search.showResult=false},cancel,blocks){
             if(!search.running) MiniChassisLinks.find(v)?.let { profile ->
                 ChassisEvidencePanel(profile,search.rows)
@@ -283,7 +283,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                     Text("Следующая машина")
                 }
             }
-            if((diagram!=null || plan.fieldKind!=null || exact || network!=null || plan.isTk4) && (!ready || adapterKey==null))
+            if((plan.requiresMaster || plan.fieldKind!=null || exact || network!=null || plan.isTk4) && (!ready || adapterKey==null))
                 Text(plan.requirement,style=MaterialTheme.typography.bodyMedium)
             if(directObd)plan.fieldKind?.let{
                 Text(it.warning,style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.error)
@@ -326,11 +326,12 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                     }
                     if(extra)Text(plan.additionalCheck,style=MaterialTheme.typography.bodySmall)
                 }
-                if(diagram!=null){
+                if(plan.requiresMaster){
                     if(!master) Text("Доступ мастера истёк. Опрос недоступен.",color=MaterialTheme.colorScheme.error)
                     Row(verticalAlignment=Alignment.CenterVertically){
                         Checkbox(cableVerified,{cableVerified=it;confirmed=false},enabled=available && master)
-                        Text("Сверил ЭБУ и кабель. Схема подтверждает сервисную J1939-73 с чтением ошибок на выбранной линии · "+diagram.route.label)
+                        Text(if(diagram==null)"Сверил ЭБУ и прямой кабель. Подтверждаю обычный OBD двигателя на 6/14, включая режимы 01, 03 и 07."
+                            else "Сверил ЭБУ и кабель. Схема подтверждает сервисную J1939-73 с чтением ошибок на выбранной линии · "+diagram.route.label)
                     }
                 }
                 if(novus)Row(verticalAlignment=Alignment.CenterVertically){
@@ -339,7 +340,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                 }
                 Row(verticalAlignment=Alignment.CenterVertically){
                     Checkbox(confirmed,{confirmed=it},enabled=available && cableReady)
-                    Text(if(diagram!=null)"Проверил питание и массы. Разрешаю один опрос выбранной сети."
+                    Text(if(plan.requiresMaster)"Проверил питание и массы. Разрешаю один опрос выбранной сети."
                         else if(plan.isTk4)"Сверил маркировку ABS TK4-24, разъём, питание и кабель. Разрешаю чтение ошибок."
                         else if(directObd)
                         "По схеме проверил OBD CAN на 6/14, питание и прямой кабель. Разрешаю автопоиск."
@@ -350,7 +351,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                 }
                 Button(onClick={if(confirmed && cableReady && available){confirmed=false;cableVerified=false;begin(plan,extra)}},
                     enabled=confirmed && cableReady && available,modifier=Modifier.fillMaxWidth().heightIn(min=56.dp)){
-                    Text(if(plan.isTk4)"Читать ABS"
+                    Text(if(plan.engineDiagram!=null)"Читать ошибки двигателя" else if(plan.isTk4)"Читать ABS"
                         else if(plan.primary.singleOrNull()==MiniDriverStep.Trailer(true))"Проверить связь"
                         else if(v==null && plan.fieldKind==null)"Читать прицеп" else "Читать машину")
                 }

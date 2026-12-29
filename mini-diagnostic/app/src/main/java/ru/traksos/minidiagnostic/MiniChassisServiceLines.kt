@@ -94,6 +94,68 @@ internal object MiniChassisServiceLines {
             "Проверьте J1939 500 на основном зелёном порту Type II. Не для дополнительной колодки 250."+western+round,fast)
         row("Western Star","4700 ENH",2016..2022,"WSTAR_1A23_ENH","ENH · Type II · основной порт",
             "Только 4700 ENH по Western Star 1A-23. Основной порт Type II для J1939 500. Исключить дополнительный разъём 250 и центральный шлюз."+round,fast)
+
+        // A separate SAE choice for ECB is available only if J1939-73 is confirmed.
+        // Directive 2005/78/EC, 6.8, also permits a different OBD implementation.
+        fun ecb(models:String,equipment:String,tag:String) {
+            row("IVECO",models,2007..2013,"IVECO_ECB_"+tag,"J1939 · "+equipment+" · ECB",
+                "Только "+equipment+" Евро-4/5 и отдельная EOBD ECB 250 с подтверждёнными DM1/DM2. Исключить ISO 15765-4 без J1939-73, VDB, 30 контактов и Euro VI."+direct,slow)
+        }
+        ecb("Eurocargo|Eurocargo Euro 4/5|Eurocargo ML Tector|120E18","Eurocargo Tector","TECTOR")
+        ecb("Stralis|Stralis AS Euro 4/5|Stralis AT/AD Euro 4/5","Stralis BC2 Cursor","BC2")
+        ecb("Trakker|Trakker Euro 4/5","Trakker Cursor","TRAKKER")
+
+        // No ISO 27145, DoIP or vehicle bus inference. Markets are intentionally disjoint.
+        fun china(make:String,models:String,tag:String,engine:String) {
+            row(make,models,2021..2026,"CN6_"+tag,"J1939 · КНР · "+engine,
+                "Только внутренний рынок КНР, дизель China VI (国六) по GB 17691-2018. Исполнение "+engine+
+                ". Сверьте полный код шасси, мотор и сервис J1939-73 с DM1/DM2, одну скорость по схеме конкретной машины. "+
+                "Исключить экспорт, газ, WWH-OBD, DoIP, телематику, сети 1/9, 3/11 и 11/12. Марка и экологический класс протокол не определяют."+direct,onBoard)
+        }
+        china("FAW","J6P","J6P","6×4 · CA6DM2-46E6")
+        china("FAW","J6L","J6L","4×2 · CA6DH1-24E6")
+        china("FAW","J6M","J6M","8×4 · CA6DM3-56E6")
+        china("FAW","JH6","JH6","6×4 · WP13.550E62")
+        china("Dongfeng","GX|DFH4180","GX","GX DFH4180 · 4×2 · Z14-560")
+        china("Dongfeng","KX","KX","6×4 · Z14NS6B560")
+        china("Dongfeng","KL","KL","8×4 · DDi90E430-60")
+        china("Dongfeng","KC","KC","8×4 · DDi75E350-60")
+        china("JAC","K5","K5","8×4 · YCK08350-60")
+        china("JAC","K7","K7","4×2 · X12NS6B490")
+        china("Chenglong","H7","H7","6×4 · WP10.5H430E62")
+        china("Shacman","L3000","L3000","6×2 · WP6H245E61")
+        china("Shacman","M3000","M3000","New M3000 · 6×4 · WP12.460E62")
+        china("Shacman","M3000S","M3000S","6×4 · WP9H350E62")
+        china("SITRAK","C5H","C5H","ZZ4186N361GF1 · WP8.350E61")
+        china("SITRAK","C9H","C9H","8×4 · MC13H.57-61")
+        china("HOWO","TH7","TH7","6×4 · MC13.54-61")
+        china("HOWO","T5G","T5G","миксер 8×4 · MC07.34-60")
+        china("HOWO","TX7","TX7","TX7 PRO · 6×4 · MC11H.46-61")
+        china("Foton","Auman GTL","GTL","6×4 · WP12.430E62")
+        china("Foton","Auman ETX","ETX","New ETX · BJ3313Y6GRL-06 · WP8.350E61")
+        china("Foton","Auman EST","EST","8×4 · X13NS6B520")
+        china("Foton","Auman Galaxy","GALAXY","BJ4259Y6DHL-12 · X13NS6B580")
+        fun europe(make:String,models:String,engine:String,tag:String,years:IntRange){
+            row(make,models,years,"EU6_"+tag,"J1939 · "+engine,
+                "Только европейский грузовой дизель Euro VI по Правилам ООН 49, "+engine+
+                ". Нужна отдельная схема диагностического порта с J1939-73, DM1/DM2 и скоростью для данного шасси. Исключить ISO 27145, DoIP, FMS, газовые и электрические версии."+direct,onBoard)
+        }
+        europe("Renault Trucks","D210","D · DTI 5 · 210 л.с.","D210",2019..2023)
+        europe("Renault Trucks","D250","D · DTI 8 · 250 л.с.","D250",2019..2023)
+        europe("Renault Trucks","D280","D · DTI 8 · 280 л.с.","D280",2019..2023)
+        europe("Volvo","FMX","FMX · D11 или D13","FMX",2020..2026)
+        row("IVECO","Stralis",2014..2019,"STRALIS_ECB2","J1939 · Cursor · ECB2",
+            "Только Stralis AS/AT/AD Euro VI, Cursor 9/11/13, EDC17CV41, ECB2 250 кбит/с на 6/14. Проверьте прохождение DM1/DM2. Исключить WWH-OBD, VDB 1/9 и BC2."+direct,slow)
+
+        // Named North American configurations. The Deutsch shell alone is insufficient.
+        fun black(make:String,models:String,years:IntRange,tag:String,equipment:String){
+            row(make,models,years,"TYPE1_"+tag,"J1939 · "+equipment,
+                "США и Канада. Только "+equipment+" с подтверждённым J1939-73 250 кбит/с на основной чёрной Type I C/D. Не для зелёной Type II, 6 контактов и переходников J1708."+round,slow)
+        }
+        black("International","7400|7600",2005..2007,"INTL1650","S08315 · 1650 · выпуск 01.10.2005–28.02.2007")
+        black("Kenworth","T300",2001..2007,"T300","T300 · основной порт")
+        black("Kenworth","T600",2001..2007,"T600","T600 · основной порт")
+        black("Mack","CH|CH613",2000..2003,"CH613","CH613 · E-Tech · V-MAC III")
     }
     private val byKey=entries.groupBy { it.make to it.model }
     val makes=entries.map { it.make }.toSet()

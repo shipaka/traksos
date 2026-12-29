@@ -26,10 +26,12 @@ internal sealed class MiniDriverStep(val title:String){
 internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRead?,
     val primary:List<MiniDriverStep>,val extra:List<MiniDriverStep>,
     val requirement:String,val additionalCheck:String,val fieldKind:MiniFieldKind?=null,
-    val diagram:MiniVerifiedNetworkChoice?=null){
-    fun permitted(master:Boolean):Boolean = (diagram == null || master) && current()
+    val diagram:MiniVerifiedNetworkChoice?=null,
+    val engineDiagram:MiniEngineDiagram?=null){
+    val requiresMaster get()=diagram!=null || engineDiagram!=null
+    fun permitted(master:Boolean):Boolean = (!requiresMaster || master) && current()
     val isTk4 get()=primary.singleOrNull()==MiniDriverStep.IsuzuTk4
-    val modelLabel get()=if(diagram!=null)diagram.vehicle.model+" · "+diagram.label else if(isTk4)"ELF · ABS TK4-24" else when(truck?.let{MiniIsuzuField.fieldProfile(it)}){
+    val modelLabel get()=if(engineDiagram!=null)engineDiagram.vehicle.model+" · "+engineDiagram.label else if(diagram!=null)diagram.vehicle.model+" · "+diagram.label else if(isTk4)"ELF · ABS TK4-24" else when(truck?.let{MiniIsuzuField.fieldProfile(it)}){
         CdpBtBenchProfile.ISUZU_F_ENGINE -> "Forward · 4HK1"
         CdpBtBenchProfile.ISUZU_N_ENGINE -> "ELF · 4HK1TS"
         else -> if(truck?.let{MiniAdditionalJ1939.isuzu(it)}==true && primary.singleOrNull() is MiniDriverStep.Network)
@@ -43,6 +45,7 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
     val isFNetwork get()=truck==null && fieldKind==MiniFieldKind.FORWARD && primary.singleOrNull()==MiniFieldNetwork.fStep
     fun steps(confirmed:Boolean)=if(confirmed)primary+extra else primary
     fun current():Boolean = when {
+        engineDiagram!=null -> engineDiagram in MiniEngineDiagram.choices(engineDiagram.vehicle) && this==byEngineDiagram(engineDiagram)
         diagram!=null -> diagram in MiniVerifiedNetworkChoice.choices(diagram.vehicle) && this==byDiagram(diagram)
         isTk4 -> this==tk4()
         truck!=null -> forTruck(truck)==this
@@ -51,6 +54,8 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
         else -> (primary.singleOrNull() as? MiniDriverStep.Trailer)?.let{trailer(it.wabco)==this}==true
     }
     companion object {
+        fun byEngineDiagram(choice:MiniEngineDiagram) = MiniDriverPlan(choice.vehicle,
+            listOf(choice.step),emptyList(),choice.requirement,"",engineDiagram=choice)
         fun byDiagram(choice:MiniVerifiedNetworkChoice) = MiniDriverPlan(choice.vehicle,
             listOf(choice.step),emptyList(),choice.requirement,"",diagram=choice)
         // This is a separate, explicitly chosen ABS profile. No engine, ESC or network fallback.

@@ -88,7 +88,7 @@ internal class MiniDriverSearch {
             val routes=if(net==null)emptyList() else listOf(net.route)
             val events=when(step){
                 is MiniDriverStep.Address->requireNotNull(vehicle).journalEvents(step.profile,!step.profile.canReadList)
-                is MiniDriverStep.Engine->step.profile.events()
+                is MiniDriverStep.Engine->plan.engineDiagram?.events(plan,step) ?: step.profile.events()
                 is MiniDriverStep.Field->CdpFieldRead.events(step.profile)
                 is MiniDriverStep.Network->MiniFieldNetwork.events(plan,step)
                 MiniDriverStep.IsuzuTk4->MiniIsuzuTk4.events(plan)
@@ -101,7 +101,7 @@ internal class MiniDriverSearch {
                 tk4Plan=plan.takeIf{step==MiniDriverStep.IsuzuTk4},
                 btBench=field,obd=obd,j1939Pilot=net!=null,pilotRoutes=routes.toSet(),
                 includeStored=net!=null,includeParameters=net!=null,extra=net?.let{ExtraSnapshot.IDENTITY},
-                vehicleSelection=visit?.journalLabel(plan.title) ?: vehicle?.label ?: plan.title,
+                vehicleSelection=if(plan.engineDiagram!=null)plan.title else visit?.journalLabel(plan.title) ?: vehicle?.label ?: plan.title,
                 selectionEvents=events,
                 progress={text->if(token==epoch)update(prefix+"\n"+text)},
                 onOemRow={block,_->if(token==epoch)merge(listOf(block))},
