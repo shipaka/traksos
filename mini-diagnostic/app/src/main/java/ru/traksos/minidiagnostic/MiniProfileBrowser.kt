@@ -34,8 +34,8 @@ internal fun MiniProfileBrowser(initial:String,close:()->Unit){
                                 Text(route.address)
                                 if(r.state=="match")Text(r.status)
                                 if(r.context.isNotEmpty())Text("Маршрут для сравнения · "+r.context)
-                                if(r.state!="k3" && r.pattern!="*")Text(r.hint,style=MaterialTheme.typography.bodySmall)
-                                Text(route.check)
+                                if(!MiniProfileEvidence.secondary(r) && r.state!="k3" && r.pattern!="*")Text(r.hint,style=MaterialTheme.typography.bodySmall)
+                                Text(if(MiniProfileEvidence.secondary(r)) r.reference else route.check)
                                 Text(route.instructions,style=MaterialTheme.typography.bodySmall)
                             }
                         }

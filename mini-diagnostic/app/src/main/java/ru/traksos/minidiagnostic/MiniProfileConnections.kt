@@ -54,10 +54,11 @@ internal object MiniProfileConnections {
     private fun legacy(v: Variant): MiniConnection {
         val n = v.key.toInt(16)
         // 0xAB (171) is insufficient to identify a Volvo instrument cluster.
-        if (v.state != "mid" && n !in setOf(130,136,140,150))
+        if (v.state != "mid" && MiniProfileEvidence.mid(v) == null)
             return MiniConnection("Volvo · приборы", "Ключ ${v.key} · MID не установлен",
                 "Нужна запись идентификации приборной панели.", "Уточнить линию по схеме этой версии панели.")
         val basis = if (v.state == "mid") "по имени и ключу" else "кандидат по роли и ключу"
+        val source = v.reference.ifBlank { "MID $n · $basis · назначение по справочнику не установлено" }
         val socket = when {
             v.make == "Renault Trucks" ->
                 "Только для DXi с EOBD по схеме Renault Trucks (с 2006) · J1587-1 на 12 (+, провод 0010) и 13 (−, 0011). "
@@ -65,7 +66,7 @@ internal object MiniProfileConnections {
                 "Только для соответствующей 8-контактной розетки Volvo FH/FM · по справочнику J1708 на 4 (+) и 7 (−). Не переносить на OBD-16. "
             else -> ""
         }
-        return MiniConnection("J1587 · MID $n · $basis", "Источник 0x${v.key} · линия требует проверки",
+        return MiniConnection("J1587 · источник 0x${v.key}", source,
             "Если есть сообщения от MID $n, сверить PID 243 (компонент), 234 (ПО), 194 (коды и счётчики).",
             socket + "Проверить наличие J1708 и пару A/B по схеме разъёма. При подтверждении сверить запись на 9600 бит/с. Команда CDP+ для этого варианта не установлена.",
             mid = n)
@@ -101,7 +102,7 @@ internal object MiniProfileConnections {
         // ISO 15765 normal fixed addressing, retain priority. Never swap arbitrary CAN IDs.
         val ecu = rx.takeLast(2)
         val tester = rx.substring(4,6)
-        val tx = rx.take(4) + ecu + tester
+        val tx = MiniProfileEvidence.request(v) ?: (rx.take(4) + ecu + tester)
         val basis = when {
             v.opening.isNotEmpty() -> "из записи"
             short -> "гипотеза по короткому ключу Scania"
