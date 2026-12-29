@@ -168,6 +168,17 @@ internal object MiniJ1587Review {
         val pair = line.split('>')
         if (pair.size > 2) return null
         val query = if (pair.size == 2) request(pair.first()) ?: return null else null
+        if (pair.size == 1) {
+            val singleQuery = request(line)
+            if (singleQuery != null) {
+                val target = singleQuery.target?.let { "для MID $it" } ?: "для всех"
+                val label = MiniJ1587Index.names[singleQuery.pid]?.let { " · $it" }.orEmpty()
+                val block = MiniJ1587Index.blocks.singleOrNull { it.key == key && it.mid == singleQuery.target }
+                val role = block?.let { " · " + it.title }.orEmpty()
+                return listOf(Finding("Запрос PID ${singleQuery.pid} $target$label · ответ не указан",
+                    "J1708 / J1587 · отправитель MID ${singleQuery.from}" + role))
+            }
+        }
         val parsed = fields(pair.last()) ?: return null
         if (query != null && (parsed.none { it.pid == query.pid } || parsed.any { it.mid == query.from ||
                 (query.target != null && it.mid != query.target) })) return null

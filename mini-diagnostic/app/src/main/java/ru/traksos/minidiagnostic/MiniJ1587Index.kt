@@ -1,6 +1,7 @@
 package ru.traksos.minidiagnostic
 
 // Offline evidence only. Never convert these annotations into an adapter command.
+// SAE J1708 §5.2.1, receiver synchronization only. https://s3-us-west-1.amazonaws.com/ptab-filings%2FIPR2023-00504%2F1048#page=13
 // SAE J1587 FEB2002 §§3–4, A.128/192/194/234/237/243/255/384.
 // https://cdn.hackaday.io/files/18651797964384/SAE%20J1587%20%282002%20Standard%29.pdf
 // Renault harness: https://www.scribd.com/document/470326954/Architecture-electronique-et-fonctions-electriques-gamme-DXi
@@ -18,6 +19,16 @@ internal object MiniJ1587Index {
     val engineModels = mapOf("C-10" to "cat0", "C-12" to "cat0", "C-15" to "cat0", "C-16" to "cat0",
         "C11" to "cat4", "C13" to "cat4", "C15" to "cat4")
     val editions = mapOf(
+        "fh7" to Edition("Volvo · FM / FH Version 2 · 20177893",
+            "Редакция 09.2007. Начальные CHID A652195, B486535, E735697, CKD875563. Выбирать по изданию схемы и комплектации. Указаны нижние границы, последующие редакции могут отличаться.",
+            "Схема XA, стр. 107. Диагностический разъём X01 на 8 контактов. J1708/J1587. Номера выводов проверять по жгуту автомобиля. Не переносить распиновку OBD13 с VN.",
+            "Volvo Group 37 · 20177893 · XA, с. 107 и указатель, с. 119",
+            "https://cargeek.live/docs/Volvo_FH_FM_Wiring_Diagram.pdf#page=121"),
+        "fh8" to Edition("Volvo · FM / FH VAL-BAS4, VAL-CHD2 · 20160445",
+            "Редакция 09.2008. FM и FH VAL-BAS4, VAL-CHD2. Начальные CHID A678743, B532897, CKD882147. Проверять комплектацию по соответствующему выпуску схемы.",
+            "Разъём диагностики X01, схема XA, с. 114 для J1708/J1587. Схема XB относится к J1939. Номера выводов сверять по жгуту автомобиля.",
+            "Volvo Group 37 · 20160445 · XA, с. 114 и указатель, с. 127",
+            "https://studylib.net/doc/25968240/wiring-diagram-ver.02-chid-a-678743-"),
         "ren" to Edition("Renault Trucks · DXi",
             "Magnum, Premium, Kerax, Midlum. Таблица G0013/11 перечисляет семейство в целом. Коды MID не подтверждают состав машины или доступность каждого узла через колодку.",
             "Для варианта DXi из учебной схемы — EOBD 16, J1587-1 на 12 (+), 13 (−), провода 0010/0011. Вторая линия радио и панели до марта 2008 года для этой диагностики не применяется.",
@@ -55,6 +66,59 @@ internal object MiniJ1587Index {
             "https://www.eaton.com/content/dam/eaton-cummins/products/fulleradvantageautomated/ecjv-fuller-advantage-automated-transmission-installation-guide-trig0980-en-us.pdf#page=63"),
     )
     val blocks = listOf(
+        Block("fh7", 128, "A14 EMS · двигатель", emptyList(), emptyList(), ""),
+        Block("fh7", 130, "A13B TECU · коробка передач", emptyList(), emptyList(), ""),
+        Block("fh7", 136, "A12 ABS / A21 EBS", emptyList(), emptyList(), "Адрес общий для двух обозначений. По одному MID выбрать блок нельзя."),
+        Block("fh7", 140, "A03 Панель приборов", emptyList(), emptyList(), ""),
+        Block("fh7", 141, "A125 TGW · телематический шлюз", emptyList(), emptyList(), ""),
+        Block("fh7", 142, "A102 Volvo Link", emptyList(), emptyList(), ""),
+        Block("fh7", 144, "A17 VECU · управление автомобилем", emptyList(), emptyList(), ""),
+        Block("fh7", 146, "A34 Климатическая установка", emptyList(), emptyList(), ""),
+        Block("fh7", 150, "A16 ECS · пневмоподвеска", emptyList(), emptyList(), ""),
+        Block("fh7", 163, "A20 Иммобилайзер", emptyList(), emptyList(), ""),
+        Block("fh7", 166, "A77 TPM · давление в шинах", emptyList(), emptyList(), ""),
+        Block("fh7", 179, "A94 Шлюз FMS", emptyList(), emptyList(), ""),
+        Block("fh7", 184, "A59 RAS · подруливание задней оси", emptyList(), emptyList(), ""),
+        Block("fh7", 203, "A22 FMS · управление парком / A126 TTU · телематический терминал", emptyList(), emptyList(), "Адрес общий для двух обозначений. По одному MID выбрать блок нельзя."),
+        Block("fh7", 206, "A07 Радио", emptyList(), emptyList(), ""),
+        Block("fh7", 214, "A31 Охранная сигнализация", emptyList(), emptyList(), ""),
+        Block("fh7", 216, "A27 LCM · освещение", emptyList(), emptyList(), ""),
+        Block("fh7", 219, "B120 Радар ACC", emptyList(), emptyList(), ""),
+        Block("fh7", 220, "A33 Тахограф", emptyList(), emptyList(), ""),
+        Block("fh7", 222, "A13C Ретардер", emptyList(), emptyList(), ""),
+        Block("fh7", 223, "A109 GSECU · селектор КПП", emptyList(), emptyList(), ""),
+        Block("fh7", 231, "A09 Телефон", emptyList(), emptyList(), ""),
+        Block("fh7", 232, "A15 SRS · подушки безопасности", emptyList(), emptyList(), ""),
+        Block("fh7", 238, "A26 DACU", emptyList(), emptyList(), ""),
+        Block("fh7", 248, "A60 LKS · контроль полосы", emptyList(), emptyList(), ""),
+        Block("fh7", 249, "A36 BBM · надстройка", emptyList(), emptyList(), ""),
+        Block("fh8", 128, "A14 EMS · двигатель", emptyList(), emptyList(), ""),
+        Block("fh8", 130, "A13B TECU · коробка передач", emptyList(), emptyList(), ""),
+        Block("fh8", 136, "A12 ABS / A21 EBS", emptyList(), emptyList(), "Адрес общий для двух обозначений. По одному MID выбрать блок нельзя."),
+        Block("fh8", 140, "A03 Панель приборов", emptyList(), emptyList(), ""),
+        Block("fh8", 141, "A125 TGW · телематический шлюз", emptyList(), emptyList(), ""),
+        Block("fh8", 142, "A102 Volvo Link", emptyList(), emptyList(), ""),
+        Block("fh8", 144, "A17 VECU · управление автомобилем", emptyList(), emptyList(), ""),
+        Block("fh8", 146, "A34 Климатическая установка", emptyList(), emptyList(), ""),
+        Block("fh8", 150, "A16 ECS · пневмоподвеска", emptyList(), emptyList(), ""),
+        Block("fh8", 163, "A20 Иммобилайзер", emptyList(), emptyList(), ""),
+        Block("fh8", 166, "A77 TPM · давление в шинах", emptyList(), emptyList(), ""),
+        Block("fh8", 179, "A94 Шлюз FMS", emptyList(), emptyList(), ""),
+        Block("fh8", 184, "A59 RAS · подруливание задней оси", emptyList(), emptyList(), ""),
+        Block("fh8", 203, "A22 FMS · управление парком / A126 TTU · телематический терминал", emptyList(), emptyList(), "Адрес общий для двух обозначений. По одному MID выбрать блок нельзя."),
+        Block("fh8", 204, "B212 Радар LCS · смена полосы", emptyList(), emptyList(), ""),
+        Block("fh8", 206, "A07 Радио", emptyList(), emptyList(), ""),
+        Block("fh8", 214, "A31 Охранная сигнализация", emptyList(), emptyList(), ""),
+        Block("fh8", 216, "A27 LCM · освещение", emptyList(), emptyList(), ""),
+        Block("fh8", 219, "B120 Радар ACC", emptyList(), emptyList(), ""),
+        Block("fh8", 220, "A33 Тахограф", emptyList(), emptyList(), ""),
+        Block("fh8", 222, "A13C Ретардер", emptyList(), emptyList(), ""),
+        Block("fh8", 223, "A109 GSECU · селектор КПП", emptyList(), emptyList(), ""),
+        Block("fh8", 231, "A09 Телефон", emptyList(), emptyList(), ""),
+        Block("fh8", 232, "A15 SRS · подушки безопасности", emptyList(), emptyList(), ""),
+        Block("fh8", 238, "A26 DACU", emptyList(), emptyList(), ""),
+        Block("fh8", 248, "A60 LKS · контроль полосы", emptyList(), emptyList(), ""),
+        Block("fh8", 249, "A36 BBM · надстройка", emptyList(), emptyList(), ""),
         Block("ren", 128, "EMS 2 · двигатель", emptyList(), emptyList(), ""),
         Block("ren", 130, "TECU · роботизированная КПП", emptyList(), emptyList(), ""),
         Block("ren", 136, "EBS / ESP · тормозная система", emptyList(), emptyList(), ""),
@@ -213,7 +277,7 @@ internal object MiniJ1587Index {
         val terms = fields.replace(query," ").trim().split(Regex("\\s+"))
         return blocks.filter { b ->
             if (key.isNotEmpty() && b.key != key) return@filter false
-            val blob = b.edition.name + " " + b.title + " MID " + b.mid + " 0x" + hex(b.mid) + " " +
+            val blob = b.edition.name + " " + b.edition.scope + " " + b.title + " MID " + b.mid + " 0x" + hex(b.mid) + " " +
                 b.pids.joinToString(" ") { info(b, it) }
             ids.all { (field,n) ->
                 if (field == "MID") b.mid.toString() == n else b.pids.any { it.toString() == n }

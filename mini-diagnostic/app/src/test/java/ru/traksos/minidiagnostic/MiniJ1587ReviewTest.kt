@@ -10,7 +10,7 @@ class MiniJ1587ReviewTest {
 
     @Test fun coverageAndFieldSearch() {
         val b = MiniJ1587Index.blocks
-        assertEquals(36,b.map { it.key to it.mid }.distinct().size)
+        assertEquals(89,b.map { it.key to it.mid }.distinct().size)
         assertEquals(26,b.count { it.key == "ren" && it.pids.isEmpty() })
         assertEquals(209,b.sumOf { it.pids.distinct().size })
         assertEquals(90,b.flatMap { it.pids }.distinct().size)
@@ -29,6 +29,25 @@ class MiniJ1587ReviewTest {
         assertTrue(MiniJ1587Index.info(tecu,234).contains("80 EA 82 · ответ 82 EA"))
         assertFalse(MiniJ1587Index.info(tecu,191).contains("запрос"))
         assertTrue(MiniJ1587Index.search("PID 234","ren").isEmpty())
+    }
+
+    @Test fun europeWiringEditionsKeepBothRolesAndDoNotInheritNorthAmericanPids() {
+        assertEquals(26,MiniJ1587Index.search("20177893","fh7").size)
+        assertEquals(27,MiniJ1587Index.search("20160445","fh8").size)
+        assertEquals(144,MiniJ1587Index.search("A17 B532897","").single().mid)
+        assertTrue(MiniJ1587Index.search("B212","fh7").isEmpty())
+        assertEquals(204,MiniJ1587Index.search("B212","fh8").single().mid)
+        for (edition in listOf("fh7","fh8")) {
+            assertNull(MiniJ1587Index.select(edition,128,439))
+            val abs = one(frame(136,194,0),edition).origin
+            assertTrue(abs.contains("A12 ABS") && abs.contains("A21 EBS"))
+            val fms = one(frame(203,194,0),edition).origin
+            assertTrue(fms.contains("A22 FMS") && fms.contains("A126 TTU"))
+            val request = one(frame(172,128,194,144),edition)
+            assertTrue(request.text.contains("ответ не указан"))
+            assertTrue(request.origin.contains("A17 VECU"))
+            assertTrue(request.links.isEmpty())
+        }
     }
 
     @Test fun multiParameterFrameIsAtomic() {

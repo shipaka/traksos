@@ -61,7 +61,7 @@ private fun LegacyFrameDialog(initial: String, close: () -> Unit) {
                 }
                 if (tab != 2) {
                     OutlinedTextField(query,{ query = it.take(100) },singleLine = true,
-                        label = { Text(if (tab == 0) "Блок, MID, PID" else "Eaton · FC, SPN, SID или PID") },
+                        label = { Text(if (tab == 0) "Блок, MID, PID, номер схемы" else "Eaton · FC, SPN, SID или PID") },
                         modifier = Modifier.fillMaxWidth())
                 }
                 key(tab,scope,query) {
@@ -85,7 +85,7 @@ private fun LegacyFrameDialog(initial: String, close: () -> Unit) {
                             }
                         } else {
                             item {
-                                Text("Одна запись на строку. Кадр J1708 с суммой, запрос > ответ, связанные секции через + или CAN ID#8 байт DM1/DM2. Ввод не сохраняется.")
+                                Text("Одна запись на строку. Кадр J1708 с суммой, отдельный запрос, запрос > ответ, связанные секции через + или CAN ID#8 байт DM1/DM2. Ввод не сохраняется.")
                                 OutlinedTextField(capture,{ capture = it.take(16385); submitted = false },
                                     label = { Text("Кадры HEX") },maxLines = 6,modifier = Modifier.fillMaxWidth())
                                 Row(Modifier.fillMaxWidth(),verticalAlignment = Alignment.CenterVertically) {
@@ -139,9 +139,10 @@ private fun LegacyBlock(block: MiniJ1587Index.Block) {
                 Text(edition.scope)
                 Text(edition.pins)
                 if (block.note.isNotEmpty()) Text(block.note)
+                Text("J1708 · 9600 бит/с. При подключении к потоку приёмник может синхронизироваться после 12 единичных битов подряд. Далее ищут стартовый бит MID. Это правило для линии, не для пауз Bluetooth.",style = MaterialTheme.typography.bodySmall)
                 if (block.pids.isEmpty()) Text("Подтверждена роль MID. Набор параметров этого блока неизвестен.")
                 else {
-                    Text("J1708 · 9600 бит/с. Показаны поля между MID тестера и суммой, для приёма — начало сообщения. Это не команды CDP+. Возможна передача секциями PID 192.")
+                    Text("Показаны поля между MID тестера и суммой, для приёма — начало сообщения. Это не команды CDP+. Возможна передача секциями PID 192.")
                     block.pids.forEach { pid -> Text(MiniJ1587Index.info(block,pid)) }
                 }
                 Text(edition.source)
