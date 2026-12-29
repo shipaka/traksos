@@ -34,6 +34,8 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
     private fun lineLabel(line:CdpJ1939Route):String {
         val scope=(primary.singleOrNull() as? MiniDriverStep.Network)?.scope
         val cable=when(scope){
+            MiniServiceNetwork.scope -> "J1939 · по схеме шасси"
+            "SCANIA_PGR" -> "J1939 · кабель Scania"
             "SHACMAN_X6" -> when(line){
                 CdpJ1939Route.CAN_3_11_500 -> "КПП · прямой кабель"
                 CdpJ1939Route.CAN_6_14_500 -> "Шлюз · прямой кабель"
@@ -140,8 +142,8 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
         // a speed, or move to the next cable after a silent ECU.
         fun lineChoices(v:MiniSelectedRead):List<MiniDriverPlan>{
             if(v.system!=null || v.make in setOf("Isuzu","Daewoo"))return emptyList()
-            val offer=MiniSelectedSae.offer(v) ?:return emptyList()
-            if(offer.routes.size<2 || offer.note.isBlank())return emptyList()
+            val offer=MiniServiceNetwork.guided(v) ?:return emptyList()
+            if((offer.routes.size<2 && offer.scope!="SCANIA_PGR") || offer.note.isBlank())return emptyList()
             return offer.routes.mapNotNull{line->
                 val single=listOf(line)
                 if(!offer.allows(single,true,true) ||

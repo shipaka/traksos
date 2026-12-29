@@ -65,7 +65,9 @@ class MiniDriverPlanTest {
         val m=TruckCandidate("Scania",listOf("R","R 300","R 710"))
         val group=MiniVehicleSeriesCatalog.groups(m.maker,m.families).first{"R" in it.exactModels}
         val selected=MiniDriverPlan.candidates(m,group,2011)
-        assertTrue(selected.size<=1)
+        assertEquals(1,selected.count{it.chosenLine==null})
+        assertEquals(1,selected.count{it.chosenLine!=null})
+        assertTrue(selected.all{it.truck?.model=="R"})
         assertTrue(MiniDriverPlan.candidates(m,group.copy(exactModels=listOf("absent")),2011).isEmpty())
         val s=MiniDriverPlan.forTruck(truck("Scania","G",2012))
         assertTrue(s?.primary?.contains(MiniDriverStep.Scania)==true)

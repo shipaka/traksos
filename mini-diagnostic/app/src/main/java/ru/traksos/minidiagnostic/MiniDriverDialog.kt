@@ -76,7 +76,7 @@ internal data class DriverFamily(val group:MiniVehicleSeries,val plans:Map<Int,L
 internal fun driverFamilies(make:TruckCandidate):List<DriverFamily> =
     MiniVehicleSeriesCatalog.groups(make.maker,make.families).mapNotNull{group->
         val candidates=group.exactModels.filter{model->
-            MiniObdApplications.hasModel(make.maker,model) ||
+            MiniServiceNetwork.has(make.maker,model) || MiniObdApplications.hasModel(make.maker,model) ||
                 miniCatalogModelAvailable(MiniReadBranch.OEM,make.maker,model) ||
                 miniCatalogModelAvailable(MiniReadBranch.NETWORK,make.maker,model) ||
                 make.maker=="Mack" || make.maker=="Volvo" && model.startsWith("V") ||
@@ -95,7 +95,7 @@ internal fun driverFamilies(make:TruckCandidate):List<DriverFamily> =
 internal val miniDriverIndex by lazy {
     MiniTruckPicker.candidates.mapNotNull{original->
         val item=MiniObdApplications.driverChoice(original)
-        if(MiniObdApplications.hasMake(item.maker) || item.maker in setOf("Mack","Volvo","Mercedes-Benz","FAW") ||
+        if(item.families.any{MiniServiceNetwork.has(item.maker,it)} || MiniObdApplications.hasMake(item.maker) || item.maker in setOf("Mack","Volvo","Mercedes-Benz","FAW") ||
             miniCatalogMakeAvailable(MiniReadBranch.OEM,item) || miniCatalogMakeAvailable(MiniReadBranch.NETWORK,item))
             driverFamilies(item).takeIf{it.isNotEmpty()}?.let{item to it}
         else null
@@ -200,7 +200,8 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
     var extra by remember(plan,available,ready,adapterKey){mutableStateOf(false)}
     var cableVerified by remember(plan,available,ready,adapterKey){mutableStateOf(false)}
     val novus=plan.fieldKind==MiniFieldKind.NOVUS
-    val cableReady=!novus || cableVerified
+    val serviceLead=(plan.primary.singleOrNull() as? MiniDriverStep.Network)?.let{MiniServiceNetwork.needsLead(it.scope)}==true
+    val cableReady=(!novus && !serviceLead) || cableVerified
     var showSetup by remember(plan){mutableStateOf(false)}
     val v=plan.truck
     val visit=search.attempt
@@ -289,6 +290,10 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                         Text(if(plan.extra.first() is MiniDriverStep.Engine)"Проверить также ошибки двигателя" else "Проверить также вторую сеть машины")
                     }
                     Text(plan.additionalCheck,style=MaterialTheme.typography.bodySmall)
+                }
+                if(serviceLead)Row(verticalAlignment=Alignment.CenterVertically){
+                    Checkbox(cableVerified,{cableVerified=it;confirmed=false},enabled=available)
+                    Text("По схеме шасси проверил, что это сервисная J1939 с доступом к диагностике. FMS исключён.")
                 }
                 if(novus)Row(verticalAlignment=Alignment.CenterVertically){
                     Checkbox(cableVerified,{cableVerified=it;confirmed=false},enabled=available)
