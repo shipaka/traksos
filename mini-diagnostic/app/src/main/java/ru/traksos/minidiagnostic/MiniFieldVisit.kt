@@ -8,7 +8,7 @@ import java.util.UUID
  * year, a CAN speed or an address. Only documented configurations can start. */
 internal enum class MiniFieldKind(val make:String,val model:String,private val aliases:String) {
     ELF("Isuzu","ELF · N-серия","элф эльф n series nlr nmr nnr npr nqr nps nrr 4hk1 4jj1"),
-    FORWARD("Isuzu","Forward · F-серия","форвард f series fsr fvr ftr 4hk1 6hk1"),
+    FORWARD("Isuzu","Forward · F-серия","форвард f series fsr fvr ftr 4hk1 6hk1 cummins камминз b6.7"),
     GIGA("Isuzu","Giga","гига cyz exz cxy 6wg1"),
     NOVUS("Daewoo","Novus","tata daewoo дэу новус деу дэву");
 
@@ -42,7 +42,10 @@ internal enum class MiniFieldKind(val make:String,val model:String,private val a
                     exact("N series",2021,"2021 · NQR / NRR бензин PSI · США / Канада")
                 else exact("NQR",2021,"2021 · NQR бензин PSI · США / Канада")
             }
-            FORWARD -> exact("F series",2016,"2016 · 4HK1")
+            FORWARD -> {
+                exact("F series",2016,"2016 · 4HK1")
+                result.add(MiniFieldNetwork.ISUZU_F_B67.equipment to MiniDriverPlan.isuzuFNetwork())
+            }
             else -> Unit
         }
         val label=if(this==FORWARD)"Остальные исполнения, включая 6HK1" else "Остальные исполнения"
@@ -68,10 +71,9 @@ internal class MiniFieldVisit private constructor(val group:String) {
     companion object {
         fun start(plan:MiniDriverPlan):MiniFieldVisit? {
             require(plan.current())
+            MiniFieldNetwork.from(plan)?.let{return MiniFieldVisit(it.name)}
             plan.fieldKind?.let{return MiniFieldVisit(it.name)}
             val truck=plan.truck ?: return null
-            if(MiniAdditionalJ1939.isuzu(truck) && plan.primary.singleOrNull() is MiniDriverStep.Network)
-                return MiniFieldVisit("ISUZU_PSI_2021")
             return when(MiniIsuzuField.fieldProfile(truck)){
                 CdpBtBenchProfile.ISUZU_N_ENGINE -> MiniFieldVisit("ISUZU_N_2011")
                 CdpBtBenchProfile.ISUZU_F_ENGINE -> MiniFieldVisit("ISUZU_F_2016")
@@ -82,13 +84,15 @@ internal class MiniFieldVisit private constructor(val group:String) {
         private val start=Regex("""START UTC_EPOCH_MS=[0-9]+ MODE=(obdCan|fieldRead|j1939pilot)""")
         private val end=Regex("""[0-9]+ END ([A-Z0-9_]{1,64}) .*\| SELECTED VISIT_(V[A-F0-9]{8})_([A-Z0-9_]{1,32}) · .+""")
         private val tag=Regex("""[0-9]+ EVENT ([A-Z0-9_]{1,64})""")
-        private val groups=MiniFieldKind.entries.map{it.name}.toSet()+setOf("ISUZU_N_2011","ISUZU_F_2016","ISUZU_PSI_2021")
+        private val networkGroups=MiniFieldNetwork.entries.map{it.name}.toSet()
+        private val groups=MiniFieldKind.entries.map{it.name}.toSet()+networkGroups+setOf("ISUZU_N_2011","ISUZU_F_2016")
         /** Bounded index only. Missing data stays blank. Never copy free text, TX or RX. */
         fun row(lines:List<String>):String? {
             val mode=start.matchEntire(lines.firstOrNull() ?: return null)?.groupValues?.get(1) ?: return null
             val result=end.matchEntire(lines.last())?.groupValues ?: return null
             if(result[3] !in groups || lines.drop(1).any{it.startsWith("START ")})return null
-            if((mode=="j1939pilot")!=(result[3]=="ISUZU_PSI_2021"))return null
+            if((mode=="j1939pilot")!=(result[3] in networkGroups))return null
+            if(result[3]=="ISUZU_F_B67" && lines.count{tag.matchEntire(it)?.groupValues?.get(1)=="ISUZU_B67_HDOBD_TYPE_II_CONFIRMED"}!=1)return null
             if(mode=="fieldRead" && result[3] !in setOf("ISUZU_N_2011","ISUZU_F_2016"))return null
             val tags=lines.mapNotNull{tag.matchEntire(it)?.groupValues?.get(1)}
             fun read(prefix:String,pattern:String)=tags.filter{it.startsWith(prefix)}

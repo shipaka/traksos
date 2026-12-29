@@ -20,19 +20,25 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
     val modelLabel get()=when(truck?.let{MiniIsuzuField.fieldProfile(it)}){
         CdpBtBenchProfile.ISUZU_F_ENGINE -> "Forward · 4HK1"
         CdpBtBenchProfile.ISUZU_N_ENGINE -> "ELF · 4HK1TS"
-        else -> truck?.model.orEmpty().replace(" · J1939 CAN2","")
+        else -> if(truck?.let{MiniAdditionalJ1939.isuzu(it)}==true && primary.singleOrNull() is MiniDriverStep.Network)
+            MiniFieldNetwork.ISUZU_PSI_2021.equipment else truck?.model.orEmpty().replace(" · J1939 CAN2","")
         .replace(" · штатный OBD J1939 напрямую"," · штатный разъём")
         .replace(" · OBD13 напрямую"," · штатный 16-контактный разъём")
     }
     val title get()=truck?.let { it.make+" · "+modelLabel+" · "+it.year }
-        ?: fieldKind?.title ?: primary.first().title
+        ?: if(isFNetwork) MiniFieldKind.FORWARD.title+" · "+MiniFieldNetwork.ISUZU_F_B67.equipment
+            else fieldKind?.title ?: primary.first().title
+    val isFNetwork get()=truck==null && fieldKind==MiniFieldKind.FORWARD && primary.singleOrNull()==MiniFieldNetwork.fStep
     fun steps(confirmed:Boolean)=if(confirmed)primary+extra else primary
     fun current():Boolean = when {
         truck!=null -> forTruck(truck)==this
+        isFNetwork -> isuzuFNetwork()==this
         fieldKind!=null -> field(fieldKind)==this
         else -> (primary.singleOrNull() as? MiniDriverStep.Trailer)?.let{trailer(it.wabco)==this}==true
     }
     companion object {
+        fun isuzuFNetwork()=MiniDriverPlan(null,listOf(MiniFieldNetwork.fStep),emptyList(),
+            MiniFieldNetwork.fOffer.note,"",MiniFieldKind.FORWARD)
         fun field(model:MiniFieldKind)=MiniDriverPlan(null,listOf(MiniDriverStep.Engine(MiniObdVehicle.FIELD_AUTO)),
             emptyList(),MiniIsuzuField.check,"",model)
         fun trailer(wabco:Boolean)=MiniDriverPlan(null,listOf(MiniDriverStep.Trailer(wabco)),emptyList(),

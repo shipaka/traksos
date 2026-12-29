@@ -97,13 +97,7 @@ internal class MiniDriverSearch {
                 is MiniDriverStep.Address->requireNotNull(vehicle).journalEvents(step.profile)
                 is MiniDriverStep.Engine->step.profile.events()
                 is MiniDriverStep.Field->CdpFieldRead.events(step.profile)
-                is MiniDriverStep.Network->{
-                    val v=requireNotNull(vehicle)
-                    val offer=requireNotNull(MiniSelectedSae.offer(v))
-                    require(offer.scope==step.scope && offer.routes.singleOrNull()==step.route &&
-                        MiniAutoRead.networkPlan(v,routes,null) is MiniAutoRead.Network)
-                    v.journalEvents()+offer.events(routes,true,false)
-                }
+                is MiniDriverStep.Network->MiniFieldNetwork.events(plan,step)
                 MiniDriverStep.Scania->requireNotNull(vehicle).scaniaJournalEvents(null)
                 is MiniDriverStep.Trailer->listOf(if(step.wabco)"WABCO_ISO7638_CONFIRMED" else "KNORR_ISO7638_CONFIRMED")
             }
@@ -119,7 +113,8 @@ internal class MiniDriverSearch {
             ){reply->
                 if(token==epoch && running){
                     merge(reply.blocks)
-                    reports=reports+(step.title to reply.message)
+                    val overview=MiniFieldNetwork.from(plan)?.summary(rows)
+                    reports=reports+(step.title to (overview?.let{it+"\n\n"}.orEmpty()+reply.message))
                     if(reply.outcome==MiniBenchOutcome.SPP_CONNECTED || reply.blocks.any{it.responded})anyResponse=true
                     val safe=MiniDriverPlan.canContinue(reply)
                     if(safe && index+1<steps.size)advance(index+1)

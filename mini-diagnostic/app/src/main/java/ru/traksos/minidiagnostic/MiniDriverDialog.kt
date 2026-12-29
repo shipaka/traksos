@@ -193,12 +193,18 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
     val visit=search.attempt
     val number=visit?.let{"Опрос "+it.id+" · "}.orEmpty()
     val exact=v?.let{MiniIsuzuField.fieldProfile(it)}!=null
-    if(search.showResult && v!=null){
+    val network=remember(plan){MiniFieldNetwork.from(plan)}
+    val guide=remember(plan){MiniFieldNetwork.guide(plan)}
+    val directObd=network==null && (plan.fieldKind!=null || exact)
+    if(search.showResult && (v!=null || network!=null)){
         val blocks=search.rows.takeIf{it.isNotEmpty()}?.let{MiniBlockSnapshot(it,previous=false,notice=search.notice)}
         val report=search.reports.joinToString("\n\n"){it.first+"\n"+it.second}
-        MiniGuidedResultDialog(v,MiniReadBranch.AUTO,search.running,number+search.notice,number+search.notice+"\n"+report,
+        MiniGuidedResultDialog(if(network!=null)plan.title else requireNotNull(v).label,MiniReadBranch.AUTO,search.running,number+search.notice,number+search.notice+"\n"+report,
             {search.showResult=false},cancel,blocks){
+            if(network!=null && !search.running)
+                Text(network.summary(search.rows),style=MaterialTheme.typography.bodyMedium)
             if(visit!=null && !search.running){
+                if(network==null && guide!=null)Text(guide,style=MaterialTheme.typography.bodySmall)
                 Text(MiniIsuzuField.reportHelp,style=MaterialTheme.typography.bodySmall)
                 OutlinedButton(onClick={search.nextVehicle()},enabled=available){Text("Следующая машина")}
             }
@@ -221,9 +227,14 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                     Text("Следующая машина")
                 }
             }
-            if((plan.fieldKind!=null || exact) && (!ready || adapterKey==null))
+            if((plan.fieldKind!=null || exact || network!=null) && (!ready || adapterKey==null))
                 Text(plan.requirement,style=MaterialTheme.typography.bodyMedium)
-            plan.fieldKind?.let{Text(it.warning,style=MaterialTheme.typography.bodySmall)}
+            if(directObd)plan.fieldKind?.let{Text(it.warning,style=MaterialTheme.typography.bodySmall)}
+            if(guide!=null){
+                Text(if(network==null)"КПП и тормоза в этот опрос не входят" else "Общий опрос блоков",
+                    style=MaterialTheme.typography.titleSmall)
+                if(search.showResult || network!=null || showSetup || !ready || adapterKey==null)Text(guide,style=MaterialTheme.typography.bodySmall)
+            }
         }
         if(search.running){
             LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -250,7 +261,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                 }
                 Row(verticalAlignment=Alignment.CenterVertically){
                     Checkbox(confirmed,{confirmed=it},enabled=available)
-                    Text(if(plan.fieldKind!=null || exact)
+                    Text(if(directObd)
                         "По схеме проверил OBD CAN на 6/14, питание и прямой кабель. Разрешаю автопоиск."
                         else "Проверил исполнение, разъём, питание и кабель по схеме")
                 }
@@ -259,7 +270,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                     Text(if(plan.primary.singleOrNull()==MiniDriverStep.Trailer(true))"Проверить связь"
                         else if(v==null && plan.fieldKind==null)"Читать прицеп" else "Читать машину")
                 }
-                if(count>1 || extra){
+                if(count>1 || extra || (guide!=null && network==null && !search.showResult)){
                     TextButton(onClick={showSetup=!showSetup}){Text("Какие блоки проверим")}
                     if(showSetup)Text(plan.steps(extra).joinToString("\n"){it.title})
                 }

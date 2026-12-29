@@ -534,6 +534,12 @@ private fun GuidedUnavailableBlockActions(){
 @Composable
 internal fun MiniGuidedResultDialog(vehicle:MiniSelectedRead,branch:MiniReadBranch,busy:Boolean,status:String,report:String,
     close:()->Unit,cancel:()->Unit,results:MiniBlockSnapshot?,parameters:@Composable ()->Unit){
+    MiniGuidedResultDialog(vehicle.label,branch,busy,status,report,close,cancel,results,parameters)
+}
+
+@Composable
+internal fun MiniGuidedResultDialog(vehicle:String,branch:MiniReadBranch,busy:Boolean,status:String,report:String,
+    close:()->Unit,cancel:()->Unit,results:MiniBlockSnapshot?,parameters:@Composable ()->Unit){
     var focus by remember(vehicle,busy){mutableStateOf<String?>(null)}
     var showReport by remember(vehicle,report){mutableStateOf(false)}
     val filter=remember(vehicle){mutableStateOf(MiniBlockFilter.ALL)}
@@ -544,16 +550,16 @@ internal fun MiniGuidedResultDialog(vehicle:MiniSelectedRead,branch:MiniReadBran
             MiniBlockLink(LocalMiniConnectionUi.current)
             val item=miniBlockBoard(results.rows,results.plan,null,false,results.previous,oldIds=results.oldIds)
                 .items.first{it.id==block.id}
-            Text(vehicle.label,style=MaterialTheme.typography.titleMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(vehicle,style=MaterialTheme.typography.titleMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
             MiniBlockDetail(item)
             GuidedUnavailableBlockActions()
-            MiniBlockCodes(item,vehicle.label)
+            MiniBlockCodes(item,vehicle)
         }
         return
     }
     MiniScrollableDialog("Результат чтения",close,canClose=!busy,showConnection=false){
         MiniBlockLink(LocalMiniConnectionUi.current)
-        MiniBlockVehicle(vehicle.label,branch.title)
+        MiniBlockVehicle(vehicle,branch.title)
         if(busy){
             val target=results?.current?.let(::miniEquipment)
             if(target!=null && status.contains("Подключение к ЭБУ"))

@@ -23,17 +23,17 @@ class MiniFieldVisitTest {
         assertFalse(MiniFieldKind.ELF.matches("FVR"))
         val all=models.flatMap{it.choices(groups)}.map{it.second}
         assertTrue(all.all{it.current()})
-        assertTrue(all.filter{it.truck==null}.all{it.primary.single()==MiniDriverStep.Engine(MiniObdVehicle.FIELD_AUTO)})
+        assertTrue(all.filter{it.truck==null && !it.isFNetwork}.all{it.primary.single()==MiniDriverStep.Engine(MiniObdVehicle.FIELD_AUTO)})
         val offered=all.map{it.steps(false)}.toSet()
         for(p in groups.flatMap{it.plans.values.flatten()})assertTrue(p.title,p.steps(false) in offered)
         for(m in MiniFieldKind.entries){
             val choices=m.choices(groups)
             assertEquals(choices.size,choices.map{it.second.steps(false)}.distinct().size)
             if(m==MiniFieldKind.NOVUS || m==MiniFieldKind.GIGA)assertEquals(1,choices.size)
-            assertEquals(1,choices.count{it.second.truck==null})
+            assertEquals(1,choices.count{it.second.truck==null && !it.second.isFNetwork})
         }
         assertEquals(3,MiniFieldKind.ELF.choices(groups).size)
-        assertEquals(2,MiniFieldKind.FORWARD.choices(groups).size)
+        assertEquals(3,MiniFieldKind.FORWARD.choices(groups).size)
         val count=brands.sumOf{brand->
             MiniFieldKind.models(brand.maker).size.takeIf{it>0} ?: miniDriverIndex[brand].orEmpty().size
         }
