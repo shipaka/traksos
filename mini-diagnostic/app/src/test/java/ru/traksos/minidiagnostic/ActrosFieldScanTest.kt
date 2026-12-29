@@ -51,6 +51,17 @@ class ActrosFieldScanTest {
         check(card(AddressedFaultProfile.ECU_91,"6C1E").description.contains("стоп-сигнала"))
         check(card(AddressedFaultProfile.ECU_3D,"6C1E").description.contains("стояночного"))
         check(!card(AddressedFaultProfile.ECU_32,"6C1E").referenceOnly)
+        val pairs=mapOf(
+            gm to "1023 1540 4044 4144 7044 7144 A061 B223",
+            AddressedFaultProfile.ECU_3D to "6820 691E 6C1E",
+            AddressedFaultProfile.ECU_91 to "29C9 5134 6522 681E 691E 6C1E")
+        for((profile,codes) in pairs)for(code in codes.split(" ")){
+            check(card(profile,code).referenceOnly){profile.name+" "+code}
+        }
+        check("переднего" in card(AddressedFaultProfile.ECU_3D,"691E").description)
+        check("номерного" in card(AddressedFaultProfile.ECU_91,"691E").description)
+        check(!card(gm,"691E").referenceOnly)
+        check(!card(AddressedFaultProfile.ECU_91,"A061").referenceOnly)
         check(!card(AddressedFaultProfile.GM,"4340").referenceOnly)
     }
 }
