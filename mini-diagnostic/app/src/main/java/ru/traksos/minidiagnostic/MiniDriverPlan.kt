@@ -20,7 +20,8 @@ internal sealed class MiniDriverStep(val title:String){
 
 internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRead?,
     val primary:List<MiniDriverStep>,val extra:List<MiniDriverStep>,
-    val requirement:String,val additionalCheck:String,val fieldKind:MiniFieldKind?=null){
+    val requirement:String,val additionalCheck:String,val fieldKind:MiniFieldKind?=null,
+    val chosenLine:CdpJ1939Route?=null){
     val modelLabel get()=when(truck?.let{MiniIsuzuField.fieldProfile(it)}){
         CdpBtBenchProfile.ISUZU_F_ENGINE -> "Forward · 4HK1"
         CdpBtBenchProfile.ISUZU_N_ENGINE -> "ELF · 4HK1TS"
@@ -29,12 +30,27 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
         .replace(" · штатный OBD J1939 напрямую"," · штатный разъём")
         .replace(" · OBD13 напрямую"," · штатный 16-контактный разъём")
     }
-    val title get()=truck?.let { it.make+" · "+modelLabel+" · "+it.year }
+    val choiceLabel get()=chosenLine?.let{modelLabel+" · "+lineLabel(it)} ?: modelLabel
+    private fun lineLabel(line:CdpJ1939Route):String {
+        val scope=(primary.singleOrNull() as? MiniDriverStep.Network)?.scope
+        val cable=when(scope){
+            "SHACMAN_X6" -> when(line){
+                CdpJ1939Route.CAN_3_11_500 -> "КПП · прямой кабель"
+                CdpJ1939Route.CAN_6_14_500 -> "Шлюз · прямой кабель"
+                else -> "Cummins · переходник 2/10"
+            }
+            "SHACMAN_X3" -> "Переходник 1/9"
+            else -> "J1939"
+        }
+        return cable+" · CDP+ "+line.label
+    }
+    val title get()=truck?.let { it.make+" · "+choiceLabel+" · "+it.year }
         ?: if(isFNetwork) MiniFieldKind.FORWARD.title+" · "+MiniFieldNetwork.ISUZU_F_B67.equipment
             else fieldKind?.title ?: primary.first().title
     val isFNetwork get()=truck==null && fieldKind==MiniFieldKind.FORWARD && primary.singleOrNull()==MiniFieldNetwork.fStep
     fun steps(confirmed:Boolean)=if(confirmed)primary+extra else primary
     fun current():Boolean = when {
+        chosenLine!=null -> truck!=null && this in lineChoices(truck)
         truck!=null -> forTruck(truck)==this
         isFNetwork -> isuzuFNetwork()==this
         fieldKind!=null -> field(fieldKind)==this
@@ -120,10 +136,30 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
                 result.outcome==MiniBenchOutcome.SPP_NO_ECU_DATA ||
                 (result.outcome==MiniBenchOutcome.FAILED && result.addressedCleanRefusal))
 
+        // Multiple documented options are separate one-shot plans. Never infer
+        // a speed, or move to the next cable after a silent ECU.
+        fun lineChoices(v:MiniSelectedRead):List<MiniDriverPlan>{
+            if(v.system!=null || v.make in setOf("Isuzu","Daewoo"))return emptyList()
+            val offer=MiniSelectedSae.offer(v) ?:return emptyList()
+            if(offer.routes.size<2 || offer.note.isBlank())return emptyList()
+            return offer.routes.mapNotNull{line->
+                val single=listOf(line)
+                if(!offer.allows(single,true,true) ||
+                    MiniAutoRead.networkPlan(v,single,null) !is MiniAutoRead.Network)return@mapNotNull null
+                val step=MiniDriverStep.Network(line,offer.scope)
+                MiniDriverPlan(v,listOf(step),emptyList(),
+                    "Выбрана одна линия CDP+ "+line.label+". "+offer.note+
+                    " Проверьте скорость и кабель по схеме. Если они неизвестны, отмените чтение. "+
+                    "Запросим активные ошибки, затем при ответе — сохранённые и идентификаторы.",
+                    "",chosenLine=line)
+            }
+        }
+
         fun candidates(make:TruckCandidate,series:MiniVehicleSeries,year:Int):List<MiniDriverPlan>{
-            val exact=series.exactModels.filter{it in make.families}.mapNotNull{m->
-                if(year !in MiniObdApplications.years(make.maker,m))null
-                else MiniSelectedRead.truck(VehicleKind.TRUCK,make,m,year,null)?.let{forTruck(it)}
+            val exact=series.exactModels.filter{it in make.families}.flatMap{m->
+                if(year !in MiniObdApplications.years(make.maker,m))return@flatMap emptyList<MiniDriverPlan>()
+                val v=MiniSelectedRead.truck(VehicleKind.TRUCK,make,m,year,null) ?:return@flatMap emptyList<MiniDriverPlan>()
+                listOfNotNull(forTruck(v))+lineChoices(v)
             }
             // Do not infer a new model from horsepower. For a common route prefer
             // the supported series key, retaining different wiring requirements.
