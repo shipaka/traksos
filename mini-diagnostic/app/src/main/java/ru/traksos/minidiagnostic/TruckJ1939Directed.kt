@@ -4,7 +4,7 @@ package ru.traksos.minidiagnostic
 // One instance per bus. This never sends CTS, requests or acknowledgements.
 // Bounded identical retransmissions at completed credit windows and CTS holds; incomplete sessions
 // are reported separately and never represented as an empty fault list.
-internal class TruckJ1939Directed {
+internal class TruckJ1939Directed(private val observer:MiniFreezeCapture?=null) {
     private data class Link(val sender:Int,val receiver:Int)
     private data class Session(val pgn:Int,val size:Int,val count:Int,val maxBlock:Int,
         val bytes:ByteArray,var next:Int=1,var credit:Int=0,var last:Long,
@@ -62,10 +62,13 @@ internal class TruckJ1939Directed {
         when(b[0]) {
             16 -> {
                 fail(forward,"REPLACED")
-                if(pgn !in listOf(65226,65227)) return out
+                if(observer==null) {
+                    if(pgn !in listOf(65226,65227)) return out
+                } else if(!observer.start(src,pgn)) return out
                 val size=b[1] or (b[2] shl 8)
                 val count=b[3]
-                if(size !in 10..1785 || (size-2)%4!=0 || count!=(size+6)/7 || b[4]==0 || sessions.size>=32) {
+                val validSize=if(observer==null) size in 10..1785 && (size-2)%4==0 else size in 9..1785
+                if(!validSize || count!=(size+6)/7 || b[4]==0 || sessions.size>=32) {
                     out.add(TruckCaptureEvent.Incomplete(src,pgn,"CMDT DA $dst: INVALID_RTS_OR_LIMIT"))
                 } else sessions[forward]=Session(pgn,size,count,b[4],ByteArray(size),last=atMs)
             }
@@ -98,6 +101,10 @@ internal class TruckJ1939Directed {
                     fail(reverse,"EOMA_MISMATCH")
                 } else {
                     sessions.remove(reverse)
+                    if(observer!=null) {
+                        observer.complete(reverse.sender,s.pgn,s.bytes,"CMDT DA ${reverse.receiver}")
+                        return out
+                    }
                     val dm=TruckJ1939.decode(s.pgn,reverse.sender,s.bytes)
                     out.add(if(dm==null) incomplete(reverse,s,"INVALID_DM")
                         else TruckCaptureEvent.Complete(dm,"CMDT DA ${reverse.receiver}"))
