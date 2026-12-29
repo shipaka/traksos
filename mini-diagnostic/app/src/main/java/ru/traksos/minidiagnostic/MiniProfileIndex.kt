@@ -33,11 +33,12 @@ internal object MiniProfileIndex {
         val reference by lazy {MiniProfileEvidence.note(this)}
         val connection by lazy { MiniProfileConnections.describe(this) }
         val canRoute by lazy { MiniProfileCanRead.route(this) }
+        val legacyNote by lazy { MiniProfileLegacyRead.origin(this) }
         val modelNote by lazy { MiniProfileCanRead.model(this) }
         val card by lazy { MiniProfileCards.of(this) }
         val search by lazy {
             (listOf(ref, make, name, model, role, sim, key, context, hint, status, reference, connection.method,
-                connection.address, modelNote, makeAlias[make].orEmpty()) + card.details).joinToString(" ").lowercase()
+                connection.address, modelNote, legacyNote, makeAlias[make].orEmpty()) + card.details).joinToString(" ").lowercase()
         }
     }
     val rows by lazy {
@@ -74,6 +75,10 @@ internal object MiniProfileIndex {
     /** Paste a recording to find candidates. Never weaken matches() or change event() for search. */
     fun find(query: String): List<Variant> {
         val raw = query.trim().lowercase()
+        if ("*194" in raw) {
+            val parsed = MiniProfileLegacyRead.cdp(raw) ?: return emptyList()
+            return ready.filter { parsed.matches(it) }
+        }
         if (raw.startsWith("can:")) {
             val report = MiniProfileCanRead.read(raw) ?: return emptyList()
             return ready.filter { it.canRoute == report.route }
@@ -82,15 +87,23 @@ internal object MiniProfileIndex {
             val did = raw.substringAfter(':').trim().uppercase().replace(" ", "")
             return ready.filter { MiniProfileCanRead.referenced(it, did) }
         }
-        if (raw.substringBefore(':').trim() in setOf("kwp", "j1587") && ':' in raw) {
+        if (raw.substringBefore(':').trim() == "j1587" && ':' in raw) {
+            val parsed = MiniProfileLegacyRead.read(raw) ?: return emptyList()
+            return ready.filter { parsed.matches(it) }
+        }
+        if (raw.substringBefore(':').trim() == "kwp" && ':' in raw) {
             val source = MiniProfileRouteNotes.fromFrame(raw) ?: return emptyList()
             return ready.filter { source.accepts(it) }
         }
-        val q = separated.replace(raw) { hit -> hit.value.filterNot { it in " :-" } }.replace(hexPrefix, "")
+        val code = MiniProfileLegacyRead.code(raw)
+        val rest = if (code == null) raw else MiniProfileLegacyRead.strip(raw)
+        if (code != null && MiniProfileLegacyRead.code(rest) != null) return emptyList()
+        val q = separated.replace(rest) { hit -> hit.value.filterNot { it in " :-" } }.replace(hexPrefix, "")
         val mids = midTerm.findAll(q).map { it.groupValues[1].toInt() }.toList()
         val params = pidTerm.findAll(q).map { "80 " + it.groupValues[1] + " " + it.groupValues[2] }.toList()
         val terms = q.replace(midTerm, " ").replace(pidTerm, " ").split(spaces).filter { it.isNotBlank() }
         return ready.filter { v ->
+            (code == null || MiniProfileLegacyRead.label(v, code) != null) &&
             mids.all { v.connection.mid == it } &&
                 params.all { p -> v.card.parameters.any { p.equals(it.lookup, true) } } && terms.all { term ->
                 when {
