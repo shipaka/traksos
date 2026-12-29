@@ -128,8 +128,16 @@ try {
    await stock.click();
    await p.getByText('Товары · 1',{exact:true}).waitFor();
    assert.equal(await p.locator('.shop-result').count(),1);
-   await stock.click();
    const field=p.getByRole('searchbox',{name:'Поиск запчастей по названию или артикулу'});
+   // Clearing the text does not clear the active stock filter. Keep only the
+   // filtered results, not the unfiltered root beside them.
+   await field.fill('');
+   await p.getByText('Товары · 1',{exact:true}).waitFor();
+   assert.equal(await p.getByRole('region',{name:'Разделы каталога'}).count(),0);
+   await p.getByRole('button',{name:'Все разделы',exact:true}).waitFor();
+   assert.equal(await stock.getAttribute('aria-pressed'),'true');
+   await stock.click();
+   await p.getByRole('region',{name:'Разделы каталога'}).waitFor();
    await field.fill('фона');
    await p.getByText('В раздел «Фонари прицепов» →').click();
    await p.getByText('Фонари прицепов · 2').waitFor();
