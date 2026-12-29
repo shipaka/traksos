@@ -736,7 +736,10 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
         </button>)}</div>
       </section>}
       {panel==='catalog'&&<section className="parts-browser" aria-label="Каталог запчастей">
-        <button type="button" className="parts-back" onClick={()=>{returnToGroups();topOfCatalog();}}>← Каталог запчастей</button>
+        <button type="button" className="parts-back" onClick={()=>{
+          if(retainedFilters.length&&groupId)openGroup('');else returnToGroups();
+          topOfCatalog();
+        }}>{retainedFilters.length?(groupId?'← Все разделы каталога':'← К результатам с фильтрами'):'← Каталог запчастей'}</button>
         <input ref={sectionSearchField} aria-label="Найти раздел" className="field" placeholder="Найти раздел или деталь" type="search"
           value={sectionTerm} onChange={e=>setSectionTerm(e.target.value)}/>
         {retainedFilters.length>0&&<section className="card stack" aria-label="Сохранённые фильтры">
