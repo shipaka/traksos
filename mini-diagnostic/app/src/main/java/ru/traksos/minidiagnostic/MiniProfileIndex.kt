@@ -83,6 +83,9 @@ internal object MiniProfileIndex {
                     term.length == 4 && term[0] == 'v' && term.drop(1).all(Char::isDigit) -> term.equals(v.ref, true)
                     term.startsWith("*") && '_' in term ->
                         term.equals(v.opening, true) || term.equals(v.connection.comparison, true) ||
+                            // FM12 rejected the cable. Keep the negative lookup, never index it as an opening.
+                            (term == "*66f_80" && v.make == "Volvo" && v.connection.mid == 128 &&
+                                v.reference.contains("*66F_80")) ||
                             (v.card.proof == CardProof.DEMO && term.equals("*66F_" + v.key, true)) ||
                             (v.card.proof == CardProof.TEMPLATE && term.equals("*6" + v.pattern, true)) ||
                             term in v.card.identification.lowercase().split(' ', '\n', ',', '.')

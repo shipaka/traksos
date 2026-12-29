@@ -51,6 +51,11 @@ class MiniProfileCardTest {
         assertTrue(find("MID136").size > 3)
         assertTrue(find("Рено MID136").all { it.card.proof == CardProof.MID })
         assertEquals(3, find("*608_00_C2").size)
+        val rejected = find("*66F_80")
+        assertEquals(13, rejected.size)
+        assertTrue(rejected.all { it.card.proof == CardProof.MID && "Wrong cable" in it.connection.address })
+        assertNull(MiniProfileIndex.event("Volvo", "*66F_80"))
+        assertTrue(find("*66F_80_1C").isEmpty())
     }
 
     @Test fun scopedComponentsAndAddressLookup() {
