@@ -45,7 +45,7 @@ class AddressedArchiveIntegrationTest {
         AddressedFaultProfile.GS to listOf("*2","*97 3 19 49 13 6 70","*1","*0 2549","*0 2550"),
         AddressedFaultProfile.FR to listOf("*2","*97 3 59 49 13 1 144","*1","*0 2540","*0 2543")
     )
-    private fun capture(profile:AddressedFaultProfile,reply:String,close:String="*1",overrideReplies:Map<Int,String> = emptyMap(),checked:Boolean=false,only:Boolean=false,batch:Boolean=false,gmReplies:List<String> = emptyList()):String {
+    private fun capture(profile:AddressedFaultProfile,reply:String,close:String="*1",overrideReplies:Map<Int,String> = emptyMap(),checked:Boolean=false,only:Boolean=false,batch:Boolean=false,gmReplies:List<String> = emptyList(),fieldReplies:List<String> = emptyList()):String {
         val dir=folder.newFolder()
         val journal=AutocomLocalJournal(dir)
         var time=0L
@@ -56,7 +56,7 @@ class AddressedArchiveIntegrationTest {
         if(only)session.event("MP3_CHECK_ONLY")
         val transmitted=mutableListOf<String>()
         val responses=listOf("*CDP+","*3201","*0 2445")+
-            (if(checked)preliminary.getValue(profile) else emptyList())+listOf("*2","*1 2446",reply)+gmReplies+listOf(close,"*0 2445","*0 2446")
+            (if(checked)preliminary.getValue(profile) else emptyList())+listOf("*2","*1 2446",reply)+gmReplies+fieldReplies+listOf(close,"*0 2445","*0 2446")
         val port=object:AutocomMetadataPort {
             var next=0
             var pending=""
@@ -112,9 +112,33 @@ class AddressedArchiveIntegrationTest {
             AddressedFaultProfile.ECU_91 to "*88 8 104 30 101 105 30 101 107 30 101 41 200 35 42 200 35 108 30 229 101 30 37 102 34 37",
             AddressedFaultProfile.ECU_3D to "*88 4 108 30 229 100 30 37 104 30 37 113 30 37",
         )
+        // Independent USB fixtures. The 91 list contains eight codes, capped at five details.
+        val extra=mapOf(
+            AddressedFaultProfile.ECU_97 to listOf("*87 1 35 23 99 0 15 6 67 13 0"),
+            AddressedFaultProfile.ECU_9D to listOf("*87 1 2 0 35 255 1 5 112 1 38 6"),
+            AddressedFaultProfile.ECU_20 to listOf("*87 1 43 20 99 126 15 12 82 11 41"),
+            AddressedFaultProfile.ECU_91 to listOf("*87 1 104 30 101 0 2 8 72 11 8",
+                "*87 1 105 30 101 0 15 12 80 17 25","*87 1 107 30 101 0 1 12 104 12 28",
+                "*87 1 41 200 35 251 4 12 52 2 27","*87 1 42 200 35 166 3 12 76 11 10"),
+            AddressedFaultProfile.ECU_3D to listOf("*87 1 108 30 229 0 143 12 108 0 10",
+                "*87 1 100 30 37 200 1 12 72 11 18","*87 1 104 30 37 127 3 12 80 10 48",
+                "*87 1 113 30 37 127 3 12 80 10 48")
+        )
         for((profile,reply) in samples){
-            val log=capture(profile,reply,checked=true,batch=true)
-            check(log.lines().count{" TX_ATTEMPT " in it}==12)
+            val responses=extra[profile].orEmpty()
+            val log=capture(profile,reply,checked=true,batch=true,fieldReplies=responses)
+            val lines=log.lines()
+            val tx=lines.indices.filter{" TX_ATTEMPT " in lines[it]}
+            check(tx.size==12+responses.size)
+            if(responses.isNotEmpty()){
+                val legacy=(lines.take(tx[11])+lines.drop(tx.last())).joinToString("\n")
+                for(view in listOf(local(legacy),read(legacy).faults.single())){
+                    check("Закрытие подтверждено" in view && "запись HEX" !in view)
+                }
+                for(view in listOf(local(log),read(log).faults.single())){
+                    check(view.lines().count{" · запись HEX " in it}==responses.size)
+                }
+            }
             val block=checkNotNull(BluetoothReadingReview.localResult(log.substringAfter(".log ---\n")).second){profile.name}
             check(block.id==profile.name && block.complete && block.codes==profile.screenCodes(reply))
             check(!block.ecuIdentity.isNullOrBlank())
