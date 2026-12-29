@@ -103,10 +103,10 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
                     primary.add(step)
                     checks.add(note)
                 }else if(extra.isEmpty() && !scania && obd!=null &&
-                    (MiniNinePinRead.fawLabel(v.make,v.model) || (one.pins=="3/11" && v.model.endsWith("OBD13 напрямую")))){
+                    primary.singleOrNull()==MiniDriverStep.Engine(obd) && MiniProtocolSearch.pair(v,obd,offer)){
                     // Same direct connector, independent documented network. No harness change.
                     extra.add(step)
-                    additional=note
+                    additional=note+" "+MiniProtocolSearch.cable
                 }
             }
             if(primary.isEmpty())return null

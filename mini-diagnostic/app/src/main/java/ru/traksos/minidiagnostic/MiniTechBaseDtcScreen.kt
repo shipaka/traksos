@@ -127,7 +127,7 @@ internal fun MiniTechBaseDtcScreen(historySeed:MiniDtcHistorySeed?=null,onClose:
                     isError=!query.fmiInputValid(),
                     supportingText={if(!query.fmiInputValid())Text("FMI: от 0 до 31, до 2 цифр.")},
                     singleLine=true,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Number),modifier=Modifier.fillMaxWidth().testTag("traksos_mini_dtc_fmi"))
-                if(!query.bySpn)Text("Примеры ввода — GM 9714, MR 0204, COO 520, EMS 4106, 4HK1 P0087, 6HK1 P0087, 6HK1 FLASH 227, Cummins 143, Allison P0713, EC80 2-3, Шакман P0045, MF7 2179, B101 SE1379, HD 100, XD 949, UltraShift PLUS 43.")
+                if(!query.bySpn)Text("Примеры ввода — MID 128 PID 100 FMI 1, MID 136 SID 1 FMI 5, GM 9714, MR 0204, COO 520, EMS 4106, 4HK1 P0087, 6HK1 P0087, 6HK1 FLASH 227, Cummins 143, Allison P0713, EC80 2-3, Шакман P0045, MF7 2179, B101 SE1379, HD 100, XD 949, UltraShift PLUS 43.")
                 }
                 val local=remember(query,profile){if(profile==null)MiniLocalCodes.lookup(query) else profile?.display(query)}
                 if(local!=null){

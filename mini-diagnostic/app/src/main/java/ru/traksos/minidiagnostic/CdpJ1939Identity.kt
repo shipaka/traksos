@@ -12,7 +12,8 @@ internal object CdpJ1939Identity {
 
     // Both views derive from the same complete, validated PGN. No parsing
     // of translated display rows, no retention of raw identification bytes.
-    data class Group(val rows:List<String>, val bySource:Map<Int,String>)
+    data class Group(val rows:List<String>, val bySource:Map<Int,String>,
+        val outsideDm1:Map<Int,String>)
 
     private fun describe(sa:Int,pgn:Int,payload:List<Int>):String? {
         // CDP may pad the bytes after the last delimiter with FF.
@@ -51,7 +52,7 @@ internal object CdpJ1939Identity {
         val seen=mutableSetOf<Int>()
         val rows=mutableListOf<String>()
         val bySource=linkedMapOf<Int,String>()
-        val other=mutableListOf<Int>()
+        val other=linkedMapOf<Int,String>()
         var missing=0
         for(segment in parts){
             val part=segment.trim()
@@ -62,14 +63,14 @@ internal object CdpJ1939Identity {
             val sa=values.first()
             if(sa !in 0..253 || !seen.add(sa))return null
             val info=describe(sa,pgn,values.drop(1))?:return null
-            if(sa !in sources){other.add(sa);continue}
+            if(sa !in sources){other[sa]=info;continue}
             bySource[sa]=info
             rows.add("PGN $pgn · SA "+sa.toString(16).uppercase().padStart(2,'0')+" · "+info)
         }
-        if(other.isNotEmpty())rows.add("PGN $pgn · источники вне DM1: "+other.joinToString{it.toString(16).uppercase().padStart(2,'0')})
+        if(other.isNotEmpty())rows.add("PGN $pgn · источники вне DM1: "+other.keys.joinToString{it.toString(16).uppercase().padStart(2,'0')})
         if(missing>0)rows.add("PGN $pgn · без ответа × $missing")
         if(rows.isEmpty())rows.add("PGN $pgn · нет данных")
-        return Group(rows.toList(),bySource.toMap())
+        return Group(rows.toList(),bySource.toMap(),other.toMap())
     }
 }
 
@@ -80,12 +81,23 @@ internal fun identifiedNetworkRows(route:CdpJ1939Route,ref:CdpJ1939ReferenceRepo
     val rows=miniScanRows(route,ref?.results?.get(CdpEmissionRead.DM1),
         ref?.results?.get(CdpEmissionRead.DM2),includeStored,
         ref?.closeConfirmed==true && ref.failure==null && transportOk)
-    if(ref==null || ref.identityBySource.isEmpty())return rows
+    if(ref==null || (ref.identityBySource.isEmpty() && ref.otherIdentities.isEmpty()))return rows
     val init=ref.steps.getOrNull(1)
     if(init?.command!=route.initCommand || init.logicalReply!="2")return rows
-    val labels=ref.identityBySource.mapKeys{(sa,_)->"${route.name}/$sa"}
-    return rows.map { row ->
+    val observed=rows.map{it.id}.toSet()
+    val labels=(ref.otherIdentities+ref.identityBySource).mapKeys{(sa,_)->"${route.name}/$sa"}
+    val withLists=rows.map { row ->
         val parts=labels[row.id]
         if(parts.isNullOrEmpty())row else row.copy(ecuIdentity=parts.joinToString("\n"))
     }
+    // A validated identity response alone is evidence of contact only.
+    // No implicit zero DTCs, parameter origin, fallback route or targeted TX.
+    val contact=ref.otherIdentities.toSortedMap().mapNotNull{(sa,parts)->
+        val id="${route.name}/$sa"
+        if(sa !in 0..253 || id in observed || parts.isEmpty())return@mapNotNull null
+        MiniScanBlock(id,miniSourceTitle(sa),emptyList(),complete=false,linkOnly=true,
+            responded=true,networkSystem=miniScanSystem(sa),ecuIdentity=parts.joinToString("\n"),
+            readNote="Получены только сведения о блоке. Списков ошибок от этого адреса нет.")
+    }
+    return withLists+contact
 }

@@ -103,10 +103,12 @@ object TruckOfflineReview {
                     val id=if(it.kind==LegacyIdKind.EXPANDED_UNRESOLVED) "Неизвестный расширенный ID "+it.identifier
                         else it.kind.name+" "+it.identifier
                     val mode=it.fmi?.let(TruckStandardReference::j1587Fmi)
+                    val subject=MiniProtocolLabels.label(t.mid,it.kind,it.identifier)
                     id+" / FMI "+(it.fmi?.toString()?:"не определён")+
                         (mode?.let { label -> " ("+label+")" }?:"")+" / "+
                         (if(it.active) "активная" else "неактивная по записи PID 194")+" / повторов: "+
-                        (it.occurrence?.toString()?:"неизвестно")+" / "+hex(it.raw)
+                        (it.occurrence?.toString()?:"неизвестно")+" / "+hex(it.raw)+
+                        (subject?.let{label->"\nJ1587 · "+label+" · сверьте исполнение блока"}.orEmpty())
                 }
                 val header=if(capture!=null) listOf("PID 192: собран один список PID 194; модель ЭБУ не подтверждена") else emptyList()
                 TruckReview(protocol,if(t.codes.isEmpty()) TruckReviewOutcome.EMPTY_OBSERVATION else TruckReviewOutcome.RECORDS,

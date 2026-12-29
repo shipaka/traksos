@@ -7,7 +7,8 @@ data class MiniScanBlock(
     val activeResult:String?=null, val storedResult:String?=null, val readNote:String?=null,
     val oemReference:String?=null,
     val ecuIdentity:String?=null,
-    val obdDescriptions:Map<String,String> = emptyMap()
+    val obdDescriptions:Map<String,String> = emptyMap(),
+    val origins:List<MiniFaultOrigin> = emptyList()
 ) {
     val summary get()=when {
         refused -> "Отказ в чтении"
@@ -42,34 +43,114 @@ internal val AddressedFaultProfile.screenName get()=when(this){
 
 // Allison 6th Generation Controls Datalink Communications, 2022-04-14,
 // J1939 Source Address Listing, p.40. Decimal preferred addresses only.
+// SA 0..98: https://www.isobus.net/isobus/sourceAddress/index (global addresses).
+// E8 is dynamic. Keep the historical Allison hint conditional.
 // These labels describe a likely role, never establish ECU identity or a route.
 private data class MiniSourceRole(val title:String,val system:TruckSystem=TruckSystem.UNKNOWN)
 private val miniSourceRoles=mapOf(
     0 to MiniSourceRole(TruckSystem.ENGINE.title,TruckSystem.ENGINE),
+    1 to MiniSourceRole("Второй двигатель",TruckSystem.ENGINE),
+    2 to MiniSourceRole("Турбокомпрессор"),
     3 to MiniSourceRole(TruckSystem.TRANSMISSION.title,TruckSystem.TRANSMISSION),
     4 to MiniSourceRole("Вторая коробка передач",TruckSystem.TRANSMISSION),
     5 to MiniSourceRole("Селектор передач"),
     6 to MiniSourceRole("Дополнительный селектор передач"),
     7 to MiniSourceRole("Отбор мощности",TruckSystem.BODY),
+    8 to MiniSourceRole("Управляемая ось"),
+    9 to MiniSourceRole("Ведущий мост №1"),
+    10 to MiniSourceRole("Ведущий мост №2"),
     11 to MiniSourceRole(TruckSystem.BRAKES.title,TruckSystem.BRAKES),
+    // A second preferred address may be a second controller on the same axle.
+    12 to MiniSourceRole("Тормоза управляемой оси",TruckSystem.BRAKES),
+    13 to MiniSourceRole("Тормоза ведущей оси · блок 1",TruckSystem.BRAKES),
+    14 to MiniSourceRole("Тормоза ведущей оси · блок 2",TruckSystem.BRAKES),
     15 to MiniSourceRole("Моторный тормоз",TruckSystem.RETARDER),
     16 to MiniSourceRole("Замедлитель трансмиссии",TruckSystem.RETARDER),
     17 to MiniSourceRole("Круиз-контроль"),
+    18 to MiniSourceRole("Топливная система"),
+    19 to MiniSourceRole("Рулевое управление"),
+    20 to MiniSourceRole("Подвеска управляемой оси",TruckSystem.SUSPENSION),
+    21 to MiniSourceRole("Подвеска ведущей оси · блок 1",TruckSystem.SUSPENSION),
+    22 to MiniSourceRole("Подвеска ведущей оси · блок 2",TruckSystem.SUSPENSION),
     23 to MiniSourceRole(TruckSystem.INSTRUMENTS.title,TruckSystem.INSTRUMENTS),
     24 to MiniSourceRole("Регистратор поездок"),
+    25 to MiniSourceRole("Климатическая установка №1"),
+    26 to MiniSourceRole("Генератор и система зарядки"),
+    27 to MiniSourceRole("Управление аэродинамикой"),
+    28 to MiniSourceRole("Навигация"),
+    29 to MiniSourceRole("Охранная система"),
+    30 to MiniSourceRole("Электрооборудование"),
+    31 to MiniSourceRole("Система пуска"),
+    32 to MiniSourceRole("Шлюз тягача и прицепа"),
     33 to MiniSourceRole("Управление кузовом",TruckSystem.BODY),
+    34 to MiniSourceRole("Управление вспомогательными или воздушными клапанами"),
+    35 to MiniSourceRole("Управление сцепным устройством"),
+    36 to MiniSourceRole("Дополнительный отбор мощности"),
+    37 to MiniSourceRole("Шлюз внешней связи"),
+    38 to MiniSourceRole("Терминал в кабине"),
     39 to MiniSourceRole("Бортовой компьютер"),
     40 to MiniSourceRole("Дисплей кабины"),
     41 to MiniSourceRole("Выпускной тормоз",TruckSystem.RETARDER),
     42 to MiniSourceRole("Контроль дистанции"),
     43 to MiniSourceRole("Бортовая диагностика"),
+    44 to MiniSourceRole("Выпускной тормоз второго двигателя",TruckSystem.RETARDER),
     45 to MiniSourceRole("Система длительного торможения",TruckSystem.RETARDER),
+    46 to MiniSourceRole("Управление гидронасосом"),
+    47 to MiniSourceRole("Управление подвеской №1",TruckSystem.SUSPENSION),
+    48 to MiniSourceRole("Управление пневмосистемой"),
     49 to MiniSourceRole("Управление кабиной"),
     50 to MiniSourceRole("Дополнительный блок кабины"),
+    51 to MiniSourceRole("Контроль давления в шинах"),
+    52 to MiniSourceRole("Управление зажиганием №1"),
+    53 to MiniSourceRole("Управление зажиганием №2"),
+    54 to MiniSourceRole("Управление сиденьем №1"),
+    55 to MiniSourceRole("Органы управления освещением"),
+    56 to MiniSourceRole("Подруливание задней оси"),
+    57 to MiniSourceRole("Управление насосом охлаждения"),
+    58 to MiniSourceRole("Климатическая установка №2"),
+    59 to MiniSourceRole("Основной дисплей КПП"),
+    60 to MiniSourceRole("Дополнительный дисплей КПП"),
     61 to MiniSourceRole("Очистка выхлопных газов",TruckSystem.AFTERTREATMENT),
+    62 to MiniSourceRole("Курсовая устойчивость"),
+    63 to MiniSourceRole("Датчик масла"),
+    64 to MiniSourceRole("Управление подвеской №2",TruckSystem.SUSPENSION),
+    65 to MiniSourceRole("Информационная система №1"),
+    66 to MiniSourceRole("Управление рампой"),
+    67 to MiniSourceRole("Сцепление или гидротрансформатор"),
+    68 to MiniSourceRole("Автономный отопитель №1"),
+    69 to MiniSourceRole("Автономный отопитель №2"),
+    70 to MiniSourceRole("Управление клапанами двигателя"),
+    71 to MiniSourceRole("Управление шасси №1"),
+    72 to MiniSourceRole("Управление шасси №2"),
+    73 to MiniSourceRole("Зарядное устройство тяговой батареи"),
+    74 to MiniSourceRole("Сотовая связь"),
+    75 to MiniSourceRole("Спутниковая связь"),
+    76 to MiniSourceRole("Радиосвязь"),
+    77 to MiniSourceRole("Рулевая колонка"),
+    78 to MiniSourceRole("Привод вентилятора"),
+    79 to MiniSourceRole("Управление сиденьем №2"),
+    80 to MiniSourceRole("Стояночный тормоз",TruckSystem.BRAKES),
+    81 to MiniSourceRole("Очистка выхлопа №1 · вход",TruckSystem.AFTERTREATMENT),
+    82 to MiniSourceRole("Очистка выхлопа №1 · выход",TruckSystem.AFTERTREATMENT),
+    83 to MiniSourceRole("Пассивная безопасность №1"),
+    84 to MiniSourceRole("Дисплей кабины №2"),
+    85 to MiniSourceRole("Сажевый фильтр",TruckSystem.AFTERTREATMENT),
+    86 to MiniSourceRole("Очистка выхлопа №2 · вход",TruckSystem.AFTERTREATMENT),
+    87 to MiniSourceRole("Очистка выхлопа №2 · выход",TruckSystem.AFTERTREATMENT),
+    88 to MiniSourceRole("Пассивная безопасность №2"),
+    89 to MiniSourceRole("Датчик атмосферных условий"),
     90 to MiniSourceRole("Управление силовым агрегатом"),
-    232 to MiniSourceRole("Обработка изображения передней камеры")
+    91 to MiniSourceRole("Управление энергоснабжением"),
+    92 to MiniSourceRole("Управление впрыском двигателя"),
+    93 to MiniSourceRole("Противопожарная система"),
+    94 to MiniSourceRole("Контроль состояния водителя"),
+    95 to MiniSourceRole("Связь с зарядной станцией · SECC"),
+    96 to MiniSourceRole("Связь зарядного адаптера · VACC"),
+    97 to MiniSourceRole("Топливные элементы №1"),
+    98 to MiniSourceRole("Топливные элементы №2"),
+    232 to MiniSourceRole("Динамический адрес E8 · возможна передняя камера по Allison")
 )
+internal fun miniSourceTitle(source:Int)=miniSourceRoles[source]?.title ?: "Блок №$source"
 internal fun miniScanSystem(source:Int)=miniSourceRoles[source]?.system ?: TruckSystem.UNKNOWN
 
 private fun List<CdpJ1939EcuReply>.readStatus(read:CdpEmissionRead,confirmed:Boolean):String {
@@ -104,11 +185,12 @@ internal fun miniScanRows(route:CdpJ1939Route,active:CdpJ1939Reply?,stored:CdpJ1
                 "$state · ${help.code}\n${help.title}\n${help.meaning}"
             }}
         }
-        MiniScanBlock("${route.name}/$source",miniSourceRoles[source]?.title ?: "Блок №$source",
+        val row=MiniScanBlock("${route.name}/$source",miniSourceTitle(source),
             codes,complete,responded=true,networkSystem=system,
             faultSpns=(a+b).flatMap{ecu->ecu.codes.map{it.spn}}.toSet(),
             activeResult=a.readStatus(CdpEmissionRead.DM1,activeConfirmed),
             storedResult=if(includeStored)b.readStatus(CdpEmissionRead.DM2,storedConfirmed) else null)
+        MiniFaultOrigins.sae(row,route,source,a.sumOf{it.codes.size})
     }
 }
 
@@ -134,7 +216,7 @@ internal fun miniScanSummary(rows:List<MiniScanBlock>,profiles:List<AddressedFau
 internal fun MiniSelectedRead.clientBlocks()=blockChoices().filter{it.profile!=null}
 
 internal fun MiniScanBlock.parameterRoute(routes:List<CdpJ1939Route>):CdpJ1939Route? {
-    if(!responded || networkSystem==null || '/' !in id)return null
+    if(!responded || linkOnly || networkSystem==null || '/' !in id)return null
     return routes.singleOrNull{it.name==id.substringBefore('/')}
 }
 

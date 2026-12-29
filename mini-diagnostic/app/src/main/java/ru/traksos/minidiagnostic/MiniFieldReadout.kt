@@ -127,20 +127,23 @@ internal object MiniFieldReadout {
             out.add("Этот опрос двигателя не проверяет списки ошибок КПП и ABS.")
         }else{
             val prefix=MiniFieldNetwork.route.name+"/"
-            val responses=rows.filter{it.responded && it.id.startsWith(prefix) && !it.refused && !it.linkOnly}
+            val responses=rows.filter{it.responded && it.id.startsWith(prefix) && !it.refused}
             var count=0
             for(row in responses){
                 val sa=row.id.removePrefix(prefix).toIntOrNull()?.takeIf{it in 0..253} ?: continue
                 val system=miniScanSystem(sa)
-                val label=when(system){
-                    TruckSystem.ENGINE -> "Двигатель"
-                    TruckSystem.TRANSMISSION -> "КПП"
-                    TruckSystem.BRAKES -> "Тормоза / ABS"
-                    TruckSystem.INSTRUMENTS -> "Приборы"
-                    else -> "Блок"
+                val label=when(sa){
+                    3 -> "КПП"
+                    11 -> "Тормоза / ABS"
+                    23 -> "Приборы"
+                    else -> miniSourceTitle(sa)
                 }
                 out.add(label+" · SA "+sa.toString(16).uppercase().padStart(2,'0'))
                 count++
+                if(row.linkOnly){
+                    out.add("Есть связь. Списки ошибок не получены.")
+                    continue
+                }
                 if(!row.listRead)out.add("Неполный ответ.")
                 else if(row.codes.isEmpty())out.add("Оба списка получены и пусты.")
                 else out.add("Оба списка получены.")

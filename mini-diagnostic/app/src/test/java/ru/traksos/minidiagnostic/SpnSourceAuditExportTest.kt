@@ -33,7 +33,7 @@ class SpnSourceAuditExportTest {
                 listOf(spn.toString(),label,extension?.unit.orEmpty(),if(spn==3246||spn==3242)"temperature" else "",source,scope)
             }
         }
-        assertEquals(810,references.size)
+        assertEquals(828,references.size)
         assertTrue(references.all{it.none{v->'\t' in v||'\n' in v||'\r' in v}})
         val output=System.getenv("TRAKSOS_SPN_AUDIT_OUTPUT")?.takeIf{it.isNotBlank()}?:return
         val path=Paths.get(output)

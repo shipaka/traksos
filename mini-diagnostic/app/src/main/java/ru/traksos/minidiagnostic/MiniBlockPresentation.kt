@@ -9,7 +9,8 @@ internal enum class MiniBlockPhase(val caption:String) {
 }
 internal data class MiniBlockItem(
     val id:String, val title:String, val block:MiniScanBlock?, val phase:MiniBlockPhase,
-    val earlier:Boolean, val catalog:Boolean
+    val earlier:Boolean, val catalog:Boolean,
+    val peers:Map<String,List<MiniFaultOrigin>> = emptyMap()
 ) {
     val noAnswer get()=phase==MiniBlockPhase.NO_DATA || phase==MiniBlockPhase.UNCONFIRMED
     val hasCodes get()=!block?.codes.isNullOrEmpty()
@@ -46,13 +47,14 @@ internal fun miniBlockBoard(
     val byId=rows.associateBy{it.id}
     val plan=if(previous && rows.any{row->planned.none{it.first==row.id}})emptyMap() else planned.toMap()
     val active=currentId.takeIf{reading && !previous}
+    val peers=if(previous)emptyMap() else MiniFaultOrigins.peers(byId.values.toList(),oldIds)
     val all=(plan.keys+byId.keys).map{id->
         val row=byId[id]
         val catalog=row==null || (row.id.startsWith("S6_") && !row.responded && id in plan)
         val label=if(catalog)miniEquipment(id)?.name ?: plan.getValue(id).removePrefix("По каталогу · ").removeSuffix(" · "+id.removePrefix("S6_"))
             else requireNotNull(row).displayTitle(rows)
         val old=previous || id in oldIds
-        MiniBlockItem(id,label,row,miniBlockPhase(row,!old && active==id,reading && !old),old,catalog)
+        MiniBlockItem(id,label,row,miniBlockPhase(row,!old && active==id,reading && !old),old,catalog,if(old)emptyMap() else peers)
     }
     // A repeat may keep other blocks for comparison. Their counts belong to the older attempt.
     val counted=all.filter{previous || !it.earlier}
@@ -128,7 +130,8 @@ internal data class MiniBlockSnapshot(
 /** One occurrence in one response. Equal DTC numbers remain distinct, including on the same ECU. */
 internal data class MiniDriverFault(
     val blockId:String,val index:Int,val code:String,val status:String,val description:String,
-    val action:String,val referenceOnly:Boolean,val ambiguous:Boolean,val technical:String
+    val action:String,val referenceOnly:Boolean,val ambiguous:Boolean,val technical:String,
+    val origin:MiniFaultOrigin?=null
 )
 internal fun miniFaultCount(n:Int)=n.toString()+" "+when{
     n%100 in 11..14 -> "ошибок"
@@ -259,7 +262,9 @@ internal fun miniDriverFault(row:MiniScanBlock,index:Int,demo:Boolean=false):Min
         raw.substringAfter('\n',"").takeIf{it=="Сохранённая" || it=="Ожидает подтверждения"}
         else null
     val obd=if(obdStatus!=null)row.obdDescriptions[heading] else null
+    val legacy=if(!demo && row.networkSystem==null && row.oemReference==null && heading.startsWith("MID ")) MiniProtocolLabels.manual(heading) else null
     val description=when{
+        legacy!=null -> legacy
         obd!=null -> obd
         demo -> raw.lines().getOrNull(1) ?: "Учебная запись"
         mb!=null -> mb
@@ -275,7 +280,8 @@ internal fun miniDriverFault(row:MiniScanBlock,index:Int,demo:Boolean=false):Min
         else -> "Сфотографируйте предупреждение на панели. Покажите мастеру код вместе с названием блока и попросите сверить версию блока."
     }
     return MiniDriverFault(row.id,index,sae?.code ?: heading,
-        sae?.status ?: obdStatus ?: "Активность неизвестна",description,action,matched!=null || mb!=null || isuzu!=null,ambiguous,shown)
+        sae?.status ?: obdStatus ?: "Активность неизвестна",description,action,matched!=null || mb!=null || isuzu!=null,ambiguous,shown,
+        if(demo)null else row.originAt(index))
 }
 
 private fun scaniaCatalogDescription(scope:String,code:String):String? {

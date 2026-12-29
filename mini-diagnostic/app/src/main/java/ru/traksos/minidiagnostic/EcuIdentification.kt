@@ -11,7 +11,18 @@ enum class IdentityDid(val number:Int,val titleRu:String) {
     SUPPLIER_HW(0xF192,"Номер аппаратной части поставщика"),
     SUPPLIER_HW_VERSION(0xF193,"Версия аппаратной части поставщика"),
     SUPPLIER_SW(0xF194,"Номер ПО поставщика"),
-    SUPPLIER_SW_VERSION(0xF195,"Версия ПО поставщика")
+    SUPPLIER_SW_VERSION(0xF195,"Версия ПО поставщика"),
+    BOOT_ID(0xF180,"Идентификатор загрузчика"),
+    APPLICATION_ID(0xF181,"Идентификатор прикладного ПО"),
+    DATA_ID(0xF182,"Идентификатор данных приложения"),
+    SESSION(0xF186,"Текущий диагностический сеанс"),
+    SOFTWARE_NUMBER(0xF188,"Номер ПО изготовителя ТС"),
+    MANUFACTURED(0xF18B,"Дата изготовления ЭБУ"),
+    FUNCTIONAL_UNITS(0xF18D,"Поддерживаемые функциональные модули"),
+    KIT_NUMBER(0xF18E,"Номер комплекта у изготовителя ТС"),
+    EMISSIONS(0xF196,"Норматив выбросов или номер одобрения"),
+    SYSTEM_NAME(0xF197,"Название системы или тип двигателя"),
+    PROGRAMMED(0xF199,"Дата программирования")
 }
 sealed interface IdentityReply {
     data class Value(val did:IdentityDid,val rawHex:String):IdentityReply
@@ -27,6 +38,7 @@ object UdsIdentityDecoder {
         if(u(0)!=0x62 || ((u(1) shl 8) or u(2))!=expected.number)
             return IdentityReply.Rejected("UNEXPECTED_DID")
         if(pdu.size<4) return IdentityReply.Rejected("EMPTY_VALUE")
+        if(expected==IdentityDid.SESSION && pdu.size!=4)return IdentityReply.Rejected("SESSION_LENGTH")
         return IdentityReply.Value(expected,pdu.drop(3).joinToString("") { String.format(Locale.ROOT,"%02X",it.toInt() and 255) })
     }
 }

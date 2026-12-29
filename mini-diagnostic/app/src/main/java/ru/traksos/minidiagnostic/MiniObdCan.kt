@@ -41,6 +41,18 @@ internal enum class MiniObdVehicle(val title:String,val check:String,val expecte
             if(v.system!=null)return null
             MiniObdApplications.find(v)?.let{return it.profile}
             val model=v.model.substringBefore(" · ")
+            // Keep the driver's qualified OBD13 entries aligned with the exact generation.
+            if(v.model.endsWith(" · OBD13 напрямую") && MiniReadModels.routes(v)==listOf(CdpJ1939Route.CAN_3_11_250)){
+                if(v.make=="Volvo" && v.year in 2021..2024 && v.model.contains(" · VECU5 · ") &&
+                    model in setOf("VN","VHD","VAH","VNL"))return VOLVO_V5
+                if(v.make=="Mack" && v.year in 2021..2024)return when(model){
+                    "Anthem"->MACK_AN
+                    "Granite"->MACK_GR
+                    else->null
+                }
+            }
+            if(v.make=="Mack" && v.year==2021 && MiniDocumentedRoute.offer(v)==MiniDocumentedRoute.MACK5)
+                return when(v.model){"Anthem"->MACK_AN;"Granite"->MACK_GR;else->null}
             return when(v.make) {
                 "Mercedes-Benz" -> ACTROS.takeIf{v.model in setOf("Actros MP3","Actros 3","Actros") && v.year in 2009..2013}
                 "FAW" -> if(v.year!=2023) null else when(v.model){
@@ -140,12 +152,17 @@ internal object MiniObdCan {
         var stored:List<String>?=null
         var pending:List<String>?=null
         var standard:String?=null
-        var vehicleId:String?=null
+        val identityNotes=mutableListOf<String>()
+        fun remember(line:String){
+            identityNotes.add(line)
+            lines.add(line)
+        }
         var idFailure=false
         var closed=false
         var lost=false
+        var routeMismatch=false
         var completeFrame=true
-        val snapshotEnabled=vehicle==MiniObdVehicle.FIELD_AUTO || vehicle==MiniObdVehicle.ISUZU
+        val snapshotEnabled=identify || vehicle==MiniObdVehicle.FIELD_AUTO || vehicle==MiniObdVehicle.ISUZU
         var stage="запуск OBD"
         fun query(command:String,timeout:Long=6000L):String {
             completeFrame=false
@@ -155,10 +172,12 @@ internal object MiniObdCan {
         }
         fun collect(){
             progress("Проверяем OBD по CAN…")
-            if(query("*650")!="*1"){lines.add("Адаптер не подтвердил запуск OBD.");return}
+            if(query("*650")!="*1"){routeMismatch=true;lines.add("Адаптер не подтвердил запуск OBD.");return}
             stage="поиск протокола"
-            val channel=protocol(query("*652_9_8",20000L))
+            val response=query("*652_9_8",20000L)
+            val channel=protocol(response)
             if(channel==null){
+                routeMismatch=response!="*FF"
                 event("OBD614_ISO_NOT_FOUND")
                 lines.add("Адаптер не подтвердил ISO 15765-4. Коды не запрашивались.")
                 return
@@ -166,6 +185,7 @@ internal object MiniObdCan {
             lines.add("ISO 15765-4 · "+channel.substringBefore('-')+" бит · "+channel.substringAfter('-')+" кбит/с")
             event("OBD614_CAN_"+channel.replace('-','_'))
             if(!vehicle.acceptsChannel(channel)){
+                routeMismatch=true
                 event("OBD614_CHANNEL_MISMATCH")
                 lines.add("Параметры отличаются от схемы выбранного двигателя. Чтение остановлено.")
                 return
@@ -180,7 +200,8 @@ internal object MiniObdCan {
             }
             event("OBD614_PID00_OK")
             standard=channel
-            if(snapshotEnabled){
+            val validMask=supported.drop(3).any{it!=255}
+            if(snapshotEnabled && validMask){
                 val pids=(1..32).filter{MiniIsuzuField.supports(supported,it)}
                 lines.add("Двигатель ответил по OBD. В первой группе поддержано параметров · "+pids.size)
                 event("FIELD_OBD_PID_MASK_"+supported.drop(3).joinToString(""){it.toString(16).padStart(2,'0').uppercase()})
@@ -200,7 +221,7 @@ internal object MiniObdCan {
             lines.add(render("Ожидающие",second,vehicle))
             event("OBD614_PENDING_"+second.size)
             if(vehicle==MiniObdVehicle.FIELD_AUTO)MiniVisitBlocks.record(7,second,event)
-            if(snapshotEnabled){
+            if(snapshotEnabled && validMask){
                 progress(lines.joinToString("\n"))
                 MiniIsuzuField.snapshot(supported,first.size,{cmd->
                     stage=if(cmd.endsWith("01 01"))"статус CHECK" else "обороты двигателя"
@@ -209,7 +230,19 @@ internal object MiniObdCan {
                             else MiniIsuzuField.rpm(answer)!=null
                         if(!valid)idFailure=true
                     }
-                },event){line->lines.add(line)}
+                },event,::remember)
+            }
+            // Actros frames 9524/9560. Do not infer the standard from the connector.
+            if(identify && !idFailure && validMask && MiniIsuzuField.supports(supported,0x1C)){
+                stage="стандарт OBD"
+                val info=MiniObdIdentity.complianceReply(bytes(query("*608 02 01 1C")))
+                if(info==null){
+                    event("OBD614_STANDARD_INVALID")
+                    lines.add("Стандарт OBD не получен. Дополнительный опрос остановлен.")
+                    return
+                }
+                remember(info)
+                event("OBD614_STANDARD_RECEIVED")
             }
             // Same slot, after both DTC replies, using the observed 09 00 / 09 02 pair only.
             if(identify && !idFailure){
@@ -224,8 +257,7 @@ internal object MiniObdCan {
                 val wmi=MiniObdIdentity.manufacturer(bytes(query(MiniObdIdentity.request)))
                 if(wmi!=null){
                     event("OBD614_VIN_FORMAT_OK")
-                    vehicleId="VIN получен · код изготовителя "+wmi
-                    lines.add(requireNotNull(vehicleId))
+                    remember("VIN получен · код изготовителя "+wmi)
                 }else event("OBD614_VIN_INVALID")
             }
         }
@@ -246,20 +278,22 @@ internal object MiniObdCan {
         if(stored==null)lines.add("Ошибки не прочитаны.")
         else if(pending==null || !closed)lines.add("Результат неполный.")
         val outcome=when{
-            !closed || lost -> MiniBenchOutcome.FAILED
+            !closed || lost || (identify && routeMismatch) -> MiniBenchOutcome.FAILED
             stored==null -> MiniBenchOutcome.SPP_NO_ECU_DATA
             else -> MiniBenchOutcome.SPP_CONNECTED
         }
         val rows=standard?.let{format->
             val info="ISO 15765-4 · "+format.substringBefore('-')+" бит · "+
-                format.substringAfter('-')+" кбит/с"+vehicleId?.let{"\n"+it}.orEmpty()
+                format.substringAfter('-')+" кбит/с"+
+                identityNotes.joinToString(""){"\n"+it}
             val full=closed && !lost && stored!=null && pending!=null
             val records=stored.orEmpty().map{it+"\nСохранённая"}+
                 pending.orEmpty().map{it+"\nОжидает подтверждения"}
-            listOf(MiniScanBlock("OBD_ENGINE","Двигатель и выбросы · OBD",records,full,
+            val row=MiniScanBlock("OBD_ENGINE","Двигатель и выбросы · OBD",records,full,
                 responded=true,ecuIdentity=info,
                 obdDescriptions=descriptions(vehicle,stored.orEmpty()+pending.orEmpty()),
-                readNote=if(full)null else "Опрос не завершён. Показаны только полученные коды."))
+                readNote=if(full)null else "Опрос не завершён. Показаны только полученные коды.")
+            listOf(MiniFaultOrigins.obd(row,format,stored.orEmpty().size))
         }.orEmpty()
         return MiniBenchResult(outcome,lines.joinToString("\n"),transportIssue=!closed,blocks=rows)
     }

@@ -23,6 +23,7 @@ internal fun miniKnorrBlocks(
         records.isEmpty() -> "Блок ответил на идентификацию. Список ошибок не получен."
         else -> "Чтение не завершено. Получено записей · "+records.size
     }
-    return listOf(MiniScanBlock("KNORR_TEBS",if(variant)"TEBS · другой идентификатор" else "Knorr TEBS",
-        records,complete,responded=true,linkOnly=infoOnly,readNote=note,ecuIdentity=hex))
+    val row=MiniScanBlock("KNORR_TEBS",if(variant)"TEBS · другой идентификатор" else "Knorr TEBS",
+        records,complete,responded=true,linkOnly=infoOnly,readNote=note,ecuIdentity=hex)
+    return listOf(MiniFaultOrigins.knorr(row))
 }

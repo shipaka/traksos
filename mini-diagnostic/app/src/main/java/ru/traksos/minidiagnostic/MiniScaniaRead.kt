@@ -99,7 +99,7 @@ internal object MiniScaniaRead {
                     ecuIdentity=observed.ecuIdentity.takeIf{identified && title==observed.title},
                     readNote=if(id in noData && codes==null)CdpReadObservation.NO_DATA.label else null)
                 val refused=title.endsWith("отказ открытия")
-                publish(id,row,if(refused)title else title+" · завершение связи")
+                publish(id,MiniFaultOrigins.scania(row,id),if(refused)title else title+" · завершение связи")
                 if(refused)event("S6_"+id+"_OPEN_REFUSED")
                 if(identified && title.startsWith("ЭБУ "))event("S6_"+id+"_UNKNOWN_VARIANT")
                 codes.orEmpty().forEach{event("S6_"+id+"_DTC_"+it.substringAfterLast(' '))}

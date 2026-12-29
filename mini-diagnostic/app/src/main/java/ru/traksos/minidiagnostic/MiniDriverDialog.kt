@@ -191,7 +191,8 @@ private fun MiniDriverPicker(search:MiniDriverSearch){
 private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,available:Boolean,ready:Boolean,
     adapterKey:String?,connect:()->Unit,cancel:()->Unit,begin:(MiniDriverPlan,Boolean)->Unit){
     var confirmed by remember(plan,available,ready,adapterKey){mutableStateOf(false)}
-    var extra by remember(plan,available,ready,adapterKey){mutableStateOf(false)}
+    val paired=remember(plan){MiniProtocolSearch.paired(plan)}
+    var extra by remember(plan,available,ready,adapterKey){mutableStateOf(paired)}
     var cableVerified by remember(plan,available,ready,adapterKey){mutableStateOf(false)}
     val novus=plan.fieldKind==MiniFieldKind.NOVUS
     val cableReady=!novus || cableVerified
@@ -265,8 +266,13 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
             LinearProgressIndicator(Modifier.fillMaxWidth())
             OutlinedButton(onClick=cancel){Text("Остановить чтение")}
         }else{
-            val count=plan.primary.size
-            if(count>1)Text("Проверим блоки по очереди · "+count)
+            val count=plan.steps(extra).size
+            if(paired && extra){
+                Text(if(plan.extra.first() is MiniDriverStep.Network)
+                    "Сначала двигатель и выбросы, затем блоки на второй сети."
+                    else "Сначала фирменный опрос, затем общие ошибки двигателя.")
+                Text("Результаты двух проверок покажем отдельно.",style=MaterialTheme.typography.bodySmall)
+            }else if(count>1)Text("Проверим блоки по очереди · "+count)
             if(!ready || adapterKey==null){
                 v?.let{MiniObdApplications.find(it)}?.let{application->
                     Text(application.equipment,style=MaterialTheme.typography.bodyMedium)
@@ -282,7 +288,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                         Checkbox(extra,{extra=it;confirmed=false},enabled=available)
                         Text(if(plan.extra.first() is MiniDriverStep.Engine)"Проверить также ошибки двигателя" else "Проверить также вторую сеть машины")
                     }
-                    Text(plan.additionalCheck,style=MaterialTheme.typography.bodySmall)
+                    if(extra)Text(plan.additionalCheck,style=MaterialTheme.typography.bodySmall)
                 }
                 if(novus)Row(verticalAlignment=Alignment.CenterVertically){
                     Checkbox(cableVerified,{cableVerified=it;confirmed=false},enabled=available)
@@ -292,6 +298,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                     Checkbox(confirmed,{confirmed=it},enabled=available && cableReady)
                     Text(if(directObd)
                         "По схеме проверил OBD CAN на 6/14, питание и прямой кабель. Разрешаю автопоиск."
+                        else if(paired && extra)"По схеме проверил исполнение, питание и кабель для обоих этапов. Разрешаю оба опроса."
                         else "Проверил исполнение, разъём, питание и кабель по схеме")
                 }
                 Button(onClick={if(confirmed && cableReady && available){confirmed=false;cableVerified=false;begin(plan,extra)}},

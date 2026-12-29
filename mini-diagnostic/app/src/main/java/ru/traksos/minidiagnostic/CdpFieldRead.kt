@@ -88,7 +88,7 @@ internal object CdpFieldRead {
         return MiniBenchResult(if(complete)MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.FAILED,
             "Пробное чтение Scania S · идентификация получена. "+note+
                 if(closed)"" else "\nЗавершение обмена не подтверждено.",
-            blocks=listOf(MiniScanBlock(p.name,p.title,codes.orEmpty(),complete,responded=true)))
+            blocks=listOf(MiniFaultOrigins.scaniaS(MiniScanBlock(p.name,p.title,codes.orEmpty(),complete,responded=true),p)))
     }
     internal fun attempt(p:CdpBtBenchProfile,ask:(String,Long)->String,event:(String)->Unit):MiniBenchResult {
             require(supports(p))
