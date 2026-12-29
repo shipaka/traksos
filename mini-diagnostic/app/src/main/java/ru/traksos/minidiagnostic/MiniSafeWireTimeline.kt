@@ -11,7 +11,8 @@ import java.nio.charset.CodingErrorAction
 internal object MiniSafeWireTimeline {
     const val HEADER = "session,mode,elapsed_ms,kind,category,bytes\n"
     private val events = setOf(
-        "SPP_CONNECTED", "SPP_DISCONNECTED", "TX_FAILED",
+        "SPP_CONNECTED", "SPP_DISCONNECTED", "TX_FAILED", "SPP_REUSED", "SPP_RETAINED",
+        "FIELD_CONNECTION_CHECK", "FIELD_NO_DATA", "FIELD_CLOSE_OK", "FIELD_ID_REPLY",
         "DISCOVERY_CANCELLED", "DISCOVERY_CANCEL_UNCONFIRMED",
         "DISCOVERY_CANCEL_PERMISSION_MISSING", "RX_CAPTURE_LIMIT", "TX_OK",
         "WABCO_TEBS_CONNECT", "KNORR_TEBS_READ", "SCANIA_S6_READ",

@@ -46,7 +46,7 @@ internal object MiniConnectionStatus {
             MiniConnectionTone.ERROR).copy(transportBlocked=true)
         if(failure!=null)return ui("Не подключён",failure,MiniConnectionTone.ERROR)
         if(health==MiniBluetoothHealth.UNKNOWN)return ui("Не подтверждён","Проверяем состояние Bluetooth",MiniConnectionTone.NEUTRAL)
-        if(retainedLink && !probing && sppOpened && selected && adapter==MiniAdapterKind.AUTOCOM && bench.result?.outcome==MiniBenchOutcome.SPP_CONNECTED)
+        if(retainedLink && !probing && sppOpened && selected && adapter==MiniAdapterKind.AUTOCOM)
             return ui("Bluetooth подключён",if(journalWarning.isNotBlank())journalWarning else "Канал открыт · ЭБУ не подключён",MiniConnectionTone.OPEN).copy(retainedLink=true)
         if(probing && adapter==MiniAdapterKind.AUTOCOM && sppOpened)
             return ui("SPP открыт · проверка","Связь с ЭБУ не установлена",MiniConnectionTone.OPEN)
