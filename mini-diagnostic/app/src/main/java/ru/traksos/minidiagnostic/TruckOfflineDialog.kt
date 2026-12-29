@@ -69,6 +69,11 @@ fun TruckOfflineDialog(vehicleLabel:String,system:TruckSystem=TruckSystem.UNKNOW
                 if(vehicleKey!=null && system!=TruckSystem.UNKNOWN)Text("Сохранение в сводку: "+system.title+" · указанный вручную источник.")
                 else Text("Без локального ID машины и выбранного блока записи не объединяются в сводку.")
                 OutlinedButton(onClick={vendorOpen=true},enabled=!processing,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)) { Text("Справочник конкретного блока") }
+                MiniJ1587Entry(!processing, if (protocol == TruckOfflineProtocol.J1587 && input.length <= 16384) {
+                    if (input.lineSequence().first().trim() == "PID192:")
+                        input.lineSequence().drop(1).filter { it.isNotBlank() }.joinToString(" + ")
+                    else input
+                } else "")
                 MiniParameterPanel(!processing)
                 OutlinedButton(onClick={bitsOpen=true},enabled=!processing,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)) { Text("J1939 · состояния по записи") }
                 TruckOfflineProtocol.entries.forEach { p ->

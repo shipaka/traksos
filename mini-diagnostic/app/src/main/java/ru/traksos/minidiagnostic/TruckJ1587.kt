@@ -29,41 +29,50 @@ object TruckJ1587 {
     // One externally associated, ordered PID192 transfer of either supported PID.
     // No timestamps or bus acquisition here; never infer a transfer from a
     // partial stream or create a synthetic J1708 message/checksum.
-    fun decodeSections(frames: List<ByteArray>): LegacyTruckCapture {
-        if (frames.size !in 2..16) return LegacyTruckCapture.Invalid("SECTION_COUNT")
+    fun decodeSections(frames: List<ByteArray>): LegacyTruckCapture =
+        joinSections<LegacyTruckCapture>(frames, setOf(194,243),
+            { LegacyTruckCapture.Invalid(it) }, { LegacyTruckCapture.Unsupported(it) }, ::decodeParameter)
+
+    // Same validation for the local inspector, including variable-length ID fields.
+    internal fun <T> joinSections(
+        frames: List<ByteArray>, allowed: Set<Int>,
+        invalid: (String) -> T, unsupported: (String) -> T,
+        complete: (Int, Int, List<Int>) -> T
+    ): T {
+        if (frames.size !in 2..16) return invalid("SECTION_COUNT")
         val pid=frames.first().getOrNull(3)?.toInt()?.and(255)
-            ?: return LegacyTruckCapture.Invalid("SECTION_LENGTH")
+            ?: return invalid("SECTION_LENGTH")
         var mid = -1
         var total = -1
         val data = mutableListOf<Int>()
         val last = frames.size-1
         for ((i,frame) in frames.withIndex()) {
-            if (frame.size !in 7..21) return LegacyTruckCapture.Invalid("SECTION_LENGTH")
+            if (frame.size !in 7..21) return invalid("SECTION_LENGTH")
             val b = frame.map { it.toInt() and 255 }
-            if ((b.sum() and 255) != 0) return LegacyTruckCapture.Invalid("CHECKSUM")
-            if (b[0] < 128) return LegacyTruckCapture.Unsupported("NOT_J1587")
+            if ((b.sum() and 255) != 0) return invalid("CHECKSUM")
+            if (b[0] < 128) return unsupported("NOT_J1587")
             if (i == 0) mid = b[0]
-            if (mid != b[0]) return LegacyTruckCapture.Invalid("SECTION_MID_MISMATCH")
-            if (b[1] != 192 || (pid != 194 && pid != 243))
-                return LegacyTruckCapture.Unsupported("NOT_PID192_OF_PID194")
-            if (b[3] != pid) return LegacyTruckCapture.Invalid("SECTION_PID_MISMATCH")
-            if (b[2] != b.size-4) return LegacyTruckCapture.Invalid("SECTION_BYTE_COUNT")
+            if (mid != b[0]) return invalid("SECTION_MID_MISMATCH")
+            if (b[1] != 192 || pid !in allowed)
+                return unsupported("NOT_PID192_OF_PID194")
+            if (b[3] != pid) return invalid("SECTION_PID_MISMATCH")
+            if (b[2] != b.size-4) return invalid("SECTION_BYTE_COUNT")
             if ((b[4] ushr 4) != last || (b[4] and 15) != i)
-                return LegacyTruckCapture.Invalid("SECTION_ORDER_OR_TOTAL")
+                return invalid("SECTION_ORDER_OR_TOTAL")
             val start = if (i == 0) 6 else 5
             if (i == 0) {
                 total = b[5]
-                if (total !in 18..239) return LegacyTruckCapture.Invalid("SECTION_TOTAL_LENGTH")
+                if (total !in 18..239) return invalid("SECTION_TOTAL_LENGTH")
             }
             val count = b.size-1-start
             if (count !in 1..(if (i == 0) 14 else 15))
-                return LegacyTruckCapture.Invalid("SECTION_DATA_LENGTH")
+                return invalid("SECTION_DATA_LENGTH")
             data.addAll(b.subList(start,b.size-1))
             if (data.size > total || (i != last && data.size >= total))
-                return LegacyTruckCapture.Invalid("SECTION_OVERFLOW")
+                return invalid("SECTION_OVERFLOW")
         }
-        if (data.size != total) return LegacyTruckCapture.Invalid("SECTION_INCOMPLETE")
-        return decodeParameter(mid,pid,data)
+        if (data.size != total) return invalid("SECTION_INCOMPLETE")
+        return complete(mid,pid,data)
     }
 
     // CDP+ 83d021ca: 1df5e, 1e290..1e348 print PID, length and
@@ -80,7 +89,9 @@ object TruckJ1587 {
         return records(values.drop(1))
     }
 
-    private fun decodeParameter(mid:Int,pid:Int,b:List<Int>):LegacyTruckCapture {
+    // Only for the already bounded data field of a checksum-verified message.
+    internal fun decodeParameter(mid:Int,pid:Int,b:List<Int>):LegacyTruckCapture {
+        if (pid != 194 && pid != 243) return LegacyTruckCapture.Unsupported("OTHER_PID")
         if(pid==243) {
             // The PID header is reconstructed only after checking every
             // frame, sender, section, order and length. No serial retained.
