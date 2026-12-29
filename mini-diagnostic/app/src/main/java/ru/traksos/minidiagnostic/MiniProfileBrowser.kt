@@ -15,6 +15,11 @@ internal fun MiniProfileBrowser(initial: String, close: () -> Unit) {
     var filter by remember { mutableStateOf<CardProof?>(null) }
     var menu by remember { mutableStateOf(false) }
     var expanded by remember(query, filter) { mutableStateOf<Int?>(null) }
+    var recorded by remember { mutableStateOf(false) }
+    if (recorded) {
+        MiniRecordedPanel { recorded = false }
+        return
+    }
     val found = remember(query) { MiniProfileIndex.find(query) }
     val paired = MiniProfileExchange.tagged(query)
     val exchange = remember(query) { MiniProfileExchange.read(query) }
@@ -67,6 +72,11 @@ internal fun MiniProfileBrowser(initial: String, close: () -> Unit) {
             if (results.isEmpty() && notes.isEmpty() && !paired && report == null)
                 Text("Совпадений нет. Снимите фильтр или уточните адрес.")
             LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (query.isBlank()) item {
+                    OutlinedButton({ recorded = true }, modifier = Modifier.fillMaxWidth()) {
+                        Text("Разобрать журнал Mini или USB")
+                    }
+                }
                 if (paired) item {
                     SelectionContainer {
                         Text(if (exchange != null) exchange.text + "\n" +

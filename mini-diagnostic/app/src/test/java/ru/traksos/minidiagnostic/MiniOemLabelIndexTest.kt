@@ -8,7 +8,7 @@ class MiniOemLabelIndexTest {
 
     @Test fun exactLabelsAndNoTransmission() {
         val notes = MiniOemLabelIndex.rows
-        assertEquals(404, notes.distinct().size)
+        assertEquals(434, notes.distinct().size)
         val numbers = notes.mapNotNull { it.number }
         assertEquals(97, numbers.size)
         assertEquals(numbers.size, numbers.distinct().size)
@@ -63,5 +63,16 @@ class MiniOemLabelIndexTest {
         assertNull(part("F187","343436303034363132"))
         assertTrue("записей в выборке 0" in requireNotNull(
             MiniProfileExchange.read("KWP: 8310F017FFFF98 > 82F0105700D9")).text)
+    }
+
+    @Test fun wiringIsNotAnEcuAddress() {
+        assertTrue("KWP по CAN" in find("MAN A590").single().detail)
+        assertTrue("A403" in find("MAN ECAS2 FFR").single().detail)
+        assertEquals(2,find("Isuzu B-79/7").size)
+        assertTrue("Class 2" in find("NQR75 EHCU").single().detail)
+        assertEquals("B31 / J105",find("Isuzu J105").single().identifier)
+        assertTrue("нет данных" in find("18CEC8E8").single().detail)
+        assertTrue(find("18CEC8E8").single().number == null)
+        assertTrue(find("MAN X2544").all { it.number == null })
     }
 }
