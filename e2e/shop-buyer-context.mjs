@@ -454,6 +454,8 @@ try {
  const vehicleOrder={...orderBase,vehicleId:repeatVehicle,vehicle:{brand:'КамАЗ',model:'54901'},garageTrailerId:null,trailer:null};
  const trailerOrder={...orderBase,vehicleId:null,vehicle:null,garageTrailerId:repeatTrailer,trailer:{brand:'Тонар',model:'9746'}};
  const cases=[
+  {name:'history failed page returns to prior page 390',path:'',order:vehicleOrder,historyRecovery:true},
+  {name:'history failed page returns to prior page 1440',path:'',order:vehicleOrder,historyRecovery:true,width:1440},
   {name:'vehicle history repeat',path:'/'+repeatVehicle,order:vehicleOrder,suffix:'?vehicleId='+repeatVehicle,confirmed:true},
   {name:'trailer history repeat',path:'/trailer-'+repeatTrailer,order:trailerOrder,suffix:'?trailerId='+repeatTrailer,confirmed:true},
   {name:'unscoped history retains source vehicle',path:'',order:vehicleOrder,suffix:'?vehicleId='+repeatVehicle,confirmed:true},
@@ -468,9 +470,9 @@ try {
   {name:'analogue preserves asset and requires recheck',path:'/'+repeatVehicle,order:vehicleOrder,suffix:'?vehicleId='+repeatVehicle,analog:true,confirmed:false},
  ];
  for(const c of cases){
-  const ctx=await browser.newContext({viewport:{width:390,height:844},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce'});
+  const ctx=await browser.newContext({viewport:{width:c.width??390,height:c.width===1440?900:844},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce'});
   try{
-   const reads=[],writes=[],errors=[];const p=await ctx.newPage();p.on('pageerror',e=>errors.push(String(e)));
+   const reads=[],writes=[],errors=[],historyReads=[];const p=await ctx.newPage();p.on('pageerror',e=>errors.push(String(e)));
    await ctx.addInitScript(()=>{localStorage.setItem('traksos.cookie','1');localStorage.setItem('traksos.mode','client');localStorage.setItem('traksos.token','fixture-repeat');});
    await ctx.routeWebSocket('**/ws?*',()=>{});
    await ctx.route('**/*',async r=>{
@@ -484,7 +486,11 @@ try {
     if(path==='/api/vehicles')return json([{id:repeatVehicle,brand:'КамАЗ',model:'54901',year:2022}]);
     if(path==='/api/me/mini-trailers')return json({items:[{id:repeatTrailer,brand:'Тонар',model:'9746'},{id:archivedTrailer,archived_at:'2026-12-20',brand:'Архивный'}]});
     if(path==='/api/shop')return json({enabled:true,checkoutIdempotencyVersion:1,delivery:{pickup:true},categories:{light:'Свет'},products:[]});
-    if(path==='/api/shop/history')return json({items:[c.order],hasMore:false,page:0});
+    if(path==='/api/shop/history'){
+      const page=Number(url.searchParams.get('page'));historyReads.push(page);
+      if(c.historyRecovery&&page===1)return r.fulfill({status:503,json:{error:'Учебный 503'}});
+      return json({items:[c.order],hasMore:!!c.historyRecovery,page:0});
+    }
     if(path==='/api/shop/products/'+product.id+'/analogs')return json({enabled:true,items:[other],compatibilityConfirmed:false});
     if(path==='/api/shop/selection'){
       reads.push(url.searchParams.toString());
@@ -498,6 +504,18 @@ try {
    });
    await p.goto(origin+'/#/shop/history'+c.path);
    await p.getByText('Заказ №91', {exact:false}).waitFor();
+   if(c.historyRecovery){
+    await p.getByRole('button',{name:'Дальше',exact:true}).click();
+    await p.getByRole('button',{name:'Повторить загрузку истории',exact:true}).waitFor();
+    assert.equal(await p.getByText('Заказ №91',{exact:false}).count(),0);
+    assert.equal(await p.getByRole('button',{name:'Дальше',exact:true}).isEnabled(),false);
+    await p.getByRole('button',{name:'Назад',exact:true}).click();
+    await p.getByText('Заказ №91',{exact:false}).waitFor();
+    assert.equal(new URL(p.url()).hash,'#/shop/history');
+    assert.deepEqual(historyReads,[0,1,0]);assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
+    console.log('PASS history failed page returns to previous:',c.name);
+    continue;
+   }
    if(c.blocked){
     await p.getByText('Техника исходного заказа не подтверждена.',{exact:false}).waitFor();
     assert.equal(await p.getByRole('button',{name:'Повторить',exact:true}).count(),0,c.name);
