@@ -10,7 +10,9 @@ internal data class MiniConnection(
     val instructions: String,
     val requestId: String? = null,
     val responseId: String? = null,
-    val mid: Int? = null
+    val mid: Int? = null,
+    val comparison: String? = null,
+    val recordedId: String? = null
 ) {
     val lines get() = listOf(method, address, check, instructions)
 }
@@ -123,6 +125,6 @@ internal object MiniProfileConnections {
         }
         val how = if (v.opening.isEmpty()) guide else
             "В записи CDP+ · CAN 6/14, завершение *607. Сверить разъём, скорость и ID блока. Совпадение открытия не определяет модель."
-        return MiniConnection(method, address, check, how, tx, rx)
+        return MiniConnection(method, address, check, how, tx, rx, comparison = comparison, recordedId = marker)
     }
 }

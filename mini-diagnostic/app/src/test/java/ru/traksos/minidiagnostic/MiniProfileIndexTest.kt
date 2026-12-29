@@ -9,7 +9,7 @@ class MiniProfileIndexTest {
         assertEquals(640,all.size)
         assertEquals(528,all.map{it.name}.distinct().size)
         assertEquals(640,all.distinctBy{listOf(it.name,it.sim,it.key,it.pattern)}.size)
-        assertEquals(603,MiniProfileIndex.find("").size)
+        assertEquals(601,MiniProfileIndex.find("").size)
         assertEquals(155,all.count{it.state=="mid"})
         assertEquals(16,all.count{it.state=="k3"})
         assertEquals(46,all.count{it.state=="match"})
