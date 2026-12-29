@@ -1297,9 +1297,13 @@ def capture_driver(output,stem,*,check_back):
     tap("Scania",exact=True)
     screen("series","Scania · модель","Поиск модели","G-серия",extra=("R 300","R 710"))
     tap("G-серия",exact=True)
-    screen("year","G-серия · год выпуска","2016",extra=("2023","Годы выбора · профиль"))
+    wait_for("G-серия · год выпуска","2023")
+    reveal("2016",exact=True)
+    screen("year","G-серия · год выпуска","2016",actions=("2016",),extra=("Годы выбора · профиль",))
     tap("2011",exact=True)
-    # Identical reading paths do not add a horsepower/engine selection.
+    # Separate service lead and original Scania reader require an explicit choice.
+    wait_for("Выберите исполнение","кабель Scania")
+    tap("G",exact=True)
     title="Scania · G · 2011"
     connect="Подключить адаптер"
     wait_for(SEARCH_MODES[0],title)
@@ -1307,6 +1311,7 @@ def capture_driver(output,stem,*,check_back):
     screen("review",SEARCH_MODES[0],title,connect,actions=(connect,),
            extra=("Выберите исполнение","Поиск точного варианта","Читать машину","Разрешить Bluetooth"))
     if check_back:
+        back();wait_for("Выберите исполнение")
         back();wait_for("G-серия · год выпуска")
         back();wait_for("Scania · модель")
         back();wait_for("Выберите марку")

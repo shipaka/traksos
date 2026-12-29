@@ -12,7 +12,15 @@ internal object MiniServiceNetwork {
     private data class Group(val make:String,val models:Set<String>,val years:IntRange,val note:String)
     private fun group(make:String,models:String,years:IntRange,note:String)=
         Group(make,models.split('|').toSet(),years,note)
+    // Jaltest Application List 12.2 pp.67–69, https://testere-auto.ro/documente/jaltest-link.pdf#page=68
+    // Only 5308 and 65228 explicitly identify J1939. Other entries establish EDC only.
     private val groups=listOf(
+        group("КамАЗ","5308",2007..2026,
+            "Только Cummins ISBe4 с сервисной J1939. Для ISBe4 также встречается J1708, его этим кабелем не проверяем."),
+        group("КамАЗ","65228",2007..2026,
+            "Только EDC Cummins с сервисной J1939. Подтвердите исполнение двигателя и кабеля."),
+        group("КамАЗ","4308|43253|44108|53228|53229|54115|6460|65225|65226",2007..2026,
+            "Кандидат по EDC Cummins. Протокол модели не установлен. Продолжайте только если схема именно этого ЭБУ подтверждает сервисную J1939. Для J1708 или K-line отмените чтение."),
         group("КамАЗ","43114|43118|4326|53215|5350|53605|5460|55111|65111|65115|65116|65117|6520|6522|6540",2007..2013,
             "Только двигатель 740 Евро-3, Bosch MS 6.1 с J1939. Вариант KWP не подходит."),
         group("MAN","TGX|TGS|TGL|TGM",2012..2026,

@@ -20,6 +20,17 @@ class MiniServiceNetworkTest {
             assertEquals(requireNotNull(MiniSelectedSae.offer(known)),MiniServiceNetwork.guided(known))
         }
     }
+    @Test fun cumminsRequiresIndependentLineSelection(){
+        for(model in "5308 65228 4308 43253 44108 53228 53229 54115 6460 65225 65226".split(" ")){
+            assertTrue(model in KamazModelReference.choices)
+            val v=truck("КамАЗ",model,2012)
+            val offer=requireNotNull(MiniServiceNetwork.offer(v))
+            assertTrue(offer.note.contains("Cummins"))
+            assertTrue(offer.automaticRoutes().isEmpty())
+            assertFalse(offer.allows(offer.routes,true,true))
+            assertNull(MiniServiceNetwork.offer(v.forSystem(TruckSystem.BRAKES)))
+        }
+    }
     @Test fun countReachableChoicesOnly(){
         val seen=sortedMapOf<String,MutableSet<String>>()
         for((make,groups) in miniDriverIndex)for(group in groups)for(plans in group.plans.values)for(plan in plans){
