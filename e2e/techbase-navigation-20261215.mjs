@@ -69,6 +69,29 @@ try{
    await p.goto(base+'/#/techbase/master',{waitUntil:'domcontentloaded'});
    const tree=p.getByRole('region',{name:'Марка или производитель'});
    await tree.waitFor();
+   // Returning from an exact separate card must preserve the explicitly
+   // chosen unfiltered list (the default master view is the tree).
+   await p.getByRole('button',{name:'Показать список результатов',exact:true}).click();
+   const restoreTree=p.getByRole('button',{name:'Открыть каталог по разделам',exact:true});
+   await restoreTree.waitFor();
+   await tree.waitFor({state:'hidden'});
+   const originalLink=p.locator('a[data-list-material="isuzu-n-4hk1-nox-v1403"]');
+   const originalGroup=originalLink.locator('xpath=ancestor::details[1]');
+   if(await originalGroup.getAttribute('open')===null)
+    await originalGroup.locator(':scope > summary').press('Enter');
+   await originalLink.press('Enter');
+   await p.waitForURL(u=>u.hash==='#/techbase/master/material/isuzu-n-4hk1-nox-v1403/r1');
+   await p.getByRole('heading',{name:heading,exact:true}).waitFor();
+   await p.goBack();
+   await p.waitForURL(u=>u.hash==='#/techbase/master');
+   await restoreTree.waitFor();
+   await tree.waitFor({state:'hidden'});
+   await originalLink.waitFor();
+   assert.ok(await originalGroup.evaluate(el=>el.open),'the returned list must reveal the original section');
+   await p.waitForFunction(el=>document.activeElement===el,await originalLink.elementHandle());
+   await restoreTree.click();
+   await tree.waitFor();
+   console.log(`PASS ${w}×${h}: unfiltered list and original card focus restored; tree still selectable`);
    // An explicit choice of structure must not hide an active global search.
    const structure=p.getByRole('button',{name:'Структура техники',exact:true});
    const collapse=p.getByRole('button',{name:'Свернуть структуру техники',exact:true});

@@ -220,7 +220,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
     setMake(filters?.make??''); setModel(filters?.model??''); setYear(filters?.year??'');
     setSystem(resume?.system??''); setDocumentType(resume?.documentType??'');
     setKind(filters?.kind??(initialVehicleId?'truck':'all')); setQuery(resume?.query??''); setView('materials');
-    setMaterialRecovery(null);setPreferResults(false);setScopedTreeKey(resume?.scopedKey??null);materialFocus.current=null;
+    setMaterialRecovery(null);setPreferResults(!!resume?.listId);setScopedTreeKey(resume?.scopedKey??null);materialFocus.current=null;
     if(!resume){returnToReader.current=undefined;returnToList.current=undefined;returnToFolder.current=undefined;setFolderOpen(false);}
   }, [transferSession,initialVehicleId,incoming,returning,audience]);
   useEffect(() => {
