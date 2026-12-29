@@ -291,6 +291,7 @@ internal object MiniLocalCodes {
                 example
             ).joinToString("\n")
         }
+        MiniProtocolLabels.manual(q.value)?.let{return it}
         val mercedes=Regex("""(?:MERCEDES(?:-BENZ)?\s+)?(WS|MR|BS|FR|GS|INS|GM|FM|HM|ZHE|ZDS|MSF)\s+([0-9A-F]{4})""").matchEntire(q.value.trim().uppercase())
         if(mercedes!=null){
             val (block,code)=mercedes.destructured
