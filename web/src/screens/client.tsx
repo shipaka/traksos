@@ -1928,6 +1928,7 @@ function GarageForAccount({focusVehicleId,userId}:{
         <h1>Мой гараж</h1>
         <div className="sub">Машина сохраняется один раз и выбирается одним нажатием во всех заявках.</div>
       </div>
+      {list.loading&&list.data!==null&&<p className="note" role="status">Сверяем список машин с сервером. Пока показаны данные последней успешной загрузки.</p>}
       {unavailableTruck&&<section className="card stack" role="status">
         <b ref={unavailableTitle} tabIndex={-1}>Машина по этой ссылке недоступна</b>
         <span className="note">Она не найдена в вашем гараже. Можно вернуться к списку и выбрать другую.</span>
@@ -2004,7 +2005,6 @@ function GarageForAccount({focusVehicleId,userId}:{
         const collapsible=trucks.length>1||unavailableTruck;
         const expanded=!collapsible||expandedVehicleId===v.id;
         return <div key={v.id} id={`garage-vehicle-${v.id}`} className="card">
-          {list.loading&&expanded&&<p className="note" role="status">Сверяем актуальный список машин…</p>}
           {collapsible && <button type="button" className="linkrow" aria-expanded={expanded}
             onClick={e=>{if(detailsExitGuard.current?.()===false)return;setExpandedVehicleId(expanded?null:v.id);driverAssignment.toggleVehicleDetails(v.id,expanded,e.currentTarget);}}>
             <span><b>{v.brand} {v.model ?? ''}{v.year ? `, ${v.year}` : ''}</b><small>{v.plate || 'без номера'}{v.trailer_plate ? ` · Прицеп ${v.trailer_plate}` : ''} · Машина {trucks.findIndex(t=>t.id===v.id)+1} в списке</small></span>
