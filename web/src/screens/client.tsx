@@ -8,7 +8,7 @@ import {useGarageDriverAssignment} from './garageDriverAssignment20261213.tsx';
 import { GarageTrailers } from './garageTrailers.tsx';
 import { vehiclePlateSearchKey } from './vehiclePlateSearch.ts';
 import { DiagnosticTimelineContent,type DiagnosticTimelineItem } from './miniTimeline.tsx';
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type MouseEvent } from 'react';
 import { ApiError, get, getToken, getSessionEpoch, post, postOrder, put, patch, del, rub, fmtTime, fmtPhone } from '../api.ts';
 import {profileFields,profilePatch,profileConflicts,readProfileFields,remainingProfileDraft} from '../profileRecovery.ts';
 import { SERVICES, SYMPTOMS, TIERS, STATUS, CONSULT_CONF, ON_SITE } from '../dict.ts';
@@ -261,13 +261,28 @@ function ClientHomeForAccount() {
 }
 
 /** Direction-first SOS workflow is the single active customer help entry point. */
+type Direction = 'master' | 'tow' | 'service';
+let sosDirectionVisit=0;
+type SosDirectionReturn={marker:number;epoch:number;direction:Direction};
+let sosDirectionReturn:SosDirectionReturn|null=null;
+function restoreSosDirection(saved:SosDirectionReturn|null,marker:unknown,epoch:number):Direction|null {
+  return saved&&saved.marker===marker&&saved.epoch===epoch&&['master','tow','service'].includes(saved.direction)?saved.direction:null;
+}
 export function Sos() {
   const {me}=useMe();
   return <SosForAccount key={me?.id??'guest'} userId={me?.id}/>;
 }
 function SosForAccount({userId}:{userId?:string}) {
-  type Direction = 'master' | 'tow' | 'service';
-  const [direction, setDirection] = useState<Direction|null>(null);
+  const [direction, setDirection] = useState<Direction|null>(()=>restoreSosDirection(sosDirectionReturn,history.state?.sosDirectionReturn,getSessionEpoch()));
+  // Only keep the selected direction in document memory for this history entry.
+  function rememberDirection(e:MouseEvent<HTMLAnchorElement>){
+    if(!direction||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.defaultPrevented)return;
+    const marker=++sosDirectionVisit;
+    try{
+      history.replaceState({...history.state,sosDirectionReturn:marker},'');
+      sosDirectionReturn={marker,epoch:getSessionEpoch(),direction};
+    }catch{/* Navigation still works without history state. */}
+  }
   const selectedHeading=useRef<HTMLHeadingElement>(null);
   const directionButtons=useRef<Partial<Record<Direction,HTMLButtonElement|null>>>({});
   const returnTo=useRef<Direction|null>(null);
@@ -322,13 +337,16 @@ function SosForAccount({userId}:{userId?:string}) {
           <div className="client-sos-selected-header">
             <div><span className="label">ВЫБРАНО НАПРАВЛЕНИЕ</span><h2 ref={selectedHeading} tabIndex={-1}>{chosen?.name}</h2></div>
             <button type="button" className="chip" aria-label="Изменить направление помощи"
-              onClick={() => {returnTo.current=direction; setDirection(null);}}>Изменить</button>
+              onClick={() => {
+                if(sosDirectionReturn?.marker===history.state?.sosDirectionReturn)sosDirectionReturn=null;
+                returnTo.current=direction; setDirection(null);
+              }}>Изменить</button>
           </div>
           {direction === 'master' ? <>
             <p className="note">Выберите специализацию. Описание поломки можно будет уточнить своими словами.</p>
             <div className="client-sos-specialties">
               {specialties.map((item) => (
-                <a key={item.href} href={item.href} className="client-sos-specialty">
+                <a key={item.href} href={item.href} className="client-sos-specialty" onClick={rememberDirection}>
                   <span className="client-sos-specialty-icon" aria-hidden="true">{item.icon}</span>
                   <span><b>{item.name}</b><small>{item.note}</small></span>
                   <span aria-hidden="true">↗</span>
@@ -337,10 +355,10 @@ function SosForAccount({userId}:{userId?:string}) {
             </div>
           </> : direction === 'tow' ? <>
             <p className="note">Для эвакуации укажете тип машины или сцепки, откуда и куда её везти.</p>
-            <a className="btn" href="#/new/tow?urgent=1">Оформить вызов эвакуатора →</a>
+            <a className="btn" href="#/new/tow?urgent=1" onClick={rememberDirection}>Оформить вызов эвакуатора →</a>
           </> : <>
             <p className="note">В каталоге грузовых СТО выберите подходящий сервис и отправьте запрос на запись.</p>
-            <a className="btn" href="#/services">Выбрать СТО →</a>
+            <a className="btn" href="#/services" onClick={rememberDirection}>Выбрать СТО →</a>
           </>}
         </section>
       )}
