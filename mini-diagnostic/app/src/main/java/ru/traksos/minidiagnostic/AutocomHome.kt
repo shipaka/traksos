@@ -979,6 +979,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var genericSnapshots by remember { mutableStateOf(emptyList<J1939SnapshotPreview>()) }
     var genericBatches by remember { mutableStateOf(emptyList<J1939LiveBatch>()) }
     var genericSessionId by remember { mutableLongStateOf(0L) }
+    var oemEvidenceOpen by remember { mutableStateOf(false) }
     var kwpVehicleSearchOpen by remember { mutableStateOf(false) }
     var confirmedRoutes by remember { mutableStateOf(emptyList<CdpJ1939Route>()) }
     var includeStoredPilot by remember { mutableStateOf(false) }
@@ -1914,6 +1915,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         confirmButton = { TextButton(onClick = { identityConfirm = false; runProbe("identity") }) { Text("Подтверждаю, определить") } },
         dismissButton = { TextButton(onClick = { identityConfirm = false }) { Text("Отмена") } }
     )
+    if (oemEvidenceOpen) MiniOemEvidenceDialog { oemEvidenceOpen = false }
     if (kwpVehicleSearchOpen) KwpVehicleSearchDialog { kwpVehicleSearchOpen=false }
     if (phoneCatalogOpen) PhoneDtcCatalog { phoneCatalogOpen=false }
     // A user click is consumed synchronously, never replayed on resume,
@@ -2634,6 +2636,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }
             OutlinedButton(onClick = { listenConfirm = true },
                 enabled = selected != null && settingsEnabled && allowed(), modifier = Modifier.fillMaxWidth()) { Text("Пассивный приём на стенде") }
+            OutlinedButton(onClick = { oemEvidenceOpen = true }, enabled = settingsEnabled, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Протоколы и адреса · поиск и разбор ответа") }
             OutlinedButton(onClick = { kwpVehicleSearchOpen=true }, enabled=settingsEnabled, modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("K-Line · подбор автомобиля и контактов")}
             OutlinedButton(onClick = { benchOpen = true }, enabled = settingsEnabled, modifier = Modifier.fillMaxWidth().heightIn(min=48.dp)) { Text("Разбор записанного обмена Autocom") }
             OutlinedButton(onClick={reconnect=MiniReconnectPolicy();usbProbeOpen=true},enabled=!busy&&!sppOpened&&!journalExporting&&!parameterRecording&&ownedLink.phase !in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED),modifier=Modifier.fillMaxWidth()){Text("Autocom · USB OTG (стенд)")}
