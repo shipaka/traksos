@@ -262,9 +262,15 @@ internal object MiniLocalCodes {
             if(system==null || system==TruckSystem.BRAKES){
                 MiniAbsE.find(spn,fmi)?.let{add("WABCO ABS E (MM0112) · "+it)}
                 MiniWabcoMbsp.find(spn,fmi)?.let{add(MiniWabcoMbsp.scope+" · "+it)}
+                MiniBendix80.find(spn,fmi)?.let{add(MiniBendix80.title+" · "+it)}
                 bendix(spn,fmi)?.let{add("Bendix EC-60 Advanced (SD-13-4869) · "+it)}
             }
+            addAll(MiniAllisonCummins.variants(spn,fmi,system))
             if(system==null || system==TruckSystem.ENGINE){
+                MiniWise15.find(spn,fmi)?.let{add(MiniWise15.title+" · "+it)}
+                MiniShacmanEdc17.find(spn,fmi)?.let{add(MiniShacmanEdc17.title+" · "+it)}
+                MiniCumminsB101.variant(spn,fmi)?.let{add(it)}
+                MiniMaxxForce7.pair(spn,fmi)?.let{add(MiniMaxxForce7.scope+" · DTC "+it.code+" · "+it.label)}
                 MiniMaxxForce2010.find(spn,fmi)?.let{add(MiniMaxxForce2010.scope+" · "+it)}
             }
         }
@@ -285,6 +291,30 @@ internal object MiniLocalCodes {
                 example
             ).joinToString("\n")
         }
+        MiniProtocolLabels.manual(q.value)?.let{return it}
+        val mercedes=Regex("""(?:MERCEDES(?:-BENZ)?\s+)?(WS|MR|BS|FR|GS|INS|GM|FM|HM|ZHE|ZDS|MSF)\s+([0-9A-F]{4})""").matchEntire(q.value.trim().uppercase())
+        if(mercedes!=null){
+            val (block,code)=mercedes.destructured
+            if(block=="WS")return MiniWsReference.text(code) ?: TruckBulletinCatalog.lookup(BulletinFamily.MB_LEGACY_WS,code)?.let{"WS · старый формат · "+it.description}
+            val key=when(block){
+                "FM"->"ECU_3D"
+                "HM"->"ECU_91"
+                "ZHE"->"ECU_9D"
+                "ZDS"->"ECU_32"
+                "MSF"->"ECU_97"
+                else->block
+            }
+            return AddressedFaultProfile.entries.singleOrNull{it.name==key}?.actrosText("Код "+code)
+                ?.let{"Mercedes-Benz Actros MP3 · $block $code · сверьте исполнение блока\n"+it}
+        }
+        MiniAllisonCummins.manual(q.value)?.let{return it}
+        listOfNotNull(MiniIsuzu4HK1.manual(q.value),MiniIsuzuFgCodes.manual(q.value))
+            .takeIf{it.isNotEmpty()}?.let{return it.joinToString("\n")}
+        MiniBendix80.manual(q.value)?.let{return it}
+        val engines=listOfNotNull(MiniShacmanEdc17.manual(q.value),MiniWise15.manual(q.value))
+        if(engines.isNotEmpty())return engines.joinToString("\n")
+        MiniCumminsB101.manual(q.value)?.let{return it}
+        MiniMaxxForce7.manual(q.value)?.let{return it}
         MiniEatonShift.byCode(q.value)?.let{return it}
         MiniEndurant.byCode(q.value)?.let{return it}
         val match=Regex("""(?:SCANIA\s+)?(EMS|COO|ICL|BMS|CUV|ECAS|ACC)\s+([0-9]{1,5})""")

@@ -291,7 +291,15 @@ export function registerMiniSubscriptions(r:Router,db:Db){
   }));
   r.get('/api/mini/subscription',false,async(c:Ctx)=>{
     requireEnabled();
-    return db.tx(async(q)=>metadata(await credential(q,c)));
+    return db.tx(async(q)=>{
+      const sub=await credential(q,c);
+      const info=metadata(sub);
+      if(c.query.get('capabilities')!=='diagnostics')return info;
+      // The subscription belongs to a verified, locked account. Do not send its role list.
+      const user=await q.one<{roles:string[]}>("select roles from users where id::text=$1 and status='active' and deleted_at is null",[sub.owner_id]);
+      const manualDiagnostics=active(sub) && Array.isArray(user?.roles) && user?.roles.includes('master')===true;
+      return {...info,manualDiagnostics};
+    });
   });
   r.post('/api/mini/private-reports',false,async(c:Ctx)=>{
     requireEnabled();

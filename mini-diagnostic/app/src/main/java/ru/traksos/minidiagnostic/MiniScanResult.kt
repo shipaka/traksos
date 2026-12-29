@@ -5,7 +5,9 @@ data class MiniScanBlock(
     val refused:Boolean=false, val linkOnly:Boolean=false, val responded:Boolean=complete || codes.isNotEmpty(),
     val networkSystem:TruckSystem?=null, val faultSpns:Set<Int> = emptySet(),
     val activeResult:String?=null, val storedResult:String?=null, val readNote:String?=null,
-    val oemReference:String?=null
+    val oemReference:String?=null,
+    val ecuIdentity:String?=null,
+    val obdDescriptions:Map<String,String> = emptyMap()
 ) {
     val summary get()=when {
         refused -> "Отказ в чтении"
@@ -35,6 +37,7 @@ internal val AddressedFaultProfile.screenName get()=when(this){
     AddressedFaultProfile.GM -> "Основной модуль"
     AddressedFaultProfile.FM -> "Передний модуль"
     AddressedFaultProfile.EAPU -> "Подготовка сжатого воздуха"
+    else -> label
 }
 
 // Allison 6th Generation Controls Datalink Communications, 2022-04-14,

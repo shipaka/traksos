@@ -231,12 +231,17 @@ private fun miniDriverScania(scope:String,code:String):Pair<String,String>? {
 internal fun miniDriverFault(row:MiniScanBlock,index:Int,demo:Boolean=false):MiniDriverFault?{
     val raw=row.codes.getOrNull(index) ?: return null
     val scope=row.scopedReference()
-    val shown=miniOemCodeDisplay(raw,scope)
+    val actros=if(!demo && row.networkSystem==null && row.oemReference==null)
+        AddressedFaultProfile.entries.singleOrNull{it.name==row.id && it.screenName==row.title} else null
+    val mb=actros?.actrosText(raw)
+    val shown=if(mb==null)miniOemCodeDisplay(raw,scope) else raw.substringBefore('\n')+"\n"+mb+raw.removePrefix(raw.substringBefore('\n'))
     val heading=raw.substringBefore('\n')
     val ambiguous=MiniScaniaFaultReference.ambiguous(scope,raw)
     val number=Regex("Код ([0-9]{1,5})").matchEntire(heading)?.groupValues?.get(1)
     val matched=if(scope!=null && number!=null && shown!=raw &&
-        !shown.lines().contains("Расшифровка отсутствует"))miniDriverScania(scope,number) else null
+        !shown.lines().contains("Расшифровка отсутствует"))miniDriverScania(scope,number)
+            ?: scaniaCatalogDescription(scope,number)?.let{it to "Сверьте номер блока и версию ПО с источником в подробностях."}
+        else null
     val network=if(row.networkSystem!=null && row.activeResult!=null)
         Regex("""(Активная|Сохранённая) · SPN (\d{1,6}|не определён) / FMI (\d{1,2})""").matchEntire(heading) else null
     val sae=network?.groupValues?.let{v->
@@ -248,11 +253,31 @@ internal fun miniDriverFault(row:MiniScanBlock,index:Int,demo:Boolean=false):Min
             MiniLocalCodes.variants(spn,fmi,row.networkSystem) else null
         if(variants==null)generic else generic.copy(plain=generic.plain+"\n"+variants)
     }
+    val isuzu=if(!demo && row.networkSystem==null && row.oemReference==null)
+        MiniIsuzuFgCodes.fromBlock(row.title,heading) else null
+    val obdStatus=if(!demo && row.id=="OBD_ENGINE" && row.networkSystem==null && row.oemReference==null)
+        raw.substringAfter('\n',"").takeIf{it=="Сохранённая" || it=="Ожидает подтверждения"}
+        else null
+    val obd=if(obdStatus!=null)row.obdDescriptions[heading] ?: MiniCardLookup.obdSummary(heading) else null
+    val legacy=if(!demo && row.networkSystem==null && row.oemReference==null && (heading.startsWith("MID ") || heading.startsWith("PID ") || heading.startsWith("SID "))) MiniProtocolLabels.card(heading) else null
     val description=when{
+        legacy!=null -> legacy
+        obd!=null -> obd
         demo -> raw.lines().getOrNull(1) ?: "Учебная запись"
+        mb!=null -> mb
+        isuzu!=null -> isuzu
         matched!=null -> matched.first
         sae!=null -> listOf(sae.title,sae.meaning,sae.plain).distinct().joinToString("\n")
-        else -> "Для этого блока пока нет точной расшифровки."
+        obdStatus!=null && Regex("[PCBU][0-3][0-9A-F]{3}").matches(heading) -> {
+            val area=when(heading.first()){
+                'P' -> "Двигатель или трансмиссия"
+                'C' -> "Шасси"
+                'B' -> "Кузовное оборудование"
+                else -> "Связь между блоками"
+            }
+            "$area · точное значение $heading уточните по модели и версии ЭБУ."
+        }
+        else -> "Для этого блока пока нет точной расшифровки. Для сверки нужны номер ЭБУ и версия ПО."
     }
     val action=when{
         demo -> "Сохраните код и название блока. Расскажите мастеру, когда появилось предупреждение."
@@ -261,5 +286,15 @@ internal fun miniDriverFault(row:MiniScanBlock,index:Int,demo:Boolean=false):Min
         else -> "Сфотографируйте предупреждение на панели. Покажите мастеру код вместе с названием блока и попросите сверить версию блока."
     }
     return MiniDriverFault(row.id,index,sae?.code ?: heading,
-        sae?.status ?: "Активность неизвестна",description,action,matched!=null,ambiguous,shown)
+        sae?.status ?: obdStatus ?: "Активность неизвестна",description,action,matched!=null || mb!=null || isuzu!=null,ambiguous,shown)
+}
+
+private fun scaniaCatalogDescription(scope:String,code:String):String? {
+    val (family,prefix)=when(scope){
+        MiniScaniaFaultReference.cuv -> BulletinFamily.SCANIA_VIS_CUV_R13 to "VIS/CUV "
+        MiniScaniaFaultReference.ecas -> BulletinFamily.SCANIA_SMS_6_REF to "SMS "
+        MiniScaniaFaultReference.acc -> BulletinFamily.SCANIA_CCS_ACC_R11 to "CCS/ACC "
+        else -> return MiniScaniaFieldCandidates.find(scope,code)?.meaning
+    }
+    return TruckBulletinCatalog.lookup(family,prefix+code)?.description
 }

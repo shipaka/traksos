@@ -355,6 +355,44 @@ def record_focus(evidence,label,stage,tree=None):
         row={"field":READER_FIELDS[label],"stage":stage,"hierarchyAvailable":False}
     with (evidence/"reader-focus.jsonl").open("a",encoding="utf-8") as fp:
         fp.write(json.dumps(row,ensure_ascii=False)+"\n")
+    if stage=="before-tap" and tree is not None and owns_reader(tree):
+        return reader_viewport(tree)
+
+
+def reader_viewport(tree):
+    """Bounds of the single Mini form, independent of the list's scroll offset."""
+    ports=[n for n in tree.iter("node") if n.get("package")==PACKAGE
+           and n.get("resource-id")==READER_PORT_TAG and n.get("class")=="android.widget.ScrollView"]
+    return bounds(ports[0]) if len(ports)==1 else None
+
+
+def reader_resized_for_input(before,tree,label):
+    # On this fixed portrait emulator Android can keep the keyboard out of
+    # the accessibility dump. Compare the same form before/after editor focus.
+    now=reader_viewport(tree)
+    if not before or not now or now[0]!=before[0] or now[2]!=before[2]:
+        return False
+    editor=visible_editor_node(tree,label)
+    height=before[3]-before[1]
+    return (editor is not None and editor.get("focused")=="true" and
+            height>0 and 4*(before[3]-now[3])>=height)
+
+
+def restore_reader_after_edit(before,tree,label,ime_dump):
+    # A title can be present as clipped text while the IME is animating.
+    # Never leave the form with a second Back or tap an obscured control.
+    if ime_is_visible(tree,ime_dump) or reader_resized_for_input(before,tree,label):
+        back()
+    for attempt in range(5):
+        current,_=wait_for(READER)
+        port=reader_viewport(current)
+        if owns_reader(current) and not ime_is_visible(current) and (
+                not before or (port and port[0]==before[0] and port[2]==before[2]
+                               and port[3]>=before[3]-8)):
+            return
+        if attempt<4:
+            time.sleep(.4)
+    raise RuntimeError("Mini did not restore the full material reader after diagnostic input")
 
 
 def visible_editor_target(tree,label):
@@ -583,7 +621,7 @@ def model_focus_action(tree,make,pos):
 
 def field(text,label,evidence=None,*,from_make=None):
     pos=locate(label,reader_only=True,top_first=True,editable=True)
-    record_focus(evidence,label,"before-tap")
+    before_port=record_focus(evidence,label,"before-tap")
     if from_make is not None:
         if label!=MODEL_EDITOR:
             raise RuntimeError("Next-field focus is only valid for the model editor")
@@ -650,11 +688,7 @@ def field(text,label,evidence=None,*,from_make=None):
         ime_dump=adb("shell","dumpsys","input_method",timeout=8).decode(errors="replace")
     except subprocess.SubprocessError:
         ime_dump=""
-    if ime_is_visible(tree,ime_dump):
-        back()
-    tree,_=wait_for(READER)
-    if not owns_reader(tree):
-        raise RuntimeError("Mini left the material reader after diagnostic input")
+    restore_reader_after_edit(before_port,tree,label,ime_dump)
 
 
 def account(key,evidence):

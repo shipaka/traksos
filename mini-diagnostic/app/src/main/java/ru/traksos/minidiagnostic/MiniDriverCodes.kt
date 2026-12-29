@@ -61,7 +61,7 @@ internal fun MiniDriverAccordion(item:MiniBlockItem,vehicle:String,entries:List<
                                     entry.referenceOnly -> "Возможно · "+entry.description
                                     else -> entry.description
                                 }
-                                Text(brief,maxLines=2,overflow=TextOverflow.Ellipsis,style=MaterialTheme.typography.bodyMedium)
+                                Text(MiniCardLookup.brief(miniDriverRows(entry,vehicle,demo),brief,vehicle),maxLines=2,overflow=TextOverflow.Ellipsis,style=MaterialTheme.typography.bodyMedium)
                             }
                             if(!demo && (active || row.activeResult!=null))
                                 Text(entry.status,style=MaterialTheme.typography.labelMedium,color=scheme.onSurfaceVariant)
@@ -84,6 +84,7 @@ internal fun MiniDriverAccordion(item:MiniBlockItem,vehicle:String,entries:List<
                             else if(entry.referenceOnly)Text("Возможное значение. Версия блока не подтверждена.",
                                 style=MaterialTheme.typography.bodySmall,color=caution)
                             SelectionContainer{Text(entry.description,style=MaterialTheme.typography.bodyLarge)}
+                            MiniCardMatches(miniDriverRows(entry,vehicle,demo))
                             Text("Что делать",style=MaterialTheme.typography.titleSmall,fontWeight=FontWeight.Bold,color=scheme.primary)
                             Text(entry.action,style=MaterialTheme.typography.bodyLarge)
                             OutlinedButton(onClick={open(entry.index)},enabled=enabled,

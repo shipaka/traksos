@@ -53,6 +53,10 @@ class MiniIncompleteProfilesTest {
                 checked++
             }
             for(y in listOf(option.years.first-1,option.years.last+1)){
+                if(y !in TruckReadChoice.years){
+                    assertNull(MiniSelectedRead.truck(VehicleKind.TRUCK,make,option.label,y,null))
+                    continue
+                }
                 val wrongYear=select(option.label,y)
                 assertTrue(MiniReadModels.routes(wrongYear).isEmpty())
                 if(!option.nine){
@@ -63,6 +67,48 @@ class MiniIncompleteProfilesTest {
                 }
             }
         }
-        assertEquals(134,checked)
+        assertEquals(183,checked)
+    }
+
+    @Test fun t69ConfirmedRouteUsesExistingDmReader(){
+        val make=TruckCatalog.candidates.single{it.maker=="MAN"}
+        val variants=MiniIncompleteProfiles.variants.filter{it.make=="MAN" && it.base in setOf("TGA","TGM","TGL")}
+        assertEquals(3,variants.size)
+        for(option in variants){
+            val v=requireNotNull(MiniSelectedRead.truck(VehicleKind.TRUCK,make,option.label,2008,null))
+            val plan=requireNotNull(MiniDriverPlan.forTruck(v))
+            assertTrue("T69" in requireNotNull(MiniConnectionSourceNote.note(plan)))
+            val route=plan.steps(true).filterIsInstance<MiniDriverStep.Network>().single().route
+            val sent=mutableListOf<String>()
+            val result=CdpJ1939ReferenceSession.run({frame,_->
+                val cmd=frame.decodeToString().trim()
+                sent.add(cmd)
+                when(cmd){
+                    "*607" -> "1"
+                    "*65B_6E_250" -> "2"
+                    "*608V00_FE_CA","*608V00_FE_CB" -> "00 00 FF 00 00 00 00"
+                    else -> error(cmd)
+                }
+            },activeDm1Only=true,route=route,includeStored=true)
+            assertEquals(listOf("*607","*65B_6E_250","*608V00_FE_CA","*608V00_FE_CB","*607"),sent)
+            assertTrue(result.failure==null && result.closeConfirmed)
+        }
+    }
+
+    @Test fun manX200CannotSelectAnOemProfileOrAnotherSpeed(){
+        val truck=TruckCatalog.candidates.single{it.maker=="MAN"}
+        val variants=MiniIncompleteProfiles.variants.filter{it.make=="MAN"}
+        assertEquals(setOf("TGX","TGS","TGA","TGM","TGL"),variants.map{it.base}.toSet())
+        for(option in variants)for(year in option.years){
+            val v=requireNotNull(MiniSelectedRead.truck(VehicleKind.TRUCK,truck,option.label,year,null))
+            val offer=requireNotNull(MiniSelectedSae.offer(v))
+            assertTrue(v.addressedProfiles().isEmpty())
+            assertFalse(offer.allows(listOf(CdpJ1939Route.CAN_6_14_500),true,false))
+            assertTrue("SELECTED_SAE_MAN_X200_J1939_614_250" in offer.events(offer.routes,true,false))
+            assertTrue(MiniReadBranch.OEM.resolve(v,null,offer.routes,null,false) is MiniAutoRead.Blocked)
+            assertTrue(MiniReadBranch.NETWORK.resolve(v,null,offer.routes,null,false) is MiniAutoRead.Network)
+            assertNull(MiniIncompleteProfiles.years("MAN",option.label.replace("16","12")))
+            assertNull(MiniIncompleteProfiles.years("Volvo",option.label))
+        }
     }
 }

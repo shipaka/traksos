@@ -25,6 +25,8 @@ import androidx.compose.ui.unit.dp
 internal fun MiniExpandedFaultCard(help:MiniFaultHelp,contextLine:String?=null,
     extra:@Composable ()->Unit={},image:@Composable ()->Unit={},repair:MiniRepairReference?=null,
     materials:List<MiniRepairMaterial> = emptyList(),downloadedKey:MiniRepairKey?=null){
+    val lookupCode=help.legacyMid?.let{"MID "+it+" "+help.code.replace(" / FMI "," FMI ")} ?: help.code
+    val matches=miniCardRows(lookupCode)
     var expanded by rememberSaveable(help.code,contextLine){mutableStateOf(false)}
     val context=LocalContext.current
     var copyNotice by remember(help.code,contextLine,expanded){mutableStateOf("")}
@@ -34,7 +36,7 @@ internal fun MiniExpandedFaultCard(help:MiniFaultHelp,contextLine:String?=null,
                 Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)){
                     Text(help.code,color=MaterialTheme.colorScheme.primary,fontWeight=FontWeight.Bold,
                         style=MaterialTheme.typography.labelLarge)
-                    Text(help.title,fontWeight=FontWeight.Bold,style=MaterialTheme.typography.titleMedium)
+                    Text(MiniCardLookup.brief(matches,help.title,""),fontWeight=FontWeight.Bold,style=MaterialTheme.typography.titleMedium)
                 }
                 Text("›",color=MaterialTheme.colorScheme.primary,style=MaterialTheme.typography.headlineSmall)
             }
@@ -76,6 +78,7 @@ internal fun MiniExpandedFaultCard(help:MiniFaultHelp,contextLine:String?=null,
                         MiniFaultSection("Расшифровка"){
                             Text(help.meaning)
                             Text(help.plain,style=MaterialTheme.typography.bodyMedium)
+                            MiniCardMatches(matches)
                         }
                         MiniFaultSection("Рекомендации и безопасность"){
                             Text(help.next)
