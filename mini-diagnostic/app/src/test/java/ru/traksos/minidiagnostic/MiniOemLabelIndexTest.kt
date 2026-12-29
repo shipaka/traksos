@@ -3,11 +3,11 @@ package ru.traksos.minidiagnostic
 import org.junit.Assert.*
 import org.junit.Test
 
-class MiniOemCoverageTest {
-    private fun find(q: String) = MiniOemCoverage.find(q)
+class MiniOemLabelIndexTest {
+    private fun find(q: String) = MiniOemLabelIndex.find(q)
 
     @Test fun exactLabelsAndNoTransmission() {
-        val notes = MiniOemCoverage.rows
+        val notes = MiniOemLabelIndex.rows
         assertEquals(404, notes.distinct().size)
         val numbers = notes.mapNotNull { it.number }
         assertEquals(97, numbers.size)

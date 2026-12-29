@@ -22,7 +22,7 @@ internal fun MiniProfileBrowser(initial: String, close: () -> Unit) {
         if (paired) exchange?.legacy else MiniProfileLegacyRead.cdp(query) ?: MiniProfileLegacyRead.read(query)
     }
     val notes = remember(query,filter) {
-        if (filter != null) emptyList() else MiniOemCoverage.find(exchange?.part ?: query)
+        if (filter != null) emptyList() else MiniOemLabelIndex.find(exchange?.part ?: query)
     }
     val lookup = remember(query) { MiniProfileLegacyRead.code(query) }
     val canInput = query.trim().startsWith("CAN:", true)
@@ -39,7 +39,7 @@ internal fun MiniProfileBrowser(initial: String, close: () -> Unit) {
             }
             if ("*194" in query && legacy == null)
                 Text("Для строки CDP+ укажите MID из того же сеанса перед *194. Числа после *194 десятичные.", style = MaterialTheme.typography.bodySmall)
-            if (query.isBlank()) Text("Примеры · 4460046120, FAW J6P, Рено MID 136 PSID 21. Для пары введите UDS:, KWP: или J1587: и разделите запрос и ответ знаком >.", style = MaterialTheme.typography.bodySmall)
+            if (query.isBlank()) Text("Примеры · 4460046120, FAW J6P, Рено MID 136 PSID 21. Для пары введите UDS:, PGR:, KWP: или J1587: и разделите запрос и ответ знаком >.", style = MaterialTheme.typography.bodySmall)
             if (canInput && report == null) {
                 Text("Пример · CAN: 500 18DA10F2 18DAF210. После адресов можно добавить собранный ответ без заголовков ISO-TP и заполнения.",
                     style = MaterialTheme.typography.bodySmall)
@@ -70,9 +70,10 @@ internal fun MiniProfileBrowser(initial: String, close: () -> Unit) {
                 if (paired) item {
                     SelectionContainer {
                         Text(if (exchange != null) exchange.text + "\n" +
-                            (if (results.isEmpty()) "Профиля по адресу в этой выборке нет."
+                            (if (results.isEmpty()) "Отдельной карточки по адресу в этой выборке нет."
                              else "Профили по адресу требуют сверки с номером блока.")
                         else when (query.substringBefore(':').trim().uppercase()) {
+                            "PGR" -> "Нужны адрес и полные данные Scania из одного обмена. Пример · PGR: 250 18DA30FA 17FFFF > 18DAFA30 5700"
                             "UDS" -> "Пара не распознана. Пример · UDS: 500 7E0 190208 > 7E8 5902AF12345608. Нужны две полные посылки без заголовков ISO-TP."
                             "J1587" -> "Проверьте MID, PID и суммы. Пример · J1587: AC80C2888A > 88C200B6"
                             else -> "Проверьте адреса, длину, сервис и суммы. Пример · KWP: 8310F017FFFF98 > 82F0105700D9"

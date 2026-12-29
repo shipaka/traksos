@@ -93,4 +93,23 @@ class MiniProfileExchangeTest {
         reject(q+"80C200BE",q+"88C200B7",q+"88EA02414209","J1587: AC80F38859 > "+r,
             q+"88 C2 0 0B6",q+r+" + "+r)
     }
+
+    @Test fun recordedPgrRowsAreIndependentOfCatalogueCoverage() {
+        for (addr in listOf("00","0B","17","2F","30","1E","27","19")) {
+            val p = "PGR: 250 18DA${addr}FA 17FFFF > 18DAFA$addr "
+            assertEquals(Kind.TABLE,read(p+"5700").kind)
+            assertTrue("4106" in read(p+"5701100A"+"00".repeat(8)).text)
+            assertEquals(Kind.PENDING,read(p+"7F1778").kind)
+            reject(p+"5701100A",p+"5701"+"00".repeat(10),p+"570000",
+                p+"5800",p+"7F1A78",p.replace("250","500")+"5700",p.replace("FA ","F1 ")+"5700")
+        }
+        val acc = ByteArray(117)
+        " ACC ACC1".toByteArray().copyInto(acc,92)
+        acc[101]=0x10
+        val data=acc.joinToString("") { (it.toInt() and 255).toString(16).padStart(2,'0') }
+        val id="PGR: 250 18DA19FA 1A80 > 18DAFA19 5A80"
+        assertTrue("ACC1" in read(id+data).text)
+        reject(id+data.dropLast(2),id+data+"00",id+data.replace("3110","3130"),
+            id.replace("19","30")+data,"PGR: 250 18DA03FA 17FFFF > 18DAFA03 5700")
+    }
 }

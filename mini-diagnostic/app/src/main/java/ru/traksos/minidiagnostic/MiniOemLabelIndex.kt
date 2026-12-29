@@ -1,7 +1,7 @@
 package ru.traksos.minidiagnostic
 
 /** Searchable applicability and field observations. Never instantiate a transport from these rows. */
-internal object MiniOemCoverage {
+internal object MiniOemLabelIndex {
     data class Note(val scope: String, val system: String, val identifier: String,
                     val detail: String, val source: String) {
         val number = identifier.takeIf { it.length in 9..10 && it.all(Char::isDigit) }

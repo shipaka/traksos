@@ -31,7 +31,7 @@ internal object MiniProfileExchange {
     }
     fun tagged(s: String): Boolean {
         val tag = s.substringBefore(':').trim().uppercase()
-        return ':' in s && (tag == "UDS" || ('>' in s && tag in setOf("KWP", "J1587")))
+        return ':' in s && (tag in setOf("UDS","PGR") || ('>' in s && tag in setOf("KWP", "J1587")))
     }
     fun read(s: String): Result? {
         if (s.length > 800 || !tagged(s)) return null
@@ -42,6 +42,7 @@ internal object MiniProfileExchange {
             "KWP" -> kwp(octets(q) ?: return null, octets(r) ?: return null)
             "J1587" -> legacy(q, r)
             "UDS" -> uds(q, r)
+            "PGR" -> scania(q, r)
             else -> null
         }
     }
@@ -110,6 +111,37 @@ internal object MiniProfileExchange {
         return value.copy(text = "KWP · ЭБУ $address → F0 · ${value.text}", kAddress = address)
     }
 
+    // Explicit PGR mode only. Two of the eight observed responders have no
+    // recorded-ID row in the old catalogue. Reuse the actual reader's grammar.
+    private val observed = setOf("00","0B","17","2F","30","1E","27","19")
+    private fun scania(tx: String, rx: String): Result? {
+        val a = tx.split(spaces, limit = 3)
+        val b = rx.split(spaces, limit = 2)
+        if (a.size != 3 || a[0] != "250" || b.size != 2) return null
+        val id = b[0].takeLast(2)
+        if (id !in observed || a[1] != "18DA${id}FA" || b[0] != "18DAFA$id") return null
+        val request = octets(a[2])?.joinToString("") ?: return null
+        if (request !in setOf("1A80","17FFFF")) return null
+        val r = octets(b[1]) ?: return null
+        val route = MiniProfileCanRead.Route("250",a[1],b[0])
+        val title = "Scania · PGR · адрес $id"
+        if (r[0] == "7F") {
+            val value = negative(request.take(2),r) ?: return null
+            return value.copy(text = "$title · ${value.text}",route = route)
+        }
+        val decimal = r.joinToString(" ",prefix = "*") { it.toInt(16).toString() }
+        if (request == "1A80") {
+            val profile = ScaniaS6.recordedProfile(id,decimal) ?: return null
+            return Result(Kind.IDENTIFICATION,"$title · ${profile.title}. Маркеры опознаны. Список ошибок не получен.",route)
+        }
+        val codes = ScaniaS6.decode(decimal) ?: return null
+        if (codes.any { it == "Код 0" || it == "Код 65535" }) return null
+        val detail = codes.joinToString(", ") { it.removePrefix("Код ") }
+        return Result(Kind.TABLE,"$title · 57 · записей ${codes.size}." +
+            (if (detail.isEmpty()) "" else " Коды · $detail.") +
+            " Идентификация и активность требуют сверки.",route)
+    }
+
     private fun uds(tx: String, rx: String): Result? {
         val a = tx.split(spaces, limit = 3)
         val b = rx.split(spaces, limit = 2)
@@ -157,7 +189,7 @@ internal object MiniProfileExchange {
                     "ASCII $text"
                 } else "${field.size} байт"
             val part = if (did in setOf("F187","F191","F192") && shown.startsWith("ASCII "))
-                shown.removePrefix("ASCII ").replace(" ","").takeIf { MiniOemCoverage.byPart(it) != null }
+                shown.removePrefix("ASCII ").replace(" ","").takeIf { MiniOemLabelIndex.byPart(it) != null }
             else null
             return Result(Kind.IDENTIFICATION, "DID $did · $label · $shown. Список ошибок не получен.", part = part)
         }
