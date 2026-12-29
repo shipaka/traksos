@@ -512,7 +512,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
         <button type="button" className="btn ghost small" onClick={e=>recoverMaterials('all',e)}>Сбросить все фильтры</button>
         {selectedMake&&kind!=='component'&&<button type="button" className="btn ghost small" onClick={()=>{clearVehicle();setKind('component');}}>Перейти к отдельным агрегатам</button>}
       </div>}
-      {isMaster&&makeKey(selectedMake)==='volvo'&&!docs.length&&<p className="note">В профессиональном разделе нет материалов Volvo по этим условиям. Для эксплуатации {payload.audiences.includes('driver')?<a href="#/techbase/driver">откройте раздел водителя</a>:'воспользуйтесь доступным руководством водителя'}; ремонтную применимость проверяйте отдельно.</p>}
+      {isMaster&&makeKey(selectedMake)==='volvo'&&!docs.length&&<p className="note">В профессиональном разделе нет материалов Volvo по этим условиям. Для эксплуатации {payload.audiences.includes('driver')?<a href="#/techbase/driver" onClick={e=>transferAudience(e,'driver')}>откройте раздел водителя</a>:'воспользуйтесь доступным руководством водителя'}; ремонтную применимость проверяйте отдельно.</p>}
       {!folderOpen&&canBrowseScoped&&<button type="button" className="btn ghost small" aria-pressed={showScopedTree}
         onClick={()=>setScopedTreeKey(showScopedTree?null:scopeKey)}>{showScopedTree?'Показать список результатов':'Открыть отфильтрованный каталог по разделам'}</button>}
       {!folderOpen&&showScopedTree&&<TechBaseNavigator key={scopeKey} entries={docs} audience={audience}

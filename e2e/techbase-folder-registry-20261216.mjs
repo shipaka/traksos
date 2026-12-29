@@ -57,6 +57,7 @@ try{
      }
      if(a==='/api/techbase'){
       materialRequests++;
+      if(materialsMode==='volvo-fallback'){reads.push([a,200,u.searchParams]);return r.fulfill({json:{audiences:['driver','master'],documents:[]}});}
       if(materialsMode==='unavailable'){
        reads.push([a,503,u.searchParams]);return r.fulfill({status:503,json:{error:'Временная недоступность каталога'}});
       }
@@ -321,6 +322,29 @@ try{
    await tree.waitFor({state:'detached'});
    assert.deepEqual(errors,[]);
    console.log('PASS',width,'Scania, MAZ and Actros folders; real Ford fixture SPN/FMI, group, year, exact protocol separation and session');
+   materialsMode='volvo-fallback';
+   await p.reload();
+   await p.getByRole('heading',{name:'ТехБаза мастера',exact:true}).waitFor();
+   await p.getByRole('link',{name:'Для мастера',exact:true}).waitFor();
+   const fallbackFilters=p.getByRole('region',{name:'Поиск технических материалов'});
+   // Native SELECT labels include their option text in Playwright getByLabel.
+   const selectField=caption=>fallbackFilters.locator('label').filter({has:p.locator('b').filter({hasText:new RegExp('^'+caption+'$')})}).locator('select');
+   const kindField=selectField('Раздел техники');
+   const makeField=fallbackFilters.getByLabel('Марка техники',{exact:true});
+   const modelField=fallbackFilters.getByLabel('Модель',{exact:true});
+   const yearField=fallbackFilters.getByLabel('Год выпуска',{exact:true});
+   const typeField=selectField('Тип материала');
+   await kindField.selectOption('truck');
+   await makeField.fill('Volvo');
+   await modelField.fill('FH (4)');
+   await yearField.fill('2020');
+   await typeField.selectOption('wiring');
+   await p.getByRole('link',{name:'откройте раздел водителя',exact:true}).press('Enter');
+   await p.getByRole('heading',{name:'ТехБаза водителя',exact:true}).waitFor();
+   await p.getByRole('link',{name:'Для водителя',exact:true}).waitFor();
+   assert.deepEqual(await Promise.all([kindField,makeField,modelField,yearField,typeField].map(field=>field.inputValue())),['truck','Volvo','FH (4)','2020','']);
+   assert.deepEqual(errors,[]);
+   console.log('PASS',width,'Volvo empty list fallback transfers exact vehicle filters, not document type');
   }finally{await c.close();}
  }
 }finally{await browser?.close();await t.close();}
