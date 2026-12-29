@@ -267,6 +267,31 @@ class AddressedFaultReadTest {
         check(BluetoothReadingReview.rows(log.replace("FAULTS_MR","FAULTS_BS")).none{it.contains("6327")})
     }
 
+    @Test fun fieldScanDoesNotSendAListOnAnAbsentOrMismatchedId(){
+        for(p in AddressedFaultProfile.entries.filter{it.fieldRequest!=null}){
+            val direct=Port(base)
+            check(!direct.run(p).first && direct.tx.isEmpty())
+            if(p.archiveOnly){
+                val blocked=Port(base)
+                check(!AddressedFaultRead.read(p,blocked,{blocked.time},{blocked.time+=it},{true},{},true,true).first)
+                check(blocked.tx.isEmpty())
+                continue
+            }
+            val id=AddressedPrecheck.forProfile(p)
+            check(id.closing.split('_')[2]==id.opening.split('_')[3])
+            check(p.closing.split('_')[2]==p.opening.split('_')[3])
+            check(id.opening.split('_')[3]==p.opening.split('_')[3])
+            for(bad in listOf("*255","*98 241 134","*97 3 0 0 0 0 0","*98 241 134"+" 0".repeat(16))){
+                val port=Port(base.take(3)+listOf("*2",bad,"*1","*0 2545","*0 2546"))
+                val r=AddressedFaultRead.read(p,port,{port.time},{port.time+=it},{true},{},true,!p.canReadList)
+                check(!r.first && p.request !in port.tx)
+                check(port.tx==baseStart()+id.commands.take(if(id.accepts(bad))5 else 2))
+            }
+        }
+    }
+
+    private fun baseStart()=listOf("*20A","*201","*203")
+
     @Test fun countedHexAndA1StaySeparate(){
         val gm=AddressedFaultProfile.GM
         val ins=AddressedFaultProfile.INS
@@ -279,7 +304,7 @@ class AddressedFaultReadTest {
             val hex=p in listOf(ins,gm,AddressedFaultProfile.EAPU) || p.fieldRequest?.startsWith("*608_")==true
             check((p.summary("*88 0")!=null)==hex)
             check((p.summary(a)!=null)==hex)
-            check((p.summary("*2 225")!=null)==(p.canReadList && !hex))
+            check((p.summary("*2 225")!=null)==((p.canReadList || p==AddressedFaultProfile.ECU_07) && !hex))
         }
         for(reply in listOf("*88","*88 0 0","*88 00","*88 2 0 0 0 0 0 0","*2 225",a+" 0",a.replace("178","256"),b.replace("113","112"))){
             for(p in listOf(ins,gm)){

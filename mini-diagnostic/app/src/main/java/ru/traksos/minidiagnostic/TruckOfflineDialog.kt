@@ -82,7 +82,7 @@ fun TruckOfflineDialog(vehicleLabel:String,system:TruckSystem=TruckSystem.UNKNOW
                         label={Text("Адрес источника SA (0–253)")},singleLine=true,enabled=!processing)
                 }
                 if(protocol==TruckOfflineProtocol.J1587) {
-                    Text("Один кадр PID 194 с контрольной суммой. Для полного списка из секций: первая строка PID192:, затем по одному кадру с контрольной суммой в строке.")
+                    Text("Один кадр с контрольной суммой. PID 194 передаёт ошибки, PID 243 описывает компонент. Для секций укажите PID192: на первой строке и затем каждый кадр с контрольной суммой на отдельной строке.")
                 }
                 if(protocol==TruckOfflineProtocol.CAN_CAPTURE) {
                     Text("Нормализованная запись одной шины: время в мс, 8 HEX-цифр CAN ID (29 бит), затем байты. Не исходный формат Autocom.")
@@ -126,7 +126,8 @@ fun TruckOfflineDialog(vehicleLabel:String,system:TruckSystem=TruckSystem.UNKNOW
                     scope.launch{try{autoSaved=withContext(Dispatchers.IO){MiniGapStore(context).saveBatch(keys)};autoMessage=MiniAutomaticGapJournal.message(keys,autoSaved)}finally{processing=false}}
                 },enabled=!processing,modifier=Modifier.fillMaxWidth()){Text("Повторить сохранение журнала")}
                 result?.let { r ->
-                    Text(when(r.outcome) {
+                    if(r.identificationOnly)Text("Идентификация компонента J1587")
+                    else Text(when(r.outcome) {
                         TruckReviewOutcome.RECORDS -> "Получены коды; расшифровка производителя не подтверждена"
                         TruckReviewOutcome.EMPTY_OBSERVATION -> "Пустой ответ этого источника, не проверка всей машины"
                         TruckReviewOutcome.COUNT_ONLY -> "Получено только количество, не список"
@@ -138,11 +139,11 @@ fun TruckOfflineDialog(vehicleLabel:String,system:TruckSystem=TruckSystem.UNKNOW
                     })
                     r.source?.let { Text(it) }
                     val cards=remember(r,system){
-                        if(r.outcome==TruckReviewOutcome.RECORDS)
+                        if(r.outcome==TruckReviewOutcome.RECORDS && !r.identificationOnly)
                             MiniFaultPresentation.direct(r.protocol,r.rawHex,r.source,system) else emptyList()
                     }
                     MiniImportedFaultCards(cards,r.details)
-                    val typed=remember(r){if(r.outcome==TruckReviewOutcome.RECORDS)miniOfflineTypedCodes(r.protocol,r.rawHex,r.source) else emptyList()}
+                    val typed=remember(r){if(r.outcome==TruckReviewOutcome.RECORDS && !r.identificationOnly)miniOfflineTypedCodes(r.protocol,r.rawHex,r.source) else emptyList()}
                     if(typed.isNotEmpty())key(r){
                         var titlePackOpen by remember{mutableStateOf(false)}
                         OutlinedButton(onClick={titlePackOpen=true},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
@@ -150,11 +151,13 @@ fun TruckOfflineDialog(vehicleLabel:String,system:TruckSystem=TruckSystem.UNKNOW
                         }
                         if(titlePackOpen)MiniOfflineDtcLabels(typed){titlePackOpen=false}
                     }
-                    Text("Кодов без подтверждённой расшифровки: "+r.unknownCount)
-                    OutlinedButton(onClick={save(r)},enabled=!recordSaved&&!processing,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
-                        Text(if(recordSaved)"Сохранено в журнал" else "Сохранить в журнал")
+                    if(!r.identificationOnly){
+                        Text("Кодов без подтверждённой расшифровки: "+r.unknownCount)
+                        OutlinedButton(onClick={save(r)},enabled=!recordSaved&&!processing,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+                            Text(if(recordSaved)"Сохранено в журнал" else "Сохранить в журнал")
+                        }
+                        if(saveStatus.isNotEmpty()) Text(saveStatus)
                     }
-                    if(saveStatus.isNotEmpty()) Text(saveStatus)
                 }
                 HorizontalDivider()
                 OutlinedButton(onClick={historyOpen=!historyOpen},modifier=Modifier.fillMaxWidth()){

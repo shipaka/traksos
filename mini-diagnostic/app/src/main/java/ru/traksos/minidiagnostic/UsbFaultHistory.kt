@@ -124,7 +124,8 @@ internal class UsbFaultHistory {
         val q=exchanges.toMutableList()
         if(q.isEmpty())return
         val checked=session.precheck
-        if(profile.fieldRequest!=null && (checked || session.checkOnly))return
+        if(profile.archiveOnly || (profile.fieldRequest!=null && !checked))return
+        var ecuIdentity:String?=null
         val plan=if(checked)AddressedPrecheck.forProfile(profile) else null
         val prefix=if(plan!=null)plan.commands else emptyList()
         val commands=listOf("*20A","*201","*203")+prefix+listOf(profile.opening,"*203",profile.request,profile.closing)
@@ -227,6 +228,8 @@ internal class UsbFaultHistory {
                 plan?.query -> {
                     if(plan==null)return stop(i,step.reason())
                     if(!plan.accepts(raw))return stop(i,step.reason())
+                    ecuIdentity=plan.identity(raw)
+                    if(profile.fieldRequest!=null && ecuIdentity==null)return stop(i,"Исполнение блока не подтверждено")
                     if(i>4 && raw!=q[4].reply()){
                         val closed=idlePair(i+2) && q[i+1].command==plan.closing && q[i+1].reply()=="*1"
                         return stop(i,"Ответы блока различаются"+if(closed)". Сеанс закрыт, адаптер свободен" else "")
@@ -245,7 +248,7 @@ internal class UsbFaultHistory {
                     "\nБлок ответил. Закрытие подтверждено. Адаптер свободен."+
                     "\nСписок ошибок не запрашивался.")
                 onBlock?.invoke(MiniScanBlock(profile.name,profile.screenName,emptyList(),
-                    complete=false,linkOnly=true,responded=true))
+                    complete=false,linkOnly=true,responded=true,ecuIdentity=ecuIdentity))
                 return
             }
             if(i==q.lastIndex)return stop(i,"Следующая отправка не подтверждена")
@@ -284,7 +287,7 @@ internal class UsbFaultHistory {
             profile.summary(observed,complete)!=null){
             val codes=profile.screenCodes(observed)
             if(complete || codes.isNotEmpty())
-                onBlock(MiniScanBlock(profile.name,profile.screenName,codes,complete))
+                onBlock(MiniScanBlock(profile.name,profile.screenName,codes,complete,ecuIdentity=ecuIdentity))
         }
     }
 

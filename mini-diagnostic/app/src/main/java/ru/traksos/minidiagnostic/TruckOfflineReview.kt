@@ -4,12 +4,13 @@ import java.util.Locale
 
 enum class TruckOfflineProtocol(val title:String) {
     DM1("J1939 DM1 — активные"), DM2("J1939 DM2 — сохранённые"),
-    J1587("J1708/J1587 PID 194 / 192"), UDS("UDS — готовый ответ"),
+    J1587("J1708/J1587 PID 194 / 243 / 192"), UDS("UDS — готовый ответ"),
     CAN_CAPTURE("J1939 — запись CAN (DM1/DM2)")
 }
 enum class TruckReviewOutcome { RECORDS, EMPTY_OBSERVATION, COUNT_ONLY, NEGATIVE, UNSUPPORTED, INVALID, PARTIAL, NO_OBSERVATION }
 data class TruckReview(val protocol:TruckOfflineProtocol, val outcome:TruckReviewOutcome,
-    val source:String?, val rawHex:String?, val details:List<String>, val unknownCount:Int=0, val rawCapture:String?=null,val researchHints:List<MiniGapHint> = emptyList())
+    val source:String?, val rawHex:String?, val details:List<String>, val unknownCount:Int=0, val rawCapture:String?=null,val researchHints:List<MiniGapHint> = emptyList(),
+    val identificationOnly:Boolean=false)
 object TruckOfflineReview {
     const val MAX_INPUT = 16384
     private fun hex(bytes:List<Int>)=bytes.joinToString("") { String.format(Locale.ROOT,"%02X",it) }
@@ -65,7 +66,8 @@ object TruckOfflineReview {
                 result(if(dm.explicitNoCodes) TruckReviewOutcome.EMPTY_OBSERVATION else TruckReviewOutcome.RECORDS,
                     source,listOf("PGN "+pgn+"; лампы: "+hex(dm.lampBytes))+TruckStatusEvidence.lampLines(dm)+rows,dm.codes.size,MiniDiagnosticHints.j1939(dm))
             }
-            TruckOfflineProtocol.J1587 -> legacyResult(TruckJ1587.decode(data),raw,null)
+            TruckOfflineProtocol.J1587 -> legacyResult(TruckJ1587.decode(data),
+                raw.takeUnless{data.getOrNull(1)==243.toByte()},null)
             TruckOfflineProtocol.UDS -> when(val t=UdsDtcDecoder.decode(data)) {
                 is UdsDtcResponse.Invalid -> invalid(t.reason,raw)
                 is UdsDtcResponse.Negative -> result(TruckReviewOutcome.NEGATIVE,null,listOf("NRC "+hex(listOf(t.reason)))+TruckStatusEvidence.negativeLines(t.reason),hints=MiniDiagnosticHints.nrc(t.reason))
@@ -87,6 +89,11 @@ object TruckOfflineReview {
     private fun legacyResult(t:LegacyTruckCapture,raw:String?,capture:String?):TruckReview {
         val protocol=TruckOfflineProtocol.J1587
         return when(t) {
+            is LegacyTruckCapture.Component -> TruckReview(protocol,TruckReviewOutcome.RECORDS,
+                "MID "+t.mid,null,listOf("PID 243 · отправитель MID "+t.mid+" · компонент MID "+t.subject,
+                    "Марка "+t.make.ifBlank{"не указана"}+" · модель "+t.model.ifBlank{"не указана"},
+                    "Серийный номер скрыт. Список ошибок по этому ответу определить нельзя."),
+                identificationOnly=true)
             is LegacyTruckCapture.Invalid -> TruckReview(protocol,TruckReviewOutcome.INVALID,null,raw,
                 listOf(t.reason),rawCapture=capture)
             is LegacyTruckCapture.Unsupported -> TruckReview(protocol,TruckReviewOutcome.UNSUPPORTED,null,raw,
@@ -128,7 +135,8 @@ object TruckOfflineReview {
                 return invalid("Некорректный HEX кадра PID 192")
             frames.add(compact.chunked(2).map{it.toInt(16).toByte()}.toByteArray())
         }
-        return legacyResult(TruckJ1587.decodeSections(frames),null,input)
+        return legacyResult(TruckJ1587.decodeSections(frames),null,
+            input.takeUnless{frames.any{it[3]==243.toByte()}})
     }
 
     // One capture / physical bus. Strict normalized text, not an Autocom native export.

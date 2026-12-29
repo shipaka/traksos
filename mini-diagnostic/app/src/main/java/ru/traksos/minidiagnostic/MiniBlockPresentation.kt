@@ -255,7 +255,12 @@ internal fun miniDriverFault(row:MiniScanBlock,index:Int,demo:Boolean=false):Min
     }
     val isuzu=if(!demo && row.networkSystem==null && row.oemReference==null)
         MiniIsuzuFgCodes.fromBlock(row.title,heading) else null
+    val obdStatus=if(!demo && row.id=="OBD_ENGINE" && row.networkSystem==null && row.oemReference==null)
+        raw.substringAfter('\n',"").takeIf{it=="Сохранённая" || it=="Ожидает подтверждения"}
+        else null
+    val obd=if(obdStatus!=null)row.obdDescriptions[heading] else null
     val description=when{
+        obd!=null -> obd
         demo -> raw.lines().getOrNull(1) ?: "Учебная запись"
         mb!=null -> mb
         isuzu!=null -> isuzu
@@ -270,7 +275,7 @@ internal fun miniDriverFault(row:MiniScanBlock,index:Int,demo:Boolean=false):Min
         else -> "Сфотографируйте предупреждение на панели. Покажите мастеру код вместе с названием блока и попросите сверить версию блока."
     }
     return MiniDriverFault(row.id,index,sae?.code ?: heading,
-        sae?.status ?: "Активность неизвестна",description,action,matched!=null || mb!=null || isuzu!=null,ambiguous,shown)
+        sae?.status ?: obdStatus ?: "Активность неизвестна",description,action,matched!=null || mb!=null || isuzu!=null,ambiguous,shown)
 }
 
 private fun scaniaCatalogDescription(scope:String,code:String):String? {

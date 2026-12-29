@@ -6,7 +6,8 @@ import java.nio.charset.StandardCharsets;
  * Strict subset of already reassembled identification messages.
  * Keep channel, source address and ignition session outside this stateless reader.
  * No raw CAN, USB framing, J1939 TP, J1587 checksum or section assembly here.
- * No device serial, unit number, full VIN or J1939 identity number in results.
+ * Dedicated serial, unit, VIN and NAME identity number fields are omitted.
+ * Do not publish location or vendor-defined software strings in the report.
  */
 public final class MiniNetworkIdentity {
     private MiniNetworkIdentity() {}
@@ -48,7 +49,7 @@ public final class MiniNetworkIdentity {
                 if(b.length!=8)return null;
                 boolean zeros=true,ones=true;
                 for(byte v:b){zeros&=v==0;ones&=v==-1;}
-                if(zeros||ones)return null;
+                if(zeros||ones||(b[6]&1)!=0)return null;
                 int maker=((b[2]&255)>>>5)|((b[3]&255)<<3);
                 return new Seen("J1939",sa,sa,"NAME",Integer.toString(maker),Integer.toString(b[5]&255));
             case 64965:
@@ -56,12 +57,14 @@ public final class MiniNetworkIdentity {
                 if(p==null||empty(p[0],p[2],p[3],p[4]))return null;
                 return new Seen("J1939",sa,sa,"ECUID",p[0],p[2],p[3],p[4]);
             case 65242:
-                if((b[0]&255)==255)return null;
+                if((b[0]&255)>32)return null;
                 p=split(b,1,b[0]&255);
                 if(p==null||empty(p))return null;
                 return new Seen("J1939",sa,sa,"SOFT",p);
             case 65259:
                 p=split(b,0,4);
+                // The optional fifth field does not change make/model.
+                if(p==null)p=split(b,0,5);
                 if(p==null||p[0].length()>5||empty(p[0],p[1]))return null;
                 return new Seen("J1939",sa,sa,"CI",p[0],p[1]);
             case 65260:
@@ -79,7 +82,9 @@ public final class MiniNetworkIdentity {
         String value=ascii(b,3);
         if(value==null)return null;
         String[] p=value.split("\\*",-1);
-        if(p.length!=3||empty(p[0].trim(),p[1].trim()))return null;
+        // J1587 FEB2002 A.243. Allow a trimmed VMRS make code, at most
+        // five characters. The model and serial both follow delimiters.
+        if(p.length!=3||p[0].length()>5||empty(p[0].trim(),p[1].trim()))return null;
         return new Seen("J1587",mid,b[2]&255,"COMPONENT",p[0].trim(),p[1].trim());
     }
 }

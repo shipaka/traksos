@@ -21,12 +21,20 @@ internal object MiniIncompleteProfiles {
     private const val ENGINE=" · проверенный EOBD J1939 250 (6/14)"
     private const val DEUTSCH=" · Type I J1939 250 (C/D → 6/14)"
     data class Variant(val make:String,val base:String,val years:IntRange,val nine:Boolean){
-        val label=base+if(nine)DEUTSCH else ENGINE
-        val note=if(nine)"Только чёрный Deutsch Type I, J1939 250. Переходник CDP+ соединяет C с 6 и D с 14."
+        val label=base+when {
+            make=="MAN" -> " · X200 16 контактов · J1939 250 (6/14)"
+            nine -> DEUTSCH
+            else -> ENGINE
+        }
+        val note=if(make=="MAN")
+            "Только X200 на 16 контактов. Подтвердите по схеме шасси диагностическую сеть SAE J1939 250 кбит/с на 6 (H) и 14 (L) и прямой кабель CDP+. Для 12 контактов, неизвестной скорости или другой сети этот вариант не подходит. Общий опрос, без фирменного KWP."
+            else if(nine)"Только чёрный Deutsch Type I, J1939 250. Переходник CDP+ соединяет C с 6 и D с 14."
             else "Только проверенный разъём диагностики двигателя J1939 250, H на 6 и L на 14, прямой кабель CDP+. Для J1708, ISO CAN или неизвестной схемы выберите обычную модель."
-        val event=if(nine)"TYPE_I_CD_614_250" else "ENGINE_EOBD_614_250"
+        val event=if(make=="MAN")"MAN_X200_J1939_614_250" else if(nine)"TYPE_I_CD_614_250" else "ENGINE_EOBD_614_250"
     }
     val variants=buildList {
+        // #2222. Picker window only. No route until the operator verifies this chassis.
+        for(model in listOf("TGX","TGS"))add(Variant("MAN",model,2012..2026,false))
         for(model in listOf("VN","VHD"))add(Variant("Volvo",model,2006..2012,true))
         for(model in listOf("FH","FH12","FH13","FH16","FM","FM9","FM11","FM12","FM13","FL","FE"))
             add(Variant("Volvo",model,2006..2013,false))

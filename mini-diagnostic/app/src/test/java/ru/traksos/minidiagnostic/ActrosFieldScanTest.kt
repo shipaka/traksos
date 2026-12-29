@@ -5,10 +5,13 @@ import org.junit.Test
 class ActrosFieldScanTest {
     @Test fun recordedLists() {
         val profiles=MiniSelectedRead.exact(AddressedVehicle.ACTROS_MP3_2013).withActrosScan().addressedProfiles()
-        check(profiles.size==18 && profiles.all{it.canReadList})
+        check(profiles.size==16 && profiles.count{it.canReadList}==14)
+        check(profiles.filterNot{it.canReadList}.map{it.name}.toSet()==setOf("ECU_07","ECU_98"))
+        val archive=AddressedFaultProfile.entries.filter{it.archiveOnly}
+        check(archive.map{it.name}.toSet()==setOf("ECU_1A","ECU_32"))
         val decoded=mutableSetOf<Pair<String,String>>()
         fun row(request:String,reply:String,expected:String) {
-            val p=profiles.single{it.request==request}
+            val p=(profiles+archive).single{it.request==request}
             check(p.summary(reply)!=null){p.name}
             check(p.screenCodes(reply).joinToString(" "){it.removePrefix("Код ")}==expected){p.name}
             for(raw in p.screenCodes(reply))if(p.actrosText(raw)!=null)decoded.add(p.name to raw)

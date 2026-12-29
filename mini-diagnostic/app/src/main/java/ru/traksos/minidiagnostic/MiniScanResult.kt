@@ -6,7 +6,8 @@ data class MiniScanBlock(
     val networkSystem:TruckSystem?=null, val faultSpns:Set<Int> = emptySet(),
     val activeResult:String?=null, val storedResult:String?=null, val readNote:String?=null,
     val oemReference:String?=null,
-    val identityLabel:String?=null
+    val ecuIdentity:String?=null,
+    val obdDescriptions:Map<String,String> = emptyMap()
 ) {
     val summary get()=when {
         refused -> "Отказ в чтении"

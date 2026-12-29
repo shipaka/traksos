@@ -44,6 +44,27 @@ object MiniPrivateHistory {
         }finally{conn.disconnect()}
     }
     // Fetch only on explicit action; do not retain other users' garage data on disk.
+    // An in-memory grant bound to the current linked account. No offline unlock
+    // from a subscription, a debug flag or a previously selected UI branch.
+    internal class ManualWindow(private val account:String,private val until:Long){
+        fun valid(c:Context)=android.os.SystemClock.elapsedRealtime()<until &&
+            expiry(c)>System.currentTimeMillis() && prefs(c).getString("account","")==account
+    }
+    internal fun checkManual(c:Context):ManualWindow? {
+        val credential=synchronized(lock){prefs(c).getString("key","").orEmpty() to prefs(c).getString("account","").orEmpty()}
+        if(credential.first.isEmpty() || credential.second.isEmpty())return null
+        val reply=request("/api/mini/subscription?capabilities=diagnostics",credential.first)
+        return synchronized(lock){
+            val p=prefs(c)
+            val same=p.getString("key","")==credential.first && p.getString("account","")==credential.second &&
+                reply.opt("accountId")==credential.second
+            val now=System.currentTimeMillis()
+            val end=minOf(expiry(c),reply.optLong("expiresAt",0))
+            if(MiniMasterAccess.permits(reply.opt("manualDiagnostics")==true,reply.opt("active")==true,same,now,end))
+                ManualWindow(credential.second,android.os.SystemClock.elapsedRealtime()+minOf(300_000L,end-now))
+            else null
+        }
+    }
     fun garage(c:Context,kind:VehicleKind=VehicleKind.TRUCK):List<MiniGarageVehicle>{
         val credential=synchronized(lock){prefs(c).getString("key","").orEmpty() to prefs(c).getString("account","").orEmpty()}
         if(credential.first.isEmpty())return emptyList()

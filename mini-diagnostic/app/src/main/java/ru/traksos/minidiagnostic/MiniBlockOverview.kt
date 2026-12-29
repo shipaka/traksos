@@ -222,8 +222,8 @@ internal fun MiniBlockStatus(item:MiniBlockItem,showCount:Boolean=true){
     if(row?.activeResult!=null)Text("Активные · "+row.activeResult+
         (row.storedResult?.let{"   Сохранённые · "+it} ?: "   Архив не запрашивался"),
         style=MaterialTheme.typography.bodySmall,color=scheme.onSurfaceVariant)
-    row?.identityLabel?.let{Text("Сигнатура ответа · "+it,style=MaterialTheme.typography.bodyMedium)}
-    if(row?.readNote!=null && item.phase!=MiniBlockPhase.NO_DATA && !row.complete)
+    row?.ecuIdentity?.let{Text("Идентификация · "+it,style=MaterialTheme.typography.bodyMedium)}
+    if(row?.readNote!=null && (item.phase!=MiniBlockPhase.NO_DATA || row.linkOnly) && !row.complete)
         Text(row.readNote,style=MaterialTheme.typography.bodySmall,color=scheme.onSurfaceVariant)
 }
 
@@ -415,8 +415,8 @@ internal fun MiniBlockCodes(item:MiniBlockItem,vehicle:String,enabled:Boolean=tr
                             entry.referenceOnly -> "Возможно · "+entry.description
                             else -> entry.description
                         }
-                        Text(MiniCardLookup.brief(miniDriverRows(entry,vehicle,demo),brief,vehicle),maxLines=2,overflow=TextOverflow.Ellipsis,style=MaterialTheme.typography.bodyMedium)
-                        if(row.activeResult!=null)Text(entry.status,style=MaterialTheme.typography.labelMedium,color=scheme.onSurfaceVariant)
+                        Text(if(row.id=="OBD_ENGINE" && !demo)brief else MiniCardLookup.brief(miniDriverRows(entry,vehicle,demo),brief,vehicle),maxLines=2,overflow=TextOverflow.Ellipsis,style=MaterialTheme.typography.bodyMedium)
+                        if(row.activeResult!=null || (row.id=="OBD_ENGINE" && !demo))Text(entry.status,style=MaterialTheme.typography.labelMedium,color=scheme.onSurfaceVariant)
                     }
                     Text("›",style=MaterialTheme.typography.headlineSmall,color=color)
                 }

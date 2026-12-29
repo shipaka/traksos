@@ -14,6 +14,12 @@ internal enum class AddressedVehicle(val make:String,val model:String,val year:I
             val exact=entries.singleOrNull { it.make==make && it.model==model }?:return emptyList()
             return AddressedFaultProfile.entries.filter{it.vehicle==exact && it.fieldRequest==null}
         }
+        fun fieldProfiles(make:String?,model:String?,year:Int?):List<AddressedFaultProfile>{
+            val base=profiles(make,model,year)
+            if(base.isEmpty())return emptyList()
+            return base.filter{it.canReadList}+
+                AddressedFaultProfile.entries.filter{it.fieldRequest!=null && !it.archiveOnly && it.vehicle==base.first().vehicle}
+        }
     }
 }
 
@@ -33,25 +39,28 @@ internal enum class AddressedFaultProfile(
     // B 161632 / 162370 / 165488. Read list only. No follow-up detail or erase.
     EAPU(AddressedVehicle.ACTROS_MP3_2013,"EAPU · 40","*644_07_80_40_F2_01_3E","*607_80_40_F2_01_82",CdpActrosMp3RecordedReply.Profile.EAPU),
     // Only the F186 probe and close below may be sent. List formats are archive references.
-    SUSPENSION(AddressedVehicle.ACTROS_MP3_2013,"Подвеска · 91 · только связь","*644_07_81_91_F2_3E","*607_81_91_F2_82",CdpActrosMp3RecordedReply.Profile.SUSPENSION),
+    SUSPENSION(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ 91 · назначение уточняется · только связь","*644_07_81_91_F2_3E","*607_81_91_F2_82",CdpActrosMp3RecordedReply.Profile.SUSPENSION),
     FM(AddressedVehicle.ACTROS_MP3_2013,"FM · 3D · только связь","*644_07_81_3D_F2_3E","*607_81_3D_F2_82",CdpActrosMp3RecordedReply.Profile.FM),
-    // USB 28 Dec. Reuse envelope width only. Direct list probe, no session escalation.
-    ECU_07(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ · 07","*644_07_81_07_F2_3E","*607_81_BA_F2_82",CdpActrosMp3RecordedReply.Profile.MR,"*609_114_3_87_07_F2_A1_FF_FF_FF_FF_FF_FF"),
-    ECU_97(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ 97 · вероятно MSF","*644_07_81_97_F2_3E","*607_81_BA_F2_82",CdpActrosMp3RecordedReply.Profile.GM,"*608_84_97_F2_18_02_FF_FF"),
-    ECU_98(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ · 98","*644_07_80_98_F2_02_3E_01","*607_81_BA_F2_82",CdpActrosMp3RecordedReply.Profile.GM,"*608_84_98_F2_18_02_FF_FF"),
-    ECU_1A(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ · 1A","*644_07_81_1A_F2_3E","*607_81_BA_F2_82",CdpActrosMp3RecordedReply.Profile.GM,"*608_84_1A_F2_18_02_FF_FF"),
-    ECU_9D(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ 9D · вероятно отопитель","*644_07_81_9D_F2_3E","*607_81_BA_F2_82",CdpActrosMp3RecordedReply.Profile.GM,"*608_84_9D_F2_18_02_FF_FF"),
-    ECU_A1(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ · A1","*64B_07_81_A1_F2_3E","*607_81_BA_F2_82",CdpActrosMp3RecordedReply.Profile.MR,"*609_114_3_87_A1_F2_A1_FF_FF_FF_FF_FF_FF"),
-    ECU_13(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ · 13","*644_07_81_13_F2_3E","*607_81_BA_F2_82",CdpActrosMp3RecordedReply.Profile.GM,"*608_84_13_F2_18_02_FF_FF"),
-    ECU_20(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ 20 · вероятно модуль двери","*644_07_81_20_F2_3E","*607_81_BA_F2_82",CdpActrosMp3RecordedReply.Profile.GM,"*608_84_20_F2_18_02_FF_FF"),
-    ECU_91(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ 91 · вероятно HM","*644_07_80_91_F2_02_3E_01","*607_81_BA_F2_82",CdpActrosMp3RecordedReply.Profile.GM,"*608_80_91_F2_04_18_02_FF_FF"),
-    ECU_3D(AddressedVehicle.ACTROS_MP3_2013,"Передний модуль · 3D","*644_07_81_3D_F2_3E","*607_81_BA_F2_82",CdpActrosMp3RecordedReply.Profile.GM,"*608_84_3D_F2_18_02_FF_FF"),
-    ECU_32(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ 32 · вероятно ZDS","*644_07_80_32_F2_02_3E_01","*607_81_BA_F2_82",CdpActrosMp3RecordedReply.Profile.GM,"*608_80_32_F2_04_18_02_FF_FF");
+    // USB 28 Dec. MR / GM below select only the list layout.
+    // 07 and 98 have a matching close for ID only. 1A and 32 are archive-only.
+    // Never close another target using the BA command in the multi-block trace.
+    ECU_07(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ 07 · только связь","*64B_07_81_07_F2_3E","*607_81_07_F2_82",CdpActrosMp3RecordedReply.Profile.MR,"*609_114_3_87_07_F2_A1_FF_FF_FF_FF_FF_FF"),
+    ECU_97(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ 97 · вероятно MSF","*644_07_81_97_F2_3E","*607_81_97_F2_82",CdpActrosMp3RecordedReply.Profile.GM,"*608_84_97_F2_18_02_FF_FF"),
+    ECU_98(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ 98 · только связь","*644_07_81_98_F2_3E","*607_81_98_F2_82",CdpActrosMp3RecordedReply.Profile.GM,"*608_84_98_F2_18_02_FF_FF"),
+    ECU_1A(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ · 1A","*644_07_81_1A_F2_3E","",CdpActrosMp3RecordedReply.Profile.GM,"*608_84_1A_F2_18_02_FF_FF"),
+    ECU_9D(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ 9D · вероятно отопитель","*644_07_81_9D_F2_3E","*607_81_9D_F2_82",CdpActrosMp3RecordedReply.Profile.GM,"*608_84_9D_F2_18_02_FF_FF"),
+    ECU_A1(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ · A1","*64B_07_81_A1_F2_3E","*607_81_A1_F2_82",CdpActrosMp3RecordedReply.Profile.MR,"*609_114_3_87_A1_F2_A1_FF_FF_FF_FF_FF_FF"),
+    ECU_13(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ 13 · возможен модуль двери пассажира","*644_07_81_13_F2_3E","*607_81_13_F2_82",CdpActrosMp3RecordedReply.Profile.GM,"*608_84_13_F2_18_02_FF_FF"),
+    ECU_20(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ 20 · возможен модуль двери водителя","*644_07_81_20_F2_3E","*607_81_20_F2_82",CdpActrosMp3RecordedReply.Profile.GM,"*608_84_20_F2_18_02_FF_FF"),
+    ECU_91(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ 91 · задний модуль или подвеска","*644_07_80_91_F2_02_3E_01","*607_80_91_F2_01_82",CdpActrosMp3RecordedReply.Profile.GM,"*608_80_91_F2_04_18_02_FF_FF"),
+    ECU_3D(AddressedVehicle.ACTROS_MP3_2013,"Передний модуль · 3D","*644_07_81_3D_F2_3E","*607_81_3D_F2_82",CdpActrosMp3RecordedReply.Profile.GM,"*608_84_3D_F2_18_02_FF_FF"),
+    ECU_32(AddressedVehicle.ACTROS_MP3_2013,"ЭБУ 32 · вероятно ZDS","*644_07_80_32_F2_02_3E_01","",CdpActrosMp3RecordedReply.Profile.GM,"*608_80_32_F2_04_18_02_FF_FF");
 
+    val archiveOnly:Boolean get()=closing.isEmpty()
     val canReadList:Boolean get()=when(this){
         MR,BS,GS,FR,GM,INS,EAPU->true
-        SUSPENSION,FM->false
-        else -> fieldRequest!=null
+        SUSPENSION,FM,ECU_07,ECU_98,ECU_1A,ECU_32->false
+        ECU_97,ECU_9D,ECU_A1,ECU_13,ECU_20,ECU_91,ECU_3D->true
     }
 
     fun screenCodes(raw:String)=decodedCodes(raw)?.map{"Код $it"}.orEmpty()
@@ -72,7 +81,8 @@ internal enum class AddressedFaultProfile(
         return codes.takeIf{"0000" !in it && "FFFF" !in it && it.distinct().size==it.size}
     }
     private fun listWords(raw:String):List<String>? {
-        if(!canReadList)return null
+        // The archive may contain lists from another opening. A wire read has its own gate.
+        if(!canReadList && fieldRequest==null)return null
         // *88 0 is a complete five-character empty reply only for a matching profile.
         val minLength=if(format.width==3)5 else 6
         if(raw.length !in minLength until CdpActrosMp3RecordedReply.LIST_BYTES || !raw.startsWith('*'))return null
@@ -141,13 +151,14 @@ internal object AddressedFaultRead {
     fun read(profile:AddressedFaultProfile,port:AutocomMetadataPort,clock:()->Long,pause:(Long)->Unit,
              active:()->Boolean,progress:(String)->Unit,precheck:Boolean=false,checkOnly:Boolean=false,
              verifyRefusalIdle:Boolean=false,onList:(List<String>)->Unit={},onUnrecognized:()->Unit={},
-             gmExtended:Boolean=false,onObservedList:(List<String>)->Unit={},onCleanRefusal:()->Unit={}):Pair<Boolean,String>{
+             gmExtended:Boolean=false,onObservedList:(List<String>)->Unit={},onIdentity:(String)->Unit={},onCleanRefusal:()->Unit={}):Pair<Boolean,String>{
         require(!gmExtended || (profile==AddressedFaultProfile.GM && !checkOnly))
         val records=mutableMapOf<String,String>()
         require(!checkOnly || precheck)
         require(!verifyRefusalIdle || !checkOnly)
+        if(profile.archiveOnly)return false to "Этот адрес доступен только в архиве."
         if(!profile.canReadList && !checkOnly)return false to "Для этого блока доступна только проверка связи."
-        if(profile.fieldRequest!=null && precheck)return false to "Для этого адреса доступно только прямое чтение списка."
+        if(profile.fieldRequest!=null && !precheck)return false to "Сначала требуется опознавание блока."
         val identity=AutocomMetadataDriver.run(port,clock,pause,active,identityOnly=true)
         if(PhoneAdapterCheck.from(identity)!=PhoneAdapterCheck.MATCH ||
             identity.observations.singleOrNull{it.key==BenchMetaKey.FIRMWARE}?.value!="3201")
@@ -343,6 +354,17 @@ internal object AddressedFaultRead {
                 if(differentProbe){
                     lines.add("Ответы блока различаются. Список не запрашивался. Сеанс закрыт, адаптер свободен.")
                     onCleanRefusal()
+                    return finish(false)
+                }
+                val identified=plan.identity(first ?: return finish(false))
+                if(identified!=null){
+                    lines.add(identified)
+                    try{onIdentity(identified)}catch(_:Exception){/* presentation only */}
+                }else if(profile.fieldRequest!=null){
+                    probe="исполнение не подтверждено"
+                    lines.add("Блок ответил, исполнение не подтверждено. Сеанс закрыт, список не запрашивался.")
+                    onUnrecognized()
+                    if(verifyRefusalIdle)onCleanRefusal()
                     return finish(false)
                 }
                 if(checkOnly){

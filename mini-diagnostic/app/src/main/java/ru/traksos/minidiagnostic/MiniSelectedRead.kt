@@ -12,9 +12,8 @@ internal data class MiniSelectedRead private constructor(
 
     /** Match the whole selected vehicle before looking at a system. */
     fun addressedProfiles():List<AddressedFaultProfile> =
-        AddressedVehicle.profiles(make,model,year).let{base->
-            if(!fieldScan || base.isEmpty())base else base.filter{it.canReadList}+AddressedFaultProfile.entries.filter{it.fieldRequest!=null}
-        }.filter { system==null || it.catalogSystem==system }
+        (if(fieldScan)AddressedVehicle.fieldProfiles(make,model,year)
+        else AddressedVehicle.profiles(make,model,year)).filter {system==null || it.catalogSystem==system}
 
     fun forSystem(value:TruckSystem):MiniSelectedRead = copy(system=value)
 
