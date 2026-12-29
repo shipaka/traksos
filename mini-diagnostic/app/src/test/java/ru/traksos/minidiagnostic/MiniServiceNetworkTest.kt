@@ -44,6 +44,9 @@ class MiniServiceNetworkTest {
             seen.getOrPut(make.maker){sortedSetOf()}.add(requireNotNull(plan.truck).model)
         }
         println("SERVICE_CHOICES "+seen)
+        val expected="5308 65228 4308 43253 44108 53228 53229 54115 6460 65225 65226".split(" ")
+        val missing=expected-seen["КамАЗ"].orEmpty()
+        assertTrue("Нет в меню КамАЗ: $missing",missing.isEmpty())
         for(make in listOf("КамАЗ","MAN","Volvo","Scania","Mercedes-Benz","IVECO","Foton","HOWO","FAW","SITRAK","Shacman"))
             assertTrue(make,seen[make].orEmpty().isNotEmpty())
     }
