@@ -94,6 +94,24 @@ async function run(role,[width,height]){
    await historySocket.close({code:1012,reason:'Изолированный перезапуск истории'});
    for(let i=0;i<100&&reads.length===historyReads;i++)await p.waitForTimeout(25);
    assert.equal(reads.length,historyReads+1);assert.deepEqual(reads.at(-1),{view:'history',n:1,search:'9075'});
+   const applied=section.getByRole('status').filter({hasText:'Применённый поиск:'});
+   await applied.getByText('Применённый поиск: №9075',{exact:true}).waitFor();
+   const beforeDraft=reads.length;
+   await input.fill('9076');
+   await applied.getByText('Поиск изменён. Нажмите «Найти», чтобы обновить список.').waitFor();
+   await applied.getByText('Применённый поиск: №9075',{exact:true}).waitFor();
+   assert.match(await row(IDs.query).innerText(),/№9075/);
+   assert.equal(reads.length,beforeDraft,'editing the draft does not submit a request');
+   await section.getByRole('button',{name:'Найти',exact:true}).press('Enter');
+   await row(IDs.query).getByText(/№9076/).waitFor();
+   await applied.getByText('Применённый поиск: №9076',{exact:true}).waitFor();
+   assert.equal(await applied.getByText(/Поиск изменён/).count(),0);
+   assert.deepEqual(reads.at(-1),{view:'history',n:1,search:'9076'});
+   await section.getByRole('button',{name:'Сбросить',exact:true}).press('Enter');
+   await row(IDs.history).waitFor();
+   await applied.getByText('Применённый поиск: все номера',{exact:true}).waitFor();
+   assert.equal(await applied.getByText(/Поиск изменён/).count(),0);
+   assert.deepEqual(reads.at(-1),{view:'history',n:1,search:''});
   }
   assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
   console.log('PASS calendar roving, performer Back and actual reconnect',role,width,height);
