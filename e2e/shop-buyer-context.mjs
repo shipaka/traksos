@@ -33,8 +33,8 @@ try {
     if(path==='/api/me/mini-trailers')return json({items:[{id:'t1',brand:'Прицеп'},{id:'t2',archived_at:'2026'}]});
     if(path==='/api/shop')return json({enabled:true,checkoutIdempotencyVersion:1,delivery:{pickup:true},products:[],categoryGroups:[{id:'truck',title:'Грузовые автомобили',categories:['brakes','filtration','electric','light','air','trailer_lights']},{id:'trailer',title:'Прицепы',categories:['trailer_axles']}],
       categories:{traksos:'Разработки TrakSOS',brakes:'Тормозная система',filtration:'Фильтры и расходники',electric:'Электрика',light:'Свет',air:'Пневматика',trailer_lights:'Фонари прицепов',trailer_axles:'Оси прицепов'}});
-    if(path==='/api/shop/products/p1/gallery'){detailReads.push('gallery');return json({enabled:true,items:[]});}
-    if(path==='/api/shop/products/p1/technical-specs'){detailReads.push('technical');return json({attributes:{voltages:[24]}});}
+    if(/^\/api\/shop\/products\/p[12]\/gallery$/.test(path)){detailReads.push('gallery');return json({enabled:true,items:[]});}
+    if(/^\/api\/shop\/products\/p[12]\/technical-specs$/.test(path)){detailReads.push('technical');return json({attributes:{voltages:[24]}});}
     if(path==='/api/shop/availability'){availabilityReads.push(url.search);return json({offers:[]});}
     if(path==='/api/shop/selection')return json({fitmentVersion:1,products:[product,other].filter(x=>url.searchParams.get('ids').split(',').includes(x.id)&&(!omitOther||x.id!==other.id))
       .map(x=>({...x,fitConfirmed:url.searchParams.get('vehicleId')===available&&x.id===product.id}))});
@@ -130,6 +130,19 @@ try {
    await p.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='Поиск запчастей по названию или артикулу');
    await findPart();
    await add.waitFor();
+   const detailName=item=>[item.name,item.brand,item.article].filter(Boolean).join(' · ');
+   await p.locator('.shop-result').filter({hasText:other.name}).waitFor();
+   for(const item of [product,other]){
+    const photo=p.getByRole('button',{name:'Фотографии детали: '+detailName(item),exact:true});
+    const spec=p.getByRole('button',{name:'Характеристики и комплектность: '+detailName(item),exact:true});
+    assert.equal(await photo.count(),1);
+    assert.equal(await spec.count(),1);
+    assert.equal(await photo.innerText(),'Фото');
+    assert.equal(await spec.innerText(),'Характеристики');
+    assert.equal(await photo.getAttribute('aria-expanded'),'false');
+    assert.equal(await spec.getAttribute('aria-expanded'),'false');
+   }
+   assert.deepEqual(detailReads,[]);
    const stock=p.getByRole('button',{name:'В наличии',exact:true});
    await stock.click();
    await p.getByText('Товары · 1',{exact:true}).waitFor();
@@ -272,8 +285,8 @@ try {
    await p.getByText('Страница 1 из 2',{exact:true}).waitFor();
    // Local fixture keeps the same product on adjacent result pages.
    const inlineCard=p.locator('.shop-result').filter({hasText:product.name});
-   const photos=inlineCard.getByRole('button',{name:'Фотографии детали',exact:true});
-   const specs=inlineCard.getByRole('button',{name:'Характеристики и комплектность',exact:true});
+   const photos=inlineCard.getByRole('button',{name:'Фотографии детали: '+detailName(product),exact:true});
+   const specs=inlineCard.getByRole('button',{name:'Характеристики и комплектность: '+detailName(product),exact:true});
    await photos.click();
    await inlineCard.getByText('Дополнительных проверенных фотографий пока нет.',{exact:true}).waitFor();
    await specs.click();

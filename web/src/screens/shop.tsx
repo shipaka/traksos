@@ -840,6 +840,7 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
           {quotes.filter(x=>x.original).map(p=><LivePartCard key={JSON.stringify([p.category,p.brand,p.article])} part={p} scoped={scoped}/>)}
           {items.map((p: any) => {
             const availability=cartLineAvailability(p,Math.max(1,cart[p.id]??0));
+            const detailLabel=[p.name,p.brand,p.article].filter(Boolean).join(' · ');
             return (<article key={p.id} className="card shop-result">
               <div className="shop-identity">
                 <button className="journey-zoom" type="button" aria-label={'Посмотреть фото · '+p.name}
@@ -855,9 +856,9 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
                 </div>
               </div>
               <div className="shop-info">
-                <button type="button" aria-label="Фотографии детали" aria-expanded={galleryProduct===p.id}
+                <button type="button" aria-label={'Фотографии детали: '+detailLabel} aria-expanded={galleryProduct===p.id}
                   onClick={()=>toggleDetail('gallery',p.id)}>Фото</button>
-                <button type="button" aria-label="Характеристики и комплектность" aria-expanded={expandedTechnical===p.id}
+                <button type="button" aria-label={'Характеристики и комплектность: '+detailLabel} aria-expanded={expandedTechnical===p.id}
                   onClick={()=>toggleDetail('technical',p.id)}>Характеристики</button>
               </div>
               {galleryProduct===p.id&&<>
