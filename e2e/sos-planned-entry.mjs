@@ -70,6 +70,27 @@ try {
       await page.goto(base+'/#/sos');
       await page.getByText('Запись мастера на время пока недоступна.',{exact:true}).waitFor();
       assert.equal(await plan.count(),0);
+      // Back from the selected specialist preserves only that choice; no order is submitted.
+      const master=choose.getByRole('button',{name:/^Выездной мастер/});
+      const specialist=page.getByRole('link',{name:/^Электрик/});
+      await master.click();
+      await specialist.click();
+      await page.waitForURL(/#\/new\/electric\?sos=light$/);
+      await page.goBack();
+      const directionTitle=page.getByRole('heading',{name:'Выездной мастер',exact:true});
+      await directionTitle.waitFor();
+      await page.waitForFunction(()=>document.activeElement?.textContent==='Выездной мастер');
+      await specialist.waitFor();
+      await page.getByRole('button',{name:'Изменить направление помощи'}).click();
+      await master.waitFor();
+      await page.waitForFunction(()=>document.activeElement?.textContent?.includes('Выездной мастер'));
+      await master.click();
+      await specialist.click();
+      await page.waitForURL(/#\/new\/electric\?sos=light$/);
+      await page.goto(base+'/#/sos');
+      await master.waitFor();
+      assert.equal(await directionTitle.count(),0,'fresh SOS must not inherit the previous choice');
+      assert.deepEqual(orders,[],'navigating directions never creates an order');
       pilot=true;
       await page.reload();
       await plan.click();
