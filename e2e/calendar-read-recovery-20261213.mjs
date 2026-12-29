@@ -48,7 +48,7 @@ async function run(role,[width,height]){
    const from=u.searchParams.get('from'),to=u.searchParams.get('to');
    if(current==='malformed')return r.fulfill({json:{timezone:'Europe/Moscow',from,to,truncated:false}});
    if(current==='wrong-period')return r.fulfill({json:{timezone:'Europe/Moscow',from,to:from,truncated:false,items:[]}});
-   if(current==='empty')return r.fulfill({json:{timezone:'Europe/Moscow',from,to,truncated:false,items:[]}});
+   if(current==='empty'||current==='partial-empty')return r.fulfill({json:{timezone:'Europe/Moscow',from,to,truncated:current==='partial-empty',items:[]}});
    const slot={id:'qa-calendar-1204',kind:'roadside',number:83301,service:'electric',day:from,brand:'Scania',model:'R450 Super',
      starts_at:from+'T20:45:00Z',ends_at:from+'T22:15:00Z',order_id:'79010000-0000-4000-8000-000000000033',
      confirmation:nextLabel==='cancelled'?'cancelled':'confirmed'};
@@ -110,7 +110,10 @@ async function run(role,[width,height]){
   assert.equal(await sameFocus(retry),true);
   phase='wrong-period';let responded=page.waitForResponse(calendarRequest);await retry.press('Enter');await responded;
   await alert.waitFor();assert.equal(await empty.count(),0);
-  phase='empty';await retry.press('Enter');await empty.waitFor();assert.equal(await alert.count(),0);
+  phase='partial-empty';await retry.press('Enter');
+  await region.getByText('В загруженной части записей нет. Проверьте историю или сузьте период.',{exact:true}).waitFor();
+  assert.equal(await empty.count(),0);assert.equal(await alert.count(),0);
+  phase='empty';await refresh.press('Enter');await empty.waitFor();assert.equal(await alert.count(),0);
   await shot('confirmed-empty');
   phase='ok';const begin=reads.length;const unhold=pause();
   await Promise.all([refresh.press('Enter'),intercepted()]);await page.keyboard.press('Enter');
