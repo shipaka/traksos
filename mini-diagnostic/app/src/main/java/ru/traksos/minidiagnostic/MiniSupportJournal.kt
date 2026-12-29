@@ -47,7 +47,7 @@ internal class MiniSupportJournal(private val context:Context) {
                 "Autocom RX/TX may contain identifiers; review before sharing. No account credentials or location exported.\n"+
                 "vehicle-attempts.csv groups completed field sessions by automatic attempt ID. One attempt may span two sessions. Blank is unknown, not zero.\n"+
                 "vehicle-blocks.csv links validated DM1/DM2 or OBD lists to field attempts. SA is hex. A role is inferred, not a component ID. Missing, partial and unconfirmed are not a clean result.\n"+
-                "adapter-routes.csv lists observed attempts and replies only. Requested pairs and SAE J1962 standard pairs are not measured pins. S6_LIST counts records, not active faults. 64B_03 and 668_1 identify command patterns only. UDS19_SHAPE counts aligned records after a request, not confirmed ECU identity or validated faults.\n"+
+                "adapter-routes.csv lists observed attempts and replies only. Requested pairs and SAE J1962 standard pairs are not measured pins. S6_LIST counts records, not active faults. 64B_03 and 668_1 identify command patterns only. F191_PAYLOAD omits hardware data. UDS19_DTC and STATUS use hex. UDS19_SHAPE counts aligned records after a request, not confirmed ECU identity or validated faults.\n"+
                 "autocom-events.csv contains a shareable relative timeline without raw payloads or free-form detail. The entire ZIP is not anonymized.\n"+
                 "Owner trace contains screen/context changes and named diagnostic/navigation actions with wall and monotonic time; not keyboard text or every tap; bounded to 512 KiB.\n"+
                 "Raw wire export contains completed sessions; any currently open link is excluded without disconnecting it.\n"+
@@ -89,6 +89,15 @@ internal object MiniRouteEvidence {
     // Passive only. No TX builder. SIM 2 does not inherit SIM 1 framing.
     private val k3=Regex("""\*64B_03_(?:81_(10|14|21|2D|38|9A|9C|A8|D0|FB)_F0|80_(1B|20|2C|31|98)_F0_01)_3E""")
     private val can668=Regex("""\*668_1_500_18DA([0-9A-F]{2})F2_18DAF2\1_000_18DA\1F2_02_3E_00_00_00_00_00_00_050_22_F1_91#""")
+    private fun decimalBytes(rx:String):List<Int>? {
+        if(!rx.startsWith("*"))return null
+        return rx.drop(1).split(' ').map{word->
+            val n=word.toIntOrNull() ?: return null
+            if(n !in 0..255 || word!=n.toString())return null
+            n
+        }
+    }
+    private fun hexByte(n:Int)=n.toString(16).uppercase().padStart(2,'0')
     private val canTargets by lazy {
         MiniAutocomMatrix.rows.filter{it.make in setOf("Volvo","Renault Trucks") &&
             it.family=="68" && it.sim=="1" && it.speed==500 && it.state=="full" &&
@@ -177,15 +186,35 @@ internal object MiniRouteEvidence {
             if(!reply.endsWith("\r") || reply.count{it=='\r'}!=1)continue
             val rx=reply.dropLast(1)
             when {
+                route.startsWith("668_1,") && cmd.startsWith("*668_") && rx.startsWith("*98 241 145 ") -> {
+                    val bytes=decimalBytes(rx)?.drop(3) ?: continue
+                    if(bytes.size !in 1..1024 || bytes.all{it==0 || it==255 || it==32})continue
+                    canReady=true
+                    emit(route+",F191_PAYLOAD,"+bytes.size)
+                }
                 route.startsWith("668_1,") && cmd.startsWith("*668_") && rx=="*256" -> {
                     canReady=true
                     emit(route+",ADAPTER_256,")
                 }
                 route.startsWith("668_1,") && cmd=="*608_19_02_FF" && rx.startsWith("*89 2 ") -> {
-                    val fields=rx.drop(1).split(' ')
-                    if(fields.size>=3 && (fields.size-3)%4==0 &&
-                        fields.all{it.length in 1..3 && it.all{c->c in '0'..'9'} && it.toInt()<=255})
-                        emit(route+",UDS19_SHAPE,"+((fields.size-3)/4))
+                    val bytes=decimalBytes(rx) ?: continue
+                    if(bytes.size<3 || (bytes.size-3)%4!=0)continue
+                    val mask=bytes[2]
+                    val records=bytes.drop(3).chunked(4)
+                    if(mask!=0 && records.all{r->
+                            r[3]!=0 && (r[3] and mask)==r[3] &&
+                            !r.take(3).all{it==0} && !r.take(3).all{it==255}
+                        }){
+                        for(r in records){
+                            val code=r.take(3).joinToString(""){hexByte(it)}
+                            emit(route+",UDS19_DTC_"+code+"_STATUS_"+hexByte(r[3])+",")
+                        }
+                    }
+                    emit(route+",UDS19_SHAPE,"+records.size)
+                }
+                route.startsWith("668_1,") && cmd=="*608_19_02_FF" && rx.startsWith("*127 25 ") -> {
+                    val bytes=decimalBytes(rx) ?: continue
+                    if(bytes.size==3)emit(route+",UDS19_NRC_"+hexByte(bytes[2])+",")
                 }
                 rx=="*1" -> emit(route+",ADAPTER_1,")
                 rx=="*!" -> emit(route+",ADAPTER_BANG,")

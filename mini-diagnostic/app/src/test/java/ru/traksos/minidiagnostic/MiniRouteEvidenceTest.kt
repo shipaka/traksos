@@ -35,6 +35,20 @@ class MiniRouteEvidenceTest {
         val rows=scan(tx(open),rx("*256"),query,response)
         assertEquals("668_1,unknown,500,11,UDS19_SHAPE,1",rows.last())
         assertFalse(scan(tx(open),rx("*!"),query,response).any{"UDS19" in it})
+        val direct=scan(tx(open),line("RX","*98 241 "),rx("145 49 50"),query,
+            rx("*89 2 127 10 155 23 36 8 12 33 1"))
+        assertTrue("668_1,unknown,500,11,F191_PAYLOAD,2" in direct)
+        assertTrue(direct.any{"UDS19_DTC_0A9B17_STATUS_24" in it})
+        assertTrue(direct.any{"UDS19_DTC_080C21_STATUS_01" in it})
+        assertFalse(direct.any{"49 50" in it})
+        for(badId in listOf("*255","*98 241 145 255 0","*98 241 145 300","*98 241 144 49")){
+            assertFalse(scan(tx(open),rx(badId),query,response).any{"UDS19" in it})
+        }
+        val id=rx("*98 241 145 49")
+        assertTrue(scan(tx(open),id,query,rx("*127 25 49")).last().contains("UDS19_NRC_31"))
+        for(badList in listOf("*89 2 1 1 2 3 8","*89 2 255 1 2 3 8 9","*89 2 255 255 255 255 255")){
+            assertFalse(scan(tx(open),id,query,rx(badList)).any{"UDS19_DTC" in it})
+        }
         for(bad in listOf(open.replace("F211","F210"),open.replace("11","FF"),
                 open.replace("668_1","668_2"),open.dropLast(1))){
             assertTrue(scan(tx(bad),query,response).isEmpty())
