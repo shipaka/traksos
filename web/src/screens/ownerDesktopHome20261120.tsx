@@ -11,7 +11,13 @@ import {SiteQuickSearch} from './siteQuickSearch.tsx';
 import './ownerDesktopHome20261120.css';
 
 function dismissOnMouseLeave(event: import('react').MouseEvent<HTMLDetailsElement>) {
-  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) event.currentTarget.open = false;
+  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  const menu=event.currentTarget;
+  const focused=document.activeElement;
+  // A stray pointer movement must not remove the currently focused keyboard
+  // option. Escape and ordinary pointer-only dismissal still close the menu.
+  if(focused&&menu.contains(focused)&&focused.matches(':focus-visible'))return;
+  menu.open=false;
 }
 
 
