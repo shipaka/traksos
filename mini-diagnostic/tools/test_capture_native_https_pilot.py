@@ -608,6 +608,58 @@ class NativePilotCatalogEditors(unittest.TestCase):
             adb.assert_called_once_with("shell","input","text","170")
             back.assert_not_called()
 
+    def clipped_fixture(self, *, text="170", focused="true", duplicate=False,
+                        part="[48,909][1032,1161]", heading=pilot.DTC_SCREEN):
+        tree=self.tree(heading=heading,duplicate=duplicate,part=part)
+        port=list(tree.iter("node"))[1]
+        port.set("bounds","[0,240][1080,1149]")
+        for n in port:
+            n.set("text",text)
+            n.set("focused",focused)
+        return tree
+
+    def test_clipped_exact_fmi_closes_keyboard_then_requires_full_readback(self):
+        tag="traksos_mini_dtc_fmi"
+        clipped=self.clipped_fixture()
+        self.assertIsNone(pilot.catalog_editor(clipped,tag))
+        self.assertTrue(pilot.catalog_clipped_readback(clipped,tag,"170"))
+        full=self.tree(part="[48,909][1032,1161]")
+        list(full.iter("node"))[1].set("bounds","[0,240][1080,2200]")
+        node=pilot.catalog_editor(full,tag)
+        node.set("text","170")
+        with patch.object(pilot,"focus_catalog_editor",return_value=pilot.catalog_editor(self.tree(),tag)), \
+             patch.object(pilot.time,"sleep"),patch.object(pilot,"back") as back, \
+             patch.object(pilot,"wait_for") as wait, \
+             patch.object(pilot,"hierarchy",side_effect=[(clipped,b""),(full,b"")]) as dump, \
+             patch.object(pilot,"adb") as adb:
+            pilot.catalog_digits(tag,"170")
+            self.assertEqual(dump.call_count,2)
+            adb.assert_called_once_with("shell","input","text","170")
+            back.assert_called_once_with()
+            wait.assert_called_once_with(pilot.DTC_SCREEN)
+
+    def test_clipped_readback_never_accepted_or_keyboard_repeated(self):
+        tag="traksos_mini_dtc_fmi"
+        for tree in (self.clipped_fixture(text="17"),self.clipped_fixture(focused="false"),
+                     self.clipped_fixture(duplicate=True),self.clipped_fixture(part="[48,1100][1032,1300]"),
+                     self.clipped_fixture(heading=pilot.READER)):
+            self.assertFalse(pilot.catalog_clipped_readback(tree,tag,"170"))
+            with patch.object(pilot,"focus_catalog_editor",return_value=pilot.catalog_editor(self.tree(),tag)), \
+                 patch.object(pilot.time,"sleep"),patch.object(pilot,"back") as wrong_back, \
+                 patch.object(pilot,"hierarchy",return_value=(tree,b"")),patch.object(pilot,"adb") as wrong_adb:
+                with self.assertRaisesRegex(RuntimeError,"Expected exact diagnostic digits were not visible"):
+                    pilot.catalog_digits(tag,"170")
+                wrong_back.assert_not_called()
+                wrong_adb.assert_called_once_with("shell","input","text","170")
+        with patch.object(pilot,"focus_catalog_editor",return_value=pilot.catalog_editor(self.tree(),tag)), \
+             patch.object(pilot.time,"sleep"),patch.object(pilot,"back") as back, \
+             patch.object(pilot,"wait_for"),patch.object(pilot,"hierarchy",return_value=(self.clipped_fixture(),b"")), \
+             patch.object(pilot,"adb") as adb:
+            with self.assertRaisesRegex(RuntimeError,"Expected exact diagnostic digits were not visible"):
+                pilot.catalog_digits(tag,"170")
+            adb.assert_called_once_with("shell","input","text","170")
+            back.assert_called_once_with()
+
     def test_only_digits_can_reach_device_from_test_input(self):
         with patch.object(pilot,"adb") as adb:
             for bad in ("", "12a", "1234567", "1 7"):

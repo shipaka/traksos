@@ -683,7 +683,7 @@ DTC_ENTRY="Поиск по SPN/FMI или коду · онлайн"
 DTC_SCREEN="Поиск кодов ТехБазы"
 DENIED="Проверьте доступ мастера и действующую подписку."
 
-def catalog_editor(tree, tag):
+def catalog_editor_candidate(tree, tag):
     if not any(n.get("package")==PACKAGE and n.get("text")==DTC_SCREEN and point(n)
                for n in tree.iter("node")):
         return None
@@ -691,14 +691,32 @@ def catalog_editor(tree, tag):
            n.get("resource-id")=="traksos_mini_dtc_catalog" and bounds(n)]
     if len(ports)!=1:
         return None
-    left,top,right,bottom=bounds(ports[0])
     nodes=[n for n in ports[0].iter("node") if n.get("package")==PACKAGE and
            n.get("resource-id")==tag and n.get("class")=="android.widget.EditText" and
            n.get("enabled")=="true" and bounds(n)]
-    if len(nodes)!=1:
+    return (nodes[0],bounds(ports[0])) if len(nodes)==1 else None
+
+
+def catalog_editor(tree, tag):
+    candidate=catalog_editor_candidate(tree,tag)
+    if candidate is None:
         return None
-    n=nodes[0];x1,y1,x2,y2=bounds(n)
+    n,(left,top,right,bottom)=candidate
+    x1,y1,x2,y2=bounds(n)
     return n if left<=x1<x2<=right and top<=y1<y2<=bottom else None
+
+
+def catalog_clipped_readback(tree,tag,raw):
+    # A validation message can extend the editor slightly below the IME-
+    # reduced viewport. This is only permission to close the keyboard once,
+    # never proof of a successful (fully visible) readback.
+    candidate=catalog_editor_candidate(tree,tag)
+    if candidate is None:
+        return False
+    n,(left,top,right,bottom)=candidate
+    x1,y1,x2,y2=bounds(n)
+    return (n.get("focused")=="true" and n.get("text")==raw and
+            left<=x1<x2<=right and top<=y1<point(n)[1]<bottom<y2)
 
 def focus_catalog_editor(tag):
     # The heading can stay visible while the previous IME closes and the
@@ -744,13 +762,19 @@ def catalog_digits(tag, raw):
         raise RuntimeError("Expected an empty catalog test field")
     adb("shell","input","text",raw)
     readback=[]
+    keyboard_dismissed=False
     for _ in range(8):
         tree,_=hierarchy()
         node=catalog_editor(tree,tag)
         if node is not None and node.get("text")==raw:
+            if not keyboard_dismissed:
+                back()
+                wait_for(DTC_SCREEN)
+            return
+        if not keyboard_dismissed and catalog_clipped_readback(tree,tag,raw):
             back()
             wait_for(DTC_SCREEN)
-            return
+            keyboard_dismissed=True
         # Diagnostic only: a clipped or unfocused exact test-tagged field
         # differs from text truncation. Never use these observations to type.
         candidates=[n for n in tree.iter("node") if n.get("package")==PACKAGE and
