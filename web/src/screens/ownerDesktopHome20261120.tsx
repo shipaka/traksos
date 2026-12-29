@@ -10,8 +10,19 @@ import {useGuestPartnerMap} from './guestPartnerMapScope20261211.tsx';
 import {SiteQuickSearch} from './siteQuickSearch.tsx';
 import './ownerDesktopHome20261120.css';
 
+// A click on a keyboard-focused summary can retain :focus-visible in Chromium.
+// Track explicit pointer activation of that summary without affecting its options.
+const pointerActivatedMenus=new WeakSet<Element>();
+
 function dismissOnMouseLeave(event: import('react').MouseEvent<HTMLDetailsElement>) {
-  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) event.currentTarget.open = false;
+  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  const menu=event.currentTarget;
+  const focused=document.activeElement;
+  // A stray pointer movement must not remove the currently focused keyboard
+  // option. Escape and ordinary pointer-only dismissal still close the menu.
+  if(focused&&menu.contains(focused)&&focused.matches(':focus-visible')&&
+    !(focused===menu.querySelector('summary')&&pointerActivatedMenus.has(menu)))return;
+  menu.open=false;
 }
 
 
@@ -77,6 +88,10 @@ export function OwnerDesktopHome20261120({ overlayBackground = false }: { overla
           const summary=(event.target as HTMLElement).closest('summary');
           if(!summary || !event.currentTarget.contains(summary)) return;
           const active=summary.closest('details');
+          if(active){
+            if(event.detail>0)pointerActivatedMenus.add(active);
+            else pointerActivatedMenus.delete(active);
+          }
           event.currentTarget.querySelectorAll('details[open]').forEach(menu => {
             if(menu!==active) menu.open=false;
           });
