@@ -1,0 +1,39 @@
+package ru.traksos.minidiagnostic
+
+import org.junit.Assert.*
+import org.junit.Test
+
+class MiniServiceNetworkTest {
+    private fun truck(make:String,model:String,year:Int)=requireNotNull(MiniSelectedRead.truck(
+        VehicleKind.TRUCK,TruckCandidate(make,listOf(model)),model,year,null))
+    @Test fun noSilentOverrideOrDefault(){
+        val v=truck("IVECO","Stralis",2016)
+        val offer=requireNotNull(MiniServiceNetwork.guided(v))
+        assertEquals(MiniServiceNetwork.scope,offer.scope)
+        assertTrue(offer.automaticRoutes().isEmpty())
+        assertFalse(offer.allows(offer.routes,true,true))
+        assertFalse(offer.allows(offer.routes.take(1),false,true))
+        assertNull(MiniServiceNetwork.offer(v.forSystem(TruckSystem.BRAKES)))
+        assertNull(MiniServiceNetwork.offer(truck("IVECO","Stralis X",2016)))
+        assertNull(MiniServiceNetwork.offer(truck("КамАЗ","43118",2024)))
+        for(known in listOf(truck("Scania","P",2012),truck("Shacman","X6000",2022),truck("КамАЗ","65115",2012))){
+            assertEquals(requireNotNull(MiniSelectedSae.offer(known)),MiniServiceNetwork.guided(known))
+        }
+    }
+    @Test fun countReachableChoicesOnly(){
+        val seen=sortedMapOf<String,MutableSet<String>>()
+        for((make,groups) in miniDriverIndex)for(group in groups)for(plans in group.plans.values)for(plan in plans){
+            val line=plan.chosenLine ?:continue
+            val step=plan.steps(true).single() as MiniDriverStep.Network
+            if(!MiniServiceNetwork.needsLead(step.scope))continue
+            assertTrue(plan.current())
+            assertEquals("6/14",line.pins)
+            assertEquals(line,step.route)
+            assertEquals(1,MiniFieldNetwork.events(plan,step).count{it.startsWith("SELECTED_SAE_LINE_")})
+            seen.getOrPut(make.maker){sortedSetOf()}.add(requireNotNull(plan.truck).model)
+        }
+        println("SERVICE_CHOICES "+seen)
+        for(make in listOf("КамАЗ","MAN","Volvo","Scania","Mercedes-Benz","IVECO","Foton","HOWO","FAW","SITRAK","Shacman"))
+            assertTrue(make,seen[make].orEmpty().isNotEmpty())
+    }
+}
