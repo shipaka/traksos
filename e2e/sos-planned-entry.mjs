@@ -76,6 +76,7 @@ try {
       await master.click();
       await specialist.click();
       await page.waitForURL(/#\/new\/electric\?sos=light$/);
+      await page.locator('#f-site').getByText(/Сейчас · срочный вызов/).waitFor();
       await page.goBack();
       const directionTitle=page.getByRole('heading',{name:'Выездной мастер',exact:true});
       await directionTitle.waitFor();
@@ -87,6 +88,7 @@ try {
       await master.click();
       await specialist.click();
       await page.waitForURL(/#\/new\/electric\?sos=light$/);
+      await page.locator('#f-site').getByText(/Сейчас · срочный вызов/).waitFor();
       await page.goto(base+'/#/sos');
       await master.waitFor();
       assert.equal(await directionTitle.count(),0,'fresh SOS must not inherit the previous choice');
