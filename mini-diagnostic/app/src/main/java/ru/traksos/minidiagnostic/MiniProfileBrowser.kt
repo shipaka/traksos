@@ -20,8 +20,12 @@ internal fun MiniProfileBrowser(initial: String, close: () -> Unit) {
     val results = remember(found, filter) { found.filter { filter == null || it.card.proof == filter } }
     MiniFullscreenDialog("Профили блоков", close, showConnection = false) {
         Column(Modifier.weight(1f).fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            OutlinedTextField(query, { query = it.take(180) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
-                label = { Text("Блок, адрес, команда или V001") })
+            OutlinedTextField(query, { query = if (it.length <= 800) it else "Кадр длиннее 800 символов" }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                label = { Text("Блок, адрес, команда, J1587: или KWP:") })
+            if (query.trim().substringBefore(':').uppercase() in setOf("J1587", "KWP")) {
+                Text("После двоеточия вставьте один HEX-кадр с контрольной суммой. J1587 · один PID 194, 234 или 243 либо адресный запрос. KWP · ответ 5A, 57 или 58 на F0. Поиск только по адресу.",
+                    style = MaterialTheme.typography.bodySmall)
+            }
             Box {
                 TextButton(onClick = { menu = true }) {
                     Text((filter?.label ?: "Все грузовые варианты") + " · " + results.size + " ▾")
