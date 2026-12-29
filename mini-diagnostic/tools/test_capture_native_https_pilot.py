@@ -532,6 +532,12 @@ class NativeFixtureReverse(unittest.TestCase):
                 adb.assert_called_once_with("reverse","--list",timeout=8)
 
 class NativePilotCatalogEditors(unittest.TestCase):
+    def test_exact_catalog_fixture_captions_match_native_screen(self):
+        screen=(Path(__file__).resolve().parents[1]/
+                "app/src/main/java/ru/traksos/minidiagnostic/MiniTechBaseDtcScreen.kt").read_text(encoding="utf-8")
+        self.assertIn('testTag("traksos_mini_dtc_submit")){Text("'+pilot.CATALOG_SUBMIT+'")}',screen)
+        self.assertIn('else if(!online)Text("'+pilot.CATALOG_OFFLINE_COPY+'")',screen)
+
     def tree(self, *, heading=pilot.DTC_SCREEN, enabled="true", duplicate=False, part="[30,160][700,230]"):
         t=ET.fromstring(
             f'<hierarchy><node package="{pilot.PACKAGE}" text="{heading}" bounds="[20,20][800,100]"/>'
@@ -550,6 +556,186 @@ class NativePilotCatalogEditors(unittest.TestCase):
                   self.tree(duplicate=True),self.tree(part="[30,100][700,160]")):
             self.assertIsNone(pilot.catalog_editor(t,tag))
         self.assertIsNone(pilot.catalog_editor(self.tree(),"traksos_mini_dtc_query"))
+
+    def test_focus_waits_for_stable_new_position_before_tap(self):
+        tag="traksos_mini_dtc_fmi"
+        old=self.tree()
+        moved=self.tree(part="[30,260][700,330]")
+        focused=self.tree(part="[30,260][700,330]")
+        pilot.catalog_editor(focused,tag).set("focused","true")
+        with patch.object(pilot,"wait_for"), patch.object(pilot.time,"sleep"), \
+             patch.object(pilot,"hierarchy",side_effect=[(old,b""),(moved,b""),(moved,b""),(focused,b"")]), \
+             patch.object(pilot,"adb") as adb:
+            self.assertIs(pilot.focus_catalog_editor(tag),pilot.catalog_editor(focused,tag))
+            adb.assert_called_once_with("shell","input","tap","365","295")
+
+    def test_focus_retry_reacquires_same_exact_field(self):
+        tag="traksos_mini_dtc_fmi"
+        old=self.tree()
+        moved=self.tree(part="[30,260][700,330]")
+        focused=self.tree(part="[30,260][700,330]")
+        pilot.catalog_editor(focused,tag).set("focused","true")
+        frames=[old,old]+[moved]*5+[focused]
+        with patch.object(pilot,"wait_for"),patch.object(pilot.time,"sleep"), \
+             patch.object(pilot,"hierarchy",side_effect=[(t,b"") for t in frames]), \
+             patch.object(pilot,"adb") as adb:
+            self.assertIs(pilot.focus_catalog_editor(tag),pilot.catalog_editor(focused,tag))
+            self.assertEqual([x.args for x in adb.call_args_list],[
+                ("shell","input","tap","365","195"),("shell","input","tap","365","295")])
+
+    def test_unfocused_or_ambiguous_never_receives_text(self):
+        tag="traksos_mini_dtc_fmi"
+        for tree,tap_count in ((self.tree(),2),(self.tree(duplicate=True),0)):
+            with self.subTest(tap_count=tap_count),patch.object(pilot,"wait_for"),patch.object(pilot.time,"sleep"), \
+                 patch.object(pilot,"hierarchy",return_value=(tree,b"")),patch.object(pilot,"adb") as adb:
+                with self.assertRaisesRegex(RuntimeError,"No focus on the exact native catalog editor"):
+                    pilot.catalog_digits(tag,"170")
+                self.assertEqual(adb.call_count,tap_count)
+                self.assertTrue(all(c.args[:3]==("shell","input","tap") for c in adb.call_args_list))
+
+    def test_failed_exact_readback_records_geometry_not_raw_text_and_never_retypes(self):
+        tag="traksos_mini_dtc_fmi"
+        focused=self.tree()
+        pilot.catalog_editor(focused,tag).set("focused","true")
+        truncated=self.tree()
+        pilot.catalog_editor(truncated,tag).set("text","17")
+        clipped=self.tree(part="[30,100][700,160]")
+        with patch.object(pilot,"focus_catalog_editor",return_value=pilot.catalog_editor(focused,tag)), \
+             patch.object(pilot.time,"sleep"),patch.object(pilot,"back") as back, \
+             patch.object(pilot,"hierarchy",side_effect=[(truncated,b"")]*4+[(clipped,b"")]*4), \
+             patch.object(pilot,"adb") as adb:
+            with self.assertRaisesRegex(RuntimeError,"Expected exact diagnostic digits were not visible") as error:
+                pilot.catalog_digits(tag,"170")
+            detail=str(error.exception)
+            self.assertIn(tag,detail)
+            self.assertIn("'nonempty_prefix': True",detail)
+            self.assertIn("'visible': False",detail)
+            self.assertNotIn("'17'",detail)
+            adb.assert_called_once_with("shell","input","text","170")
+            back.assert_not_called()
+
+    def clipped_fixture(self, *, text="170", focused="true", duplicate=False,
+                        part="[48,909][1032,1161]", heading=pilot.DTC_SCREEN):
+        tree=self.tree(heading=heading,duplicate=duplicate,part=part)
+        port=list(tree.iter("node"))[1]
+        port.set("bounds","[0,240][1080,1149]")
+        for n in port:
+            n.set("text",text)
+            n.set("focused",focused)
+        return tree
+
+    def test_clipped_exact_fmi_closes_keyboard_then_requires_full_readback(self):
+        tag="traksos_mini_dtc_fmi"
+        clipped=self.clipped_fixture()
+        self.assertIsNone(pilot.catalog_editor(clipped,tag))
+        self.assertTrue(pilot.catalog_clipped_readback(clipped,tag,"170"))
+        full=self.tree(part="[48,909][1032,1161]")
+        list(full.iter("node"))[1].set("bounds","[0,240][1080,2200]")
+        node=pilot.catalog_editor(full,tag)
+        node.set("text","170")
+        with patch.object(pilot,"focus_catalog_editor",return_value=pilot.catalog_editor(self.tree(),tag)), \
+             patch.object(pilot.time,"sleep"),patch.object(pilot,"back") as back, \
+             patch.object(pilot,"wait_for") as wait, \
+             patch.object(pilot,"hierarchy",side_effect=[(clipped,b""),(full,b"")]) as dump, \
+             patch.object(pilot,"adb") as adb:
+            pilot.catalog_digits(tag,"170")
+            self.assertEqual(dump.call_count,2)
+            adb.assert_called_once_with("shell","input","text","170")
+            back.assert_called_once_with()
+            wait.assert_called_once_with(pilot.DTC_SCREEN)
+
+    def test_clipped_readback_never_accepted_or_keyboard_repeated(self):
+        tag="traksos_mini_dtc_fmi"
+        for tree in (self.clipped_fixture(text="17"),self.clipped_fixture(focused="false"),
+                     self.clipped_fixture(duplicate=True),self.clipped_fixture(part="[48,1100][1032,1300]"),
+                     self.clipped_fixture(heading=pilot.READER)):
+            self.assertFalse(pilot.catalog_clipped_readback(tree,tag,"170"))
+            with patch.object(pilot,"focus_catalog_editor",return_value=pilot.catalog_editor(self.tree(),tag)), \
+                 patch.object(pilot.time,"sleep"),patch.object(pilot,"back") as wrong_back, \
+                 patch.object(pilot,"hierarchy",return_value=(tree,b"")),patch.object(pilot,"adb") as wrong_adb:
+                with self.assertRaisesRegex(RuntimeError,"Expected exact diagnostic digits were not visible"):
+                    pilot.catalog_digits(tag,"170")
+                wrong_back.assert_not_called()
+                wrong_adb.assert_called_once_with("shell","input","text","170")
+        with patch.object(pilot,"focus_catalog_editor",return_value=pilot.catalog_editor(self.tree(),tag)), \
+             patch.object(pilot.time,"sleep"),patch.object(pilot,"back") as back, \
+             patch.object(pilot,"wait_for"),patch.object(pilot,"hierarchy",return_value=(self.clipped_fixture(),b"")), \
+             patch.object(pilot,"adb") as adb:
+            with self.assertRaisesRegex(RuntimeError,"Expected exact diagnostic digits were not visible"):
+                pilot.catalog_digits(tag,"170")
+            adb.assert_called_once_with("shell","input","text","170")
+            back.assert_called_once_with()
+
+    def result_tree(self, *, heading=pilot.DTC_SCREEN, label=None, port_tag="traksos_mini_dtc_catalog",
+                    scrollable="true", duplicate_port=False, part="[30,160][700,230]"):
+        tree=ET.fromstring(
+            f'<hierarchy><node package="{pilot.PACKAGE}" text="{heading}" bounds="[20,20][800,100]"/>'
+            f'<node package="{pilot.PACKAGE}" resource-id="{port_tag}" class="android.widget.ScrollView" '
+            f'scrollable="{scrollable}" bounds="[10,120][1000,2200]"/></hierarchy>')
+        port=list(tree.iter("node"))[-1]
+        if label:
+            ET.SubElement(port,"node",{"package":pilot.PACKAGE,"class":"android.widget.TextView",
+                                      "text":label,"bounds":part})
+        if duplicate_port:
+            ET.SubElement(tree,"node",dict(port.attrib))
+        return tree
+
+    def test_exact_catalog_result_reveals_only_own_scroll_viewport(self):
+        target="524286:17 · J1939 · TESTPAIR"
+        absent=self.result_tree()
+        found=self.result_tree(label=target)
+        with patch.object(pilot,"hierarchy",side_effect=[(absent,b"old"),(found,b"new")]), \
+             patch.object(pilot.time,"sleep"),patch.object(pilot,"adb") as adb:
+            self.assertEqual(pilot.reveal_catalog_result(target),(found,b"new"))
+            adb.assert_called_once()
+            self.assertEqual(adb.call_args.args[:3],("shell","input","swipe"))
+
+    def test_result_reveal_missing_or_wrong_view_never_succeeds(self):
+        target="524286:17 · J1939 · TESTPAIR"
+        for tree,taps in ((self.result_tree(),2),
+                          (self.result_tree(label=target,heading=pilot.READER),0),
+                          (self.result_tree(label=target,port_tag="foreign"),0),
+                          (self.result_tree(label=target,duplicate_port=True),0),
+                          (self.result_tree(label=target,part="[30,2180][700,2200]"),2),
+                          (self.result_tree(label="local fallback",scrollable="false"),0)):
+            with self.subTest(taps=taps),patch.object(pilot,"hierarchy",return_value=(tree,b"")), \
+                 patch.object(pilot.time,"sleep"),patch.object(pilot,"adb") as adb:
+                with self.assertRaisesRegex(RuntimeError,"Exact synthetic catalog result not fully visible"):
+                    pilot.reveal_catalog_result(target,attempts=3)
+                self.assertEqual(adb.call_count,taps)
+                self.assertTrue(all(c.args[:3]==("shell","input","swipe") for c in adb.call_args_list))
+
+    def test_result_reveal_rejects_forbidden_label_before_scrolling(self):
+        target="524286:17 · J1939 · TESTPAIR"
+        forbidden="524286:17 · OEM · TESTOEM"
+        tree=self.result_tree(label=forbidden)
+        with patch.object(pilot,"hierarchy",return_value=(tree,b"")), \
+             patch.object(pilot,"adb") as adb:
+            with self.assertRaisesRegex(RuntimeError,"Forbidden synthetic catalog result"):
+                pilot.reveal_catalog_result(target,forbidden=(forbidden,))
+            adb.assert_not_called()
+
+    def test_reselected_input_values_must_be_exact_visible_and_owned(self):
+        def form(*, spn="524286", fmi="17", heading=pilot.DTC_SCREEN,
+                 query_part="[30,160][700,230]", duplicate=False):
+            tree=self.tree(heading=heading,duplicate=duplicate,part="[30,500][700,570]")
+            port=list(tree.iter("node"))[1]
+            for n in port:
+                n.set("text",fmi)
+            ET.SubElement(port,"node",{"package":pilot.PACKAGE,"class":"android.widget.EditText",
+                "resource-id":"traksos_mini_dtc_query","bounds":query_part,"enabled":"true","text":spn})
+            return tree
+        valid=form()
+        with patch.object(pilot,"hierarchy",return_value=(valid,b"exact")),patch.object(pilot,"adb") as adb:
+            self.assertEqual(pilot.catalog_reselected_inputs(),(valid,b"exact"))
+            adb.assert_not_called()
+        for tree in (form(spn="52428"),form(fmi="1"),form(heading=pilot.READER),
+                     form(query_part="[30,100][700,230]"),form(duplicate=True)):
+            with patch.object(pilot,"hierarchy",return_value=(tree,b"")), \
+                 patch.object(pilot.time,"sleep"),patch.object(pilot,"adb") as adb:
+                with self.assertRaisesRegex(RuntimeError,"did not preserve both exact visible inputs"):
+                    pilot.catalog_reselected_inputs(attempts=2)
+                adb.assert_not_called()
 
     def test_only_digits_can_reach_device_from_test_input(self):
         with patch.object(pilot,"adb") as adb:
