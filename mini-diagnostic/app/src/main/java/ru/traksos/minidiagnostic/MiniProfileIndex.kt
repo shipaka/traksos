@@ -32,10 +32,12 @@ internal object MiniProfileIndex {
         }
         val reference by lazy {MiniProfileEvidence.note(this)}
         val connection by lazy { MiniProfileConnections.describe(this) }
+        val canRoute by lazy { MiniProfileCanRead.route(this) }
+        val modelNote by lazy { MiniProfileCanRead.model(this) }
         val card by lazy { MiniProfileCards.of(this) }
         val search by lazy {
             (listOf(ref, make, name, model, role, sim, key, context, hint, status, reference, connection.method,
-                connection.address, makeAlias[make].orEmpty()) + card.details).joinToString(" ").lowercase()
+                connection.address, modelNote, makeAlias[make].orEmpty()) + card.details).joinToString(" ").lowercase()
         }
     }
     val rows by lazy {
@@ -72,6 +74,14 @@ internal object MiniProfileIndex {
     /** Paste a recording to find candidates. Never weaken matches() or change event() for search. */
     fun find(query: String): List<Variant> {
         val raw = query.trim().lowercase()
+        if (raw.startsWith("can:")) {
+            val report = MiniProfileCanRead.read(raw) ?: return emptyList()
+            return ready.filter { it.canRoute == report.route }
+        }
+        if (raw.startsWith("did:")) {
+            val did = raw.substringAfter(':').trim().uppercase().replace(" ", "")
+            return ready.filter { MiniProfileCanRead.referenced(it, did) }
+        }
         if (raw.substringBefore(':').trim() in setOf("kwp", "j1587") && ':' in raw) {
             val source = MiniProfileRouteNotes.fromFrame(raw) ?: return emptyList()
             return ready.filter { source.accepts(it) }
@@ -84,6 +94,7 @@ internal object MiniProfileIndex {
             mids.all { v.connection.mid == it } &&
                 params.all { p -> v.card.parameters.any { p.equals(it.lookup, true) } } && terms.all { term ->
                 when {
+                    term == "рено" || term == "renault" -> v.make == "Renault Trucks"
                     term.length == 4 && term[0] == 'v' && term.drop(1).all(Char::isDigit) -> term.equals(v.ref, true)
                     term.startsWith("*") && '_' in term ->
                         term.equals(v.opening, true) || term.equals(v.connection.comparison, true) ||
