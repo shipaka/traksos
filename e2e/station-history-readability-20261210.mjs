@@ -49,11 +49,15 @@ try{await Promise.all([[320,568],[390,844],[1440,900]].flatMap(([width,height])=
     const shot=async tag=>p.screenshot({path:`${out}/${role}-${width}-${tag}.png`});
     const active=loc=>loc.evaluate(el=>document.activeElement===el);
     const settleFocus=loc=>loc.evaluate(el=>new Promise(resolve=>requestAnimationFrame(()=>resolve(document.activeElement===el))));
-    let remove=false;
+    let remove=false,reduced=false;
+    const sockets=[];
+    if(role==='service'&&!baseline)await context.routeWebSocket('**/ws?*',ws=>sockets.push(ws));
     await context.route('**/*',async r=>{
-      const u=new URL(r.request().url());if(u.origin!==base||r.request().method()!=='GET')return r.abort();
+      const u=new URL(r.request().url());if(u.origin!==base)return r.abort();
+      if(role==='service'&&!baseline&&r.request().method()==='POST'&&u.pathname==='/api/auth/realtime-ticket')return r.fulfill({json:{ticket:'fixture-only'}});
+      if(r.request().method()!=='GET')return r.abort();
       if(role==='service'&&u.pathname==='/api/base')return r.fulfill({json:{center,groups:{requests:[],expected:[],repair:[],ready:[],
-        done:remove?closed.filter(x=>x.id!==target):closed}}});
+        done:reduced?closed.slice(0,19):remove?closed.filter(x=>x.id!==target):closed}}});
       if(role==='service'&&u.pathname==='/api/bookings/'+target)return r.fulfill({json:{...closed.at(-1),center,
         arrival:'self',whenDay:'2026-12-10',history:[],notes:[],works:[]}});
       if(u.pathname==='/api/performer/ledger/period')return r.fulfill({json:{
@@ -80,7 +84,23 @@ try{await Promise.all([[320,568],[390,844],[1440,900]].flatMap(([width,height])=
       const next=p.getByRole('button',{name:'Следующая страница истории'});
       await next.press('Enter');
       await p.getByText(/страница 2 из 2/).waitFor();
-      if(!baseline)assert.ok(await active(result));
+      if(!baseline){
+        assert.ok(await active(result));
+        for(let i=0;i<150&&!sockets.length;i++)await new Promise(r=>setTimeout(r,50));
+        assert.ok(sockets.length,'synthetic booking event socket');
+        await search.focus();
+        reduced=true;
+        await sockets.at(-1).send(JSON.stringify({type:'booking'}));
+        await p.getByText('Найдено: 19 из 19 · страница 1 из 1',{exact:true}).waitFor();
+        assert.ok(await active(search),'refresh must not take search focus');
+        reduced=false;
+        await sockets.at(-1).send(JSON.stringify({type:'booking'}));
+        await p.getByText('Найдено: 23 из 23 · страница 1 из 2',{exact:true}).waitFor();
+        assert.ok(await active(search),'expanded history must preserve focus');
+        await next.press('Enter');
+        await p.getByText(/страница 2 из 2/).waitFor();
+        assert.ok(await active(result));
+      }
       const row=p.locator(`a[href="#/base/car/${target}"]`);
       await row.waitFor();await row.scrollIntoViewIfNeeded();
       const status=await layout(row.locator('.pill'));await shot('history');
