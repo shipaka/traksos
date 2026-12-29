@@ -22,9 +22,25 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
     val primary:List<MiniDriverStep>,val extra:List<MiniDriverStep>,
     val requirement:String,val additionalCheck:String,val fieldKind:MiniFieldKind?=null){
     val selectedLine get()=(primary.singleOrNull() as? MiniDriverStep.Network)?.takeIf{
-        it.scope=="YMZ530_DLC" || it.scope=="ENGINE_CANDIDATE"
+        it.scope in setOf("YMZ530_DLC","ENGINE_CANDIDATE","SHACMAN_X6","CASCADIA","PACCAR_FG")
     }?.route
-    val modelLabel get()=if(selectedLine!=null)truck?.model.orEmpty()+" · "+selectedLine?.label else when(truck?.let{MiniIsuzuField.fieldProfile(it)}){
+    private val wiringLabel:String? get(){
+        val step=primary.singleOrNull() as? MiniDriverStep.Network ?:return null
+        return when(step.scope){
+            "SHACMAN_X6" -> when(step.route){
+                CdpJ1939Route.CAN_6_14_500 -> "Шлюз · 6/14 · 500 кбит/с"
+                CdpJ1939Route.CAN_3_11_500 -> "КПП · 3/11 · 500 кбит/с"
+                CdpJ1939Route.CAN_6_14_250 -> "Cummins · переходник 2/10 → 6/14 · 250 кбит/с"
+                else -> null
+            }
+            "PACCAR_FG" -> "Vehicle CAN · F/G → 6/14 · 250 кбит/с"
+            "EXACT_OFFER" -> if(truck!=null && MiniNinePinRead.secondary(truck,false)!=null &&
+                step.route==CdpJ1939Route.CAN_6_14_500)"OBD CAN · C/D → 6/14 · 500 кбит/с" else null
+            "CASCADIA" -> "C/D → "+step.route.label
+            else -> selectedLine?.label
+        }
+    }
+    val modelLabel get()=if(wiringLabel!=null)truck?.model.orEmpty()+" · "+wiringLabel else when(truck?.let{MiniIsuzuField.fieldProfile(it)}){
         CdpBtBenchProfile.ISUZU_F_ENGINE -> "Forward · 4HK1"
         CdpBtBenchProfile.ISUZU_N_ENGINE -> "ELF · 4HK1TS"
         else -> if(truck?.let{MiniAdditionalJ1939.isuzu(it)}==true && primary.singleOrNull() is MiniDriverStep.Network)
@@ -126,22 +142,42 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
         // No guessed speed and no second attempt. Only the exact documented
         // engine candidates can be split into mutually exclusive line choices.
         private fun options(v:MiniSelectedRead):List<MiniDriverPlan>{
-            forTruck(v)?.let{return listOf(it)}
             if(v.system!=null)return emptyList()
+            forTruck(v)?.let{base->
+                val second=MiniNinePinRead.secondary(v,false) ?: return listOf(base)
+                val route=CdpJ1939Route.CAN_6_14_250
+                if(base.primary.singleOrNull()!=MiniDriverStep.Network(CdpJ1939Route.CAN_6_14_500,"EXACT_OFFER") ||
+                    base.extra.isNotEmpty() || second.candidateLines!=listOf(route) ||
+                    MiniAutoRead.networkPlan(v,listOf(route),null) !is MiniAutoRead.Network)return listOf(base)
+                return listOf(base,MiniDriverPlan(v,listOf(MiniDriverStep.Network(route,"PACCAR_FG")),
+                    emptyList(),second.vehicleCheck+" "+second.cableCheck+
+                    " Только J1939 на F/G. Проверьте питание, полярность и доступность диагностики. Не подключайте C/D одновременно.",""))
+            }
             val engine=MiniEngineNetwork.find(v)
+            val offer=MiniSelectedSae.offer(v) ?: return emptyList()
             val scope=when {
                 engine!=null && !engine.typeOne -> "YMZ530_DLC"
                 MiniAdditionalJ1939.requiresConfirmedDirect(v) -> "ENGINE_CANDIDATE"
+                v.make=="Shacman" && v.model=="X6000" -> "SHACMAN_X6"
+                MiniNinePinRead.canSpecifyBus(v,false) -> "CASCADIA"
                 else -> return emptyList()
             }
-            val offer=MiniSelectedSae.offer(v) ?: return emptyList()
             val pair=listOf(CdpJ1939Route.CAN_6_14_250,CdpJ1939Route.CAN_6_14_500)
-            if(offer.scope!=scope || offer.routes!=pair)return emptyList()
-            return pair.mapNotNull{line->
+            val lines=if(scope=="SHACMAN_X6")pair+CdpJ1939Route.CAN_3_11_500 else pair
+            if(offer.scope!=scope || offer.routes.toSet()!=lines.toSet())return emptyList()
+            return lines.mapNotNull{line->
                 val single=listOf(line)
                 if(!offer.allows(single,true,true) ||
                     MiniAutoRead.networkPlan(v,single,null) !is MiniAutoRead.Network)return@mapNotNull null
-                val check=offer.note+" Выбрано · "+line.label+
+                val note=when(scope){
+                    "SHACMAN_X6" -> when(line){
+                        CdpJ1939Route.CAN_6_14_250 -> "Только Cummins. Нужен изолированный переходник с 2/10 на 6/14 CDP+. Прямой кабель исключён."
+                        CdpJ1939Route.CAN_3_11_500 -> "Только сеть КПП на 3/11, прямой кабель."
+                        else -> "Только шлюз на 6/14, прямой кабель."
+                    }+" Проверьте по схеме питание, массы, полярность, скорость и поддержку диагностического J1939. Ответ DM1 не гарантирован."
+                    else -> offer.note
+                }
+                val check=note+" Выбрано · "+line.label+
                     ". Если скорость неизвестна, отмените чтение. Опрос только этой сети, без переключения скорости."
                 MiniDriverPlan(v,listOf(MiniDriverStep.Network(line,scope)),emptyList(),check,"")
             }

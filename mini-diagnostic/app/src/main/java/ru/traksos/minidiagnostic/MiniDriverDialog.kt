@@ -291,7 +291,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                 Row(verticalAlignment=Alignment.CenterVertically){
                     Checkbox(confirmed,{confirmed=it},enabled=available && cableReady)
                     Text(if(plan.selectedLine!=null)
-                        "По схеме проверил двигатель, разъём, питание, кабель и скорость · "+plan.selectedLine?.label
+                        "По схеме проверил сеть, разъём, питание, кабель и скорость · "+plan.modelLabel
                         else if(directObd)
                         "По схеме проверил OBD CAN на 6/14, питание и прямой кабель. Разрешаю автопоиск."
                         else "Проверил исполнение, разъём, питание и кабель по схеме")

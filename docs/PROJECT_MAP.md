@@ -234,3 +234,6 @@ MiniObdPowerNetwork → MiniCommonObd → MiniFleetIndex и MiniCardLookup. 348 
 
 ### Mini #447 · выбор скорости для двигателя
 MiniDriverPlan.candidates → MiniDriverDialog → MiniFieldNetwork.events. Для 9 вариантов МАЗ и 4 ГАЗ из MiniEngineNetwork, а также подходящих ENGINE_CANDIDATE ГАЗель NEXT и Урал, только при точном предложении двух скоростей J1939 на 6/14. Один выбор, одна скорость, одно подтверждение по схеме, без автоматического перебора. Источники и двигатели в MiniEngineNetwork и MiniAdditionalJ1939. MiniDriverPlanTest проверяет индекс и события. Работа на машине требует полевой проверки.
+
+### Mini #447 · раздельные сети в выборе водителя
+MiniDriverPlan.options → MiniDriverDialog → MiniFieldNetwork.events. [X6000, с. 5](https://shacmanafrica.co.za/wp-content/uploads/2025/02/1.X6000-Basic-Electrical-Harness-positions.pdf#page=5) — шлюз и КПП отдельно от переходника Cummins. Старый Cascadia — C/D по схеме, источник DTNA TS 1033683 в MiniNinePinRead. [Kenworth, раздел 9](https://www.kenworth.com/media/1gznmubb/kenworth-t680-t880-body-builder-manual-2017.pdf#page=174) и Peterbilt 579 — отдельное подтверждение F/G через MiniNinePinRead.secondary. Условия применимости обязательны, доступ DM1 не установлен одной распиновкой. MiniDriverPlanTest.separateVehicleAndAdapterPairs.

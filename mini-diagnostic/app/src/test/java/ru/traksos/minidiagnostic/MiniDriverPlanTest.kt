@@ -29,6 +29,35 @@ class MiniDriverPlanTest {
         }
     }
 
+    @Test fun separateVehicleAndAdapterPairs(){
+        fun choices(make:String,model:String)=miniDriverIndex.entries.filter{it.key.maker==make}
+            .flatMap{it.value}.flatMap{it.plans.values.flatten()}.filter{it.truck?.model==model}
+        val x=choices("Shacman","X6000")
+        assertEquals(3,x.map{it.modelLabel}.distinct().size)
+        for(p in x){
+            val step=p.steps(true).single() as MiniDriverStep.Network
+            assertTrue(p.current())
+            assertTrue(MiniFieldNetwork.events(p,step).contains("SELECTED_SAE_LINE_"+step.route.name))
+            assertEquals(step.route==CdpJ1939Route.CAN_6_14_250,"2/10" in p.requirement)
+            assertFalse(p.copy(extra=listOf(step)).current())
+        }
+        for((make,model) in listOf("Kenworth" to "T680","Kenworth" to "T880","Peterbilt" to "579")){
+            val plans=choices(make,model)
+            val second=plans.filter{it.modelLabel.contains("F/G")}
+            assertTrue(model,second.isNotEmpty())
+            for(p in second){
+                assertTrue(requireNotNull(p.truck).year>=2017)
+                assertTrue(plans.any{it.truck==p.truck && "C/D" in it.modelLabel})
+                val step=p.steps(true).single() as MiniDriverStep.Network
+                assertEquals(CdpJ1939Route.CAN_6_14_250,step.route)
+                assertTrue("PACCAR_FG_614_VERIFIED" in MiniFieldNetwork.events(p,step))
+                assertFalse(p.copy(primary=listOf(step.copy(route=CdpJ1939Route.CAN_6_14_500))).current())
+            }
+        }
+        assertTrue(choices("Freightliner","Cascadia").filter{it.selectedLine!=null}
+            .map{it.selectedLine}.distinct().size==2)
+    }
+
     @Test fun noManualAccessFromSubscriptionAlone(){
         assertFalse(MiniMasterAccess.permits(false,true,true,100,101))
         assertFalse(MiniMasterAccess.permits(true,false,true,100,101))
