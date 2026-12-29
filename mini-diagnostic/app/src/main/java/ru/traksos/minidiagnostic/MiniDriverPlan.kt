@@ -50,6 +50,8 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
         ?: if(isFNetwork) MiniFieldKind.FORWARD.title+" · "+MiniFieldNetwork.ISUZU_F_B67.equipment
             else fieldKind?.title ?: primary.first().title
     val isFNetwork get()=truck==null && fieldKind==MiniFieldKind.FORWARD && primary.singleOrNull()==MiniFieldNetwork.fStep
+    val suggestSecondNetwork get()=primary.singleOrNull() is MiniDriverStep.Engine &&
+        extra.singleOrNull() is MiniDriverStep.Network && chosenLine==null
     fun steps(confirmed:Boolean)=if(confirmed)primary+extra else primary
     fun current():Boolean = when {
         chosenLine!=null -> truck!=null && this in lineChoices(truck)

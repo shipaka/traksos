@@ -197,7 +197,7 @@ private fun MiniDriverPicker(search:MiniDriverSearch){
 private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,available:Boolean,ready:Boolean,
     adapterKey:String?,connect:()->Unit,cancel:()->Unit,begin:(MiniDriverPlan,Boolean)->Unit){
     var confirmed by remember(plan,available,ready,adapterKey){mutableStateOf(false)}
-    var extra by remember(plan,available,ready,adapterKey){mutableStateOf(false)}
+    var extra by remember(plan,available,ready,adapterKey){mutableStateOf(plan.suggestSecondNetwork)}
     var cableVerified by remember(plan,available,ready,adapterKey){mutableStateOf(false)}
     val novus=plan.fieldKind==MiniFieldKind.NOVUS
     val serviceLead=(plan.primary.singleOrNull() as? MiniDriverStep.Network)?.let{MiniServiceNetwork.needsLead(it.scope)}==true
@@ -302,6 +302,8 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                 Row(verticalAlignment=Alignment.CenterVertically){
                     Checkbox(confirmed,{confirmed=it},enabled=available && cableReady)
                     Text(if(plan.chosenLine!=null)"По схеме проверил диагностическую сеть, скорость, питание и кабель для выбранной линии"
+                        else if(extra && plan.suggestSecondNetwork)
+                        "По схеме проверил обе сети, скорость, питание и прямой кабель. Разрешаю оба опроса подряд."
                         else if(directObd)
                         "По схеме проверил OBD CAN на 6/14, питание и прямой кабель. Разрешаю автопоиск."
                         else "Проверил исполнение, разъём, питание и кабель по схеме")

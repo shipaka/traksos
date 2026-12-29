@@ -47,15 +47,6 @@ internal class MiniDriverSearch {
         running=false
         notice=note
     }
-    private fun merge(blocks:List<MiniScanBlock>){
-        val byKey=rows.associateByTo(linkedMapOf()){it.id}
-        for(block in blocks){
-            val old=byKey[block.id]
-            if(old==null || old.codes.isEmpty() || block.complete || block.codes.isNotEmpty())
-                byKey[block.id]=block
-        }
-        rows=byKey.values.toList()
-    }
     /** Each step uses the existing fenced SPP reader and a separate journal.
      * Only the final callback after socket and journal closure may advance.
      */
@@ -65,6 +56,8 @@ internal class MiniDriverSearch {
         val visit=MiniFieldVisit.start(plan)
         attempt=visit
         val steps=plan.steps(extra)
+        val results=MiniStepResults(steps)
+        var activeIndex=-1
         val token=++epoch
         running=true
         showResult=true
@@ -83,7 +76,11 @@ internal class MiniDriverSearch {
                 end(MiniBenchResult(MiniBenchOutcome.FAILED,msg),msg)
                 return
             }
+            activeIndex=index
             val step=steps[index]
+            fun accept(items:List<MiniScanBlock>){
+                if(token==epoch && running && activeIndex==index)rows=results.update(index,items)
+            }
             val prefix=(index+1).toString()+" из "+steps.size+" · "+step.title
             notice=prefix
             update(prefix)
@@ -107,13 +104,13 @@ internal class MiniDriverSearch {
                 includeStored=net!=null,includeParameters=net!=null,extra=net?.let{ExtraSnapshot.IDENTITY},
                 vehicleSelection=visit?.journalLabel(plan.title) ?: vehicle?.label ?: plan.title,
                 selectionEvents=events,
-                progress={text->if(token==epoch)update(prefix+"\n"+text)},
-                onOemRow={block,_->if(token==epoch)merge(listOf(block))},
-                onNetworkRows={items,_->if(token==epoch)merge(items)}
+                progress={text->if(token==epoch && activeIndex==index)update(prefix+"\n"+text)},
+                onOemRow={block,_->accept(listOf(block))},
+                onNetworkRows={items,_->accept(items)}
             ){received->
-                if(token==epoch && running){
+                if(token==epoch && running && activeIndex==index){
                     val reply=MiniFieldReadout.apply(plan,step,received)
-                    merge(reply.blocks)
+                    accept(reply.blocks)
                     val overview=MiniFieldNetwork.from(plan)?.summary(rows,detailed=true)
                     reports=reports+(step.title to (overview?.let{it+"\n\n"}.orEmpty()+reply.message))
                     if(reply.blocks.any{it.responded})anyResponse=true
@@ -135,5 +132,22 @@ internal class MiniDriverSearch {
             }
         }
         advance(0)
+    }
+}
+
+/** A block ID belongs to one reader. Keep its original value for field exports. */
+internal class MiniStepResults(private val steps:List<MiniDriverStep>){
+    private val blocks=linkedMapOf<Pair<Int,String>,MiniScanBlock>()
+    fun update(index:Int,items:List<MiniScanBlock>):List<MiniScanBlock>{
+        for(block in items){
+            val key=index to block.id
+            val old=blocks[key]
+            if(old!=null && old.responded && !block.responded)continue
+            if(old!=null && old.codes.isNotEmpty() && block.codes.isEmpty())continue
+            blocks[key]=block
+        }
+        return blocks.map{(key,row)->
+            if(steps.size==1)row else row.copy(title=row.title+" · этап "+(key.first+1)+" · "+steps[key.first].title)
+        }
     }
 }
