@@ -5,9 +5,10 @@ package ru.traksos.minidiagnostic
 internal object MiniDiagnosticGaps {
     data class Key(val make:String,val model:String) {
         val title get()="$make · $model"
+        val service by lazy { MiniServiceEvidence.row(make,model) }
         val refs by lazy { MiniDiagnosticSources.entries(make,model) }
         val terms by lazy {
-            listOf(make,model,miniMakeTerms(make)).plus(refs.flatMap{listOf(it.scope,it.fact)})
+            listOf(make,model,miniMakeTerms(make),service?.equipment.orEmpty()).plus(refs.flatMap{listOf(it.scope,it.fact)})
                 .joinToString(" ").lowercase()
         }
         val years by lazy { MiniVehicleSeriesCatalog.validYears(make,model,MiniReadModels.years(make,model)) }
@@ -20,7 +21,7 @@ internal object MiniDiagnosticGaps {
     fun search(query:String,sourcesOnly:Boolean):List<Key> {
         val words=query.trim().lowercase().split(Regex("\\s+")).filter{it.isNotBlank()}
         return (trailers+trucks).filter { k ->
-            (!sourcesOnly || k.refs.isNotEmpty()) && words.all{it in k.terms}
+            (!sourcesOnly || k.service!=null || k.refs.isNotEmpty()) && words.all{it in k.terms}
         }
     }
     enum class Step(val title:String,val detail:String) {
@@ -28,6 +29,7 @@ internal object MiniDiagnosticGaps {
         LIST("Есть фирменный запрос ошибок","Проверьте точную модификацию и кабель. Нужен ответ каждого ЭБУ с полным списком и штатным завершением."),
         TRIAL("Есть пробный профиль","Уточните вариант блока и кабель. Для подтверждения нужен полный ответ со списком ошибок."),
         LINK("Фирменная проверка связи","Для чтения нужны проверенные запрос списка ошибок и формат полного ответа именно этой версии ЭБУ."),
+        MANUAL("Чтение после сверки схемы","Выберите в меню SAE J1939 точное исполнение и год. Сверьте двигатель, диагностический протокол и выход кабеля. Если есть только ISO 27145, запускать J1939 нельзя."),
         BUS("Есть вариант SAE J1939","Сверьте назначение сети, скорость и кабель. Для каждого адреса нужен полный DM1. Результат DM2 учитывается отдельно."),
         PORT("Есть сведения о подключении","Сверьте разъём по схеме шасси. Нужны привязка адаптера к линии, идентификация ЭБУ и обмен чтения ошибок."),
         ECU("Есть варианты блоков","Сверьте номер блока, ПО и тип связи. Найдите схему диагностического разъёма для этого исполнения."),
@@ -78,6 +80,7 @@ internal object MiniDiagnosticGaps {
             listReader -> Step.LIST
             trial -> Step.TRIAL
             primary.isNotEmpty() || plan.blocks.isNotEmpty() -> Step.LINK
+            plan.sae?.service!=null -> Step.MANUAL
             network!=null -> Step.BUS
             chassis.isNotBlank() || refs.any{it.kind==MiniDiagnosticSources.Kind.WIRING} -> Step.PORT
             refs.any{it.kind==MiniDiagnosticSources.Kind.UNITS} -> Step.ECU

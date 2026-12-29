@@ -4,15 +4,21 @@ package ru.traksos.minidiagnostic
  * A model/year alone never authorizes TX. No automatic hardware selection. */
 internal object MiniSelectedSae {
     const val event="SELECTED_SAE_DOCUMENTS_CONFIRMED"
-    data class Offer(val routes:List<CdpJ1939Route>,val note:String,val scope:String){
+    data class Offer(val routes:List<CdpJ1939Route>,val note:String,val scope:String,
+                     val service:MiniSelectedRead?=null){
         init { require(routes.isNotEmpty() && routes.distinct()==routes) }
-        fun automaticRoutes()=if(routes.size==1)routes else emptyList()
-        fun allows(chosen:Collection<CdpJ1939Route>,verified:Boolean,single:Boolean):Boolean =
+        fun automaticRoutes()=if(service==null && routes.size==1)routes else emptyList()
+        fun allows(chosen:Collection<CdpJ1939Route>,verified:Boolean,single:Boolean,
+                   proof:MiniServiceEvidence.Proof?=null):Boolean =
+            (if(service==null) proof==null else
+                proof!=null && proof.vehicle==service && chosen.singleOrNull()==proof.line && !single) &&
             verified && MiniShacmanRead.compatible(scope,chosen) && chosen.isNotEmpty() && chosen.all{it in routes} &&
                 chosen.distinctBy{it.routeCode}.size==chosen.size && (!single || chosen.size==1)
-        fun events(chosen:List<CdpJ1939Route>,verified:Boolean,single:Boolean):List<String>{
-            require(allows(chosen,verified,single))
-            return listOf(event,"SELECTED_SAE_"+scope)+chosen.map{"SELECTED_SAE_LINE_"+it.name}
+        fun events(chosen:List<CdpJ1939Route>,verified:Boolean,single:Boolean,
+                   proof:MiniServiceEvidence.Proof?=null):List<String>{
+            require(allows(chosen,verified,single,proof))
+            return listOf(event,"SELECTED_SAE_"+scope)+chosen.map{"SELECTED_SAE_LINE_"+it.name}+
+                if(service!=null)listOf("SELECTED_SAE_J1939_73_CHECKED") else emptyList()
         }
         fun toggle(chosen:List<CdpJ1939Route>,line:CdpJ1939Route,checked:Boolean):List<CdpJ1939Route>{
             if(line !in routes)return chosen
@@ -30,7 +36,8 @@ internal object MiniSelectedSae {
             MiniIncompleteProfiles.variants.any{!it.nine && it.make==v.make && it.label==v.model}
 
     fun requiresDocumentConfirmation(v:MiniSelectedRead)=
-        MiniShacmanRead.offer(v)!=null || MiniFirstRead.matches(v) || MiniIncompleteProfiles.exact(v)?.nine==false || MiniEngineNetwork.find(v)!=null
+        MiniShacmanRead.offer(v)!=null || MiniFirstRead.matches(v) || MiniIncompleteProfiles.exact(v)?.nine==false || MiniEngineNetwork.find(v)!=null ||
+            MiniServiceEvidence.find(v)!=null
 
     fun requiresDocumentDialog(v:MiniSelectedRead,branch:MiniReadBranch)=
         requiresDocumentConfirmation(v) && branch!=MiniReadBranch.OEM &&
@@ -42,7 +49,7 @@ internal object MiniSelectedSae {
         val v=MiniSelectedRead.truck(VehicleKind.TRUCK,TruckCandidate(selection.make,listOf(selection.model)),selection.model,selection.year,null)
             ?: return null
         if(v.make=="Scania"){
-            if(!scania(v))return null
+            if(!scania(v))return MiniServiceEvidence.offer(selection)
             // Accessory docs (not an OEM service-DLC proof) show a separate 16-pin
             // Scania cable, vehicle 5H/9L to tool 6H/14L. Speed is NOT established.
             // https://docs.autopi.io/hardware/accessories/scania-16pin-j1939-obd2/
@@ -72,7 +79,7 @@ internal object MiniSelectedSae {
         // The existing catalog/manual fallback is not a source-backed binding.
         // Leave it in its existing workflow; this separate action must not lend
         // a vehicle-labelled approval to arbitrary lines or the unproven BC pair.
-        return null
+        return MiniServiceEvidence.offer(selection)
     }
     fun showResult(current:MiniSelectedRead?,recorded:MiniSelectedRead?,alias:String,recordedAlias:String,
         branch:MiniReadBranch,mode:String,generic:Boolean):Boolean =

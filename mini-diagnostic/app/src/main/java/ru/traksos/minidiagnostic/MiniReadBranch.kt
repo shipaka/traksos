@@ -339,6 +339,7 @@ internal object MiniNetworkCoverageIndex {
     fun status(make:String,model:String,year:Int):MiniNetworkCoverage{
         val vehicle=MiniSelectedRead.truck(VehicleKind.TRUCK,TruckCandidate(make,listOf(model)),model,year,null)
             ?: return MiniNetworkCoverage.UNBOUND
+        if(MiniServiceEvidence.find(vehicle)!=null)return MiniNetworkCoverage.CONFIRM
         if(vehicle.make=="Scania")return if(MiniSelectedSae.scania(vehicle))MiniNetworkCoverage.CONFIRM else MiniNetworkCoverage.UNBOUND
         if(MiniSelectedSae.requiresDocumentConfirmation(vehicle))return MiniNetworkCoverage.CONFIRM
         if(MiniReadModels.routes(vehicle).isNotEmpty())return MiniNetworkCoverage.BOUND
@@ -352,7 +353,7 @@ internal object MiniNetworkCoverageIndex {
     // Only the makes represented by the existing documented route families
     // are eligible; generic manual-line selection never establishes a binding.
     private val eligibleMakes=setOf("МАЗ","Scania","Volvo","Renault Trucks","Mack","КамАЗ","MAN","Freightliner",
-        "Kenworth","Peterbilt","International","Shacman","ГАЗ","Isuzu","Урал","FAW","SITRAK")
+        "Kenworth","Peterbilt","International","Shacman","ГАЗ","Isuzu","Урал","FAW","SITRAK")+MiniServiceEvidence.makes
     private val known by lazy {
         TruckCatalog.candidates.filter{it.maker in eligibleMakes}.associate{make->
             make.maker to make.families.filter{model->

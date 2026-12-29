@@ -54,6 +54,9 @@ private fun MiniDiagnosticGapsDialog(close:()->Unit){
                         OutlinedCard(onClick={make=key.make;model=key.model;year=null},modifier=Modifier.fillMaxWidth()){
                             Column(Modifier.padding(12.dp)){
                                 Text(key.title,fontWeight=FontWeight.SemiBold)
+                                key.service?.let{row->
+                                    Text("По схеме · "+row.years.first+"–"+row.years.last,style=MaterialTheme.typography.bodySmall)
+                                }
                                 if(key.refs.isNotEmpty())Text(key.refs.map{it.kind.title}.distinct().joinToString(" · "),
                                     style=MaterialTheme.typography.bodySmall)
                             }
@@ -80,7 +83,10 @@ private fun MiniDiagnosticGapsDialog(close:()->Unit){
                         item { GapCard(info.step.title,info.step.detail) }
                         info.field?.let{result->item{GapCard("История проверки",result)}}
                         if(info.blocks.isNotEmpty())item{GapCard("Фирменная диагностика",info.blocks.joinToString("\n"))}
-                        info.network?.let{network->item{GapCard("SAE J1939 · сверить схему",network)}}
+                        info.network?.let{network->
+                            item { GapCard("SAE J1939 · сверить схему",network,
+                                if(info.step==MiniDiagnosticGaps.Step.MANUAL)selected.service?.sources?.joinToString("\n").orEmpty() else "") }
+                        }
                     }
                     if(trailer)item { Text("Сверьте версию модуля, тип колодки и интерфейс кабеля. Ниже приведены сведения по оборудованию.") }
                     item { Text("Таймаут или ответ только с названием блока не подтверждает отсутствие ошибок. Схемы и перечни систем требуют сверки с конкретным исполнением.",
