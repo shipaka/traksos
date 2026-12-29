@@ -1,0 +1,43 @@
+package ru.traksos.minidiagnostic
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+
+@Composable
+internal fun MiniProfileBrowser(initial:String,close:()->Unit){
+    var query by remember(initial){mutableStateOf(initial)}
+    var expanded by remember(query){mutableStateOf<Int?>(null)}
+    val results=remember(query){MiniProfileIndex.find(query)}
+    MiniFullscreenDialog("Профили блоков",close,showConnection=false){
+        Column(Modifier.weight(1f).fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+            OutlinedTextField(query,{query=it.take(100)},singleLine=true,modifier=Modifier.fillMaxWidth(),
+                label={Text("Марка, блок, адрес или номер из журнала")})
+            Text("Вариантов · "+results.size+"   ·   Справочник без подключения",style=MaterialTheme.typography.bodySmall)
+            if(results.isEmpty())Text("Совпадений нет. Попробуйте марку или адрес без модели.")
+            LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)){
+                items(results,key={it.number}){r->
+                    OutlinedCard(onClick={expanded=if(expanded==r.number)null else r.number},
+                        modifier=Modifier.fillMaxWidth()){
+                        Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
+                            Text(listOf(r.make,r.model,r.role.ifBlank{r.name}).filter{it.isNotBlank()}.joinToString(" · "),
+                                style=MaterialTheme.typography.titleSmall)
+                            Text(r.ref+" · SIM "+r.sim+" · ключ "+r.key)
+                            if(expanded==r.number){
+                                Text(r.name,style=MaterialTheme.typography.bodySmall)
+                                Text(r.status)
+                                if(r.context.isNotEmpty())Text("Маршрут для сравнения · "+r.context)
+                                if(r.reference.isNotEmpty())Text(r.reference,style=MaterialTheme.typography.bodySmall)
+                                if(!MiniProfileEvidence.secondary(r))Text(r.hint,style=MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

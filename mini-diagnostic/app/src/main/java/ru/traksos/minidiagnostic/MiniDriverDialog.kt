@@ -104,6 +104,7 @@ internal val miniDriverIndex by lazy {
 
 @Composable
 private fun MiniDriverPicker(search:MiniDriverSearch){
+    var browse by remember{mutableStateOf(false)}
     val picker=search.picker
     val make=picker.maker
     val series=picker.family
@@ -134,10 +135,15 @@ private fun MiniDriverPicker(search:MiniDriverSearch){
         year==null->series.group.title+" · год выпуска"
         else->"Выберите исполнение"
     }
+    if(browse){
+        MiniProfileBrowser(make?.maker.orEmpty()){browse=false}
+        return
+    }
     MiniFullscreenDialog(title,{back()},showConnection=false){
         Column(Modifier.weight(1f).fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
             if(series==null && model==null)OutlinedTextField(query,{query=it.take(60)},modifier=Modifier.fillMaxWidth(),
                 singleLine=true,label={Text(if(make==null)"Поиск марки" else "Поиск модели")})
+            if(series==null && model==null)TextButton(onClick={browse=true}){Text("Справочник профилей блоков")}
             val brands=MiniFieldKind.brands(index?.keys.orEmpty())
             LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)){
                 when{
