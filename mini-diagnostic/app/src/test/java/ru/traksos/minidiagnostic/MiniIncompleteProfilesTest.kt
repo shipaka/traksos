@@ -67,14 +67,39 @@ class MiniIncompleteProfilesTest {
                 }
             }
         }
-        assertEquals(164,checked)
+        assertEquals(183,checked)
+    }
+
+    @Test fun t69ConfirmedRouteUsesExistingDmReader(){
+        val make=TruckCatalog.candidates.single{it.maker=="MAN"}
+        val variants=MiniIncompleteProfiles.variants.filter{it.make=="MAN" && it.base in setOf("TGA","TGM","TGL")}
+        assertEquals(3,variants.size)
+        for(option in variants){
+            val v=requireNotNull(MiniSelectedRead.truck(VehicleKind.TRUCK,make,option.label,2008,null))
+            val plan=requireNotNull(MiniDriverPlan.forTruck(v))
+            assertTrue("T69" in requireNotNull(MiniConnectionSourceNote.note(plan)))
+            val route=plan.steps(true).filterIsInstance<MiniDriverStep.Network>().single().route
+            val sent=mutableListOf<String>()
+            val result=CdpJ1939ReferenceSession.run({frame,_->
+                val cmd=frame.decodeToString().trim()
+                sent.add(cmd)
+                when(cmd){
+                    "*607" -> "1"
+                    "*65B_6E_250" -> "2"
+                    "*608V00_FE_CA","*608V00_FE_CB" -> "00 00 FF 00 00 00 00"
+                    else -> error(cmd)
+                }
+            },activeDm1Only=true,route=route,includeStored=true)
+            assertEquals(listOf("*607","*65B_6E_250","*608V00_FE_CA","*608V00_FE_CB","*607"),sent)
+            assertTrue(result.failure==null && result.closeConfirmed)
+        }
     }
 
     @Test fun manX200CannotSelectAnOemProfileOrAnotherSpeed(){
         val truck=TruckCatalog.candidates.single{it.maker=="MAN"}
         val variants=MiniIncompleteProfiles.variants.filter{it.make=="MAN"}
-        assertEquals(setOf("TGX","TGS"),variants.map{it.base}.toSet())
-        for(option in variants)for(year in 2012..2026){
+        assertEquals(setOf("TGX","TGS","TGA","TGM","TGL"),variants.map{it.base}.toSet())
+        for(option in variants)for(year in option.years){
             val v=requireNotNull(MiniSelectedRead.truck(VehicleKind.TRUCK,truck,option.label,year,null))
             val offer=requireNotNull(MiniSelectedSae.offer(v))
             assertTrue(v.addressedProfiles().isEmpty())

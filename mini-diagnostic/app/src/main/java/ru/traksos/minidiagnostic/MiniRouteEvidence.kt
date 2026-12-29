@@ -18,6 +18,11 @@ internal object MiniConnectionSourceNote {
             return "Scania · на специальном переходнике AutoPi CAN 5H/9L выведен на 6H/14L. Это пример для J1939. Для фирменного опроса S6 проверьте отдельную схему кабеля CDP+. Скорость по этому описанию не установлена.\nhttps://docs.autopi.io/hardware/accessories/scania-16pin-j1939-obd2/"
         val step=plan.steps(true).filterIsInstance<MiniDriverStep.Network>().singleOrNull() ?: return null
         return when {
+            step.scope=="MAN_X200_J1939_614_250" && MiniIncompleteProfiles.exact(v)?.base in setOf("TGA","TGL","TGM") ->
+                "MAN T69, с. 2-34–2-36. X200 HD-OBD, 16 контактов. CAN H 6 (провод 186), CAN L 14 (185). "+
+                (if(v.model.startsWith("TGA"))"На TGA проверьте тип колодки у центральной электрики или под подстаканником пассажира. "
+                 else "Под крышкой ниже подстаканника со стороны пассажира. ")+
+                "Для 12 контактов не подходит. Подтвердите J1939 250 кбит/с по схеме шасси. Доступность DM1/DM2 зависит от блока.\nhttps://pdfcoffee.com/ac-system-man-tga-tgm-2-pdf-free.html"
             step.scope=="MAN_X200_J1939_614_250" -> "MAN TGS/TGX · T160, с. 51. X200 на 16 контактов, HD-OBD 6H/14L, линия связи на 3. Схема не подтверждает скорость 250 кбит/с и доступ к DM1. Для старого разъёма на 12 контактов не применять.\nhttps://pdfcoffee.com/man-edc-pdf-free.html\nhttps://pinoutguide.com/CarElectronics/MAN_HD-OBD_diagnostic_con_pinout.shtml"
             plan.x3000 -> "Полевой отчёт по X3000 2023 с EDC17CV44 указывает пару 1/9. Скорость, полярность и ответ J1939 для выбранного шасси не подтверждены. Не перебирайте скорости и не меняйте проводку.\nhttps://pikabu.ru/story/shakman_x3000_2023_ne_zavoditsya_12983023"
             step.scope=="SHACMAN_X6" -> "Shacman X6000, схема I.3, с. 5. "+
