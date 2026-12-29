@@ -7,7 +7,8 @@ data class MiniScanBlock(
     val activeResult:String?=null, val storedResult:String?=null, val readNote:String?=null,
     val oemReference:String?=null,
     val ecuIdentity:String?=null,
-    val obdDescriptions:Map<String,String> = emptyMap()
+    val obdDescriptions:Map<String,String> = emptyMap(),
+    val origins:List<MiniFaultOrigin> = emptyList()
 ) {
     val summary get()=when {
         refused -> "Отказ в чтении"
@@ -184,11 +185,12 @@ internal fun miniScanRows(route:CdpJ1939Route,active:CdpJ1939Reply?,stored:CdpJ1
                 "$state · ${help.code}\n${help.title}\n${help.meaning}"
             }}
         }
-        MiniScanBlock("${route.name}/$source",miniSourceTitle(source),
+        val row=MiniScanBlock("${route.name}/$source",miniSourceTitle(source),
             codes,complete,responded=true,networkSystem=system,
             faultSpns=(a+b).flatMap{ecu->ecu.codes.map{it.spn}}.toSet(),
             activeResult=a.readStatus(CdpEmissionRead.DM1,activeConfirmed),
             storedResult=if(includeStored)b.readStatus(CdpEmissionRead.DM2,storedConfirmed) else null)
+        MiniFaultOrigins.sae(row,route,source,a.sumOf{it.codes.size})
     }
 }
 

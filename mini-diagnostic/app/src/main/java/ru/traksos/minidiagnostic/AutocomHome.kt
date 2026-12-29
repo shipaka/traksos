@@ -509,12 +509,13 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                 is Mp3Operation.Faults -> AddressedFaultRead.read(mp3.profile,port,{SystemClock.elapsedRealtime()},{Thread.sleep(it)},current,report,mp3.precheck,mp3.checkOnly,mp3.verifyRefusalIdle,onList={codes=it},onUnrecognized={unrecognized=true},
                     gmExtended=mp3.profile==AddressedFaultProfile.GM && !mp3.checkOnly,
                     onIdentity={mp3Identity=it},
-                    onObservedList={observed->onOemRow(MiniScanBlock(mp3.profile.name,mp3.profile.screenName,observed,false,responded=true,ecuIdentity=mp3Identity),
+                    onObservedList={observed->onOemRow(MiniFaultOrigins.actros(
+                        MiniScanBlock(mp3.profile.name,mp3.profile.screenName,observed,false,responded=true,ecuIdentity=mp3Identity),mp3.profile),
                         mp3.profile.screenName+" · список получен, завершение связи")}){cleanRefusal=true}
             }
             return MiniBenchResult(if(ok) MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.FAILED,detail,addressedCleanRefusal=cleanRefusal,
-                blocks=if(mp3 is Mp3Operation.Faults)listOf(MiniScanBlock(mp3.profile.name,mp3.profile.screenName,
-                    codes.orEmpty(),ok,cleanRefusal && !unrecognized,mp3.checkOnly,ok || codes!=null || unrecognized || mp3Identity!=null,ecuIdentity=mp3Identity)) else emptyList())
+                blocks=if(mp3 is Mp3Operation.Faults)listOf(MiniFaultOrigins.actros(MiniScanBlock(mp3.profile.name,mp3.profile.screenName,
+                    codes.orEmpty(),ok,cleanRefusal && !unrecognized,mp3.checkOnly,ok || codes!=null || unrecognized || mp3Identity!=null,ecuIdentity=mp3Identity),mp3.profile)) else emptyList())
         }
         if(pilot) {
             session.event(if(includeStored) "J1939_DM2_OPT_IN" else "J1939_DM1_ONLY")

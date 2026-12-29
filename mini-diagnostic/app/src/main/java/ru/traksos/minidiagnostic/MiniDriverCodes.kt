@@ -78,6 +78,7 @@ internal fun MiniDriverAccordion(item:MiniBlockItem,vehicle:String,entries:List<
                         Column(Modifier.fillMaxWidth().padding(horizontal=14.dp,vertical=10.dp),
                             verticalArrangement=Arrangement.spacedBy(8.dp)){
                             if(item.earlier)Text("Предыдущее чтение",color=caution,fontWeight=FontWeight.Bold)
+                            if(!demo)MiniFaultMethod(entry)
                             if(!row.listRead)Text("Список получен не полностью",color=caution)
                             Text("Описание",style=MaterialTheme.typography.titleSmall,fontWeight=FontWeight.Bold)
                             if(entry.ambiguous)Text(MiniScaniaFaultReference.ambiguityTitle,color=caution,fontWeight=FontWeight.Bold)
@@ -96,4 +97,12 @@ internal fun MiniDriverAccordion(item:MiniBlockItem,vehicle:String,entries:List<
             }
         }
     }
+}
+
+
+/** Only reached from an open occurrence. No extra fields on the compact list. */
+@Composable
+internal fun MiniFaultMethod(entry:MiniDriverFault){
+    val label=entry.origin?.let{"Считано через "+it.method} ?: "Протокол чтения не зафиксирован"
+    Text(label,style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
 }

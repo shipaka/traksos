@@ -458,7 +458,10 @@ internal fun MiniDriverFaultDialog(vehicle:String,item:MiniBlockItem,entry:MiniD
                             fontWeight=FontWeight.Bold,color=scheme.primary)}
                         if(item.earlier)Text("Предыдущее чтение",color=blockAmber,fontWeight=FontWeight.Bold)
                         if(!row.listRead)Text("Список получен не полностью",color=blockAmber)
-                        if(!demo)Text(entry.status,style=MaterialTheme.typography.bodyMedium,color=scheme.onSurfaceVariant)
+                        if(!demo){
+                            Text(entry.status,style=MaterialTheme.typography.bodyMedium,color=scheme.onSurfaceVariant)
+                            MiniFaultMethod(entry)
+                        }
                         HorizontalDivider(color=scheme.outlineVariant)
                         Text("Описание",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
                         if(entry.ambiguous)Text(MiniScaniaFaultReference.ambiguityTitle,color=blockAmber,fontWeight=FontWeight.Bold)
@@ -479,7 +482,16 @@ internal fun MiniDriverFaultDialog(vehicle:String,item:MiniBlockItem,entry:MiniD
                     WorkshopDisclosure("Для мастера",technical){technical=!technical}
                     if(technical)SelectionContainer{
                         Column(verticalArrangement=Arrangement.spacedBy(6.dp)){
-                            Text(row.readSourceLabel(),style=MaterialTheme.typography.labelLarge)
+                            entry.origin?.let{source->
+                                Text("Канал чтения",style=MaterialTheme.typography.labelLarge)
+                                Text(source.channel,style=MaterialTheme.typography.bodyMedium)
+                                val related=MiniFaultOrigins.otherMethods(entry,item)
+                                if(related.isNotEmpty()){
+                                    Text("Тот же код в других ответах",style=MaterialTheme.typography.labelLarge)
+                                    for(label in related)Text(label,style=MaterialTheme.typography.bodySmall)
+                                    Text("Сверьте блок и статус каждой записи отдельно.",style=MaterialTheme.typography.bodySmall)
+                                }
+                            }
                             Text(entry.technical,style=MaterialTheme.typography.bodyMedium)
                         }
                     }

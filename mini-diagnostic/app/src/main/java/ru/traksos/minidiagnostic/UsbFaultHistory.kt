@@ -287,7 +287,7 @@ internal class UsbFaultHistory {
             profile.summary(observed,complete)!=null){
             val codes=profile.screenCodes(observed)
             if(complete || codes.isNotEmpty())
-                onBlock(MiniScanBlock(profile.name,profile.screenName,codes,complete,ecuIdentity=ecuIdentity))
+                onBlock(MiniFaultOrigins.actros(MiniScanBlock(profile.name,profile.screenName,codes,complete,ecuIdentity=ecuIdentity),profile))
         }
     }
 

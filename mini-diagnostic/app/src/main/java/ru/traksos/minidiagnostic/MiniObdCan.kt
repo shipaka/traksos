@@ -289,10 +289,11 @@ internal object MiniObdCan {
             val full=closed && !lost && stored!=null && pending!=null
             val records=stored.orEmpty().map{it+"\nСохранённая"}+
                 pending.orEmpty().map{it+"\nОжидает подтверждения"}
-            listOf(MiniScanBlock("OBD_ENGINE","Двигатель и выбросы · OBD",records,full,
+            val row=MiniScanBlock("OBD_ENGINE","Двигатель и выбросы · OBD",records,full,
                 responded=true,ecuIdentity=info,
                 obdDescriptions=descriptions(vehicle,stored.orEmpty()+pending.orEmpty()),
-                readNote=if(full)null else "Опрос не завершён. Показаны только полученные коды."))
+                readNote=if(full)null else "Опрос не завершён. Показаны только полученные коды.")
+            listOf(MiniFaultOrigins.obd(row,format,stored.orEmpty().size))
         }.orEmpty()
         return MiniBenchResult(outcome,lines.joinToString("\n"),transportIssue=!closed,blocks=rows)
     }
