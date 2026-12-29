@@ -252,3 +252,5 @@ Mini #447 · MiniEngineNetwork и TruckCatalog. МАЗ 5363В2/В3/В5, 5550В2/
 Mini #447 · MiniServiceNetwork.wiring и MiniEngineNetwork.note. Разделены диагностическая и внутренняя CAN на FAW J6 Bosch IV/V и SITRAK C7H. Уточнены MAN FFR, кабель Scania, Deutsch-9 Cummins и K-line ЯМЗ-530. Схемы не выбирают маршрут автоматически.
 
 Mini #447 · TruckCatalog.ymzChassis отделён от guideModels. 11 исполнений по таблице применяемости ЯМЗ не входят в 400 строк mini-can-guide.tsv.
+
+Mini #447 · MiniSocketPairs и MiniDriverReview. Отметка пустой позиции со стороны машины блокирует выбранную пару или снимает дополнительный этап. Отсутствие отметки не является подтверждением. Не переносить номера CDP+ на неизвестный кабель. X6000 с переходником Cummins учитывается как 2/10, X3000 как 1/9, прямой OBD13 как 3/11. Проверки MiniSocketPairsTest.

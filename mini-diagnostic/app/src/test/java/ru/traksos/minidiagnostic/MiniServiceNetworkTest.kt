@@ -37,8 +37,8 @@ class MiniServiceNetworkTest {
         assertFalse(note("FAW","J6P").contains("K75/K53"))
         assertTrue(note("SITRAK","C7H").contains("UDS"))
         assertFalse(note("SITRAK","C9H").contains("UDS"))
-        assertTrue(note("MAN","TGX").contains("186/185"))
-        assertFalse(note("MAN","TGL").contains("186/185"))
+        assertTrue(note("MAN","TGX").contains("9–13"))
+        assertFalse(note("MAN","TGL").contains("9–13"))
         assertTrue(note("Scania","G").contains("5H/9L"))
     }
     @Test fun countReachableChoicesOnly(){
