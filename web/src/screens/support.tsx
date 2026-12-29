@@ -477,6 +477,14 @@ function SupportPagedListSession({staff,scope}:{staff:boolean;scope:string}){
   const filterChanged=()=>{setReturnHref(null);setPageFocus(false);setPage(1);};
   const [returnHref,setReturnHref]=useState(restored?.href??null);
   const [pageFocus,setPageFocus]=useState(false);
+  useEffect(()=>{
+    if(!pageFocus)return;
+    // The paging button disappears while its new page loads. A subsequent
+    // intentional focus move belongs to the user, not to the result status.
+    const cancel=()=>setPageFocus(false);
+    document.addEventListener('focusin',cancel);
+    return ()=>document.removeEventListener('focusin',cancel);
+  },[pageFocus]);
   const searchRef=useRef<HTMLInputElement>(null);
   const assigneeSearchRef=useRef<HTMLInputElement>(null);
   const searchErrorId=useId();
@@ -596,7 +604,10 @@ function SupportPageResults({staff,status,page,number,overdue,assignment,assigne
     }
     if(origin&&(document.activeElement===origin||document.activeElement===document.body))
       (result.error?retryRef.current:statusRef.current)?.focus();
-    if(focusOnLoad&&statusRef.current){statusRef.current.focus();onFocused();}
+    if(focusOnLoad){
+      if(document.activeElement===document.body)statusRef.current?.focus();
+      onFocused();
+    }
   },[focusOnLoad,refreshing,onFocused,result,returnHref,onReturnHandled]);
   if(!result)return <Loading/>;
   if(!result.data)return <div className="stack">
