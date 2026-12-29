@@ -224,16 +224,23 @@ internal object MiniProfileCards {
             else -> if (v.pattern == "*") "Нет записи открытия" else "Маска каталога · *6" + v.pattern
         }
         val related = alternate(v)
-        val identification = when (proof) {
-            CardProof.DEMO -> "Демо · *608_00_F3 (PID 243) и *608_00_C2 (PID 194). " +
-                if (v.key == "E8") "Получено *255, данных нет." else "Первая таблица пустая. Физический MID не установлен."
-            CardProof.COMPARE -> if (MiniProfileEvidence.secondary(v)) "Адаптер настроен. Ответа с ID нет." else
-                "Совпадает маршрут в записи с CAN 6/14. Исполнение и SIM не установлены."
-            CardProof.TEMPLATE -> if (v.state == "k3") "Нет записи запроса ID и ответа." else "Не подтверждён адрес на линии."
-            else -> c.check + if (related == null) "" else
-                "\nДля того же имени и SIM есть ${related.ref} с ключом ${related.key}. Адреса и команды сверять отдельно."
+        val details = MiniProfileRouteNotes.identification(v)
+        val identification = when {
+            details.isNotBlank() -> details + if (related == null) "" else
+                "\nПрофиль с тем же именем и SIM · ${related.ref}. Команду не переносить."
+            else -> when (proof) {
+                CardProof.DEMO -> "Демо · *608_00_F3 (PID 243) и *608_00_C2 (PID 194). " +
+                    if (v.key == "E8") "Получено *255, данных нет." else "Первая таблица пустая. Физический MID не установлен."
+                CardProof.COMPARE -> if (MiniProfileEvidence.secondary(v)) "Адаптер настроен. Ответа с ID нет." else
+                    "Совпадает маршрут в записи с CAN 6/14. Исполнение и SIM не установлены."
+                CardProof.TEMPLATE -> if (v.state == "k3") "Нет записи запроса ID и ответа." else "Не подтверждён адрес на линии."
+                else -> c.check + if (related == null) "" else
+                    "\nДля того же имени и SIM есть ${related.ref} с ключом ${related.key}. Адреса и команды сверять отдельно."
+            }
         }
+        val point = MiniProfileRouteNotes.connector(v)
         val guide = when {
+            point.isNotBlank() -> point
             v.make == "Volvo" && v.pattern.startsWith("68_") && v.model != "FE" ->
                 "Только для FH4 по схеме XA · X43 OBD, контакты 6 и 14, провода 7018 и 7019. " + c.instructions
             v.make == "Scania" && v.pattern.startsWith("6A_1_250_") -> {
@@ -241,9 +248,6 @@ internal object MiniProfileCards {
                 "Только PGRT 2004–2016 · K1 на панели приборов. " + box +
                     "Это обозначения разъёмов. Проверить исполнение по схеме шасси. " + c.instructions
             }
-            v.make == "MAN" && v.state != "conflict" ->
-                "Только TGS/TGX по схеме K100 · диагностический разъём X200. " +
-                    (if (v.state == "k3") "X2544 обозначает распределитель K-line. " else "") + c.instructions
             proof == CardProof.REPLY || proof == CardProof.OPEN -> c.instructions
             v.make == "Scania" -> "В журнале Scania CDP+ использовал 6/14. Для этой версии сверить схему. " + c.instructions
             else -> c.instructions

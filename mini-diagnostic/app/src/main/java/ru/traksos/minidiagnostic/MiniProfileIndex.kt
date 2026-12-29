@@ -60,7 +60,7 @@ internal object MiniProfileIndex {
         "Renault Trucks" to "Рено", "MAN" to "МАН", "Mercedes-Benz" to "Мерседес МБ",
         "Allison" to "Аллисон", "ZF" to "ЗФ"
     )
-    private val separated = Regex("""\b(?:0x)?(?:18|1c|1f)[ :-](?:da|40)[ :-][0-9a-f]{2}[ :-][0-9a-f]{2}\b""")
+    private val separated = Regex("""\b(?:0x)?(?:18|1c|1f)[ :-](?:da|40|41)[ :-][0-9a-f]{2}[ :-][0-9a-f]{2}\b""")
     private val hexPrefix = Regex("""\b0x(?=[0-9a-f]{2,}\b)""")
     private val midTerm = Regex("""\bmid\s*([0-9]{3})\b""")
     private val pidTerm = Regex("""\b80[ :-]?(f3|ea|c2)[ :-]?([0-9a-f]{2})\b""")
@@ -72,6 +72,10 @@ internal object MiniProfileIndex {
     /** Paste a recording to find candidates. Never weaken matches() or change event() for search. */
     fun find(query: String): List<Variant> {
         val raw = query.trim().lowercase()
+        if (raw.substringBefore(':').trim() in setOf("kwp", "j1587") && ':' in raw) {
+            val source = MiniProfileRouteNotes.fromFrame(raw) ?: return emptyList()
+            return ready.filter { source.accepts(it) }
+        }
         val q = separated.replace(raw) { hit -> hit.value.filterNot { it in " :-" } }.replace(hexPrefix, "")
         val mids = midTerm.findAll(q).map { it.groupValues[1].toInt() }.toList()
         val params = pidTerm.findAll(q).map { "80 " + it.groupValues[1] + " " + it.groupValues[2] }.toList()
@@ -89,6 +93,8 @@ internal object MiniProfileIndex {
                             (v.card.proof == CardProof.DEMO && term.equals("*66F_" + v.key, true)) ||
                             (v.card.proof == CardProof.TEMPLATE && term.equals("*6" + v.pattern, true)) ||
                             term in v.card.identification.lowercase().split(' ', '\n', ',', '.')
+                    term.startsWith("1f41") && term.length >= 8 ->
+                        term.equals(MiniProfileRouteNotes.functional(v), true)
                     term.length == 8 && (term.startsWith("18da") || term.startsWith("1cda") || term.startsWith("1f40")) ->
                         term.equals(v.key, true) || term.equals(v.connection.requestId, true) ||
                             term.equals(v.connection.responseId, true)
