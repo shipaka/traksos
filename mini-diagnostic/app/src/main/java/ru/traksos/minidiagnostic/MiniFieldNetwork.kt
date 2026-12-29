@@ -75,7 +75,8 @@ internal enum class MiniFieldNetwork(val equipment:String,val note:String) {
                 return fOffer.events(routes,true,true)+listOf("ISUZU_B67_HDOBD_TYPE_II_CONFIRMED")
             }
             val offer=requireNotNull(MiniSelectedSae.offer(vehicle))
-            require(offer.scope==step.scope && offer.routes.singleOrNull()==step.route &&
+            require(offer.scope==step.scope && (offer.routes.singleOrNull()==step.route ||
+                (plan.selectedLine==step.route && offer.allows(routes,true,true))) &&
                 MiniAutoRead.networkPlan(vehicle,routes,null) is MiniAutoRead.Network)
             return vehicle.journalEvents()+offer.events(routes,true,true)
         }

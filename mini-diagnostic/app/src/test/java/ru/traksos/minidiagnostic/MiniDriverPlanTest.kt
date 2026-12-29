@@ -7,6 +7,28 @@ class MiniDriverPlanTest {
     private fun truck(make:String,model:String,year:Int)=MiniSelectedRead.truck(
         VehicleKind.TRUCK,TruckCandidate(make,listOf(model)),model,year,null)!!
 
+    @Test fun documentedEngineSpeedsAreIndependentChoices(){
+        val variants=MiniEngineNetwork.entries.filterNot{it.typeOne}
+        assertEquals(13,variants.size)
+        val lines=setOf(CdpJ1939Route.CAN_6_14_250,CdpJ1939Route.CAN_6_14_500)
+        for(r in variants){
+            val groups=miniDriverIndex.entries.single{it.key.maker==r.make}.value
+            val plans=groups.flatMap{it.plans.values.flatten()}.filter{it.truck?.model==r.model}
+            assertEquals(r.model,lines,plans.mapNotNull{it.selectedLine}.toSet())
+            for(p in plans){
+                val v=requireNotNull(p.truck)
+                assertNull(MiniDriverPlan.forTruck(v))
+                val step=p.steps(true).single() as MiniDriverStep.Network
+                assertTrue(p.current() && step.route.label in p.modelLabel)
+                val events=MiniFieldNetwork.events(p,step)
+                assertEquals(listOf("SELECTED_SAE_LINE_"+step.route.name),events.filter{it.startsWith("SELECTED_SAE_LINE_")})
+                assertFalse(p.copy(primary=listOf(step.copy(route=CdpJ1939Route.CAN_3_11_250))).current())
+                assertFalse(p.copy(extra=listOf(step)).current())
+                assertFalse(p.copy(truck=v.forSystem(TruckSystem.BRAKES)).current())
+            }
+        }
+    }
+
     @Test fun noManualAccessFromSubscriptionAlone(){
         assertFalse(MiniMasterAccess.permits(false,true,true,100,101))
         assertFalse(MiniMasterAccess.permits(true,false,true,100,101))

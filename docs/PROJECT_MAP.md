@@ -232,5 +232,5 @@ MiniScopedDtc.kt → MiniFleetReferences.kt (ручной поиск по все
 ### Mini #394 · общие ошибки силовой установки и сети
 MiniObdPowerNetwork → MiniCommonObd → MiniFleetIndex и MiniCardLookup. 348 P и 235 U, всего 1734 стандартных обозначения. Для явного суффикса через дефис или двоеточие карточка сохраняет полный код и поясняет только базовую часть. MiniCardLookupTest проверяет выборку для каждой марки и изоляцию шестизначного UDS.
 
-### Mini #394 · электрические системы и J1587
-MiniObdElectrics → MiniCommonObd, ещё 728 точных обозначений P0A, P0B, P0C и P34. В карточке J1587 MiniProtocolLabels.card сохраняет смысл известного FMI при неизвестном узле. Проверки MiniCardLookupTest и MiniProtocolLabelsTest.
+### Mini #447 · выбор скорости для двигателя
+MiniDriverPlan.candidates → MiniDriverDialog → MiniFieldNetwork.events. Для 9 вариантов МАЗ и 4 ГАЗ из MiniEngineNetwork, а также подходящих ENGINE_CANDIDATE ГАЗель NEXT и Урал, только при точном предложении двух скоростей J1939 на 6/14. Один выбор, одна скорость, одно подтверждение по схеме, без автоматического перебора. Источники и двигатели в MiniEngineNetwork и MiniAdditionalJ1939. MiniDriverPlanTest проверяет индекс и события. Работа на машине требует полевой проверки.

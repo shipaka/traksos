@@ -21,7 +21,10 @@ internal sealed class MiniDriverStep(val title:String){
 internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRead?,
     val primary:List<MiniDriverStep>,val extra:List<MiniDriverStep>,
     val requirement:String,val additionalCheck:String,val fieldKind:MiniFieldKind?=null){
-    val modelLabel get()=when(truck?.let{MiniIsuzuField.fieldProfile(it)}){
+    val selectedLine get()=(primary.singleOrNull() as? MiniDriverStep.Network)?.takeIf{
+        it.scope=="YMZ530_DLC" || it.scope=="ENGINE_CANDIDATE"
+    }?.route
+    val modelLabel get()=if(selectedLine!=null)truck?.model.orEmpty()+" · "+selectedLine?.label else when(truck?.let{MiniIsuzuField.fieldProfile(it)}){
         CdpBtBenchProfile.ISUZU_F_ENGINE -> "Forward · 4HK1"
         CdpBtBenchProfile.ISUZU_N_ENGINE -> "ELF · 4HK1TS"
         else -> if(truck?.let{MiniAdditionalJ1939.isuzu(it)}==true && primary.singleOrNull() is MiniDriverStep.Network)
@@ -35,7 +38,7 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
     val isFNetwork get()=truck==null && fieldKind==MiniFieldKind.FORWARD && primary.singleOrNull()==MiniFieldNetwork.fStep
     fun steps(confirmed:Boolean)=if(confirmed)primary+extra else primary
     fun current():Boolean = when {
-        truck!=null -> forTruck(truck)==this
+        truck!=null -> options(truck).contains(this)
         isFNetwork -> isuzuFNetwork()==this
         fieldKind!=null -> field(fieldKind)==this
         else -> (primary.singleOrNull() as? MiniDriverStep.Trailer)?.let{trailer(it.wabco)==this}==true
@@ -120,10 +123,34 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
                 result.outcome==MiniBenchOutcome.SPP_NO_ECU_DATA ||
                 (result.outcome==MiniBenchOutcome.FAILED && result.addressedCleanRefusal))
 
+        // No guessed speed and no second attempt. Only the exact documented
+        // engine candidates can be split into mutually exclusive line choices.
+        private fun options(v:MiniSelectedRead):List<MiniDriverPlan>{
+            forTruck(v)?.let{return listOf(it)}
+            if(v.system!=null)return emptyList()
+            val engine=MiniEngineNetwork.find(v)
+            val scope=when {
+                engine!=null && !engine.typeOne -> "YMZ530_DLC"
+                MiniAdditionalJ1939.requiresConfirmedDirect(v) -> "ENGINE_CANDIDATE"
+                else -> return emptyList()
+            }
+            val offer=MiniSelectedSae.offer(v) ?: return emptyList()
+            val pair=listOf(CdpJ1939Route.CAN_6_14_250,CdpJ1939Route.CAN_6_14_500)
+            if(offer.scope!=scope || offer.routes!=pair)return emptyList()
+            return pair.mapNotNull{line->
+                val single=listOf(line)
+                if(!offer.allows(single,true,true) ||
+                    MiniAutoRead.networkPlan(v,single,null) !is MiniAutoRead.Network)return@mapNotNull null
+                val check=offer.note+" Выбрано · "+line.label+
+                    ". Если скорость неизвестна, отмените чтение. Опрос только этой сети, без переключения скорости."
+                MiniDriverPlan(v,listOf(MiniDriverStep.Network(line,scope)),emptyList(),check,"")
+            }
+        }
+
         fun candidates(make:TruckCandidate,series:MiniVehicleSeries,year:Int):List<MiniDriverPlan>{
-            val exact=series.exactModels.filter{it in make.families}.mapNotNull{m->
-                if(year !in MiniObdApplications.years(make.maker,m))null
-                else MiniSelectedRead.truck(VehicleKind.TRUCK,make,m,year,null)?.let{forTruck(it)}
+            val exact=series.exactModels.filter{it in make.families}.flatMap{m->
+                if(year !in MiniObdApplications.years(make.maker,m))emptyList()
+                else MiniSelectedRead.truck(VehicleKind.TRUCK,make,m,year,null)?.let{options(it)}.orEmpty()
             }
             // Do not infer a new model from horsepower. For a common route prefer
             // the supported series key, retaining different wiring requirements.
