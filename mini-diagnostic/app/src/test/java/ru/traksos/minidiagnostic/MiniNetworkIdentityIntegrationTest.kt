@@ -30,7 +30,13 @@ class MiniNetworkIdentityIntegrationTest {
         check(report.failure==null && report.closeConfirmed)
         check(report.identityBySource.keys==setOf(3,11))
         val rows=identifiedNetworkRows(route,report,true,true)
-        check(rows.size==2 && rows.all{it.complete && it.codes.isEmpty()})
+        check(report.otherIdentities.keys==setOf(5))
+        check(rows.size==3 && rows.filterNot{it.linkOnly}.size==2)
+        check(rows.filterNot{it.linkOnly}.all{it.complete && it.codes.isEmpty()})
+        val selector=rows.single{it.id.endsWith("/5")}
+        check(selector.linkOnly && !selector.listRead && !selector.complete && selector.responded)
+        check("UNKNOWN" in selector.ecuIdentity.orEmpty() && "Ошибок нет" !in selector.summary)
+        check(selector.parameterRoute(listOf(route))==null && selector.repeatLine(listOf(route))==null)
         val abs=checkNotNull(rows.single{it.id.endsWith("/11")}.ecuIdentity)
         val gear=checkNotNull(rows.single{it.id.endsWith("/3")}.ecuIdentity)
         check("X3" in abs && "ABS" in abs && "Полей ПО 1" in abs && "MODEL-3" !in abs)
@@ -101,5 +107,38 @@ class MiniNetworkIdentityIntegrationTest {
         check(result.rawCapture==null && result.details.none{"PRIVATE" in it})
         for(bad in listOf(last(145,243),last(144,194),first,ok.copyOf().also{it[0]=0}))
             check(TruckJ1587.decodeSections(listOf(first,bad)) is LegacyTruckCapture.Invalid)
+    }
+
+    @Test fun historyOnlyAndIdentityOnlyDoNotBorrowDm1OrLeakOtherSources() {
+        val line=CdpJ1939Route.CAN_6_14_500
+        val report=CdpJ1939ReferenceSession.run({frame,_->
+            when(val cmd=frame.decodeToString().trim()){
+                "*607"->"1"
+                line.initCommand->"2"
+                "*608V00_FE_CA"->"00 00 FF 00 00 00 00"
+                "*608V00_FE_CB"->"2F 00 FF 6E 00 03 02"
+                profile.request(64965)->wire(47,"SUS42*PRIVATE*SITE*ECAS*TEST*")+"&"+wire(80,"PB1***PARK*TEST*")
+                profile.request(65259)->wire(80,"TEST*PARK2*PRIVATE*UNIT*")
+                profile.request(65242)->"#"
+                else->error(cmd)
+            }
+        },activeDm1Only=true,route=line,includeStored=true,includeParameters=true,extra=profile)
+        check(report.failure==null && report.closeConfirmed && report.identityBySource.isEmpty())
+        val rows=identifiedNetworkRows(line,report,true,true)
+        check(rows.size==3 && rows.count{it.listRead}==0)
+        val history=rows.single{it.id.endsWith("/47")}
+        check(!history.linkOnly && !history.complete && history.activeResult=="нет ответа" && history.storedResult=="1")
+        check(history.networkSystem==TruckSystem.SUSPENSION && "SUS42" in history.ecuIdentity.orEmpty())
+        val parking=rows.single{it.id.endsWith("/80")}
+        check( parking.linkOnly && "PARK2" in parking.ecuIdentity.orEmpty() && "SUS42" !in parking.ecuIdentity.orEmpty())
+        check(rows.none{"PRIVATE" in it.toString() || "SITE" in it.toString() || "UNIT" in it.toString()})
+        check(rows.single{it.id.endsWith("/0")}.ecuIdentity==null)
+        val summary=MiniFieldNetwork.ISUZU_F_B67.summary(rows,true)
+        check("Тормоза / ABS · ответ не подтверждён" in summary && "Стояночный тормоз · SA 50" in summary)
+        check(identifiedNetworkRows(route,report,true,true).none{it.linkOnly || it.ecuIdentity!=null})
+        val plan=MiniDriverPlan.isuzuFNetwork()
+        val saved=MiniFieldReadout.resultText(plan,checkNotNull(MiniFieldVisit.start(plan)),rows)
+        check("Стояночный тормоз · SA 50" in saved && "Управление подвеской №1 · SA 2F" in saved)
+        check("PARK2" !in saved && "SUS42" !in saved && "пусты" !in saved)
     }
 }

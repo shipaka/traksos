@@ -115,7 +115,8 @@ internal data class CdpJ1939ReferenceReport(val steps: List<CdpJ1939ReferenceSte
     val series: List<CdpJ1939ParameterReply> = emptyList(),
     val rejectedSources: Set<Int> = emptySet(), val additional:List<String> = emptyList(),
     val fullSummary:List<String> = emptyList(), val pairedSamples:List<J1939PairedSample> = emptyList(),
-    val identityBySource:Map<Int,List<String>> = emptyMap())
+    val identityBySource:Map<Int,List<String>> = emptyMap(),
+    val otherIdentities:Map<Int,List<String>> = emptyMap())
 internal object CdpJ1939ReferenceSession {
     // 3200/3201 firmware dispatcher and reply literals establish ACKs 1/2.
     // This is static evidence, not a physical validation of a truck or cable.
@@ -136,6 +137,7 @@ internal object CdpJ1939ReferenceSession {
         var full:FullJ1939Snapshot?=null
         val additional=mutableListOf<String>()
         val identityBySource=linkedMapOf<Int,MutableList<String>>()
+        val otherIdentities=linkedMapOf<Int,MutableList<String>>()
         val series = mutableListOf<CdpJ1939ParameterReply>()
         val paired = mutableListOf<J1939PairedSample>()
         var rejectedSources: Set<Int> = emptySet()
@@ -281,6 +283,9 @@ internal object CdpJ1939ReferenceSession {
                                 CdpJ1939Identity.group(pgn,raw,sources)?.also { identity ->
                                     for((source,description) in identity.bySource)
                                         identityBySource.getOrPut(source){mutableListOf()}.add(description)
+                                    // Other responders are observations, never a new DTC or parameter baseline.
+                                    for((source,description) in identity.outsideDm1)
+                                        otherIdentities.getOrPut(source){mutableListOf()}.add(description)
                                 }?.rows
                             } else extra.decode(pgn,raw,sources,group) { observations ->
                                 // Presentation cannot influence the established request or close sequence.
@@ -298,6 +303,6 @@ internal object CdpJ1939ReferenceSession {
         }
         if(initAttempted && !closed && failure == null) failure = "CLOSE_UNCONFIRMED"
         return CdpJ1939ReferenceReport(steps.toList(),results.toMap(),failure,closed,parameters.toMap(),series.toList(),rejectedSources,additional.toList(),full?.summary().orEmpty(),paired.toList(),
-            identityBySource.mapValues{it.value.toList()})
+            identityBySource.mapValues{it.value.toList()},otherIdentities.mapValues{it.value.toList()})
     }
 }

@@ -20,14 +20,17 @@ internal enum class MiniFieldNetwork(val equipment:String,val note:String) {
     // Report probable roles only. Never infer a control unit's vendor from SA.
     fun summary(rows:List<MiniScanBlock>,detailed:Boolean=false):String {
         val answered=rows.filter{it.responded && it.id.startsWith(route.name+"/")}
+        fun primary(row:MiniScanBlock)=row.id.substringAfter('/') in setOf("0","3","4","11")
         fun detail(row:MiniScanBlock):String{
             val address=row.id.substringAfter('/').toIntOrNull()?.takeIf{it in 0..253}
                 ?.toString(16)?.uppercase()?.padStart(2,'0') ?: "?"
-            return (if(detailed)"SA "+address+" · " else "")+"активные — "+(row.activeResult ?: "нет данных")+
+            val prefix=if(detailed)"SA "+address+" · " else ""
+            if(row.linkOnly)return prefix+"получена только идентификация"
+            return prefix+"активные — "+(row.activeResult ?: "нет данных")+
                 " · сохранённые — "+(row.storedResult ?: "нет данных")
         }
         fun state(system:TruckSystem):String {
-            val hits=answered.filter{it.networkSystem==system}
+            val hits=answered.filter{it.networkSystem==system && primary(it)}
             val status=when {
                 hits.isEmpty() -> "ответ не подтверждён"
                 hits.all{it.listRead} -> "списки прочитаны"
@@ -39,7 +42,8 @@ internal enum class MiniFieldNetwork(val equipment:String,val note:String) {
             add("Двигатель · "+state(TruckSystem.ENGINE))
             add("КПП · "+state(TruckSystem.TRANSMISSION))
             add("Тормоза / ABS · "+state(TruckSystem.BRAKES))
-            val more=answered.filter{it.networkSystem !in setOf(TruckSystem.ENGINE,TruckSystem.TRANSMISSION,TruckSystem.BRAKES)}
+            // Do not count the parking brake as the main ABS or a second engine as the first.
+            val more=answered.filterNot(::primary)
             if(more.isNotEmpty())add("Других ответивших блоков · "+more.size)
             for(row in more)add(row.title+" · "+detail(row))
             add("Названия определены по адресу. Отсутствие ответа не исключает неисправность.")

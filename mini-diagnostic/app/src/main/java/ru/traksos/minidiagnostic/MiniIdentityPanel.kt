@@ -7,7 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 internal object MiniIdentityPanelData {
-    val modes=listOf("OBD · ответ CDP","J1939","J1587 · PID 243","Scania S6","Actros MP3","Knorr","Isuzu")
+    val modes=listOf("OBD · ответ CDP","J1939","J1587 · PID 243","Scania S6","Actros MP3","Knorr","Isuzu","UDS · адреса CAN")
     val profiles=linkedMapOf(
         "4HK1" to "9isuzu4hk1tc_1", "Smoother" to "9isuzusmoother_1",
         "Easyshift" to "9isuzusmoother_easyshift_1","ABS / ESC" to "9hd_isuzu_abs_esc_1",
@@ -71,7 +71,13 @@ internal object MiniIdentityPanelData {
     fun parse(mode:Int,source:String,query:String,raw:String,obdProfile:String=obdProfiles.first()):String{
         if(raw.length !in 1..8192 || source.length>256 || query.length>256)return invalid
         val input=raw.trimEnd('\r','\n')
+        if(mode==7)return MiniCanIdentity.review(input)
         if(mode==0){
+            if(input.startsWith("*01 41 1C ",ignoreCase=true)){
+                val value=input.substring(10)
+                if(!value.matches(Regex("[A-Fa-f0-9]{2}")))return invalid
+                return MiniObdIdentity.compliance(value.toInt(16))
+            }
             if(input.take(6).uppercase() in setOf("*01 43","*01 47","*01 4A"))
                 return faults(input,obdProfile)
             val result=MiniRecordedObd.report(input)
@@ -142,7 +148,8 @@ internal fun MiniIdentityPanel(){
     val db=MiniIdentityPanelData
     var mode by remember{mutableIntStateOf(0)}
     var profile by remember{mutableStateOf("4HK1")}
-    Text("Локальная проверка без связи с машиной. Используйте ответы одного ЭБУ из одного сеанса. Не вставляйте VIN.")
+    Text(if(mode==7)"Локальная проверка адресов без подключения к машине. Не вставляйте VIN и серийные номера."
+        else "Локальная проверка без связи с машиной. Используйте ответы одного ЭБУ из одного сеанса. Не вставляйте VIN.")
     IdentityChoice(db.modes[mode],db.modes){mode=db.modes.indexOf(it)}
     if(mode==6)IdentityChoice(profile,db.profiles.keys.toList()){profile=it}
     key(mode,profile){
@@ -155,15 +162,17 @@ internal fun MiniIdentityPanel(){
         val full=Modifier.fillMaxWidth()
         if(mode in 1..5)OutlinedTextField(source,{source=it.take(257);report=""},full,
             label={Text(when(mode){1->"SA · десятичный";2->"MID · десятичный";else->"Строка открытия CDP"})},singleLine=true)
-        if(mode==1 || mode>=3)OutlinedTextField(query,{query=it.take(257);report=""},full,
+        if(mode==1 || mode in 3..6)OutlinedTextField(query,{query=it.take(257);report=""},full,
             label={Text(if(mode==1)"PGN · десятичный" else "Строка запроса CDP")},singleLine=true)
         Text(when(mode){
             0->"Ответ HEX со слотом *01. Для сводки ошибок вставьте до трёх строк, по одной на статус (43, 47, 4A). Поддержаны маски, CHECK, обороты, списки ошибок, CALID, CVN и имя ЭБУ."
             1->"Собранные данные HEX, без заголовка CAN. PGN 60928, 64965, 65242, 65259, 65260."
             2->"HEX от F3 с длиной и адресом блока, без внешнего MID и контрольной суммы."
+            7->"Одна сеть и один сеанс. В каждой строке четыре поля HEX через пробел — адрес запроса, запрос, адрес ответа, ответ. Вставляйте собранные сообщения без байта длины ISO-TP. Пример 7DF 22F810 7E8 62F81001."
             else->"Полный десятичный ответ CDP со звёздочкой."
         },style=MaterialTheme.typography.bodySmall)
-        OutlinedTextField(raw,{raw=it.take(8193);report=""},full,label={Text("Ответ из журнала")},maxLines=5,isError=raw.length>8192)
+        OutlinedTextField(raw,{raw=it.take(8193);report=""},full,label={Text(if(mode==7)"Пары из журнала" else "Ответ из журнала")},maxLines=5,isError=raw.length>8192)
+        if(mode==7)TextButton(onClick={raw=MiniCanIdentity.example;report=""}){Text("Пример для двух блоков")}
         if(mode==0)TextButton(onClick={raw="*01 49 00 50 00 00 00";report=""}){Text("Пример маски полей")}
         Button(onClick={report=db.parse(mode,if(mode==6)profile else source,query,raw,obdProfile)},
             enabled=raw.isNotBlank() && raw.length<=8192 && query.length<=256 && source.length<=256,modifier=full){

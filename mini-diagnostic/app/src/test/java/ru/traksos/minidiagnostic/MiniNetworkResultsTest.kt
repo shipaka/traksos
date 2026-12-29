@@ -61,4 +61,22 @@ class MiniNetworkResultsTest {
         val other=miniScanRows(CdpJ1939Route.CAN_3_11_250,active,null,false,true).single()
         assertNotEquals(row.id,other.id)
     }
+
+    @Test fun standardRolesAreLabelsOnlyAndNeverCreateAnAnswer(){
+        assertTrue((0..98).all{!miniSourceTitle(it).startsWith("Блок №")})
+        assertTrue((99..231).all{miniSourceTitle(it)=="Блок №$it"})
+        assertTrue("Динамический" in miniSourceTitle(232))
+        assertTrue((233..253).all{miniScanSystem(it)==TruckSystem.UNKNOWN})
+        assertEquals(TruckSystem.UNKNOWN,miniScanSystem(32))
+        assertEquals(TruckSystem.UNKNOWN,miniScanSystem(59))
+        assertEquals(TruckSystem.SUSPENSION,miniScanSystem(0x2F))
+        assertEquals(TruckSystem.AFTERTREATMENT,miniScanSystem(0x55))
+        val data=reply("20 $clean&2F $fault&30 $clean&33 $clean&55 $clean")
+        val rows=miniScanRows(line,data,null,false,true)
+        assertEquals(5,rows.size)
+        assertEquals(1,rows.count{it.matchesInterest(TruckSystem.SUSPENSION)})
+        assertEquals("Шлюз тягача и прицепа",rows.first().title)
+        assertTrue(rows.none{it.networkSystem==TruckSystem.BRAKES})
+        assertEquals("Контроль давления в шинах",rows.single{it.id.endsWith("/51")}.title)
+    }
 }
