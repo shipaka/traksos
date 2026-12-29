@@ -461,6 +461,7 @@ function SupportPagedListSession({staff,scope}:{staff:boolean;scope:string}){
   const [returnHref,setReturnHref]=useState(restored?.href??null);
   const [pageFocus,setPageFocus]=useState(false);
   const searchRef=useRef<HTMLInputElement>(null);
+  const assigneeSearchRef=useRef<HTMLInputElement>(null);
   const searchErrorId=useId();
   const parseNumber=(value:string)=>{
     const trimmed=value.trim();
@@ -504,13 +505,15 @@ function SupportPagedListSession({staff,scope}:{staff:boolean;scope:string}){
       </label>
       {assignment!=='unassigned'&&<form className="stack" onSubmit={e=>{e.preventDefault();filterChanged();setAssigneeName(assigneeDraft.trim());}}>
         <label className="stack">Имя ответственного
-          <input className="field" type="search" maxLength={120} value={assigneeDraft}
+          <input ref={assigneeSearchRef} className="field" type="search" maxLength={120} value={assigneeDraft}
             onChange={e=>{setAssigneeDraft(e.target.value);if(!e.target.value){filterChanged();setAssigneeName('');}}}/>
         </label>
         <div className="row">
           <button type="submit" className="btn ghost small">Найти по имени</button>
-          {(assigneeDraft||assigneeName)&&<button type="button" className="btn ghost small" onClick={()=>{filterChanged();setAssigneeDraft('');setAssigneeName('');}}>Сбросить имя</button>}
+          {(assigneeDraft||assigneeName)&&<button type="button" className="btn ghost small" onClick={()=>{assigneeSearchRef.current?.focus();filterChanged();setAssigneeDraft('');setAssigneeName('');}}>Сбросить имя</button>}
         </div>
+        {assigneeName&&<span className="note">Применено имя: {assigneeName}</span>}
+        {assigneeDraft.trim()!==assigneeName&&<span className="note" role="status">Новое имя ещё не применено. Нажмите «Найти по имени».</span>}
       </form>}
     </div>}
     <SupportPageResults key={JSON.stringify([staff,status,page,number,overdue,assignment,assigneeName])}
