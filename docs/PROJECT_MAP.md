@@ -240,3 +240,6 @@ MiniDriverPlan.options → MiniDriverDialog → MiniFieldNetwork.events. [X6000,
 
 ### Mini #447 · International в поиске водителя
 [Комплектации и кабель](../mini-diagnostic/docs/international-read.md). В отличие от ручного сценария MiniDriverPlan.options даёт отдельный выбор C/D или H/J. MiniDriverDialog требует подтверждения кода и переходника. MiniFieldNetwork.events фиксирует комплектацию и одну линию. internationalReport показывает роли ответивших адресов из IK0800351 (стр. 2–3), отдельно от полноты DM1/DM2. Тест MiniDriverPlanTest.internationalDriversChooseOneVerifiedPair. Полевой ответ не проверен.
+
+### Mini #447 · X3000 и роли Volvo
+MiniDriverPlan.options → MiniDriverDialog. Только ранее заведённые кандидаты MiniShacmanRead 2023, подтверждение EDC17CV44, полярности, отдельного переходника и скорости обязательно. 1 Мбит/с исключён. Два варианта линии не означают две подтверждённые скорости. MiniFieldNetwork.volvoReport — точная метка VECU5 с OBD13 и ответ на своей сети. [Volvo USA179994963, стр. 61](https://www.volvotrucks.us/media/vtna/files/shared/body-builder/manuals/2024/volvo-section3-vecu5-final.pdf#page=61). Проверки MiniDriverPlanTest.x3000OneLinePerSetup и volvoSourceIsNotAnInternationalAddress.

@@ -85,6 +85,41 @@ class MiniDriverPlanTest {
         assertNull(MiniInternationalRead.offer(truck("International","9900i",2019),false))
     }
 
+    @Test fun x3000OneLinePerSetup(){
+        val plans=miniDriverIndex.entries.single{it.key.maker=="Shacman"}.value
+            .flatMap{it.plans.values.flatten()}.filter{it.x3000}
+        val lines=setOf(CdpJ1939Route.CAN_6_14_250,CdpJ1939Route.CAN_6_14_500)
+        val byModel=plans.groupBy{requireNotNull(it.truck).model}
+        assertEquals(setOf("X3000","SX32586V384","SX32586V385","SX33186V366"),byModel.keys)
+        for(group in byModel.values){
+            assertEquals(lines,group.map{it.selectedLine}.toSet())
+            for(p in group){
+                assertEquals(2023,requireNotNull(p.truck).year)
+                val step=p.steps(true).single() as MiniDriverStep.Network
+                assertTrue("1/9" in p.modelLabel && "EDC17CV44" in p.requirement)
+                assertTrue("SELECTED_SAE_LINE_"+step.route.name in MiniFieldNetwork.events(p,step))
+                assertFalse(p.copy(extra=listOf(step)).current())
+            }
+        }
+    }
+
+    @Test fun volvoSourceIsNotAnInternationalAddress(){
+        fun profile(year:Int):MiniDriverPlan{
+            val label=requireNotNull(MiniReadModels.exactLabel(truck("Volvo","VN",year)))
+            return requireNotNull(MiniDriverPlan.forTruck(truck("Volvo",label,year)))
+        }
+        val p=profile(2023)
+        val row=MiniScanBlock(MiniDocumentedRoute.VN5.line.name+"/17","",emptyList(),true)
+        val ignored=listOf(row.copy(refused=true),row.copy(responded=false),row.copy(id="OBD_ENGINE"))
+        assertNull(MiniFieldNetwork.volvoReport(p,ignored))
+        assertNull(MiniFieldNetwork.volvoReport(profile(2019),listOf(row)))
+        val addresses=listOf(0,3,5,11,15,17,23,42,47,61)
+        val rows=addresses.map{row.copy(id=row.id.substringBefore('/')+"/"+it)}
+        val report=requireNotNull(MiniFieldNetwork.volvoReport(p,rows+rows))
+        assertEquals(10,report.lines().count{it.startsWith("SA ")})
+        assertTrue("0x11) · Блок автомобиля VECU" in report && "0x3D) · Очистка выхлопа ACM" in report)
+    }
+
     @Test fun noManualAccessFromSubscriptionAlone(){
         assertFalse(MiniMasterAccess.permits(false,true,true,100,101))
         assertFalse(MiniMasterAccess.permits(true,false,true,100,101))

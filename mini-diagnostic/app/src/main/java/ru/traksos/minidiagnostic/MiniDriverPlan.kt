@@ -22,13 +22,15 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
     val primary:List<MiniDriverStep>,val extra:List<MiniDriverStep>,
     val requirement:String,val additionalCheck:String,val fieldKind:MiniFieldKind?=null){
     val international get()=truck?.let{MiniInternationalRead.offer(it,false)}
+    val x3000 get()=(primary.singleOrNull() as? MiniDriverStep.Network)?.scope=="SHACMAN_X3"
     val selectedLine get()=(primary.singleOrNull() as? MiniDriverStep.Network)?.takeIf{
-        it.scope in setOf("YMZ530_DLC","ENGINE_CANDIDATE","SHACMAN_X6","CASCADIA","PACCAR_FG") ||
+        it.scope in setOf("YMZ530_DLC","ENGINE_CANDIDATE","SHACMAN_X3","SHACMAN_X6","CASCADIA","PACCAR_FG") ||
             (it.scope=="EXACT_OFFER" && international!=null)
     }?.route
     private val wiringLabel:String? get(){
         val step=primary.singleOrNull() as? MiniDriverStep.Network ?:return null
         return when(step.scope){
+            "SHACMAN_X3" -> "EDC17CV44 · переходник 1/9 → "+step.route.label
             "SHACMAN_X6" -> when(step.route){
                 CdpJ1939Route.CAN_6_14_500 -> "Шлюз · 6/14 · 500 кбит/с"
                 CdpJ1939Route.CAN_3_11_500 -> "КПП · 3/11 · 500 кбит/с"
@@ -167,6 +169,7 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
                 intl!=null -> "EXACT_OFFER"
                 engine!=null && !engine.typeOne -> "YMZ530_DLC"
                 MiniAdditionalJ1939.requiresConfirmedDirect(v) -> "ENGINE_CANDIDATE"
+                v.make=="Shacman" && v.year==2023 && MiniShacmanRead.offer(v)?.scope=="SHACMAN_X3" -> "SHACMAN_X3"
                 v.make=="Shacman" && v.model=="X6000" -> "SHACMAN_X6"
                 MiniNinePinRead.canSpecifyBus(v,false) -> "CASCADIA"
                 else -> return emptyList()
@@ -183,6 +186,7 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
                 if(!offer.allows(single,true,true) ||
                     MiniAutoRead.networkPlan(v,single,null) !is MiniAutoRead.Network)return@mapNotNull null
                 val note=when(scope){
+                    "SHACMAN_X3" -> v.model+" · "+offer.note
                     "EXACT_OFFER" -> offer.note+" Только "+intlLabel(line)+". Вторую сеть выбирайте отдельно. Чёрная колодка и 0508051 исключены."
                     "SHACMAN_X6" -> when(line){
                         CdpJ1939Route.CAN_6_14_250 -> "Только Cummins. Нужен изолированный переходник с 2/10 на 6/14 CDP+. Прямой кабель исключён."

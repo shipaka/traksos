@@ -82,6 +82,33 @@ internal enum class MiniFieldNetwork(val equipment:String,val note:String) {
             }+"\nРоли по адресу источника. Получение списков ошибок проверяйте отдельно."
         }
 
+        // Volvo USA179994963, VECU5 section 3 p.61. SA is decimal in row IDs.
+        private val vn5Roles=mapOf(
+            0x00 to "Двигатель EMS", 0x03 to "КПП TECU/TCM", 0x05 to "Селектор GSECU",
+            0x0B to "Тормоза ABS", 0x0F to "Моторный тормоз EB", 0x11 to "Блок автомобиля VECU",
+            0x17 to "Приборная панель IC", 0x2A to "Адаптивный круиз ACB",
+            0x2F to "Подвеска ECS", 0x3D to "Очистка выхлопа ACM"
+        )
+        fun volvoReport(plan:MiniDriverPlan,rows:List<MiniScanBlock>):String? {
+            val v=plan.truck ?: return null
+            if(v.make!="Volvo" || v.system!=null)return null
+            val base=v.model.substringBefore(" · ")
+            val plain=MiniSelectedRead.truck(VehicleKind.TRUCK,TruckCandidate(v.make,listOf(base)),base,v.year,null)
+                ?: return null
+            if(MiniDocumentedRoute.offer(plain)!=MiniDocumentedRoute.VN5 ||
+                v.model!=MiniReadModels.exactLabel(plain) || !plan.current())return null
+            val route=MiniDocumentedRoute.VN5.line
+            if(plan.steps(true).filterIsInstance<MiniDriverStep.Network>().none{it.route==route})return null
+            val prefix=route.name+"/"
+            val seen=rows.filter{it.responded && !it.refused && it.id.startsWith(prefix)}
+                .mapNotNull{it.id.removePrefix(prefix).toIntOrNull()?.takeIf{sa->sa in vn5Roles}}
+                .distinct().sorted()
+            if(seen.isEmpty())return null
+            return "Volvo VECU5 · роли по адресам ответов J1939\n"+seen.joinToString("\n"){sa->
+                "SA "+sa+" (0x"+sa.toString(16).uppercase().padStart(2,'0')+") · "+vn5Roles.getValue(sa)
+            }+"\nАдрес источника не подтверждает полноту чтения ошибок."
+        }
+
         fun from(plan:MiniDriverPlan):MiniFieldNetwork? {
             val step=plan.primary.singleOrNull() as? MiniDriverStep.Network ?:return null
             if(step.route!=route || !plan.current())return null
