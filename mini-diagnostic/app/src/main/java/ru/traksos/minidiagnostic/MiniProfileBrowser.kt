@@ -3,40 +3,65 @@ package ru.traksos.minidiagnostic
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 @Composable
-internal fun MiniProfileBrowser(initial:String,close:()->Unit){
-    var query by remember(initial){mutableStateOf(initial)}
-    var expanded by remember(query){mutableStateOf<Int?>(null)}
-    val results=remember(query){MiniProfileIndex.find(query)}
-    MiniFullscreenDialog("Профили блоков",close,showConnection=false){
-        Column(Modifier.weight(1f).fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-            OutlinedTextField(query,{query=it.take(100)},singleLine=true,modifier=Modifier.fillMaxWidth(),
-                label={Text("Марка, блок, адрес или номер из журнала")})
-            Text("Вариантов · "+results.size+"   ·   Справочник без подключения",style=MaterialTheme.typography.bodySmall)
-            if(results.isEmpty())Text("Совпадений нет. Попробуйте марку или адрес без модели.")
-            LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)){
-                items(results,key={it.number}){r->
-                    OutlinedCard(onClick={expanded=if(expanded==r.number)null else r.number},
-                        modifier=Modifier.fillMaxWidth()){
-                        Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
-                            Text(listOf(r.make,r.model,r.role.ifBlank{r.name}).filter{it.isNotBlank()}.joinToString(" · "),
-                                style=MaterialTheme.typography.titleSmall)
-                            Text(r.ref+" · SIM "+r.sim+" · ключ "+r.key)
-                            if(expanded==r.number){
-                                Text(r.name,style=MaterialTheme.typography.bodySmall)
-                                val route = r.connection
-                                Text(route.method,style=MaterialTheme.typography.titleSmall)
-                                Text(route.address)
-                                if(r.state=="match")Text(r.status)
-                                if(r.context.isNotEmpty())Text("Маршрут для сравнения · "+r.context)
-                                if(!MiniProfileEvidence.secondary(r) && r.state!="k3" && r.pattern!="*")Text(r.hint,style=MaterialTheme.typography.bodySmall)
-                                Text(if(MiniProfileEvidence.secondary(r)) r.reference else route.check)
-                                Text(route.instructions,style=MaterialTheme.typography.bodySmall)
+internal fun MiniProfileBrowser(initial: String, close: () -> Unit) {
+    var query by remember(initial) { mutableStateOf(initial) }
+    var filter by remember { mutableStateOf<CardProof?>(null) }
+    var menu by remember { mutableStateOf(false) }
+    var expanded by remember(query, filter) { mutableStateOf<Int?>(null) }
+    val found = remember(query) { MiniProfileIndex.find(query) }
+    val groups = remember(found) { found.groupingBy { it.card.proof }.eachCount() }
+    val results = remember(found, filter) { found.filter { filter == null || it.card.proof == filter } }
+    MiniFullscreenDialog("Профили блоков", close, showConnection = false) {
+        Column(Modifier.weight(1f).fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            OutlinedTextField(query, { query = it.take(180) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                label = { Text("Блок, адрес, команда или V001") })
+            Box {
+                TextButton(onClick = { menu = true }) {
+                    Text((filter?.label ?: "Все грузовые варианты") + " · " + results.size + " ▾")
+                }
+                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    DropdownMenuItem(text = { Text("Все варианты · " + found.size) },
+                        onClick = { filter = null; menu = false })
+                    groups.forEach { (proof, count) ->
+                        DropdownMenuItem(text = { Text(proof.label + " · " + count) },
+                            onClick = { filter = proof; menu = false })
+                    }
+                }
+            }
+            if (results.isEmpty()) Text("Совпадений нет. Снимите фильтр или уточните адрес.")
+            LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                items(results, key = { it.number }) { r ->
+                    val card = r.card
+                    OutlinedCard(onClick = { expanded = if (expanded == r.number) null else r.number },
+                        modifier = Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(listOf(r.make, r.model, card.title).filter(String::isNotBlank).joinToString(" · "),
+                                style = MaterialTheme.typography.titleSmall)
+                            Text(r.ref + " · SIM " + r.sim + " · ключ " + r.key)
+                            Text(card.proof.label, color = MaterialTheme.colorScheme.primary,
+                                style = MaterialTheme.typography.bodySmall)
+                            if (expanded == r.number) SelectionContainer {
+                                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    val route = r.connection
+                                    Text(r.name, style = MaterialTheme.typography.bodySmall)
+                                    if (card.edition.isNotBlank()) Text(card.edition)
+                                    if (card.component.isNotBlank()) Text("Для сверки · " + card.component)
+                                    Text(route.method, style = MaterialTheme.typography.titleSmall)
+                                    Text(route.address)
+                                    if (r.context.isNotEmpty()) Text("Запись · " + r.context)
+                                    ProfileField("Как подключаться", card.connection)
+                                    ProfileField("CDP+ · только для сравнения", card.command)
+                                    ProfileField("Идентификация и ошибки", card.identification)
+                                    if (card.parameters.isNotEmpty()) ProfileField("Поля J1587 для сверки", card.parameterGuide)
+                                    ProfileField("Что проверить", card.missing)
+                                }
                             }
                         }
                     }
@@ -44,4 +69,10 @@ internal fun MiniProfileBrowser(initial:String,close:()->Unit){
             }
         }
     }
+}
+
+@Composable
+private fun ProfileField(label: String, value: String) {
+    Text(label, style = MaterialTheme.typography.titleSmall)
+    Text(value, style = MaterialTheme.typography.bodySmall)
 }
