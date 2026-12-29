@@ -31,7 +31,8 @@ internal fun MiniProfileBrowser(initial:String,close:()->Unit){
                                 Text(r.name,style=MaterialTheme.typography.bodySmall)
                                 Text(r.status)
                                 if(r.context.isNotEmpty())Text("Маршрут для сравнения · "+r.context)
-                                Text(r.hint,style=MaterialTheme.typography.bodySmall)
+                                if(r.reference.isNotEmpty())Text(r.reference,style=MaterialTheme.typography.bodySmall)
+                                if(!MiniProfileEvidence.secondary(r))Text(r.hint,style=MaterialTheme.typography.bodySmall)
                             }
                         }
                     }

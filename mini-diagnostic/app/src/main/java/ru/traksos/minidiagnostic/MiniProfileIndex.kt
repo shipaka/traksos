@@ -30,7 +30,8 @@ internal object MiniProfileIndex {
             pattern=="*" -> "Команда неизвестна"
             else -> "Шаблон каталога · "+pattern
         }
-        val search by lazy {listOf(ref,make,name,model,role,sim,key,context,hint,status).joinToString(" ").lowercase()}
+        val reference by lazy {MiniProfileEvidence.note(this)}
+        val search by lazy {listOf(ref,make,name,model,role,sim,key,context,hint,status,reference).joinToString(" ").lowercase()}
     }
     val rows by lazy {
         miniProfileData.flatMap{it.lines()}.mapIndexed{i,line->
