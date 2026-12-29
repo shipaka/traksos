@@ -2652,9 +2652,14 @@ function MastersNearby({ service, geo, brand, verifiedOnly }: { service: string;
   const q = new URLSearchParams({ service, verifiedOnly: verifiedOnly?'1':'0', sort:effectivePrio,
     ...(hasGeo && geo ? { lat: String(geo.lat), lng: String(geo.lng) } : {}),
     ...(brand ? { brand } : {}) });
-  const l = useLoad(() => get(`/api/masters-nearby?${q}`),
-    [service, geo?.lat, geo?.lng, brand, verifiedOnly, effectivePrio]);
-  if (!l.data) return null;
+  const path=`/api/masters-nearby?${q}`;
+  const l = usePrivateRead<any>(() => get(path), 'masters-nearby:'+path);
+  if(l.loading||!l.data)return <section className="card stack" aria-label="Подбор мастеров">
+    <b>Подбор мастеров</b>
+    {l.loading?<p className="note" role="status">Проверяем доступность мастеров…</p>:
+      <><p className="note" role="alert">Не удалось проверить доступность мастеров. Это не означает, что свободных мастеров нет.</p>
+        <button type="button" className="btn ghost small" onClick={()=>void l.reload()}>Повторить поиск мастеров</button></>}
+  </section>;
   const d = l.data;
   const choose = (k: string) => {
     if (!PRIO.some(([key]) => key === k) || (!hasGeo && (k === 'near' || k === 'fast'))) return;
@@ -2664,7 +2669,7 @@ function MastersNearby({ service, geo, brand, verifiedOnly }: { service: string;
   // Server sorts the FULL eligible pool before slicing eight displayed results.
   const items = d.items;
   return (
-    <div className="card">
+    <section className="card" aria-label="Подбор мастеров">
       <div className="between">
         <b>{d.scope==='nearby'?'Поиск по указанной точке':'Исполнители в сети TrakSOS'}</b>
         {d.scope==='nearby'?<span className="note">до {d.radiusKm} км от указанной точки</span>:
@@ -2709,7 +2714,7 @@ function MastersNearby({ service, geo, brand, verifiedOnly }: { service: string;
           :'В общесетевой выдаче пока нет свободных подходящих мастеров. Это не подтверждает отсутствие исполнителей рядом с автомобилем — укажите его расположение.'}</span>}
       <span className="note">{d.scope==='nearby'?'Счётчики и список относятся к подтверждённому радиусу поиска. ':'Без координат нельзя утверждать, что исполнитель находится рядом. '}
         Значок «Проверен» показывается только подтверждённым исполнителям. В режиме «Рекомендуем» они получают преимущество; в выбранной сортировке по цене, расстоянию или времени главный критерий — именно выбранный. Непроверенные остаются доступными, если фильтр выключен.</span>
-    </div>
+    </section>
   );
 }
 
