@@ -53,6 +53,7 @@ let audienceTransfer:AudienceTransfer|null=null;
 type CatalogReturn={
   marker:string;session:string;audience:Audience;route:string;scopedKey:string|null;
   filters:AudienceFilters;system:string;documentType:string;query:string;position?:TechReaderPosition;listId?:string;folderPosition?:FolderReaderPosition;
+  recentHref?:string;preferResults?:boolean;
 };
 // Only the opaque key goes into browser history; all typed filters stay in memory.
 let catalogReturn:CatalogReturn|null=null;
@@ -93,7 +94,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
   const [make,setMake] = useState(initialFilters?.make??'');
   const [model,setModel] = useState(initialFilters?.model??'');
   const [year,setYear] = useState(initialFilters?.year??'');
-  const [preferResults,setPreferResults]=useState(!!returning?.listId);
+  const [preferResults,setPreferResults]=useState(returning?.preferResults??!!returning?.listId);
   const [scopedTreeKey,setScopedTreeKey]=useState<string|null>(returning?.scopedKey??null);
   const [view,setView] = useState<'materials'|'codes'>('materials');
   const [folderOpen,setFolderOpen]=useState(!!returning?.folderPosition);
@@ -114,6 +115,8 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
   const returnToReader=useRef(returning?.position);
   const returnToFolder=useRef(returning?.folderPosition);
   const returnToList=useRef(returning?.listId);
+  const returnToRecent=useRef(returning?.recentHref);
+  const recentLinks=useRef<HTMLElement>(null);
   const listLinks=useRef<HTMLDivElement>(null);
   const [materialRecovery,setMaterialRecovery]=useState<'all'|'system'|null>(null);
   const materialFocus=useRef<{kind:'all'|'system';keyboard:boolean;scope:string;source:HTMLButtonElement}|null>(null);
@@ -220,8 +223,8 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
     setMake(filters?.make??''); setModel(filters?.model??''); setYear(filters?.year??'');
     setSystem(resume?.system??''); setDocumentType(resume?.documentType??'');
     setKind(filters?.kind??(initialVehicleId?'truck':'all')); setQuery(resume?.query??''); setView('materials');
-    setMaterialRecovery(null);setPreferResults(!!resume?.listId);setScopedTreeKey(resume?.scopedKey??null);materialFocus.current=null;
-    if(!resume){returnToReader.current=undefined;returnToList.current=undefined;returnToFolder.current=undefined;setFolderOpen(false);}
+    setMaterialRecovery(null);setPreferResults(resume?.preferResults??!!resume?.listId);setScopedTreeKey(resume?.scopedKey??null);materialFocus.current=null;
+    if(!resume){returnToReader.current=undefined;returnToList.current=undefined;returnToRecent.current=undefined;returnToFolder.current=undefined;setFolderOpen(false);}
   }, [transferSession,initialVehicleId,incoming,returning,audience]);
   useEffect(() => {
     if (isMaster) return;
@@ -289,13 +292,14 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
   const scopeKey=JSON.stringify([transferSession,kind,selectedMake,selectedModel,selectedYear,year,system,documentType,query]);
   const canBrowseScoped=isMaster&&manualScope&&hasExactTechMaterial(docs,audience);
   const showScopedTree=canBrowseScoped&&scopedTreeKey===scopeKey;
-  function rememberCatalogReader(position:TechReaderPosition|undefined,scopedKey:string|null,listId?:string,folderPosition?:FolderReaderPosition){
+  function rememberCatalogReader(position:TechReaderPosition|undefined,scopedKey:string|null,listId?:string,folderPosition?:FolderReaderPosition,recentHref?:string){
     if(!me?.id||vehicleId||initialVehicleId)return;
     const marker=String(++nextCatalogMarker);
     try{
       history.replaceState({...history.state,traksosTechCatalogReturn:marker},'');
       catalogReturn={marker,session:transferSession,audience,route:location.hash,scopedKey,
-        filters:{kind,make,model,year},system,documentType,query,position,listId,folderPosition};
+        filters:{kind,make,model,year},system,documentType,query,position,listId,folderPosition,recentHref,
+        preferResults:recentHref?preferResults:undefined};
     }catch{ /* Opening the material remains available without history support. */ }
   }
   function takeReaderPosition(scopedKey:string|null){
@@ -312,6 +316,19 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
     if(e.defaultPrevented||e.button!==0||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
     rememberCatalogReader(undefined,null,id);
   }
+  function openRecentMaterial(e:MouseEvent<HTMLAnchorElement>,href:string){
+    if(view!=='materials'||folderOpen||e.defaultPrevented||e.button!==0||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+    rememberCatalogReader(undefined,showScopedTree?scopeKey:null,undefined,undefined,href);
+  }
+  useLayoutEffect(()=>{
+    const href=returnToRecent.current,root=recentLinks.current;
+    if(!href)return;
+    if(returning?.session!==transferSession||returning.audience!==audience||initialVehicleId||vehicleId){returnToRecent.current=undefined;return;}
+    if(!payload||!root)return;
+    returnToRecent.current=undefined;
+    const link=Array.from(root.querySelectorAll<HTMLAnchorElement>('a')).find(el=>el.getAttribute('href')===href);
+    if(document.activeElement===document.body&&link)focusInView(link);
+  },[payload,recentRefs,transferSession,audience,initialVehicleId,vehicleId]);
   useLayoutEffect(()=>{
     const id=returnToList.current,root=listLinks.current;
     if(!id||!root||!payload||showTree||showScopedTree)return;
@@ -386,10 +403,10 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
       <button type="button" className="btn ghost" aria-pressed={view==='codes'} onClick={()=>setView('codes')}>Коды</button>
       <button type="button" className="btn ghost" onClick={()=>{setFolderOpen(false);setView('materials');setModelFocus(n=>n+1);}}>По модели</button>
     </nav>
-    {!!recentMaterials.length&&<section className="card stack" aria-label="Недавно открывали">
+    {!!recentMaterials.length&&<section ref={recentLinks} className="card stack" aria-label="Недавно открывали">
       <h2>Недавно открывали</h2>
       <ul>{recentMaterials.map(({d,href})=><li key={href}>
-        <a className="btn ghost small" aria-label={'Повторно открыть: '+d.title} href={href}>{d.title}</a>
+        <a className="btn ghost small" aria-label={'Повторно открыть: '+d.title} href={href} onClick={e=>openRecentMaterial(e,href)}>{d.title}</a>
         <span className="note"> {[d.vehicleMake||d.componentMake,...d.models,d.system].filter(Boolean).join(' · ')}</span>
       </li>)}</ul>
     </section>}
