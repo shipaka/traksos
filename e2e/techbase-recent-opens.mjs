@@ -33,12 +33,15 @@ try{
   const page=await browser.newPage({viewport:{width,height:700}});
   const requests=[];
   let published=rows;
-  await page.route('https://recent-test.invalid/**',route=>{
+  let holdFirstCard=true,releaseFirstCard;
+  const firstCardGate=new Promise(resolve=>{releaseFirstCard=resolve;});
+  await page.route('https://recent-test.invalid/**',async route=>{
    const url=new URL(route.request().url()),path=url.pathname;requests.push(path);
    if(path==='/')return route.fulfill({contentType:'text/html',body:'<div id="root"></div>'});
    if(path==='/api/public/techbase')return route.fulfill({json:{cards:published}});
    const m=path.match(/\/materials\/material-(\d+)\/r1$/);
    const item=m&&published.find(row=>row.id==='material-'+m[1]&&m[1]!=='7');
+   if(item&&m[1]==='1'&&holdFirstCard){holdFirstCard=false;await firstCardGate;}
    return route.fulfill(item?{json:{...item,applicability:'Модель',description:'Описание',location:'Место',firstChecks:'Проверка',illustrationLabel:'Схема',diagram:['Шаг']}}:{status:404});
   });
   await page.goto('https://recent-test.invalid/');
@@ -46,6 +49,28 @@ try{
   const result=page.locator('.public-techbase-index'),history=page.getByRole('region',{name:'Недавно открывали',exact:true});
   await result.getByRole('button',{name:'Материал 1',exact:true}).waitFor();
   assert.equal(await history.count(),0);
+  // Hold a synthetic exact-card response while the guest starts typing a new
+  // unsent query. The eventual card must not pull the keyboard away.
+  const searchField=page.getByRole('searchbox',{name:'Марка, модель или код ошибки',exact:true});
+  const listsBefore=requests.filter(path=>path==='/api/public/techbase').length;
+  await Promise.all([page.waitForRequest(req=>new URL(req.url()).pathname==='/api/public/techbase/materials/material-1/r1'),
+   result.getByRole('button',{name:'Материал 1',exact:true}).press('Enter')]);
+  await searchField.fill('Следующий запрос');
+  assert.ok(await searchField.evaluate(el=>document.activeElement===el));
+  releaseFirstCard();
+  await page.getByRole('article',{name:'Материал 1',exact:true}).waitFor();
+  // Observe focus after the rendered card and its passive effects have settled.
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  assert.equal(await searchField.inputValue(),'Следующий запрос');
+  assert.ok(await searchField.evaluate(el=>document.activeElement===el),'late card must not steal draft search focus');
+  assert.equal(requests.filter(path=>path==='/api/public/techbase').length,listsBefore);
+  await searchField.fill('');
+  // A normal keyboard opening still transfers focus to its card heading.
+  await result.getByRole('button',{name:'Материал 2',exact:true}).press('Enter');
+  const cardHeading=page.getByRole('article',{name:'Материал 2',exact:true}).getByRole('heading',{name:'Материал 2',exact:true});
+  await cardHeading.waitFor();
+  await page.waitForFunction(el=>document.activeElement===el,await cardHeading.elementHandle());
+  console.log('PASS public TechBase late-card draft focus and normal open at',width);
   for(let n=1;n<=6;n++){
    await result.getByRole('button',{name:'Материал '+n,exact:true}).click();
    await page.getByRole('article',{name:'Материал '+n,exact:true}).waitFor();
