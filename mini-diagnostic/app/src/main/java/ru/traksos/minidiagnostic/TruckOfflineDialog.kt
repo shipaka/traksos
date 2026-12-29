@@ -92,7 +92,7 @@ fun TruckOfflineDialog(vehicleLabel:String,system:TruckSystem=TruckSystem.UNKNOW
                 if(protocol==TruckOfflineProtocol.CAN_CAPTURE) {
                     Text("Нормализованная запись одной шины: время в мс, 8 HEX-цифр CAN ID (29 бит), затем байты. Не исходный формат Autocom.")
                     Text("Пример: 0 18FECA03 00 FF 9D 00 03 01 FF FF")
-                    Text("Также принимается классическая запись candump одной шины, до 512 кадров.")
+                    Text("Также принимается candump одной шины, до 512 кадров. Стоп-кадры DM4 и DM25 и схема DM24 разбираются автоматически.")
                 }
                 // Cancel an outstanding picker/read when the protocol, edit or decode changes.
                 key(protocol,inputRevision,processing){
@@ -148,6 +148,26 @@ fun TruckOfflineDialog(vehicleLabel:String,system:TruckSystem=TruckSystem.UNKNOW
                             MiniFaultPresentation.direct(r.protocol,r.rawHex,r.source,system) else emptyList()
                     }
                     MiniImportedFaultCards(cards,r.details)
+                    if(r.freezeDetails.isNotEmpty()) key(r) {
+                        var expanded by remember { mutableStateOf(false) }
+                        var start by remember { mutableIntStateOf(0) }
+                        val rows=r.freezeDetails
+                        OutlinedButton(onClick={expanded=!expanded},modifier=Modifier.fillMaxWidth()) {
+                            Text(if(expanded) "Скрыть подробности J1939" else "Стоп-кадры и запросы J1939 · ${rows.size}")
+                        }
+                        if(expanded) {
+                            Text("Снимок показывает условия в момент ошибки. Запрос не подтверждает ответ. Статус ошибки смотрите по DM1 и DM2.")
+                            rows.drop(start).take(6).forEach { line ->
+                                HorizontalDivider()
+                                Text(line,style=MaterialTheme.typography.bodyMedium)
+                            }
+                            if(rows.size>6) Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
+                                TextButton(enabled=start>0,onClick={start-=6}){Text("Назад")}
+                                Text("${start+1}–${minOf(start+6,rows.size)} из ${rows.size}")
+                                TextButton(enabled=start+6<rows.size,onClick={start+=6}){Text("Далее")}
+                            }
+                        }
+                    }
                     val typed=remember(r){if(r.outcome==TruckReviewOutcome.RECORDS && !r.identificationOnly)miniOfflineTypedCodes(r.protocol,r.rawHex,r.source) else emptyList()}
                     if(typed.isNotEmpty())key(r){
                         var titlePackOpen by remember{mutableStateOf(false)}

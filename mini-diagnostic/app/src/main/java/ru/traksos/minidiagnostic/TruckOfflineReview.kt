@@ -10,7 +10,7 @@ enum class TruckOfflineProtocol(val title:String) {
 enum class TruckReviewOutcome { RECORDS, EMPTY_OBSERVATION, COUNT_ONLY, NEGATIVE, UNSUPPORTED, INVALID, PARTIAL, NO_OBSERVATION }
 data class TruckReview(val protocol:TruckOfflineProtocol, val outcome:TruckReviewOutcome,
     val source:String?, val rawHex:String?, val details:List<String>, val unknownCount:Int=0, val rawCapture:String?=null,val researchHints:List<MiniGapHint> = emptyList(),
-    val identificationOnly:Boolean=false)
+    val identificationOnly:Boolean=false, val freezeDetails:List<String> = emptyList())
 object TruckOfflineReview {
     const val MAX_INPUT = 16384
     private fun hex(bytes:List<Int>)=bytes.joinToString("") { String.format(Locale.ROOT,"%02X",it) }
@@ -215,6 +215,7 @@ object TruckOfflineReview {
         return TruckReview(protocol,outcome,null,null,
             listOf("Кадров: "+frames.size+"; полных ответов: "+complete+"; неполных: "+incomplete+"; источников: "+bySource.size,
                 "Исторические наблюдения по адресам, не подтверждение моделей ЭБУ и не перечень всех неисправностей.")+details,
-            unknown,frames.joinToString("\n"){it.normalized},hints.toList())
+            unknown,frames.joinToString("\n"){it.normalized},hints.toList(),
+            freezeDetails=MiniFreezeCapture.review(frames,events,claims.hasAmbiguity()))
     }
 }
