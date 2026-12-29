@@ -59,4 +59,68 @@ class MiniReadCommandsTest {
         check(MiniDriverPlan.tk4().standaloneChassis()==null)
         check(MiniDriverPlan.trailer(false).standaloneChassis()==null)
     }
+
+    private fun truckPlan(make:String,model:String,year:Int):MiniDriverPlan {
+        val v=requireNotNull(MiniSelectedRead.truck(VehicleKind.TRUCK,TruckCandidate(make,listOf(model)),model,year,null))
+        return requireNotNull(MiniDriverPlan.forTruck(v))
+    }
+
+    @Test fun oneSelectedAddressPerScaniaSession(){
+        val full=truckPlan("Scania","G",2012)
+        val index=listOf(MiniReadCommands.Entry(full,MiniReadCommands.routes(MiniDriverStep.Scania)))
+        check(full.blocks().size==27)
+        check(MiniReadCommands.singleBlock(MiniReadCommands.find(index,"*608_17_FF_FF").single())==null)
+        for(option in full.blocks()){
+            val id=requireNotNull(option.scaniaAddress)
+            val opening=ScaniaS6.openingForAddress(id)
+            val hit=MiniReadCommands.find(index,opening).single()
+            val one=requireNotNull(MiniReadCommands.singleBlock(hit))
+            check(one.current() && one.block==option && one.steps(true)==listOf(MiniDriverStep.Scania))
+            check(!one.copy(block=option.copy(scaniaAddress="ZZ")).current())
+            check("SCANIA_ROUTES_1" in requireNotNull(one.truck).scaniaJournalEvents(id))
+            val tx=mutableListOf<String>()
+            var active=false
+            val result=MiniScaniaRead.read(id,{cmd->
+                tx.add(cmd)
+                when(cmd){
+                    "*203" -> if(active)"*1 2450" else "*0 2450"
+                    "*20A" -> "*CDP+"
+                    "*200" -> "*123456"
+                    "*201" -> "*3201"
+                    "*60b" -> "*128"
+                    "*60bc" -> "*121"
+                    opening -> {active=true;"*256"}
+                    "*608_1A_80" -> "*90 128 1 2 3 4"
+                    "*608_17_FF_FF" -> "*87 0"
+                    "*607" -> "*1"
+                    else -> error(cmd)
+                }
+            },{},{_,_->})
+            check(result.blocks.single().id=="S6_"+id)
+            check(tx.filter{it.startsWith("*66A")}==listOf(opening))
+            check(tx.takeLast(2)==listOf("*608_17_FF_FF","*607"))
+        }
+    }
+
+    @Test fun isolatedMp3AndScaniaS(){
+        val mp3=truckPlan("Mercedes-Benz","Actros MP3",2013)
+        check(mp3.blocks().size==14)
+        for(choice in mp3.blocks()){
+            val step=choice.step as MiniDriverStep.Address
+            val plan=requireNotNull(mp3.onlyBlock(choice))
+            check(plan.current() && plan.steps(true)==listOf(step))
+            check(step.profile.canReadList && !step.profile.archiveOnly)
+            check(!plan.copy(extra=mp3.primary).current())
+            check(truckPlan("Scania","G",2012).onlyBlock(choice)==null)
+        }
+        val model=CdpBtBenchProfile.SCANIA_S_ENGINE_18.models.first()
+        val s=truckPlan("Scania",model,2018)
+        check(s.blocks().size==2)
+        for(choice in s.blocks()){
+            val one=requireNotNull(s.onlyBlock(choice))
+            check(one.current() && one.steps(true)==listOf(choice.step))
+            check(choice.scaniaAddress==null)
+        }
+        check(MiniDriverPlan.tk4().blocks().isEmpty())
+    }
 }

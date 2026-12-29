@@ -78,7 +78,8 @@ internal class MiniDriverSearch {
                 return
             }
             val step=steps[index]
-            val prefix=(index+1).toString()+" из "+steps.size+" · "+step.title
+            val stepTitle=plan.block?.title ?: step.title
+            val prefix=(index+1).toString()+" из "+steps.size+" · "+stepTitle
             notice=prefix
             update(prefix)
             val field=(step as? MiniDriverStep.Field)?.profile
@@ -92,10 +93,11 @@ internal class MiniDriverSearch {
                 is MiniDriverStep.Field->CdpFieldRead.events(step.profile)
                 is MiniDriverStep.Network->MiniFieldNetwork.events(plan,step)
                 MiniDriverStep.IsuzuTk4->MiniIsuzuTk4.events(plan)
-                MiniDriverStep.Scania->requireNotNull(vehicle).scaniaJournalEvents(null)
+                MiniDriverStep.Scania->requireNotNull(vehicle).scaniaJournalEvents(plan.block?.scaniaAddress)
                 is MiniDriverStep.Trailer->listOf(if(step.wabco)"WABCO_ISO7638_CONFIRMED" else "KNORR_ISO7638_CONFIRMED")
             }
             probe.start(device,heldId=heldId,scania=step==MiniDriverStep.Scania,
+                scaniaTarget=plan.block?.scaniaAddress,
                 trailerRead=trailer!=null,wabco=trailer?.wabco==true,
                 mp3=(step as? MiniDriverStep.Address)?.operation(),
                 tk4Plan=plan.takeIf{step==MiniDriverStep.IsuzuTk4},
@@ -111,7 +113,7 @@ internal class MiniDriverSearch {
                     val reply=MiniFieldReadout.apply(plan,step,received)
                     merge(reply.blocks)
                     val overview=MiniFieldNetwork.from(plan)?.summary(rows,detailed=true)
-                    reports=reports+(step.title to (overview?.let{it+"\n\n"}.orEmpty()+reply.message))
+                    reports=reports+(stepTitle to (overview?.let{it+"\n\n"}.orEmpty()+reply.message))
                     if(reply.blocks.any{it.responded})anyResponse=true
                     val safe=MiniDriverPlan.canContinue(reply)
                     if(safe && index+1<steps.size)advance(index+1)
