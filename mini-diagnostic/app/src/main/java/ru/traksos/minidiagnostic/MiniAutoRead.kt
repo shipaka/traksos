@@ -43,6 +43,11 @@ internal sealed class MiniAutoRead {
         fun networkPlan(vehicle:MiniSelectedRead,confirmed:List<CdpJ1939Route>,
                         preferred:CdpJ1939Route?):MiniAutoRead {
 
+            if (MiniCumminsApplications.reserved(vehicle.model)) {
+                if (MiniCumminsApplications.find(vehicle)==null || confirmed!=listOf(MiniCumminsApplications.route))
+                    return Blocked("NO_VERIFIED_ROUTE")
+                return Network(setOf(MiniCumminsApplications.route))
+            }
             MiniShacmanRead.offer(vehicle)?.let {
                 if(!it.allows(confirmed,true,false))return Blocked("NO_VERIFIED_ROUTE")
             }

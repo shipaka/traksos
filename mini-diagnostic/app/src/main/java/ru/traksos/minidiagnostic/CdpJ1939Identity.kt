@@ -25,10 +25,12 @@ internal object CdpJ1939Identity {
                 // The shared decoder already removed the serial number.
                 if(f[0].isBlank() && f[2].isBlank() && f[3].isBlank())return null
                 "Артикул "+value(f[0])+" · Тип "+value(f[2])+" · Производитель "+value(f[3])+
-                    " · Серийный номер и место установки скрыты"
+                    " · Серийный номер и место установки скрыты" +
+                    MiniEngineIdentity.hint(sa,pgn,f)
             }
             65259 -> {
-                "Марка компонента "+value(f[0])+" · Модель "+value(f[1])+" · Остальные идентификаторы скрыты"
+                "Марка компонента "+value(f[0])+" · Модель "+value(f[1])+" · Остальные идентификаторы скрыты" +
+                    MiniEngineIdentity.hint(sa,pgn,f)
             }
             65242 -> {
                 // The order/meaning of software fields is vendor-defined.

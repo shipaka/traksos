@@ -31,6 +31,7 @@ internal fun MiniOemEvidenceDialog(onClose: () -> Unit) {
                 val choice = selected
                 if (choice == null) {
                     MiniJ1587Entry()
+                    ScaniaBwsEntry()
                     Box {
                         OutlinedButton(onClick = { menu = true }, modifier = Modifier.fillMaxWidth()) {
                             Text(MiniOemEvidence.profiles[group]?.title ?: "Все исполнения")

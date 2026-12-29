@@ -30,7 +30,7 @@ internal object MiniSelectedSae {
             MiniIncompleteProfiles.variants.any{!it.nine && it.make==v.make && it.label==v.model}
 
     fun requiresDocumentConfirmation(v:MiniSelectedRead)=
-        MiniShacmanRead.offer(v)!=null || MiniFirstRead.matches(v) || MiniIncompleteProfiles.exact(v)?.nine==false || MiniEngineNetwork.find(v)!=null
+        MiniCumminsApplications.reserved(v.model) || MiniShacmanRead.offer(v)!=null || MiniFirstRead.matches(v) || MiniIncompleteProfiles.exact(v)?.nine==false || MiniEngineNetwork.find(v)!=null
 
     fun requiresDocumentDialog(v:MiniSelectedRead,branch:MiniReadBranch)=
         requiresDocumentConfirmation(v) && branch!=MiniReadBranch.OEM &&
@@ -38,6 +38,7 @@ internal object MiniSelectedSae {
 
     fun offer(selection:MiniSelectedRead?):Offer?{
         if(selection==null)return null
+        if(MiniCumminsApplications.reserved(selection.model))return MiniCumminsApplications.find(selection)?.offer()
         // A system picker adds journal context only, never narrows a network to an ECU.
         val v=MiniSelectedRead.truck(VehicleKind.TRUCK,TruckCandidate(selection.make,listOf(selection.model)),selection.model,selection.year,null)
             ?: return null
