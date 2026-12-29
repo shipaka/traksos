@@ -186,6 +186,7 @@ class MiniDriverPlanTest {
         assertTrue(MiniDriverPlan.candidates(m,group.copy(exactModels=listOf("absent")),2011).isEmpty())
         val s=MiniDriverPlan.forTruck(truck("Scania","G",2012))
         assertTrue(s?.primary?.contains(MiniDriverStep.Scania)==true)
+        assertTrue("5H/9L" in requireNotNull(MiniConnectionSourceNote.note(requireNotNull(s))))
         assertFalse(s!!.steps(true).any{it is MiniDriverStep.Network})
     }
 

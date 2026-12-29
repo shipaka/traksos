@@ -78,6 +78,7 @@ class MiniObdCanTest {
 
     @Test fun applicationsReuseOnlyTheConfirmedReadCommands(){
         val rates=mapOf(
+            MiniObdVehicle.DAILY_HPI_07 to setOf("29-250","29-500"),
             MiniObdVehicle.DAILY_12 to setOf("29-250"),
             MiniObdVehicle.JUMPER_13 to setOf("29-500"),
             MiniObdVehicle.SPRINTER_906 to setOf("11-500"),

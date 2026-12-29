@@ -5,8 +5,17 @@ internal object MiniConnectionSourceNote {
     private const val yamz="ЯМЗ-530 · инструкция по диагностике, с. 9. Указаны SAE J1939 и CAN 6H/14L. Скорость и вывод сети на колодку конкретного шасси нужно сверить.\nhttps://www.vk-sto.by/DOC/MAZ/instr_diag_yamz5340-536.pdf#page=9"
     fun note(plan:MiniDriverPlan):String? {
         val v=plan.truck ?: return null
+        val engine=plan.primary.singleOrNull() as? MiniDriverStep.Engine
+        if(engine!=null && (engine.profile==MiniObdVehicle.DAILY_HPI_07 || engine.profile==MiniObdVehicle.DAILY_12)){
+            val mode=if(engine.profile==MiniObdVehicle.DAILY_HPI_07)"2.3 HPi 116 л.с., 2007 · CAN 29 бит, скорость не указана."
+                else "110 л.с., 2012 · CAN 29 бит, 250 кбит/с."
+            return "IVECO Daily · "+mode+" Таблица совместимости OBD не подтверждает разводку конкретного автомобиля или доступ к ABS.\nhttps://www.obdadvisor.com/wp-content/uploads/2022/07/OBD2-Protocols-List-Suggested-By-Manufacturers.pdf#page=86"
+        }
+        if(MiniDriverStep.Scania in plan.primary)
+            return "Scania · на специальном переходнике AutoPi CAN 5H/9L выведен на 6H/14L. Это пример для J1939. Для фирменного опроса S6 проверьте отдельную схему кабеля CDP+. Скорость по этому описанию не установлена.\nhttps://docs.autopi.io/hardware/accessories/scania-16pin-j1939-obd2/"
         val step=plan.steps(true).filterIsInstance<MiniDriverStep.Network>().singleOrNull() ?: return null
         return when {
+            step.scope=="MAN_X200_J1939_614_250" -> "MAN TGS/TGX · T160, с. 51. X200 на 16 контактов, HD-OBD 6H/14L, линия связи на 3. Схема не подтверждает скорость 250 кбит/с и доступ к DM1. Для старого разъёма на 12 контактов не применять.\nhttps://pdfcoffee.com/man-edc-pdf-free.html\nhttps://pinoutguide.com/CarElectronics/MAN_HD-OBD_diagnostic_con_pinout.shtml"
             plan.x3000 -> "Полевой отчёт по X3000 2023 с EDC17CV44 указывает пару 1/9. Скорость, полярность и ответ J1939 для выбранного шасси не подтверждены. Не перебирайте скорости и не меняйте проводку.\nhttps://pikabu.ru/story/shakman_x3000_2023_ne_zavoditsya_12983023"
             step.scope=="SHACMAN_X6" -> "Shacman X6000, схема I.3, с. 5. "+
                 when(step.route){

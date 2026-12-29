@@ -27,6 +27,8 @@ internal object MiniObdApplications {
         addYears("Mack",listOf("Anthem"),2018..2020,MiniObdVehicle.MACK_V4,mack)
 
         // Only the recorded year / engine combinations in the compatibility tables.
+        // OBD2 Protocols List, p.86. Only the identifier width is specified.
+        commercial("IVECO","Daily 2.3 HPi 116",2007,MiniObdVehicle.DAILY_HPI_07,"2.3 HPi 116 л.с., 2007. Подтвердите EOBD CAN 6/14. Только 29 бит, скорость определяет адаптер")
         commercial("IVECO","Daily",2012,MiniObdVehicle.DAILY_12,"110 л.с., европейская версия")
         commercial("Renault Trucks","Master",2012,MiniObdVehicle.MASTER_M9T,"Master III, M9T 150 л.с.")
         commercial("Citroën","Jumper",2013,MiniObdVehicle.JUMPER_13,"2.2 HDi 115 л.с., Euro 5. Пример схемы без сажевого фильтра, при наличии фильтра нужна отдельная проверка распиновки")

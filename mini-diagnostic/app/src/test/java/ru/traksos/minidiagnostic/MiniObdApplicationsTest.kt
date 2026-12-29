@@ -10,8 +10,8 @@ class MiniObdApplicationsTest {
     @Test fun everyBindingAppearsInTheDriverFlowWithItsExactEngineAndYear(){
         val apps=MiniObdApplications.applications
         val index=miniDriverIndex.entries.associate{it.key.maker to it.value}
-        assertEquals(67,apps.size)
-        assertEquals(16,apps.map{it.make to it.model}.distinct().size)
+        assertEquals(68,apps.size)
+        assertEquals(17,apps.map{it.make to it.model}.distinct().size)
         for(a in apps){
             val v=truck(a.make,a.model,a.year)
             assertEquals(a,MiniObdApplications.find(v))
@@ -41,7 +41,7 @@ class MiniObdApplicationsTest {
                 Triple("Volvo","VNL · VECU4 · OBD13 напрямую",2023),
                 Triple("Volvo","VHD · Cummins",2023),Triple("Mack","Anthem",2017),
                 Triple("Mack","LR",2014),Triple("Mack","Granite · газ",2019),
-                Triple("IVECO","Daily 50C",2012),Triple("IVECO","Daily",2007),
+                Triple("IVECO","Daily 2.3 HPi 116",2008),Triple("IVECO","Daily 50C",2012),Triple("IVECO","Daily",2007),
                 Triple("Ford","Transit",2011),Triple("Ford","Transit Connect",2007),
                 Triple("Mercedes-Benz","eSprinter",2010),Triple("Mercedes-Benz","Sprinter",2001),
                 Triple("Renault Trucks","Master",2010),Triple("Citroën","Jumper",2010),

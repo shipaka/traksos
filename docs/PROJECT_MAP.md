@@ -246,3 +246,6 @@ MiniDriverPlan.options → MiniDriverDialog. Только ранее завед�
 
 ### Mini #447 · основания выбора сети
 MiniDriverDialog → MiniConnectionSourceNote.note. Раскрываемые сведения и копируемые ссылки для X3000, X6000, International, Cascadia, PACCAR, CM2150C, ЯМЗ, ГАЗели и Volvo VECU5. Полевой отчёт X3000 не подтверждает скорость. Схема автомобиля не устанавливает разводку переходника CDP+. Справка не отправляет запросов. Проверки в MiniDriverPlanTest.
+
+### Mini #447 · европейские подключения
+[IVECO Daily, таблица с. 86](https://www.obdadvisor.com/wp-content/uploads/2022/07/OBD2-Protocols-List-Suggested-By-Manufacturers.pdf#page=86) — отдельная строка 2.3 HPi 116, 2007. Разрешён только обнаруженный режим CAN 29 бит после подтверждения EOBD и прямого кабеля. Скорость не указана. Проверки MiniObdApplicationsTest и MiniObdCanTest. MiniConnectionSourceNote разделяет данные по X200 MAN, специальному кабелю Scania J1939 и фирменному чтению.

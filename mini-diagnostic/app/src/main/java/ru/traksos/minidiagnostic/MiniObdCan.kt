@@ -21,6 +21,7 @@ internal enum class MiniObdVehicle(val title:String,val check:String,val expecte
     MACK_MD7("Mack MD7",MACK_MD),
     VOLVO_V5("Volvo VN / VHD / VAH · VECU5","США / Канада, 2021–2024. VECU5, дизель Volvo D11 или D13, 16-контактный OBD13. Исключены Cummins и электромобили.",requiredKbps=500),
     MACK_V4("Mack · VECU4","США / Канада. Дизель Mack MP7 или MP8 с OBD13. Pinnacle, Granite, TerraPro 2013–2020, LR 2016–2020, Anthem 2018–2020. Исключены Cummins, газ и электроисполнения.",requiredKbps=500),
+    DAILY_HPI_07("IVECO Daily 2.3 HPi · 2007","Только дизель 116 л.с. 2007 года с подтверждённым EOBD CAN 6/14. Таблица указывает 29 бит без скорости."),
     DAILY_12("IVECO Daily · 2012","Европа, дизель 110 л.с., 2012. Подтвердите EOBD CAN по документам машины. FMS не подтверждает чтение ошибок.","29-250"),
     MASTER_M9T("Renault Master III · 2012","Дизель M9T 150 л.с., 2012. Не выбирать для Master II.","11-500"),
     JUMPER_13("Citroën Jumper · 2013","2.2 HDi 115 л.с., Euro 5, 2013. Схема без сажевого фильтра. При наличии фильтра сверьте распиновку по отдельной документации.","29-500"),
@@ -32,6 +33,7 @@ internal enum class MiniObdVehicle(val title:String,val check:String,val expecte
 
     fun acceptsChannel(channel:String):Boolean =
         channel in setOf("11-250","11-500","29-250","29-500") &&
+            (this!=DAILY_HPI_07 || channel.startsWith("29-")) &&
             (expected==null || expected==channel) &&
             (requiredKbps==null || channel.substringAfter('-')==requiredKbps.toString())
 
