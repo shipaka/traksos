@@ -1,0 +1,161 @@
+package ru.traksos.minidiagnostic
+
+/**
+ * Additional exact keys for the driver screen only. The years narrow a menu,
+ * never infer the actual harness or the generation from the calendar year.
+ * Source tables and the physical boundaries are listed in docs/PROJECT_MAP.md.
+ */
+internal object MiniChassisLinks {
+    enum class Family { MACK_HD, VOLVO_VN, MD17, MD21, PACCAR }
+    private val cd = CdpJ1939Route.CAN_6_14_500
+    private val chassis = CdpJ1939Route.CAN_3_11_250
+
+    data class Variant(
+        val make: String, val model: String, val years: IntRange, val family: Family,
+        val configuration: String, val engine: MiniObdVehicle? = null
+    ) {
+        val round get() = engine == null
+        val label = "$model · $configuration · " + if (round) "9 контактов C/D + F/G" else "две сети OBD13"
+        private val event = "DUAL_" + family.name + "_" + model.uppercase()
+        val primary: MiniDriverStep = engine?.let { MiniDriverStep.Engine(it) }
+            ?: MiniDriverStep.Network(cd,event + "_CD")
+        val secondary = MiniDriverStep.Network(chassis,event + if (round) "_FG" else "_311")
+        val requirement: String get() {
+            if (!round) return "США / Канада · $model, $configuration. Только дизель, штатная 16-контактная колодка OBD13, " +
+                "прямой кабель. Сверьте поддержку OBD двигателя на 6H/14L, 500 кбит/с. Исключены Cummins, газ, электротяга и новая архитектура VN(4)."
+            val type = when(family) {
+                Family.MD17 -> "Mack MD, до VECU5. По схеме US2017 на C/D выведена DL10 Cummins."
+                Family.MD21 -> "Mack MD с VECU5, выпуск с 01.01.2025. По схеме US2021 на C/D выведена DL10 Cummins."
+                else -> "Дизель США / Канада с двигателем MY2017 или новее. Только схема OBD CAN + Vehicle CAN, без экспорта и газа."
+            }
+            return "$model · $configuration. $type Зелёная Type II на 9 контактов. " +
+                "Подтвердите J1939 500 кбит/с на C/D и изолированную от второй пары разводку C → 6, D → 14 CDP+. " +
+                "Исключены электроисполнения и нестандартные схемы."
+        }
+        val check: String get() = if (!round)
+            "Проверьте отдельную J1939 DL1 на 3H/11L, 250 кбит/с. Нужен прямой кабель с обеими независимыми парами 6/14 и 3/11."
+        else "Отдельная J1939 " + (if (family == Family.PACCAR) "Vehicle CAN" else "DL1") +
+            " 250 кбит/с на F/G. Второй этап только для проверенного двухканального переходника F → 3, G → 11 CDP+ " +
+            "при сохранении C → 6, D → 14. Обычная колодка Type II не гарантирует такую разводку. " +
+            "При неизвестной схеме, J1708 на F/G или одном канале отключите второй этап. H/J не использовать."
+
+        fun networkEvents(step: MiniDriverStep.Network): List<String> {
+            require(step == primary || step == secondary)
+            val link = when {
+                step == primary -> "CD_614_500"
+                round -> "FG_311_250"
+                else -> "OBD13_311_250"
+            }
+            val offer = MiniSelectedSae.Offer(listOf(step.route),if (step == primary) requirement else check,step.scope)
+            return offer.events(offer.routes,true,true) + "CHASSIS_${link}_CONFIRMED"
+        }
+    }
+
+    val profiles = buildList {
+        // Mack USA192690927 pp. 95–105, 112. Earlier edition pp. 78–86.
+        // Keep the existing AN/GR 2021–24 pairs untouched.
+        fun heavy(model: String, years: IntRange, variant: String, obd: MiniObdVehicle) {
+            add(Variant("Mack",model,years,Family.MACK_HD,"$variant · VECU5",obd))
+        }
+        heavy("Pinnacle",2022..2025,"PI · MP8",MiniObdVehicle.MACK_PI)
+        heavy("TerraPro",2022..2025,"TE · MP7 или MP8",MiniObdVehicle.MACK_TE)
+        heavy("LR",2022..2025,"MP7",MiniObdVehicle.MACK_LR)
+        heavy("Anthem",2025..2025,"AN · MP8",MiniObdVehicle.MACK_AN)
+        heavy("Granite",2025..2025,"GR · MP8",MiniObdVehicle.MACK_GR)
+        // Volvo USA179994963 pp. 42–52, 61, 65, 67. Strictly the diesel VN
+        // electrical installation, not the generic VNR/VNX OBD entry.
+        for (model in listOf("VNR","VNX"))
+            add(Variant("Volvo",model,2022..2024,Family.VOLVO_VN,"VN · D13 · VECU5",MiniObdVehicle.VOLVO_V5))
+
+        // One physical 9-pin socket. Do not combine the old MD 9-pin and
+        // 16-pin choices. Both pairs here belong to the same green socket.
+        for (model in listOf("MD6","MD7")) {
+            add(Variant("Mack",model,2022..2024,Family.MD17,"B6.7 · US2017"))
+            add(Variant("Mack",model,2025..2025,Family.MD21,"B6.7 · US2021 · VECU5"))
+        }
+        // PACCAR 2017 manuals, 2.1 m architecture only. Avoid the VECU01 change.
+        for (model in listOf("T680","T880")) add(Variant("Kenworth",model,2017..2018,Family.PACCAR,"OBD CAN + Vehicle CAN"))
+        for (model in listOf("567","579")) add(Variant("Peterbilt",model,2017..2018,Family.PACCAR,"OBD CAN + Vehicle CAN"))
+    }
+    private val keys = profiles.associateBy { it.make to it.label }.also { require(it.size == profiles.size) }
+    fun lookup(make: String, model: String) = keys[make to model]
+    fun years(make: String, model: String) =
+        lookup(make,model)?.years?.toList() ?: MiniObdApplications.years(make,model)
+    fun find(v: MiniSelectedRead?): Variant? {
+        if (v == null || v.system != null) return null
+        return lookup(v.make,v.model)?.takeIf { v.year in it.years }
+    }
+    fun expand(t: TruckCandidate): TruckCandidate {
+        val added = profiles.filter { it.make == t.maker && MiniTruckPicker.exclusionReason(t.maker,it.label) == null }
+            .map { it.label }
+        return if (added.isEmpty()) t else t.copy(families = (t.families + added).distinct())
+    }
+
+    // Only the two lines of a documented direct cable may be preselected.
+    // F/G is always off initially, even if a previous truck used it.
+    fun paired(plan: MiniDriverPlan, p: Variant): Boolean =
+        !p.round && p == find(plan.truck) && plan.primary == listOf(p.primary) &&
+            plan.extra == listOf(p.secondary) && plan.current()
+
+    // OEM SA tables are in hex. DL10 and OBD CAN do not inherit an inventory
+    // of controllers from DL1, nor does the external body-builder gateway.
+    private val titles = mapOf(
+        0 to "EMS · двигатель", 3 to "TECU · коробка передач", 5 to "GSECU · селектор",
+        6 to "GSECU · правый селектор LR", 11 to "ABS · тормоза", 15 to "EB · моторный тормоз",
+        17 to "VECU · автомобиль", 23 to "IC · приборы", 42 to "ACB · адаптивный круиз",
+        47 to "ECS · подвеска", 61 to "ACM · нейтрализация"
+    )
+    fun addresses(p: Variant): Map<Int,String> {
+        val sources = when(p.family) {
+            Family.MD17 -> listOf(0,3,5,11,15,17,23)
+            Family.MD21 -> listOf(0,3,11,15,17,23,42,61)
+            Family.PACCAR -> emptyList()
+            else -> titles.keys.filter { it != 6 || (p.family == Family.MACK_HD && p.model == "LR") }
+        }
+        return sources.associateWith { titles.getValue(it) }
+    }
+
+    // Source/PGN pairs from the DL1 tables. Exclude commands, blank source
+    // columns, and translated Ext CAN traffic. The same PGN can have several SAs.
+    private val data = mapOf(
+        0 to setOf(65269,64891,65110,64946,64947,64948,64892,61444,61443,65247,
+            65263,65251,61440,65270,65266,65271,65260),
+        3 to setOf(61442,61445,65272),
+        11 to setOf(61441,65215,64964,65134,61449,65103),
+        15 to setOf(61440),
+        17 to setOf(65269,65265,65264),
+        23 to setOf(65198,65269,65276,65254,65217),
+        42 to setOf(65135)
+    )
+    fun messages(p: Variant, sa: Int): Set<Int> {
+        if (p.family == Family.PACCAR || p.family == Family.MD17) return emptySet()
+        val base = data[sa].orEmpty()
+        return if (sa == 0 && p.family != Family.MD21) base + setOf(65226,64952) else base
+    }
+    fun source(p: Variant, id: Long): String? {
+        if (id !in 0L..0x1FFFFFFFL) return null
+        val sa = (id and 255L).toInt()
+        val pgn = (id ushr 8).toInt() and 0x3FFFF
+        if (pgn !in messages(p,sa)) return null
+        return "PGN $pgn · SA 0x" + MiniKwpServices.hex(sa) + " · " + addresses(p).getValue(sa)
+    }
+    fun observed(p: Variant, rows: List<MiniScanBlock>): List<String> {
+        val names = addresses(p)
+        return rows.mapNotNull { row ->
+            if (!row.responded || row.refused || row.networkSystem == null) return@mapNotNull null
+            val sa = row.id.substringAfter('/').toIntOrNull()?.takeIf { it in 0..253 } ?: return@mapNotNull null
+            val link = when(row.id) {
+                chassis.name + "/" + sa -> if (p.round) "F/G" else "3/11"
+                cd.name + "/" + sa -> if (p.round) "C/D" else return@mapNotNull null
+                else -> return@mapNotNull null
+            }
+            val role = if (link == "C/D") null else names[sa]
+            val evidence = when {
+                row.linkOnly -> "только идентификация"
+                row.listRead && row.activeResult != null && row.storedResult != null -> "получены оба списка"
+                else -> "неполные данные"
+            }
+            "$link · SA 0x" + MiniKwpServices.hex(sa) + (role?.let { " · $it" } ?: "") + " · " + evidence
+        }
+    }
+}

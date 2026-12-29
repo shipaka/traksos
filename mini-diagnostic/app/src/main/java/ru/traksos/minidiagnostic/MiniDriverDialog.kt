@@ -76,7 +76,8 @@ internal data class DriverFamily(val group:MiniVehicleSeries,val plans:Map<Int,L
 internal fun driverFamilies(make:TruckCandidate):List<DriverFamily> =
     MiniVehicleSeriesCatalog.groups(make.maker,make.families).mapNotNull{group->
         val candidates=group.exactModels.filter{model->
-            MiniObdApplications.hasModel(make.maker,model) ||
+            MiniChassisLinks.lookup(make.maker,model) != null ||
+                MiniObdApplications.hasModel(make.maker,model) ||
                 miniCatalogModelAvailable(MiniReadBranch.OEM,make.maker,model) ||
                 miniCatalogModelAvailable(MiniReadBranch.NETWORK,make.maker,model) ||
                 make.maker=="Mack" || make.maker=="Volvo" && model.startsWith("V") ||
@@ -85,7 +86,7 @@ internal fun driverFamilies(make:TruckCandidate):List<DriverFamily> =
         }
         if(candidates.isEmpty())return@mapNotNull null
         val chosen=group.copy(exactModels=candidates)
-        val years=candidates.flatMap{MiniObdApplications.years(make.maker,it)}
+        val years=candidates.flatMap{MiniChassisLinks.years(make.maker,it)}
             .distinct().sortedDescending()
         val plans=years.associateWith{MiniDriverPlan.candidates(make,chosen,it)}.filterValues{it.isNotEmpty()}
         if(plans.isEmpty())null else DriverFamily(chosen,plans)
@@ -94,8 +95,8 @@ internal fun driverFamilies(make:TruckCandidate):List<DriverFamily> =
 /** Filter by executable plans off the UI thread, not just by catalogue presence. */
 internal val miniDriverIndex by lazy {
     MiniTruckPicker.candidates.mapNotNull{original->
-        val item=MiniObdApplications.driverChoice(original)
-        if(MiniObdApplications.hasMake(item.maker) || item.maker in setOf("Mack","Volvo","Mercedes-Benz","FAW") ||
+        val item=MiniChassisLinks.expand(MiniObdApplications.driverChoice(original))
+        if(MiniChassisLinks.profiles.any { it.make == item.maker } || MiniObdApplications.hasMake(item.maker) || item.maker in setOf("Mack","Volvo","Mercedes-Benz","FAW") ||
             miniCatalogMakeAvailable(MiniReadBranch.OEM,item) || miniCatalogMakeAvailable(MiniReadBranch.NETWORK,item))
             driverFamilies(item).takeIf{it.isNotEmpty()}?.let{item to it}
         else null
@@ -212,6 +213,9 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
         val report=listOfNotNull(links,search.reports.joinToString("\n\n"){it.first+"\n"+it.second}).joinToString("\n\n")
         MiniGuidedResultDialog(if(network!=null || v==null)plan.title else v.label,MiniReadBranch.AUTO,search.running,number+search.notice,number+search.notice+"\n"+report,
             {search.showResult=false},cancel,blocks){
+            if(!search.running) MiniChassisLinks.find(v)?.let { profile ->
+                ChassisEvidencePanel(profile,search.rows)
+            }
             if(network!=null && !search.running && blocks!=null)
                 Text(network.summary(search.rows),style=MaterialTheme.typography.bodyMedium)
             if(visit!=null && !search.running){
@@ -274,6 +278,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                 Text("Результаты двух проверок покажем отдельно.",style=MaterialTheme.typography.bodySmall)
             }else if(count>1)Text("Проверим блоки по очереди · "+count)
             if(!ready || adapterKey==null){
+                MiniChassisLinks.find(v)?.let { ChassisEvidencePanel(it,null) }
                 v?.let{MiniObdApplications.find(it)}?.let{application->
                     Text(application.equipment,style=MaterialTheme.typography.bodyMedium)
                     Text("Пробное чтение общих ошибок двигателя. Сначала сверьте исполнение по документам машины.",
@@ -284,9 +289,12 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                 Text(miniReadSafety,style=MaterialTheme.typography.bodyMedium)
                 if(plan.requirement.isNotBlank())Text(plan.requirement,style=MaterialTheme.typography.bodySmall)
                 if(plan.extra.isNotEmpty()){
+                    val split = MiniChassisLinks.find(v)?.round == true
+                    if(split) Text("Сначала C/D. F/G включайте отдельно после проверки разводки двухканального переходника.",
+                        style=MaterialTheme.typography.bodySmall)
                     Row(verticalAlignment=Alignment.CenterVertically){
                         Checkbox(extra,{extra=it;confirmed=false},enabled=available)
-                        Text(if(plan.extra.first() is MiniDriverStep.Engine)"Проверить также ошибки двигателя" else "Проверить также вторую сеть машины")
+                        Text(if(split) "Проверить также F/G через 3/11" else if(plan.extra.first() is MiniDriverStep.Engine)"Проверить также ошибки двигателя" else "Проверить также вторую сеть машины")
                     }
                     if(extra)Text(plan.additionalCheck,style=MaterialTheme.typography.bodySmall)
                 }
@@ -299,6 +307,8 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                     Text(if(plan.isTk4)"Сверил маркировку ABS TK4-24, разъём, питание и кабель. Разрешаю чтение ошибок."
                         else if(directObd)
                         "По схеме проверил OBD CAN на 6/14, питание и прямой кабель. Разрешаю автопоиск."
+                        else if(extra && MiniChassisLinks.find(v)?.round == true)
+                            "Проверил обе сети, питание и разводку C/D → 6/14, F/G → 3/11. Разрешаю оба опроса."
                         else if(paired && extra)"По схеме проверил исполнение, питание и кабель для обоих этапов. Разрешаю оба опроса."
                         else "Проверил исполнение, разъём, питание и кабель по схеме")
                 }
@@ -310,7 +320,15 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                 }
                 if(count>1 || extra || (guide!=null && network==null && !search.showResult)){
                     TextButton(onClick={showSetup=!showSetup}){Text("Какие блоки проверим")}
-                    if(showSetup)Text(plan.steps(extra).joinToString("\n"){it.title})
+                    if(showSetup) {
+                        val profile = MiniChassisLinks.find(v)
+                        if (profile == null) Text(plan.steps(extra).joinToString("\n"){it.title})
+                        else {
+                            Text(if (profile.round) "Диагностическая сеть C/D и сеть автомобиля F/G"
+                                else "OBD двигателя на 6/14 и общая сеть на 3/11")
+                            ChassisEvidencePanel(profile,null)
+                        }
+                    }
                 }
             }
         }
@@ -355,4 +373,52 @@ private fun MiniSaveFieldResult(plan:MiniDriverPlan,visit:MiniFieldVisit,rows:Li
     }
     Text(message.ifBlank{"Сохраните результат этой машины в TXT перед следующим опросом."},
         style=MaterialTheme.typography.bodySmall)
+}
+
+/** A reference and a record of actual sources remain distinct even if both
+ * networks respond with the same SA. There is no path from input to a read. */
+@Composable
+private fun ChassisEvidencePanel(profile: MiniChassisLinks.Variant, rows: List<MiniScanBlock>?) {
+    var expanded by remember(profile,rows == null) { mutableStateOf(false) }
+    val observed = remember(profile,rows) { MiniChassisLinks.observed(profile,rows.orEmpty()) }
+    val names = remember(profile) { MiniChassisLinks.addresses(profile) }
+    val style = MaterialTheme.typography.bodySmall
+    TextButton(onClick = { expanded = !expanded }) {
+        Text(when {
+            expanded -> "Скрыть сведения о сетях"
+            rows == null -> "Подключение и адреса"
+            else -> "Ответы J1939 по линиям · " + observed.size
+        })
+    }
+    if (!expanded) return
+    if (rows != null) {
+        if (observed.isEmpty()) Text("Нет подтверждённых ответов J1939. Это не результат проверки всех блоков.",style=style)
+        observed.forEach { Text(it,style=style) }
+    } else {
+        Text(profile.requirement,style=style)
+        Text(profile.check,style=style)
+    }
+    Text("J1939 · активные DM1, при полноценном ответе — сохранённые DM2 и идентификация. Доступность зависит от блока.",style=style)
+    if (names.isEmpty()) {
+        Text("Для этой схемы подтверждены линии. Назначение блоков по адресам отдельно не проверено.",style=style)
+        return
+    }
+    Text("Справочник шасси · " + (if(profile.round) "F/G" else "3/11"),style=MaterialTheme.typography.titleSmall)
+    Text("Список возможных источников. По адресу нельзя подтвердить комплектацию.",style=style)
+    names.forEach { (sa,title) -> Text("0x" + MiniKwpServices.hex(sa) + " · " + title,style=style) }
+    if (MiniChassisLinks.messages(profile,0).isEmpty()) return
+    if (65226 in MiniChassisLinks.messages(profile,0))
+        Text("В таблице изготовителя DM1 указан у двигателя, SA 00. Для других адресов нужна запись.",style=style)
+    var raw by remember(profile) { mutableStateOf("") }
+    OutlinedTextField(raw,{ raw = it.take(16) },modifier=Modifier.fillMaxWidth(),singleLine=true,
+        label={ Text("Сверить CAN ID · 8 HEX-цифр") })
+    if (raw.isNotBlank()) {
+        val id = raw.trim().takeIf { it.matches(Regex("[0-9A-Fa-f]{8}")) }?.toLongOrNull(16)
+        val match = id?.let { MiniChassisLinks.source(profile,it) }
+        Text(when {
+            id == null || id > 0x1FFFFFFFL -> "Нужен 29-битный идентификатор."
+            match == null -> "Такой пары PGN и SA в выбранной таблице нет."
+            else -> "По справочнику · $match"
+        },style=style)
+    }
 }
