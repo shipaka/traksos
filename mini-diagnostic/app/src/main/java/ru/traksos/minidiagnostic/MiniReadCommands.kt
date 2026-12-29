@@ -42,7 +42,7 @@ internal object MiniReadCommands {
             val models=MiniFieldKind.models(brand.maker)
             if(models.isEmpty()) groups.flatMap{it.plans.values.flatten()}
             else models.flatMap{kind->kind.choices(groups).map{it.second}}
-        }.distinct().mapNotNull{plan->
+        }.distinct().flatMap{listOfNotNull(it,it.standaloneChassis())}.mapNotNull{plan->
             val options=plan.primary.flatMap{step->cache.getOrPut(step){routes(step)}}
             if(options.isEmpty())null else Entry(plan,options)
         }

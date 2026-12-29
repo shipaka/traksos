@@ -209,6 +209,9 @@ private fun MiniDriverPicker(search:MiniDriverSearch){
 private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,available:Boolean,ready:Boolean,
     adapterKey:String?,connect:()->Unit,cancel:()->Unit,begin:(MiniDriverPlan,Boolean)->Unit){
     var confirmed by remember(plan,available,ready,adapterKey){mutableStateOf(false)}
+    val alternative=remember(plan){
+        if(plan.chassisOnly)plan.truck?.let{MiniDriverPlan.forTruck(it)} else plan.standaloneChassis()
+    }
     val paired=remember(plan){MiniProtocolSearch.paired(plan)}
     var extra by remember(plan,available,ready,adapterKey){mutableStateOf(paired)}
     var cableVerified by remember(plan,available,ready,adapterKey){mutableStateOf(false)}
@@ -228,7 +231,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
         var compare by remember(plan,visit){mutableStateOf(false)}
         val links=remember(plan,visit,search.rows){MiniFieldReadout.communication(plan,search.rows)}
         val report=listOfNotNull(links,search.reports.joinToString("\n\n"){it.first+"\n"+it.second}).joinToString("\n\n")
-        MiniGuidedResultDialog(if(network!=null || v==null)plan.title else v.label,MiniReadBranch.AUTO,search.running,number+search.notice,number+search.notice+"\n"+report,
+        MiniGuidedResultDialog(if(network!=null || v==null || plan.chassisOnly)plan.title else v.label,MiniReadBranch.AUTO,search.running,number+search.notice,number+search.notice+"\n"+report,
             {search.showResult=false},cancel,blocks){
             if(!search.running) MiniChassisLinks.find(v)?.let { profile ->
                 ChassisEvidencePanel(profile,search.rows)
@@ -287,6 +290,12 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
             LinearProgressIndicator(Modifier.fillMaxWidth())
             OutlinedButton(onClick=cancel){Text("Остановить чтение")}
         }else{
+            if(alternative!=null){
+                OutlinedButton(onClick={if(alternative.current())search.select(alternative)},
+                    enabled=available,modifier=Modifier.fillMaxWidth()){
+                    Text(if(plan.chassisOnly)"Вернуть полный план" else "Выбрать только сеть шасси")
+                }
+            }
             val count=plan.steps(extra).size
             if(paired && extra){
                 Text(if(plan.extra.first() is MiniDriverStep.Network)
@@ -296,7 +305,8 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
             }else if(count>1)Text("Проверим блоки по очереди · "+count)
             if(!ready || adapterKey==null){
                 MiniChassisLinks.find(v)?.let { ChassisEvidencePanel(it,null) }
-                v?.let{MiniObdApplications.find(it)}?.let{application->
+                if(plan.chassisOnly)Text(plan.requirement,style=MaterialTheme.typography.bodySmall)
+                else v?.let{MiniObdApplications.find(it)}?.let{application->
                     Text(application.equipment,style=MaterialTheme.typography.bodyMedium)
                     Text("Пробное чтение общих ошибок двигателя. Сначала сверьте исполнение по документам машины.",
                         style=MaterialTheme.typography.bodySmall)
@@ -322,6 +332,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                 Row(verticalAlignment=Alignment.CenterVertically){
                     Checkbox(confirmed,{confirmed=it},enabled=available && cableReady)
                     Text(if(plan.isTk4)"Сверил маркировку ABS TK4-24, разъём, питание и кабель. Разрешаю чтение ошибок."
+                        else if(plan.chassisOnly)"Проверил по схеме питание, кабель и отдельную сеть шасси на 3/11 адаптера. Разрешаю один опрос."
                         else if(directObd)
                         "По схеме проверил OBD CAN на 6/14, питание и прямой кабель. Разрешаю автопоиск."
                         else if(extra && MiniChassisLinks.find(v)?.round == true)
@@ -331,7 +342,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                 }
                 Button(onClick={if(confirmed && cableReady && available){confirmed=false;cableVerified=false;begin(plan,extra)}},
                     enabled=confirmed && cableReady && available,modifier=Modifier.fillMaxWidth().heightIn(min=56.dp)){
-                    Text(if(plan.isTk4)"Читать ABS"
+                    Text(if(plan.chassisOnly)"Читать сеть шасси" else if(plan.isTk4)"Читать ABS"
                         else if(plan.primary.singleOrNull()==MiniDriverStep.Trailer(true))"Проверить связь"
                         else if(v==null && plan.fieldKind==null)"Читать прицеп" else "Читать машину")
                 }
@@ -342,6 +353,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                         if (profile == null) Text(plan.steps(extra).joinToString("\n"){it.title})
                         else {
                             Text(when {
+                                plan.chassisOnly -> if(profile.round)"Только сеть F/G через 3/11" else "Только сеть шасси на 3/11"
                                 profile.round && extra -> "Диагностическая сеть C/D и сеть автомобиля F/G"
                                 profile.round -> "Только диагностическая сеть C/D"
                                 extra -> "OBD двигателя на 6/14 и общая сеть на 3/11"
@@ -455,7 +467,7 @@ private fun ReadCommandPicker(make:String?,index:Map<TruckCandidate,List<DriverF
         Column(Modifier.weight(1f).fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
             OutlinedTextField(query,{query=it.take(150)},singleLine=true,modifier=Modifier.fillMaxWidth(),
                 label={Text("Модель, год, блок или команда CDP+")})
-            Text("Выберите точное исполнение. Откроется план всей машины. Совпадение команды не подтверждает совместимость кабеля и блока.",
+            Text("Выберите точное исполнение. Откроется выбранный план чтения. Совпадение команды не подтверждает совместимость кабеля и блока.",
                 style=MaterialTheme.typography.bodySmall)
             val source=entries
             if(source==null)LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -465,9 +477,9 @@ private fun ReadCommandPicker(make:String?,index:Map<TruckCandidate,List<DriverF
                 }
                 val rows=hits
                 if(rows==null)LinearProgressIndicator(Modifier.fillMaxWidth())
-                else if(rows.isEmpty())Text("В основных планах чтения совпадений нет.")
+                else if(rows.isEmpty())Text("Подходящих планов чтения нет.")
                 else {
-                    Text("Вариантов машины · "+rows.size)
+                    Text("Планов чтения · "+rows.size)
                     LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(8.dp)){
                         items(rows){hit->
                             OutlinedButton(onClick={select(hit.plan)},modifier=Modifier.fillMaxWidth()){

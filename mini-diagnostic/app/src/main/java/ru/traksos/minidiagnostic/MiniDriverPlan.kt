@@ -25,7 +25,7 @@ internal sealed class MiniDriverStep(val title:String){
 
 internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRead?,
     val primary:List<MiniDriverStep>,val extra:List<MiniDriverStep>,
-    val requirement:String,val additionalCheck:String,val fieldKind:MiniFieldKind?=null){
+    val requirement:String,val additionalCheck:String,val fieldKind:MiniFieldKind?=null,val chassisOnly:Boolean=false){
     val isTk4 get()=primary.singleOrNull()==MiniDriverStep.IsuzuTk4
     val modelLabel get()=if(isTk4)"ELF · ABS TK4-24" else when(truck?.let{MiniIsuzuField.fieldProfile(it)}){
         CdpBtBenchProfile.ISUZU_F_ENGINE -> "Forward · 4HK1"
@@ -35,17 +35,34 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
         .replace(" · штатный OBD J1939 напрямую"," · штатный разъём")
         .replace(" · OBD13 напрямую"," · штатный 16-контактный разъём")
     }
-    val title get()=truck?.let { it.make+" · "+modelLabel+" · "+it.year }
+    val title get()=truck?.let { it.make+" · "+modelLabel+" · "+it.year+(if(chassisOnly)" · только сеть шасси" else "") }
         ?: if(isFNetwork) MiniFieldKind.FORWARD.title+" · "+MiniFieldNetwork.ISUZU_F_B67.equipment
             else fieldKind?.title ?: primary.first().title
     val isFNetwork get()=truck==null && fieldKind==MiniFieldKind.FORWARD && primary.singleOrNull()==MiniFieldNetwork.fStep
     fun steps(confirmed:Boolean)=if(confirmed)primary+extra else primary
     fun current():Boolean = when {
+        chassisOnly -> truck!=null && forTruck(truck)?.standaloneChassis()==this
         isTk4 -> this==tk4()
         truck!=null -> forTruck(truck)==this
         isFNetwork -> isuzuFNetwork()==this
         fieldKind!=null -> field(fieldKind)==this
         else -> (primary.singleOrNull() as? MiniDriverStep.Trailer)?.let{trailer(it.wabco)==this}==true
+    }
+    // A separate operator choice. Never proceed to a second bus after an interrupted read.
+    fun standaloneChassis():MiniDriverPlan? {
+        val v=truck ?: return null
+        if(chassisOnly || v.system!=null || v.make !in setOf("Volvo","Mack","Kenworth","Peterbilt"))return null
+        val step=extra.singleOrNull() as? MiniDriverStep.Network ?: return null
+        if(step.route!=CdpJ1939Route.CAN_3_11_250 || additionalCheck.isBlank())return null
+        val profile=MiniChassisLinks.find(v)
+        if(profile!=null){
+            if(primary.singleOrNull()!=profile.primary || step!=profile.secondary)return null
+        }else if(!MiniProtocolSearch.paired(this))return null
+        if(MiniAutoRead.networkPlan(v,listOf(step.route),null) !is MiniAutoRead.Network)return null
+        val pair=if(profile?.round==true)"F/G через переходник на 3/11" else "3/11 прямого кабеля"
+        val note="Отдельный опрос J1939 · $pair · 250 кбит/с. Первую линию не открываем. "+
+            "Сверьте исполнение машины и кабель для исходного плана.\n"+requirement+"\n"+additionalCheck
+        return MiniDriverPlan(v,listOf(step),emptyList(),note,"",chassisOnly=true)
     }
     companion object {
         // This is a separate, explicitly chosen ABS profile. No engine, ESC or network fallback.
