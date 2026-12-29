@@ -29,6 +29,19 @@ class MiniSelectableNetworkTest {
         assertTrue(options.any{it.truck?.make=="МАЗ"})
         assertTrue(options.any{it.truck?.make=="Shacman"})
         val models=options.map{requireNotNull(it.truck)}.map{it.make to it.model}.distinct()
+        for(chassis in listOf("5340","5440","6312","6430")){
+            for((suffix,engine) in listOf("В7" to "ЯМЗ-6511 ·","В9" to "ЯМЗ-651 ·")){
+                val matched=options.filter{it.truck?.make=="МАЗ" && it.truck?.model==chassis+suffix}
+                assertEquals(setOf(250,500),matched.map{requireNotNull(it.chosenLine).kbps}.toSet())
+                for(p in matched){
+                    assertTrue(p.requirement.contains(engine))
+                    assertEquals("6/14",p.chosenLine?.pins)
+                    val step=p.primary.single() as MiniDriverStep.Network
+                    assertEquals("YMZ651_DLC",step.scope)
+                    assertTrue(MiniFieldNetwork.events(p,step).contains("SELECTED_SAE_YMZ651_DLC"))
+                }
+            }
+        }
         println("SELECTABLE_MODELS "+models.size+" "+models.joinToString())
         for(p in options){
             val s=p.steps(true).single() as MiniDriverStep.Network
