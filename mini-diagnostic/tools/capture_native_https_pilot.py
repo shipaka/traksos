@@ -848,6 +848,22 @@ def reveal_catalog_result(label, *, forbidden=(), attempts=12):
     raise RuntimeError("Exact synthetic catalog result not fully visible: "+label)
 
 
+def catalog_reselected_inputs(attempts=8):
+    """Prove that reselecting the already chosen format preserved both editors."""
+    expected=(("traksos_mini_dtc_query","524286"),("traksos_mini_dtc_fmi","17"))
+    for _ in range(attempts):
+        try:
+            tree,raw=hierarchy()
+        except (subprocess.SubprocessError,ET.ParseError):
+            time.sleep(.5)
+            continue
+        nodes=[catalog_editor(tree,tag) for tag,_ in expected]
+        if all(n is not None and n.get("text")==value for n,(_,value) in zip(nodes,expected)):
+            return tree,raw
+        time.sleep(.5)
+    raise RuntimeError("The reselected catalog did not preserve both exact visible inputs")
+
+
 def catalog_master(evidence, door_title):
     open_catalog_tree()
     for label in ("Грузовики","Scania","R420","Трансмиссия","GMS · управление КПП","Контроллеры","Коды ошибок"):
@@ -887,7 +903,14 @@ def catalog_master(evidence, door_title):
          forbidden=forbidden_pair,
          reveal_contract=lambda:reveal_catalog_result(exact_pair,forbidden=forbidden_pair))
     tap("SPN/FMI")
-    save(evidence,"catalog-dtc-reselected",DTC_SCREEN,"524286","17","524286:17 · J1939 · TESTPAIR")
+    # Selecting the existing format locates the chip at the top. First
+    # prove both exact editor values there, then reveal the existing result.
+    # The final request ledger still requires exactly one typed-pair request.
+    save(evidence,"catalog-dtc-reselected-inputs",DTC_SCREEN,"524286","17",
+         forbidden=forbidden_pair,reveal_contract=catalog_reselected_inputs)
+    save(evidence,"catalog-dtc-reselected",DTC_SCREEN,"524286","17",exact_pair,
+         forbidden=forbidden_pair,
+         reveal_contract=lambda:reveal_catalog_result(exact_pair,forbidden=forbidden_pair))
     tap("Точный код")
     catalog_digits("traksos_mini_dtc_query","QA-SCROLL-R1")
     tap(CATALOG_SUBMIT)

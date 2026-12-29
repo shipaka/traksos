@@ -715,6 +715,28 @@ class NativePilotCatalogEditors(unittest.TestCase):
                 pilot.reveal_catalog_result(target,forbidden=(forbidden,))
             adb.assert_not_called()
 
+    def test_reselected_input_values_must_be_exact_visible_and_owned(self):
+        def form(*, spn="524286", fmi="17", heading=pilot.DTC_SCREEN,
+                 query_part="[30,160][700,230]", duplicate=False):
+            tree=self.tree(heading=heading,duplicate=duplicate,part="[30,500][700,570]")
+            port=list(tree.iter("node"))[1]
+            for n in port:
+                n.set("text",fmi)
+            ET.SubElement(port,"node",{"package":pilot.PACKAGE,"class":"android.widget.EditText",
+                "resource-id":"traksos_mini_dtc_query","bounds":query_part,"enabled":"true","text":spn})
+            return tree
+        valid=form()
+        with patch.object(pilot,"hierarchy",return_value=(valid,b"exact")),patch.object(pilot,"adb") as adb:
+            self.assertEqual(pilot.catalog_reselected_inputs(),(valid,b"exact"))
+            adb.assert_not_called()
+        for tree in (form(spn="52428"),form(fmi="1"),form(heading=pilot.READER),
+                     form(query_part="[30,100][700,230]"),form(duplicate=True)):
+            with patch.object(pilot,"hierarchy",return_value=(tree,b"")), \
+                 patch.object(pilot.time,"sleep"),patch.object(pilot,"adb") as adb:
+                with self.assertRaisesRegex(RuntimeError,"did not preserve both exact visible inputs"):
+                    pilot.catalog_reselected_inputs(attempts=2)
+                adb.assert_not_called()
+
     def test_only_digits_can_reach_device_from_test_input(self):
         with patch.object(pilot,"adb") as adb:
             for bad in ("", "12a", "1234567", "1 7"):

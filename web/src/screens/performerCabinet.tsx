@@ -321,8 +321,17 @@ function ScheduleSectionForUser() {
   };
   const emptyDays=s.on&&!hasWorkingDay(s.days);
   const scheduleKey=(value:typeof s)=>JSON.stringify([value.on,value.from,value.to,value.phoneTo,...WEEK.map(([day])=>!!value.days?.[day])]);
-  const [savedKey,setSavedKey]=useState(()=>scheduleKey(s));
-  const dirty=scheduleKey(s)!==savedKey;
+  const copyDraft=(value:typeof s)=>({...value,days:{...value.days}});
+  const [savedDraft,setSavedDraft]=useState(()=>copyDraft(s));
+  const [unconfirmedSave,setUnconfirmedSave]=useState(false);
+  const scheduleToggle=useRef<HTMLButtonElement>(null);
+  const dirty=scheduleKey(s)!==scheduleKey(savedDraft);
+  const cancelDraft=()=>{
+    if(busy||unconfirmedSave)return;
+    scheduleToggle.current?.focus();
+    setS(copyDraft(savedDraft));
+    setAdjusted({});
+  };
   const adjustment=dirty?[
     adjusted.to===s.to?'Конец выездов: '+s.to:'',
     adjusted.phoneTo===s.phoneTo?'Телефон до: '+s.phoneTo:'',
@@ -349,7 +358,7 @@ function ScheduleSectionForUser() {
       <div><h1>Распорядок</h1><div className="sub">Все часы — московское время (МСК). Вне рабочих часов заявки не предлагаются; ручной выход на линию может временно продлить работу.</div></div>
       <VacationToggle />
       {emptyDays&&<p role="alert" className="err">Нет рабочих дней: автоматически заявки не будут предлагаться. Выберите рабочий день или включите паузу в отдельной настройке выше. «Без графика» не является паузой.</p>}
-      <button className="opt performer-schedule-enabled" disabled={busy} aria-pressed={s.on} onClick={() => setS({ ...s, on: !s.on })}>
+      <button ref={scheduleToggle} className="opt performer-schedule-enabled" disabled={busy} aria-pressed={s.on} onClick={() => setS({ ...s, on: !s.on })}>
         <b>{s.on ? '✓ Работаю по графику' : 'Без графика'}</b><small>{s.on ? 'Заявки — только в рабочие дни и часы' : 'Заявки идут всегда, пока вы на линии'}</small>
       </button>
       {s.on && (
@@ -385,7 +394,9 @@ function ScheduleSectionForUser() {
       )}
       {dirty&&<span className="note">График изменён, но ещё не сохранён. Изменение графика завершит действующее временное исключение для ручного выхода на линию.</span>}
       {s.on&&adjustment&&dirty&&<p className="note">Проверьте перед сохранением: выезды {s.from}–{s.to}, телефон до {s.phoneTo} (МСК).</p>}
-      <button className="btn" disabled={busy||!dirty||emptyDays} onClick={async () => { if(emptyDays)return;const submitted=scheduleKey(s);if (await run(async()=>{const result=await put<any>('/api/performer/schedule',s);const confirmed=result?.schedule;if(!confirmed||confirmed.on!==s.on||confirmed.from!==s.from||confirmed.to!==s.to||confirmed.phoneTo!==s.phoneTo||WEEK.some(([day])=>confirmed.days?.[day]!==s.days[day]))throw Error('Не удалось подтвердить сохранение распорядка');return true;}, 'Распорядок сохранён')) {setSavedKey(submitted);setAdjusted({});await reload();} }}>Сохранить</button>
+      {unconfirmedSave&&!busy&&<p className="note" role="status">Сохранение не подтверждено. Отмена черновика недоступна до подтверждения или повторного открытия распорядка.</p>}
+      {dirty&&<button type="button" className="btn ghost" disabled={busy||unconfirmedSave} onClick={cancelDraft}>Отменить изменения</button>}
+      <button className="btn" disabled={busy||!dirty||emptyDays} onClick={async () => { if(emptyDays)return;const submitted=copyDraft(s);setUnconfirmedSave(true);if (await run(async()=>{const result=await put<any>('/api/performer/schedule',submitted);const confirmed=result?.schedule;if(!confirmed||confirmed.on!==submitted.on||confirmed.from!==submitted.from||confirmed.to!==submitted.to||confirmed.phoneTo!==submitted.phoneTo||WEEK.some(([day])=>confirmed.days?.[day]!==submitted.days[day]))throw Error('Не удалось подтвердить сохранение распорядка');return true;}, 'Распорядок сохранён')) {setSavedDraft(submitted);setUnconfirmedSave(false);setAdjusted({});await reload();} }}>Сохранить</button>
     </main>
   );
 }
