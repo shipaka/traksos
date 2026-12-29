@@ -258,3 +258,5 @@ Mini #447 · MiniSocketPairs и MiniDriverReview. Отметка пустой п
 Mini #447 · MiniScanResult.miniSourceTitle показывает вероятные роли ещё 67 адресов J1939 по таблице SourceAddress. Система и декодирование не меняются. MiniSourceHintsTest проверяет границы и перевод SA 0x51 в десятичный 81.
 
 Mini #447 · CdpJ1939Identity. В ECUID 64965 допускаются отсутствующие конечные поля после последнего разделителя (SAE J1939-71, март 2011, с. 1045). Незавершённое поле не принимается. В подробностях ответа указаны десятичный и шестнадцатеричный SA и PGN каждого идентификатора. Тесты CdpJ1939IdentityTest и MiniNetworkIdentityIntegrationTest.
+
+Mini #447 · MiniServiceNetwork. Десять кандидатов Dongfeng, JAC, Foton и Hino ограничены исполнением двигателя и проверкой линии по схеме. MiniReadDetails использует генератор команд действующего опроса и отдельно показывает контакты машины при известной паре. Для Foton EST-M добавлена справка DI-404. MiniReadDetailsTest проверяет команды DM1/DM2 и запрет автоматического перебора.

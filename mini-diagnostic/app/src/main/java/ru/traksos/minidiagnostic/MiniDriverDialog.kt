@@ -332,9 +332,9 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                     Text(if(plan.primary.singleOrNull()==MiniDriverStep.Trailer(true))"Проверить связь"
                         else if(v==null && plan.fieldKind==null)"Читать прицеп" else "Читать машину")
                 }
-                if(count>1 || extra || (guide!=null && network==null && !search.showResult)){
+                if(plan.primary.any{it is MiniDriverStep.Network} || count>1 || extra || (guide!=null && network==null && !search.showResult)){
                     TextButton(onClick={showSetup=!showSetup}){Text("Какие блоки проверим")}
-                    if(showSetup)Text(plan.steps(extra).joinToString("\n"){it.title})
+                    if(showSetup)Text(plan.steps(extra).joinToString("\n"){miniReadDetails(it)})
                 }
             }
         }
