@@ -587,6 +587,27 @@ class NativePilotCatalogEditors(unittest.TestCase):
                 self.assertEqual(adb.call_count,tap_count)
                 self.assertTrue(all(c.args[:3]==("shell","input","tap") for c in adb.call_args_list))
 
+    def test_failed_exact_readback_records_geometry_not_raw_text_and_never_retypes(self):
+        tag="traksos_mini_dtc_fmi"
+        focused=self.tree()
+        pilot.catalog_editor(focused,tag).set("focused","true")
+        truncated=self.tree()
+        pilot.catalog_editor(truncated,tag).set("text","17")
+        clipped=self.tree(part="[30,100][700,160]")
+        with patch.object(pilot,"focus_catalog_editor",return_value=pilot.catalog_editor(focused,tag)), \
+             patch.object(pilot.time,"sleep"),patch.object(pilot,"back") as back, \
+             patch.object(pilot,"hierarchy",side_effect=[(truncated,b"")]*4+[(clipped,b"")]*4), \
+             patch.object(pilot,"adb") as adb:
+            with self.assertRaisesRegex(RuntimeError,"Expected exact diagnostic digits were not visible") as error:
+                pilot.catalog_digits(tag,"170")
+            detail=str(error.exception)
+            self.assertIn(tag,detail)
+            self.assertIn("'nonempty_prefix': True",detail)
+            self.assertIn("'visible': False",detail)
+            self.assertNotIn("'17'",detail)
+            adb.assert_called_once_with("shell","input","text","170")
+            back.assert_not_called()
+
     def test_only_digits_can_reach_device_from_test_input(self):
         with patch.object(pilot,"adb") as adb:
             for bad in ("", "12a", "1234567", "1 7"):

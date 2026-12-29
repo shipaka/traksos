@@ -743,6 +743,7 @@ def catalog_digits(tag, raw):
     if re.fullmatch(r"[0-9]+",node.get("text","")):
         raise RuntimeError("Expected an empty catalog test field")
     adb("shell","input","text",raw)
+    readback=[]
     for _ in range(8):
         tree,_=hierarchy()
         node=catalog_editor(tree,tag)
@@ -750,8 +751,24 @@ def catalog_digits(tag, raw):
             back()
             wait_for(DTC_SCREEN)
             return
+        # Diagnostic only: a clipped or unfocused exact test-tagged field
+        # differs from text truncation. Never use these observations to type.
+        candidates=[n for n in tree.iter("node") if n.get("package")==PACKAGE and
+                    n.get("resource-id")==tag and n.get("class")=="android.widget.EditText"]
+        ports=[bounds(n) for n in tree.iter("node") if n.get("package")==PACKAGE and
+               n.get("resource-id")=="traksos_mini_dtc_catalog"]
+        def observed(n):
+            value=n.get("text","")
+            return {"bounds":bounds(n),"focused":n.get("focused")=="true",
+                    "enabled":n.get("enabled")=="true","length":len(value),
+                    "digits_only":bool(re.fullmatch(r"[0-9]+",value)),
+                    "nonempty_prefix":bool(value) and raw.startswith(value),
+                    "exact":value==raw}
+        readback.append({"visible":node is not None,"count":len(candidates),
+                         "ports":ports[:3],"fields":[observed(n) for n in candidates[:3]]})
         time.sleep(.35)
-    raise RuntimeError("Expected exact diagnostic digits were not visible")
+    raise RuntimeError("Expected exact diagnostic digits were not visible: "+tag+
+                       " (expected length: "+str(len(raw))+", observations: "+repr(readback)+")")
 
 def open_catalog_tree():
     for label in ("Справочники",TREE_ENTRY):
