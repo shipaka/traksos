@@ -11,7 +11,7 @@ class MiniEngineNetworkTest {
         VehicleKind.TRUCK,TruckCatalog.candidates.single{it.maker==make},model,year,null))
     @Test fun exactEquipmentRoutesAndConsent(){
         val rows=MiniEngineNetwork.entries
-        assertEquals(21,rows.distinctBy{it.make to it.model}.size)
+        assertEquals(29,rows.distinctBy{it.make to it.model}.size)
         for(r in rows){
             val expected=if(r.typeOne)listOf(a) else listOf(a,b)
             val maker=TruckCatalog.candidates.single{it.maker==r.make}
@@ -48,7 +48,7 @@ class MiniEngineNetworkTest {
         assertNull(MiniEngineNetwork.find(truck("МАЗ","4380",2020)))
     }
     @Test fun neverInferFromAPrefix(){
-        for((make,model) in listOf("МАЗ" to "5440В9","МАЗ" to "5440","ГАЗ" to "ГАЗон NEXT City","КамАЗ" to "5490"))
+        for((make,model) in listOf("МАЗ" to "6430","МАЗ" to "5440","ГАЗ" to "ГАЗон NEXT City","КамАЗ" to "5490"))
             assertNull(MiniEngineNetwork.find(truck(make,model,2020)))
     }
 }

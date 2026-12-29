@@ -6,7 +6,7 @@ internal object MiniEngineNetwork {
     private val low=CdpJ1939Route.CAN_6_14_250
     private val high=CdpJ1939Route.CAN_6_14_500
     data class Variant(val make:String,val model:String,val years:IntRange,val equipment:String,
-                       val typeOne:Boolean=false){
+                       val typeOne:Boolean=false,val series651:Boolean=false){
         val routes get()=if(typeOne)listOf(low) else listOf(low,high)
         val note get()="Только "+make+" "+model+" · "+equipment+". "+
             (if(typeOne)"Подтвердите чёрный Deutsch 9 Type I, J1939 двигателя 250 кбит/с на C/D и переходник C→6, D→14 CDP+. Не использовать прямой OBD или линии 12/13."
@@ -35,6 +35,17 @@ internal object MiniEngineNetwork {
                 "6312В5" to "ЯМЗ-53601","5550" to "5550В3-420-012, ЯМЗ-5361.10",
                 "6501" to "6501В5, ЯМЗ-536.10"))
             add(Variant("МАЗ",m,2013..2026,e))
+        // MAZ 5440В9–3902002 РЭ, vehicle tables and fig 3.2.1 (PDF p.31).
+        // https://delzap.ru/netcat_files/userfiles/6430V7_6430V9_5440V3_5440V5.pdf#page=31
+        // DLC pins only. Neither bitrate nor DM1 support follows from this drawing.
+        for(chassis in listOf("5340","5440","6312","6430")){
+            for((suffix,engine) in listOf("В7" to "ЯМЗ-6511","В9" to "ЯМЗ-651")){
+                add(Variant("МАЗ",chassis+suffix,2013..2026,
+                    "$engine · Bosch EDC7. В руководстве подтверждены контакты CAN. "+
+                    "Скорость и поддержку J1939 на этом шасси проверьте отдельно. Ответы блоков не подтверждены",
+                    series651=true))
+            }
+        }
         // https://gazauto.com.ph/wp-content/uploads/2021/04/GAZon_NEXT_A4_eng_2020_09_ud.pdf#page=11
         // https://www.avtogaz.ru/models/gazon-next/8.7-universal/specifications/
         // https://www.avtogaz.ru/models/gazon-next/10/specifications/
@@ -47,6 +58,6 @@ internal object MiniEngineNetwork {
     private val index=entries.associateBy{it.make to it.model}
     fun find(v:MiniSelectedRead)=index[v.make to v.model]?.takeIf{v.system==null && v.year in it.years}
     fun offer(v:MiniSelectedRead)=find(v)?.let{
-        MiniSelectedSae.Offer(it.routes,it.note,if(it.typeOne)"CM2150C_TYPE1" else "YMZ530_DLC")
+        MiniSelectedSae.Offer(it.routes,it.note,when{it.typeOne->"CM2150C_TYPE1";it.series651->"YMZ651_DLC";else->"YMZ530_DLC"})
     }
 }
