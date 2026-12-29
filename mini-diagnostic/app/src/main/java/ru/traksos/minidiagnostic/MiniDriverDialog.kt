@@ -242,7 +242,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
         val photo=remember(plan){miniSeriesPhoto(plan.title)}
         if(photo!=null)MiniSeriesImage(photo,Modifier.fillMaxWidth().height(128.dp))
         Text(plan.title,style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
-        val evidence=remember(plan){MiniRouteEvidence.note(plan)}
+        val evidence=remember(plan){MiniConnectionSourceNote.note(plan)}
         if(!search.running && evidence!=null){
             var expanded by remember(plan){mutableStateOf(false)}
             TextButton(onClick={expanded=!expanded}){Text(if(expanded)"Скрыть источники" else "Что подтверждено по схеме")}

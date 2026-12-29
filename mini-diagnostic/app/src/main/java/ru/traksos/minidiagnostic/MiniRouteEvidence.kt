@@ -1,7 +1,7 @@
 package ru.traksos.minidiagnostic
 
 /** Read-only documentation. No connection or consent is derived from these notes. */
-internal object MiniRouteEvidence {
+internal object MiniConnectionSourceNote {
     private const val yamz="ЯМЗ-530 · инструкция по диагностике, с. 9. Указаны SAE J1939 и CAN 6H/14L. Скорость и вывод сети на колодку конкретного шасси нужно сверить.\nhttps://www.vk-sto.by/DOC/MAZ/instr_diag_yamz5340-536.pdf#page=9"
     fun note(plan:MiniDriverPlan):String? {
         val v=plan.truck ?: return null
