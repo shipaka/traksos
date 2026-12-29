@@ -29,9 +29,14 @@ internal fun MiniProfileBrowser(initial:String,close:()->Unit){
                             Text(r.ref+" · SIM "+r.sim+" · ключ "+r.key)
                             if(expanded==r.number){
                                 Text(r.name,style=MaterialTheme.typography.bodySmall)
-                                Text(r.status)
+                                val route = r.connection
+                                Text(route.method,style=MaterialTheme.typography.titleSmall)
+                                Text(route.address)
+                                if(r.state=="match")Text(r.status)
                                 if(r.context.isNotEmpty())Text("Маршрут для сравнения · "+r.context)
-                                Text(r.hint,style=MaterialTheme.typography.bodySmall)
+                                if(r.state!="k3" && r.pattern!="*")Text(r.hint,style=MaterialTheme.typography.bodySmall)
+                                Text(route.check)
+                                Text(route.instructions,style=MaterialTheme.typography.bodySmall)
                             }
                         }
                     }
