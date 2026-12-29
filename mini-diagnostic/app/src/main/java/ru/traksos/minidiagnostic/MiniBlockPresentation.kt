@@ -259,7 +259,7 @@ internal fun miniDriverFault(row:MiniScanBlock,index:Int,demo:Boolean=false):Min
         raw.substringAfter('\n',"").takeIf{it=="Сохранённая" || it=="Ожидает подтверждения"}
         else null
     val obd=if(obdStatus!=null)row.obdDescriptions[heading] ?: MiniCardLookup.obdSummary(heading) else null
-    val legacy=if(!demo && row.networkSystem==null && row.oemReference==null && (heading.startsWith("MID ") || heading.startsWith("PID ") || heading.startsWith("SID "))) MiniProtocolLabels.manual(heading) else null
+    val legacy=if(!demo && row.networkSystem==null && row.oemReference==null && (heading.startsWith("MID ") || heading.startsWith("PID ") || heading.startsWith("SID "))) MiniProtocolLabels.card(heading) else null
     val description=when{
         legacy!=null -> legacy
         obd!=null -> obd

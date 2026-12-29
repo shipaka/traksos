@@ -41,12 +41,25 @@ class MiniCardLookupTest {
         check(row.code=="P0900-11" && "сцепления" in row.description && "уточнение 11" in row.description)
         check(MiniCardLookup.find(index,"090011").none{it.family=="standard:OBD"})
     }
+    @Test fun electricalCodes(){
+        val batch=mutableMapOf<String,String>()
+        MiniObdElectrics.append{code,label->
+            check(batch.put(code,label)==null)
+            check(MiniCardLookup.obdSummary(code)==label)
+        }
+        check(batch.size==728)
+        check("изоляции" in batch.getValue("P0AA6"))
+        check("канал B" in batch.getValue("P0B40"))
+        check("маслонасоса" in batch.getValue("P0C1B"))
+        check("Цилиндр 12" in batch.getValue("P3496"))
+        check("P3498" !in batch && "P0AFE" !in batch)
+    }
     @Test fun allMakes(){
         val makers=TruckCatalog.candidates.map{it.maker}.distinct()
         check(makers.isNotEmpty())
         for(make in makers){
             val vehicle=make+" · test"
-            for(code in listOf("P0900","P2146","P2336","P2799","U0438")){
+            for(code in listOf("P0900","P2146","P2336","P2799","U0438","P0AA6","P0B40","P0C1B","P3496")){
                 check(MiniCardLookup.find(index,code,vehicle).any{it.family=="standard:OBD"})
             }
             check(MiniCardLookup.find(index,"Код P0201",vehicle).any{it.family=="standard:OBD"})
@@ -54,7 +67,7 @@ class MiniCardLookupTest {
             check(MiniCardLookup.find(index,"SPN 100 / FMI 3",vehicle).any{it.code.contains("FMI 3") || it.code.endsWith("/3")})
         }
         println("Offline lookup makers="+makers.size+" "+makers.joinToString())
-        check(MiniCommonObd.rows.map{it.code}.distinct().size==1734)
+        check(MiniCommonObd.rows.map{it.code}.distinct().size==2462)
         for(r in MiniCommonObd.rows)check(r in MiniCardLookup.find(index,r.code))
     }
     @Test fun actros(){

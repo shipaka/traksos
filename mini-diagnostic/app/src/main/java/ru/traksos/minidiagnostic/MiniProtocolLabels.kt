@@ -404,6 +404,15 @@ internal object MiniProtocolLabels {
         }
     }
     private val query=Regex("""(?:MID +([0-9]{3}) +)?(PID|SID) +([0-9]{1,3})(?: *(?:/ *)?FMI +([0-9]{1,2}))?""")
+    // A known failure mode does not identify a proprietary component.
+    fun card(key:String):String? {
+        val (m,k,n,f)=query.matchEntire(key.trim().uppercase())?.destructured ?: return null
+        if(m.isNotEmpty() && m.toInt() !in 128..255 || n.toInt() !in 0..255)return null
+        manual(key)?.let{return it}
+        val mode=f.toIntOrNull()?.takeIf{it in 0..15} ?: return null
+        val meaning=TruckStandardReference.j1587Fmi(mode) ?: return null
+        return "J1587 · FMI $mode · $meaning\n$k $n · узел не определён. Сверьте MID и исполнение блока."
+    }
     fun manual(key:String):String? {
         val (m,k,n,f)=query.matchEntire(key.trim().uppercase())?.destructured ?: return null
         val title=label(m.toIntOrNull(),LegacyIdKind.valueOf(k),n.toInt()) ?: return null

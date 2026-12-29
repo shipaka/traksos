@@ -7,6 +7,14 @@ class MiniProtocolLabelsTest {
         val b=listOf(mid,194,2,id,flags)
         return (b+((-b.sum()) and 255)).joinToString(""){it.toString(16).padStart(2,'0')}
     }
+    @Test fun partialMode(){
+        val partial=MiniProtocolLabels.card("MID 144 SID 1 FMI 5")!!
+        check("узел не определён" in partial && "FMI 5" in partial && "Форсунка" !in partial)
+        check(MiniProtocolLabels.card("MID 128 SID 1 FMI 5")==MiniProtocolLabels.manual("MID 128 SID 1 FMI 5"))
+        for(key in listOf("SID 1 FMI 16","MID 127 SID 1 FMI 5","SID 256 FMI 5","SID 1 FMI 10","SPN 1 / FMI 5")){
+            check(MiniProtocolLabels.card(key)==null)
+        }
+    }
     @Test fun namespaces(){
         val sid=LegacyIdKind.SID
         val pid=LegacyIdKind.PID

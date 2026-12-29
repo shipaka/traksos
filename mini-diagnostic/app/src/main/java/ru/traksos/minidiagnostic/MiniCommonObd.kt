@@ -74,6 +74,7 @@ internal object MiniCommonObd {
         add("U0001","Нарушение связи по высокоскоростной шине CAN")
         MiniObdExpansion.append(::add)
         MiniObdPowerNetwork.append(::add)
+        MiniObdElectrics.append(::add)
         out.toList()
     }
 }
