@@ -126,8 +126,8 @@ try{
           return r.fulfill({json:[{id:'fixture-claim',number:1,orderNumber:9500,status:'reviewing'}]});
         };
         const targetId=scrollRows[13].id;
-        // On the armed F5 only, retain a bounded read-only geometry trace
-        // from the first rendered archive frame through the hold window.
+        // On each armed F5, retain a bounded read-only geometry trace
+        // from the first rendered archive frame for up to three seconds.
         // No app hooks, delays, scrolling or changes to its position cache.
         await page.addInitScript(id=>{
           if(window!==window.top||sessionStorage.getItem('testArchiveF5TraceArmed')!=='1')return;
@@ -310,7 +310,9 @@ try{
           return value?JSON.parse(value):null;
         });
         const beforeClaimsReload=await currentArchiveGeometry();
-        await armUnloadProbe();
+        // Observe the first F5 too: the error-state anchor can drift even
+        // before the independent claims retry is clicked.
+        await armUnloadProbe(true);
         claimsUnavailable=true;
         await page.reload({waitUntil:'domcontentloaded'});
         await active(routes[0]);
@@ -328,7 +330,8 @@ try{
         }catch(error){
           console.error('CAL-01 archive before independent claims retry',JSON.stringify({role,width,expectedTop:reloadTop,
             before:beforeClaimsReload,atUnload:claimsAtUnload,firstVisible:claimsAtFirstVisible,
-            after:await currentArchiveGeometry().catch(()=>null)}));
+            after:await currentArchiveGeometry().catch(()=>null),
+            trace:await page.evaluate(()=>window.testArchiveF5Trace??[]).catch(()=>[])}));
           throw error;
         }
         holdNextClaimsRead=true;
