@@ -6,6 +6,7 @@ import {readOrderGps,requiresPointConfirmation,sameOrderAddress,validRoadKm,type
 import { OrderVehiclePicker } from './orderVehiclePicker.tsx';
 import {useGarageDriverAssignment} from './garageDriverAssignment20261213.tsx';
 import { GarageTrailers } from './garageTrailers.tsx';
+import { vehiclePlateSearchKey } from './vehiclePlateSearch.ts';
 import { DiagnosticTimelineContent,type DiagnosticTimelineItem } from './miniTimeline.tsx';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { ApiError, get, getToken, getSessionEpoch, post, postOrder, put, patch, del, rub, fmtTime, fmtPhone } from '../api.ts';
@@ -1809,13 +1810,18 @@ function GarageForAccount({focusVehicleId,userId}:{
     }else if(garageServices.error)keepQueueControlVisible(source);
   },[multipleTrucks,insuranceReading,garageServices.loading,garageServices.data,garageServices.error]);
   const normalized = (value: unknown) => String(value ?? '').toLocaleLowerCase('ru-RU').replace(/[\s-]+/g, '');
-  const query = normalized(vehicleQuery);
-  const matchesTruck=(v:any,q:string)=>!q||normalized([v.brand,v.model,v.year,v.plate,v.trailer_plate].join(' ')).includes(q);
-  const visibleTrucks=trucks.filter(v=>matchesTruck(v,query));
+  const matchesTruck=(v:any,value:string)=>{
+    const q=normalized(value);
+    if(!q||normalized([v.brand,v.model,v.year,v.plate,v.trailer_plate].join(' ')).includes(q))return true;
+    // Only a complete valid plate can use Latin/Cyrillic equivalence;
+    // ordinary brand/model/year/partial text matching remains unchanged.
+    const plate=vehiclePlateSearchKey(value);
+    return plate!==null&&[v.plate,v.trailer_plate].some(p=>vehiclePlateSearchKey(p)===plate);
+  };
+  const visibleTrucks=trucks.filter(v=>matchesTruck(v,vehicleQuery));
   function changeVehicleQuery(value:string){
-    const next=normalized(value);
     const active=visibleTrucks.find(v=>(trucks.length===1&&!unavailableTruck)||v.id===expandedVehicleId);
-    if(active&&!matchesTruck(active,next)&&detailsExitGuard.current?.()===false)return;
+    if(active&&!matchesTruck(active,value)&&detailsExitGuard.current?.()===false)return;
     setVehicleQuery(value);
   }
   const validPlates=form.plate.length<=15&&form.trailerPlate.length<=15;
