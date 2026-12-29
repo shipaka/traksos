@@ -8,3 +8,9 @@ Publisher documentation: https://canboat.github.io/canboat/definitions.html
 Copyright notice and licensing: https://github.com/canboat/canboat/blob/f014e1fbb039a84b43e1830dd3921abd2a89d436/LICENSE
 
 TrakSOS changes: selected 106 unambiguous new signal identifiers, authored short Russian names, scoped each to the source PGN, mapped explicit units where present; omitted encoding, value ranges, source addresses, descriptions, proprietary records and all uncertain/conflicting parameters. These are generic reference labels from an open implementation, not a complete SAE Digital Annex, OEM repair database or compatibility claim.
+
+TrakSOS also uses 1,648 J1939_MANUFACTURER_CODE values from the same pinned
+CANboat v8.3.0 source. The lookup was converted to a keyed UTF-8 table for
+MiniJ1939NameIndex, omitting 0 (experimental) and 64, 76 and 228 (unused).
+All selected names retain the spelling of the source. These reference IDs
+do not establish vehicle make, part number, fitment or field compatibility.

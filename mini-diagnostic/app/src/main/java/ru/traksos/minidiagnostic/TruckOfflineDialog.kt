@@ -92,7 +92,7 @@ fun TruckOfflineDialog(vehicleLabel:String,system:TruckSystem=TruckSystem.UNKNOW
                 if(protocol==TruckOfflineProtocol.CAN_CAPTURE) {
                     Text("Нормализованная запись одной шины: время в мс, 8 HEX-цифр CAN ID (29 бит), затем байты. Не исходный формат Autocom.")
                     Text("Пример: 0 18FECA03 00 FF 9D 00 03 01 FF FF")
-                    Text("Также принимается candump одной шины, до 512 кадров. Стоп-кадры DM4 и DM25 и схема DM24 разбираются автоматически.")
+                    Text("Также принимается candump одной шины, до 512 кадров. Mini распознаёт заявки адресов NAME, идентификацию компонентов CI, стоп-кадры DM4 и DM25 и схему DM24.")
                 }
                 // Cancel an outstanding picker/read when the protocol, edit or decode changes.
                 key(protocol,inputRevision,processing){
@@ -148,15 +148,15 @@ fun TruckOfflineDialog(vehicleLabel:String,system:TruckSystem=TruckSystem.UNKNOW
                             MiniFaultPresentation.direct(r.protocol,r.rawHex,r.source,system) else emptyList()
                     }
                     MiniImportedFaultCards(cards,r.details)
-                    if(r.freezeDetails.isNotEmpty()) key(r) {
+                    if(r.networkDetails.isNotEmpty()) key(r) {
                         var expanded by remember { mutableStateOf(false) }
                         var start by remember { mutableIntStateOf(0) }
-                        val rows=r.freezeDetails
+                        val rows=r.networkDetails
                         OutlinedButton(onClick={expanded=!expanded},modifier=Modifier.fillMaxWidth()) {
-                            Text(if(expanded) "Скрыть подробности J1939" else "Стоп-кадры и запросы J1939 · ${rows.size}")
+                            Text(if(expanded) "Скрыть подробности J1939" else "Блоки, запросы и стоп-кадры J1939 · ${rows.size}")
                         }
                         if(expanded) {
-                            Text("Снимок показывает условия в момент ошибки. Запрос не подтверждает ответ. Статус ошибки смотрите по DM1 и DM2.")
+                            Text("NAME описывает заявленный блок. Снимок показывает условия в момент ошибки. Запрос не подтверждает ответ. Статус ошибки смотрите по DM1 и DM2.")
                             rows.drop(start).take(6).forEach { line ->
                                 HorizontalDivider()
                                 Text(line,style=MaterialTheme.typography.bodyMedium)

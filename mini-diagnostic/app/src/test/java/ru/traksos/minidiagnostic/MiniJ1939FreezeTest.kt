@@ -77,14 +77,14 @@ class MiniJ1939FreezeTest {
         """)
         assertEquals(TruckReviewOutcome.RECORDS,r.outcome)
         assertEquals(2,r.unknownCount)
-        assertEquals(4,r.freezeDetails.size)
-        assertTrue(r.freezeDetails[1].contains("DM1 и DM2"))
-        assertTrue(r.freezeDetails[1].contains("1000 об/мин"))
-        assertTrue(r.freezeDetails[2].contains("Нет однозначной"))
-        assertFalse(r.freezeDetails[2].contains("совпадает",true))
-        assertFalse(r.freezeDetails[3].contains("совпадает",true))
+        assertEquals(4,r.networkDetails.size)
+        assertTrue(r.networkDetails[1].contains("DM1 и DM2"))
+        assertTrue(r.networkDetails[1].contains("1000 об/мин"))
+        assertTrue(r.networkDetails[2].contains("Нет однозначной"))
+        assertFalse(r.networkDetails[2].contains("совпадает",true))
+        assertFalse(r.networkDetails[3].contains("совпадает",true))
         val single=read("0 18FDB703 $data")
-        assertTrue(single.freezeDetails.single().contains("Нет однозначной"))
+        assertTrue(single.networkDetails.single().contains("Нет однозначной"))
         assertEquals(TruckReviewOutcome.NO_OBSERVATION,single.outcome)
         assertEquals(0,single.unknownCount)
     }
@@ -100,10 +100,10 @@ class MiniJ1939FreezeTest {
             6 18EA00F9 B6 FD 00 FF
         """)
         assertEquals(TruckReviewOutcome.NO_OBSERVATION,r.outcome)
-        assertEquals(3,r.freezeDetails.size)
-        assertTrue(r.freezeDetails[0].contains("DM4") && r.freezeDetails[0].contains("всем"))
-        assertTrue(r.freezeDetails[1].contains("DM24") && r.freezeDetails[1].contains("DA 3"))
-        assertTrue(r.freezeDetails[2].contains("DM25") && r.freezeDetails[2].contains("DA 0"))
+        assertEquals(3,r.networkDetails.size)
+        assertTrue(r.networkDetails[0].contains("DM4") && r.networkDetails[0].contains("всем"))
+        assertTrue(r.networkDetails[1].contains("DM24") && r.networkDetails[1].contains("DA 3"))
+        assertTrue(r.networkDetails[2].contains("DM25") && r.networkDetails[2].contains("DA 0"))
         for(cmd in listOf("*608V00_FE_CD","*608V00_FD_B6","*608V00_FD_B7")) {
             assertNull(CdpJ1939Envelope.wire(cmd))
             for(profile in ExtraSnapshot.entries)
@@ -118,10 +118,10 @@ class MiniJ1939FreezeTest {
             60 18EBFF03 02 40 1F 4B 82 00 50 FF
         """.trimIndent()
         val r=read(bam)
-        assertTrue(r.freezeDetails.single().contains("80 км/ч"))
+        assertTrue(r.networkDetails.single().contains("80 км/ч"))
         assertEquals(TruckReviewOutcome.NO_OBSERVATION,r.outcome)
-        assertTrue(read(bam.replace("50 FF","50 00")).freezeDetails.single().contains("INVALID_PADDING"))
-        assertTrue(read(bam.replace("60 18EB","850 18EB")).freezeDetails.single().contains("TIMEOUT"))
+        assertTrue(read(bam.replace("50 FF","50 00")).networkDetails.single().contains("INVALID_PADDING"))
+        assertTrue(read(bam.replace("60 18EB","850 18EB")).networkDetails.single().contains("TIMEOUT"))
         val directed="""
             0 18ECF903 10 0C 00 02 02 B6 FD 00
             5 18EC03F9 11 02 01 FF FF B6 FD 00
@@ -130,18 +130,18 @@ class MiniJ1939FreezeTest {
             20 18EC03F9 13 0C 00 02 FF B6 FD 00
             25 18FDB703 $data
         """.trimIndent()
-        assertTrue(read(directed).freezeDetails.last().contains("1000 об/мин"))
-        assertTrue(read(directed.replace("13 0C","13 0B")).freezeDetails.last().contains("Нет однозначной"))
+        assertTrue(read(directed).networkDetails.last().contains("1000 об/мин"))
+        assertTrue(read(directed.replace("13 0C","13 0B")).networkDetails.last().contains("Нет однозначной"))
     }
 
     @Test fun candumpStaysOnOneBusAndLosesStaleOrConflictedSchema() {
         val a="(1.0) can0 18FDB603#BE001E025B001E01"
         val b="(2.0) can0 18FDB703#076E000302401F7D"
-        assertTrue(read("$a\n$b").freezeDetails.last().contains("1000 об/мин"))
+        assertTrue(read("$a\n$b").networkDetails.last().contains("1000 об/мин"))
         assertEquals(TruckReviewOutcome.INVALID,read("$a\n"+b.replace("can0","can1")).outcome)
         for(mid in listOf("(1.1) can0 18FDB603#BE001E00","(1.1) can0 18ECFF03#200C0002FFB6FD00",
             "(1.1) can0 18EEFF03#0100000000000000\n(1.2) can0 18EEFF03#0200000000000000")) {
-            val rows=read("$a\n$mid\n$b").freezeDetails
+            val rows=read("$a\n$mid\n$b").networkDetails
             assertTrue(rows.any{it.contains("Нет однозначной")})
             assertFalse(rows.any{it.contains("1000 об/мин")})
         }
