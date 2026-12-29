@@ -14,7 +14,7 @@ try {
  for(const [w,h] of [[320,568],[390,844],[568,320],[1440,900]]){
   const ctx=await browser.newContext({viewport:{width:w,height:h},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',...(w<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
   try{
-   const writes=[],errors=[],queries=[],referenceQueries=[],availabilityReads=[];
+   const writes=[],errors=[],queries=[],referenceQueries=[],availabilityReads=[],detailReads=[];
    let omitOther=false;
    const contextPages=[];
    const fits=async()=>assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'overflow '+w);
@@ -33,6 +33,8 @@ try {
     if(path==='/api/me/mini-trailers')return json({items:[{id:'t1',brand:'Прицеп'},{id:'t2',archived_at:'2026'}]});
     if(path==='/api/shop')return json({enabled:true,checkoutIdempotencyVersion:1,delivery:{pickup:true},products:[],categoryGroups:[{id:'truck',title:'Грузовые автомобили',categories:['brakes','filtration','electric','light','air','trailer_lights']},{id:'trailer',title:'Прицепы',categories:['trailer_axles']}],
       categories:{traksos:'Разработки TrakSOS',brakes:'Тормозная система',filtration:'Фильтры и расходники',electric:'Электрика',light:'Свет',air:'Пневматика',trailer_lights:'Фонари прицепов',trailer_axles:'Оси прицепов'}});
+    if(path==='/api/shop/products/p1/gallery'){detailReads.push('gallery');return json({enabled:true,items:[]});}
+    if(path==='/api/shop/products/p1/technical-specs'){detailReads.push('technical');return json({attributes:{voltages:[24]}});}
     if(path==='/api/shop/availability'){availabilityReads.push(url.search);return json({offers:[]});}
     if(path==='/api/shop/selection')return json({fitmentVersion:1,products:[product,other].filter(x=>url.searchParams.get('ids').split(',').includes(x.id)&&(!omitOther||x.id!==other.id))
       .map(x=>({...x,fitConfirmed:url.searchParams.get('vehicleId')===available&&x.id===product.id}))});
@@ -268,6 +270,36 @@ try {
    assert.ok(!p.url().includes(vin));
    await field.fill('учебная страница техники');
    await p.getByText('Страница 1 из 2',{exact:true}).waitFor();
+   // Local fixture keeps the same product on adjacent result pages.
+   const inlineCard=p.locator('.shop-result').filter({hasText:product.name});
+   const photos=inlineCard.getByRole('button',{name:'Фотографии детали',exact:true});
+   const specs=inlineCard.getByRole('button',{name:'Характеристики и комплектность',exact:true});
+   await photos.click();
+   await inlineCard.getByText('Дополнительных проверенных фотографий пока нет.',{exact:true}).waitFor();
+   await specs.click();
+   await inlineCard.locator('.journey-specs').getByText('Напряжение: 24 В',{exact:true}).waitFor();
+   assert.deepEqual(detailReads,['gallery','technical']);
+   const sameResultQueries=queries.length;
+   await p.getByRole('button',{name:'Фильтры',exact:true}).click();
+   await p.getByRole('button',{name:'Показать товары',exact:true}).click();
+   assert.equal(await photos.getAttribute('aria-expanded'),'true');
+   assert.equal(await specs.getAttribute('aria-expanded'),'true');
+   assert.equal(queries.length,sameResultQueries);
+   assert.deepEqual(detailReads,['gallery','technical']);
+   await p.getByRole('button',{name:'Дальше',exact:true}).click();
+   await p.getByText('Страница 2 из 2',{exact:true}).waitFor();
+   await inlineCard.waitFor();
+   assert.equal(await photos.getAttribute('aria-expanded'),'false');
+   assert.equal(await specs.getAttribute('aria-expanded'),'false');
+   await p.getByRole('button',{name:'Назад',exact:true}).click();
+   await p.getByText('Страница 1 из 2',{exact:true}).waitFor();
+   await inlineCard.waitFor();
+   assert.equal(await photos.getAttribute('aria-expanded'),'false');
+   assert.equal(await specs.getAttribute('aria-expanded'),'false');
+   assert.equal(await field.inputValue(),'учебная страница техники');
+   await p.getByText('КамАЗ 54901 2022',{exact:true}).waitFor();
+   assert.deepEqual(detailReads,['gallery','technical']);
+   await fits();
    await p.getByRole('button',{name:'Дальше',exact:true}).click();
    await p.getByText('Страница 2 из 2',{exact:true}).waitFor();
    const newScopeResponse=id=>p.waitForResponse(r=>{
