@@ -126,6 +126,7 @@ internal object AddressedFaultRead {
         "1023" to "*608_83_BA_F2_17_10_23", "B223" to "*608_83_BA_F2_17_B2_23",
         "A061" to "*608_83_BA_F2_17_A0_61", "7044" to "*608_83_BA_F2_17_70_44",
         "7144" to "*608_83_BA_F2_17_71_44", "1540" to "*608_83_BA_F2_17_15_40")
+    fun gmSearchCommands()=gmDetails.values.toList()
     fun gmRequests(reply:String,include9714:Boolean=true):List<Pair<String,String>> {
         val gm=AddressedFaultProfile.GM
         if(gm.summary(reply)==null)return emptyList()

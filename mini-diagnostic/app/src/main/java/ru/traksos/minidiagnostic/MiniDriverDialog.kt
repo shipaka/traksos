@@ -50,10 +50,16 @@ internal fun MiniSearchDialog(search:MiniDriverSearch,master:Boolean,available:B
             }
             MiniGuidedChoiceRow("Прицеп / полуприцеп",available){search.page=MiniSearchPage.TRAILER}
         }
-        MiniSearchPage.TRAILER->MiniScrollableDialog("Система прицепа",{search.page=MiniSearchPage.KIND},showConnection=false){
-            listOf(false,true).forEach{wabco->
-                val plan=MiniDriverPlan.trailer(wabco)
-                MiniGuidedChoiceRow(plan.title,available){search.select(plan)}
+        MiniSearchPage.TRAILER->{
+            var lookup by remember{mutableStateOf(false)}
+            if(lookup)ReadCommandPicker(null,null,{lookup=false},trailer=true){plan->
+                if(available && plan.current())search.select(plan)
+            }else MiniScrollableDialog("Система прицепа",{search.page=MiniSearchPage.KIND},showConnection=false){
+                listOf(false,true).forEach{wabco->
+                    val plan=MiniDriverPlan.trailer(wabco)
+                    MiniGuidedChoiceRow(plan.title,available){search.select(plan)}
+                }
+                TextButton(onClick={lookup=true},enabled=available){Text("Поиск по команде Knorr TEBS")}
             }
         }
         MiniSearchPage.TRUCK->MiniDriverPicker(search)
@@ -478,10 +484,11 @@ private fun ChassisEvidencePanel(profile: MiniChassisLinks.Variant, rows: List<M
 
 @Composable
 private fun ReadCommandPicker(make:String?,index:Map<TruckCandidate,List<DriverFamily>>?,
-                              close:()->Unit,select:(MiniDriverPlan)->Unit){
+                              close:()->Unit,trailer:Boolean=false,select:(MiniDriverPlan)->Unit){
     var query by remember(make){mutableStateOf("")}
-    val entries by produceState<List<MiniReadCommands.Entry>?>(null,make,index){
-        if(index!=null)value=withContext(Dispatchers.Default){MiniReadCommands.entries(make,index)}
+    val entries by produceState<List<MiniReadCommands.Entry>?>(null,make,index,trailer){
+        if(trailer)value=listOf(MiniReadCommands.trailer())
+        else if(index!=null)value=withContext(Dispatchers.Default){MiniReadCommands.entries(make,index)}
     }
     MiniFullscreenDialog(make ?: "Команды чтения",close,showConnection=false){
         Column(Modifier.weight(1f).fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
@@ -508,6 +515,13 @@ private fun ReadCommandPicker(make:String?,index:Map<TruckCandidate,List<DriverF
                                     Text(hit.plan.title)
                                     Text(hit.route.label,style=MaterialTheme.typography.bodySmall)
                                     Text(hit.route.commands.joinToString("\n"),style=MaterialTheme.typography.bodySmall)
+                                    val optional=hit.route.conditional
+                                    if(optional.isNotEmpty()){
+                                        val terms=query.trim().split(' ').filter{it.length>1}
+                                        val matched=optional.filter{cmd->terms.any{cmd.contains(it,true)}}
+                                        Text("По ответу блока · "+optional.size,style=MaterialTheme.typography.bodySmall)
+                                        if(matched.isNotEmpty())Text(matched.joinToString("\n"),style=MaterialTheme.typography.bodySmall)
+                                    }
                                     if(hit.count>1)Text("Ещё совпадений в плане · "+(hit.count-1))
                                     Text(if(isolated!=null)"К выбранному блоку" else "Перейти к плану")
                                 }

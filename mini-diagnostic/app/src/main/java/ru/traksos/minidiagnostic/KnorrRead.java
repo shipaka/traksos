@@ -13,6 +13,15 @@ final class KnorrRead {
     private static final String OPEN="*66C_6E_125_0_4F0_4F1";
     private static final String ID="*608_22_00_00";
     private static final String CLOSE="*607_82";
+    static List<String> searchCommands(){
+        return java.util.Arrays.asList(OPEN,"*605_P_FF","*605_E_FA",
+            "*605_K_100_4F0_FA_3E_FF_FF_FF_FF_FF_FF","*606_T",ID,"*608_10_01",
+            listCommand(1),listCommand(2),listCommand(3),listCommand(4),listCommand(5),listCommand(6));
+    }
+    private static String listCommand(int n){
+        if(n<1 || n>6)throw new IllegalArgumentException();
+        return "*606_1_A1_0"+n;
+    }
     private static String setup(Link link){
         if(!"*2".equals(link.ask(OPEN)))return "SETUP_UNCONFIRMED";
         boolean ready="*255".equals(link.ask("*605_P_FF")) &&
@@ -76,7 +85,7 @@ final class KnorrRead {
     }
     private static String list(Link link,List<Integer> values,Live live){
         for(int n=1;n<=6;n++){
-            String s=link.ask("*606_1_A1_0"+n);
+            String s=link.ask(listCommand(n));
             if(s.equals("*225 255 255 255 255 255 255"))return n==1?"EMPTY_MARKER":"COMPLETE";
             if(s.startsWith("*127 161 51")||s.startsWith("*127 161 52"))return "ACCESS_DENIED";
             if(s.startsWith("*!")||s.startsWith("*127 "))return "REFUSED";

@@ -123,4 +123,27 @@ class MiniReadCommandsTest {
         }
         check(MiniDriverPlan.tk4().blocks().isEmpty())
     }
+    @Test fun lookupDoesNotBypassTheListOrOpenAnotherTrailer(){
+        val plan=truckPlan("Mercedes-Benz","Actros MP3",2013)
+        val rows=plan.primary.flatMap{MiniReadCommands.routes(it)}
+        val index=listOf(MiniReadCommands.Entry(plan,rows))
+        check(rows.size==14 && rows.sumOf{it.conditional.size}==29)
+        for(option in plan.blocks()){
+            val p=(option.step as MiniDriverStep.Address).profile
+            val route=MiniReadCommands.routes(option.step).single()
+            check(AddressedPrecheck.forProfile(p).query in route.commands)
+            for(cmd in route.conditional){
+                val hit=MiniReadCommands.find(index,cmd).single()
+                check(MiniReadCommands.singleBlock(hit)?.block==option)
+            }
+        }
+        val trailer=MiniReadCommands.trailer()
+        for(i in 1..6){
+            val q="*606_1_A1_0"+i
+            check(MiniReadCommands.find(listOf(trailer),q).single().plan==MiniDriverPlan.trailer(false))
+            check(MiniReadCommands.find(index,q).isEmpty())
+        }
+        check(MiniReadCommands.find(listOf(trailer),"*606_1_A1_07").isEmpty())
+        check(MiniReadCommands.routes(MiniDriverStep.Trailer(true)).isEmpty())
+    }
 }
