@@ -681,9 +681,11 @@ def reader(make="Mercedes-Benz", family="Actros 4"):
 TREE_ENTRY="Структура ТехБазы · онлайн"
 DTC_ENTRY="Поиск по SPN/FMI или коду · онлайн"
 DTC_SCREEN="Поиск кодов ТехБазы"
+CATALOG_SUBMIT="Найти в ТехБазе"
+CATALOG_OFFLINE_COPY="Нет сети. Подробные карточки ТехБазы доступны при подключении."
 DENIED="Проверьте доступ мастера и действующую подписку."
 
-def catalog_editor(tree, tag):
+def catalog_editor_candidate(tree, tag):
     if not any(n.get("package")==PACKAGE and n.get("text")==DTC_SCREEN and point(n)
                for n in tree.iter("node")):
         return None
@@ -691,45 +693,108 @@ def catalog_editor(tree, tag):
            n.get("resource-id")=="traksos_mini_dtc_catalog" and bounds(n)]
     if len(ports)!=1:
         return None
-    left,top,right,bottom=bounds(ports[0])
     nodes=[n for n in ports[0].iter("node") if n.get("package")==PACKAGE and
            n.get("resource-id")==tag and n.get("class")=="android.widget.EditText" and
            n.get("enabled")=="true" and bounds(n)]
-    if len(nodes)!=1:
+    return (nodes[0],bounds(ports[0])) if len(nodes)==1 else None
+
+
+def catalog_editor(tree, tag):
+    candidate=catalog_editor_candidate(tree,tag)
+    if candidate is None:
         return None
-    n=nodes[0];x1,y1,x2,y2=bounds(n)
+    n,(left,top,right,bottom)=candidate
+    x1,y1,x2,y2=bounds(n)
     return n if left<=x1<x2<=right and top<=y1<y2<=bottom else None
+
+
+def catalog_clipped_readback(tree,tag,raw):
+    # A validation message can extend the editor slightly below the IME-
+    # reduced viewport. This is only permission to close the keyboard once,
+    # never proof of a successful (fully visible) readback.
+    candidate=catalog_editor_candidate(tree,tag)
+    if candidate is None:
+        return False
+    n,(left,top,right,bottom)=candidate
+    x1,y1,x2,y2=bounds(n)
+    return (n.get("focused")=="true" and n.get("text")==raw and
+            left<=x1<x2<=right and top<=y1<point(n)[1]<bottom<y2)
+
+def focus_catalog_editor(tag):
+    # The heading can stay visible while the previous IME closes and the
+    # validation message relays out the form. Never tap stale coordinates:
+    # re-read the exact enabled editor and require two stable bounds.
+    wait_for(DTC_SCREEN)
+    previous=None
+    taps=0
+    since_tap=0
+    observations=[]
+    for _ in range(16):
+        try:
+            tree,_=hierarchy()
+            node=catalog_editor(tree,tag)
+        except (subprocess.SubprocessError, ET.ParseError):
+            node=None
+        box=bounds(node) if node is not None else None
+        focused=node is not None and node.get("focused")=="true"
+        observations.append((box,focused))
+        if focused:
+            return node
+        if box is not None and box==previous and (taps==0 or (taps==1 and since_tap>=4)):
+            adb("shell","input","tap",*map(str,point(node)))
+            taps+=1
+            since_tap=0
+            previous=None
+        else:
+            previous=box
+            if taps:
+                since_tap+=1
+        time.sleep(.35)
+    raise RuntimeError("No focus on the exact native catalog editor: "+tag+
+                       " (tap count: "+str(taps)+", bounds/focus: "+repr(observations)+")")
+
 
 def catalog_digits(tag, raw):
     fixture_overflow=tag=="traksos_mini_dtc_query" and raw=="5242860"
     fixture_scroll=tag=="traksos_mini_dtc_query" and raw=="QA-SCROLL-R1"
     if not re.fullmatch(r"[0-9]{1,6}",raw) and not fixture_overflow and not fixture_scroll:
         raise RuntimeError("Only fixture digits belong in this diagnostic input")
-    tree,_=wait_for(DTC_SCREEN)
-    node=catalog_editor(tree,tag)
-    if node is None:
-        raise RuntimeError("Native catalog editor unavailable: "+tag)
-    adb("shell","input","tap",*map(str,point(node)))
-    for _ in range(8):
-        tree,_=hierarchy()
-        node=catalog_editor(tree,tag)
-        if node is not None and node.get("focused")=="true":
-            if re.fullmatch(r"[0-9]+",node.get("text","")):
-                raise RuntimeError("Expected an empty catalog test field")
-            adb("shell","input","text",raw)
-            break
-        time.sleep(.35)
-    else:
-        raise RuntimeError("No focus on the exact native catalog editor: "+tag)
+    node=focus_catalog_editor(tag)
+    if re.fullmatch(r"[0-9]+",node.get("text","")):
+        raise RuntimeError("Expected an empty catalog test field")
+    adb("shell","input","text",raw)
+    readback=[]
+    keyboard_dismissed=False
     for _ in range(8):
         tree,_=hierarchy()
         node=catalog_editor(tree,tag)
         if node is not None and node.get("text")==raw:
+            if not keyboard_dismissed:
+                back()
+                wait_for(DTC_SCREEN)
+            return
+        if not keyboard_dismissed and catalog_clipped_readback(tree,tag,raw):
             back()
             wait_for(DTC_SCREEN)
-            return
+            keyboard_dismissed=True
+        # Diagnostic only: a clipped or unfocused exact test-tagged field
+        # differs from text truncation. Never use these observations to type.
+        candidates=[n for n in tree.iter("node") if n.get("package")==PACKAGE and
+                    n.get("resource-id")==tag and n.get("class")=="android.widget.EditText"]
+        ports=[bounds(n) for n in tree.iter("node") if n.get("package")==PACKAGE and
+               n.get("resource-id")=="traksos_mini_dtc_catalog"]
+        def observed(n):
+            value=n.get("text","")
+            return {"bounds":bounds(n),"focused":n.get("focused")=="true",
+                    "enabled":n.get("enabled")=="true","length":len(value),
+                    "digits_only":bool(re.fullmatch(r"[0-9]+",value)),
+                    "nonempty_prefix":bool(value) and raw.startswith(value),
+                    "exact":value==raw}
+        readback.append({"visible":node is not None,"count":len(candidates),
+                         "ports":ports[:3],"fields":[observed(n) for n in candidates[:3]]})
         time.sleep(.35)
-    raise RuntimeError("Expected exact diagnostic digits were not visible")
+    raise RuntimeError("Expected exact diagnostic digits were not visible: "+tag+
+                       " (expected length: "+str(len(raw))+", observations: "+repr(readback)+")")
 
 def open_catalog_tree():
     for label in ("Справочники",TREE_ENTRY):
@@ -740,6 +805,64 @@ def open_catalog_dtc():
     for label in ("База ошибок",DTC_ENTRY):
         tap(label)
     wait_for(DTC_SCREEN)
+
+def reveal_catalog_result(label, *, forbidden=(), attempts=12):
+    """Reveal only an already requested synthetic result in its own viewport."""
+    for attempt in range(attempts):
+        try:
+            tree,raw=hierarchy()
+        except (subprocess.SubprocessError,ET.ParseError):
+            time.sleep(.5)
+            continue
+        headings=[n for n in tree.iter("node") if n.get("package")==PACKAGE and
+                  n.get("text")==DTC_SCREEN and point(n)]
+        ports=[n for n in tree.iter("node") if n.get("package")==PACKAGE and
+               n.get("resource-id")=="traksos_mini_dtc_catalog" and
+               n.get("class")=="android.widget.ScrollView" and bounds(n)]
+        if len(headings)!=1 or len(ports)!=1:
+            time.sleep(.5)
+            continue
+        port=ports[0]
+        left,top,right,bottom=bounds(port)
+        nodes=[n for n in port.iter("node") if n.get("package")==PACKAGE and point(n)]
+        if any(value in n.get("text","") or value in n.get("content-desc","")
+               for value in forbidden for n in nodes):
+            raise RuntimeError("Forbidden synthetic catalog result appeared")
+        matches=[n for n in nodes if n.get("text")==label]
+        if len(matches)==1:
+            x1,y1,x2,y2=bounds(matches[0])
+            if left<=x1<x2<=right and top+8<=y1<y2<=bottom-8:
+                return tree,raw
+        # The catalog form precedes its results. Do not tap or repeat the
+        # submitted request; only scroll the exact owned viewport. A small
+        # correction preserves more of the form when a result enters view.
+        if port.get("scrollable")=="true" and len(matches)<=1 and attempt+1<attempts:
+            span=bottom-top
+            x=left+max(8,(right-left)//32)
+            middle=top+span//2
+            step=span//5
+            reverse=bool(matches and bounds(matches[0])[1]<top+8)
+            start,stop=(middle-step//2,middle+step//2) if reverse else (middle+step//2,middle-step//2)
+            adb("shell","input","swipe",str(x),str(start),str(x),str(stop),"580")
+        time.sleep(.5)
+    raise RuntimeError("Exact synthetic catalog result not fully visible: "+label)
+
+
+def catalog_reselected_inputs(attempts=8):
+    """Prove that reselecting the already chosen format preserved both editors."""
+    expected=(("traksos_mini_dtc_query","524286"),("traksos_mini_dtc_fmi","17"))
+    for _ in range(attempts):
+        try:
+            tree,raw=hierarchy()
+        except (subprocess.SubprocessError,ET.ParseError):
+            time.sleep(.5)
+            continue
+        nodes=[catalog_editor(tree,tag) for tag,_ in expected]
+        if all(n is not None and n.get("text")==value for n,(_,value) in zip(nodes,expected)):
+            return tree,raw
+        time.sleep(.5)
+    raise RuntimeError("The reselected catalog did not preserve both exact visible inputs")
+
 
 def catalog_master(evidence, door_title):
     open_catalog_tree()
@@ -773,14 +896,24 @@ def catalog_master(evidence, door_title):
     tap("SPN/FMI")
     catalog_digits("traksos_mini_dtc_query","524286")
     catalog_digits("traksos_mini_dtc_fmi","17")
-    tap("Найти")
-    save(evidence,"catalog-dtc-exact-pair",DTC_SCREEN,"524286:17 · J1939 · TESTPAIR",
-         forbidden=("524286:17 · OEM · TESTOEM","Иллюстрация из ТехБазы"))
+    tap(CATALOG_SUBMIT)
+    exact_pair="524286:17 · J1939 · TESTPAIR"
+    forbidden_pair=("524286:17 · OEM · TESTOEM","Иллюстрация из ТехБазы")
+    save(evidence,"catalog-dtc-exact-pair",DTC_SCREEN,exact_pair,
+         forbidden=forbidden_pair,
+         reveal_contract=lambda:reveal_catalog_result(exact_pair,forbidden=forbidden_pair))
     tap("SPN/FMI")
-    save(evidence,"catalog-dtc-reselected",DTC_SCREEN,"524286","17","524286:17 · J1939 · TESTPAIR")
+    # Selecting the existing format locates the chip at the top. First
+    # prove both exact editor values there, then reveal the existing result.
+    # The final request ledger still requires exactly one typed-pair request.
+    save(evidence,"catalog-dtc-reselected-inputs",DTC_SCREEN,"524286","17",
+         forbidden=forbidden_pair,reveal_contract=catalog_reselected_inputs)
+    save(evidence,"catalog-dtc-reselected",DTC_SCREEN,"524286","17",exact_pair,
+         forbidden=forbidden_pair,
+         reveal_contract=lambda:reveal_catalog_result(exact_pair,forbidden=forbidden_pair))
     tap("Точный код")
     catalog_digits("traksos_mini_dtc_query","QA-SCROLL-R1")
-    tap("Найти")
+    tap(CATALOG_SUBMIT)
     wait_for("Варианты: 14. Проверьте протокол и ЭБУ.")
     scroll_anchor="Учебная ссылка на A16 r1"
     tap(scroll_anchor)
@@ -791,7 +924,7 @@ def catalog_master(evidence, door_title):
     try:
         adb("shell","cmd","connectivity","airplane-mode","enable")
         wait_default_network("offline")
-        save(evidence,"catalog-dtc-offline",DTC_SCREEN,"Нет сети. Краткие расшифровки доступны в офлайн-справочнике.",
+        save(evidence,"catalog-dtc-offline",DTC_SCREEN,CATALOG_OFFLINE_COPY,
              forbidden=("524286:17 · J1939 · TESTPAIR",scroll_anchor,"Иллюстрация из ТехБазы"))
     finally:
         adb("shell","cmd","connectivity","airplane-mode","disable")
