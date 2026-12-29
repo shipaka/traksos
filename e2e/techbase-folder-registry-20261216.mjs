@@ -325,12 +325,15 @@ try{
    materialsMode='volvo-fallback';
    await p.reload();
    await p.getByRole('heading',{name:'ТехБаза мастера',exact:true}).waitFor();
+   await p.getByRole('link',{name:'Для мастера',exact:true}).waitFor();
    const fallbackFilters=p.getByRole('region',{name:'Поиск технических материалов'});
-   const kindField=fallbackFilters.getByLabel('Раздел техники',{exact:true});
+   // Native SELECT labels include their option text in Playwright getByLabel.
+   const selectField=caption=>fallbackFilters.locator('label').filter({has:p.locator('b').filter({hasText:new RegExp('^'+caption+'$')})}).locator('select');
+   const kindField=selectField('Раздел техники');
    const makeField=fallbackFilters.getByLabel('Марка техники',{exact:true});
    const modelField=fallbackFilters.getByLabel('Модель',{exact:true});
    const yearField=fallbackFilters.getByLabel('Год выпуска',{exact:true});
-   const typeField=fallbackFilters.getByLabel('Тип материала',{exact:true});
+   const typeField=selectField('Тип материала');
    await kindField.selectOption('truck');
    await makeField.fill('Volvo');
    await modelField.fill('FH (4)');

@@ -12,7 +12,7 @@ const latch=()=>{let release;return {promise:new Promise(r=>release=r),release:(
 async function run([width,height],role){
  const ctx=await browser.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',...(width<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
  const page=await ctx.newPage();page.setDefaultTimeout(7500);
- let listMode='first-fail',ticket=latch(),manual=null,manualEntered=null;const sockets=[];
+ let listMode='first-fail',ticket=latch(),manual=null,manualEntered=null,recheck=null;const sockets=[];
  const listReads=[],writes=[],errors=[];
  const requestAt=(name)=>q=>new URL(q.url()).pathname===name;
  const sample=()=>page.evaluate(()=>{
@@ -42,7 +42,10 @@ async function run([width,height],role){
      if(mode==='partial')return ok({items:cars});
     if(mode==='bad-row')return ok([{...cars[0],brand:{not:'text'}}]);
     if(mode==='empty')return ok([]);
-    if(mode==='new')return ok([{...cars[0],plate:'Н777ВА78'},cars[1]]);
+    if(mode==='new'){
+     if(recheck)await recheck.promise;
+     return ok([{...cars[0],plate:'Н777ВА78'},cars[1]]);
+    }
     return ok(cars);
    }
    if(p==='/api/vehicle-service-requests')return ok([]);
@@ -99,10 +102,16 @@ async function run([width,height],role){
   assert.equal(await field.inputValue(),'');assert.equal(listReads.length,beforeSearch);
   console.log('PASS complete plate equivalence, unchanged ordinary search and reset focus',role,width,height);
 
-  listMode='new';const before=listReads.length,old=sockets[0];
+  recheck=latch();listMode='new';const before=listReads.length,old=sockets[0];
+  const rechecking=main.getByText('Сверяем список машин с сервером. Пока показаны данные последней успешной загрузки.',{exact:true});
   const fresh=page.waitForRequest(requestAt('/api/vehicles'));
   await old.close({code:1012,reason:'Изолированный перезапуск'});
-  await fresh;await a.getByText('Н777ВА78',{exact:false}).waitFor();
+  await fresh;await rechecking.waitFor();
+  await a.getByText('А101ВА78',{exact:false}).waitFor();await shown(2).waitFor();
+  assert.equal(await a.getByText('Н777ВА78',{exact:false}).count(),0);
+  assert.equal(await a.getByRole('button',{expanded:false}).count(),1);
+  recheck.release();await a.getByText('Н777ВА78',{exact:false}).waitFor();
+  await rechecking.waitFor({state:'detached'});recheck=null;
   assert.equal(sockets.length,2);assert.equal(listReads.length,before+1);
   await page.evaluate(()=>window.dispatchEvent(new Event('online')));
 
@@ -136,6 +145,6 @@ async function run([width,height],role){
   assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
   console.log('PASS vehicle list cold/manual/reconnect, malformed and shortcuts',role,width,height);
  }catch(e){console.error(JSON.stringify({role,width,error:String(e),url:page.url(),listReads,sockets:sockets.length,focus:await sample(),body:(await page.locator('body').innerText()).slice(0,1000)}));throw e;}
- finally{ticket?.release();manual?.release();await ctx.close();}
+ finally{ticket?.release();manual?.release();recheck?.release();await ctx.close();}
 }
 try{for(const dims of [[320,568],[390,844],[568,320],[1440,900]])await Promise.all(['owner','driver'].map(role=>run(dims,role)));}finally{await browser.close();}
