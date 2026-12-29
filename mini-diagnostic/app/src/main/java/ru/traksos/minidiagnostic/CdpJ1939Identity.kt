@@ -30,7 +30,8 @@ internal object CdpJ1939Identity {
             }
             65259 -> {
                 "Марка компонента "+value(f[0])+" · Модель "+value(f[1])+" · Остальные идентификаторы скрыты" +
-                    MiniEngineIdentity.hint(sa,pgn,f)
+                    MiniEngineIdentity.hint(sa,pgn,f)+
+                    MiniJ1939NameIndex.component(sa,f).let { if(it.isEmpty()) "" else " · $it" }
             }
             65242 -> {
                 // The order/meaning of software fields is vendor-defined.

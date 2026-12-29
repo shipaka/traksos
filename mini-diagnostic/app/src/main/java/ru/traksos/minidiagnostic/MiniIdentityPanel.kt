@@ -106,8 +106,14 @@ internal object MiniIdentityPanelData {
                 "VIN_PRESENT"->return "Обнаружено поле VIN. Значение скрыто."
                 else->emptyList()
             }
+            val hint=when(seen.kind) {
+                "NAME" -> TruckJ1939Inventory.decodeName(bytes)?.let(MiniJ1939NameIndex::summary).orEmpty()
+                "CI" -> MiniJ1939NameIndex.component(seen.source,seen.fields)
+                else -> ""
+            }
             return listOf(seen.protocol+" · источник "+seen.source+" · блок "+seen.subject,
-                seen.fields.mapIndexed{i,v->(labels.getOrNull(i) ?: "ПО "+(i+1))+" · "+v}.joinToString("\n")).joinToString("\n")
+                seen.fields.mapIndexed{i,v->(labels.getOrNull(i) ?: "ПО "+(i+1))+" · "+v}.joinToString("\n")).joinToString("\n") +
+                if(hint.isBlank()) "" else "\nПо полям ответа · $hint"
         }
         val r=when(mode){
             3,4,5->MiniEcuIdentity.check(listOf("SC","MP3","KN")[mode-3],source,query,input)
@@ -139,6 +145,29 @@ private fun IdentityChoice(current:String,options:List<String>,select:(String)->
 }
 
 @Composable
+private fun NameManufacturerSearch() {
+    var open by remember { mutableStateOf(false) }
+    TextButton(onClick={open=!open}) {
+        Text(if(open) "Скрыть справочник NAME" else "Найти изготовителя по NAME")
+    }
+    if(!open) return
+    var term by remember { mutableStateOf("") }
+    var page by remember(term) { mutableIntStateOf(0) }
+    Text("Код изготовителя из PGN 60928 относится к контроллеру. Адрес SA, марка машины и номер детали определяются отдельно.")
+    OutlinedTextField(term,{ term=it.take(80) },Modifier.fillMaxWidth(),
+        label={Text("Название или код, например 68 или 0x044")},singleLine=true)
+    val rows=remember(term){ MiniJ1939NameIndex.search(term) }
+    if(term.isBlank())return
+    if(rows.isEmpty())Text("Нет совпадения. Введите код или хотя бы два символа названия.")
+    rows.drop(page*5).take(5).forEach { Text(it,style=MaterialTheme.typography.bodyMedium) }
+    if(rows.size>5) Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
+        TextButton(onClick={page--},enabled=page>0){Text("Назад")}
+        Text("${page*5+1}–${minOf(page*5+5,rows.size)} из ${rows.size}")
+        TextButton(onClick={page++},enabled=(page+1)*5<rows.size){Text("Далее")}
+    }
+}
+
+@Composable
 internal fun MiniIdentityPanel(){
     var open by remember{mutableStateOf(false)}
     OutlinedButton(onClick={open=!open},modifier=Modifier.fillMaxWidth()){
@@ -158,6 +187,7 @@ internal fun MiniIdentityPanel(){
         var raw by remember{mutableStateOf("")}
         var report by remember{mutableStateOf("")}
         var obdProfile by remember{mutableStateOf(db.obdProfiles.first())}
+        if(mode==1) NameManufacturerSearch()
         if(mode==0)IdentityChoice(obdProfile,db.obdProfiles){obdProfile=it;report=""}
         val full=Modifier.fillMaxWidth()
         if(mode in 1..5)OutlinedTextField(source,{source=it.take(257);report=""},full,
