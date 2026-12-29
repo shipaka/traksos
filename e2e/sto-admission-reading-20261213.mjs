@@ -11,7 +11,7 @@ const done=[],shots=process.env.QA_SHOTS;if(shots)await fs.mkdir(shots,{recursiv
 for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
  const c=await browser.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',...(width<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
  const p=await c.newPage();p.setDefaultTimeout(7500);const sockets=[],reads=[],simulated=[],unexpected=[],errors=[];
- const metrics={width,height,reads,simulated,unexpected,errors};let mode='failure',ticket=hold(),held=null,entered=null,status=false,putMode='success';
+ const metrics={width,height,reads,simulated,unexpected,errors};let mode='failure',ticket=hold(),held=null,entered=null,status=false,putMode='success',baseMode='stock',baseHeld=null,baseEntered=null;const baseReads=[];
  p.on('pageerror',e=>errors.push(String(e)));
  try{
   await c.addInitScript(()=>{localStorage.setItem('traksos.cookie','1');localStorage.setItem('traksos.mode','performer');localStorage.setItem('traksos.token','fixture-sto');});
@@ -24,7 +24,12 @@ for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
    if(q.method()!=='GET'){unexpected.push(a);return r.abort();}
    if(a==='/api/health')return ok({ok:true,sandbox:true,buildRevision:rev});
    if(a==='/api/me')return ok({id:'qa-sto',name:'Учебный участник',roles:['service'],performer:{id:'qa-sto',active:true,kind:'service',verification:'approved'}});
-   if(a==='/api/base')return ok(stock);
+   if(a==='/api/base'){
+    const current=baseMode;baseReads.push(current);
+    if(current==='hold-onboarding'){const gate=baseHeld;baseEntered.go();await gate.p;return fail();}
+    if(current==='onboarding')return ok({center:null});
+    return ok(stock);
+   }
    if(a===path){
     const current=mode;reads.push(current);
     if(current==='hold'){const gate=held;entered.go();await gate.p;}
@@ -98,9 +103,29 @@ for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
   assert.deepEqual(unexpected,[]);assert.deepEqual(errors,[]);
   console.log('PASS station admission recovery reconciliation accessibility',width,height);
+  // A station not yet connected must also mark retained status as unconfirmed.
+  baseMode='onboarding';await p.goto(base+'/#/base/inbox');
+  const onboarding=p.getByRole('heading',{name:'Подключите рембазу',exact:true});
+  await onboarding.waitFor();
+  const priorBaseReads=baseReads.length,priorWrites=simulated.length;
+  baseMode='hold-onboarding';baseHeld=hold();baseEntered=hold();
+  sockets.at(-1).send(JSON.stringify({type:'booking'}));await Promise.race([baseEntered.p,p.waitForTimeout(5000).then(()=>{throw Error('onboarding refresh did not enter');})]);
+  const uncertain=p.getByRole('heading',{name:'Подключение рембазы уточняется',exact:true});
+  await uncertain.waitFor();
+  await p.getByText('Проверяем подключение рембазы… Пока показан результат последней успешной проверки.',{exact:true}).waitFor();
+  assert.equal(await onboarding.count(),0);
+  baseHeld.go();baseHeld=null;
+  await p.getByText('Не удалось проверить подключение рембазы. Пока показан результат последней успешной проверки.',{exact:true}).waitFor();
+  const queueRetry=p.getByRole('button',{name:'Повторить проверку подключения',exact:true});
+  await queueRetry.waitFor();baseMode='stock';await queueRetry.press('Enter');
+  await p.getByRole('heading',{name:'Рембаза «Учебный ремонт»',exact:true}).waitFor();
+  assert.equal(await uncertain.count(),0);
+  assert.deepEqual(baseReads.slice(priorBaseReads),['hold-onboarding','stock']);
+  assert.equal(simulated.length,priorWrites);assert.deepEqual(unexpected,[]);assert.deepEqual(errors,[]);
+  console.log('PASS station onboarding refresh uncertainty and confirmed retry',width,height);
   metrics.finished=true;
  }catch(e){metrics.error=String(e);metrics.body=(await p.locator('body').innerText()).slice(0,1900);}
- finally{ticket?.go();held?.go();await c.close();}
+ finally{ticket?.go();held?.go();baseHeld?.go();await c.close();}
  if(metrics.error)console.error(JSON.stringify(metrics));done.push(metrics);
 }
 await browser.close();
