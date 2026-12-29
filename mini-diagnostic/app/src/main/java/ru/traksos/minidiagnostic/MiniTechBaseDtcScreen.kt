@@ -95,6 +95,7 @@ internal fun MiniTechBaseDtcScreen(historySeed:MiniDtcHistorySeed?=null,onClose:
                     Text(historySeed.contextLine,style=MaterialTheme.typography.bodySmall)
                     Text("Ручное наблюдение. Контекст ЭБУ не подтверждён; ниже только варианты. Подробная карта по этому наблюдению не открывается.")
                 }else{
+                MiniIdentityPanel()
                 Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
                     FilterChip(query.bySpn,{change(query.selectFormat(bySpn=true))},{Text("SPN/FMI")})
                     FilterChip(!query.bySpn,{profile=null;change(query.selectFormat(bySpn=false))},{Text("Точный код")})

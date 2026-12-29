@@ -222,6 +222,7 @@ internal fun MiniBlockStatus(item:MiniBlockItem,showCount:Boolean=true){
     if(row?.activeResult!=null)Text("Активные · "+row.activeResult+
         (row.storedResult?.let{"   Сохранённые · "+it} ?: "   Архив не запрашивался"),
         style=MaterialTheme.typography.bodySmall,color=scheme.onSurfaceVariant)
+    row?.identityLabel?.let{Text("Сигнатура ответа · "+it,style=MaterialTheme.typography.bodyMedium)}
     if(row?.readNote!=null && item.phase!=MiniBlockPhase.NO_DATA && !row.complete)
         Text(row.readNote,style=MaterialTheme.typography.bodySmall,color=scheme.onSurfaceVariant)
 }

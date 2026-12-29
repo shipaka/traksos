@@ -27,6 +27,7 @@ internal object MiniScaniaRead {
         var listReceived=false
         var extended:List<String>?=null
         var firstIdentity:String?=null
+        var sessionOpening:String?=null
         val noData=mutableSetOf<String>()
         val closed=mutableSetOf<String>()
         fun publish(id:String,block:MiniScanBlock,message:String){
@@ -39,6 +40,7 @@ internal object MiniScaniaRead {
                 stage="PREPARE"
                 extended=null
                 firstIdentity=null
+                sessionOpening=null
                 listReceived=false
                 publish(address,MiniScanBlock("S6_"+address,"ЭБУ "+address,emptyList(),false),
                     "Подключение · "+ScaniaS6.candidateTitle(address))
@@ -54,6 +56,7 @@ internal object MiniScaniaRead {
                 // Publish scoped OEM text only after the matching close reply.
                 // Raw codes remain visible if the close is interrupted.
                 val row=pending.copy(complete=listReceived,
+                    identityLabel=if(pending.responded)MiniIdentityPanelData.scania(address,sessionOpening,firstIdentity) else null,
                     oemReference=if(pending.responded && listReceived)
                         MiniScaniaFaultReference.scope(address,pending.title,firstIdentity) else null)
                 publish(address,row,row.title+" · "+row.summary)
@@ -72,6 +75,7 @@ internal object MiniScaniaRead {
                     else -> stage
                 }
                 link.ask(cmd).also{raw->
+                    if(cmd.startsWith("*66A_"))sessionOpening=cmd
                     if(cmd=="*608_17_FF_FF")extended=records(raw)
                     if(cmd=="*608_1A_80" && firstIdentity==null){
                         firstIdentity=raw

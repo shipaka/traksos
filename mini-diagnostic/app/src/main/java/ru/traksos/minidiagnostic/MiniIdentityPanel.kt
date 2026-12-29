@@ -1,0 +1,145 @@
+package ru.traksos.minidiagnostic
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+
+internal object MiniIdentityPanelData {
+    val modes=listOf("OBD · ответ CDP","J1939","J1587 · PID 243","Scania S6","Actros MP3","Knorr","Isuzu")
+    val profiles=linkedMapOf(
+        "4HK1" to "9isuzu4hk1tc_1", "Smoother" to "9isuzusmoother_1",
+        "Easyshift" to "9isuzusmoother_easyshift_1","ABS / ESC" to "9hd_isuzu_abs_esc_1",
+        "Камера VAT" to "9hd_isuzu_camera_vat_1","SRS Denso" to "9hd_isuzu_srs_denso_nf_serie_1",
+        "LDWS" to "9hd_isuzu_vat_ldws_1")
+    private const val invalid="Нет совпадения. Проверьте формат, профиль и полноту ответа."
+    private val isuzuNumbers=mapOf(
+        "97536098" to "DCU · 4HK1 · 2016 · AT · SB18-L-002C",
+        "97536099" to "DCU · 4HK1 · 2017 · AT · SB18-L-002C",
+        "97536100" to "DCU · 4HK1 · 2018 · AT · SB18-L-002C",
+        "97536101" to "DCU · 4HK1 · 2019 · AT · SB18-L-002C",
+        "98276621" to "DCU · 4HK1 · 2011 · MT · SB14-L-002A",
+        "98276622" to "DCU · 4HK1 · 2011 · AT · SB14-L-002A",
+        "98276623" to "DCU · 4JJ1 · 2011 · AT · SB14-L-002A",
+        "98276624" to "DCU · 4HK1 · 2012 · MT · SB14-L-002A",
+        "98276625" to "DCU · 4HK1 · 2012 · AT · SB14-L-002A",
+        "98276626" to "DCU · 4JJ1 · 2012 · AT · SB14-L-002A",
+        "98276627" to "DCU · 4HK1 · 2013 · MT · SB14-L-002A",
+        "98276628" to "DCU · 4HK1 · 2013 · AT · SB14-L-002A",
+        "98276629" to "DCU · 4HK1 · 2014 · AT · SB14-L-002A",
+        "98276630" to "DCU · 4JJ1 · 2013 · AT · SB14-L-002A",
+        "98276631" to "DCU · 4HK1 · 2015 · AT · SB14-L-002A",
+        "98276632" to "DCU · 4JJ1 · 2014 · AT · SB14-L-002A",
+        "98357581" to "ECM · 4HK1 · 2017 · AT · SB16-L-001",
+        "98357584" to "ECM · 4HK1 · 2016 · AT · SB16-L-001"
+    )
+    fun scania(address:String,opening:String?,response:String?):String? {
+        if(opening==null || response==null || !address.matches(Regex("[0-9A-F]{2}")))return null
+        if(!opening.startsWith("*66A_1_250_18DA"+address+"FA_18DAFA"+address+"_"))return null
+        val match=MiniEcuIdentity.check("SC",opening,"*608_1A_80",response)
+        return match.tag.takeIf{match.status==MiniEcuIdentity.Status.SIGNATURE}
+    }
+    fun parse(mode:Int,source:String,query:String,raw:String):String{
+        if(raw.length !in 1..8192 || source.length>256 || query.length>256)return invalid
+        val input=raw.trimEnd('\r','\n')
+        if(mode==0){
+            val result=MiniRecordedObd.report(input)
+            return result.lines().mapIndexed{i,line->
+                if(i==0)line
+                else if(result.startsWith("Калибровка CALID"))isuzuNumbers[line]?.let{
+                    line+" · совпадение номера IDSS, Isuzu N (США) · "+it+" · соответствие CALID не подтверждено"
+                } ?: line
+                else if(input.startsWith("*01 43 ") || input.startsWith("*01 47 ") || input.startsWith("*01 4A ",true))
+                    MiniCardLookup.obdSummary(line)?.let{line+" · "+it} ?: line
+                else line
+            }.joinToString("\n")
+        }
+        if(mode==1 || mode==2){
+            if(!source.matches(Regex("[0-9]{1,3}")) || !input.matches(Regex("[0-9A-Fa-f ]+")))return invalid
+            val hex=input.replace(" ","")
+            if(hex.length !in 2..3570 || hex.length%2!=0)return invalid
+            val bytes=ByteArray(hex.length/2){hex.substring(2*it,2*it+2).toInt(16).toByte()}
+            val seen=if(mode==1){
+                if(!query.matches(Regex("[0-9]{5}")))return invalid
+                MiniNetworkIdentity.j1939(source.toInt(),query.toInt(),bytes)
+            }else MiniNetworkIdentity.j1587Component(source.toInt(),bytes)
+            if(seen==null)return invalid
+            val labels=when(seen.kind){
+                "NAME"->listOf("Код изготовителя","Функция")
+                "ECUID"->listOf("Номер детали","Расположение","Тип","Изготовитель")
+                "COMPONENT","CI"->listOf("Марка","Модель")
+                "VIN_PRESENT"->return "Обнаружено поле VIN. Значение скрыто."
+                else->emptyList()
+            }
+            return listOf(seen.protocol+" · источник "+seen.source+" · блок "+seen.subject,
+                seen.fields.mapIndexed{i,v->(labels.getOrNull(i) ?: "ПО "+(i+1))+" · "+v}.joinToString("\n")).joinToString("\n")
+        }
+        val r=when(mode){
+            3,4,5->MiniEcuIdentity.check(listOf("SC","MP3","KN")[mode-3],source,query,input)
+            6->MiniEcuIdentity.checkIsuzuField(profiles[source] ?: return invalid,query,input)
+            else->return invalid
+        }
+        return when(r.status){
+            MiniEcuIdentity.Status.SIGNATURE->"Совпала сигнатура · "+r.tag
+            MiniEcuIdentity.Status.PART->"Номер детали · A"+r.tag
+            MiniEcuIdentity.Status.PART_CONFLICT->"Номер A"+r.tag+" неоднозначен. Нужна проверка адреса и исполнения."
+            MiniEcuIdentity.Status.ECHO_ONLY->"Совпал заголовок ответа. Модель и значение поля не подтверждены."
+            MiniEcuIdentity.Status.NO_DATA->"Данные ЭБУ не получены. Количество ошибок неизвестно."
+            MiniEcuIdentity.Status.NEGATIVE->"Блок отклонил запрос."
+            MiniEcuIdentity.Status.WRONG_ECHO->"Ответ относится к иному запросу."
+            else->invalid
+        }
+    }
+}
+
+@Composable
+private fun IdentityChoice(current:String,options:List<String>,select:(String)->Unit){
+    var open by remember{mutableStateOf(false)}
+    Box{
+        OutlinedButton(onClick={open=true}){Text(current)}
+        DropdownMenu(expanded=open,onDismissRequest={open=false}){
+            options.forEach{item->DropdownMenuItem(text={Text(item)},onClick={open=false;select(item)})}
+        }
+    }
+}
+
+@Composable
+internal fun MiniIdentityPanel(){
+    var open by remember{mutableStateOf(false)}
+    OutlinedButton(onClick={open=!open},modifier=Modifier.fillMaxWidth()){
+        Text(if(open)"Закрыть разбор ЭБУ" else "ЭБУ · разобрать запись")
+    }
+    if(!open)return
+    val db=MiniIdentityPanelData
+    var mode by remember{mutableIntStateOf(0)}
+    var profile by remember{mutableStateOf("4HK1")}
+    Text("Только локальная проверка одного ответа. Без связи с машиной. Используйте данные одного сеанса. Не вставляйте VIN.")
+    IdentityChoice(db.modes[mode],db.modes){mode=db.modes.indexOf(it)}
+    if(mode==6)IdentityChoice(profile,db.profiles.keys.toList()){profile=it}
+    key(mode,profile){
+        var source by remember{mutableStateOf("")}
+        var query by remember{mutableStateOf("")}
+        var raw by remember{mutableStateOf("")}
+        var report by remember{mutableStateOf("")}
+        val full=Modifier.fillMaxWidth()
+        if(mode in 1..5)OutlinedTextField(source,{source=it.take(257);report=""},full,
+            label={Text(when(mode){1->"SA · десятичный";2->"MID · десятичный";else->"Строка открытия CDP"})},singleLine=true)
+        if(mode==1 || mode>=3)OutlinedTextField(query,{query=it.take(257);report=""},full,
+            label={Text(if(mode==1)"PGN · десятичный" else "Строка запроса CDP")},singleLine=true)
+        Text(when(mode){
+            0->"Ответ HEX со слотом *01. Поддержаны маски, CHECK, обороты, списки ошибок, CALID, CVN и имя ЭБУ."
+            1->"Собранные данные HEX, без заголовка CAN. PGN 60928, 64965, 65242, 65259, 65260."
+            2->"HEX от F3 с длиной и адресом блока, без внешнего MID и контрольной суммы."
+            else->"Полный десятичный ответ CDP со звёздочкой."
+        },style=MaterialTheme.typography.bodySmall)
+        OutlinedTextField(raw,{raw=it.take(8193);report=""},full,label={Text("Ответ из журнала")},maxLines=5,isError=raw.length>8192)
+        if(mode==0)TextButton(onClick={raw="*01 49 00 50 00 00 00";report=""}){Text("Пример маски полей")}
+        Button(onClick={report=db.parse(mode,if(mode==6)profile else source,query,raw)},
+            enabled=raw.isNotBlank() && raw.length<=8192 && query.length<=256 && source.length<=256,modifier=full){
+            Text("Разобрать ответ")
+        }
+        if(report.isNotEmpty())Text(report)
+        Spacer(Modifier.height(8.dp))
+    }
+}
