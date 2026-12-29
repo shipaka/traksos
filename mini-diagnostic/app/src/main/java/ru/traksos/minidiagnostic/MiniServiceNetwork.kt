@@ -45,11 +45,29 @@ internal object MiniServiceNetwork {
             "Сверьте двигатель и сервисный кабель. Не переносить распиновку X6000.")
     )
     fun has(make:String,model:String)=groups.any{it.make==make && model in it.models}
+    // Connector references only. Never derive a transmission route from these notes.
+    private fun wiring(v:MiniSelectedRead):String=when{
+        // https://ru.scribd.com/document/1049742376/4-FAW table 1.1
+        v.make=="FAW" && v.model=="J6" ->
+            "Для Bosch IV/V диагностическая CAN идёт с 6H/14L на K75/K53 ЭБУ. Пара 3H/11L на K54/K76 служит для обмена. Проверьте протокол диагностики отдельно."
+        // https://manualmachine.com/sinotruk/c7h/28646993-service-manual/ §1.2.1
+        v.make=="SITRAK" && v.model=="C7H" ->
+            "В схеме с четырьмя сетями D-CAN работает по UDS на 500 кбит/с. На ней этот опрос запрещён. P-CAN и E-CAN используют J1939 на 250 кбит/с внутри машины."
+        // https://pt.scribd.com/document/618445256/Rede-CAN-Sistema-de-Gerenciamento-Veiculo-Modulo-FFR
+        v.make=="MAN" && v.model in setOf("TGX","TGS") ->
+            "В исполнении FFR контакты 6H/14L относятся к HD-OBD CAN, провода 186/185. Это не подтверждает сервисную J1939."
+        v.make=="Scania" ->
+            "Для схемы кабеля AutoPi Scania 16 pin пара 5H/9L переходит на 6H/14L. Не подключайте напрямую по этой схеме."
+        // Scanmatik 2 §6.6.1 https://omas.ru/wp-content/uploads/2025/08/Scanmatik2-2_21_9.pdf#page=76
+        v.make=="КамАЗ" && v.model in setOf("5308","65228","4308","43253","44108","53228","53229","54115","6460","65225","65226") ->
+            "При наличии Deutsch-9 Cummins пара C High и D Low. Для подтверждённого Type I только 250 кбит/с. Круглый ISO-16 относится к ABS."
+        else -> ""
+    }
     fun offer(v:MiniSelectedRead):MiniSelectedSae.Offer? {
         if(v.system!=null)return null
         val g=groups.singleOrNull{v.make==it.make && v.model in it.models && v.year in it.years} ?:return null
         return MiniSelectedSae.Offer(listOf(CdpJ1939Route.CAN_6_14_250,CdpJ1939Route.CAN_6_14_500),
-            "Ручной режим по схеме шасси. "+g.note+" Контакты 6H/14L указаны только со стороны CDP+. "+
+            "Ручной режим по схеме шасси. "+g.note+" "+wiring(v)+" Контакты 6H/14L указаны только со стороны CDP+. "+
             "Нужен проверенный кабель с одной диагностической сетью на этой паре. Если назначение, питание, скорость или полярность неизвестны, отмените чтение.",scope)
     }
     fun guided(v:MiniSelectedRead)=MiniSelectedSae.offer(v) ?:offer(v)

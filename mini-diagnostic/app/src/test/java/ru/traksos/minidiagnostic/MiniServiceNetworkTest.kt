@@ -31,6 +31,16 @@ class MiniServiceNetworkTest {
             assertNull(MiniServiceNetwork.offer(v.forSystem(TruckSystem.BRAKES)))
         }
     }
+    @Test fun wiringIsSpecificToVariant(){
+        fun note(make:String,model:String)=requireNotNull(MiniServiceNetwork.offer(truck(make,model,2022))).note
+        assertTrue(note("FAW","J6").contains("K75/K53"))
+        assertFalse(note("FAW","J6P").contains("K75/K53"))
+        assertTrue(note("SITRAK","C7H").contains("UDS"))
+        assertFalse(note("SITRAK","C9H").contains("UDS"))
+        assertTrue(note("MAN","TGX").contains("186/185"))
+        assertFalse(note("MAN","TGL").contains("186/185"))
+        assertTrue(note("Scania","G").contains("5H/9L"))
+    }
     @Test fun countReachableChoicesOnly(){
         val seen=sortedMapOf<String,MutableSet<String>>()
         for((make,groups) in miniDriverIndex)for(group in groups)for(plans in group.plans.values)for(plan in plans){

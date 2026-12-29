@@ -248,3 +248,5 @@ Mini #447 · MiniDriverPlan.suggestSecondNetwork предвыбирает вто
 Mini #447 · КамАЗ 5308 ISBe4 и 65228 EDC Cummins указаны с J1939 в Jaltest 12.2. Ещё 9 моделей идентифицированы только по EDC Cummins. MiniServiceNetwork требует внешней проверки сервисной линии и выбора одной скорости. Проверка Android прокручивает годы Scania G и выбирает штатное чтение 2011 отдельно от сервисного кабеля.
 
 Mini #447 · MiniEngineNetwork и TruckCatalog. МАЗ 5363В2/В3/В5, 5550В2/В3/В5, 6501В5 и четыре исполнения Урал с ЯМЗ-53602. Таблица применяемости подтверждает сочетание шасси и двигателя. Схема конкретного исполнения должна подтвердить сервисную сеть на 6/14 и скорость. MiniServiceNetworkTest отдельно проверяет присутствие 11 КамАЗ Cummins в меню.
+
+Mini #447 · MiniServiceNetwork.wiring и MiniEngineNetwork.note. Разделены диагностическая и внутренняя CAN на FAW J6 Bosch IV/V и SITRAK C7H. Уточнены MAN FFR, кабель Scania, Deutsch-9 Cummins и K-line ЯМЗ-530. Схемы не выбирают маршрут автоматически.
