@@ -9,6 +9,32 @@ class MiniEngineLookupTest {
         MiniEngineLookup.family(MiniEngineLookup.Key(make,model),true)?.second
     private fun plans(make:String,model:String,year:Int) = family(make,model)?.plans?.get(year).orEmpty()
 
+    @Test fun engineSuffixAndSocketOptionMatter() {
+        for((model,expected) in listOf("C80N" to "5154","C100T" to "5154","C100N" to "5168",
+            "C120T" to "5154","C120S" to "5154","C120N" to "5168","C120L" to "5168")) {
+            val variants=plans("Dongfeng",model,2024)
+            assertEquals(2,variants.size)
+            assertTrue(variants.all{ expected in it.requirement && "15.02.2026" in it.requirement &&
+                ", "+model+" по ОТТС" in it.requirement })
+            assertTrue(plans("Dongfeng",model,2022).isEmpty())
+        }
+        assertEquals(4,plans("Dongfeng","C120",2023).size)
+        assertTrue(plans("Dongfeng","Z80N",2024).isEmpty())
+        assertTrue(cards("ZD30D15").none{it.selectable})
+        assertTrue(cards("КрАЗ 258").first().notes.single().engine.contains("238М2"))
+        assertFalse(cards("МАЗ 437043").first().selectable)
+        assertTrue(cards("МАЗ 437043").first().notes.single().engine.contains("EDC7"))
+        assertTrue(plans("МАЗ","6312",2016).all { "6312В9" in it.requirement })
+        assertTrue(plans("МАЗ","6312B",2016).isEmpty())
+        assertTrue("OM 457LA.V/4" in plans("КамАЗ","65806",2019).single().requirement)
+        assertTrue(plans("КамАЗ","65806",2022).isEmpty())
+        assertTrue(plans("КамАЗ","65805",2019).isEmpty())
+        assertTrue(plans("Sterling","AT9500",2006).single().requirement.contains("160-012"))
+        assertTrue(plans("Sterling","LT9500",2006).isEmpty())
+        assertTrue(plans("Kenworth","W900B",2013).isEmpty())
+        assertEquals(CdpJ1939Route.CAN_6_14_250,plans("Kenworth","W900L",2005).single().diagram?.route)
+    }
+
     @Test fun lookupDoesNotSelectAPlanOrCrossEditorialAliases() {
         val all=MiniEngineDiagram.index
         for((make,groups) in all)for(group in groups) {

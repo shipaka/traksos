@@ -27,6 +27,7 @@ internal object MiniEngineLookup {
     private val aliases=mapOf("Zil" to "ЗИЛ","Isuzu" to "Исузу","Foton" to "Фотон",
         "Mitsubishi Fuso" to "Фусо","JAC" to "Джак","КамАЗ" to "Kamaz",
         "ГАЗ" to "Gaz","Урал" to "Ural","МАЗ" to "Maz","FAW" to "ФАВ",
+        "Kenworth" to "Кенворт","Dongfeng" to "Донгфенг","Hyundai" to "Хендай","КрАЗ" to "Kraz",
         "Hino" to "Хино","SITRAK" to "Ситрак","HOWO" to "Хово","Shacman" to "Шакман")
     private val separator=Regex("""\s+""")
     private val notes by lazy {
@@ -298,6 +299,7 @@ internal object MiniEngineLookup {
             "Проверить полный индекс с заводской таблички. Для С5 выбор допустим только после совпадения полного исполнения в списке. Тягачи С9 проверяются отдельно.")
         record("МАЗ","6430","643028 · WP12.430E50 / 6430С9 · ЯМЗ-653 / 6430Е8 · OM457LA.V/4",
             "Короткое обозначение не задаёт двигатель. Сверьте полный индекс и фактическую колодку. Не назначать маршрут по началу индекса.")
+        MiniEngineApplications.append(::record)
         rows.mapValues { it.value.distinct() }
     }
 
@@ -337,6 +339,8 @@ internal object MiniEngineLookup {
     fun reference(raw:String):List<String> {
         val q=raw.trim().uppercase(Locale.ROOT).replace(separator," ")
         if(q.isEmpty())return emptyList()
+        val yamz=MiniYamzCodes.lookup(q)
+        if(yamz.isNotEmpty())return yamz
         val hardware=MiniEngineIdentity.exact(q)
         if(hardware.isNotEmpty())return hardware.map{it.label+" · "+it.note}+
             "Номер детали не задаёт способ подключения. Проверьте версию блока по табличке."

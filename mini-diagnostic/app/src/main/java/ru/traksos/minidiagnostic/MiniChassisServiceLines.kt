@@ -198,12 +198,52 @@ internal object MiniChassisServiceLines {
         canter("Canter 3C13|Canter 3S13",96)
         canter("Canter 3C15|Canter 3S15",110)
 
+        // E-CN.АБ58.01184.Р3. Production date and diagnostic socket must be
+        // checked independently. The suffix decides which engine to check.
+        fun dfa(models:String,variant:String,engine:String,tag:String) {
+            for(model in models.split('|')) {
+                val exact=if(model.last().isDigit())variant else model
+                cummins("Dongfeng",model,2023..2026,"DFA_"+tag,"ISF3.8"+engine,
+                    "DFA Евро-5, "+exact+" по ОТТС Е-CN.АБ58.01184.Р3 с 03.08.2023 по 15.02.2026. "+
+                    "Сверить точную дату выпуска, номер ECM и заводское подтверждение J1939-73. Не для ZD30, B4.5 или только WWH-OBD")
+            }
+        }
+        dfa("C80|C80N|C80S","C80S, C80N или C80L","s5154","80")
+        dfa("C100|C100T","C100T, C100S или C100M","s5154","100T")
+        dfa("C100|C100N","C100N или C100L","S5168","100N")
+        dfa("C120|C120S|C120T","C120T или C120S","s5154","120T")
+        dfa("C120|C120N|C120L","C120M, C120N или C120L","S5168","120N")
+
+        // Short menu labels. Require an exact full designation on the chassis
+        // plate. No fallback from a Latin letter to a Cyrillic service key.
+        for(base in listOf("5340","6312")){
+            row("МАЗ",base,2013..2026,"MAZ_SHORT_"+base,"МАЗ-"+base+"В9 · ЯМЗ-651 · EDC7",
+                "Только "+base+"В9 Евро-4 с ЯМЗ-651 и Bosch EDC7. Полный индекс обязателен. "+
+                "Исключить В7, С5, С9, K-линию и ISO. На разъёме ЭСУ двигателя подтвердите J1939-73 и скорость."+direct,onBoard)
+        }
+        // GB 17691-2018 permits several different services. Market, exact
+        // chassis and engine are filters, not proof of the selected service.
+        china("Dongfeng","Tianjin|DFH","DFH1180EX7","Tianjin KR · DFH1180EX7 · 4×2 · B6.2NS6B245")
+        china("Dongfeng","Tianlong","DFH4250D4","Tianlong KL · DFH4250D4 · 6×4 · DDi11E465-60")
+        china("HOWO","MAX","HOWO_MAX","MAX · ZZ4257V344KF1 · 6×4 · WP13.480E62")
+        china("HOWO","TX","HOWO_TX","TX · ZZ4257V324GF1 · 6×4 · WP10H400E62")
+        china("HOWO","Tongshuai","TONGSHUAI","Tongshuai · ZZ5047CCYG3315F142 · WP25Q160E62")
+        china("SITRAK","G series","G7S","G7S · ZZ4256W324HF1B · 6×4 · MC13H.54-61")
+        china("FAW","CA4180","CA4180_J6E","J6E · CA4180P66K24E6 · 4×2 · CA6DM3-56E6")
+        china("FAW","CA4250","CA4250_J6P","J6P · CA4250P66K24T1E6 · 6×4 · CA6DM2-46E66")
+        china("Shacman","L5000","L5000","L5000 · SX1189LA501F2 · 4×2 · WP4.6NQ220E61A")
+        china("Shacman","H6000|SX 425","H6000","H6000 · SX4259RD4Q1 · 6×4 · WP13H600E68")
+        china("Shacman","SX 331","SX331_X3000","X3000 · SX33195D406 · 8×4 · WP13.550E62")
+        china("Foton","Aumark S1","S1_156","S1 · BJ1088VEJEA-F3 · F2.8NS6B156")
+
         // Named North American configurations. The Deutsch shell alone is insufficient.
         fun black(make:String,models:String,years:IntRange,tag:String,equipment:String){
             row(make,models,years,"TYPE1_"+tag,"J1939 · "+equipment,
                 "США и Канада. Только "+equipment+" с подтверждённым J1939-73 250 кбит/с на основной чёрной Type I C/D. Не для зелёной Type II, 6 контактов и переходников J1708."+round,slow)
         }
         black("International","7400|7600",2005..2007,"INTL1650","S08315 · 1650 · выпуск 01.10.2005–28.02.2007")
+        black("Kenworth","W900B|W900L",2001..2012,"W900","W900 · штатная резьбовая колодка Deutsch 9")
+        black("Sterling","AT9500",2006..2006,"STERLING_160012","AT9500 · только опция 160-012 · исключить 160-010 с J1587/J1708")
         black("Kenworth","T300",2001..2007,"T300","T300 · основной порт")
         black("Kenworth","T600",2001..2007,"T600","T600 · основной порт")
         black("Mack","CH|CH613",2000..2003,"CH613","CH613 · E-Tech · V-MAC III")

@@ -10,11 +10,11 @@ class MiniEngineDiagramTest {
             ?.singleOrNull { it.group.title==model }?.plans?.get(year).orEmpty()
 
     @Test fun mergedMenuKeepsExactSingleStepsAndRechecksPermissions() {
-        assertEquals(29,index.size)
+        assertEquals(30,index.size)
         val all=index.values.flatten()
-        assertEquals(238,all.size)
-        assertEquals(1722,all.sumOf { it.plans.size })
-        assertEquals(3074,all.sumOf { it.plans.values.sumOf { list->list.size } })
+        assertEquals(269,all.size)
+        assertEquals(1908,all.sumOf { it.plans.size })
+        assertEquals(3432,all.sumOf { it.plans.values.sumOf { list->list.size } })
         for ((make,groups) in index) {
             assertEquals(groups.size,groups.distinctBy { it.group.id }.size)
             for (g in groups) for ((year,options) in g.plans) {
@@ -94,7 +94,7 @@ class MiniEngineDiagramTest {
         val rows=index.values.flatten().filter { g -> g.plans.values.flatten().any {
             it.diagram?.scope?.startsWith("CN6_")==true
         }}
-        assertEquals(24,rows.size)
+        assertEquals(38,rows.size)
         for(g in rows) for((year,options) in g.plans) {
             assertTrue(year in 2021..2026)
             assertEquals(listOf(250,500),options.map { requireNotNull(it.diagram).route.kbps })

@@ -19,9 +19,14 @@ internal fun MiniEngineLookupDialog(picker:DriverPickerState,master:Boolean,back
             OutlinedTextField(query,{picker.engineQuery=it.take(80)},modifier=Modifier.fillMaxWidth(),
                 singleLine=true,label={Text("Модель, двигатель, номер ЭБУ или код")})
             if(query.isBlank()) {
-                Text("Введите маркировку с таблички. Для Isuzu укажите двигатель перед кодом.")
+                Text("Введите маркировку с таблички. Для ЯМЗ и Isuzu сначала укажите двигатель.")
                 LazyColumn(Modifier.weight(1f)) {
-                    items(listOf("CM2220","ЯМЗ 536","4HK1 P0087","6HK1 Flash 38","0 281 020 190")){sample->
+                    item {
+                        Text("Коды по лампе ЯМЗ-5340 и 536",style=MaterialTheme.typography.titleMedium)
+                        Text(MiniYamzCodes.read,style=MaterialTheme.typography.bodySmall)
+                    }
+                    items(listOf("ЯМЗ 536 1-2-4","ЯМЗ 5340 Б2 SPN 168 FMI 4","ЯМЗ 536 KTS 543",
+                        "ЯМЗ 536 АСКАН 22","CM2220","ЯМЗ 536","4HK1 P0087","6HK1 Flash 38","0 281 020 190")){sample->
                         MiniGuidedChoiceRow(sample){picker.engineQuery=sample}
                     }
                 }
