@@ -103,6 +103,43 @@ internal object MiniRouteEvidence {
             it.family=="68" && it.sim=="1" && it.speed==500 && it.state=="full" &&
             it.id.startsWith("18DAF2") && it.id.length==8}.map{it.id.takeLast(2)}.toSet()
     }
+    // Passive companion to #2340. A 655 ACK alone carries no ECU address.
+    private class Tk4Trace {
+        private val prefix="655_6C_F1,unknown,,29,"
+        private val ready=Regex("[*]1 [0-9]{4}")
+        private val idle=Regex("[*]0 [0-9]{4}")
+        private val commands=listOf("*655_6C_F1","*605_k_2000_6C_29_F1_3F","*203",
+            "*608_6C_29_F1_19_D2_FF_00","*607","*203","*203")
+        private var index=0
+        private var waiting=false
+        private var empty=false
+        fun reset(){ index=0; waiting=false; empty=false }
+        fun tx(cmd:String):Boolean {
+            if(waiting || cmd!=commands[index]) reset()
+            waiting=cmd==commands[index]
+            return waiting
+        }
+        fun rx(value:String,emit:(String)->Unit){
+            if(!waiting)return
+            waiting=false
+            when(index){
+                0 -> if(value!="*1")return reset()
+                1 -> if(value=="*2000")emit(prefix+"TK4_SETUP,") else return reset()
+                2 -> if(!ready.matches(value))return reset()
+                3 -> when(value.removeSuffix(" ")){
+                    "*108 241 41 89 66 83 16 89 0 0 210" -> emit(prefix+"TK4_C0253,1")
+                    "*108 241 41 89 0 0 210" -> empty=true
+                    else -> return reset()
+                }
+                4 -> if(value!="*1")return reset()
+                5,6 -> if(idle.matches(value)){
+                    emit(prefix+if(empty)"TK4_EMPTY_CLOSED,0" else "TK4_CLOSED,")
+                    return reset()
+                }else if(index==6 || !ready.matches(value))return reset()
+            }
+            index++
+        }
+    }
     private val pilot=Regex("""\*65B_(6E|3B|BC)_(250|500)""")
     private val s6=Regex("""\*66A_1_250_18DA([0-9A-F]{2})FA_18DAFA\1_000_0""")
     private val k=Regex("""\*(644|64B)_07_8[017]_([0-9A-F]{2})_F2(_[0-9A-F]{2})+""")
@@ -120,10 +157,12 @@ internal object MiniRouteEvidence {
         var pending=""
         var reply=""
         var scania=false
+        val tk4=Tk4Trace()
         var canReady=false
         var opened=false
         for(line in lines){
             if(line.startsWith("START ") || line.contains(" END ")){
+                tk4.reset()
                 route="";pending="";reply="";opened=false;canReady=false
                 scania=line.startsWith("START ") && line.endsWith(" MODE=scaniaS6")
                 continue
@@ -134,6 +173,13 @@ internal object MiniRouteEvidence {
                 reply=""
                 pending=data.removeSuffix("\r")
                 if(!data.endsWith("\r") || '\r' in pending) pending=""
+                if(tk4.tx(pending)){
+                    route="TK4"
+                    opened=false
+                    canReady=false
+                    if(pending=="*655_6C_F1")emit("655_6C_F1,unknown,,,TX_ATTEMPT,")
+                    continue
+                }
                 if((pending.startsWith("*608_") || pending=="*203") && opened) continue
                 opened=false
                 val p=pilot.matchEntire(pending)
@@ -165,6 +211,8 @@ internal object MiniRouteEvidence {
                     pending=="*660_A8_8A_1E" -> "660_A8_8A_1E,unknown,,"
                     pending=="*660_9B_92_1E" -> "660_9B_92_1E,unknown,,"
                     pending=="*66F_80" -> "66F_80,unknown,,80"
+                    pending=="*667_0_500_7E2_5EA_7EA_7E2_01_3E_00_00_00_00_00_00_400_20#" -> "667_0,unknown,500,7E2_5EA_7EA"
+                    pending=="*619_07_80_C0_F1_01_3E" -> "619_07,unknown,,C0"
                     pending=="*619_07_80_28_F1_01_3E" -> "619_07,unknown,,28"
                     pending=="*61D_0A_80_0B_FF_01_3E" -> "61D_0A,unknown,,0B"
                     pending=="*652" -> "652,unknown,,"
@@ -183,6 +231,7 @@ internal object MiniRouteEvidence {
             pending=""
             if(!reply.endsWith("\r") || reply.count{it=='\r'}!=1)continue
             val rx=reply.dropLast(1)
+            if(route=="TK4"){tk4.rx(rx,emit);continue}
             when {
                 route.startsWith("668_1,") && cmd.startsWith("*668_") && rx.startsWith("*98 241 145 ") -> {
                     val bytes=decimalBytes(rx)?.drop(3) ?: continue
@@ -215,6 +264,7 @@ internal object MiniRouteEvidence {
                     if(bytes.size==3)emit(route+",UDS19_NRC_"+hexByte(bytes[2])+",")
                 }
                 rx=="*1" -> emit(route+",ADAPTER_1,")
+                rx=="*No respons" -> emit(route+",NO_RESPONSE,")
                 rx=="*Wrong cable!" -> emit(route+",CABLE_REJECTED,")
                 rx=="*!" -> emit(route+",ADAPTER_BANG,")
                 rx=="*255" -> emit(route+",NO_DATA_255,")

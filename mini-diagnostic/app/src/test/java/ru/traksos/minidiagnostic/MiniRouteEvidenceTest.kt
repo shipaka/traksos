@@ -71,6 +71,22 @@ class MiniRouteEvidenceTest {
         assertEquals("66F_80,unknown,,80,CABLE_REJECTED,",
             scan(tx("*66F_80"),line("RX","*Wrong "),rx("cable!")).last())
     }
+    @Test fun isuzu29RequiresOrderedSetupAndClose(){
+        val prefix=listOf(tx("*655_6C_F1"),rx("*1"),tx("*605_k_2000_6C_29_F1_3F"),
+            line("RX","*"),rx("2000"),tx("*203"),rx("*1 2400"),tx("*608_6C_29_F1_19_D2_FF_00"))
+        val code=rx("*108 241 41 89 66 83 16 89 0 0 210 ")
+        val empty=rx("*108 241 41 89 0 0 210 ")
+        val close=listOf(tx("*607"),rx("*1"),tx("*203"),rx("*1 2400"),tx("*203"),rx("*0 2400"))
+        fun rows(lines:List<String>)=scan(*lines.toTypedArray())
+        assertTrue(rows(prefix+code).last().endsWith("TK4_C0253,1"))
+        assertTrue(rows(prefix+empty+close).last().endsWith("TK4_EMPTY_CLOSED,0"))
+        assertFalse(rows(prefix+empty+close.dropLast(1)).any{"EMPTY" in it})
+        for(i in prefix.indices)assertFalse(rows(prefix.filterIndexed{j,_->i!=j}+code).any{"C0253" in it})
+        assertFalse(rows(prefix+start+code).any{"C0253" in it})
+        assertEquals("619_07,unknown,,C0,NO_RESPONSE,",scan(tx("*619_07_80_C0_F1_01_3E"),rx("*No respons")).last())
+        assertTrue(scan(tx("*667_0_500_7E2_5EA_7EA_7E2_01_3E_00_00_00_00_00_00_400_20#"),rx("*255"))
+            .last().endsWith("7E2_5EA_7EA,NO_DATA_255,"))
+    }
     @Test fun pilotAndFragmentedObd(){
         val rows=scan(tx("*65B_BC_500"),rx("*!"),tx("*652_9_8"),line("RX","*ISO 15765-4 "),rx("(CAN 29-250)"))
         assertEquals("65B_BC,11/12,500,,ADAPTER_BANG,",rows[1])

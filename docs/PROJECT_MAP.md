@@ -265,3 +265,5 @@ Mini #447 · MiniSupportJournal → adapter-routes.csv. MiniRouteEvidenceTest п
 Mini #447 · MiniRouteEvidence.scan → adapter-routes.csv. При прямом 62 F1 91 учитывается только длина данных. После зафиксированного 19 02 FF ответ 59 02 разбирается по маске и записям DTC/status, 7F 19 отдельно. [ISO 14229-1, пример ответа](https://raw.githubusercontent.com/Microrain-zh/uds_protocol/master/ISO_14229-1_2013.en.PDF.pdf#page=226). MiniRouteEvidenceTest. Только анализ журнала, без разрешения передачи.
 
 Mini #447 · MiniRouteEvidenceTest.exactSerialAndCanOpeningsOnly. Сопоставление полных открытий WABCO 66B через Trailer66B и Isuzu 667. Для 660 и 66F_80 выводится попытка, при Wrong cable отдельно CABLE_REJECTED. Выбор линии по этим данным не выполняется.
+
+Mini #447 · MiniSupportJournal → adapter-routes.csv. Для Isuzu 655/605 адрес 29 привязан после настройки, C0253 сохраняется даже при обрыве, пустой ответ требует 607 и возврата в готовность. Отдельно учитываются попытки 619 C0 и 667 7E2/5EA/7EA без ответа. MiniRouteEvidenceTest.isuzu29RequiresOrderedSetupAndClose. Экспорт не выполняет передачу. Драйвер TK4-24 в #2340.
