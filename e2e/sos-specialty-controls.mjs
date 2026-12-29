@@ -25,7 +25,7 @@ const user={id:'synthetic-customer',roles:['client'],name:'Учебный кли
 
 let browser;
 try {
-  for (const [width,height] of [[320,568],[568,320],[1440,900]]) {
+  for (const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]) {
     browser = await chromium.launch({
       ...(process.env.CHROMIUM_EXECUTABLE ? {executablePath:process.env.CHROMIUM_EXECUTABLE} : {}),
       ...(process.env.CHROMIUM_ARGS_JSON ? {args:JSON.parse(process.env.CHROMIUM_ARGS_JSON)} : {}),
@@ -38,7 +38,10 @@ try {
         localStorage.setItem('traksos.cookie','1');
       });
       const page=await context.newPage();
-      const writes=[],estimates=[];
+      const writes=[],estimates=[],nearbyReads=[];
+      let releaseFirstNearby,releaseRetryNearby;
+      const firstNearby=new Promise(resolve=>{releaseFirstNearby=resolve;});
+      const retryNearby=new Promise(resolve=>{releaseRetryNearby=resolve;});
       let releaseNewEstimate;
       const newEstimate=new Promise(resolve=>{releaseNewEstimate=resolve;});
       await page.route('**/*',async r=>{
@@ -57,7 +60,13 @@ try {
             return json({callOut:prices.tiers[body.tier].callOut,hour:200000,zoneName:'Учебная зона'});
           }
           case '/api/me/mini-trailers':return json({items:[]});
-          case '/api/masters-nearby':return json({scope:'network',items:[],online:0,free:0,match:0});
+          case '/api/masters-nearby':{
+            assert.equal(request.method(),'GET');
+            nearbyReads.push(url.search);
+            if(nearbyReads.length===1){await firstNearby;return json({message:'Учебный сбой'},503);}
+            if(nearbyReads.length===2){await retryNearby;return json({scope:'network',items:[{name:'Учебный мастер А',tier:'pro'},{name:'Учебный мастер Б',tier:'eco'}],online:6,free:4,match:2});}
+            return json({scope:'network',items:[],online:0,free:0,match:0});
+          }
         }
         if(request.method()!=='GET'){writes.push(url.pathname);return json({},503);}
         return json([]);
@@ -72,6 +81,19 @@ try {
       await page.goto(base+'/#/sos');
       await page.getByRole('button',{name:/Выездной мастер/}).click();
       await page.getByRole('link',{name:/Пневматика и тормоза/}).click();
+      const nearby=page.getByRole('region',{name:'Подбор мастеров',exact:true});
+      await nearby.getByRole('status').filter({hasText:'Проверяем доступность мастеров'}).waitFor();
+      releaseFirstNearby();
+      await nearby.getByRole('alert').filter({hasText:'Не удалось проверить доступность мастеров'}).waitFor();
+      assert.equal(nearbyReads.length,1);
+      assert.equal(await nearby.getByText('свободны',{exact:true}).count(),0);
+      await nearby.getByRole('button',{name:'Повторить поиск мастеров'}).press('Enter');
+      await nearby.getByRole('status').filter({hasText:'Проверяем доступность мастеров'}).waitFor();
+      releaseRetryNearby();
+      await nearby.getByText('Исполнители в сети TrakSOS',{exact:true}).waitFor();
+      assert.deepEqual(nearbyReads,[nearbyReads[0],nearbyReads[0]]);
+      assert.match(await nearby.locator('.grid3').innerText(),/6\s*на линии\s*4\s*свободны\s*2\s*подходят вам/);
+      assert.deepEqual(writes,[]);
       await task.fill('Прицеп не растормаживается, иногда гаснет панель');
       await address.fill('Санкт-Петербург, учебная стоянка');
       await region.click();
