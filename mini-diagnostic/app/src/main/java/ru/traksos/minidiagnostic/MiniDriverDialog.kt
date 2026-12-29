@@ -185,7 +185,7 @@ private fun MiniDriverPicker(search:MiniDriverSearch){
                         MiniGuidedChoiceRow(y.toString()){selectYear(series,y)}
                     }
                     else->items(series.plans[year].orEmpty()){plan->
-                        MiniGuidedChoiceRow(plan.modelLabel){search.select(plan)}
+                        MiniGuidedChoiceRow(plan.choiceLabel){search.select(plan)}
                     }
                 }
             }
@@ -296,7 +296,8 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                 }
                 Row(verticalAlignment=Alignment.CenterVertically){
                     Checkbox(confirmed,{confirmed=it},enabled=available && cableReady)
-                    Text(if(directObd)
+                    Text(if(plan.chosenLine!=null)"По схеме проверил диагностическую сеть, скорость, питание и кабель для выбранной линии"
+                        else if(directObd)
                         "По схеме проверил OBD CAN на 6/14, питание и прямой кабель. Разрешаю автопоиск."
                         else "Проверил исполнение, разъём, питание и кабель по схеме")
                 }
