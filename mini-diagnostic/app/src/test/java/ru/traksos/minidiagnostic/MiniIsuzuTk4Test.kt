@@ -86,6 +86,22 @@ class MiniIsuzuTk4Test {
         assertFalse("*608" in report || found in report || "OBD" in report)
     }
 
+    @Test fun exactWireRepliesAfterSppConsumesOnlyCarriageReturn() {
+        // Frames 25264, 30202 and 33656, with the original space before CR.
+        val first = "*108 241 41 89 66 83 16 89 0 0 210 \r".dropLast(1)
+        val after = "*108 241 41 89 0 0 210 \r".dropLast(1)
+        assertEquals("C0253", replay(first).blocks.single().codes.single())
+        val clear = replay(after).blocks.single()
+        assertTrue(clear.complete && clear.codes.isEmpty())
+        val other = replay(first.replace("66 83", "66 84")).blocks.single()
+        assertFalse(other.complete)
+        assertEquals("C0254", other.codes.single())
+        for (invalid in listOf(first + " ", after + " ", " " + after, after.replace("41 ", "41  "),
+            first + "\r", empty + "\t", first + "0", after + "*1")) {
+            assertTrue(replay(invalid).blocks.isEmpty())
+        }
+    }
+
     @Test fun recordedEmptyAndNegativeCases() {
         val result = replay(empty)
         assertEquals(expected, sent)

@@ -30,7 +30,10 @@ internal object MiniIsuzuTk4 {
 
     // Whole decimal lines as returned by CDP+. No counter, DTC status mask or
     // repeated-record rule is derived from one positive sample.
-    fun decode(line: String): List<String>? = when (line) {
+    // The USB reader observed one space before CR in each *608 response.
+    // SPP removes the CR only. Do not normalize other whitespace or fields.
+    private fun payload(line: String) = line.removeSuffix(" ")
+    fun decode(line: String): List<String>? = when (payload(line)) {
         "*108 241 41 89 66 83 16 89 0 0 210" -> listOf("C0253")
         "*108 241 41 89 0 0 210" -> emptyList()
         else -> null
@@ -41,7 +44,7 @@ internal object MiniIsuzuTk4 {
     private val one = Regex("""\*108 241 41 89 ([0-9]{1,3}) ([0-9]{1,3}) 16 89 0 0 210""")
     private val chassis = Regex("C[0-3][0-9A-F]{3}")
     private fun candidate(line: String): String? {
-        val fields = one.matchEntire(line)?.groupValues ?: return null
+        val fields = one.matchEntire(payload(line))?.groupValues ?: return null
         val hi = fields[1].toInt()
         val lo = fields[2].toInt()
         if (hi !in 0x40..0x7f || lo !in 0..255 || hi.toString() != fields[1] || lo.toString() != fields[2]) return null
