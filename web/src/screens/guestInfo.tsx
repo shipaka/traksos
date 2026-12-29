@@ -94,6 +94,13 @@ export function GuestAuthSupport() {
   const retryFocus=useRef(false), statusRef=useRef<HTMLSpanElement>(null);
   const [result,setResult]=useState<{status:'loading'|'ready'|'error';phone?:string;email?:string}>({status:'loading'});
   useEffect(()=>{
+    // A later focus move cancels the retry's pending focus handoff, even
+    // if that other control has lost focus again by the time the GET settles.
+    const cancel=()=>{retryFocus.current=false;};
+    document.addEventListener('focusin',cancel);
+    return ()=>document.removeEventListener('focusin',cancel);
+  },[]);
+  useEffect(()=>{
     if(open&&retryFocus.current&&result.status!=='loading'){
       retryFocus.current=false;
       if(document.activeElement===document.body)statusRef.current?.focus();
