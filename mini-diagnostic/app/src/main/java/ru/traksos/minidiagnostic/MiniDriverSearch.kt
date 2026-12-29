@@ -94,12 +94,14 @@ internal class MiniDriverSearch {
                 is MiniDriverStep.Engine->step.profile.events()
                 is MiniDriverStep.Field->CdpFieldRead.events(step.profile)
                 is MiniDriverStep.Network->MiniFieldNetwork.events(plan,step)
+                MiniDriverStep.IsuzuTk4->MiniIsuzuTk4.events(plan)
                 MiniDriverStep.Scania->requireNotNull(vehicle).scaniaJournalEvents(null)
                 is MiniDriverStep.Trailer->listOf(if(step.wabco)"WABCO_ISO7638_CONFIRMED" else "KNORR_ISO7638_CONFIRMED")
             }
             probe.start(device,scania=step==MiniDriverStep.Scania,
                 trailerRead=trailer!=null,wabco=trailer?.wabco==true,
                 mp3=(step as? MiniDriverStep.Address)?.operation(),
+                tk4Plan=plan.takeIf{step==MiniDriverStep.IsuzuTk4},
                 btBench=field,obd=obd,j1939Pilot=net!=null,pilotRoutes=routes.toSet(),
                 includeStored=net!=null,includeParameters=net!=null,extra=net?.let{ExtraSnapshot.IDENTITY},
                 vehicleSelection=visit?.journalLabel(plan.title) ?: vehicle?.label ?: plan.title,

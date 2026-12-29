@@ -38,6 +38,8 @@ internal enum class MiniFieldKind(val make:String,val model:String,private val a
         when(this){
             ELF -> {
                 exact("N series",2011,"2011 · 4HK1TS")
+                if(groups.any { "N series" in it.group.exactModels })
+                    result.add(MiniIsuzuTk4.option to MiniDriverPlan.tk4())
                 if(groups.any{g->g.plans[2021].orEmpty().any{it.truck?.model=="N series" && it.primary.singleOrNull() is MiniDriverStep.Network}})
                     exact("N series",2021,"2021 · NQR / NRR бензин PSI · США / Канада")
                 else exact("NQR",2021,"2021 · NQR бензин PSI · США / Канада")
@@ -71,6 +73,7 @@ internal class MiniFieldVisit private constructor(val group:String) {
     companion object {
         fun start(plan:MiniDriverPlan):MiniFieldVisit? {
             require(plan.current())
+            if(plan.isTk4)return MiniFieldVisit(MiniIsuzuTk4.id)
             MiniFieldNetwork.from(plan)?.let{return MiniFieldVisit(it.name)}
             plan.fieldKind?.let{return MiniFieldVisit(it.name)}
             val truck=plan.truck ?: return null
@@ -85,7 +88,7 @@ internal class MiniFieldVisit private constructor(val group:String) {
         private val end=Regex("""[0-9]+ END ([A-Z0-9_]{1,64}) .*\| SELECTED VISIT_(V[A-F0-9]{8})_([A-Z0-9_]{1,32}) · .+""")
         private val tag=Regex("""[0-9]+ EVENT ([A-Z0-9_]{1,64})""")
         private val networkGroups=MiniFieldNetwork.entries.map{it.name}.toSet()
-        private val groups=MiniFieldKind.entries.map{it.name}.toSet()+networkGroups+setOf("ISUZU_N_2011","ISUZU_F_2016")
+        private val groups=MiniFieldKind.entries.map{it.name}.toSet()+networkGroups+setOf("ISUZU_N_2011","ISUZU_F_2016",MiniIsuzuTk4.id)
         /** Bounded index only. Missing data stays blank. Never copy free text, TX or RX. */
         fun row(lines:List<String>):String? {
             val mode=start.matchEntire(lines.firstOrNull() ?: return null)?.groupValues?.get(1) ?: return null
@@ -93,8 +96,22 @@ internal class MiniFieldVisit private constructor(val group:String) {
             if(result[3] !in groups || lines.drop(1).any{it.startsWith("START ")})return null
             if((mode=="j1939pilot")!=(result[3] in networkGroups))return null
             if(result[3]=="ISUZU_F_B67" && lines.count{tag.matchEntire(it)?.groupValues?.get(1)=="ISUZU_B67_HDOBD_TYPE_II_CONFIRMED"}!=1)return null
-            if(mode=="fieldRead" && result[3] !in setOf("ISUZU_N_2011","ISUZU_F_2016"))return null
+            if(mode=="fieldRead" && result[3] !in setOf("ISUZU_N_2011","ISUZU_F_2016",MiniIsuzuTk4.id))return null
             val tags=lines.mapNotNull{tag.matchEntire(it)?.groupValues?.get(1)}
+            if(result[3]==MiniIsuzuTk4.id){
+                if(mode!="fieldRead" || tags.count{it==MiniIsuzuTk4.confirmed}!=1 ||
+                    tags.count{it=="FIELD_PROFILE_"+MiniIsuzuTk4.id}!=1)return null
+                val reply=tags.filter{it in setOf("TK4_C0253_REPLY","TK4_EMPTY_REPLY","TK4_UNKNOWN_REPLY")}.singleOrNull()
+                val ok=result[1]=="SPP_CONNECTED" && tags.count{it=="TK4_CLOSED"}==1 &&
+                    "TK4_CLOSE_FAILED" !in tags && tags.count{it=="TK4_LIST_REQUEST"}==1
+                val state=when{
+                    !ok -> "INCOMPLETE"
+                    reply=="TK4_C0253_REPLY" -> "C0253"
+                    reply=="TK4_EMPTY_REPLY" -> "EMPTY"
+                    else -> "UNKNOWN"
+                }
+                return listOf(result[2],result[3],mode,result[1],"","","","","","","",state).joinToString(",")
+            }
             fun read(prefix:String,pattern:String)=tags.filter{it.startsWith(prefix)}
                 .singleOrNull()?.removePrefix(prefix)?.takeIf{it.matches(Regex(pattern))}.orEmpty()
             val channel=read("OBD614_CAN_","(11|29)_(250|500)").replace('_','-')

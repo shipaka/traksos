@@ -2,6 +2,7 @@ package ru.traksos.minidiagnostic
 
 /** A displayed series is never a transport key. Resolve only exact, existing profiles. */
 internal sealed class MiniDriverStep(val title:String){
+    object IsuzuTk4:MiniDriverStep(MiniIsuzuTk4.title)
     object Scania:MiniDriverStep("Электронные блоки")
     data class Address(val profile:AddressedFaultProfile):MiniDriverStep(
         profile.screenName) {
@@ -22,7 +23,8 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
     val primary:List<MiniDriverStep>,val extra:List<MiniDriverStep>,
     val requirement:String,val additionalCheck:String,val fieldKind:MiniFieldKind?=null,
     val chosenLine:CdpJ1939Route?=null){
-    val modelLabel get()=when(truck?.let{MiniIsuzuField.fieldProfile(it)}){
+    val isTk4 get()=primary.singleOrNull()==MiniDriverStep.IsuzuTk4
+    val modelLabel get()=if(isTk4)"ELF · ABS TK4-24" else when(truck?.let{MiniIsuzuField.fieldProfile(it)}){
         CdpBtBenchProfile.ISUZU_F_ENGINE -> "Forward · 4HK1"
         CdpBtBenchProfile.ISUZU_N_ENGINE -> "ELF · 4HK1TS"
         else -> if(truck?.let{MiniAdditionalJ1939.isuzu(it)}==true && primary.singleOrNull() is MiniDriverStep.Network)
@@ -54,6 +56,7 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
         extra.singleOrNull() is MiniDriverStep.Network && chosenLine==null
     fun steps(confirmed:Boolean)=if(confirmed)primary+extra else primary
     fun current():Boolean = when {
+        isTk4 -> this==tk4()
         chosenLine!=null -> truck!=null && this in lineChoices(truck)
         truck!=null -> forTruck(truck)==this
         isFNetwork -> isuzuFNetwork()==this
@@ -61,6 +64,12 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
         else -> (primary.singleOrNull() as? MiniDriverStep.Trailer)?.let{trailer(it.wabco)==this}==true
     }
     companion object {
+        // This is a separate, explicitly chosen ABS profile. No engine, ESC or network fallback.
+        fun tk4():MiniDriverPlan {
+            val isuzu=MiniTruckPicker.candidates.single{it.maker=="Isuzu"}
+            val truck=requireNotNull(MiniSelectedRead.truck(VehicleKind.TRUCK,isuzu,"N series",2016,TruckSystem.BRAKES))
+            return MiniDriverPlan(truck,listOf(MiniDriverStep.IsuzuTk4),emptyList(),MiniIsuzuTk4.check,"")
+        }
         fun isuzuFNetwork()=MiniDriverPlan(null,listOf(MiniFieldNetwork.fStep),emptyList(),
             MiniFieldNetwork.fOffer.note,"",MiniFieldKind.FORWARD)
         fun field(model:MiniFieldKind)=MiniDriverPlan(null,listOf(MiniDriverStep.Engine(MiniObdVehicle.FIELD_AUTO)),
