@@ -76,6 +76,36 @@ async function verifyMobileBrowserHome(page,suffix,width,mobile){
   const launcher=page.getByRole('button',{name:'Открыть TrakBot'});await launcher.click();await page.getByRole('dialog',{name:'TrakBot — личный помощник'}).waitFor();await page.getByRole('button',{name:'Закрыть TrakBot'}).last().click();
 }
 
+// Keep the focus-visible keyboard submenu open despite unrelated pointer
+// movement; pointer-only visitors retain the existing hover dismissal.
+async function verifyGuestDesktopMenuFocus(page,suffix){
+  const menu=await page.locator('.owner20-topnav').isVisible()
+    ? page.locator('.owner20-topnav details').first()
+    : page.locator('.owner20-compact-menu');
+  for(const disclosure of [menu,page.locator('.owner20-region')]){
+    const summary=disclosure.locator('summary');
+    const first=disclosure.locator('a').first();
+    await summary.hover();
+    await summary.focus();
+    await summary.press('Enter');
+    await first.waitFor();
+    await page.keyboard.press('Tab');
+    check(await first.evaluate(el=>document.activeElement===el&&el.matches(':focus-visible')),
+      suffix+': keyboard did not reach the first menu option');
+    await page.mouse.move(2,2);
+    check(await disclosure.evaluate(el=>el.open),suffix+': pointer leave hid keyboard-open menu');
+    check(await first.evaluate(el=>document.activeElement===el),suffix+': pointer leave lost keyboard focus');
+    await page.keyboard.press('Escape');
+    check(await disclosure.evaluate(el=>!el.open),suffix+': Escape did not dismiss menu');
+    check(await summary.evaluate(el=>document.activeElement===el),suffix+': Escape did not restore summary');
+    await summary.click();
+    await first.waitFor();
+    await page.mouse.move(2,2);
+    check(await disclosure.evaluate(el=>!el.open),suffix+': mouse-only leave no longer closes menu');
+  }
+  console.log('PASS guest desktop keyboard menus keep keyboard focus on pointer leave',suffix);
+}
+
 async function run(width, height, mobile, nativePreview = false) {
   const context = await browser.newContext({
     viewport: { width, height }, deviceScaleFactor: 1, isMobile: mobile,
@@ -101,6 +131,7 @@ async function run(width, height, mobile, nativePreview = false) {
       check(await page.locator('.owner20-bottom>.owner20-bottom-card').count()===4,suffix+': Nov20 PC lower cards missing');
       await verifyPage(page,suffix+':new-desktop-home');
       await page.screenshot({path:OUT+'/home-'+suffix+'.png',fullPage:true});
+      await verifyGuestDesktopMenuFocus(page,suffix);
       await page.goto(BASE+'/#/register');
       await page.getByRole('heading',{name:'Регистрация в TrakSOS'}).waitFor();
       await verifyPage(page,suffix+':register');
