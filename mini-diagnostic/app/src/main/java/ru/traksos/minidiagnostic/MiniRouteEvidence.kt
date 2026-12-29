@@ -6,6 +6,9 @@ internal object MiniConnectionSourceNote {
     fun note(plan:MiniDriverPlan):String? {
         val v=plan.truck ?: return null
         val engine=plan.primary.singleOrNull() as? MiniDriverStep.Engine
+        if(engine!=null) MiniObdApplications.find(v)?.sourcePage?.let { page ->
+            return "OBD2 Protocols List, с. $page. CAN ${engine.profile.expected} (биты идентификатора и кбит/с). Только общая диагностика двигателя. Сверьте 6/14 по схеме машины и прямой кабель. Ответ блока на машине не проверен.\nhttps://www.obdadvisor.com/wp-content/uploads/2022/07/OBD2-Protocols-List-Suggested-By-Manufacturers.pdf#page=$page"
+        }
         if(engine!=null && (engine.profile==MiniObdVehicle.DAILY_HPI_07 || engine.profile==MiniObdVehicle.DAILY_12)){
             val mode=if(engine.profile==MiniObdVehicle.DAILY_HPI_07)"2.3 HPi 116 л.с., 2007 · CAN 29 бит, скорость не указана."
                 else "110 л.с., 2012 · CAN 29 бит, 250 кбит/с."

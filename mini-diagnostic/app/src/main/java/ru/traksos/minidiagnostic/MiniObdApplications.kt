@@ -8,14 +8,14 @@ package ru.traksos.minidiagnostic
  */
 internal object MiniObdApplications {
     data class Application(val make:String,val model:String,val year:Int,
-        val profile:MiniObdVehicle,val equipment:String)
+        val profile:MiniObdVehicle,val equipment:String,val sourcePage:Int?=null)
 
     val applications=buildList {
         fun addYears(make:String,models:List<String>,years:IntRange,profile:MiniObdVehicle,detail:String){
             for(model in models)for(year in years)add(Application(make,model,year,profile,detail))
         }
-        fun commercial(make:String,model:String,year:Int,profile:MiniObdVehicle,engine:String){
-            add(Application(make,model,year,profile,"Грузовое исполнение, дизель · "+engine+"."))
+        fun commercial(make:String,model:String,year:Int,profile:MiniObdVehicle,engine:String,page:Int?=null){
+            add(Application(make,model,year,profile,"Грузовое исполнение, дизель · "+engine+".",page))
         }
         // Volvo NA section 3 VECU5. VNM, electric, Cummins, nine-pin,
         // new architecture and connector-specific catalogue keys are not aliases.
@@ -27,6 +27,25 @@ internal object MiniObdApplications {
         addYears("Mack",listOf("Anthem"),2018..2020,MiniObdVehicle.MACK_V4,mack)
 
         // Only the recorded year / engine combinations in the compatibility tables.
+        commercial("Mercedes-Benz","Vito",2010,MiniObdVehicle.VITO,"2.2 CDI 95 л.с.",112)
+        commercial("Mercedes-Benz","Vito",2012,MiniObdVehicle.VITO,"2.1 95 л.с.",112)
+        commercial("Volkswagen","Caddy",2004,MiniObdVehicle.CADDY,"2.0 SDI 70 л.с.",207)
+        commercial("Volkswagen","Caddy",2006,MiniObdVehicle.CADDY,"1.9 TDI 105 л.с.",207)
+        commercial("Volkswagen","Caddy",2012,MiniObdVehicle.CADDY,"2.0 TDI 110 л.с.",207)
+        commercial("Volkswagen","Amarok",2010,MiniObdVehicle.AMAROK,"2.0 TDI 163 л.с.",206)
+        commercial("Ford","Ranger",2009,MiniObdVehicle.RANGER,"2.5 TDCi 143 л.с.",76)
+        commercial("Nissan","Navara",2011,MiniObdVehicle.NAVARA,"2.5 190 л.с.",120)
+        commercial("Nissan","NV200",2010,MiniObdVehicle.NV200,"1.5 dCi 75 л.с.",120)
+        commercial("Isuzu","D-Max",2007,MiniObdVehicle.D_MAX,"2.5 TD 136 л.с.",86)
+        commercial("Isuzu","D-Max",2008,MiniObdVehicle.D_MAX,"2.5 TD 136 л.с.",86)
+        commercial("Isuzu","KB250",2011,MiniObdVehicle.KB250,"2.5 112 л.с.",86)
+        commercial("Isuzu","N-Series",2008,MiniObdVehicle.N_SERIES,"3.0 TD 150 л.с.",86)
+        commercial("Citroën","Jumpy",2012,MiniObdVehicle.JUMPY,"1.6 HDi 90 л.с.",44)
+        commercial("Citroën","Nemo",2008,MiniObdVehicle.NEMO,"1.4 HDi 70 л.с.",44)
+        commercial("Citroën","Nemo",2009,MiniObdVehicle.NEMO,"1.4 HDi 70 л.с.",44)
+        commercial("Citroën","Nemo",2010,MiniObdVehicle.NEMO,"1.4 HDi 70 л.с.",44)
+        commercial("Peugeot","Partner",2009,MiniObdVehicle.PARTNER,"1.6 HDi 110 л.с.",153)
+        commercial("Peugeot","Partner",2011,MiniObdVehicle.PARTNER,"1.6 HDi 75 л.с.",153)
         // OBD2 Protocols List, p.86. Only the identifier width is specified.
         commercial("IVECO","Daily 2.3 HPi 116",2007,MiniObdVehicle.DAILY_HPI_07,"2.3 HPi 116 л.с., 2007. Подтвердите EOBD CAN 6/14. Только 29 бит, скорость определяет адаптер")
         commercial("IVECO","Daily",2012,MiniObdVehicle.DAILY_12,"110 л.с., европейская версия")

@@ -249,3 +249,5 @@ MiniDriverDialog → MiniConnectionSourceNote.note. Раскрываемые с�
 
 ### Mini #447 · европейские подключения
 [IVECO Daily, таблица с. 86](https://www.obdadvisor.com/wp-content/uploads/2022/07/OBD2-Protocols-List-Suggested-By-Manufacturers.pdf#page=86) — отдельная строка 2.3 HPi 116, 2007. Разрешён только обнаруженный режим CAN 29 бит после подтверждения EOBD и прямого кабеля. Скорость не указана. Проверки MiniObdApplicationsTest и MiniObdCanTest. MiniConnectionSourceNote разделяет данные по X200 MAN, специальному кабелю Scania J1939 и фирменному чтению.
+
+Mini #447 / #2313 — 19 дизельных применений в MiniObdApplications. [OBD2 Protocols List](https://www.obdadvisor.com/wp-content/uploads/2022/07/OBD2-Protocols-List-Suggested-By-Manufacturers.pdf) с. 44 Jumpy и Nemo, 76 Ranger, 86 Isuzu D-Max/KB250/N-Series, 112 Vito, 120 Navara/NV200, 153 Partner, 206–207 Amarok/Caddy. Только перечисленные годы и моторы. Nemo 29 бит, остальные 11 бит, 500 кбит/с. Таблица не подтверждает распиновку, адреса OEM или ответ CDP. Проверки MiniObdCanTest и MiniObdApplicationsTest.

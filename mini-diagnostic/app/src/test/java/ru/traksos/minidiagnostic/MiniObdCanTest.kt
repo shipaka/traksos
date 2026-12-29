@@ -78,6 +78,18 @@ class MiniObdCanTest {
 
     @Test fun applicationsReuseOnlyTheConfirmedReadCommands(){
         val rates=mapOf(
+            MiniObdVehicle.VITO to setOf("11-500"),
+            MiniObdVehicle.CADDY to setOf("11-500"),
+            MiniObdVehicle.AMAROK to setOf("11-500"),
+            MiniObdVehicle.RANGER to setOf("11-500"),
+            MiniObdVehicle.NAVARA to setOf("11-500"),
+            MiniObdVehicle.NV200 to setOf("11-500"),
+            MiniObdVehicle.D_MAX to setOf("11-500"),
+            MiniObdVehicle.KB250 to setOf("11-500"),
+            MiniObdVehicle.N_SERIES to setOf("11-500"),
+            MiniObdVehicle.JUMPY to setOf("11-500"),
+            MiniObdVehicle.NEMO to setOf("29-500"),
+            MiniObdVehicle.PARTNER to setOf("11-500"),
             MiniObdVehicle.DAILY_HPI_07 to setOf("29-250","29-500"),
             MiniObdVehicle.DAILY_12 to setOf("29-250"),
             MiniObdVehicle.JUMPER_13 to setOf("29-500"),

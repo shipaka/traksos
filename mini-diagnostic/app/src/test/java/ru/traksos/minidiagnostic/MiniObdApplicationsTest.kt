@@ -10,8 +10,8 @@ class MiniObdApplicationsTest {
     @Test fun everyBindingAppearsInTheDriverFlowWithItsExactEngineAndYear(){
         val apps=MiniObdApplications.applications
         val index=miniDriverIndex.entries.associate{it.key.maker to it.value}
-        assertEquals(68,apps.size)
-        assertEquals(17,apps.map{it.make to it.model}.distinct().size)
+        assertEquals(87,apps.size)
+        assertEquals(29,apps.map{it.make to it.model}.distinct().size)
         for(a in apps){
             val v=truck(a.make,a.model,a.year)
             assertEquals(a,MiniObdApplications.find(v))
@@ -21,6 +21,9 @@ class MiniObdApplicationsTest {
                 .flatMap{it.plans[a.year].orEmpty()}.filter{it.truck==v}
             assertEquals(v.label,1,plans.size)
             val plan=plans.single()
+            a.sourcePage?.let { page ->
+                assertTrue(v.label,MiniConnectionSourceNote.note(plan)?.endsWith("#page=$page")==true)
+            }
             assertTrue(plan.current())
             assertEquals(v.label,listOf(MiniDriverStep.Engine(a.profile)),plan.steps(false))
             assertTrue(v.label,a.equipment in plan.requirement)
@@ -35,6 +38,9 @@ class MiniObdApplicationsTest {
 
     @Test fun exactLabelAndYearOnly(){
         for((m,f,y) in listOf(
+                Triple("Mercedes-Benz","Vito",2007),Triple("Volkswagen","Caddy",2009),
+                Triple("Nissan","Navara",2007),Triple("Isuzu","D-Max",2004),
+                Triple("Peugeot","Partner",2010),Triple("Citroën","Jumpy",2005),
                 Triple("ГАЗ","ГАЗель NEXT",2017),Triple("Урал","4320",2017),
                 Triple("Scania","G",2011),Triple("Volvo","FH4",2019),
                 Triple("Volvo","VNR Electric",2023),Triple("Volvo","VNM",2023),
