@@ -5,7 +5,7 @@ import {actrosScaFrontReference} from './actrosScaFrontSketch.tsx';
 import {actrosCgwRelated,isActrosCgwNetworkSketch} from './actrosCgwNetworkSketch.tsx';
 import {actrosClcsValveTargets,actrosClcsValveCodes} from './actrosClcsValveReferences.ts';
 import {actrosTcmNodeKey} from './actrosTcmDtcSketch.tsx';
-import {useEffect,useId,useRef,useState,type MouseEventHandler} from 'react';
+import {useEffect,useId,useLayoutEffect,useRef,useState,type MouseEventHandler} from 'react';
 import {ApiError,get} from '../api.ts';
 import {useMe} from '../ui.tsx';
 import {usePrivateRead} from './privateRead20261124.ts';
@@ -63,7 +63,9 @@ export function TechMaterialVersion({id,version,audience,embedded=false,section=
     if(document.activeElement===document.body)title.current?.focus({preventScroll:true});
   },[resource.data]);
   const d=resource.data?.item;
-  useEffect(()=>{
+  // Register the exact successful view in the same commit as the heading,
+  // before a fast Back can unmount it. The session/audience checks are unchanged.
+  useLayoutEffect(()=>{
     if(me?.id&&d)openedTechBaseReference(audience,recentKey,d);
   },[me?.id,d,audience,recentKey]);
   const Container=embedded?'div':'main';
