@@ -1618,6 +1618,10 @@ function PerformerOrderPages({userId}:{userId:string}) {
         <input inputMode="numeric" value={input} onChange={e=>setInput(e.target.value)} placeholder="Номер заявки" maxLength={10} aria-invalid={!valid}/>
       </label>
       {!valid&&<span className="err">Введите корректный номер заявки.</span>}
+      <div className="note stack" role="status" style={{gap:2}}>
+        <span>{query?'Применённый поиск: №'+query:'Применённый поиск: все номера'}</span>
+        {input.trim()!==query&&<span>Поиск изменён. Нажмите «Найти», чтобы обновить список.</span>}
+      </div>
       <div className="row" style={{flexWrap:'wrap'}}>
         <button type="submit" className="btn small" disabled={!valid}>Найти</button>
         {(input!==''||query!=='')&&<button type="button" className="btn ghost small" onClick={()=>{setInput('');setQuery('');setPage(1);}}>Сбросить</button>}
