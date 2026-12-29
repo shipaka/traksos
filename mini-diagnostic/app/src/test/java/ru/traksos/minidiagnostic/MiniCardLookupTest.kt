@@ -35,7 +35,7 @@ class MiniCardLookupTest {
             check(MiniCardLookup.find(index,"SPN 100 / FMI 3",vehicle).any{it.code.contains("FMI 3") || it.code.endsWith("/3")})
         }
         println("Offline lookup makers="+makers.size+" "+makers.joinToString())
-        check(MiniCommonObd.rows.map{it.code}.distinct().size==760)
+        check(MiniCommonObd.rows.map{it.code}.distinct().size==1151)
         for(r in MiniCommonObd.rows)check(r in MiniCardLookup.find(index,r.code))
     }
     @Test fun actros(){
