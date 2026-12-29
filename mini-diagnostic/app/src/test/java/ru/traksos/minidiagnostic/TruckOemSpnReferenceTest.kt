@@ -12,7 +12,7 @@ class TruckOemSpnReferenceTest {
         assertTrue(rows.all{!TruckStandardReference.hasBaseSpn(it.spn) && TruckSpnExtension.find(it.spn)==it})
         assertEquals(TruckSpnExtension.entries.size,TruckSpnExtension.entries.map{it.spn}.distinct().size)
         // count actual distinct across the core and extension, not a row count
-        assertEquals(810,(1..524286).count{TruckStandardReference.spn(it)!=null})
+        assertEquals(828,(1..524286).count{TruckStandardReference.spn(it)!=null})
         assertTrue(TruckStandardReference.spn(4216)!!.contains("штока переключения D назад"))
         assertFalse(TruckStandardReference.spn(4216)!!.contains("заднего хода"))
         assertEquals(TruckSystem.BRAKES,TruckSpnExtension.find(1059)?.system)
