@@ -107,6 +107,42 @@ internal enum class MiniFieldNetwork(val equipment:String,val note:String) {
             }+"\nРоли по адресу источника. Получение списков ошибок проверяйте отдельно."
         }
 
+        // Cascadia Troubleshooting Manual G04.02 table 1. MID is a reference only.
+        // G04.01 and G04.02 disagree on the engine retarder. Leave 12/15 unresolved.
+        private val cascadiaOpenRoles=mapOf(
+            0 to "Управление двигателем 1 · MID 128",
+            1 to "Управление двигателем 2 · MID 175",
+            3 to "КПП · MID 130",
+            11 to "ABS · MID 136",
+            23 to "Панель приборов ICU4M · MID 140",
+            25 to "Передний климатический блок · MID 146 (MID через CGW)",
+            28 to "Навигация · MID 162",
+            33 to "SAM кабины · MID 249 (через CGW)",
+            37 to "Центральный шлюз CGW · MID 206 (маршрутизация CGW)",
+            40 to "Дисплей двигателя · MID 171",
+            42 to "Предупреждение о столкновении · MID 219 (MID через CGW)",
+            49 to "Панель переключателей MSF · MID 164 (через CGW)",
+            58 to "Задний климатический блок · MID 200 (MID через CGW)",
+            71 to "SAM шасси · MID 216 (через CGW)",
+            75 to "Телематика Qualcomm · MID 181",
+            76 to "Радиоприёмник · MID 221 (MID через CGW)",
+            232 to "Контроль полосы"
+        )
+        fun cascadiaReport(plan:MiniDriverPlan,rows:List<MiniScanBlock>):String? {
+            val step=plan.primary.singleOrNull() as? MiniDriverStep.Network ?: return null
+            if(step.scope!="CASCADIA" || step.route!=MiniNinePinRead.CascadiaBus.OPEN.route ||
+                !plan.current())return null
+            val prefix=step.route.name+"/"
+            val seen=rows.filter{it.responded && !it.refused && it.id.startsWith(prefix)}
+                .mapNotNull{it.id.removePrefix(prefix).toIntOrNull()?.takeIf{sa->sa in cascadiaOpenRoles}}
+                .distinct().sorted()
+            if(seen.isEmpty())return null
+            return "Cascadia · J1939 Open 250 · возможные источники по G04.02\n"+
+                seen.joinToString("\n"){sa->
+                    "SA "+sa+" (0x"+sa.toString(16).uppercase().padStart(2,'0')+") · "+cascadiaOpenRoles.getValue(sa)
+                }+"\nMID приведён для справки. Связь по J1587 и прямой ответ блока не подтверждены."
+        }
+
         // Volvo USA179994963, VECU5 section 3 p.61. SA is decimal in row IDs.
         private val vn5Roles=mapOf(
             0x00 to "Двигатель EMS", 0x03 to "КПП TECU/TCM", 0x05 to "Селектор GSECU",

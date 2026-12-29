@@ -58,6 +58,23 @@ class MiniDriverPlanTest {
             .map{it.selectedLine}.distinct().size==2)
     }
 
+    @Test fun cascadiaOpenKeepsMidSeparateFromSourceAddress(){
+        val plans=miniDriverIndex.entries.filter{it.key.maker=="Freightliner"}
+            .flatMap{it.value}.flatMap{it.plans.values.flatten()}.filter{it.truck?.model=="Cascadia"}
+        val open=plans.first{it.selectedLine==CdpJ1939Route.CAN_6_14_250}
+        val high=plans.first{it.selectedLine==CdpJ1939Route.CAN_6_14_500}
+        fun row(sa:Int)=MiniScanBlock("CAN_6_14_250/"+sa,"",emptyList(),true)
+        val skip=listOf(row(12),row(15),row(128),row(254),row(3).copy(refused=true),
+            row(11).copy(responded=false),row(1).copy(id="CAN_6_14_500/1"))
+        assertNull(MiniFieldNetwork.cascadiaReport(open,skip))
+        assertNull(MiniFieldNetwork.cascadiaReport(high,listOf(row(1).copy(id="CAN_6_14_500/1"))))
+        val rows=listOf(0,1,3,11,23,25,28,33,37,40,42,49,58,71,75,76,232).map{row(it)}
+        val report=requireNotNull(MiniFieldNetwork.cascadiaReport(open,rows+rows+skip))
+        assertEquals(17,report.lines().count{it.startsWith("SA ")})
+        assertTrue("SA 232 (0xE8) · Контроль полосы" in report && "MID 232" !in report)
+        assertTrue("MID 249 (через CGW)" in report && "MID 136" in report)
+    }
+
     @Test fun internationalDriversChooseOneVerifiedPair(){
         val groups=miniDriverIndex.entries.single{it.key.maker=="International"}.value
         val plans=groups.flatMap{it.plans.values.flatten()}.filter{it.international!=null}
