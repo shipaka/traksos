@@ -118,6 +118,25 @@ try{await Promise.all([[320,568],[390,844],[568,320],[1440,900]].map(async([widt
   await edgeCard.getByText(edge.name,{exact:true}).waitFor();
   assert.equal(await edgeCard.getByRole('link',{name:'Войти для выбора сервиса'}).getAttribute('href'),'#/explore/sto/'+edge.id);
   console.log('PASS QA24H-34-05 clipped map markers',width,height);
+  if(width===1440){
+    // Both visible desktop controls open the same modal. The secondary
+    // opener must expose the same dialog semantics to assistive technology.
+    const close=dialog.getByRole('button',{name:'Закрыть карту',exact:true});
+    await close.press('Enter');await dialog.waitFor({state:'hidden'});
+    const primary=p.getByRole('button',{name:'Развернуть карту партнёров',exact:true});
+    const footer=p.getByRole('button',{name:'Подробнее о покрытии →',exact:true});
+    await footer.waitFor();assert.equal(await footer.getAttribute('aria-haspopup'),'dialog');
+    assert.equal(await footer.getAttribute('aria-expanded'),'false');
+    assert.equal(await primary.getAttribute('aria-haspopup'),'dialog');
+    await footer.press('Enter');await dialog.waitFor();
+    assert.equal(await p.locator('.owner20-map-footer-open').getAttribute('aria-expanded'),'true');
+    assert.equal(await p.locator('.owner20-map-open').getAttribute('aria-expanded'),'true');
+    await close.press('Enter');await dialog.waitFor({state:'hidden'});
+    await p.waitForFunction(el=>document.activeElement===el,await footer.elementHandle());
+    assert.equal(await footer.getAttribute('aria-expanded'),'false');
+    assert.equal(await primary.getAttribute('aria-expanded'),'false');
+    console.log('PASS keyboard secondary partner-map opener with dialog semantics',width,height);
+  }
   assert.deepEqual(errors,[]);
   console.log('PASS public map directory',width,height);
  }finally{await c.close();}
