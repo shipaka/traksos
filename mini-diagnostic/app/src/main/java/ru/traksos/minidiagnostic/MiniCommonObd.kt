@@ -18,7 +18,7 @@ internal object MiniCommonObd {
         val out=mutableListOf<TruckReferenceExportRow>()
         fun add(code:String,label:String){
             val url=when(code){
-                "U0001"->"https://www.obd-codes.com/trouble_codes/obd-ii-u-network-codes.php"
+                in "U0001".."U0169"->"https://www.obd-codes.com/trouble_codes/obd-ii-u-network-codes.php"
                 "P0650"->"https://law.resource.org/pub/us/cfr/ibr/005/sae.j2012.2002.pdf#page=21"
                 else->"https://www.obd-codes.com/"+code.take(3).lowercase()+"-codes"
             }
@@ -72,6 +72,7 @@ internal object MiniCommonObd {
         add("P2064","Высокий сигнал цепи управления подачей реагента или регенерацией")
         add("P0650","Неисправность цепи управления лампой Check Engine")
         add("U0001","Нарушение связи по высокоскоростной шине CAN")
+        MiniObdExpansion.append(::add)
         out.toList()
     }
 }

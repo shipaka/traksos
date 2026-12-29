@@ -68,4 +68,44 @@ class MiniFieldReadoutTest {
         assertFalse("SA 5B" in report)
         assertFalse("SA 03" in MiniFieldNetwork.ISUZU_PSI_2021.summary(rows))
     }
+
+    @Test fun engineReportMayMentionEightOtherSystemsWithoutAddingResponders(){
+        val observed=requireNotNull(MiniObdCan.codes("*01 43 08 C1 01 C1 03 C1 21 C1 29 C1 32 C1 40 C1 55 C1 67",3))
+        val original=observed.map{it+"\nСохранённая"}+"U0121\nОжидает подтверждения"
+        val engine=row.copy(codes=original,obdDescriptions=MiniObdCan.descriptions(MiniObdVehicle.FIELD_AUTO,observed))
+        val input=data.copy(blocks=listOf(engine))
+        for(family in MiniFieldKind.entries){
+            val p=MiniDriverPlan.field(family)
+            val reply=MiniFieldReadout.apply(p,query,input)
+            assertSame(input,reply)
+            assertEquals(original,reply.blocks.single().codes)
+            val view=requireNotNull(MiniFieldReadout.communication(p,reply.blocks))
+            assertTrue("не опрошены" in view && "ABS" in view && "КПП" in view)
+            for(code in observed)assertEquals(1,view.lines().count{it.startsWith(code+" · ")})
+            assertNull(MiniFieldReadout.communication(p,listOf(engine.copy(responded=false))))
+            assertNull(MiniFieldReadout.communication(p,listOf(engine.copy(codes=listOf("U0121","U0101\nSA 11")))))
+            assertNull(MiniFieldReadout.communication(p,listOf(engine.copy(id="CAN_6_14_500/11"))))
+        }
+        assertNull(MiniFieldReadout.communication(MiniDriverPlan.isuzuFNetwork(),input.blocks))
+    }
+
+    @Test fun sameU0110HasTwoMeaningsOnForwardWithoutAssumingThatItHasA6HK1(){
+        val observed=requireNotNull(MiniObdCan.codes("*01 47 01 C1 10",7))
+        val original=observed.map{it+"\nОжидает подтверждения"}
+        val labels=MiniObdCan.descriptions(MiniObdVehicle.FIELD_AUTO,observed)
+        val input=data.copy(message="U0110 — "+labels.getValue("U0110"),
+            blocks=listOf(row.copy(codes=original,obdDescriptions=labels)))
+        val p=MiniDriverPlan.field(MiniFieldKind.FORWARD)
+        val reply=MiniFieldReadout.apply(p,query,input)
+        val actual=reply.blocks.single()
+        assertEquals(original,actual.codes)
+        val desc=actual.obdDescriptions.getValue("U0110")
+        assertTrue("6HK1" in desc && "турбины" in desc && "электродвигатель" in desc)
+        assertTrue(desc in reply.message)
+        assertEquals(desc,requireNotNull(miniDriverFault(actual,0)).description)
+        assertNull(MiniFieldReadout.communication(p,reply.blocks))
+        for(family in MiniFieldKind.entries.filter{it!=MiniFieldKind.FORWARD}){
+            assertSame(input,MiniFieldReadout.apply(MiniDriverPlan.field(family),query,input))
+        }
+    }
 }

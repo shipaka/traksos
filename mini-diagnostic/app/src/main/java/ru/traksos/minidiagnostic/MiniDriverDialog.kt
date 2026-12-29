@@ -203,12 +203,14 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
         val blocks=search.rows.takeIf{it.isNotEmpty()}?.let{MiniBlockSnapshot(it,previous=false,notice=search.notice)}
         val comparisons=remember(plan,visit,search.rows){MiniFieldReadout.comparisons(plan,search.rows)}
         var compare by remember(plan,visit){mutableStateOf(false)}
-        val report=search.reports.joinToString("\n\n"){it.first+"\n"+it.second}
+        val links=remember(plan,visit,search.rows){MiniFieldReadout.communication(plan,search.rows)}
+        val report=listOfNotNull(links,search.reports.joinToString("\n\n"){it.first+"\n"+it.second}).joinToString("\n\n")
         MiniGuidedResultDialog(if(network!=null || v==null)plan.title else v.label,MiniReadBranch.AUTO,search.running,number+search.notice,number+search.notice+"\n"+report,
             {search.showResult=false},cancel,blocks){
             if(network!=null && !search.running && blocks!=null)
                 Text(network.summary(search.rows),style=MaterialTheme.typography.bodyMedium)
             if(visit!=null && !search.running){
+                if(links!=null)Text(links,style=MaterialTheme.typography.bodyMedium)
                 if(comparisons.isNotEmpty()){
                     TextButton(onClick={compare=!compare}){Text(if(compare)"Скрыть справку" else
                         "Сверить коды по двигателю · "+comparisons.size)}

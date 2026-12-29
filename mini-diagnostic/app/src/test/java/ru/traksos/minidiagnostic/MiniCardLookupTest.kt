@@ -31,10 +31,11 @@ class MiniCardLookupTest {
         for(make in makers){
             val vehicle=make+" · test"
             check(MiniCardLookup.find(index,"Код P0201",vehicle).any{it.family=="standard:OBD"})
+            check(MiniCardLookup.find(index,"U0121",vehicle).any{it.family=="standard:OBD" && "ABS" in it.description})
             check(MiniCardLookup.find(index,"SPN 100 / FMI 3",vehicle).any{it.code.contains("FMI 3") || it.code.endsWith("/3")})
         }
         println("Offline lookup makers="+makers.size+" "+makers.joinToString())
-        check(MiniCommonObd.rows.map{it.code}.distinct().size==177)
+        check(MiniCommonObd.rows.map{it.code}.distinct().size==760)
         for(r in MiniCommonObd.rows)check(r in MiniCardLookup.find(index,r.code))
     }
     @Test fun actros(){

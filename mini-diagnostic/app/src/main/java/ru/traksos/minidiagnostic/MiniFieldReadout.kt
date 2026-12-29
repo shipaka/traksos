@@ -13,13 +13,42 @@ internal object MiniFieldReadout {
         return row.codes.mapNotNull{fault.matchEntire(it)?.groupValues?.get(1)}.distinct()
     }
 
+    /** These common definitions identify the subject of a complaint. They
+     * cannot stand in for responses from the named units or choose a route. */
+    private val lossCodes=setOf("U0101","U0103","U0121","U0129","U0132","U0140","U0155","U0167")
+
+    private fun fieldObd(plan:MiniDriverPlan):Boolean {
+        if(MiniDriverStep.Engine(MiniObdVehicle.FIELD_AUTO) !in plan.primary)return false
+        if(plan.fieldKind==null && plan.truck?.let{MiniIsuzuField.fieldProfile(it)}==null)return false
+        return plan.current()
+    }
+
+    fun communication(plan:MiniDriverPlan,rows:List<MiniScanBlock>):String? {
+        if(!fieldObd(plan))return null
+        val names=observed(rows).filter{it in lossCodes}.mapNotNull{code->
+            MiniCardLookup.obdSummary(code)?.let{code+" · "+it.substringAfter(" · ")}
+        }
+        if(names.isEmpty())return null
+        return "В ответе OBD есть коды потери связи\n"+names.joinToString("\n")+
+            "\nСами перечисленные блоки отдельно не опрошены. Статус каждого кода указан в карточке."
+    }
+
     /** For a verified 4HK1 selection keep the original status and any common
      * definition, with the MY2020 manual clearly marked as a reference. */
     fun apply(plan:MiniDriverPlan,step:MiniDriverStep,result:MiniBenchResult):MiniBenchResult {
-        if(step!=MiniDriverStep.Engine(MiniObdVehicle.FIELD_AUTO) || step !in plan.primary ||
-            plan.truck?.let{MiniIsuzuField.fieldProfile(it)}==null || !plan.current())return result
+        if(step!=MiniDriverStep.Engine(MiniObdVehicle.FIELD_AUTO) || !fieldObd(plan))return result
+        val exact=plan.truck?.let{MiniIsuzuField.fieldProfile(it)}!=null
         val row=result.blocks.singleOrNull{it.id=="OBD_ENGINE"} ?: return result
         val refs=observed(result.blocks).mapNotNull{code->
+            // U0110 is a drive motor in generic OBD, but REA on the
+            // MY08–09 F/G 6HK1. Never silently pick either interpretation.
+            if(plan.fieldKind==MiniFieldKind.FORWARD && code=="U0110"){
+                val specific=six[code] ?: return@mapNotNull null
+                val common=MiniCardLookup.obdSummary(code) ?: return@mapNotNull null
+                return@mapNotNull code to ("Уточните двигатель и год. Значения различаются.\n"+
+                    "6HK1 · 2008–2009 · "+specific+"\nОбщее OBD · "+common)
+            }
+            if(!exact)return@mapNotNull null
             MiniIsuzu4HK1.labels[code]?.let{
                 val base=row.obdDescriptions[code]?.takeUnless{d->d==it}?.let{d->d+"\n"}.orEmpty()
                 code to (base+"Справочно · 4HK1, 2020 · "+it)
