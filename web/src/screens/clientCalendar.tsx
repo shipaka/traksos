@@ -1,6 +1,6 @@
 import {calendarDisplayDays,isCalendarContinuation} from './clientCalendarDisplayDays.ts';
-import { useEffect,useRef,useState } from 'react';
-import { get } from '../api.ts';
+import { useEffect,useLayoutEffect,useRef,useState,type MouseEvent } from 'react';
+import { get,getSessionEpoch } from '../api.ts';
 import { SERVICES } from '../dict.ts';
 import { go, Loading } from '../ui.tsx';
 import { NEEDS } from './base.tsx';
@@ -63,6 +63,16 @@ const calendarKinds={
 } as const;
 type CalendarFilters={query:string;kind:keyof typeof calendarKinds;status:'all'|'planned'|CalendarItem['confirmation']};
 const noCalendarFilters:CalendarFilters={query:'',kind:'all',status:'all'};
+// Keep the last clicked calendar entry in memory only. History carries a
+// navigation marker, never the number/model query or selected filters.
+const calendarReturnKey='traksosCalendarReturn20261229';
+type CalendarReturn={token:string;scope:string;hash:string;filters:CalendarFilters;open:boolean;href:string;day:string;keyboard:boolean};
+let calendarReturn:CalendarReturn|null=null;
+let calendarReturnSequence=0;
+function readCalendarReturn(scope:string,hash:string){
+  const saved=calendarReturn;
+  return saved&&saved.scope===scope&&saved.hash===hash&&history.state?.[calendarReturnKey]===saved.token?saved:null;
+}
 const searchKey=(s:string)=>s.normalize('NFKC').toLocaleLowerCase('ru-RU').replace(/ё/g,'е');
 function matchesCalendarText(item:CalendarItem|MaintenanceDate,query:string){
   const needle=searchKey(query.trim());
@@ -102,8 +112,12 @@ export function ClientCalendar({userId,date,as='client',period='week',plannedVis
   const [calendarTabStop,setCalendarTabStop]=useState<'list'|'calendar'>('calendar');
   const [negotiationRevision,setNegotiationRevision]=useState(0);
   const filterQuery=useRef<HTMLInputElement>(null);
-  const scopeKey=as+':'+userId;
-  const [filterState,setFilterState]=useState<{scopeKey:string;value:CalendarFilters}>(()=>({scopeKey,value:noCalendarFilters}));
+  const filterDetails=useRef<HTMLDetailsElement>(null);
+  const calendarRegion=useRef<HTMLElement>(null);
+  const scopeKey=as+':'+userId+':'+getSessionEpoch();
+  const returnOnMount=useRef(performer?null:readCalendarReturn(scopeKey,location.hash));
+  const [filterState,setFilterState]=useState<{scopeKey:string;value:CalendarFilters}>(()=>({scopeKey,value:returnOnMount.current?.filters??noCalendarFilters}));
+  const [filtersOpen,setFiltersOpen]=useState(()=>returnOnMount.current?.open??false);
   const filters=filterState.scopeKey===scopeKey?filterState.value:noCalendarFilters;
   const setFilter=(patch:Partial<CalendarFilters>)=>setFilterState(prev=>({scopeKey,value:{...(prev.scopeKey===scopeKey?prev.value:noCalendarFilters),...patch}}));
   const root=performer?'work/jobs':'orders';
@@ -156,6 +170,32 @@ export function ClientCalendar({userId,date,as='client',period='week',plannedVis
     if(row)row.push(item);else displayItems.set(day,[item]);
   }
   const groups=Array.from(new Set([...displayItems.keys(),...maintenance.map(item=>item.day)])).sort();
+  const rememberCalendarEntry=(event:MouseEvent<HTMLAnchorElement>,day:string)=>{
+    if(performer||event.defaultPrevented||event.button!==0||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+    const href=event.currentTarget.getAttribute('href');
+    if(!href)return;
+    const token=`${Date.now()}-${++calendarReturnSequence}`;
+    try{history.replaceState({...history.state,[calendarReturnKey]:token},'');}
+    catch{return;}
+    calendarReturn={token,scope:scopeKey,hash:location.hash,filters:{...filters},
+      open:filterDetails.current?.open??false,href,day,keyboard:event.detail===0};
+  };
+  useLayoutEffect(()=>{
+    const saved=returnOnMount.current;
+    if(!saved)return;
+    if(readCalendarReturn(scopeKey,location.hash)!==saved){returnOnMount.current=null;return;}
+    if(calendar.loading||!calendar.data||calendar.error)return;
+    returnOnMount.current=null;
+    if(!saved.keyboard||(document.activeElement&&document.activeElement!==document.body))return;
+    const link=Array.from(calendarRegion.current?.querySelectorAll<HTMLAnchorElement>('a[data-calendar-day]')??[])
+      .find(a=>a.getAttribute('href')===saved.href&&a.dataset.calendarDay===saved.day);
+    const target=link??filterDetails.current?.querySelector<HTMLElement>('summary');
+    if(target){
+      target.focus({preventScroll:true});
+      target.scrollIntoView({block:'nearest',behavior:'instant'});
+      keepQueueControlVisible(target);
+    }
+  },[scopeKey,from,to,calendar.loading,calendar.data,calendar.error]);
   return <main className={(performer?'performer-orders-page':'client-orders-page')+' stack'}>
     <h1>Заявки</h1>
     <div className="scroll-x" role="tablist" aria-label="Разделы заявок"
@@ -172,7 +212,7 @@ export function ClientCalendar({userId,date,as='client',period='week',plannedVis
       <button type="button" className="chip" role="tab" aria-selected={true} aria-pressed={true}
         tabIndex={calendarTabStop==='calendar'?0:-1} onFocus={()=>setCalendarTabStop('calendar')}>Календарь</button>
     </div>
-    <section className="card stack" aria-label="Календарь заявок">
+    <section ref={calendarRegion} className="card stack" aria-label="Календарь заявок">
       <h2>Календарь</h2>
       <span className="note">{performer?'Ваши связанные с заявками интервалы выездов.':'Записи на СТО, согласуемые выезды и подтверждённые владельцем сроки ТО и техосмотра.'} Все даты и время — московские. Отсутствие записей не означает доступность мастера.</span>
       <div className="row" role="group" aria-label="Период просмотра" style={{gap:8}}>
@@ -188,7 +228,7 @@ export function ClientCalendar({userId,date,as='client',period='week',plannedVis
         <button className="btn ghost small" type="button" onClick={()=>select(today())}>Сегодня</button>
         <button className="btn ghost small" type="button" disabled={!validDay(shift(from,days))} onClick={()=>select(shift(from,days))}>{single?'День →':'7 дней →'}</button>
       </div>
-      {!performer&&<details className="card flat">
+      {!performer&&<details ref={filterDetails} className="card flat" open={filtersOpen} onToggle={e=>setFiltersOpen(e.currentTarget.open)}>
         <summary>Фильтры календаря{isFiltering?' · применены':''}</summary>
         <div className="stack" style={{marginTop:10}}>
           <label className="stack" style={{gap:4}}>
@@ -229,10 +269,11 @@ export function ClientCalendar({userId,date,as='client',period='week',plannedVis
         {isFiltering&&<p role="status" className="note">Найдено в загруженных записях: {count} из {allItems.length+allMaintenance.length}.</p>}
         {!groups.length?<div className="empty">{isFiltering
           ?incomplete?'В загруженной части совпадений нет. Сузьте период, чтобы проверить остальные записи.':'В выбранном периоде совпадений нет. Измените фильтры или период.'
-          :'На этот период записей нет'}</div>:groups.map(day=><section className="stack" key={day} aria-label={dateLabel(day)}>
+          :incomplete?'В загруженной части записей нет. Проверьте историю или сузьте период.':'На этот период записей нет'}</div>:groups.map(day=><section className="stack" key={day} aria-label={dateLabel(day)}>
           <h3>{dateLabel(day)}</h3>
           <div className="rows">{(displayItems.get(day)??[]).map(item=><a key={item.kind+':'+item.id}
             href={item.kind==='service'?'#/booking/'+item.id:'#/order/'+item.order_id}
+            data-calendar-day={day} onClick={e=>rememberCalendarEntry(e,day)}
             className="list-item" style={{alignItems:'flex-start',flexWrap:'wrap',scrollMarginBlock:'80px'}}>
             <div className="stack" style={{gap:4,minWidth:0,overflowWrap:'anywhere'}}>
               <b>№{item.number} · {item.kind==='service'?'СТО: '+(NEEDS[item.service]??'Ремонт'):(SERVICES[item.service]?.name??'Выезд')}</b>
@@ -244,7 +285,7 @@ export function ClientCalendar({userId,date,as='client',period='week',plannedVis
             </div>
             <span className={'pill '+(item.confirmation==='confirmed'?'good':'')}>{stateNames[item.confirmation]??'Статус уточняется'}</span>
           </a>)}{maintenance.filter(item=>item.day===day).map(item=><a key={'due:'+item.id}
-            href={'#/garage/'+item.vehicle_id} className="list-item" style={{alignItems:'flex-start',flexWrap:'wrap',scrollMarginBlock:'80px'}}>
+            href={'#/garage/'+item.vehicle_id} data-calendar-day={day} onClick={e=>rememberCalendarEntry(e,day)} className="list-item" style={{alignItems:'flex-start',flexWrap:'wrap',scrollMarginBlock:'80px'}}>
             <div className="stack" style={{gap:4,minWidth:0,overflowWrap:'anywhere'}}>
               <b>{item.kind==='maintenance'?'Срок ТО':'Срок техосмотра'}</b>
               <span className="note">{[item.brand,item.model].filter(Boolean).join(' ')||'Автомобиль'}</span>

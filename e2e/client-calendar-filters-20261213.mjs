@@ -34,6 +34,7 @@ async function run(role,[width,height]){
    return r.fulfill({json:{timezone:'Europe/Moscow',from,to,truncated:phase==='partial',items:[roadside,service],
      maintenanceDates:{items:[due,maint],truncated:false}}});
   }
+  if(p==='/api/orders/79010000-0000-4000-8000-000000000033')return r.fulfill({status:503,json:{error:'Временный учебный отказ карточки'}});
   if(p.startsWith('/api/'))return r.fulfill({json:[]});
   const file=resolve(root,p==='/'?'index.html':'.'+p);
   if(!file.startsWith(root+'/'))return r.abort();
@@ -55,8 +56,26 @@ async function run(role,[width,height]){
   await page.waitForFunction(()=>{const e=document.activeElement,r=e?.getBoundingClientRect();return e?.id==='calendar-filter-kind-control'&&r&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));});
   await page.keyboard.press('Tab');
   await page.waitForFunction(()=>{const e=document.activeElement,r=e?.getBoundingClientRect();return e?.id==='calendar-filter-status-control'&&r&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));});
-  const requests=reads.length;
   await query.fill('№ 083301');await count(1).waitFor();await show(road);assert.equal(await road.count(),2);await hide(station,inspection,maintenance);
+  // A real navigation and Back restore the exact filtered entry, including
+  // the second (overnight) row and open disclosure, without saving search text.
+  const second=road.nth(1);
+  const originalDay=await second.getAttribute('data-calendar-day');
+  await second.press('Enter');
+  await page.waitForURL(u=>u.hash==='#/order/79010000-0000-4000-8000-000000000033');
+  await region.waitFor({state:'hidden'});
+  await page.evaluate(()=>history.back());
+  await page.waitForURL(u=>u.hash==='#/orders/calendar/'+day);
+  await count(1).waitFor();await query.waitFor();await show(road);
+  assert.equal(await query.inputValue(),'№ 083301');
+  assert.equal(await road.count(),2);
+  assert.equal(await second.getAttribute('data-calendar-day'),originalDay);
+  await page.waitForFunction(()=>document.activeElement?.getAttribute('data-calendar-day')=== '2026-12-14');
+  assert.equal(await second.evaluate(e=>document.activeElement===e),true);
+  await hide(station,inspection,maintenance);
+  assert.equal(await page.evaluate(()=>JSON.stringify(history.state??{}).includes('№ 083301')),false);
+  assert.doesNotMatch(page.url(),/083301/);
+  const requests=reads.length;
   await query.fill('vOLVo fh');await count(2).waitFor();await show(station,inspection);await hide(road,maintenance);
   await kind.selectOption('inspection');await state.selectOption('planned');await count(1).waitFor();await show(inspection);await hide(station,road,maintenance);
   await state.selectOption('pending');await count(0).waitFor();await hide(road,station,inspection,maintenance);
