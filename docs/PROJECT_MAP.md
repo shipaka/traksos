@@ -254,3 +254,5 @@ Mini #447 · MiniServiceNetwork.wiring и MiniEngineNetwork.note. Разделе
 Mini #447 · TruckCatalog.ymzChassis отделён от guideModels. 11 исполнений по таблице применяемости ЯМЗ не входят в 400 строк mini-can-guide.tsv.
 
 Mini #447 · MiniSocketPairs и MiniDriverReview. Отметка пустой позиции со стороны машины блокирует выбранную пару или снимает дополнительный этап. Отсутствие отметки не является подтверждением. Не переносить номера CDP+ на неизвестный кабель. X6000 с переходником Cummins учитывается как 2/10, X3000 как 1/9, прямой OBD13 как 3/11. Проверки MiniSocketPairsTest.
+
+Mini #447 · MiniScanResult.miniSourceTitle показывает вероятные роли ещё 67 адресов J1939 по таблице SourceAddress. Система и декодирование не меняются. MiniSourceHintsTest проверяет границы и перевод SA 0x51 в десятичный 81.
