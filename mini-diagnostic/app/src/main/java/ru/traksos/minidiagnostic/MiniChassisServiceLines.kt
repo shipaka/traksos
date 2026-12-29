@@ -147,6 +147,57 @@ internal object MiniChassisServiceLines {
         row("IVECO","Stralis",2014..2019,"STRALIS_ECB2","J1939 · Cursor · ECB2",
             "Только Stralis AS/AT/AD Euro VI, Cursor 9/11/13, EDC17CV41, ECB2 250 кбит/с на 6/14. Проверьте прохождение DM1/DM2. Исключить WWH-OBD, VDB 1/9 и BC2."+direct,slow)
 
+
+        // Mack MD section 3, VECU5 US2021 topology and 9-pin table.
+        row("Mack","MD",2021..2025,"MD_VECU5_DL10","MD · Cummins B6.7 · DL10",
+            "Только дизель MD с VECU5 и схемой US2021. Подтвердите DL10 Cummins OBD 500 кбит/с на C/D Type II. Не использовать F/G (DL1, 250 кбит/с), J1962, DL5 или MD Electric."+round,fast)
+        row("SITRAK","C7H Nano+TFT",2022..2022,"C7H_NANO_VCU22","Nano + TFT · VCU A104 · P-CAN",
+            "Только C7H по схеме Nano+TFT 2022 с VCU A104. XOBD 11H KC и 12L KD, прямой кабель. Подтвердите P-CAN J1939-73 250 кбит/с с DM1/DM2. Исключить D-CAN 6/14 UDS, пару 3/11, MAX, вариант без VCU и другие редакции.",power)
+
+        // Engine choices are bounded by the type approval, not manufacturer aliases.
+        // Never translate an ISF or a controller part number directly to a CAN route.
+        fun cummins(make:String,models:String,years:IntRange,id:String,engine:String,only:String) {
+            row(make,models,years,"ISF_"+id,"Cummins "+engine,
+                "Только "+only+". Сверьте исполнение двигателя "+engine+" и блок по табличке. "+
+                "Обязательна отдельная схема шасси с сервисом J1939-73 на колодке и одной скоростью. "+
+                "Номер ЭБУ не определяет линию. Не для ISO, K-линии, телематики или иной разводки."+direct,onBoard)
+        }
+        cummins("ГАЗ","2705|3302",2011..2012,"BUSINESS_28","ISF2.8s3129T · CM2220",
+            "грузовая ГАЗель Бизнес Евро-3, без пассажирских версий, не Микас")
+        cummins("ГАЗ","33106|Валдай",2013..2015,"33106_38","ISF3.8 · CM2220A",
+            "ГАЗ-33106 Евро-4 с X53, сверить 5293524, не 33104, NEXT или Валдай 8")
+        cummins("ГАЗ","Валдай NEXT",2021..2022,"NEXT_28","ISF2.8 · CM2220C",
+            "Валдай NEXT Евро-5 2,8 л, сверить 5293526, не 33106 и не G21B")
+        cummins("МАЗ","4371W1",2013..2017,"4371W1","ISF3.8 · CM2220",
+            "4371W1 с мотором 168 л.с. Евро-4 и XS636 по 4371W1-3800060-000 Э3. Исключить 4371W2, 4ISBe и круглую колодку")
+        cummins("JAC","N75|N80|N90|N120|N721",2021..2024,"JAC_38","ISF3.8S5154 или S5168 · семейство CM2220",
+            "шасси по ОТТС ТС RU Е-KZ.АБ58.00467.Р5, выпуск 05.11.2021–17.05.2024, Евро-5. Проверить мотор для конкретной модификации, исключить N90X, N120X и 4,5 л")
+        cummins("КамАЗ","Компас 9",2023..2024,"COMPASS9","ISF3.8S5154 · семейство CM2220",
+            "Компас 9, 4×2, 9500 кг, Евро-5 по РЭ 03.2023. Исключить КАМАЗ 590 и проводку JAC")
+        cummins("КамАЗ","Компас 12",2023..2024,"COMPASS12","ISF3.8S5168 · семейство CM2220",
+            "Компас 12, 4×2, 11990 кг, Евро-5 по РЭ 03.2023. Не использовать схему Компас 9 или JAC")
+        cummins("Foton","Aumark S100|S100",2024..2024,"AUMARK100","ISF3.8s5154 · CM2220C",
+            "грузовик Aumark S100 Евро-5, 154 л.с., сверить BJX. Не распространять на BJ1099 или EST M")
+        cummins("Foton","Aumark S120|S120",2024..2024,"AUMARK120","ISF3.8s5168 · семейство CM2220",
+            "грузовик Aumark S120 BJ1128 Евро-5, 168 л.с. Не переносить колодку C10 с BJ1099")
+
+        // Ural, supplement for Euro 5 table 3.12. Confirm the full truck index.
+        for ((suffix,engine) in listOf("72" to "53623-10","74" to "53613-10","76" to "53603")) {
+            row("Урал","44202 Next",2018..2026,"URAL_NEXT_"+suffix,"44202 · "+suffix+" · ЯМЗ-"+engine,
+                "Только седельный тягач NEXT 44202-5311-"+suffix+" или 44202-5511-"+suffix+" с ЯМЗ-"+engine+
+                " по заводской таблице. Проверить блок и поддержку DM1/DM2. Исключить блоки с диагностикой только по K-линии."+direct,onBoard)
+        }
+        row("Урал","5557 Next",2021..2025,"URAL_NEXT_5557","5557-72 · ЯМЗ-53623-10",
+            "Только гражданское грузовое шасси NEXT 5557-72 Евро-5 с подтверждённым ЯМЗ-53623-10. Проверить ЭБУ и наличие DM1/DM2. Не для 55571, 5557-80, вахтовых или других пассажирских машин."+direct,onBoard)
+
+        fun canter(names:String,kw:Int) {
+            row("Mitsubishi Fuso",names,2022..2025,"CANTER_4P10_"+kw,"Canter · 4P10 · "+kw+" кВт",
+                "Только европейский Canter 3,5 т, дизель 4P10 "+kw+" кВт Euro VI по Правилам ООН 49. "+
+                "Проверьте документированный доступ к J1939-73, DM1/DM2 и скорость. Исключить ISO 27145, обычный EOBD без J1939, eCanter и другие рынки."+direct,onBoard)
+        }
+        canter("Canter 3C13|Canter 3S13",96)
+        canter("Canter 3C15|Canter 3S15",110)
+
         // Named North American configurations. The Deutsch shell alone is insufficient.
         fun black(make:String,models:String,years:IntRange,tag:String,equipment:String){
             row(make,models,years,"TYPE1_"+tag,"J1939 · "+equipment,

@@ -10,11 +10,11 @@ class MiniEngineDiagramTest {
             ?.singleOrNull { it.group.title==model }?.plans?.get(year).orEmpty()
 
     @Test fun mergedMenuKeepsExactSingleStepsAndRechecksPermissions() {
-        assertEquals(28,index.size)
+        assertEquals(29,index.size)
         val all=index.values.flatten()
-        assertEquals(204,all.size)
-        assertEquals(1603,all.sumOf { it.plans.size })
-        assertEquals(2838,all.sumOf { it.plans.values.sumOf { list->list.size } })
+        assertEquals(238,all.size)
+        assertEquals(1722,all.sumOf { it.plans.size })
+        assertEquals(3074,all.sumOf { it.plans.values.sumOf { list->list.size } })
         for ((make,groups) in index) {
             assertEquals(groups.size,groups.distinctBy { it.group.id }.size)
             for (g in groups) for ((year,options) in g.plans) {

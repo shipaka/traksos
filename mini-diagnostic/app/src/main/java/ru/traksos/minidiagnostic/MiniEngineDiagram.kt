@@ -33,6 +33,22 @@ internal data class MiniEngineDiagram private constructor(
                 entry("КамАЗ",models,years,title,"Только гражданское грузовое исполнение. "+note+
                     " Сверьте схему КАМАЗ с двигательной EOBD 6/14. Исключить круглые колодки, 12/13 EBS/ECAS, 2/10 gVCU и отдельные K-линии.")
             }
+            kamaz("65208",2018..2022,"65208-3902201 · OM 457LA.V/3",
+                "Только К4 65208-3902201 с дизелем OM 457LA.V/3 и MR2/ADM3. Исключить Р6 и другие двигатели.")
+            kamaz("65209",2018..2022,"65209-001-87 · OM 457LA.V/3",
+                "Только К4 65209-001-87 S5 с дизелем OM 457LA.V/3 Евро-5 и MR2/ADM3. Не для газовых версий.")
+            // Isuzu manuals describe two different CAN networks. Require the scan-tool
+            // connector and separate proof of classical emissions OBD on that channel.
+            fun isuzu(models:String,years:IntRange,motor:String,plug:String,detail:String) {
+                entry("Isuzu",models,years,motor+" · "+plug+" · Euro 4",
+                    "Только грузовое исполнение Euro 4, "+motor+" и диагностическая CAN сканера на "+plug+
+                    ". "+detail+" Исключить B-79, Keyword на 7, внутреннюю CAN и отдельную колодку Yazaki. "+
+                    "Если в документации есть только CAN или IDSS без обычного OBD, не запускать.")
+            }
+            isuzu("Forward",2008..2013,"4HK1","FU23","Проверить пару до FB24 58H/78L.")
+            isuzu("Forward|FSR",2008..2009,"6HK1","FU23","Сверить руководство F/G MY2008–2009, для FSR проверить индекс шасси.")
+            isuzu("Elf|Npr|NPS",2008..2011,"4HK1","B-31","Проверить ЭБУ с J-14 и парой 58/78. Не использовать исполнение с J105.")
+            isuzu("Elf|NLR|NMR",2008..2011,"4JJ1","B-31","Сверить схему 4JJ1 §1A и диагностическую пару 6/14. Не переносить подключение ЭБУ 4HK1.")
             kamaz("5490|65206|65207",2015..2022,"OM 457 LA · MR2",
                 "Только К4 с дизелем Daimler OM 457 LA Евро-5 и MR2/ADM3. Исключить газ и Р6.")
             kamaz("5490 NEO дизель",2017..2022,"OM 457 LA.V/3 · MR2",

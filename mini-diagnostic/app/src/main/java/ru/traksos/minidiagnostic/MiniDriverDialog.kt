@@ -52,6 +52,10 @@ internal fun MiniSearchDialog(search:MiniDriverSearch,master:Boolean,available:B
                 search.picker=DriverPickerState(byDiagram=true)
                 search.page=MiniSearchPage.TRUCK
             }
+            if(master) MiniGuidedChoiceRow("Поиск по двигателю и ЭБУ",available){
+                search.picker=DriverPickerState(byDiagram=true,byEngine=true)
+                search.page=MiniSearchPage.TRUCK
+            }
             MiniGuidedChoiceRow("Прицеп / полуприцеп",available){search.page=MiniSearchPage.TRAILER}
         }
         MiniSearchPage.TRAILER->MiniScrollableDialog("Система прицепа",{search.page=MiniSearchPage.KIND},showConnection=false){
@@ -64,7 +68,7 @@ internal fun MiniSearchDialog(search:MiniDriverSearch,master:Boolean,available:B
             MiniScrollableDialog("Выбор сети",{search.page=MiniSearchPage.KIND},showConnection=false){
                 Text("Для выбора сети по схеме нужен доступ мастера.")
             }
-        } else MiniDriverPicker(search)
+        } else MiniDriverPicker(search,master)
         MiniSearchPage.REVIEW->search.selected?.let{plan->
             MiniDriverReview(plan,search,available,ready,adapterKey,connect,cancel,begin,master)
         }
@@ -72,7 +76,8 @@ internal fun MiniSearchDialog(search:MiniDriverSearch,master:Boolean,available:B
     }
 }
 
-internal class DriverPickerState(val byDiagram:Boolean=false){
+internal class DriverPickerState(val byDiagram:Boolean=false,val byEngine:Boolean=false){
+    var engineQuery by mutableStateOf("")
     var maker by mutableStateOf<TruckCandidate?>(null)
     var family by mutableStateOf<DriverFamily?>(null)
     var model by mutableStateOf<MiniFieldKind?>(null)
@@ -113,8 +118,12 @@ internal val miniDriverIndex by lazy {
 }
 
 @Composable
-private fun MiniDriverPicker(search:MiniDriverSearch){
+private fun MiniDriverPicker(search:MiniDriverSearch,master:Boolean){
     val picker=search.picker
+    if(picker.byEngine && picker.family==null) {
+        MiniEngineLookupDialog(picker,master){search.page=MiniSearchPage.KIND}
+        return
+    }
     val make=picker.maker
     val series=picker.family
     val model=picker.model
