@@ -251,7 +251,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                     Text("Следующая машина")
                 }
             }
-            if((plan.fieldKind!=null || exact || network!=null) && (!ready || adapterKey==null))
+            if((plan.fieldKind!=null || exact || network!=null || plan.isTk4) && (!ready || adapterKey==null))
                 Text(plan.requirement,style=MaterialTheme.typography.bodyMedium)
             if(directObd)plan.fieldKind?.let{
                 Text(it.warning,style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.error)
@@ -296,14 +296,16 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                 }
                 Row(verticalAlignment=Alignment.CenterVertically){
                     Checkbox(confirmed,{confirmed=it},enabled=available && cableReady)
-                    Text(if(directObd)
+                    Text(if(plan.isTk4)"Сверил маркировку ABS TK4-24, разъём, питание и кабель. Разрешаю чтение ошибок."
+                        else if(directObd)
                         "По схеме проверил OBD CAN на 6/14, питание и прямой кабель. Разрешаю автопоиск."
                         else if(paired && extra)"По схеме проверил исполнение, питание и кабель для обоих этапов. Разрешаю оба опроса."
                         else "Проверил исполнение, разъём, питание и кабель по схеме")
                 }
                 Button(onClick={if(confirmed && cableReady && available){confirmed=false;cableVerified=false;begin(plan,extra)}},
                     enabled=confirmed && cableReady && available,modifier=Modifier.fillMaxWidth().heightIn(min=56.dp)){
-                    Text(if(plan.primary.singleOrNull()==MiniDriverStep.Trailer(true))"Проверить связь"
+                    Text(if(plan.isTk4)"Читать ABS"
+                        else if(plan.primary.singleOrNull()==MiniDriverStep.Trailer(true))"Проверить связь"
                         else if(v==null && plan.fieldKind==null)"Читать прицеп" else "Читать машину")
                 }
                 if(count>1 || extra || (guide!=null && network==null && !search.showResult)){

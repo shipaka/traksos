@@ -32,7 +32,7 @@ class MiniFieldVisitTest {
             if(m==MiniFieldKind.NOVUS || m==MiniFieldKind.GIGA)assertEquals(1,choices.size)
             assertEquals(1,choices.count{it.second.truck==null && !it.second.isFNetwork})
         }
-        assertEquals(3,MiniFieldKind.ELF.choices(groups).size)
+        assertEquals(4,MiniFieldKind.ELF.choices(groups).size)
         assertEquals(3,MiniFieldKind.FORWARD.choices(groups).size)
         val count=brands.sumOf{brand->
             MiniFieldKind.models(brand.maker).size.takeIf{it>0} ?: miniDriverIndex[brand].orEmpty().size

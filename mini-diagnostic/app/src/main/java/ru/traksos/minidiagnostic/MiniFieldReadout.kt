@@ -98,6 +98,7 @@ internal object MiniFieldReadout {
      * request, ECU text, other attempt or internal support export. */
     fun resultText(plan:MiniDriverPlan,visit:MiniFieldVisit,rows:List<MiniScanBlock>):String {
         val net=MiniFieldNetwork.from(plan)
+        if(plan.isTk4)return MiniIsuzuTk4.resultText(plan,visit,rows)
         require(net!=null || fieldObd(plan))
         val out=mutableListOf("TrakSOS Mini · "+plan.title,"Опрос "+visit.id)
         if(net==null){
