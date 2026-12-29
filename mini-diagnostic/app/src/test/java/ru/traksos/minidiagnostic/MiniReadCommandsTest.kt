@@ -26,4 +26,37 @@ class MiniReadCommandsTest {
             check(commands==listOf(route.initCommand,"*608V00_FE_CA","*608V00_FE_CB"))
         }
     }
+
+    @Test fun standaloneNetworkUsesOnlyTheExistingSecondLine(){
+        val plans=MiniReadCommands.entries(null,miniDriverIndex)
+        val hits=MiniReadCommands.find(plans,"*65B_3B_250").filter{it.plan.chassisOnly}
+        val selected=hits.mapNotNull{it.plan.truck}.toSet()
+        val expected=mutableSetOf<Triple<String,String,Int>>()
+        for(p in MiniChassisLinks.profiles)for(y in p.years)expected.add(Triple(p.make,p.label,y))
+        for(a in MiniObdApplications.applications){
+            if(a.profile==MiniObdVehicle.MACK_V4 ||
+                (a.profile==MiniObdVehicle.VOLVO_V5 && (a.model in setOf("VN","VHD","VAH") ||
+                    (a.model=="VNL" && a.year>=2022))))expected.add(Triple(a.make,a.model,a.year))
+        }
+        check(expected.size==83)
+        val keys=selected.map{Triple(it.make,it.model,it.year)}.toSet()
+        check(keys.containsAll(expected)){(expected-keys).toString()}
+        for(hit in hits){
+            val p=hit.plan
+            val v=requireNotNull(p.truck)
+            val full=requireNotNull(MiniDriverPlan.forTruck(v))
+            check(full.extra==p.steps(true) && p.steps(false)==p.steps(true))
+            check(p.current() && p.extra.isEmpty() && !MiniProtocolSearch.paired(p))
+            val step=p.primary.single() as MiniDriverStep.Network
+            check(step.route==CdpJ1939Route.CAN_3_11_250)
+            check(hit.route.commands==listOf("*65B_3B_250","*608V00_FE_CA","*608V00_FE_CB"))
+            check("SELECTED_SAE_LINE_CAN_3_11_250" in MiniFieldNetwork.events(p,step))
+            check(!p.copy(primary=listOf(step.copy(route=CdpJ1939Route.CAN_3_11_500))).current())
+            check(!p.copy(primary=listOf(step.copy(scope="OTHER"))).current())
+            check(!p.copy(extra=full.primary).current())
+            check(!p.copy(truck=v.forSystem(TruckSystem.BRAKES)).current())
+        }
+        check(MiniDriverPlan.tk4().standaloneChassis()==null)
+        check(MiniDriverPlan.trailer(false).standaloneChassis()==null)
+    }
 }
