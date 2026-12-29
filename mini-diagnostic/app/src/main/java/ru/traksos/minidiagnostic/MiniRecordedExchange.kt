@@ -34,6 +34,7 @@ internal class MiniRecordedExchange {
         private var readyTk = false
         private var obdName = ""
         private var pendingWabco = 0
+        private var wabcoSetup = 0
         private var firstPage = 0
         private val pages = mutableListOf<String>()
 
@@ -65,7 +66,7 @@ internal class MiniRecordedExchange {
         }
         fun reset() {
             partial()
-            if (pendingWabco != 0) gap(pendingWabco, "TEBS · $addr", null)
+            if (pendingWabco != 0) finishWabco(pendingWabco, null)
             opening = ""
             ack = null
             addr = ""
@@ -73,6 +74,26 @@ internal class MiniRecordedExchange {
             readyTk = false
             obdName = ""
             pendingWabco = 0
+            wabcoSetup = 0
+        }
+
+        // Describe only the adapter responses recorded before 606T. Neither is a trailer ID.
+        private fun finishWabco(no: Int, r: String?) {
+            val setup = when {
+                ack != "*256" -> "Нет подтверждения настройки 66B."
+                wabcoSetup == 2 -> "Подтверждены 66B и два шага настройки E8 (608F01 и 606P001)."
+                addr.startsWith("18CEC8E8") -> "Подтверждена 66B. Оба шага настройки E8 не подтверждены вместе."
+                else -> "Подтверждена настройка 66B."
+            }
+            val status = when {
+                no == pendingWabco -> "Проверка 606T не найдена."
+                r == null -> "После 606T нет полного ответа."
+                r == "*2" -> "После 606T ответил только адаптер."
+                else -> "Нет распознанного ответа блока на 606T."
+            }
+            add(no, "TEBS · $addr · проверка связи", State.GAP, "$setup $status")
+            pendingWabco = 0
+            wabcoSetup = 0
         }
 
         fun accept(no: Int, q: String, r: String?) {
@@ -127,10 +148,18 @@ internal class MiniRecordedExchange {
                 if (q == "*652_9_8" && obdName.isEmpty()) gap(no, "Поиск протокола OBD", r)
                 return
             }
-            if (q == "*606T" && pendingWabco != 0) {
-                gap(no, "TEBS · $addr · проверка связи", r)
-                pendingWabco = 0
-                return
+            if (pendingWabco != 0) {
+                if (q == "*606T") {
+                    finishWabco(no, r)
+                    return
+                }
+                if (addr.startsWith("18CEC8E8")) {
+                    wabcoSetup = when {
+                        q == "*608F01_00" && r == "*1 0" -> 1
+                        wabcoSetup == 1 && q == "*606P001_0C02C820_FF_FF_FF_FF_FF_FF_FF_FF" && r == "*1" -> 2
+                        else -> 0
+                    }
+                }
             }
             if (q == MiniIsuzuTk4.setup || q == MiniIsuzuTk4.command) {
                 if (q == MiniIsuzuTk4.setup) {

@@ -76,6 +76,19 @@ class MiniOemLabelIndexTest {
         assertNull(MiniOemLabelIndex.byPart("1851677"))
     }
 
+    @Test fun seriesNumbersAreNotFragmentsOfAnArchiveIdentifier() {
+        for (series in listOf("94", "114")) {
+            val hits = find("Скания $series")
+            assertTrue(hits.isNotEmpty())
+            assertTrue(hits.all { it.scope == "Scania $series" })
+        }
+        assertEquals(15,find("Scania 94").size)
+        assertTrue(find("001446125").isEmpty())
+        assertTrue(find("Actros 001446125").isEmpty())
+        assertEquals("1943618",find("1943618").single().identifier)
+        assertEquals(3,find("A 001 446 12 58").size)
+    }
+
     @Test fun wiringIsNotAnEcuAddress() {
         assertTrue("KWP по CAN" in find("MAN A590").single().detail)
         assertTrue("A403" in find("MAN ECAS2 FFR").single().detail)

@@ -52,6 +52,21 @@ class MiniRecordedExchangeTest {
         assertEquals(State.GAP,parse(TrailerIso7638.F1 to "*256","*606T" to "*2").single().state)
     }
 
+    @Test fun trailerSetupAppliesOnlyToTheSameE8Attempt() {
+        val e8 = "*66B_1_125_18CEC8E8_18CEE8C8_000_0B_18CEC8E8_0B_02_3E_00_FF_FF_FF_FF_100#" to "*256"
+        val first = "*608F01_00" to "*1 0"
+        val second = "*606P001_0C02C820_FF_FF_FF_FF_FF_FF_FF_FF" to "*1"
+        val test = "*606T" to null
+        val rows = parse(e8,first,second,test,TrailerIso7638.F1 to "*256",test)
+        assertEquals(2,rows.size)
+        assertTrue(rows.all { it.state == State.GAP })
+        assertTrue("два шага" in rows.first().detail)
+        assertFalse("два шага" in rows.last().detail)
+        assertFalse(parse(e8,second,first,test).single().detail.contains("два шага"))
+        assertFalse(parse(e8,first,e8,second,test).any { "два шага" in it.detail })
+        assertTrue("не найдена" in parse(e8,first,second).single().detail)
+    }
+
     @Test fun openingIsNotAnIdentification() {
         val k3 = MiniProfileIndex.rows.filter { it.make=="MAN" && it.state=="k3" }
         assertEquals(16,k3.size)

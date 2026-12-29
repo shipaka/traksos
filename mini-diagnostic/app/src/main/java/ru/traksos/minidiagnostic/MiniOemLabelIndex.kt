@@ -49,15 +49,20 @@ internal object MiniOemLabelIndex {
         if (q.isEmpty() || q.length > 100 || q.any { it in ":>*" }) return emptyList()
         val key = norm(q)
         if (key.isEmpty()) return emptyList()
+        if (key.length == 11 && key.first() == 'a' && key.drop(1).all(Char::isDigit))
+            return rows.filter { it.source == "mpPart" && norm(it.identifier) == key }
         if (key.all(Char::isDigit) && key.length >= 9) return byPart(key)?.let { listOf(it) }
-            ?: rows.filter { it.number == null && key in norm(it.identifier) }
+            ?: rows.filter { if (it.source == "mpPart") key == it.identifier.drop(1)
+                else it.number == null && key in norm(it.identifier) }
         val terms = q.split(spaces).map { norm(it+" ") }.filter { it.isNotBlank() }
         if (terms.isEmpty()) return emptyList()
         val dotted = "5.x" in q.lowercase()
         return rows.filter { row -> (!dotted || "5.X" in row.identifier) && terms.all { term ->
             when {
+                term in listOf("94", "114") && "scania" in terms -> row.scope == "Scania $term"
                 term == "5490" -> "5490" in row.scope.split(' ')
                 term == "maz" -> row.scope == "МАЗ"
+                row.source == "mpPart" && term.length >= 9 && term.all(Char::isDigit) -> term == row.identifier.drop(1)
                 term.length >= 9 && term.all(Char::isDigit) -> if (row.number != null) term == row.number else term in norm(row.identifier)
                 else -> term in row.key
             }
