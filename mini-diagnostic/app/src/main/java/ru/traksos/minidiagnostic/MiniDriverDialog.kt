@@ -212,12 +212,20 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
             MiniFieldReadout.communication(plan,search.rows),
             MiniFieldNetwork.cascadiaReport(plan,search.rows)
         ).takeIf{it.isNotEmpty()}?.joinToString("\n\n")}
-        val report=listOfNotNull(links,search.reports.joinToString("\n\n"){it.first+"\n"+it.second}).joinToString("\n\n")
+        val sourceGuide=remember(plan,visit,search.rows){MiniJ1939SourceGuide.details(plan,search.rows)}
+        var showSources by remember(plan,visit){mutableStateOf(false)}
+        val report=listOfNotNull(links,sourceGuide,search.reports.joinToString("\n\n"){it.first+"\n"+it.second}).joinToString("\n\n")
         MiniGuidedResultDialog(if(network!=null || v==null)plan.title else v.label,MiniReadBranch.AUTO,search.running,number+search.notice,number+search.notice+"\n"+report,
             {search.showResult=false},cancel,blocks){
             if(network!=null && !search.running && blocks!=null)
                 Text(network.summary(search.rows),style=MaterialTheme.typography.bodyMedium)
             if(links!=null && !search.running)Text(links,style=MaterialTheme.typography.bodyMedium)
+            if(sourceGuide!=null && !search.running){
+                TextButton(onClick={showSources=!showSources}){
+                    Text(if(showSources)"Скрыть адреса и запросы" else "Адреса блоков и запросы J1939")
+                }
+                if(showSources)Text(sourceGuide,style=MaterialTheme.typography.bodyMedium)
+            }
             if(visit!=null && !search.running){
                 if(comparisons.isNotEmpty()){
                     TextButton(onClick={compare=!compare}){Text(if(compare)"Скрыть справку" else

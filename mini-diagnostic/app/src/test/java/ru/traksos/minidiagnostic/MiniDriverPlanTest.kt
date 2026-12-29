@@ -20,6 +20,16 @@ class MiniDriverPlanTest {
                 assertNull(MiniDriverPlan.forTruck(v))
                 val step=p.steps(true).single() as MiniDriverStep.Network
                 assertTrue(p.current() && step.route.label in p.modelLabel)
+                val prefix=step.route.name+"/"
+                val row=MiniScanBlock(prefix+"11","",emptyList(),true)
+                val skip=listOf(row.copy(refused=true),row.copy(responded=false),row.copy(id=prefix+"254"),
+                    row.copy(id=prefix+"011"),row.copy(id=lines.single{it!=step.route}.name+"/11"))
+                assertNull(MiniJ1939SourceGuide.details(p,skip))
+                val details=requireNotNull(MiniJ1939SourceGuide.details(p,skip+row+row+row.copy(id=prefix+"238")))
+                assertEquals(2,details.lines().count{it.startsWith("SA ")})
+                assertTrue("Тахограф" in details && "0x0B" in details && "ABS" in details)
+                assertTrue("*608V00_FE_CA" in details && "*608V00_FE_CB" in details)
+                assertEquals(10,details.lines().count{"*608V" in it})
                 val events=MiniFieldNetwork.events(p,step)
                 assertEquals(listOf("SELECTED_SAE_LINE_"+step.route.name),events.filter{it.startsWith("SELECTED_SAE_LINE_")})
                 assertFalse(p.copy(primary=listOf(step.copy(route=CdpJ1939Route.CAN_3_11_250))).current())
@@ -97,6 +107,7 @@ class MiniDriverPlanTest {
                 val ignored=listOf(row.copy(id=other.name+"/3"),row.copy(refused=true),row.copy(responded=false))
                 assertNull(MiniFieldNetwork.internationalReport(p,ignored))
                 val report=requireNotNull(MiniFieldNetwork.internationalReport(p,ignored+row))
+                assertFalse("возможно" in requireNotNull(MiniJ1939SourceGuide.details(p,listOf(row))))
                 assertTrue("0x0B" in report && "ABS" in report && "TCM" !in report)
                 val addresses=listOf(41,42,51,61,74,76,85,132,139,142,150,160,167,172,209,232,239,249,55,58,151,233,254,255,160)
                 val labels=requireNotNull(MiniFieldNetwork.internationalReport(p,
