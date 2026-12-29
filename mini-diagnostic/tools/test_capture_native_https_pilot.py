@@ -551,6 +551,42 @@ class NativePilotCatalogEditors(unittest.TestCase):
             self.assertIsNone(pilot.catalog_editor(t,tag))
         self.assertIsNone(pilot.catalog_editor(self.tree(),"traksos_mini_dtc_query"))
 
+    def test_focus_waits_for_stable_new_position_before_tap(self):
+        tag="traksos_mini_dtc_fmi"
+        old=self.tree()
+        moved=self.tree(part="[30,260][700,330]")
+        focused=self.tree(part="[30,260][700,330]")
+        pilot.catalog_editor(focused,tag).set("focused","true")
+        with patch.object(pilot,"wait_for"), patch.object(pilot.time,"sleep"), \
+             patch.object(pilot,"hierarchy",side_effect=[(old,b""),(moved,b""),(moved,b""),(focused,b"")]), \
+             patch.object(pilot,"adb") as adb:
+            self.assertIs(pilot.focus_catalog_editor(tag),pilot.catalog_editor(focused,tag))
+            adb.assert_called_once_with("shell","input","tap","365","295")
+
+    def test_focus_retry_reacquires_same_exact_field(self):
+        tag="traksos_mini_dtc_fmi"
+        old=self.tree()
+        moved=self.tree(part="[30,260][700,330]")
+        focused=self.tree(part="[30,260][700,330]")
+        pilot.catalog_editor(focused,tag).set("focused","true")
+        frames=[old,old]+[moved]*5+[focused]
+        with patch.object(pilot,"wait_for"),patch.object(pilot.time,"sleep"), \
+             patch.object(pilot,"hierarchy",side_effect=[(t,b"") for t in frames]), \
+             patch.object(pilot,"adb") as adb:
+            self.assertIs(pilot.focus_catalog_editor(tag),pilot.catalog_editor(focused,tag))
+            self.assertEqual([x.args for x in adb.call_args_list],[
+                ("shell","input","tap","365","195"),("shell","input","tap","365","295")])
+
+    def test_unfocused_or_ambiguous_never_receives_text(self):
+        tag="traksos_mini_dtc_fmi"
+        for tree,tap_count in ((self.tree(),2),(self.tree(duplicate=True),0)):
+            with self.subTest(tap_count=tap_count),patch.object(pilot,"wait_for"),patch.object(pilot.time,"sleep"), \
+                 patch.object(pilot,"hierarchy",return_value=(tree,b"")),patch.object(pilot,"adb") as adb:
+                with self.assertRaisesRegex(RuntimeError,"No focus on the exact native catalog editor"):
+                    pilot.catalog_digits(tag,"170")
+                self.assertEqual(adb.call_count,tap_count)
+                self.assertTrue(all(c.args[:3]==("shell","input","tap") for c in adb.call_args_list))
+
     def test_only_digits_can_reach_device_from_test_input(self):
         with patch.object(pilot,"adb") as adb:
             for bad in ("", "12a", "1234567", "1 7"):

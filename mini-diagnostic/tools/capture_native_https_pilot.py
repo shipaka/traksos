@@ -700,27 +700,49 @@ def catalog_editor(tree, tag):
     n=nodes[0];x1,y1,x2,y2=bounds(n)
     return n if left<=x1<x2<=right and top<=y1<y2<=bottom else None
 
+def focus_catalog_editor(tag):
+    # The heading can stay visible while the previous IME closes and the
+    # validation message relays out the form. Never tap stale coordinates:
+    # re-read the exact enabled editor and require two stable bounds.
+    wait_for(DTC_SCREEN)
+    previous=None
+    taps=0
+    since_tap=0
+    observations=[]
+    for _ in range(16):
+        try:
+            tree,_=hierarchy()
+            node=catalog_editor(tree,tag)
+        except (subprocess.SubprocessError, ET.ParseError):
+            node=None
+        box=bounds(node) if node is not None else None
+        focused=node is not None and node.get("focused")=="true"
+        observations.append((box,focused))
+        if focused:
+            return node
+        if box is not None and box==previous and (taps==0 or (taps==1 and since_tap>=4)):
+            adb("shell","input","tap",*map(str,point(node)))
+            taps+=1
+            since_tap=0
+            previous=None
+        else:
+            previous=box
+            if taps:
+                since_tap+=1
+        time.sleep(.35)
+    raise RuntimeError("No focus on the exact native catalog editor: "+tag+
+                       " (tap count: "+str(taps)+", bounds/focus: "+repr(observations)+")")
+
+
 def catalog_digits(tag, raw):
     fixture_overflow=tag=="traksos_mini_dtc_query" and raw=="5242860"
     fixture_scroll=tag=="traksos_mini_dtc_query" and raw=="QA-SCROLL-R1"
     if not re.fullmatch(r"[0-9]{1,6}",raw) and not fixture_overflow and not fixture_scroll:
         raise RuntimeError("Only fixture digits belong in this diagnostic input")
-    tree,_=wait_for(DTC_SCREEN)
-    node=catalog_editor(tree,tag)
-    if node is None:
-        raise RuntimeError("Native catalog editor unavailable: "+tag)
-    adb("shell","input","tap",*map(str,point(node)))
-    for _ in range(8):
-        tree,_=hierarchy()
-        node=catalog_editor(tree,tag)
-        if node is not None and node.get("focused")=="true":
-            if re.fullmatch(r"[0-9]+",node.get("text","")):
-                raise RuntimeError("Expected an empty catalog test field")
-            adb("shell","input","text",raw)
-            break
-        time.sleep(.35)
-    else:
-        raise RuntimeError("No focus on the exact native catalog editor: "+tag)
+    node=focus_catalog_editor(tag)
+    if re.fullmatch(r"[0-9]+",node.get("text","")):
+        raise RuntimeError("Expected an empty catalog test field")
+    adb("shell","input","text",raw)
     for _ in range(8):
         tree,_=hierarchy()
         node=catalog_editor(tree,tag)
