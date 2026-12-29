@@ -59,6 +59,8 @@ try{
   assert.ok(await searchField.evaluate(el=>document.activeElement===el));
   releaseFirstCard();
   await page.getByRole('article',{name:'Материал 1',exact:true}).waitFor();
+  // Observe focus after the rendered card and its passive effects have settled.
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   assert.equal(await searchField.inputValue(),'Следующий запрос');
   assert.ok(await searchField.evaluate(el=>document.activeElement===el),'late card must not steal draft search focus');
   assert.equal(requests.filter(path=>path==='/api/public/techbase').length,listsBefore);
