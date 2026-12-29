@@ -263,3 +263,5 @@ Mini #447 · MiniIncompleteProfiles → MiniSelectedSae → MiniDriverPlan → C
 Mini #447 · MiniSupportJournal → adapter-routes.csv. MiniRouteEvidenceTest проверяет 64B K3 и 668 SIM 1. Для 668 требуются оба согласованных CAN ID, повторный заголовок, точное окончание и совпадение с матрицей. [UDS 19 02](https://udssimulator.com/docs/sid_0x19) распознаётся только в записи. UDS19_SHAPE означает структуру данных, без вывода об успешном открытии и без передачи в автомобиль.
 
 Mini #447 · MiniRouteEvidence.scan → adapter-routes.csv. При прямом 62 F1 91 учитывается только длина данных. После зафиксированного 19 02 FF ответ 59 02 разбирается по маске и записям DTC/status, 7F 19 отдельно. [ISO 14229-1, пример ответа](https://raw.githubusercontent.com/Microrain-zh/uds_protocol/master/ISO_14229-1_2013.en.PDF.pdf#page=226). MiniRouteEvidenceTest. Только анализ журнала, без разрешения передачи.
+
+Mini #447 · MiniRouteEvidenceTest.exactSerialAndCanOpeningsOnly. Сопоставление полных открытий WABCO 66B через Trailer66B и Isuzu 667. Для 660 и 66F_80 выводится попытка, при Wrong cable отдельно CABLE_REJECTED. Выбор линии по этим данным не выполняется.

@@ -3,12 +3,22 @@ package ru.traksos.minidiagnostic
 // Import only, no Link or Bluetooth writer. Require a single uninterrupted trace.
 // E8's periodic frame is evidence for matching, never a command to replay.
 internal class Trailer66B {
-    private val e8="*66B_1_125_18CEC8E8_18CEE8C8_000_0B_18CEC8E8_0B_02_3E_00_FF_FF_FF_FF_100#"
-    private val periodic="*606P001_0C02C820_FF_FF_FF_FF_FF_FF_FF_FF"
-    // Historical Bluetooth trace only: these exact configurations have no ECU response.
-    private val f1_0a="*66B_1_125_18CEC8F1_18CEF1C8_000_0A_18CEC8F1_0A_01_3E_FF_FF_FF_FF_FF_100#"
-    private val f1_050="*66B_1_125_18CEC8F1_18CEF1C8_050_0B_18CEC8F1_0B_01_3E_FF_FF_FF_FF_FF_100#"
-    private val side250="*66B_1_250_18CE0BF1_18CEF10B_000_0B_18CE0BF1_0B_01_3E_FF_FF_FF_FF_FF_0H10L08#"
+    companion object {
+        private val e8="*66B_1_125_18CEC8E8_18CEE8C8_000_0B_18CEC8E8_0B_02_3E_00_FF_FF_FF_FF_100#"
+        private val periodic="*606P001_0C02C820_FF_FF_FF_FF_FF_FF_FF_FF"
+        // Historical Bluetooth trace only: these exact configurations have no ECU response.
+        private val f1_0a="*66B_1_125_18CEC8F1_18CEF1C8_000_0A_18CEC8F1_0A_01_3E_FF_FF_FF_FF_FF_100#"
+        private val f1_050="*66B_1_125_18CEC8F1_18CEF1C8_050_0B_18CEC8F1_0B_01_3E_FF_FF_FF_FF_FF_100#"
+        private val side250="*66B_1_250_18CE0BF1_18CEF10B_000_0B_18CE0BF1_0B_01_3E_FF_FF_FF_FF_FF_0H10L08#"
+        fun observedRoute(command:String):String?=when(command){
+            TrailerIso7638.F1 -> "66B_F1_000_0B,unknown,125,C8"
+            e8 -> "66B_1_E8,unknown,125,C8"
+            f1_0a -> "66B_F1_000_0A,unknown,125,C8"
+            f1_050 -> "66B_F1_050_0B,unknown,125,C8"
+            side250 -> "66B_F1_0H10L08,unknown,250,0B"
+            else -> null
+        }
+    }
     private enum class Opening(val title:String,val close:String,val severityRead:Boolean) {
         F1("F1", "*607", true), E8("E8", "*607", true),
         F1_0A("F1/0A · 125 кбит/с · кандидат ISO 11992, не SAE J1939", "*607_01_20", false),

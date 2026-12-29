@@ -159,17 +159,15 @@ internal object MiniRouteEvidence {
                     scania && (pending.startsWith("*66A_1_500_18DA00FA_18DAFA00_") ||
                         pending.startsWith("*66A_1_500_1CDA00FA_1CDAFA00_")) -> "66A_1_500,unknown,500,00"
                     pending.startsWith("*66A_1_500_1CDA27FA_1CDAFA27_") -> "66A_1_500,unknown,500,27"
-                    pending.startsWith("*66B_1_125_18CEC8F1_18CEF1C8_000_0A_") -> "66B_F1_000_0A,unknown,125,C8"
-                    pending.startsWith("*66B_1_125_18CEC8F1_18CEF1C8_000_0B_") -> "66B_F1_000_0B,unknown,125,C8"
-                    pending.startsWith("*66B_1_125_18CEC8F1_18CEF1C8_050_0B_") -> "66B_F1_050_0B,unknown,125,C8"
-                    pending.startsWith("*66B_1_250_18CE0BF1_18CEF10B_") &&
-                        pending.endsWith("_0H10L08#") -> "66B_F1_0H10L08,unknown,250,0B"
-                    pending.startsWith("*667_0_500_24A_54A_64A_") -> "667_0,unknown,500,24A_54A_64A"
-                    pending.startsWith("*667_0_500_7E0_5E8_7E8_") -> "667_0,unknown,500,7E0_5E8_7E8"
+                    pending.startsWith("*66B_") -> Trailer66B.observedRoute(pending).orEmpty()
+                    pending=="*667_0_500_24A_54A_64A_24A_01_3E_00_00_00_00_00_00_400_3E#" -> "667_0,unknown,500,24A_54A_64A"
+                    pending=="*667_0_500_7E0_5E8_7E8_7E0_01_3E_00_00_00_00_00_00_400_20#" -> "667_0,unknown,500,7E0_5E8_7E8"
+                    pending=="*660_A8_8A_1E" -> "660_A8_8A_1E,unknown,,"
+                    pending=="*660_9B_92_1E" -> "660_9B_92_1E,unknown,,"
+                    pending=="*66F_80" -> "66F_80,unknown,,80"
                     pending=="*619_07_80_28_F1_01_3E" -> "619_07,unknown,,28"
                     pending=="*61D_0A_80_0B_FF_01_3E" -> "61D_0A,unknown,,0B"
                     pending=="*652" -> "652,unknown,,"
-                    pending.startsWith("*66B_1_125_18CEC8E8_18CEE8C8_") -> "66B_1_E8,unknown,125,C8"
                     pending=="*66C_6E_125_0_4F0_4F1" -> "66C_6E,6/14,125,4F0_4F1"
                     pending=="*652_9_8" -> "652_9_8,unknown,,"
                     else -> ""
@@ -217,6 +215,7 @@ internal object MiniRouteEvidence {
                     if(bytes.size==3)emit(route+",UDS19_NRC_"+hexByte(bytes[2])+",")
                 }
                 rx=="*1" -> emit(route+",ADAPTER_1,")
+                rx=="*Wrong cable!" -> emit(route+",CABLE_REJECTED,")
                 rx=="*!" -> emit(route+",ADAPTER_BANG,")
                 rx=="*255" -> emit(route+",NO_DATA_255,")
                 cmd=="*652_9_8" -> MiniObdCan.protocol(rx)?.let{channel->

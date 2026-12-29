@@ -58,6 +58,19 @@ class MiniRouteEvidenceTest {
         }
         assertFalse(scan(tx(open),rx("*256"),query,rx("*89 2 255 1")).any{"SHAPE" in it})
     }
+    @Test fun exactSerialAndCanOpeningsOnly(){
+        val e8="*66B_1_125_18CEC8E8_18CEE8C8_000_0B_18CEC8E8_0B_02_3E_00_FF_FF_FF_FF_100#"
+        val engine="*667_0_500_24A_54A_64A_24A_01_3E_00_00_00_00_00_00_400_3E#"
+        val probes=listOf(e8,TrailerIso7638.F1,engine,"*660_A8_8A_1E","*660_9B_92_1E","*66F_80")
+        for(cmd in probes){
+            assertEquals(1,scan(tx(cmd)).size)
+            assertTrue(scan(tx(cmd.dropLast(1)),tx(cmd+"0")).isEmpty())
+        }
+        assertTrue(scan(tx(e8),rx("*256")).last().endsWith(",ADAPTER_256,"))
+        assertTrue(scan(tx(e8.replace("_02_3E","_01_3E")),tx(engine.replace("_400","_401"))).isEmpty())
+        assertEquals("66F_80,unknown,,80,CABLE_REJECTED,",
+            scan(tx("*66F_80"),line("RX","*Wrong "),rx("cable!")).last())
+    }
     @Test fun pilotAndFragmentedObd(){
         val rows=scan(tx("*65B_BC_500"),rx("*!"),tx("*652_9_8"),line("RX","*ISO 15765-4 "),rx("(CAN 29-250)"))
         assertEquals("65B_BC,11/12,500,,ADAPTER_BANG,",rows[1])
