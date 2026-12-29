@@ -75,6 +75,10 @@ internal object MiniProfileIndex {
     /** Paste a recording to find candidates. Never weaken matches() or change event() for search. */
     fun find(query: String): List<Variant> {
         val raw = query.trim().lowercase()
+        if (MiniProfileExchange.tagged(query)) {
+            val pair = MiniProfileExchange.read(query) ?: return emptyList()
+            return ready.filter { pair.accepts(it) }
+        }
         if ("*194" in raw) {
             val parsed = MiniProfileLegacyRead.cdp(raw) ?: return emptyList()
             return ready.filter { parsed.matches(it) }
