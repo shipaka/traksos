@@ -67,12 +67,23 @@ async function support(p,move){
     await d.getByText('Загружаем контакты…',{exact:true}).waitFor();
     const phone=d.locator('input[type=tel]').first();
     if(move){await phone.focus();assert.equal(await phone.evaluate(active),true);}
+    if(move==='leave'){
+      await phone.evaluate(el=>el.blur());
+      assert.equal(await body(p),true,'fixture must leave the later focused editor');
+    }
     release();
     const result=d.getByText('Контакты поддержки загружены.',{exact:true});
     await result.waitFor();assert.equal(n,2);
-    const target=move&&!before?phone:result;
-    await p.waitForFunction(el=>el===document.activeElement,await target.elementHandle());
-    await shot(p,move?'support-keep-phone':'support-result');
+    if(move==='leave'&&!before){
+      // A late response cannot revive an earlier focus intent just because
+      // the newer control has also been deliberately left.
+      await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      assert.equal(await body(p),true,'late contact result revived an abandoned retry focus');
+    }else{
+      const target=move&&!before?phone:result;
+      await p.waitForFunction(el=>el===document.activeElement,await target.elementHandle());
+    }
+    await shot(p,move==='leave'?'support-abandoned-focus':move?'support-keep-phone':'support-result');
   }finally{release();}
 }
 function checkWholeWord(el){
@@ -117,7 +128,7 @@ async function legal(p,unpublished){
   }
 }
 try{
- for(const [label,fn] of [['map',map],['support',p=>support(p,true)],['support-return',p=>support(p,false)],['legal',p=>legal(p,false)],['legal-unpublished',p=>legal(p,true)]]){
+ for(const [label,fn] of [['map',map],['support',p=>support(p,true)],['support-return',p=>support(p,false)],['support-abandoned-focus',p=>support(p,'leave')],['legal',p=>legal(p,false)],['legal-unpublished',p=>legal(p,true)]]){
    await Promise.all(widths.map(([w,h])=>run(w,h,label,fn)));
  }
 }finally{await browser.close();}
