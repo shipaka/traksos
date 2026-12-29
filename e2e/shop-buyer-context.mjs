@@ -131,7 +131,12 @@ try {
    const field=p.getByRole('searchbox',{name:'Поиск запчастей по названию или артикулу'});
    // Clearing the text does not clear the active stock filter. Keep only the
    // filtered results, not the unfiltered root beside them.
+   const filteredEmpty=p.waitForResponse(response=>{
+    const u=new URL(response.url());
+    return u.pathname==='/api/shop/search'&&u.searchParams.get('q')===''&&u.searchParams.get('inStock')==='1';
+   });
    await field.fill('');
+   await filteredEmpty;
    await p.getByText('Товары · 1',{exact:true}).waitFor();
    assert.equal(await p.getByRole('region',{name:'Разделы каталога'}).count(),0);
    await p.getByRole('button',{name:'Все разделы',exact:true}).waitFor();
