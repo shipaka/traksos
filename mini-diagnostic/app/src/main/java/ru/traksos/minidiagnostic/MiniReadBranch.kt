@@ -199,6 +199,7 @@ internal fun MiniReadCatalog(branch:MiniReadBranch,close:()->Unit,onGeneric:(()-
         }
     }else if(guided)MiniFullscreenDialog("Выберите марку",close,showConnection=false){
         Column(Modifier.weight(1f).fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+            MiniDiagnosticGapsButton()
             OutlinedTextField(query,{query=it.take(60)},singleLine=true,modifier=Modifier.fillMaxWidth(),label={Text("Поиск марки")})
             val rows=remember(query,branch){MiniTruckPicker.candidates.filter{miniMakeTerms(it.maker).contains(query.trim(),ignoreCase=true)}
                 .sortedByDescending{miniCatalogMakeAvailable(branch,it)}}
@@ -218,6 +219,7 @@ internal fun MiniReadCatalog(branch:MiniReadBranch,close:()->Unit,onGeneric:(()-
                 OutlinedButton(onClick=open,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text(MiniGenericJ1939.title)}
             }
             if(branch!=MiniReadBranch.OEM)OutlinedButton(onClick={showSpecialEquipment=true},modifier=Modifier.fillMaxWidth()){Text("Справка: спецтехника")}
+            MiniDiagnosticGapsButton()
             OutlinedTextField(query,{query=it.take(60)},singleLine=true,modifier=Modifier.fillMaxWidth(),label={Text("Поиск марки")})
             val rows=MiniTruckPicker.candidates.filter{miniMakeTerms(it.maker).contains(query.trim(),ignoreCase=true)}
             val eligible=remember(rows,branch){rows.associate{it.maker to miniCatalogMakeAvailable(branch,it)}}
