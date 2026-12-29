@@ -43,8 +43,6 @@ internal sealed class MiniAutoRead {
         fun networkPlan(vehicle:MiniSelectedRead,confirmed:List<CdpJ1939Route>,
                         preferred:CdpJ1939Route?):MiniAutoRead {
 
-            // A saved line is insufficient for the one-shot service dialog.
-            if(MiniServiceEvidence.find(vehicle)!=null)return Blocked("NO_VERIFIED_ROUTE")
             MiniShacmanRead.offer(vehicle)?.let {
                 if(!it.allows(confirmed,true,false))return Blocked("NO_VERIFIED_ROUTE")
             }

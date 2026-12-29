@@ -28,6 +28,10 @@ internal enum class MiniReadBranch(val title:String,val detail:String) {
 
     fun resolve(vehicle:MiniSelectedRead,target:AddressedFaultProfile?,confirmed:List<CdpJ1939Route>,
                 preferred:CdpJ1939Route?,checkOnly:Boolean):MiniAutoRead{
+        // Screen history is not proof for the one-shot service dialog. The
+        // generic planner below accepts independently verified transports.
+        if(target==null && !checkOnly && MiniServiceEvidence.find(vehicle)!=null)
+            return MiniAutoRead.Blocked("NO_VERIFIED_ROUTE")
         // If both independent routes exist, an explicit network selection
         // wins over the automatic resolver\'s default addressed priority.
         if(this==NETWORK && target==null && !checkOnly && vehicle.system==null && confirmed.isNotEmpty()){

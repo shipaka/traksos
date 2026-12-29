@@ -1774,6 +1774,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         val plan=if(repeatRow!=null){
             if(vehicle!=truck || vehicle.system!=null || (readBranch!=MiniReadBranch.NETWORK && vehicle.addressedProfiles().isNotEmpty()) ||
                 target!=null || checkOnly || hd!=null || ninePin!=null || scan.running || repeatRow.id!=scan.focus)return
+            if(MiniServiceEvidence.find(vehicle)!=null){
+                if(foreground && readBranch!=MiniReadBranch.OEM && repeatRow.repeatLine(scan.routes)!=null)
+                    openSelectedNetwork(vehicle,TruckReadChoice.automatic)
+                return
+            }
             MiniAutoRead.Network(setOf(repeatRow.repeatLine(scan.routes) ?: return))
         }else if(ninePin!=null){
             if(target!=null || checkOnly || hd!=null || vehicle!=truck)return

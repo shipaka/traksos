@@ -50,8 +50,8 @@ class MiniServiceEvidenceTest {
                     assertFalse(offer.allows(emptyList(),true,false))
                     for(line in offer.routes){
                         val one=listOf(line)
-                        assertTrue(MiniAutoRead.resolve(v,null,one) is MiniAutoRead.Blocked)
-                        assertTrue(MiniAutoRead.networkPlan(v,one,line) is MiniAutoRead.Blocked)
+                        for(branch in MiniReadBranch.entries)
+                            assertTrue(branch.resolve(v,null,one,line,false) is MiniAutoRead.Blocked)
                         assertFalse(offer.allows(one,true,false))
                         val checked=proof(v,line)
                         assertTrue(offer.allows(one,true,false,checked))
