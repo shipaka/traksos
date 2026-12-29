@@ -31,8 +31,8 @@ try {
     if(path==='/api/health')return json({ok:true,sandbox:true});
     if(path==='/api/vehicles')return json([{id:available,brand:'КамАЗ',model:'54901',year:2022,vin,plate:'У000ЧЕ00'},{id:second,brand:'МАЗ',model:'5440'}]);
     if(path==='/api/me/mini-trailers')return json({items:[{id:'t1',brand:'Прицеп'},{id:'t2',archived_at:'2026'}]});
-    if(path==='/api/shop')return json({enabled:true,checkoutIdempotencyVersion:1,delivery:{pickup:true},products:[],categoryGroups:[{id:'truck',title:'Грузовые автомобили',categories:['brakes','filtration','electric','light','air','trailer_lights']}],
-      categories:{traksos:'Разработки TrakSOS',brakes:'Тормозная система',filtration:'Фильтры и расходники',electric:'Электрика',light:'Свет',air:'Пневматика',trailer_lights:'Фонари прицепов'}});
+    if(path==='/api/shop')return json({enabled:true,checkoutIdempotencyVersion:1,delivery:{pickup:true},products:[],categoryGroups:[{id:'truck',title:'Грузовые автомобили',categories:['brakes','filtration','electric','light','air','trailer_lights']},{id:'trailer',title:'Прицепы',categories:['trailer_axles']}],
+      categories:{traksos:'Разработки TrakSOS',brakes:'Тормозная система',filtration:'Фильтры и расходники',electric:'Электрика',light:'Свет',air:'Пневматика',trailer_lights:'Фонари прицепов',trailer_axles:'Оси прицепов'}});
     if(path==='/api/shop/availability'){availabilityReads.push(url.search);return json({offers:[]});}
     if(path==='/api/shop/selection')return json({fitmentVersion:1,products:[product,other].filter(x=>url.searchParams.get('ids').split(',').includes(x.id)&&(!omitOther||x.id!==other.id))
       .map(x=>({...x,fitConfirmed:url.searchParams.get('vehicleId')===available&&x.id===product.id}))});
@@ -175,6 +175,23 @@ try {
    await p.getByText('Тормозная система · 0',{exact:true}).waitFor();
    await p.getByRole('button',{name:'← К узлам',exact:true}).click();
    await savedFilters.waitFor();
+   const otherGroup=browserRegion.getByRole('button',{name:'Оси прицепов',exact:true});
+   assert.equal(await otherGroup.count(),0);
+   const beforeGroupBack=queries.length;
+   await browserRegion.getByRole('button',{name:'← Все разделы каталога',exact:true}).click();
+   await otherGroup.waitFor();
+   await savedFilters.waitFor();
+   await browserRegion.getByRole('button',{name:'← К результатам с фильтрами',exact:true}).waitFor();
+   await fits();
+   assert.equal(queries.length,beforeGroupBack);
+   // Re-enter the original section with exactly the retained filters.
+   await Promise.all([p.waitForResponse(response=>{
+    const u=new URL(response.url());return u.pathname==='/api/shop/search'&&u.searchParams.get('category')==='brakes'&&u.searchParams.get('voltage')==='24'&&u.searchParams.get('inStock')==='1';
+   }),browserRegion.getByRole('button',{name:'Тормозная система',exact:true}).click()]);
+   await p.getByText('Тормозная система · 0',{exact:true}).waitFor();
+   await p.getByRole('button',{name:'← К узлам',exact:true}).click();
+   await savedFilters.waitFor();
+   assert.equal(await otherGroup.count(),0);
    const sectionSearch=browserRegion.getByRole('searchbox',{name:'Найти раздел',exact:true});
    await sectionSearch.fill('суппорт');
    await browserRegion.getByRole('button',{name:'Тормозная система',exact:true}).waitFor();
