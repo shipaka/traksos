@@ -745,7 +745,7 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
             setTechnical(emptyTechnical());setInStock(false);setPage(0);
             if(e.detail===0)sectionSearchField.current?.focus({preventScroll:true});
           }}>Снять фильтры</button>
-        </section> 
+        </section>}
         {!sections.length&&<button className="btn small" onClick={()=>{selectCategory('all');chooseJargon(sectionTerm);}}>Искать среди товаров</button>}
         {sections.map(group=><div key={group.id}>
           <h2>{group.title}</h2>
