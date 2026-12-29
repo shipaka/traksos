@@ -611,6 +611,49 @@ try{
   assert(errors.length===0,'React runtime errors in retry scenario');
   console.log('PASS explicit safe retry, rejected wrong receipt, and intentional repeat with fresh identity');
   }
+
+  // Existing detail read only: server SLA fields are authoritative, not messages or local time.
+  {
+    await page.reload();
+    await page.addScriptTag({content:js});
+    await wait('GET',thread,1);
+    const deadline='2026-11-24T01:00:00Z';
+    const pending={...ticket('Учебное ожидание'),slaDeadlineAt:deadline,firstStaffReplyAt:null,slaOverdueAt:null};
+    pending.messages.push(
+      {id:2,sender_id:'account-A',from_staff:false,body:'Учебный текст клиента'},
+      {id:3,sender_id:null,from_staff:false,body:'Системное уведомление'}
+    );
+    await finish('GET',thread,0,'resolve',pending);
+    const sla=page.locator('[data-support-first-reply]');
+    await sla.filter({hasText:'Ожидаем первый ответ специалиста до'}).waitFor();
+    assert(await sla.locator('time').getAttribute('datetime')==='2026-11-24T01:00:00.000Z','Deadline must come from the server');
+    const refresh=async(value)=>{
+      const index=await counts('GET',thread);
+      await page.evaluate(()=>window.dispatchEvent(new Event('online')));
+      await wait('GET',thread,index+1);
+      await finish('GET',thread,index,'resolve',value);
+      await page.getByText(value.messages[0].body,{exact:true}).waitFor();
+    };
+    const overdue={...pending,messages:[{...pending.messages[0],body:'Учебная просрочка'}],slaOverdueAt:'2026-11-24T01:01:00Z'};
+    await refresh(overdue);
+    await sla.filter({hasText:'Срок первого ответа превышен'}).waitFor();
+    let index=await counts('GET',thread);
+    await page.evaluate(()=>window.dispatchEvent(new Event('online')));
+    await wait('GET',thread,index+1);
+    await finish('GET',thread,index,'reject','offline SLA refresh');
+    await sla.filter({hasText:'Последнее полученное состояние:'}).waitFor();
+    await refresh({...overdue,messages:[{...pending.messages[0],body:'Учебный поздний ответ'}],firstStaffReplyAt:'2026-11-24T01:15:00Z'});
+    await sla.filter({hasText:'Первый ответ специалиста получен'}).waitFor();
+    assert(await sla.locator('time').getAttribute('datetime')==='2026-11-24T01:15:00.000Z','Historical overdue must not mask a received reply');
+    assert(!(await sla.innerText()).includes('Последнее полученное состояние:'),'Fresh read still labelled cached');
+    await refresh({...pending,messages:[{...pending.messages[0],body:'Учебный неполный ответ'}],firstStaffReplyAt:'invalid'});
+    assert(await sla.count()===0,'Malformed reply timestamp must not be shown as waiting');
+    await refresh({...ticket('Учебное закрытие','closed'),slaDeadlineAt:deadline,firstStaffReplyAt:null,slaOverdueAt:'2026-11-24T01:01:00Z'});
+    assert(await sla.count()===0,'Closed ticket must not show active SLA');
+    assert(await page.evaluate(()=>window.__supportMock.calls.length===6&&window.__supportMock.calls.every(call=>call.method==='GET'&&call.path==='/api/support/ticket-1')),'SLA display made an additional operation');
+    assert(errors.length===0,'React runtime errors in SLA scenario');
+    console.log('PASS support SLA pending, overdue, cached, received, malformed and closed states');
+  }
 } finally {await browser.close();}
 
 await import('./support-return-and-close-20261213.mjs');

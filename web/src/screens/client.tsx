@@ -6,8 +6,9 @@ import {readOrderGps,requiresPointConfirmation,sameOrderAddress,validRoadKm,type
 import { OrderVehiclePicker } from './orderVehiclePicker.tsx';
 import {useGarageDriverAssignment} from './garageDriverAssignment20261213.tsx';
 import { GarageTrailers } from './garageTrailers.tsx';
+import { vehiclePlateSearchKey } from './vehiclePlateSearch.ts';
 import { DiagnosticTimelineContent,type DiagnosticTimelineItem } from './miniTimeline.tsx';
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type MouseEvent } from 'react';
 import { ApiError, get, getToken, getSessionEpoch, post, postOrder, put, patch, del, rub, fmtTime, fmtPhone } from '../api.ts';
 import {profileFields,profilePatch,profileConflicts,readProfileFields,remainingProfileDraft} from '../profileRecovery.ts';
 import { SERVICES, SYMPTOMS, TIERS, STATUS, CONSULT_CONF, ON_SITE } from '../dict.ts';
@@ -260,13 +261,28 @@ function ClientHomeForAccount() {
 }
 
 /** Direction-first SOS workflow is the single active customer help entry point. */
+type Direction = 'master' | 'tow' | 'service';
+let sosDirectionVisit=0;
+type SosDirectionReturn={marker:number;epoch:number;direction:Direction};
+let sosDirectionReturn:SosDirectionReturn|null=null;
+function restoreSosDirection(saved:SosDirectionReturn|null,marker:unknown,epoch:number):Direction|null {
+  return saved&&saved.marker===marker&&saved.epoch===epoch&&['master','tow','service'].includes(saved.direction)?saved.direction:null;
+}
 export function Sos() {
   const {me}=useMe();
   return <SosForAccount key={me?.id??'guest'} userId={me?.id}/>;
 }
 function SosForAccount({userId}:{userId?:string}) {
-  type Direction = 'master' | 'tow' | 'service';
-  const [direction, setDirection] = useState<Direction|null>(null);
+  const [direction, setDirection] = useState<Direction|null>(()=>restoreSosDirection(sosDirectionReturn,history.state?.sosDirectionReturn,getSessionEpoch()));
+  // Only keep the selected direction in document memory for this history entry.
+  function rememberDirection(e:MouseEvent<HTMLAnchorElement>){
+    if(!direction||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.defaultPrevented)return;
+    const marker=++sosDirectionVisit;
+    try{
+      history.replaceState({...history.state,sosDirectionReturn:marker},'');
+      sosDirectionReturn={marker,epoch:getSessionEpoch(),direction};
+    }catch{/* Navigation still works without history state. */}
+  }
   const selectedHeading=useRef<HTMLHeadingElement>(null);
   const directionButtons=useRef<Partial<Record<Direction,HTMLButtonElement|null>>>({});
   const returnTo=useRef<Direction|null>(null);
@@ -321,13 +337,16 @@ function SosForAccount({userId}:{userId?:string}) {
           <div className="client-sos-selected-header">
             <div><span className="label">ВЫБРАНО НАПРАВЛЕНИЕ</span><h2 ref={selectedHeading} tabIndex={-1}>{chosen?.name}</h2></div>
             <button type="button" className="chip" aria-label="Изменить направление помощи"
-              onClick={() => {returnTo.current=direction; setDirection(null);}}>Изменить</button>
+              onClick={() => {
+                if(sosDirectionReturn?.marker===history.state?.sosDirectionReturn)sosDirectionReturn=null;
+                returnTo.current=direction; setDirection(null);
+              }}>Изменить</button>
           </div>
           {direction === 'master' ? <>
             <p className="note">Выберите специализацию. Описание поломки можно будет уточнить своими словами.</p>
             <div className="client-sos-specialties">
               {specialties.map((item) => (
-                <a key={item.href} href={item.href} className="client-sos-specialty">
+                <a key={item.href} href={item.href} className="client-sos-specialty" onClick={rememberDirection}>
                   <span className="client-sos-specialty-icon" aria-hidden="true">{item.icon}</span>
                   <span><b>{item.name}</b><small>{item.note}</small></span>
                   <span aria-hidden="true">↗</span>
@@ -336,10 +355,10 @@ function SosForAccount({userId}:{userId?:string}) {
             </div>
           </> : direction === 'tow' ? <>
             <p className="note">Для эвакуации укажете тип машины или сцепки, откуда и куда её везти.</p>
-            <a className="btn" href="#/new/tow?urgent=1">Оформить вызов эвакуатора →</a>
+            <a className="btn" href="#/new/tow?urgent=1" onClick={rememberDirection}>Оформить вызов эвакуатора →</a>
           </> : <>
             <p className="note">В каталоге грузовых СТО выберите подходящий сервис и отправьте запрос на запись.</p>
-            <a className="btn" href="#/services">Выбрать СТО →</a>
+            <a className="btn" href="#/services" onClick={rememberDirection}>Выбрать СТО →</a>
           </>}
         </section>
       )}
@@ -1617,6 +1636,10 @@ function PerformerOrderPages({userId}:{userId:string}) {
         <input inputMode="numeric" value={input} onChange={e=>setInput(e.target.value)} placeholder="Номер заявки" maxLength={10} aria-invalid={!valid}/>
       </label>
       {!valid&&<span className="err">Введите корректный номер заявки.</span>}
+      <div className="note stack" role="status" style={{gap:2}}>
+        <span>{query?'Применённый поиск: №'+query:'Применённый поиск: все номера'}</span>
+        {input.trim()!==query&&<span>Поиск изменён. Нажмите «Найти», чтобы обновить список.</span>}
+      </div>
       <div className="row" style={{flexWrap:'wrap'}}>
         <button type="submit" className="btn small" disabled={!valid}>Найти</button>
         {(input!==''||query!=='')&&<button type="button" className="btn ghost small" onClick={()=>{setInput('');setQuery('');setPage(1);}}>Сбросить</button>}
@@ -1809,13 +1832,18 @@ function GarageForAccount({focusVehicleId,userId}:{
     }else if(garageServices.error)keepQueueControlVisible(source);
   },[multipleTrucks,insuranceReading,garageServices.loading,garageServices.data,garageServices.error]);
   const normalized = (value: unknown) => String(value ?? '').toLocaleLowerCase('ru-RU').replace(/[\s-]+/g, '');
-  const query = normalized(vehicleQuery);
-  const matchesTruck=(v:any,q:string)=>!q||normalized([v.brand,v.model,v.year,v.plate,v.trailer_plate].join(' ')).includes(q);
-  const visibleTrucks=trucks.filter(v=>matchesTruck(v,query));
+  const matchesTruck=(v:any,value:string)=>{
+    const q=normalized(value);
+    if(!q||normalized([v.brand,v.model,v.year,v.plate,v.trailer_plate].join(' ')).includes(q))return true;
+    // Only a complete valid plate can use Latin/Cyrillic equivalence;
+    // ordinary brand/model/year/partial text matching remains unchanged.
+    const plate=vehiclePlateSearchKey(value);
+    return plate!==null&&[v.plate,v.trailer_plate].some(p=>vehiclePlateSearchKey(p)===plate);
+  };
+  const visibleTrucks=trucks.filter(v=>matchesTruck(v,vehicleQuery));
   function changeVehicleQuery(value:string){
-    const next=normalized(value);
     const active=visibleTrucks.find(v=>(trucks.length===1&&!unavailableTruck)||v.id===expandedVehicleId);
-    if(active&&!matchesTruck(active,next)&&detailsExitGuard.current?.()===false)return;
+    if(active&&!matchesTruck(active,value)&&detailsExitGuard.current?.()===false)return;
     setVehicleQuery(value);
   }
   const validPlates=form.plate.length<=15&&form.trailerPlate.length<=15;
@@ -2642,9 +2670,14 @@ function MastersNearby({ service, geo, brand, verifiedOnly }: { service: string;
   const q = new URLSearchParams({ service, verifiedOnly: verifiedOnly?'1':'0', sort:effectivePrio,
     ...(hasGeo && geo ? { lat: String(geo.lat), lng: String(geo.lng) } : {}),
     ...(brand ? { brand } : {}) });
-  const l = useLoad(() => get(`/api/masters-nearby?${q}`),
-    [service, geo?.lat, geo?.lng, brand, verifiedOnly, effectivePrio]);
-  if (!l.data) return null;
+  const path=`/api/masters-nearby?${q}`;
+  const l = usePrivateRead<any>(() => get(path), 'masters-nearby:'+path);
+  if(l.loading||!l.data)return <section className="card stack" aria-label="Подбор мастеров">
+    <b>Подбор мастеров</b>
+    {l.loading?<p className="note" role="status">Проверяем доступность мастеров…</p>:
+      <><p className="note" role="alert">Не удалось проверить доступность мастеров. Это не означает, что свободных мастеров нет.</p>
+        <button type="button" className="btn ghost small" onClick={()=>void l.reload()}>Повторить поиск мастеров</button></>}
+  </section>;
   const d = l.data;
   const choose = (k: string) => {
     if (!PRIO.some(([key]) => key === k) || (!hasGeo && (k === 'near' || k === 'fast'))) return;
@@ -2654,7 +2687,7 @@ function MastersNearby({ service, geo, brand, verifiedOnly }: { service: string;
   // Server sorts the FULL eligible pool before slicing eight displayed results.
   const items = d.items;
   return (
-    <div className="card">
+    <section className="card" aria-label="Подбор мастеров">
       <div className="between">
         <b>{d.scope==='nearby'?'Поиск по указанной точке':'Исполнители в сети TrakSOS'}</b>
         {d.scope==='nearby'?<span className="note">до {d.radiusKm} км от указанной точки</span>:
@@ -2699,7 +2732,7 @@ function MastersNearby({ service, geo, brand, verifiedOnly }: { service: string;
           :'В общесетевой выдаче пока нет свободных подходящих мастеров. Это не подтверждает отсутствие исполнителей рядом с автомобилем — укажите его расположение.'}</span>}
       <span className="note">{d.scope==='nearby'?'Счётчики и список относятся к подтверждённому радиусу поиска. ':'Без координат нельзя утверждать, что исполнитель находится рядом. '}
         Значок «Проверен» показывается только подтверждённым исполнителям. В режиме «Рекомендуем» они получают преимущество; в выбранной сортировке по цене, расстоянию или времени главный критерий — именно выбранный. Непроверенные остаются доступными, если фильтр выключен.</span>
-    </div>
+    </section>
   );
 }
 

@@ -69,6 +69,7 @@ export function PublicTechBase() {
   const [systemLabel, setSystemLabel] = useState('');
   const detailTitle = useRef<HTMLHeadingElement>(null);
   const lastResult = useRef<HTMLButtonElement | null>(null);
+  const cardFocusSource = useRef<HTMLButtonElement | null>(null);
 
   const vehicles = list ? groupPublicResults(list) : [];
   const vehicle = vehicles.find(item => item.key === vehicleKey);
@@ -101,10 +102,24 @@ export function PublicTechBase() {
     return () => abort.abort();
   }, [selected]);
 
-  useEffect(() => { if (card) detailTitle.current?.focus(); }, [card]);
+  useEffect(() => {
+    const cancelFocus = (event: FocusEvent) => {
+      const source=cardFocusSource.current;
+      if(source&&event.target!==source&&event.target!==document.body)cardFocusSource.current=null;
+    };
+    document.addEventListener('focusin',cancelFocus);
+    return ()=>document.removeEventListener('focusin',cancelFocus);
+  },[]);
+  useEffect(() => {
+    if(!card)return;
+    const source=cardFocusSource.current;
+    cardFocusSource.current=null;
+    if(source&&(document.activeElement===source||document.activeElement===document.body))detailTitle.current?.focus();
+  }, [card]);
 
   function closeCard(restoreFocus = false) {
     const button = lastResult.current;
+    cardFocusSource.current=null;
     setSelected(null); setCard(null); setCardError(false);
     if (restoreFocus && button) requestAnimationFrame(() => {
       if (!button.isConnected) return;
@@ -116,6 +131,7 @@ export function PublicTechBase() {
 
   function openCard(item:Summary,button:HTMLButtonElement) {
     lastResult.current=button;
+    cardFocusSource.current=button;
     setCard(null);setCardError(false);setSelected({...item});
   }
 
@@ -182,7 +198,7 @@ export function PublicTechBase() {
         })}
       </div>}
     {selected && <button className="btn ghost public-techbase-back" type="button" onClick={() => closeCard(true)}>К списку материалов</button>}
-    {selected && (cardError ? <div className="stack"><p role="alert">Не удалось открыть именно эту версию карточки. Попробуйте ещё раз.</p><button className="btn ghost" type="button" onClick={()=>{setCardError(false);setCard(null);setSelected({...selected});}}>Повторить открытие</button></div>
+    {selected && (cardError ? <div className="stack"><p role="alert">Не удалось открыть именно эту версию карточки. Попробуйте ещё раз.</p><button className="btn ghost" type="button" onClick={e=>{cardFocusSource.current=e.currentTarget;setCardError(false);setCard(null);setSelected({...selected});}}>Повторить открытие</button></div>
       : !card ? <p role="status">Открываем карточку…</p>
       : <article className="public-techbase-detail" aria-labelledby="public-techbase-card-title">
         <h2 id="public-techbase-card-title" ref={detailTitle} tabIndex={-1}>{card.title}</h2>

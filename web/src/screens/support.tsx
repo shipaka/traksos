@@ -46,7 +46,7 @@ function SupportListSession() {
   return <main className="support-list-page">
     <Back to="profile" />
     <div className="between support-list-header"><h1>Поддержка</h1><button type="button" className="btn small" onClick={()=>go('support/new')}>Написать</button></div>
-    <span className="note">Обращение сохраняется в личном кабинете. Первый ответ специалиста — в течение часа; если ответ задерживается, обращение передаётся администратору.</span>
+    <span className="note">Обращение сохраняется в личном кабинете. Первый ответ специалиста — в течение часа; если ответ задерживается, администратор получит уведомление о просрочке.</span>
     <a className="btn ghost" href="#/support/new?idea=1">Предложить улучшение</a>
     <SupportPagedList staff={false}/>
   </main>;
@@ -179,6 +179,18 @@ function supportMessageTimestamp(value: unknown): { iso: string; label: string }
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/i.test(value)) return null;
   const time = Date.parse(value);
   return Number.isFinite(time) ? { iso: new Date(time).toISOString(), label: supportMessageClock.format(time) + ' МСК' } : null;
+}
+
+// The ticket detail endpoint returns these timestamps from the server.
+// A message, the device clock or historical breach alone cannot prove SLA status.
+function supportFirstReplyState(t: {slaDeadlineAt?:unknown;firstStaffReplyAt?:unknown;slaOverdueAt?:unknown}): {label:string;time:{iso:string;label:string}|null}|null {
+  const answered=supportMessageTimestamp(t.firstStaffReplyAt);
+  if(answered)return {label:'Первый ответ специалиста получен',time:answered};
+  const deadline=supportMessageTimestamp(t.slaDeadlineAt);
+  if(t.firstStaffReplyAt!==null||!deadline)return null;
+  const overdue=supportMessageTimestamp(t.slaOverdueAt);
+  if(overdue&&overdue.iso>=deadline.iso)return {label:'Срок первого ответа превышен',time:deadline};
+  return {label:'Ожидаем первый ответ специалиста до',time:deadline};
 }
 
 export function SupportThread({ id }: { id: string }) {
@@ -323,6 +335,7 @@ function SupportThreadSession({ id }: { id: string }) {
   </div></main>;
   const t = th.data;
   const isOpen = t.status === 'open' && !closedConfirmed;
+  const firstReply=!staff&&isOpen&&!closeBlocked?supportFirstReplyState(t):null;
   const courierDelivery=t.delivery?.id&&mode==='courier'&&me?.roles.includes('courier')&&!staff?t.delivery.id:null;
   return (
     <main className="support-thread">
@@ -338,6 +351,10 @@ function SupportThreadSession({ id }: { id: string }) {
         <span className="note">Не удалось обновить переписку. Показаны последние полученные сообщения.</span>
         <button type="button" className="btn ghost small" onClick={()=>void th.reload()}>Повторить обновление переписки</button>
       </div>}
+      {firstReply&&<p className="note" role="status" data-support-first-reply>
+        {th.error?'Последнее полученное состояние: ':''}{firstReply.label}
+        {firstReply.time&&<> · <time dateTime={firstReply.time.iso}>{firstReply.time.label}</time></>}
+      </p>}
       <div className="row">
         {t.order && <a className="btn ghost small" href={`#/order/${t.order.id}`}>Открыть заявку</a>}
         {courierDelivery&&<a className="btn ghost small" href={'#/courier/jobs/'+encodeURIComponent(courierDelivery)}>Вернуться к доставке</a>}

@@ -7,7 +7,7 @@ const revision=process.env.QA_BUILD_REV??process.env.TRAKSOS_BUILD_REV??'qa-gara
 const types={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.svg':'image/svg+xml'};
 const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,args:['--disable-dev-shm-usage']});
 const tr=(id,brand,model)=>({id,brand,model,year:2022,plate:id==='a'?'А101ВА78':'В202АА78',kind:'truck'});
-const cars=[tr('a','Volvo','FH'),tr('b','Scania','R')];
+const cars=[tr('a','Volvo','FH'),{...tr('b','Scania','R'),trailer_plate:'С303КА78'}];
 const latch=()=>{let release;return {promise:new Promise(r=>release=r),release:()=>release()};};
 async function run([width,height],role){
  const ctx=await browser.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',...(width<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
@@ -84,6 +84,20 @@ async function run([width,height],role){
   assert.deepEqual(listReads,['first-fail','manual']);
   manual.release();manual=null;await field.waitFor();await checkVisibleFocus(field);
   assert.equal(await error.count(),0);assert.equal(await a.count(),1);
+  const b=main.locator('#garage-vehicle-b');
+  const shown=n=>main.getByText('Показано машин: '+n+' из 2',{exact:true});
+  const beforeSearch=listReads.length;
+  for(const query of ['A101BA78','А101BА78','А101ВА78','a101 ba 78']){
+   await field.fill(query);await shown(1).waitFor();await a.waitFor();assert.equal(await b.count(),0);
+  }
+  for(const query of ['C303KA78','Scania']){
+   await field.fill(query);await shown(1).waitFor();await b.waitFor();assert.equal(await a.count(),0);
+  }
+  await field.fill('A101');await shown(0).waitFor(); // no partial-plate transliteration
+  await main.getByRole('button',{name:'Сбросить поиск',exact:true}).press('Enter');
+  await shown(2).waitFor();await checkVisibleFocus(field);
+  assert.equal(await field.inputValue(),'');assert.equal(listReads.length,beforeSearch);
+  console.log('PASS complete plate equivalence, unchanged ordinary search and reset focus',role,width,height);
 
   listMode='new';const before=listReads.length,old=sockets[0];
   const fresh=page.waitForRequest(requestAt('/api/vehicles'));

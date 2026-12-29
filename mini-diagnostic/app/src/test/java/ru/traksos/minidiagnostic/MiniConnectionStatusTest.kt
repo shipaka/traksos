@@ -112,6 +112,23 @@ class MiniConnectionStatusTest {
         assertEquals("Выключен",ui(health=MiniBluetoothHealth.OFF).clientView().stages().phone)
         assertEquals("Демо · нет связи",ui(demo=true).clientView().stages().vehicle)
     }
+    @Test fun narrowFailedAdapterDoesNotImplyPhoneBluetoothIsOff(){
+        val running=ready.begin()
+        val failed=running.complete(running.epoch,adapter,MiniBenchResult(MiniBenchOutcome.FAILED,"timeout"))
+        val error=ui(failed).clientView()
+        assertEquals(MiniBluetoothHealth.READY,error.bluetoothHealth)
+        assertEquals(MiniConnectionTone.ERROR,error.tone)
+        assertEquals("Bluetooth включён · адаптер без связи",error.narrowHeadline())
+        assertEquals("Включён",error.stages().phone)
+        assertEquals("Autocom / Delphi · нет связи",error.stages().adapter)
+        assertEquals("Не подключён",error.link)
+        assertTrue(error.historical)
+        assertFalse(error.retainedLink)
+        assertEquals("Bluetooth выключен",ui(failed,health=MiniBluetoothHealth.OFF).clientView().narrowHeadline())
+        assertEquals("Bluetooth · отключение не подтверждено",ui(failed,blocked=true).clientView().narrowHeadline())
+        assertEquals("Bluetooth · сопряжение потеряно",ui(failed,health=MiniBluetoothHealth.PAIRING_LOST).clientView().narrowHeadline())
+        assertEquals("Bluetooth · нужно разрешение",ui(failed,health=MiniBluetoothHealth.PERMISSION_REQUIRED).clientView().narrowHeadline())
+    }
     @Test fun narrowBluetoothKeepsPermissionAndTransportStatesTruthful(){
         assertEquals("Bluetooth · нужно разрешение",ui(health=MiniBluetoothHealth.PERMISSION_REQUIRED).clientView().narrowHeadline())
         assertEquals("Bluetooth · сопряжение потеряно",ui(health=MiniBluetoothHealth.PAIRING_LOST).clientView().narrowHeadline())

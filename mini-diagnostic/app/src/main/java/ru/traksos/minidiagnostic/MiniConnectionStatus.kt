@@ -134,6 +134,11 @@ internal fun MiniConnectionUi.narrowHeadline():String = if(transportBlocked) "Bl
     MiniBluetoothHealth.OFF -> "Bluetooth выключен"
     MiniBluetoothHealth.UNSUPPORTED -> "Bluetooth недоступен"
     MiniBluetoothHealth.PAIRING_LOST -> "Bluetooth · сопряжение потеряно"
+    MiniBluetoothHealth.READY -> when {
+        retainedLink -> "Bluetooth подключён"
+        tone==MiniConnectionTone.ERROR -> "Bluetooth включён · адаптер без связи"
+        else -> "Bluetooth · "+compactLabels().adapter.lowercase()
+    }
     else -> if(retainedLink)"Bluetooth подключён" else "Bluetooth · "+compactLabels().adapter.lowercase()
 }
 internal fun miniCanSearchBluetooth(permission:Boolean,health:MiniBluetoothHealth,blocked:Boolean):Boolean =

@@ -545,10 +545,9 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
   const results=useRef<HTMLDivElement>(null);
   const [groupId,setGroupId]=useState('');
   const [sectionTerm,setSectionTerm]=useState('');
+  const sectionSearchField=useRef<HTMLInputElement>(null);
   const [cat, setCat] = useState(lab?'traksos':'all');
-  const [galleryProduct,setGalleryProduct]=useState<string|null>(null);
   const [technical,setTechnical]=useState(emptyTechnical);
-  const [expandedTechnical,setExpandedTechnical]=useState<string|null>(null);
   const technicalQuery=new URLSearchParams(Object.entries(technical).filter(([,v])=>v!=='')).toString();
   const technicalActive=!!technicalQuery;
   const scoped=!!contextSuffix;
@@ -556,7 +555,6 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
   const targetQuery=scoped?'&'+contextSuffix.slice(1):'';
   const selectCategory=(key:string)=>{setCat(lab?'traksos':key);setSectionTerm('');setPage(0);setPanel(null);};
   const clearFilters=()=>{selectCategory('all');setTechnical(emptyTechnical());setInStock(false);};
-  useEffect(()=>setExpandedTechnical(null),[cat,technicalQuery]);
   const rawArticle = params.get('article') ?? '';
   const article = /^[A-Za-z0-9][A-Za-z0-9 ._/+-]{1,39}$/.test(rawArticle) ? rawArticle : '';
   const example = params.get('example') === '1' && !!article;
@@ -601,6 +599,18 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
   }, [term]);
   const readyForSearch=!scoped||!!vehicle;
   const browsingResults=!diagnosticActive&&panel!=='catalog'&&(lab||cat!=='all'||!!debouncedTerm.trim()||technicalActive||inStock);
+  // Inline details belong to the result selection, not just the product ID.
+  const detailScope=JSON.stringify([contextSuffix,cat,debouncedTerm,page,technicalQuery,inStock,browsingResults,example]);
+  const [details,setDetails]=useState<{scope:string;gallery:string|null;technical:string|null}>({scope:detailScope,gallery:null,technical:null});
+  const galleryProduct=details.scope===detailScope?details.gallery:null;
+  const expandedTechnical=details.scope===detailScope?details.technical:null;
+  useEffect(()=>{
+    setDetails(old=>old.scope===detailScope?old:{scope:detailScope,gallery:null,technical:null});
+  },[detailScope]);
+  const toggleDetail=(kind:'gallery'|'technical',id:string)=>setDetails(old=>{
+    const current=old.scope===detailScope?old:{scope:detailScope,gallery:null,technical:null};
+    return {...current,[kind]:current[kind]===id?null:id};
+  });
   const search = useShopPrivateLoad<any>(() => c.data?.enabled && browsingResults && !example && safeSearch && readyForSearch
     ? get<any>(`/api/shop/search?q=${encodeURIComponent(debouncedTerm)}&category=${encodeURIComponent(cat)}&page=${page}&includeKits=1${targetQuery}&${technicalQuery}${inStock?'&inStock=1':''}`).then(result=>{
         if(scoped&&(result.fitmentVersion!==1||!Array.isArray(result.items)||result.items.some((p:any)=>p.fitConfirmed!==true)))
@@ -647,6 +657,9 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
         key!=='traksos'&&key!==cat&&matchSection(key,title,query)).slice(0,4)
     : [];
   const filtered=technicalActive||inStock||(!lab&&cat!=='all');
+  const retainedFilters=[inStock?'В наличии':'',technical.voltage?'Напряжение: '+technical.voltage+' В':'',
+    technical.contactCount?'Контактов: '+technical.contactCount:'',technical.connection?'Подключение: '+technicalConnections[technical.connection]:'',
+    technical.side?'Сторона: '+technicalSides[technical.side]:''].filter(Boolean);
   const sections=groups.filter(g=>!groupId||sectionTerm||g.id===groupId).map(g=>({
     ...g,categories:g.categories.filter(k=>matchSection(k,d.categories[k]??k,sectionTerm))
   })).filter(g=>g.categories.length);
@@ -732,9 +745,19 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
         </button>)}</div>
       </section>}
       {panel==='catalog'&&<section className="parts-browser" aria-label="Каталог запчастей">
-        <button type="button" className="parts-back" onClick={()=>{returnToGroups();topOfCatalog();}}>← Каталог запчастей</button>
-        <input aria-label="Найти раздел" className="field" placeholder="Найти раздел или деталь" type="search"
+        <button type="button" className="parts-back" onClick={()=>{
+          if(retainedFilters.length&&groupId)openGroup('');else returnToGroups();
+          topOfCatalog();
+        }}>{retainedFilters.length?(groupId?'← Все разделы каталога':'← К результатам с фильтрами'):'← Каталог запчастей'}</button>
+        <input ref={sectionSearchField} aria-label="Найти раздел" className="field" placeholder="Найти раздел или деталь" type="search"
           value={sectionTerm} onChange={e=>setSectionTerm(e.target.value)}/>
+        {retainedFilters.length>0&&<section className="card stack" aria-label="Сохранённые фильтры">
+          <span className="note" role="status">При выборе раздела действуют фильтры: {retainedFilters.join(' · ')}</span>
+          <button type="button" className="btn ghost small" onClick={e=>{
+            setTechnical(emptyTechnical());setInStock(false);setPage(0);
+            if(e.detail===0)sectionSearchField.current?.focus({preventScroll:true});
+          }}>Снять фильтры</button>
+        </section>}
         {!sections.length&&<button className="btn small" onClick={()=>{selectCategory('all');chooseJargon(sectionTerm);}}>Искать среди товаров</button>}
         {sections.map(group=><div key={group.id}>
           <h2>{group.title}</h2>
@@ -817,10 +840,11 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
           {quotes.filter(x=>x.original).map(p=><LivePartCard key={JSON.stringify([p.category,p.brand,p.article])} part={p} scoped={scoped}/>)}
           {items.map((p: any) => {
             const availability=cartLineAvailability(p,Math.max(1,cart[p.id]??0));
+            const detailLabel=[p.name,p.brand,p.article].filter(Boolean).join(' · ');
             return (<article key={p.id} className="card shop-result">
               <div className="shop-identity">
                 <button className="journey-zoom" type="button" aria-label={'Посмотреть фото · '+p.name}
-                  aria-expanded={galleryProduct===p.id} onClick={()=>setGalleryProduct(x=>x===p.id?null:p.id)}>
+                  aria-expanded={galleryProduct===p.id} onClick={()=>toggleDetail('gallery',p.id)}>
                   <CatalogThumb product={p}/>
                 </button>
                 <div>
@@ -832,10 +856,10 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
                 </div>
               </div>
               <div className="shop-info">
-                <button type="button" aria-label="Фотографии детали" aria-expanded={galleryProduct===p.id}
-                  onClick={()=>setGalleryProduct(x=>x===p.id?null:p.id)}>Фото</button>
-                <button type="button" aria-label="Характеристики и комплектность" aria-expanded={expandedTechnical===p.id}
-                  onClick={()=>setExpandedTechnical(x=>x===p.id?null:p.id)}>Характеристики</button>
+                <button type="button" aria-label={'Фотографии детали: '+detailLabel} aria-expanded={galleryProduct===p.id}
+                  onClick={()=>toggleDetail('gallery',p.id)}>Фото</button>
+                <button type="button" aria-label={'Характеристики и комплектность: '+detailLabel} aria-expanded={expandedTechnical===p.id}
+                  onClick={()=>toggleDetail('technical',p.id)}>Характеристики</button>
               </div>
               {galleryProduct===p.id&&<>
                 {p.hasPhoto&&<div className="journey-large"><CatalogThumb product={p}/></div>}

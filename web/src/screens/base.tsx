@@ -342,7 +342,9 @@ function BaseHomePanel({ initialTab,returnId,scope }: { initialTab: StationTab;r
   const [backToHistory]=useState(()=>readHistoryReturn(scope));
   const [tab, setTab] = useState<StationTab>(backToHistory?'done':initialTab);
   const [delivery,setDelivery]=useState<StoDeliveryState>('ready');
-  const history=useStoRecentHistory<any>(cab.data?.groups?.done??[],undefined,backToHistory);
+  const historyItems=cab.data?.groups?.done;
+  const historyReadSettled=Array.isArray(historyItems)&&!!cab.checkedAt&&!cab.loading&&!cab.error;
+  const history=useStoRecentHistory<any>(historyItems??[],undefined,backToHistory,historyReadSettled);
   const restored=useRef(false),historyRestored=useRef(false);
   const [missingHistoryEntry,setMissingHistoryEntry]=useState(false);
   const missingNotice=useRef<HTMLParagraphElement>(null);
@@ -1125,6 +1127,13 @@ const loadSearch = (userId: string | null): Search => {
   catch { return { ...SEARCH0 }; }
 };
 
+// Keep only the selected service category across a same-document card return.
+let directoryNeedVisit=0;
+type DirectoryNeedReturn={marker:number;epoch:number;need:string};
+let directoryNeedReturn:DirectoryNeedReturn|null=null;
+function restoredDirectoryNeed(saved:DirectoryNeedReturn|null,marker:unknown,epoch:number):string|undefined{
+  return saved&&saved.marker===marker&&saved.epoch===epoch&&(saved.need===''||Object.hasOwn(NEEDS,saved.need))?saved.need:undefined;
+}
 /** Поиск рембазы: откуда искать и что нужно — сверху, сортировка и радиус — одной строкой, остальное — в «Фильтрах».
  *  В списке — только главное, подробности — в карточке сервиса. */
 export function ServicesList() {
@@ -1146,8 +1155,9 @@ function ServicesListPanel() {
   const [s, setS0] = useState<Search>(() => {
     const previous=loadSearch(me?.id ?? null);
     const requestedNeed=q.get('need');
+    const returned=restoredDirectoryNeed(directoryNeedReturn,window.history.state?.stoDirectoryNeedReturn,getSessionEpoch());
     return {...previous, place:caseOrderId?'incident':previous.place,
-      ...(requestedNeed && Object.hasOwn(NEEDS, requestedNeed) ? { need:requestedNeed } : {})};
+      ...(returned!==undefined?{need:returned}:requestedNeed && Object.hasOwn(NEEDS, requestedNeed) ? { need:requestedNeed } : {})};
   });
   const setS = (v: Partial<Search>) => setS0((x) => {
     const next = normalizeSearch({...x, ...v});
@@ -1324,7 +1334,14 @@ function ServicesListPanel() {
         ) : (
           <div className="stack">
             {shown.map((c: any) => (
-              <a key={c.id} href={`#/services/${c.id}${[linkSuffix,s.need?'need='+encodeURIComponent(s.need):''].filter(Boolean).length?'?'+[linkSuffix,s.need?'need='+encodeURIComponent(s.need):''].filter(Boolean).join('&'):''}`} className="card" style={{ textDecoration: 'none', color: 'inherit', gap: 6 }}>
+              <a key={c.id} href={`#/services/${c.id}${[linkSuffix,s.need?'need='+encodeURIComponent(s.need):''].filter(Boolean).length?'?'+[linkSuffix,s.need?'need='+encodeURIComponent(s.need):''].filter(Boolean).join('&'):''}`} className="card" style={{ textDecoration: 'none', color: 'inherit', gap: 6 }}
+                onClick={e=>{
+                  if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.defaultPrevented)return;
+                  const marker=++directoryNeedVisit;
+                  directoryNeedReturn={marker,epoch:getSessionEpoch(),need:s.need};
+                  try{window.history.replaceState({...window.history.state,stoDirectoryNeedReturn:marker},'');}
+                  catch{/* Return still follows the original URL when history state is unavailable. */}
+                }}>
                 <div className="between" style={{ alignItems: 'flex-start' }}>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
                     <b>{c.name}</b>

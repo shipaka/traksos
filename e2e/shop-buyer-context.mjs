@@ -14,7 +14,7 @@ try {
  for(const [w,h] of [[320,568],[390,844],[568,320],[1440,900]]){
   const ctx=await browser.newContext({viewport:{width:w,height:h},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',...(w<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
   try{
-   const writes=[],errors=[],queries=[],referenceQueries=[],availabilityReads=[];
+   const writes=[],errors=[],queries=[],referenceQueries=[],availabilityReads=[],detailReads=[];
    let omitOther=false;
    const contextPages=[];
    const fits=async()=>assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'overflow '+w);
@@ -31,8 +31,10 @@ try {
     if(path==='/api/health')return json({ok:true,sandbox:true});
     if(path==='/api/vehicles')return json([{id:available,brand:'КамАЗ',model:'54901',year:2022,vin,plate:'У000ЧЕ00'},{id:second,brand:'МАЗ',model:'5440'}]);
     if(path==='/api/me/mini-trailers')return json({items:[{id:'t1',brand:'Прицеп'},{id:'t2',archived_at:'2026'}]});
-    if(path==='/api/shop')return json({enabled:true,checkoutIdempotencyVersion:1,delivery:{pickup:true},products:[],categoryGroups:[{id:'truck',title:'Грузовые автомобили',categories:['brakes','filtration','electric','light','air','trailer_lights']}],
-      categories:{traksos:'Разработки TrakSOS',brakes:'Тормозная система',filtration:'Фильтры и расходники',electric:'Электрика',light:'Свет',air:'Пневматика',trailer_lights:'Фонари прицепов'}});
+    if(path==='/api/shop')return json({enabled:true,checkoutIdempotencyVersion:1,delivery:{pickup:true},products:[],categoryGroups:[{id:'truck',title:'Грузовые автомобили',categories:['brakes','filtration','electric','light','air','trailer_lights']},{id:'trailer',title:'Прицепы',categories:['trailer_axles']}],
+      categories:{traksos:'Разработки TrakSOS',brakes:'Тормозная система',filtration:'Фильтры и расходники',electric:'Электрика',light:'Свет',air:'Пневматика',trailer_lights:'Фонари прицепов',trailer_axles:'Оси прицепов'}});
+    if(/^\/api\/shop\/products\/p[12]\/gallery$/.test(path)){detailReads.push('gallery');return json({enabled:true,items:[]});}
+    if(/^\/api\/shop\/products\/p[12]\/technical-specs$/.test(path)){detailReads.push('technical');return json({attributes:{voltages:[24]}});}
     if(path==='/api/shop/availability'){availabilityReads.push(url.search);return json({offers:[]});}
     if(path==='/api/shop/selection')return json({fitmentVersion:1,products:[product,other].filter(x=>url.searchParams.get('ids').split(',').includes(x.id)&&(!omitOther||x.id!==other.id))
       .map(x=>({...x,fitConfirmed:url.searchParams.get('vehicleId')===available&&x.id===product.id}))});
@@ -57,7 +59,7 @@ try {
       }
       const inStockOnly=url.searchParams.get('inStock')==='1';
       const items=['traksos','brakes'].includes(url.searchParams.get('category'))?[]:inStockOnly?[product]:[product,other];
-      return json({items,total:items.length,page:0,limit:24,inStockOnly});
+      return json({items,total:items.length,page:0,limit:24,inStockOnly,technicalFilterVersion:1});
     }
     if(path==='/api/shop/catalog/search'){
      if(url.searchParams.get('reference')==='diagnostic'){
@@ -128,6 +130,19 @@ try {
    await p.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='Поиск запчастей по названию или артикулу');
    await findPart();
    await add.waitFor();
+   const detailName=item=>[item.name,item.brand,item.article].filter(Boolean).join(' · ');
+   await p.locator('.shop-result').filter({hasText:other.name}).waitFor();
+   for(const item of [product,other]){
+    const photo=p.getByRole('button',{name:'Фотографии детали: '+detailName(item),exact:true});
+    const spec=p.getByRole('button',{name:'Характеристики и комплектность: '+detailName(item),exact:true});
+    assert.equal(await photo.count(),1);
+    assert.equal(await spec.count(),1);
+    assert.equal(await photo.innerText(),'Фото');
+    assert.equal(await spec.innerText(),'Характеристики');
+    assert.equal(await photo.getAttribute('aria-expanded'),'false');
+    assert.equal(await spec.getAttribute('aria-expanded'),'false');
+   }
+   assert.deepEqual(detailReads,[]);
    const stock=p.getByRole('button',{name:'В наличии',exact:true});
    await stock.click();
    await p.getByText('Товары · 1',{exact:true}).waitFor();
@@ -145,7 +160,71 @@ try {
    assert.equal(await p.getByRole('region',{name:'Разделы каталога'}).count(),0);
    await p.getByRole('button',{name:'Все разделы',exact:true}).waitFor();
    assert.equal(await stock.getAttribute('aria-pressed'),'true');
-   await stock.click();
+   await p.getByRole('button',{name:'Фильтры',exact:true}).click();
+   // Field is a wrapping label with a caption span and all option text.
+   // Resolve the actual select first, and attach both promises together so a
+   // selector failure can't be hidden by an unhandled response timeout.
+   const voltageSelect=p.locator('label').filter({has:p.getByText('Напряжение',{exact:true})}).locator('select');
+   await voltageSelect.waitFor({state:'visible'});
+   assert.equal(await voltageSelect.count(),1);
+   await Promise.all([p.waitForResponse(response=>{
+    const u=new URL(response.url());
+    return u.pathname==='/api/shop/search'&&u.searchParams.get('voltage')==='24'&&u.searchParams.get('inStock')==='1';
+   }),voltageSelect.selectOption('24')]);
+   assert.equal(await voltageSelect.inputValue(),'24');
+   await p.getByText('Товары · 1',{exact:true}).waitFor();
+   await p.getByRole('button',{name:'Показать товары',exact:true}).click();
+   const beforeBrowse=queries.length;
+   await p.getByRole('button',{name:'Все разделы',exact:true}).click();
+   const browserRegion=p.getByRole('region',{name:'Каталог запчастей',exact:true});
+   const savedFilters=browserRegion.getByRole('region',{name:'Сохранённые фильтры',exact:true});
+   await savedFilters.getByText('При выборе раздела действуют фильтры: В наличии · Напряжение: 24 В',{exact:true}).waitFor();
+   await fits();
+   assert.equal(queries.length,beforeBrowse);
+   const keptFilters=p.waitForResponse(response=>{
+    const u=new URL(response.url());
+    return u.pathname==='/api/shop/search'&&u.searchParams.get('category')==='brakes'&&u.searchParams.get('voltage')==='24'&&u.searchParams.get('inStock')==='1';
+   });
+   await browserRegion.getByRole('button',{name:'Тормозная система',exact:true}).click();
+   await keptFilters;
+   await p.getByText('Тормозная система · 0',{exact:true}).waitFor();
+   await p.getByRole('button',{name:'← К узлам',exact:true}).click();
+   await savedFilters.waitFor();
+   const otherGroup=browserRegion.getByRole('button',{name:'Оси прицепов',exact:true});
+   assert.equal(await otherGroup.count(),0);
+   const beforeGroupBack=queries.length;
+   await browserRegion.getByRole('button',{name:'← Все разделы каталога',exact:true}).click();
+   await otherGroup.waitFor();
+   await savedFilters.waitFor();
+   await browserRegion.getByRole('button',{name:'← К результатам с фильтрами',exact:true}).waitFor();
+   await fits();
+   assert.equal(queries.length,beforeGroupBack);
+   // Re-enter the original section with exactly the retained filters.
+   await Promise.all([p.waitForResponse(response=>{
+    const u=new URL(response.url());return u.pathname==='/api/shop/search'&&u.searchParams.get('category')==='brakes'&&u.searchParams.get('voltage')==='24'&&u.searchParams.get('inStock')==='1';
+   }),browserRegion.getByRole('button',{name:'Тормозная система',exact:true}).click()]);
+   await p.getByText('Тормозная система · 0',{exact:true}).waitFor();
+   await p.getByRole('button',{name:'← К узлам',exact:true}).click();
+   await savedFilters.waitFor();
+   assert.equal(await otherGroup.count(),0);
+   const sectionSearch=browserRegion.getByRole('searchbox',{name:'Найти раздел',exact:true});
+   await sectionSearch.fill('суппорт');
+   await browserRegion.getByRole('button',{name:'Тормозная система',exact:true}).waitFor();
+   const beforeReset=queries.length;
+   await savedFilters.getByRole('button',{name:'Снять фильтры',exact:true}).press('Enter');
+   await savedFilters.waitFor({state:'hidden'});
+   assert.equal(await sectionSearch.inputValue(),'суппорт');
+   await p.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='Найти раздел');
+   await fits();
+   assert.equal(queries.length,beforeReset);
+   const withoutFilters=p.waitForResponse(response=>{
+    const u=new URL(response.url());
+    return u.pathname==='/api/shop/search'&&u.searchParams.get('category')==='brakes'&&!u.searchParams.has('voltage')&&!u.searchParams.has('inStock');
+   });
+   await browserRegion.getByRole('button',{name:'Тормозная система',exact:true}).click();
+   await withoutFilters;
+   await p.getByText('Тормозная система · 0',{exact:true}).waitFor();
+   await p.getByText('Сбросить поиск').click();
    await p.getByRole('region',{name:'Разделы каталога'}).waitFor();
    await field.fill('фона');
    await p.getByText('В раздел «Фонари прицепов» →').click();
@@ -204,6 +283,36 @@ try {
    assert.ok(!p.url().includes(vin));
    await field.fill('учебная страница техники');
    await p.getByText('Страница 1 из 2',{exact:true}).waitFor();
+   // Local fixture keeps the same product on adjacent result pages.
+   const inlineCard=p.locator('.shop-result').filter({hasText:product.name});
+   const photos=inlineCard.getByRole('button',{name:'Фотографии детали: '+detailName(product),exact:true});
+   const specs=inlineCard.getByRole('button',{name:'Характеристики и комплектность: '+detailName(product),exact:true});
+   await photos.click();
+   await inlineCard.getByText('Дополнительных проверенных фотографий пока нет.',{exact:true}).waitFor();
+   await specs.click();
+   await inlineCard.locator('.journey-specs').getByText('Напряжение: 24 В',{exact:true}).waitFor();
+   assert.deepEqual(detailReads,['gallery','technical']);
+   const sameResultQueries=queries.length;
+   await p.getByRole('button',{name:'Фильтры',exact:true}).click();
+   await p.getByRole('button',{name:'Показать товары',exact:true}).click();
+   assert.equal(await photos.getAttribute('aria-expanded'),'true');
+   assert.equal(await specs.getAttribute('aria-expanded'),'true');
+   assert.equal(queries.length,sameResultQueries);
+   assert.deepEqual(detailReads,['gallery','technical']);
+   await p.getByRole('button',{name:'Дальше',exact:true}).click();
+   await p.getByText('Страница 2 из 2',{exact:true}).waitFor();
+   await inlineCard.waitFor();
+   assert.equal(await photos.getAttribute('aria-expanded'),'false');
+   assert.equal(await specs.getAttribute('aria-expanded'),'false');
+   await p.getByRole('button',{name:'Назад',exact:true}).click();
+   await p.getByText('Страница 1 из 2',{exact:true}).waitFor();
+   await inlineCard.waitFor();
+   assert.equal(await photos.getAttribute('aria-expanded'),'false');
+   assert.equal(await specs.getAttribute('aria-expanded'),'false');
+   assert.equal(await field.inputValue(),'учебная страница техники');
+   await p.getByText('КамАЗ 54901 2022',{exact:true}).waitFor();
+   assert.deepEqual(detailReads,['gallery','technical']);
+   await fits();
    await p.getByRole('button',{name:'Дальше',exact:true}).click();
    await p.getByText('Страница 2 из 2',{exact:true}).waitFor();
    const newScopeResponse=id=>p.waitForResponse(r=>{
