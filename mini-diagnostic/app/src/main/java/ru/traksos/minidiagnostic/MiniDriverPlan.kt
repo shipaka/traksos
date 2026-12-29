@@ -21,8 +21,10 @@ internal sealed class MiniDriverStep(val title:String){
 internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRead?,
     val primary:List<MiniDriverStep>,val extra:List<MiniDriverStep>,
     val requirement:String,val additionalCheck:String,val fieldKind:MiniFieldKind?=null){
+    val international get()=truck?.let{MiniInternationalRead.offer(it,false)}
     val selectedLine get()=(primary.singleOrNull() as? MiniDriverStep.Network)?.takeIf{
-        it.scope in setOf("YMZ530_DLC","ENGINE_CANDIDATE","SHACMAN_X6","CASCADIA","PACCAR_FG")
+        it.scope in setOf("YMZ530_DLC","ENGINE_CANDIDATE","SHACMAN_X6","CASCADIA","PACCAR_FG") ||
+            (it.scope=="EXACT_OFFER" && international!=null)
     }?.route
     private val wiringLabel:String? get(){
         val step=primary.singleOrNull() as? MiniDriverStep.Network ?:return null
@@ -34,7 +36,7 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
                 else -> null
             }
             "PACCAR_FG" -> "Vehicle CAN · F/G → 6/14 · 250 кбит/с"
-            "EXACT_OFFER" -> if(truck!=null && MiniNinePinRead.secondary(truck,false)!=null &&
+            "EXACT_OFFER" -> if(international!=null)intlLabel(step.route) else if(truck!=null && MiniNinePinRead.secondary(truck,false)!=null &&
                 step.route==CdpJ1939Route.CAN_6_14_500)"OBD CAN · C/D → 6/14 · 500 кбит/с" else null
             "CASCADIA" -> "C/D → "+step.route.label
             else -> selectedLine?.label
@@ -141,6 +143,11 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
 
         // No guessed speed and no second attempt. Only the exact documented
         // engine candidates can be split into mutually exclusive line choices.
+        private fun intlLabel(line:CdpJ1939Route)=when(line){
+            CdpJ1939Route.CAN_6_14_500 -> "C/D → 6/14 · 500 кбит/с"
+            CdpJ1939Route.CAN_3_11_250 -> "H/J → 3/11 · 250 кбит/с"
+            else -> error("Unexpected International connection")
+        }
         private fun options(v:MiniSelectedRead):List<MiniDriverPlan>{
             if(v.system!=null)return emptyList()
             forTruck(v)?.let{base->
@@ -155,7 +162,9 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
             }
             val engine=MiniEngineNetwork.find(v)
             val offer=MiniSelectedSae.offer(v) ?: return emptyList()
+            val intl=MiniInternationalRead.offer(v,false)
             val scope=when {
+                intl!=null -> "EXACT_OFFER"
                 engine!=null && !engine.typeOne -> "YMZ530_DLC"
                 MiniAdditionalJ1939.requiresConfirmedDirect(v) -> "ENGINE_CANDIDATE"
                 v.make=="Shacman" && v.model=="X6000" -> "SHACMAN_X6"
@@ -163,13 +172,18 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
                 else -> return emptyList()
             }
             val pair=listOf(CdpJ1939Route.CAN_6_14_250,CdpJ1939Route.CAN_6_14_500)
-            val lines=if(scope=="SHACMAN_X6")pair+CdpJ1939Route.CAN_3_11_500 else pair
+            val lines=when{
+                intl!=null -> listOf(CdpJ1939Route.CAN_6_14_500,CdpJ1939Route.CAN_3_11_250)
+                scope=="SHACMAN_X6" -> pair+CdpJ1939Route.CAN_3_11_500
+                else -> pair
+            }
             if(offer.scope!=scope || offer.routes.toSet()!=lines.toSet())return emptyList()
             return lines.mapNotNull{line->
                 val single=listOf(line)
                 if(!offer.allows(single,true,true) ||
                     MiniAutoRead.networkPlan(v,single,null) !is MiniAutoRead.Network)return@mapNotNull null
                 val note=when(scope){
+                    "EXACT_OFFER" -> offer.note+" Только "+intlLabel(line)+". Вторую сеть выбирайте отдельно. Чёрная колодка и 0508051 исключены."
                     "SHACMAN_X6" -> when(line){
                         CdpJ1939Route.CAN_6_14_250 -> "Только Cummins. Нужен изолированный переходник с 2/10 на 6/14 CDP+. Прямой кабель исключён."
                         CdpJ1939Route.CAN_3_11_500 -> "Только сеть КПП на 3/11, прямой кабель."

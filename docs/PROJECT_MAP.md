@@ -237,3 +237,6 @@ MiniDriverPlan.candidates → MiniDriverDialog → MiniFieldNetwork.events. Дл
 
 ### Mini #447 · раздельные сети в выборе водителя
 MiniDriverPlan.options → MiniDriverDialog → MiniFieldNetwork.events. [X6000, с. 5](https://shacmanafrica.co.za/wp-content/uploads/2025/02/1.X6000-Basic-Electrical-Harness-positions.pdf#page=5) — шлюз и КПП отдельно от переходника Cummins. Старый Cascadia — C/D по схеме, источник DTNA TS 1033683 в MiniNinePinRead. [Kenworth, раздел 9](https://www.kenworth.com/media/1gznmubb/kenworth-t680-t880-body-builder-manual-2017.pdf#page=174) и Peterbilt 579 — отдельное подтверждение F/G через MiniNinePinRead.secondary. Условия применимости обязательны, доступ DM1 не установлен одной распиновкой. MiniDriverPlanTest.separateVehicleAndAdapterPairs.
+
+### Mini #447 · International в поиске водителя
+[Комплектации и кабель](../mini-diagnostic/docs/international-read.md). В отличие от ручного сценария MiniDriverPlan.options даёт отдельный выбор C/D или H/J. MiniDriverDialog требует подтверждения кода и переходника. MiniFieldNetwork.events фиксирует комплектацию и одну линию. internationalReport показывает роли ответивших адресов из IK0800351 (стр. 2–3), отдельно от полноты DM1/DM2. Тест MiniDriverPlanTest.internationalDriversChooseOneVerifiedPair. Полевой ответ не проверен.

@@ -56,6 +56,32 @@ internal enum class MiniFieldNetwork(val equipment:String,val note:String) {
             "ISUZU_F_B67")
         val fStep=MiniDriverStep.Network(route,fOffer.scope)
 
+        // Navistar IK0800351 pp. 2–3. Addresses in that table are decimal.
+        fun internationalReport(plan:MiniDriverPlan,rows:List<MiniScanBlock>):String? {
+            if(plan.international==null || !plan.current())return null
+            val prefix=(plan.selectedLine?.name ?: return null)+"/"
+            val seen=rows.filter{it.responded && !it.refused && it.id.startsWith(prefix)}
+                .mapNotNull{it.id.removePrefix(prefix).toIntOrNull()?.takeIf{sa->sa in 0..253}}.distinct().sorted()
+            if(seen.isEmpty())return null
+            return "Ответы · "+plan.modelLabel+"\n"+seen.joinToString("\n"){sa->
+                val role=when(sa){
+                    0 -> "Двигатель ECM"
+                    3 -> "КПП TCM"
+                    5 -> "Селектор КПП"
+                    11 -> "ABS"
+                    15 -> "Замедлитель · сообщение от ECM"
+                    17 -> "Круиз-контроль"
+                    23 -> "Панель приборов"
+                    25 -> "Передний климатический блок"
+                    28 -> "Компас"
+                    33 -> if(plan.truck?.model=="PayStar")"MSM" else "Кузовная электроника / ESC"
+                    40 -> "Информационный дисплей водителя"
+                    else -> "Назначение уточняется"
+                }
+                "SA "+sa+" (0x"+sa.toString(16).uppercase().padStart(2,'0')+") · "+role
+            }+"\nРоли по адресу источника. Получение списков ошибок проверяйте отдельно."
+        }
+
         fun from(plan:MiniDriverPlan):MiniFieldNetwork? {
             val step=plan.primary.singleOrNull() as? MiniDriverStep.Network ?:return null
             if(step.route!=route || !plan.current())return null
@@ -84,6 +110,11 @@ internal enum class MiniFieldNetwork(val equipment:String,val note:String) {
             require(offer.scope==step.scope && (offer.routes.singleOrNull()==step.route ||
                 (plan.selectedLine==step.route && offer.allows(routes,true,true))) &&
                 MiniAutoRead.networkPlan(vehicle,routes,null) is MiniAutoRead.Network)
+            val intl=plan.international
+            if(intl!=null){
+                require(step.route in intl.candidateLines && plan.selectedLine==step.route)
+                return vehicle.journalEvents()+intl.events()+offer.events(routes,true,true)
+            }
             return vehicle.journalEvents()+offer.events(routes,true,true)
         }
 

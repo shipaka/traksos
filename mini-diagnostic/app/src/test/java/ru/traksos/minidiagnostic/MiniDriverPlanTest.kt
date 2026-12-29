@@ -58,6 +58,33 @@ class MiniDriverPlanTest {
             .map{it.selectedLine}.distinct().size==2)
     }
 
+    @Test fun internationalDriversChooseOneVerifiedPair(){
+        val groups=miniDriverIndex.entries.single{it.key.maker=="International"}.value
+        val plans=groups.flatMap{it.plans.values.flatten()}.filter{it.international!=null}
+        val lines=setOf(CdpJ1939Route.CAN_6_14_500,CdpJ1939Route.CAN_3_11_250)
+        assertEquals(10,plans.map{it.truck?.model}.distinct().size)
+        for((vehicle,choices) in plans.groupBy{it.truck}){
+            assertEquals(lines,choices.map{it.selectedLine}.toSet())
+            for(p in choices){
+                val step=p.steps(true).single() as MiniDriverStep.Network
+                val intl=requireNotNull(p.international)
+                assertTrue(intl.feature in p.requirement)
+                val events=MiniFieldNetwork.events(p,step)
+                assertTrue(events.containsAll(intl.events()))
+                assertEquals(listOf("SELECTED_SAE_LINE_"+step.route.name),events.filter{it.startsWith("SELECTED_SAE_LINE_")})
+                val other=lines.single{it!=step.route}
+                assertFalse(p.copy(primary=listOf(step.copy(route=other))).current())
+                assertFalse(p.copy(truck=requireNotNull(vehicle).forSystem(TruckSystem.BRAKES)).current())
+                val row=MiniScanBlock(step.route.name+"/11","",emptyList(),true)
+                val ignored=listOf(row.copy(id=other.name+"/3"),row.copy(refused=true),row.copy(responded=false))
+                assertNull(MiniFieldNetwork.internationalReport(p,ignored))
+                val report=requireNotNull(MiniFieldNetwork.internationalReport(p,ignored+row))
+                assertTrue("0x0B" in report && "ABS" in report && "TCM" !in report)
+            }
+        }
+        assertNull(MiniInternationalRead.offer(truck("International","9900i",2019),false))
+    }
+
     @Test fun noManualAccessFromSubscriptionAlone(){
         assertFalse(MiniMasterAccess.permits(false,true,true,100,101))
         assertFalse(MiniMasterAccess.permits(true,false,true,100,101))

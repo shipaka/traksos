@@ -194,7 +194,8 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
     var extra by remember(plan,available,ready,adapterKey){mutableStateOf(false)}
     var cableVerified by remember(plan,available,ready,adapterKey){mutableStateOf(false)}
     val novus=plan.fieldKind==MiniFieldKind.NOVUS
-    val cableReady=!novus || cableVerified
+    val intl=plan.international
+    val cableReady=(!novus && intl==null) || cableVerified
     var showSetup by remember(plan){mutableStateOf(false)}
     val v=plan.truck
     val visit=search.attempt
@@ -207,7 +208,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
         val blocks=search.rows.takeIf{it.isNotEmpty()}?.let{MiniBlockSnapshot(it,previous=false,notice=search.notice)}
         val comparisons=remember(plan,visit,search.rows){MiniFieldReadout.comparisons(plan,search.rows)}
         var compare by remember(plan,visit){mutableStateOf(false)}
-        val links=remember(plan,visit,search.rows){MiniFieldReadout.communication(plan,search.rows)}
+        val links=remember(plan,visit,search.rows){MiniFieldNetwork.internationalReport(plan,search.rows) ?: MiniFieldReadout.communication(plan,search.rows)}
         val report=listOfNotNull(links,search.reports.joinToString("\n\n"){it.first+"\n"+it.second}).joinToString("\n\n")
         MiniGuidedResultDialog(if(network!=null || v==null)plan.title else v.label,MiniReadBranch.AUTO,search.running,number+search.notice,number+search.notice+"\n"+report,
             {search.showResult=false},cancel,blocks){
@@ -284,9 +285,9 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                     }
                     Text(plan.additionalCheck,style=MaterialTheme.typography.bodySmall)
                 }
-                if(novus)Row(verticalAlignment=Alignment.CenterVertically){
+                if(novus || intl!=null)Row(verticalAlignment=Alignment.CenterVertically){
                     Checkbox(cableVerified,{cableVerified=it;confirmed=false},enabled=available)
-                    Text("По схеме проверил совместимость прямого кабеля. Это стандартный OBD с массой на 4/5 и питанием на 16.")
+                    Text(if(intl!=null)"Сверил код "+intl.feature+" и зелёную колодку. Переходник CDP+ разводит C/D на 6/14 и H/J на 3/11 без объединения линий." else "По схеме проверил совместимость прямого кабеля. Это стандартный OBD с массой на 4/5 и питанием на 16.")
                 }
                 Row(verticalAlignment=Alignment.CenterVertically){
                     Checkbox(confirmed,{confirmed=it},enabled=available && cableReady)
