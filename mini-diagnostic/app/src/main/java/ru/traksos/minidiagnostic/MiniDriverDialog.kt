@@ -242,6 +242,14 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
         val photo=remember(plan){miniSeriesPhoto(plan.title)}
         if(photo!=null)MiniSeriesImage(photo,Modifier.fillMaxWidth().height(128.dp))
         Text(plan.title,style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
+        val evidence=remember(plan){MiniRouteEvidence.note(plan)}
+        if(!search.running && evidence!=null){
+            var expanded by remember(plan){mutableStateOf(false)}
+            TextButton(onClick={expanded=!expanded}){Text(if(expanded)"Скрыть источники" else "Что подтверждено по схеме")}
+            if(expanded)androidx.compose.foundation.text.selection.SelectionContainer{
+                Text(evidence,style=MaterialTheme.typography.bodySmall)
+            }
+        }
         if(search.notice.isNotBlank())Text(number+search.notice)
         if(v==null)search.reports.forEach{WorkshopReport(it.second)}
         if(!search.running){

@@ -243,3 +243,6 @@ MiniDriverPlan.options → MiniDriverDialog → MiniFieldNetwork.events. [X6000,
 
 ### Mini #447 · X3000 и роли Volvo
 MiniDriverPlan.options → MiniDriverDialog. Только ранее заведённые кандидаты MiniShacmanRead 2023, подтверждение EDC17CV44, полярности, отдельного переходника и скорости обязательно. 1 Мбит/с исключён. Два варианта линии не означают две подтверждённые скорости. MiniFieldNetwork.volvoReport — точная метка VECU5 с OBD13 и ответ на своей сети. [Volvo USA179994963, стр. 61](https://www.volvotrucks.us/media/vtna/files/shared/body-builder/manuals/2024/volvo-section3-vecu5-final.pdf#page=61). Проверки MiniDriverPlanTest.x3000OneLinePerSetup и volvoSourceIsNotAnInternationalAddress.
+
+### Mini #447 · основания выбора сети
+MiniDriverDialog → MiniRouteEvidence.note. Раскрываемые сведения и копируемые ссылки для X3000, X6000, International, Cascadia, PACCAR, CM2150C, ЯМЗ, ГАЗели и Volvo VECU5. Полевой отчёт X3000 не подтверждает скорость. Схема автомобиля не устанавливает разводку переходника CDP+. Справка не отправляет запросов. Проверки в MiniDriverPlanTest.

@@ -69,6 +69,7 @@ class MiniDriverPlanTest {
                 val step=p.steps(true).single() as MiniDriverStep.Network
                 val intl=requireNotNull(p.international)
                 assertTrue(intl.feature in p.requirement)
+                assertTrue("IK0800445" in requireNotNull(MiniRouteEvidence.note(p)))
                 val events=MiniFieldNetwork.events(p,step)
                 assertTrue(events.containsAll(intl.events()))
                 assertEquals(listOf("SELECTED_SAE_LINE_"+step.route.name),events.filter{it.startsWith("SELECTED_SAE_LINE_")})
@@ -95,6 +96,7 @@ class MiniDriverPlanTest {
             assertEquals(lines,group.map{it.selectedLine}.toSet())
             for(p in group){
                 assertEquals(2023,requireNotNull(p.truck).year)
+                assertTrue("не подтверждены" in requireNotNull(MiniRouteEvidence.note(p)))
                 val step=p.steps(true).single() as MiniDriverStep.Network
                 assertTrue("1/9" in p.modelLabel && "EDC17CV44" in p.requirement)
                 assertTrue("SELECTED_SAE_LINE_"+step.route.name in MiniFieldNetwork.events(p,step))
@@ -109,6 +111,8 @@ class MiniDriverPlanTest {
             return requireNotNull(MiniDriverPlan.forTruck(truck("Volvo",label,year)))
         }
         val p=profile(2023)
+        assertTrue("3H/11L" in requireNotNull(MiniRouteEvidence.note(p)))
+        assertNull(MiniRouteEvidence.note(profile(2019)))
         val row=MiniScanBlock(MiniDocumentedRoute.VN5.line.name+"/17","",emptyList(),true)
         val ignored=listOf(row.copy(refused=true),row.copy(responded=false),row.copy(id="OBD_ENGINE"))
         assertNull(MiniFieldNetwork.volvoReport(p,ignored))
