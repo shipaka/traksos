@@ -32,7 +32,8 @@ internal object MiniProfileIndex {
         }
         val reference by lazy {MiniProfileEvidence.note(this)}
         val connection by lazy { MiniProfileConnections.describe(this) }
-        val search by lazy {(listOf(ref,make,name,model,role,sim,key,context,hint,status,reference) + connection.lines.take(2)).joinToString(" ").lowercase()}
+        val crosscheck by lazy { MiniProfileCrosscheck.note(this) }
+        val search by lazy {(listOf(ref,make,name,model,role,sim,key,context,hint,status,reference,crosscheck) + connection.lines.take(2)).joinToString(" ").lowercase()}
     }
     val rows by lazy {
         miniProfileData.flatMap{it.lines()}.mapIndexed{i,line->
