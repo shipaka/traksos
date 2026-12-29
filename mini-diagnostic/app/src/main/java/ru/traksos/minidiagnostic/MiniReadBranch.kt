@@ -339,7 +339,8 @@ internal object MiniNetworkCoverageIndex {
     fun status(make:String,model:String,year:Int):MiniNetworkCoverage{
         val vehicle=MiniSelectedRead.truck(VehicleKind.TRUCK,TruckCandidate(make,listOf(model)),model,year,null)
             ?: return MiniNetworkCoverage.UNBOUND
-        if(MiniServiceEvidence.find(vehicle)!=null)return MiniNetworkCoverage.CONFIRM
+        // A manual service check never establishes a vehicle-side route.
+        if(MiniServiceEvidence.find(vehicle)!=null)return MiniNetworkCoverage.UNBOUND
         if(vehicle.make=="Scania")return if(MiniSelectedSae.scania(vehicle))MiniNetworkCoverage.CONFIRM else MiniNetworkCoverage.UNBOUND
         if(MiniSelectedSae.requiresDocumentConfirmation(vehicle))return MiniNetworkCoverage.CONFIRM
         if(MiniReadModels.routes(vehicle).isNotEmpty())return MiniNetworkCoverage.BOUND
@@ -353,7 +354,7 @@ internal object MiniNetworkCoverageIndex {
     // Only the makes represented by the existing documented route families
     // are eligible; generic manual-line selection never establishes a binding.
     private val eligibleMakes=setOf("МАЗ","Scania","Volvo","Renault Trucks","Mack","КамАЗ","MAN","Freightliner",
-        "Kenworth","Peterbilt","International","Shacman","ГАЗ","Isuzu","Урал","FAW","SITRAK")+MiniServiceEvidence.makes
+        "Kenworth","Peterbilt","International","Shacman","ГАЗ","Isuzu","Урал","FAW","SITRAK")
     private val known by lazy {
         TruckCatalog.candidates.filter{it.maker in eligibleMakes}.associate{make->
             make.maker to make.families.filter{model->
@@ -377,15 +378,17 @@ private fun miniFieldChoice(make:String,model:String,year:Int?=null)=
 internal fun miniCatalogMakeAvailable(branch:MiniReadBranch,make:TruckCandidate)=when(branch){
     MiniReadBranch.AUTO -> true
     MiniReadBranch.OEM -> MiniOemCoverageIndex.hasMake(make.maker) || make.families.any{miniFieldChoice(make.maker,it)}
-    MiniReadBranch.NETWORK -> MiniNetworkCoverageIndex.hasMake(make.maker)
+    MiniReadBranch.NETWORK -> MiniNetworkCoverageIndex.hasMake(make.maker) ||
+        make.families.any { MiniServiceEvidence.row(make.maker,it)!=null }
 }
 internal fun miniCatalogModelAvailable(branch:MiniReadBranch,make:String,model:String)=when(branch){
     MiniReadBranch.AUTO -> true
     MiniReadBranch.OEM -> MiniOemCoverageIndex.hasModel(make,model) || miniFieldChoice(make,model)
-    MiniReadBranch.NETWORK -> MiniNetworkCoverageIndex.hasModel(make,model)
+    MiniReadBranch.NETWORK -> MiniNetworkCoverageIndex.hasModel(make,model) || MiniServiceEvidence.row(make,model)!=null
 }
 internal fun miniCatalogYearAvailable(branch:MiniReadBranch,make:String,model:String,year:Int)=when(branch){
     MiniReadBranch.AUTO -> year in TruckReadChoice.years
     MiniReadBranch.OEM -> MiniOemCoverageIndex.status(make,model,year).usable || miniFieldChoice(make,model,year)
-    MiniReadBranch.NETWORK -> MiniNetworkCoverageIndex.status(make,model,year)!=MiniNetworkCoverage.UNBOUND
+    MiniReadBranch.NETWORK -> MiniNetworkCoverageIndex.status(make,model,year)!=MiniNetworkCoverage.UNBOUND ||
+        MiniServiceEvidence.row(make,model)?.years?.contains(year)==true
 }

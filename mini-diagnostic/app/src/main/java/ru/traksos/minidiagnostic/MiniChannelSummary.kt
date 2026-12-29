@@ -16,9 +16,13 @@ internal fun miniChannelSummary(maker:TruckCandidate,model:String,year:Int):Stri
                 add("Выезд Mini v11 · 8 списков из 27 адресов, 39 кодов. Селектор 1 команды 66A не определяет пару контактов.")
             add("Кандидат для проверки на K1 — 6/14 по вторичной таблице P/R/T. Для G нужна схема шасси. Не переносить на J1939 или питание.")
         }
-        if(offer==null){
+        if(offer==null || offer.service!=null){
             add("SAE J1939 · линия и скорость не установлены")
             MiniPilotJ1939.reference(make,model)?.let{add(it)}
+            if(offer!=null){
+                add("Доступна ручная проверка по документации шасси. Сеть и ответ ЭБУ не подтверждены.")
+                add(offer.note)
+            }
         }else{
             add("SAE J1939 · варианты на стороне CDP+")
             add(offer.routes.joinToString(" • "){it.label})

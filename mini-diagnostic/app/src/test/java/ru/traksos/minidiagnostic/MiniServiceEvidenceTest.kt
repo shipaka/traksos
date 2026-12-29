@@ -35,6 +35,8 @@ class MiniServiceEvidenceTest {
                     }
                     years++
                     assertSame(row,MiniServiceEvidence.find(v))
+                    assertEquals(MiniNetworkCoverage.UNBOUND,MiniNetworkCoverageIndex.status(v.make,v.model,y))
+                    assertTrue(miniCatalogYearAvailable(MiniReadBranch.NETWORK,v.make,v.model,y))
                     assertTrue(miniGuidedReadAllowed(MiniReadBranch.NETWORK,v))
                     assertTrue(MiniSelectedSae.requiresDocumentDialog(v,MiniReadBranch.NETWORK))
                     assertFalse(MiniSelectedSae.requiresDocumentDialog(v,MiniReadBranch.OEM))
@@ -48,6 +50,8 @@ class MiniServiceEvidenceTest {
                     assertFalse(offer.allows(emptyList(),true,false))
                     for(line in offer.routes){
                         val one=listOf(line)
+                        assertTrue(MiniAutoRead.resolve(v,null,one) is MiniAutoRead.Blocked)
+                        assertTrue(MiniAutoRead.networkPlan(v,one,line) is MiniAutoRead.Blocked)
                         assertFalse(offer.allows(one,true,false))
                         val checked=proof(v,line)
                         assertTrue(offer.allows(one,true,false,checked))
