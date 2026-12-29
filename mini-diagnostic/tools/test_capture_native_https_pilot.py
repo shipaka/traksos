@@ -532,6 +532,12 @@ class NativeFixtureReverse(unittest.TestCase):
                 adb.assert_called_once_with("reverse","--list",timeout=8)
 
 class NativePilotCatalogEditors(unittest.TestCase):
+    def test_exact_catalog_fixture_captions_match_native_screen(self):
+        screen=(Path(__file__).resolve().parents[1]/
+                "app/src/main/java/ru/traksos/minidiagnostic/MiniTechBaseDtcScreen.kt").read_text(encoding="utf-8")
+        self.assertIn('testTag("traksos_mini_dtc_submit")){Text("'+pilot.CATALOG_SUBMIT+'")}',screen)
+        self.assertIn('else if(!online)Text("'+pilot.CATALOG_OFFLINE_COPY+'")',screen)
+
     def tree(self, *, heading=pilot.DTC_SCREEN, enabled="true", duplicate=False, part="[30,160][700,230]"):
         t=ET.fromstring(
             f'<hierarchy><node package="{pilot.PACKAGE}" text="{heading}" bounds="[20,20][800,100]"/>'

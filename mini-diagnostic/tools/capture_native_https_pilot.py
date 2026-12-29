@@ -681,6 +681,8 @@ def reader(make="Mercedes-Benz", family="Actros 4"):
 TREE_ENTRY="Структура ТехБазы · онлайн"
 DTC_ENTRY="Поиск по SPN/FMI или коду · онлайн"
 DTC_SCREEN="Поиск кодов ТехБазы"
+CATALOG_SUBMIT="Найти в ТехБазе"
+CATALOG_OFFLINE_COPY="Нет сети. Подробные карточки ТехБазы доступны при подключении."
 DENIED="Проверьте доступ мастера и действующую подписку."
 
 def catalog_editor_candidate(tree, tag):
@@ -836,14 +838,14 @@ def catalog_master(evidence, door_title):
     tap("SPN/FMI")
     catalog_digits("traksos_mini_dtc_query","524286")
     catalog_digits("traksos_mini_dtc_fmi","17")
-    tap("Найти")
+    tap(CATALOG_SUBMIT)
     save(evidence,"catalog-dtc-exact-pair",DTC_SCREEN,"524286:17 · J1939 · TESTPAIR",
          forbidden=("524286:17 · OEM · TESTOEM","Иллюстрация из ТехБазы"))
     tap("SPN/FMI")
     save(evidence,"catalog-dtc-reselected",DTC_SCREEN,"524286","17","524286:17 · J1939 · TESTPAIR")
     tap("Точный код")
     catalog_digits("traksos_mini_dtc_query","QA-SCROLL-R1")
-    tap("Найти")
+    tap(CATALOG_SUBMIT)
     wait_for("Варианты: 14. Проверьте протокол и ЭБУ.")
     scroll_anchor="Учебная ссылка на A16 r1"
     tap(scroll_anchor)
@@ -854,7 +856,7 @@ def catalog_master(evidence, door_title):
     try:
         adb("shell","cmd","connectivity","airplane-mode","enable")
         wait_default_network("offline")
-        save(evidence,"catalog-dtc-offline",DTC_SCREEN,"Нет сети. Краткие расшифровки доступны в офлайн-справочнике.",
+        save(evidence,"catalog-dtc-offline",DTC_SCREEN,CATALOG_OFFLINE_COPY,
              forbidden=("524286:17 · J1939 · TESTPAIR",scroll_anchor,"Иллюстрация из ТехБазы"))
     finally:
         adb("shell","cmd","connectivity","airplane-mode","disable")
