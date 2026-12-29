@@ -33,6 +33,8 @@ class MiniNetworkIdentityIntegrationTest {
         check(rows.size==2 && rows.all{it.complete && it.codes.isEmpty()})
         val abs=checkNotNull(rows.single{it.id.endsWith("/11")}.ecuIdentity)
         val gear=checkNotNull(rows.single{it.id.endsWith("/3")}.ecuIdentity)
+        check("SA 11 (0x0B)" in abs && "PGN 64965" in abs && "PGN 65242" in abs)
+        check("SA 3 (0x03)" in gear && "PGN 65259" in gear && "PGN 65259" !in abs)
         check("X3" in abs && "ABS" in abs && "Полей ПО 1" in abs && "MODEL-3" !in abs)
         check("B7" in gear && "GEAR" in gear && "MODEL-3" in gear && "X3" !in gear)
         for(privateValue in listOf("LOCATION","SECRET","PRIVATE","UNKNOWN","SERIAL","UNIT","OTHER"))

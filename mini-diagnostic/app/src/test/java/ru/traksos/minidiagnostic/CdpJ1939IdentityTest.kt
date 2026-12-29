@@ -16,6 +16,20 @@ class CdpJ1939IdentityTest {
         val ecu=checkNotNull(p.decode(64965,wire(3,ascii("PART-42*SECRET*LOCATION*ABS*OEM*")),setOf(3))).single()
         check("PART-42" in ecu && "ABS" in ecu && "OEM" in ecu && "SECRET" !in ecu && "LOCATION" !in ecu)
     }
+    @Test fun shortEcuidRetainsOnlyPublicFields(){
+        fun decode(text:String)=CdpJ1939Identity.group(64965,wire(11,ascii(text)+listOf(255,255)),setOf(11))
+        for(text in listOf("PART42*","PART42*PRIVATE*","PART42*PRIVATE*LOCATION*",
+            "PART42*PRIVATE*LOCATION*ABS*","PART42*PRIVATE*LOCATION*ABS*OEM*")){
+            val label=checkNotNull(decode(text)).bySource.getValue(11)
+            check("PGN 64965" in label && "PART42" in label)
+            check("PRIVATE" !in label && "LOCATION" !in label)
+            check(("ABS" in label)==("ABS" in text))
+        }
+        check(decode("PART42")==null)
+        check(decode("PART42*PRIVATE")==null)
+        check(decode("*PRIVATE*LOCATION*")==null)
+        check(decode("*")==null)
+    }
     @Test fun softwareCountAndMalformedReplies(){
         val sw=wire(0,listOf(2)+ascii("V1*PRIVATE*"))
         val row=checkNotNull(p.decode(65242,sw,setOf(0))).single()
