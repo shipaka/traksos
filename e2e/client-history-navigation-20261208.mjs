@@ -126,32 +126,53 @@ try{
           return r.fulfill({json:[{id:'fixture-claim',number:1,orderNumber:9500,status:'reviewing'}]});
         };
         const targetId=scrollRows[13].id;
-        // On the armed F5 only, retain a bounded read-only geometry trace
-        // from the first rendered archive frame through the hold window.
-        // No app hooks, delays, scrolling or changes to its position cache.
+        // On each armed F5, observe geometry and passive event timing only.
+        // Never change scroll, layout, application cache, delays or assertions.
         await page.addInitScript(id=>{
           if(window!==window.top||sessionStorage.getItem('testArchiveF5TraceArmed')!=='1')return;
           sessionStorage.removeItem('testArchiveF5TraceArmed');
-          const trace=[];
+          const trace=[],events=[];
           window.testArchiveF5Trace=trace;
-          const start=performance.now();
-          let prior='',lastSample=-Infinity;
+          window.testArchiveF5Events=events;
+          const start=performance.now(),ids=new WeakMap();
+          let prior='',lastSample=-Infinity,nextId=0;
+          const nodeId=node=>{
+            if(!node)return null;
+            if(!ids.has(node))ids.set(node,++nextId);
+            return ids.get(node);
+          };
+          const position=()=>{
+            const row=document.querySelector('a[href="#/order/'+id+'"]');
+            const main=row?.closest('main');
+            const claims=document.querySelector('[aria-label="Мои претензии"]');
+            const token=history.state?.traksosArchiveEntry20261211;
+            let saved;
+            try{saved=JSON.parse(sessionStorage.getItem('traksosArchiveScroll20261211')??'{}')[token];}catch{}
+            const top=row?.getBoundingClientRect().top??null;
+            return {y:scrollY,top,documentTop:top===null?null:scrollY+top,
+              row:nodeId(row),main:nodeId(main),claims:nodeId(claims),
+              connected:row?.isConnected??null,
+              mainHeight:main?.getBoundingClientRect().height??null,
+              claimsHeight:claims?.getBoundingClientRect().height??null,
+              pageHeight:document.documentElement?.scrollHeight??null,
+              fonts:document.fonts?.status??null,restoration:history.scrollRestoration,
+              saved:saved?{top:saved.top,y:saved.y,anchorIsTarget:saved.href==='#/order/'+id}:null};
+          };
+          const types=['scroll','focusin','wheel','pointerdown','touchstart','keydown','pagehide','hashchange'];
+          const detach=()=>{for(const t of types)window.removeEventListener(t,onEvent,true);};
+          function onEvent(e){
+            const ms=Math.round(performance.now()-start);
+            if(ms>3000||events.length>=64){detach();return;}
+            // No keyboard value, element content, identifier or URL is logged.
+            events.push({ms,type:e.type,trusted:e.isTrusted,...position()});
+          }
+          for(const t of types)window.addEventListener(t,onEvent,{capture:true,passive:true});
           function sample(now){
-            if(now-start>3000||trace.length>=48)return;
+            if(now-start>3000||trace.length>=48){detach();return;}
             if(now-lastSample>=64){
               lastSample=now;
-              const row=document.querySelector('a[href="#/order/'+id+'"]');
-              const claims=document.querySelector('[aria-label="Мои претензии"]');
-              const token=history.state?.traksosArchiveEntry20261211;
-              let saved;
-              try{saved=JSON.parse(sessionStorage.getItem('traksosArchiveScroll20261211')??'{}')[token];}catch{}
-              const position={y:scrollY,top:row?.getBoundingClientRect().top??null,
-                claimsHeight:claims?.getBoundingClientRect().height??null,
-                pageHeight:document.documentElement?.scrollHeight??null,
-                fonts:document.fonts?.status??null,restoration:history.scrollRestoration,
-                saved:saved?{top:saved.top,y:saved.y,anchorIsTarget:saved.href==='#/order/'+id}:null};
-              const key=JSON.stringify(position);
-              if(key!==prior){prior=key;trace.push({ms:Math.round(now-start),...position});}
+              const p=position(),key=JSON.stringify(p);
+              if(key!==prior){prior=key;trace.push({ms:Math.round(now-start),...p});}
             }
             requestAnimationFrame(sample);
           }
@@ -310,7 +331,7 @@ try{
           return value?JSON.parse(value):null;
         });
         const beforeClaimsReload=await currentArchiveGeometry();
-        await armUnloadProbe();
+        await armUnloadProbe(true);
         claimsUnavailable=true;
         await page.reload({waitUntil:'domcontentloaded'});
         await active(routes[0]);
@@ -328,7 +349,9 @@ try{
         }catch(error){
           console.error('CAL-01 archive before independent claims retry',JSON.stringify({role,width,expectedTop:reloadTop,
             before:beforeClaimsReload,atUnload:claimsAtUnload,firstVisible:claimsAtFirstVisible,
-            after:await currentArchiveGeometry().catch(()=>null)}));
+            after:await currentArchiveGeometry().catch(()=>null),
+            trace:await page.evaluate(()=>window.testArchiveF5Trace??[]).catch(()=>[]),
+            events:await page.evaluate(()=>window.testArchiveF5Events??[]).catch(()=>[])}));
           throw error;
         }
         holdNextClaimsRead=true;
@@ -369,7 +392,7 @@ try{
             },{id:targetId,top:whileRetryTop});
           }catch(error){
             console.error('CAL-01 F5 geometry',JSON.stringify({role,width,expectedTop:whileRetryTop,beforeF5,atUnload,afterF5:await archiveGeometry(),
-              trace:await page.evaluate(()=>window.testArchiveF5Trace??[])}));
+              trace:await page.evaluate(()=>window.testArchiveF5Trace??[]),events:await page.evaluate(()=>window.testArchiveF5Events??[])}));
             throw error;
           }
           console.log('PASS CAL-01 reload during claims retry',role,width);

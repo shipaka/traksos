@@ -53,6 +53,23 @@ try{for(const [w,h] of [[320,568],[390,844],[568,320],[1440,900]]){
  assert.deepEqual(await order(),[busy.name,free.name]);
  assert.match(await a.innerText(),/Проверен/i);
  assert.doesNotMatch(await z.innerText(),/Проверен|Партнёр/i);
+ // A linked service-category hint is an entry default, not a forced filter on Back.
+ await p.goto(base+'/#/services?need=air');
+ const air=p.getByRole('button',{name:'Пневматика',exact:true});
+ const all=p.getByRole('button',{name:'Всё',exact:true});
+ await a.waitFor();assert.equal(await air.getAttribute('aria-pressed'),'true');
+ await all.press('Enter');await a.waitFor();
+ assert.equal(await all.getAttribute('aria-pressed'),'true');
+ assert.doesNotMatch(await a.getAttribute('href'),/need=/);
+ await a.press('Enter');await p.getByRole('heading',{name:busy.name,exact:true}).waitFor();
+ await p.goBack();await a.waitFor();
+ assert.equal(await all.getAttribute('aria-pressed'),'true');
+ assert.doesNotMatch(await a.getAttribute('href'),/need=/);
+ assert.equal(reads.filter(x=>x[0]==='list').at(-1)[3],null);
+ await a.press('Enter');await p.getByRole('heading',{name:busy.name,exact:true}).waitFor();
+ await p.goto(base+'/#/services?need=air');await a.waitFor();
+ assert.equal(await air.getAttribute('aria-pressed'),'true','fresh linked entry must still apply its hint');
+ assert.match(await a.getAttribute('href'),/need=air/);
  // Save the real brand filter before entering a case whose brand is unavailable.
  await p.getByText('Фильтры',{exact:true}).click();
  await p.getByRole('checkbox',{name:'Знают DAF'}).check();
