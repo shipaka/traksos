@@ -652,7 +652,7 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
   })).filter(g=>g.categories.length);
   const cartSuffix=lab?'?section=traksos':contextSuffix;
   const browse=!lab&&!term&&groups.length>0;
-  const root=browse&&cat==='all'&&panel!=='catalog';
+  const root=browse&&cat==='all'&&panel!=='catalog'&&!technicalActive&&!inStock;
   const returnToGroups=()=>{setGroupId('');selectCategory('all');chooseJargon('');searchField.current?.blur();};
   const openGroup=(id:string)=>{setSectionTerm('');setGroupId(id);setCat('all');setPanel('catalog');setTerm('');setDebouncedTerm('');setPage(0);};
   const topOfCatalog=()=>requestAnimationFrame(()=>window.scrollTo({top:0,behavior:'instant'}));

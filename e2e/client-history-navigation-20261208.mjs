@@ -126,6 +126,37 @@ try{
           return r.fulfill({json:[{id:'fixture-claim',number:1,orderNumber:9500,status:'reviewing'}]});
         };
         const targetId=scrollRows[13].id;
+        // On the armed F5 only, retain a bounded read-only geometry trace
+        // from the first rendered archive frame through the hold window.
+        // No app hooks, delays, scrolling or changes to its position cache.
+        await page.addInitScript(id=>{
+          if(window!==window.top||sessionStorage.getItem('testArchiveF5TraceArmed')!=='1')return;
+          sessionStorage.removeItem('testArchiveF5TraceArmed');
+          const trace=[];
+          window.testArchiveF5Trace=trace;
+          const start=performance.now();
+          let prior='',lastSample=-Infinity;
+          function sample(now){
+            if(now-start>3000||trace.length>=48)return;
+            if(now-lastSample>=64){
+              lastSample=now;
+              const row=document.querySelector('a[href="#/order/'+id+'"]');
+              const claims=document.querySelector('[aria-label="Мои претензии"]');
+              const token=history.state?.traksosArchiveEntry20261211;
+              let saved;
+              try{saved=JSON.parse(sessionStorage.getItem('traksosArchiveScroll20261211')??'{}')[token];}catch{}
+              const position={y:scrollY,top:row?.getBoundingClientRect().top??null,
+                claimsHeight:claims?.getBoundingClientRect().height??null,
+                pageHeight:document.documentElement?.scrollHeight??null,
+                fonts:document.fonts?.status??null,restoration:history.scrollRestoration,
+                saved:saved?{top:saved.top,y:saved.y,anchorIsTarget:saved.href==='#/order/'+id}:null};
+              const key=JSON.stringify(position);
+              if(key!==prior){prior=key;trace.push({ms:Math.round(now-start),...position});}
+            }
+            requestAnimationFrame(sample);
+          }
+          requestAnimationFrame(sample);
+        },targetId);
         const detailPattern='**/api/orders/'+targetId;
         const mockDetail=r=>{assert.equal(r.request().method(),'GET');return r.fulfill({status:404,json:{error:'Учебная карточка'}});};
         await context.route(scrollOrders,mockOrders);
@@ -260,7 +291,7 @@ try{
         }
         // Installed after the application registered its save handler. It
         // observes only test geometry and never writes to the app's cache.
-        const armUnloadProbe=()=>target.evaluate(row=>{
+        const armUnloadProbe=(trace=false)=>target.evaluate((row,armTrace)=>{
           const capture=()=>{
             try{
               const token=history.state?.traksosArchiveEntry20261211;
@@ -271,8 +302,9 @@ try{
             }catch{}
           };
           sessionStorage.removeItem('testArchiveF5Geometry');
+          if(armTrace)sessionStorage.setItem('testArchiveF5TraceArmed','1');
           window.addEventListener('beforeunload',capture,{once:true});
-        });
+        },trace);
         const readUnloadProbe=()=>page.evaluate(()=>{
           const value=sessionStorage.getItem('testArchiveF5Geometry');sessionStorage.removeItem('testArchiveF5Geometry');
           return value?JSON.parse(value):null;
@@ -325,7 +357,7 @@ try{
               scrollHeight:document.documentElement.scrollHeight,
               saved:cached?{y:cached.y,top:cached.top,anchorIsTarget:cached.href==='#/order/'+id}:null};
           },targetId);
-          await armUnloadProbe();
+          await armUnloadProbe(true);
           await page.reload({waitUntil:'domcontentloaded'});
           await active(routes[0]);
           await retryClaims.waitFor();
@@ -336,7 +368,8 @@ try{
               return !!a&&Math.abs(a.getBoundingClientRect().top-top)<6;
             },{id:targetId,top:whileRetryTop});
           }catch(error){
-            console.error('CAL-01 F5 geometry',JSON.stringify({role,width,expectedTop:whileRetryTop,beforeF5,atUnload,afterF5:await archiveGeometry()}));
+            console.error('CAL-01 F5 geometry',JSON.stringify({role,width,expectedTop:whileRetryTop,beforeF5,atUnload,afterF5:await archiveGeometry(),
+              trace:await page.evaluate(()=>window.testArchiveF5Trace??[])}));
             throw error;
           }
           console.log('PASS CAL-01 reload during claims retry',role,width);
