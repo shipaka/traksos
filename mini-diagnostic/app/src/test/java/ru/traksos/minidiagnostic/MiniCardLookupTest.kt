@@ -25,17 +25,36 @@ class MiniCardLookupTest {
         check(MiniCardLookup.obdSummary("P0650")!=null)
         check(MiniCardLookup.obdSummary("P0650 extra")==null)
     }
+    @Test fun extendedAndNetwork(){
+        val batch=mutableMapOf<String,String>()
+        MiniObdPowerNetwork.append{key,value->
+            check(batch.put(key,value)==null)
+            check(MiniCardLookup.obdSummary(key)==value)
+        }
+        check(batch.size==583)
+        check("Несовместимость" in batch.getValue("U0315"))
+        check("Недостоверные" in batch.getValue("U0415"))
+        check("прицепа" in batch.getValue("U0438"))
+        check("высокий" in batch.getValue("P2763") && "низкий" in batch.getValue("P2764"))
+        check(listOf("U0290","U0440","P2348").none{it in batch})
+        val row=MiniCardLookup.find(index,"P0900-11").single{it.family=="standard:OBD"}
+        check(row.code=="P0900-11" && "сцепления" in row.description && "уточнение 11" in row.description)
+        check(MiniCardLookup.find(index,"090011").none{it.family=="standard:OBD"})
+    }
     @Test fun allMakes(){
         val makers=TruckCatalog.candidates.map{it.maker}.distinct()
         check(makers.isNotEmpty())
         for(make in makers){
             val vehicle=make+" · test"
+            for(code in listOf("P0900","P2146","P2336","P2799","U0438")){
+                check(MiniCardLookup.find(index,code,vehicle).any{it.family=="standard:OBD"})
+            }
             check(MiniCardLookup.find(index,"Код P0201",vehicle).any{it.family=="standard:OBD"})
             check(MiniCardLookup.find(index,"U0121",vehicle).any{it.family=="standard:OBD" && "ABS" in it.description})
             check(MiniCardLookup.find(index,"SPN 100 / FMI 3",vehicle).any{it.code.contains("FMI 3") || it.code.endsWith("/3")})
         }
         println("Offline lookup makers="+makers.size+" "+makers.joinToString())
-        check(MiniCommonObd.rows.map{it.code}.distinct().size==1151)
+        check(MiniCommonObd.rows.map{it.code}.distinct().size==1734)
         for(r in MiniCommonObd.rows)check(r in MiniCardLookup.find(index,r.code))
     }
     @Test fun actros(){

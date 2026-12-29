@@ -8,6 +8,7 @@ import kotlinx.coroutines.withContext
 /** Matches are secondary evidence only. Never change status, ECU identity or stored bytes. */
 internal object MiniCardLookup {
     private val obd=Regex("[PCBU][0-3][0-9A-F]{3}")
+    private val extended=Regex("([PCBU][0-3][0-9A-F]{3})[-:]([0-9A-F]{2})")
     private val uds=Regex("[0-9A-F]{6}")
     private val legacy=Regex("(SID|PID) ([0-9]{1,3}) / FMI ([0-9]{1,2})")
     private val numeric=Regex("[0-9A-F]{1,5}")
@@ -61,6 +62,13 @@ internal object MiniCardLookup {
                 }
             }
             obd.matches(key) -> exact(key)
+            extended.matches(key) -> {
+                val base=key.take(5)
+                exact(base).filter{it.family=="standard:OBD"}.map{
+                    it.copy(code=key,description=it.description+" · только основная часть "+base+
+                        ", уточнение "+key.takeLast(2)+" требует сверки с ЭБУ")
+                }
+            }
             uds.matches(key) -> exact(key).filter{it.format=="manufacturer_display_hex"}
             block.isNotEmpty() && numeric.matches(key) -> exact(key).filter{sameMake(it.family,vehicle)}
             else -> emptyList()
