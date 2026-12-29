@@ -48,6 +48,14 @@ internal fun MiniSearchDialog(search:MiniDriverSearch,master:Boolean,available:B
                 search.picker=DriverPickerState()
                 search.page=MiniSearchPage.TRUCK
             }
+            if(master) MiniGuidedChoiceRow("Грузовик по схеме шасси",available){
+                search.picker=DriverPickerState(byDiagram=true)
+                search.page=MiniSearchPage.TRUCK
+            }
+            if(master) MiniGuidedChoiceRow("Поиск по двигателю и ЭБУ",available){
+                search.picker=DriverPickerState(byDiagram=true,byEngine=true)
+                search.page=MiniSearchPage.TRUCK
+            }
             MiniGuidedChoiceRow("Прицеп / полуприцеп",available){search.page=MiniSearchPage.TRAILER}
         }
         MiniSearchPage.TRAILER->MiniScrollableDialog("Система прицепа",{search.page=MiniSearchPage.KIND},showConnection=false){
@@ -56,15 +64,20 @@ internal fun MiniSearchDialog(search:MiniDriverSearch,master:Boolean,available:B
                 MiniGuidedChoiceRow(plan.title,available){search.select(plan)}
             }
         }
-        MiniSearchPage.TRUCK->MiniDriverPicker(search)
+        MiniSearchPage.TRUCK->if(search.picker.byDiagram && !master) {
+            MiniScrollableDialog("Выбор сети",{search.page=MiniSearchPage.KIND},showConnection=false){
+                Text("Для выбора сети по схеме нужен доступ мастера.")
+            }
+        } else MiniDriverPicker(search,master)
         MiniSearchPage.REVIEW->search.selected?.let{plan->
-            MiniDriverReview(plan,search,available,ready,adapterKey,connect,cancel,begin)
+            MiniDriverReview(plan,search,available,ready,adapterKey,connect,cancel,begin,master)
         }
         MiniSearchPage.MANUAL->Unit
     }
 }
 
-internal class DriverPickerState{
+internal class DriverPickerState(val byDiagram:Boolean=false,val byEngine:Boolean=false){
+    var engineQuery by mutableStateOf("")
     var maker by mutableStateOf<TruckCandidate?>(null)
     var family by mutableStateOf<DriverFamily?>(null)
     var model by mutableStateOf<MiniFieldKind?>(null)
@@ -105,15 +118,22 @@ internal val miniDriverIndex by lazy {
 }
 
 @Composable
-private fun MiniDriverPicker(search:MiniDriverSearch){
+private fun MiniDriverPicker(search:MiniDriverSearch,master:Boolean){
     val picker=search.picker
+    if(picker.byEngine && picker.family==null) {
+        MiniEngineLookupDialog(picker,master){search.page=MiniSearchPage.KIND}
+        return
+    }
     val make=picker.maker
     val series=picker.family
     val model=picker.model
     val year=picker.year
     var query by remember(make,series,year,model){mutableStateOf("")}
-    val index by produceState<Map<TruckCandidate,List<DriverFamily>>?>(null){
-        value=withContext(Dispatchers.Default){miniDriverIndex}
+    val diagram=picker.byDiagram
+    val index by produceState<Map<TruckCandidate,List<DriverFamily>>?>(null,diagram){
+        value=withContext(Dispatchers.Default){
+            if(diagram) MiniEngineDiagram.index else miniDriverIndex
+        }
     }
     val families=make?.let{index?.get(it)}
     fun back(){
@@ -134,13 +154,16 @@ private fun MiniDriverPicker(search:MiniDriverSearch){
         model!=null->model.model+" · исполнение"
         series==null->make.maker+" · модель"
         year==null->series.group.title+" · год выпуска"
+        diagram->"Выберите сеть по схеме"
         else->"Выберите исполнение"
     }
     MiniFullscreenDialog(title,{back()},showConnection=false){
         Column(Modifier.weight(1f).fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
             if(series==null && model==null)OutlinedTextField(query,{query=it.take(60)},modifier=Modifier.fillMaxWidth(),
                 singleLine=true,label={Text(if(make==null)"Поиск марки" else "Поиск модели")})
-            val brands=MiniFieldKind.brands(index?.keys.orEmpty())
+            if(diagram) Text("Выберите один способ по схеме шасси. OBD читает ошибки двигателя, J1939 опрашивает выбранную сеть. Если протокол или разводка неизвестны, отмените опрос.",
+                style=MaterialTheme.typography.bodySmall)
+            val brands=if(diagram)index?.keys.orEmpty().toList() else MiniFieldKind.brands(index?.keys.orEmpty())
             LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)){
                 when{
                     index==null->item{LinearProgressIndicator(Modifier.fillMaxWidth())}
@@ -154,7 +177,7 @@ private fun MiniDriverPicker(search:MiniDriverSearch){
                             MiniGuidedChoiceRow(choice.first){search.select(choice.second)}
                         }
                     }
-                    MiniFieldKind.models(make.maker).isNotEmpty()->{
+                    !diagram && MiniFieldKind.models(make.maker).isNotEmpty()->{
                         val models=MiniFieldKind.models(make.maker).filter{it.matches(query)}
                         if(models.isEmpty())item{Text("Подходящих моделей нет. Попробуйте другое название.")}
                         items(models,key={it.name}){row->
@@ -191,13 +214,18 @@ private fun MiniDriverPicker(search:MiniDriverSearch){
 
 @Composable
 private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,available:Boolean,ready:Boolean,
-    adapterKey:String?,connect:()->Unit,cancel:()->Unit,begin:(MiniDriverPlan,Boolean)->Unit){
-    var confirmed by remember(plan,available,ready,adapterKey){mutableStateOf(false)}
+    adapterKey:String?,connect:()->Unit,cancel:()->Unit,begin:(MiniDriverPlan,Boolean)->Unit,master:Boolean){
+    var confirmed by remember(plan,available,ready,adapterKey,master){mutableStateOf(false)}
     val paired=remember(plan){MiniProtocolSearch.paired(plan)}
     var extra by remember(plan,available,ready,adapterKey){mutableStateOf(paired)}
-    var cableVerified by remember(plan,available,ready,adapterKey){mutableStateOf(false)}
+    var cableVerified by remember(plan,available,ready,adapterKey,master){mutableStateOf(false)}
     val novus=plan.fieldKind==MiniFieldKind.NOVUS
-    val cableReady=!novus || cableVerified
+    val diagram=plan.diagram
+    val cableReady=when {
+        plan.requiresMaster -> master && cableVerified
+        novus -> cableVerified
+        else -> true
+    }
     var showSetup by remember(plan){mutableStateOf(false)}
     val v=plan.truck
     val visit=search.attempt
@@ -212,10 +240,18 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
         var compare by remember(plan,visit){mutableStateOf(false)}
         val links=remember(plan,visit,search.rows){MiniFieldReadout.communication(plan,search.rows)}
         val report=listOfNotNull(links,search.reports.joinToString("\n\n"){it.first+"\n"+it.second}).joinToString("\n\n")
-        MiniGuidedResultDialog(if(network!=null || v==null)plan.title else v.label,MiniReadBranch.AUTO,search.running,number+search.notice,number+search.notice+"\n"+report,
+        MiniGuidedResultDialog(if(plan.requiresMaster || network!=null || v==null)plan.title else v.label,MiniReadBranch.AUTO,search.running,number+search.notice,number+search.notice+"\n"+report,
             {search.showResult=false},cancel,blocks){
             if(!search.running) MiniChassisLinks.find(v)?.let { profile ->
                 ChassisEvidencePanel(profile,search.rows)
+            }
+            if(diagram!=null && !search.running){
+                var expanded by remember(plan,visit){mutableStateOf(false)}
+                TextButton(onClick={expanded=!expanded}){
+                    Text(if(expanded)"Скрыть ответы сети" else "Какие блоки ответили")
+                }
+                if(expanded)Text(MiniChassisServiceLines.answers(diagram.route,search.rows),
+                    style=MaterialTheme.typography.bodySmall)
             }
             if(network!=null && !search.running && blocks!=null)
                 Text(network.summary(search.rows),style=MaterialTheme.typography.bodyMedium)
@@ -256,7 +292,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                     Text("Следующая машина")
                 }
             }
-            if((plan.fieldKind!=null || exact || network!=null || plan.isTk4) && (!ready || adapterKey==null))
+            if((plan.requiresMaster || plan.fieldKind!=null || exact || network!=null || plan.isTk4) && (!ready || adapterKey==null))
                 Text(plan.requirement,style=MaterialTheme.typography.bodyMedium)
             if(directObd)plan.fieldKind?.let{
                 Text(it.warning,style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.error)
@@ -299,13 +335,22 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                     }
                     if(extra)Text(plan.additionalCheck,style=MaterialTheme.typography.bodySmall)
                 }
+                if(plan.requiresMaster){
+                    if(!master) Text("Доступ мастера истёк. Опрос недоступен.",color=MaterialTheme.colorScheme.error)
+                    Row(verticalAlignment=Alignment.CenterVertically){
+                        Checkbox(cableVerified,{cableVerified=it;confirmed=false},enabled=available && master)
+                        Text(if(diagram==null)"Сверил ЭБУ и прямой кабель. Подтверждаю обычный OBD двигателя на 6/14, включая режимы 01, 03 и 07."
+                            else "Сверил ЭБУ и кабель. Схема подтверждает сервисную J1939-73 с чтением ошибок на выбранной линии · "+diagram.route.label)
+                    }
+                }
                 if(novus)Row(verticalAlignment=Alignment.CenterVertically){
                     Checkbox(cableVerified,{cableVerified=it;confirmed=false},enabled=available)
                     Text("По схеме проверил совместимость прямого кабеля. Это стандартный OBD с массой на 4/5 и питанием на 16.")
                 }
                 Row(verticalAlignment=Alignment.CenterVertically){
                     Checkbox(confirmed,{confirmed=it},enabled=available && cableReady)
-                    Text(if(plan.isTk4)"Сверил маркировку ABS TK4-24, разъём, питание и кабель. Разрешаю чтение ошибок."
+                    Text(if(plan.requiresMaster)"Проверил питание и массы. Разрешаю один опрос выбранной сети."
+                        else if(plan.isTk4)"Сверил маркировку ABS TK4-24, разъём, питание и кабель. Разрешаю чтение ошибок."
                         else if(directObd)
                         "По схеме проверил OBD CAN на 6/14, питание и прямой кабель. Разрешаю автопоиск."
                         else if(extra && MiniChassisLinks.find(v)?.round == true)
@@ -315,7 +360,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                 }
                 Button(onClick={if(confirmed && cableReady && available){confirmed=false;cableVerified=false;begin(plan,extra)}},
                     enabled=confirmed && cableReady && available,modifier=Modifier.fillMaxWidth().heightIn(min=56.dp)){
-                    Text(if(plan.isTk4)"Читать ABS"
+                    Text(if(plan.engineDiagram!=null)"Читать ошибки двигателя" else if(plan.isTk4)"Читать ABS"
                         else if(plan.primary.singleOrNull()==MiniDriverStep.Trailer(true))"Проверить связь"
                         else if(v==null && plan.fieldKind==null)"Читать прицеп" else "Читать машину")
                 }

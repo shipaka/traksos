@@ -1,5 +1,425 @@
 # TrakSOS · карта проекта для разработки и проверки
 
+### Mini · уточнение исполнения двигателя и поиск кодов ЯМЗ (#447, этап 5)
+
+В меню мастера «Диагностика» → «Автоматический поиск» → «Поиск по двигателю и ЭБУ». При совпадении номера детали или кода выводится только справка. Источники ниже подтверждают разные вещи. Технический каталог помогает опознать машину, электрическая схема указывает линию, а для чтения нужен ещё документированный сервис. Ответ оборудования на этих машинах не проверялся.
+
+- В группе двигателей из 680 названий у 327 есть технические сведения. Из них у 65 есть варианты по схеме, у 262 только справка. Осталось 353. На этом этапе добавлены сведения по 144 обозначениям из 23 марок и условные варианты опроса для 31 из них по 10 маркам. Из 31 названия 30 используют штатный читатель J1939, один — классический OBD двигателя. Поиск учитывает также 204 обозначения по схеме за пределами группы. Названия из каталога могут описывать одно шасси.
+- В меню схем всего 269 обозначений по 30 маркам, 1 908 сочетаний с годом и 3 432 варианта, из них 358 добавлены здесь. Из первоначальных 1 801 в этой ветке остаются 1 662 без отдельного плана. При отдельном учёте 186 совпадений в #2366 на 0c1ee28e вне обоих списков 1 476. Это сравнение двух веток до слияния.
+- У Dongfeng DFA сверить модификацию, табличку, дату выпуска по конкретному ОТТС, номер ECM, диагностический сервис двигателя, разводку и одну скорость. Одна буква M соответствует 5154 на C100 и 5168 на C120. Не переносить на ZD30, другие годы и редакции. Для китайских исполнений применять ограничения GB 17691-2018 F.4.7.3. Наличие China VI не означает подтверждённый J1939. Нужна отдельная проверка J1939-73 и DM1/DM2. Для ISO 27145 этот путь не применять.
+- На W900B/L подтверждать именно чёрный резьбовой Type I 250 кбит/с и распиновку переходника. На Sterling AT9500 сверять опцию 160-012 и фактическую схему. Для 160-010 не выбирать J1939. На КАМАЗ-65806 разрешён только обычный моторный OBD после проверки указанной в меню комплектации, без подстановки адресов кабины Mercedes. Полный индекс В9 для МАЗ-5340 и 6312 обязателен. Годы служат ограничителем поиска и не подтверждают годы производства конкретного варианта. Новых команд адаптера нет.
+- ЯМЗ-5340 / 536. Ввод «ЯМЗ 536 1-2-4», «ЯМЗ 5340 Б2 SPN 168 FMI 4», «ЯМЗ 536 KTS 543», «ЯМЗ 536 АСКАН 22». В руководстве [5340.3902250 ИС](https://vk-sto.by/DOC/MAZ/instr_diag_yamz5340-536.pdf) сверять §3, рис. 47 и приложение Б. Дополнительная сверка по публикациям [Б1 без системы бортовой диагностики](https://acu.su/code/ymz/131.html) и [Б2 с системой бортовой диагностики](https://acu.su/code/ymz/132.html). Две публикации одной таблицы не являются независимыми испытаниями. Оставлены только совпадающие числовые комбинации в пределах каждой таблицы. Включено 425 разных сочетаний для 147 кодов вспышек, 393 в Б1 и 376 в Б2, 344 совпадают. Остальные строки, включая неоднозначное выравнивание столбцов, не достраивать. Названия узлов сокращены. Применимость проверять по инструкции двигателя, не по виду разъёма. Чужие моторы, номера цилиндров 7 и 8 и определение причин по единственной вспышке исключены.
+
+<details>
+<summary>Указатель документов для 144 обозначений. Названия сокращены для поиска</summary>
+
+**Ambertruck**
+
+- JL · JX493ZLQ4. [wroom.ru 1](https://wroom.ru/cars/ambertruck/jl/spec/1)
+- JM · JM 55 · JX 493 / JM 75 и 93 · JX 4D30. [ambertruck.by 2](https://ambertruck.by/catalog/ambertruck-jm/)
+- SM · Турбодизель 170 л.с. · 592 Н·м. [ambertruck.ru 3](https://ambertruck.ru/about/news/novie-avtomobili-ambertruck-sm-dostupni-dlya-prodazhi/)
+
+**BAW**
+
+- Tonik, Tonik 33463 · 33463 · G4AC. [sd652bdd95dd972a2.jimcontent.com 4](https://sd652bdd95dd972a2.jimcontent.com/download/version/1645554800/module/11650920772/name/BAW%2033463%20Tonik%20Truck%20Spare%20Parts%20Catalog%20PDF.pdf)
+
+**Dongfeng**
+
+- C80, C80S, C80N · DFA · Cummins ISF3.8s5154. [hpt.su 5](https://hpt.su/documents/otts/%D1%82%D1%81-ru-e-cn.%D0%B0%D0%B158.01184.html), [bazaotts.ru 6](https://bazaotts.ru/otts/ts-ru-e-cn-ab58-01184-r3), [drom.ru 7](https://www.drom.ru/catalog/lcv/dongfeng/c80/2024/), [voronezh.mirtm.ru 8](https://voronezh.mirtm.ru/catalog/shassi/)
+- C100, C100T · DFA · C100T/S/M · ISF3.8s5154. [hpt.su 5](https://hpt.su/documents/otts/%D1%82%D1%81-ru-e-cn.%D0%B0%D0%B158.01184.html), [bazaotts.ru 6](https://bazaotts.ru/otts/ts-ru-e-cn-ab58-01184-r3), [major-df.ru 9](https://major-df.ru/wp-content/uploads/2023/09/c100_booklet.pdf)
+- C100, C100N · DFA · C100N/L · ISF3.8S5168. [hpt.su 5](https://hpt.su/documents/otts/%D1%82%D1%81-ru-e-cn.%D0%B0%D0%B158.01184.html), [bazaotts.ru 6](https://bazaotts.ru/otts/ts-ru-e-cn-ab58-01184-r3), [major-df.ru 9](https://major-df.ru/wp-content/uploads/2023/09/c100_booklet.pdf)
+- C120, C120S, C120T · DFA · C120T/S · ISF3.8s5154. [hpt.su 5](https://hpt.su/documents/otts/%D1%82%D1%81-ru-e-cn.%D0%B0%D0%B158.01184.html), [bazaotts.ru 6](https://bazaotts.ru/otts/ts-ru-e-cn-ab58-01184-r3), [all-dongfeng.ru 10](https://all-dongfeng.ru/wp-content/uploads/2023/09/c120_booklet.pdf)
+- C120, C120N, C120L · DFA · C120M/N/L · ISF3.8S5168. [hpt.su 5](https://hpt.su/documents/otts/%D1%82%D1%81-ru-e-cn.%D0%B0%D0%B158.01184.html), [bazaotts.ru 6](https://bazaotts.ru/otts/ts-ru-e-cn-ab58-01184-r3), [all-dongfeng.ru 10](https://all-dongfeng.ru/wp-content/uploads/2023/09/c120_booklet.pdf)
+- Z80, Z80S, Z80N, Z80L · DFA · ZD30D15-5N. [hpt.su 5](https://hpt.su/documents/otts/%D1%82%D1%81-ru-e-cn.%D0%B0%D0%B158.01184.html), [bazaotts.ru 6](https://bazaotts.ru/otts/ts-ru-e-cn-ab58-01184-r3), [trakt.kz 11](https://trakt.kz/dongfeng-v-kazahstane/)
+- Z55, Z55N · ZD30D15-5N · 3,0 л. [dongfengcenter.ru 12](https://dongfengcenter.ru/models/z55/), [dongfengspb.ru 13](https://dongfengspb.ru/catalog/bortovyie-avtomobili-dongfeng/bortovoj-avtomobil-dongfeng-z55n-56m-tentovannyij-s-zadnimi-vorotami-156), [trakt.kz 11](https://trakt.kz/dongfeng-v-kazahstane/)
+- C180 · Cummins ISD300 50 · 6,7 л. [trakt.kz 11](https://trakt.kz/dongfeng-v-kazahstane/)
+- Tianjin, DFH · Tianjin KR · DFH1180EX7 · B6.2NS6B245. [dealerm.360che.com 14](https://dealerm.360che.com/29651/price167274.html), [mee.gov.cn 15](https://www.mee.gov.cn/ywgz/fgbz/bz/bzwb/dqhjbh/dqydywrwpfbz/201807/W020260430500008289846.pdf)
+- Tianlong · Tianlong KL · DFH4250D4 · DDi11E465-60. [dealerm.360che.com 16](https://dealerm.360che.com/47769/price92623.html), [mee.gov.cn 15](https://www.mee.gov.cn/ywgz/fgbz/bz/bzwb/dqhjbh/dqydywrwpfbz/201807/W020260430500008289846.pdf)
+
+**FAW**
+
+- CA4180 · J6E · CA4180P66K24E6 · CA6DM3-56E6. [dealer.360che.com 17](https://dealer.360che.com/29592/news_6137222.html), [mee.gov.cn 15](https://www.mee.gov.cn/ywgz/fgbz/bz/bzwb/dqhjbh/dqydywrwpfbz/201807/W020260430500008289846.pdf)
+- CA4250 · J6P · CA4250P66K24T1E6 · CA6DM2-46E66. [dealerm.360che.com 18](https://dealerm.360che.com/788/price157846.html), [dealerm.360che.com 19](https://dealerm.360che.com/31804/news_6883015.html), [mee.gov.cn 15](https://www.mee.gov.cn/ywgz/fgbz/bz/bzwb/dqhjbh/dqydywrwpfbz/201807/W020260430500008289846.pdf)
+- CA3252 · CA3252P2K2T1A · CA6DL2-35E3. [s6dc2dc82dd3d959c.jimcontent.com 20](https://s6dc2dc82dd3d959c.jimcontent.com/download/version/1549466070/module/8251824715/name/FAW%20CA3252%20Service%20Manual.pdf)
+
+**Ford Trucks**
+
+- 1838T · Cargo · Ecotorq 9,0 л. [zinref.ru 21](https://www.zinref.ru/000_uchebniki/05300_transport_2/076_tehnicheskie_harakteristiki_gruzovikov/060.htm)
+- 1846T · Cargo · 10,3 л VGT · 460 л.с.. [zinref.ru 22](https://www.zinref.ru/000_uchebniki/05300_transport_2/076_tehnicheskie_harakteristiki_gruzovikov/059.htm)
+
+**Forland**
+
+- 3 · 4F25TC2. [forland-russia.ru 23](https://forland-russia.ru/models/forland-3?trade_source=model_widget)
+- 8 · ISF3.8s5154 · 112 кВт. [forland-russia.ru 24](https://forland-russia.ru/media-link/forland-8-izoterma-specifikaciya), [forland-russia.ru 25](https://forland-russia.ru/models/forland-8?trade_source=model_widget)
+- 12 · ISF 4.5S5210. [forland-russia.ru 26](https://forland-russia.ru/models/forland-12?trade_source=model_widget)
+
+**Foton**
+
+- Aumark S1 · BJ1088VEJEA-F3 · F2.8NS6B156. [product.360che.com 27](https://product.360che.com/m397/99304_index.html), [mee.gov.cn 15](https://www.mee.gov.cn/ywgz/fgbz/bz/bzwb/dqhjbh/dqydywrwpfbz/201807/W020260430500008289846.pdf)
+- Auman EST-A · 6×4 · Cummins X13-560. [360che.com 28](https://www.360che.com/news/190416/109269.html)
+- Aumark S, S85 · S85 · ISF3.8s5154. [aumark-trucks.ru 29](https://aumark-trucks.ru/), [foton-tp.ru 30](https://foton-tp.ru/catalog/)
+- Aumark S, S35, S65 · S35 / S65 · ISF2.8s5148T. [aumark-trucks.ru 29](https://aumark-trucks.ru/), [foton-tp.ru 30](https://foton-tp.ru/catalog/)
+
+**HOWO**
+
+- MAX · ZZ4257V344KF1 · WP13.480E62. [dealerm.360che.com 31](https://dealerm.360che.com/45551/price163369.html), [mee.gov.cn 15](https://www.mee.gov.cn/ywgz/fgbz/bz/bzwb/dqhjbh/dqydywrwpfbz/201807/W020260430500008289846.pdf)
+- TX · ZZ4257V324GF1 · WP10H400E62. [dealerm.360che.com 32](https://dealerm.360che.com/7091/price106675.html), [mee.gov.cn 15](https://www.mee.gov.cn/ywgz/fgbz/bz/bzwb/dqhjbh/dqydywrwpfbz/201807/W020260430500008289846.pdf)
+- Tongshuai · ZZ5047CCYG3315F142 · WP25Q160E62. [product.360che.com 33](https://product.360che.com/m910/227700_index.html), [mee.gov.cn 15](https://www.mee.gov.cn/ywgz/fgbz/bz/bzwb/dqhjbh/dqydywrwpfbz/201807/W020260430500008289846.pdf)
+
+**Hyundai**
+
+- HD120 · D6BR / D6GA2B / D6GA224. [hyundai.com 34](https://www.hyundai.com/content/dam/hyundai/et/en/data/marketing/brochure/product/hd120-210/13hd120.pdf)
+- HD170, HD250, HD260 · D6AB · 11,149 л. [autoopt.ru 35](https://www.autoopt.ru/articles/products/4907569)
+- HD270, HD320, HD500 · D6AC. [autoopt.ru 35](https://www.autoopt.ru/articles/products/4907569)
+- HD320, HD700, HD1000 · D6CA · 12,92 л. [autoopt.ru 35](https://www.autoopt.ru/articles/products/4907569)
+- Mighty, Mighty EX8 · EX8 · D4CC Евро-5. [hyundai-petersburg.ru 36](https://www.hyundai-petersburg.ru/css/image/new/mighty/tech-EX8.pdf)
+- Mighty, Mighty EX9 · EX9 · D4GA Евро-5. [tablogix.ru 37](https://tablogix.ru/upload/medialibrary/18d/18d734ad5b1e497576446a84c228e4ec.pdf)
+
+**International**
+
+- 9200i, 9900i · PayStar / 9000i · S08316 / 0000011981. [device.report 38](https://device.report/m/a81b67b3b46710e9323967966961ff1c2ee4b54ea7a7dd4692ac53c8ecb65c7d.pdf), [international.com 39](https://www.international.com/-/media/project/tratongroup/international/international/vehicles/resources/tem-body-builder/body-resources-media/circuit-diagrams-documents/0000011981.pdf?rev=361a7674242044f7acc6e2abdfa34c18)
+
+**Isuzu**
+
+- N75.150, N75.175 · Великобритания · 4JZ1 · 3,0 л. [isuzutruck.co.uk 40](https://isuzutruck.co.uk/sales/)
+- N75.190 · Великобритания · 4HK1E6-E / 4HK1E6C-D. [isuzutruck.co.uk 41](https://www.isuzutruck.co.uk/products/n75-190e-box-tuckaway/), [allportsgroup.co.uk 42](https://www.allportsgroup.co.uk/wp-content/uploads/sites/2/2024/11/Isuzu-Spec-Sheet-Forward-N75_190-1.pdf)
+
+**JAC**
+
+- N180 · ISD245 50 / ISD285 52. [holding-nvz.ru 43](https://holding-nvz.ru/katalog/harakteristiki-shassi-jac/page/2)
+- N350 · WP10.350E53. [holding-nvz.ru 43](https://holding-nvz.ru/katalog/harakteristiki-shassi-jac/page/2)
+- N410 · WP12.430E50. [holding-nvz.ru 43](https://holding-nvz.ru/katalog/harakteristiki-shassi-jac/page/2)
+
+**Kenworth**
+
+- K200 · Австралия · Cummins X15 Euro V. [s3-ap-southeast-2.amazonaws.com 44](https://s3-ap-southeast-2.amazonaws.com/imotor-cms/files_cms/38512_k200-brochure-2019.pdf)
+- T610 · Австралия · Cummins X15. [kenworth.com.au 45](https://www.kenworth.com.au/wp-content/uploads/2025/02/Kenworth_T610_Series_Brochure.pdf)
+- T659 · Австралия · Cummins X15 Euro V. [kenworth.com.au 46](https://www.kenworth.com.au/wp-content/uploads/dlm_uploads/2026/04/Kenworth-T659-Specifications-2026.pdf)
+- T410 · Австралия · PACCAR MX-13. [kenworth.com.au 47](https://www.kenworth.com.au/wp-content/uploads/2025/03/T410-Series-Drivers-Handbook-Aug-2023-Y53-1404.pdf#page=133)
+- W900B, W900L · W900 · Deutsch 9 Type I. [kenworth.com 48](https://www.kenworth.com/media/y03lcv1a/kenworth_w900_brochure.pdf), [manuals.plus 49](https://manuals.plus/m/82399b0bc620c9ff835378732f1b8750bce3ccc69b9f8d9f4740179276befe47.pdf), [scribd.com 50](https://www.scribd.com/document/504400783/km815001-1)
+
+**SITRAK**
+
+- G series · G7S · ZZ4256W324HF1B · MC13H.54-61. [dealerm.360che.com 51](https://dealerm.360che.com/50023/price153029.html), [mee.gov.cn 15](https://www.mee.gov.cn/ywgz/fgbz/bz/bzwb/dqhjbh/dqydywrwpfbz/201807/W020260430500008289846.pdf)
+- C7H MAX · MC13.48-50 · 480 л.с. / MT. [sitrak.ru 52](https://sitrak.ru/tech/sitrak/c7h-max/), [t-tr.ru 53](https://t-tr.ru/upload/iblock/41c/3ibxq9nj7l570d0f0rb8zcp87y4tzjr5.pdf)
+- C7H ZZ3256V384ME · Самосвал · MC11.40-50 / MC13.48-50. [tp-sinotruk.ru 54](https://tp-sinotruk.ru/catalog/), [sinotruk-volga.ru 55](https://sinotruk-volga.ru/)
+- C7H ZZ4186V391HE · Тягач · MC13.48-50. [tp-sinotruk.ru 54](https://tp-sinotruk.ru/catalog/)
+
+**Shacman**
+
+- H6000, SX 425 · H6000 · SX4259RD4Q1 · WP13H600E68. [yunshuren.com 56](https://www.yunshuren.com/product-18174.html), [yunshuren.com 57](https://www.yunshuren.com/product-88079.html), [mee.gov.cn 15](https://www.mee.gov.cn/ywgz/fgbz/bz/bzwb/dqhjbh/dqydywrwpfbz/201807/W020260430500008289846.pdf)
+- SX 331 · X3000 · SX33195D406 · WP13.550E62. [dealerm.360che.com 58](https://dealerm.360che.com/29260/price123329.html), [dealerm.360che.com 59](https://dealerm.360che.com/46151/price114517.html), [mee.gov.cn 15](https://www.mee.gov.cn/ywgz/fgbz/bz/bzwb/dqhjbh/dqydywrwpfbz/201807/W020260430500008289846.pdf)
+- L5000 · SX1189LA501F2 · WP4.6NQ220E61A. [product.360che.com 60](https://product.360che.com/m550/137703_index.html), [yunshuren.com 61](https://www.yunshuren.com/product-18537.html), [mee.gov.cn 15](https://www.mee.gov.cn/ywgz/fgbz/bz/bzwb/dqhjbh/dqydywrwpfbz/201807/W020260430500008289846.pdf)
+
+**Sterling**
+
+- AT9500 · DC 160-010 / 160-012. [nj.gov 62](https://www.nj.gov/treasury/purchase/noa/attachments/a2160-spec.pdf)
+- LT9500 · LT9500 · плоское стекло · Type I. [12voltdoesit.com 63](https://12voltdoesit.com/docs/Telematics%20-%20SmartDrive/SR4-VSASterlingRev5.pdf)
+
+**Zil**
+
+- 130 · ЗИЛ-130 / 157Д. [drom.ru 64](https://www.drom.ru/catalog/zil/engine/)
+- 131 · ЗИЛ-131 / 5081 / Д-245.20. [drom.ru 64](https://www.drom.ru/catalog/zil/engine/)
+- 133 · 133Г1 / 133ГЯ. [amo-zil.ru 65](https://www.amo-zil.ru/legendavto), [drom.ru 64](https://www.drom.ru/catalog/zil/engine/)
+- 133ГЯ · КамАЗ-740. [amo-zil.ru 65](https://www.amo-zil.ru/legendavto)
+- 157 · ЗИЛ-157КД. [amo-zil.ru 65](https://www.amo-zil.ru/legendavto), [automotor.ru 66](https://www.automotor.ru/product/ZIL_157)
+- 4331, 4333 · ЗИЛ-645 / 508.10. [drom.ru 64](https://www.drom.ru/catalog/zil/engine/)
+- 433360 · ЗИЛ-508.10. [autoopt.ru 67](https://www.autoopt.ru/auto/encyclopedia/truck/zil/mark/zil-433360)
+- 433362 · ЗИЛ-508.10. [krc-zil.ru 68](https://krc-zil.ru/gruzovik/-433362.html)
+- 4421 · 442100 · ЗИЛ-645 / 442160 · ЗИЛ-508.10. [wroom.ru 69](https://wroom.ru/cars/zil/4421)
+- 4505 · ЗИЛ-508.10. [drom.ru 64](https://www.drom.ru/catalog/zil/engine/)
+- 4514 · Шасси 133Д42. [wroom.ru 70](https://wroom.ru/cars/zil/4514)
+
+**Валдай**
+
+- 33 · Cummins ISG12E5 · 398 л.с.. [ru.wikipedia.org 71](https://ru.wikipedia.org/wiki/%D0%92%D0%B0%D0%BB%D0%B4%D0%B0%D0%B9_33)
+- 45 · Cummins ISG12E5 · 471 л.с.. [avtogaz.ru 72](https://www.avtogaz.ru/models/valdai-45/tyag/specifications/)
+
+**ГАЗ**
+
+- 52 · 52-01 / 03 / 04 / 06 · К126И. [tmpekar.ru 73](https://tmpekar.ru/catalog/toplivnaya-sistema/karbyuratory-dlya-avtomobiley-i-avtobusov/k126i-1107010/)
+- 53, 3307 · ЗМЗ-53 / 511. [autoopt.ru 74](https://www.autoopt.ru/articles/products/9528038)
+- 66 · ЗМЗ-66-06 / 513. [autoopt.ru 74](https://www.autoopt.ru/articles/products/9528038)
+- Садко 9 · ЯМЗ-534 · 169 л.с.. [avtogaz.ru 75](https://www.avtogaz.ru/models/sadko-9/bort/specifications/), [vk-sto.by 76](https://vk-sto.by/DOC/MAZ/instr_diag_yamz5340-536.pdf)
+
+**КамАЗ**
+
+- 43114, 43115, 4326, 53228, 54115 · 740.11-240 / 740.30-260. [automotor.ru 77](https://www.automotor.ru/page/kamaz-primenenie), [kamremcentr.ru 78](https://kamremcentr.ru/modelnyj-ryad-dvigatelej-kamaz/), [tmufa.ru 79](https://www.tmufa.ru/upload/iblock/fa7/ustanovka_i_privod_tnvd.pdf)
+- 43114 · 740.65-240 · с 2006 года. [jaltest.com 80](https://www.jaltest.com/ru/pokrytie/1/106/892/%D0%B3%D1%80%D1%83%D0%B7%D0%BE%D0%B2%D0%B8%D0%BA/kamaz/43114/)
+- 4350 · 740.31-1000412. [kamremcentr.ru 78](https://kamremcentr.ru/modelnyj-ryad-dvigatelej-kamaz/)
+- 44108 · 740.30-1000402-70 / 71. [kamremcentr.ru 78](https://kamremcentr.ru/modelnyj-ryad-dvigatelej-kamaz/)
+- 6350 · 740.50-360. [automotor.ru 77](https://www.automotor.ru/page/kamaz-primenenie)
+- 63502 · 740.51-1000402-01 / 740.50-1000412-16. [kamremcentr.ru 78](https://kamremcentr.ru/modelnyj-ryad-dvigatelej-kamaz/)
+- 65226, 65228 · Cummins ISXe15. [autoopt.ru 81](https://www.autoopt.ru/articles/products/2565934)
+- 65805 · Атлант · КАМАЗ-910.10-550. [cdn.vestikamaza.ru 82](https://cdn.vestikamaza.ru/uploads/gazeta/288284.pdf)
+- 65955 · К5 · КАМАЗ-910.50-560. [kamaz.ru 83](https://kamaz.ru/catalog/models/sedelnye-tyagachi/kamaz-65955-yftn9/)
+- 65806 · 65806-002-68 · T5 · Mercedes OM457LA.V/4. [ru.kamaz.az 84](https://ru.kamaz.az/%D0%BF%D1%80%D0%BE%D0%B4%D1%83%D0%BA%D1%86%D0%B8%D1%8F/%D1%81%D0%B5%D0%B4%D0%B5%D0%BB%D1%8C%D0%BD%D1%8B%D0%B5-%D1%82%D1%8F%D0%B3%D0%B0%D1%87%D0%B8/item/80-kamaz-65806-002-68-t5.html), [kamaz.kz 85](https://kamaz.kz/inform/spravochnik/65806/), [en.ppt-online.org 86](https://en.ppt-online.org/833482)
+
+**КрАЗ**
+
+- 250, 255, 256, 257, 258 · Семейство ЯМЗ-238М2. [krasparus.ru 87](https://www.krasparus.ru/static/up/images/page/0016/katalog-izdelij-yazda-2008.pdf)
+- 260 · ЯМЗ-238Л. [krasparus.ru 87](https://www.krasparus.ru/static/up/images/page/0016/katalog-izdelij-yazda-2008.pdf)
+- 6510 · ЯМЗ-238М2-4. [din76.ru 88](https://din76.ru/upload/medialibrary/647/primenyaemost_dvigatelei_yamz.pdf), [automotor.ru 89](https://www.automotor.ru/page/katalog_ymz_auto)
+- 65055, 65032 · ЯМЗ-238Б-2. [automotor.ru 89](https://www.automotor.ru/page/katalog_ymz_auto), [din76.ru 88](https://din76.ru/upload/medialibrary/647/primenyaemost_dvigatelei_yamz.pdf)
+- 6322 · ЯМЗ-238Б-5. [automotor.ru 89](https://www.automotor.ru/page/katalog_ymz_auto)
+- 6443 · 64431 · ЯМЗ-238БЕ-2. [din76.ru 88](https://din76.ru/upload/medialibrary/647/primenyaemost_dvigatelei_yamz.pdf)
+
+**МАЗ**
+
+- 437040 · ММЗ Д-245.9Е2. [mazcom.ru 90](https://mazcom.ru/upload/iblock/1e3/1e34914a5b08f1119dce748fad96ef15.pdf)
+- 437043 · ММЗ Д-245.30Е3 · Bosch EDC7. [mazcom.ru 90](https://mazcom.ru/upload/iblock/1e3/1e34914a5b08f1119dce748fad96ef15.pdf)
+- 4380 · 438041 · Д-245.30Е2 / 438043 · Д-245.30Е3. [mazcom.ru 91](https://mazcom.ru/upload/iblock/2d2/2d22e0511cb37483a7baa0df95c1309b.pdf)
+- 437130 · Deutz BF4M1013FC · EDC 16. [mazcom.ru 92](https://mazcom.ru/upload/iblock/843/84305bdbf05207cd4d1e475df48d5907.pdf), [hpt.su 93](https://hpt.su/documents/otts/%D1%80%D0%BE%D1%81%D1%81-by.%D0%BC%D1%8220.%D0%B502470.html)
+- 5340, 6312 · 5340В9 / 6312В9 · ЯМЗ-651 · Bosch EDC7. [delzap.ru 94](https://delzap.ru/netcat_files/userfiles/6430V7_6430V9_5440V3_5440V5.pdf)
+- 5440B, 6312B, 6430B · В7 · ЯМЗ-6511 / В9 · ЯМЗ-651. [delzap.ru 94](https://delzap.ru/netcat_files/userfiles/6430V7_6430V9_5440V3_5440V5.pdf)
+- 6501B · 6501В9 · ЯМЗ-651.10. [mig-kama.ru 95](https://mig-kama.ru/up/maz/19_6501b9.pdf)
+- 6501C · 6501С5-520-000 или 580-000 · ЯМЗ-53603.10. [altaimaz.ru 96](https://altaimaz.ru/shop/cargo-vehicles/dump-trucks/samosval_maz-6501c5-520-000_maz-6501c5-580-000/)
+- 5440E · 5440Е9-520-031 · Mercedes OM501LA V. [maz.ru 97](https://www.maz.ru/catalog/cargo/sedelnye-tjagachi/4x2/maz-5440e9/sedelnyy-tyagach-maz-5440e9-520-031/)
+- 53371 · ЯМЗ-236М2-1. [automotor.ru 89](https://www.automotor.ru/page/katalog_ymz_auto)
+- 53363, 6422 · 53363 / 64229 · ЯМЗ-238Д1. [automotor.ru 89](https://www.automotor.ru/page/katalog_ymz_auto)
+- 54329 · ЯМЗ-238М2-5. [automotor.ru 89](https://www.automotor.ru/page/katalog_ymz_auto)
+
+**Урал**
+
+- 375, 377 · ЗИЛ-375 · бензиновый V8. [autoopt.ru 98](https://www.autoopt.ru/auto/encyclopedia/truck/ural/mark/ural-375)
+- 4420 · 4420-31 · ЯМЗ-238М2. [shop.uralaz.ru 99](https://shop.uralaz.ru/upload/iblock/100/uej69u7h1gr8bqbip16f8azv7y37t910.pdf), [automotor.ru 89](https://www.automotor.ru/page/katalog_ymz_auto)
+- 5323 · 5323-20 / 21 / 22 · ЯМЗ-236БЕ-1. [automotor.ru 89](https://www.automotor.ru/page/katalog_ymz_auto)
+- 6470 · ЯМЗ-7601.10 или 7511.10. [ural-skat.ru 100](https://ural-skat.ru/docs/Sedelnyi_tiagach_Ural_6470_Rukovodstvo_po_ekspluatatcii.pdf)
+
+</details>
+
+### Mini · поиск двигателя, ЭБУ и условный выбор по схеме (#447, этап 4)
+
+«Диагностика» → «Автоматический поиск» → «Поиск по двигателю и ЭБУ». Доступ мастера. Для поиска подойдут модель, название мотора, маркировка контроллера или номер детали из MiniEngineIdentity. На карточке с доступным выбором откройте год и укажите точное исполнение. Возврат сохраняет запрос. Способ чтения выбирается заново даже при единственном совпадении в справочнике.
+
+- Поиск объединяет 238 обозначений из MiniEngineDiagram.index и 183 обозначения с дополнительными сведениями о двигателе, блоке или подключении. Пересечение составляет 34. Для 149 справочных позиций нет кнопки перехода к опросу. Латиница в индексе не заменяет кириллицу. Похожее написание марки помогает искать, но в план передаётся только исходный ключ.
+- Артикул показывает все совпадения справочника без выбора автомобиля. Например, у 4921776 два семейства. Для кодов обязательна явная маркировка двигателя. Проверить «4HK1 P0087», «6HK1 P0087» и «6HK1 Flash 38». Последний запрос сохраняет оба варианта, P0079 и P0080. Используются существующие таблицы MiniIsuzu4HK1 и MiniIsuzuFgCodes в пределах их годов и рынков.
+- В новой группе из 680 названий у 34 появились условные варианты чтения, 25 по J1939 и 9 через классический OBD двигателя. Годы ограничивают поиск. Числа учитывают названия, включая полные и короткие обозначения одной машины. В меню схем сейчас 29 марок, 238 обозначений, 1 722 сочетания с годом и 3 074 варианта с учётом сетей и моторов.
+- Выбор по схеме сохраняет обязательные подтверждения мастера. Фотография или номер ЭБУ не определяют диагностический транспорт. Требуются сервисный канал, кабель, полярность, питание, скорость и поддерживаемые диагностические службы по документации конкретного шасси. Общая моторная диагностика не заменяет доступ к ошибкам ABS и КПП. Без подтверждения не запускать. Здесь нет новых пакетов CDP+, записи в блок или автоматической смены сети.
+- У Mack MD VECU5 проверять только схему US2021 с DL10 Cummins на C/D 500. DL1 F/G 250 остаётся отдельно. У SITRAK Nano+TFT со схемой 2022 и VCU A104 отдельно сверить P-CAN J1939 11/12 250 и D-CAN UDS 6/14. Из этого пункта доступна только первая линия. Для Isuzu FU23 и B-31 нужны Euro 4 и дополнительное подтверждение ISO 15765-4 с ISO 15031-5. Вариант B-79 без питания на 16 исключён.
+- Предел доказательств для JAC, КамАЗ Компас, ГАЗ, Foton, МАЗ, Урал и Canter различается по источникам. Каталоги и ОТТС подтверждают лишь перечисленные исполнения. Внешняя разводка, скорость и доступность DM1/DM2 остаются условиями проверки на конкретном автомобиле. Для К4 с OM 457 также отдельно проверить MR2 и обычный OBD двигателя. Передавать команды по одному совпадению маркировки нельзя.
+
+Проверки в MiniEngineLookupTest, MiniEngineDiagramTest, MiniVerifiedNetworkChoiceTest, MiniChassisServiceLinesTest, MiniDriverPlanTest и MiniShacmanReadTest. На Android отдельно проверить права, сохранение строки поиска, возврат из выбора года и ручное подтверждение. При физической проверке CDP+ записать исполнение, разъём, выбранную сеть, ответ двигателя и статус чтения ошибок по каждому блоку. Отсутствие ответа не считать пустым списком.
+
+<details>
+<summary>Документы для новых вариантов чтения и справок по семействам</summary>
+
+Нормативные документы задают допустимые протоколы. Схемы и руководства нужно сопоставлять по рынку, номеру исполнения и редакции. Каталоги диагностических систем служат источником для идентификации. Ссылки на копии и сторонние каталоги требуют проверки по заводской документации.
+
+**BAW**
+
+- Справка · Fenix, Fenix 33460, Fenix 33462. [jmc-motors.ru 1](https://jmc-motors.ru/img/baw-instruction.pdf), [orionspb.ru 2](https://orionspb.ru/instruction/radar_d/Prestige_V55_BAW-euro3.pdf#page=2)
+
+**Beiben**
+
+- Справка · NG80, V3. [jaltest.com 3](https://www.jaltest.com/en/coverage/1/369/TRUCK/beiben/)
+
+**Daewoo**
+
+- Справка · Novus, Prima. [jaltest.com 4](https://www.jaltest.com/en/coverage/1/161/7126/camion-diagnosis/tata-daewoo-diagnosis/novus-engine-doosan-diagnosis/), [jaltest.com 5](https://www.jaltest.com/en/coverage/17/1/161/3657/truck/tata-daewoo/novus/), [jaltest.com 6](https://www.jaltest.com/en/coverage/17/1/161/3656/truck/tata-daewoo/prima/)
+
+**Dayun**
+
+- Справка · CGC, DYX. [jaltest.com 7](https://www.jaltest.com/en/coverage/1/388/24186/lkw/dayun/cgc-series/), [jaltest.com 8](https://www.jaltest.com/en/coverage/1/388/6751/lkw/dayun/dyx-series/)
+
+**Dongfeng**
+
+- Справка · DFL3250A2, DFL5318A. [fcaraustralia.com.au 9](https://fcaraustralia.com.au/wp-content/uploads/2021/04/Dongfeng-Heavy-Truck-V5.89.pdf#page=1)
+
+**FAW**
+
+- Справка · CA3250, CA3310, J6. [fawtrucks-global.com 10](https://www.fawtrucks-global.com/uploads/file/20250929/a5c1b857e95d8866683bdad7da629d80.pdf#page=1), [fawtrucks-global.com 11](https://www.fawtrucks-global.com/uploads/file/20210701/2ac6d5bf4188075191808ea5349e3723.pdf#page=1), [patlas.net 12](https://patlas.net/?brand=faw&cat=vehicle), [manualslib.com 13](https://www.manualslib.com/manual/2584863/Faw-J6-Jiefang-Iv-Series.html?page=119), [manualslib.com 14](https://www.manualslib.com/manual/2584863/Faw-J6-Jiefang-Iv-Series.html?page=193)
+
+**Ford Trucks**
+
+- Справка · Cargo. [scribd.com 15](https://www.scribd.com/document/1007849697/ASM-TRHCV-5818-F-MAX-Ve-16MY-Icin-Yeni-Seviye-Diagnostik-CAN-Hat-De%C4%9Fi%C5%9F-Cih)
+
+**Foton**
+
+- Проверка по схеме · Aumark S100, Aumark S120, S100, S120. [foton-don.ru 16](https://foton-don.ru/light-duty-trucks/foton-s100), [xn--90abj1cm2d.xn--p1ai 17](https://xn--90abj1cm2d.xn--p1ai/blok/cummins-cm22xx/), [foton.com.ru 18](https://www.foton.com.ru/foton-s120-2024)
+- Справка · Auman, Auman EST-M, EST M. [oss-public.fcar.com 19](https://oss-public.fcar.com/public/car-file/a7/cf/cardb/diesel/bqfoton/v8.21/enfunc.pdf#page=22), [online.flipbuilder.com 20](https://online.flipbuilder.com/smqd/cyky/files/basic-html/page458.html), [online.flipbuilder.com 21](https://online.flipbuilder.com/smqd/cyky/files/basic-html/page1651.html), [online.flipbuilder.com 22](https://online.flipbuilder.com/smqd/cyky/files/basic-html/page184.html), [online.flipbuilder.com 23](https://online.flipbuilder.com/smqd/cyky/files/basic-html/page270.html)
+
+**HOWO**
+
+- Справка · T7H, ZZ331 T7S 430, ZZ425 420, ZZ425 N7 / NX. [deruna.com 24](https://deruna.com/sinotruk-catalog/12), [jaltest.com 25](https://www.jaltest.com/en/coverage/1/337/18436/truck/cnhtc-sinotruk/t7h/), [support.geotab.com 26](https://support.geotab.com/en-GB/oem-integration/doc/can-bus-guide)
+
+**Hino**
+
+- Справка · 300, 300 616, 300 716, 300 816, 300 916, 500, 700, FC, FD, FG, FL, FM, FT, GD, GH, GT, Profia, Ranger. [ru.scribd.com 27](https://ru.scribd.com/document/424156311), [jaltest.com 28](https://www.jaltest.com/en/coverage/1/943/lkw/hino-japan/), [hino.com.au 29](https://www.hino.com.au/uploads/pdf/specification/300-series/hsmy20hybrid-0720%20web.pdf#page=2), [hino.com.au 30](https://www.hino.com.au/uploads/spec/hino-300-916-wide-hybrid/#page=2), [hino.com.au 31](https://www.hino.com.au/uploads/pdf/specification/HSMY20816-917W-0321_WEB_%282%29.PDF#page=2), [jaltest.com 32](https://www.jaltest.com/en/coverage/1/203/3675/truck/hino/ranger500-series/), [ru.scribd.com 33](https://ru.scribd.com/document/520620997/Мануал-ДВС-Евро-4-Hino-500), [pdfcoffee.com 34](https://pdfcoffee.com/wiring-diagram-j08e-pdf-free.html), [jaltest.com 35](https://www.jaltest.com/en/coverage/17/1/203/3676/lkw/hino/profia700-series/), [mm-h.ru 36](https://mm-h.ru/upload/iblock/920/cyxilpyfz15osne249aalz5zunal321q.pdf#page=201), [5021.tips 37](https://www.5021.tips/ujanja/DOWNS/Hino%20Electrical%20Wiring%20Diagram.pdf#page=172), [smsdiesel.ie 38](https://www.smsdiesel.ie/en/commercials/hino/500-series-10181022102410271227132215271727242726-1)
+
+**Hongyan**
+
+- Справка · C500. [sih.tis.servision.com.cn 39](https://sih.tis.servision.com.cn/), [scribd.com 40](https://www.scribd.com/document/394582051/Cover-ENG-Heavy-Vehicle-pdf)
+
+**Hyundai**
+
+- Справка · HD65, HD72, HD78, Mighty EX5, Mighty EX6, Xcient. [sb2a810e50655803e.jimcontent.com 41](https://sb2a810e50655803e.jimcontent.com/download/version/1594567645/module/9003622520/name/Hyundai-HD-65-HD-72-HD-78-Wiring-Diagrams.pdf#page=32), [hyundai.com 42](https://www.hyundai.com/content/dam/hyundai/ww/en/images/footer/downloads/commercial/e-brochure/mighty-ebrochure.pdf#page=16), [hyundaicamiones.com.ec 43](https://www.hyundaicamiones.com.ec/wp-content/uploads/2023/06/FICHA-XCIENT-LIMITED-EDITION-OK2022-paginas-2.pdf#page=1), [jaltest.com 44](https://www.jaltest.com/en/coverage/17/1/160/6088/%D0%B3%D1%80%D1%83%D0%B7%D0%BE%D0%B2%D0%B8%D0%BA/hyundai/xcient/)
+
+**Isuzu**
+
+- Проверка по схеме · Elf, FSR, Forward, NLR, NMR, NPS, Npr. [st-spares.ru 45](https://st-spares.ru/image/catalog/Remont/isuzu/5.pdf#page=26), [manualslib.com 46](https://www.manualslib.com/manual/1417837/Isuzu-N-Series-2008.html?page=27), [scribd.com 47](https://www.scribd.com/document/369707846/lg4jjed-we-vn53-engine-control-system-4jj1), [scribd.com 48](https://www.scribd.com/document/599948250/ISUZU-4HK1-Engine-Function-Structure-Operation-FSS), [manuals-free.com 49](https://manuals-free.com/uploads/files/2021-10/1633686657_isuzu-4hk-1-engine-service-manual-kopija.pdf#page=88), [manualzz.com 50](https://www.manualzz.com/doc/70922644/isuzu-2008my-n-series-workshop-manual), [manualslib.com 51](https://www.manualslib.com/manual/2911724/Isuzu-2008my-N-Series.html), [manualslib.com 52](https://www.manualslib.com/manual/3063786/Isuzu-N-2008-Series.html), [isuzumex.com.mx 53](https://www.isuzumex.com.mx/socioComercial/Manuales%2C%20Euro%20V/VL08%20D-Gr_4HK1_GExp_MEX/01_ENGINE_4HK1/1A%284HK1%29-Troubleshooting.pdf#page=10), [isuzumex.com.mx 54](https://www.isuzumex.com.mx/socioComercial/Manuales%2C%20Euro%20V/VL08%20D-Gr_4HK1_GExp_MEX/04_BRAKE/18B%28%29-en.pdf#page=28), [isuzu-ekb.ru 55](https://isuzu-ekb.ru/public/cat/models/2-elfcat-n-series.pdf), [isuzu36.ru 56](https://isuzu36.ru/elf95), [isuzu.co.jp 57](https://www.isuzu.co.jp/world/company/investor/financial/pdf/annual07e_all.pdf#page=46), [isuzu.co.jp 58](https://www.isuzu.co.jp/world/company/investor/stock/pdf/invitation_121.pdf#page=26), [isuzu.co.jp 59](https://www.isuzu.co.jp/world/product/truck/), [isuzu.co.jp 60](https://www.isuzu.co.jp/faq/car/), [isuzu.com.au 61](https://www.isuzu.com.au/media/w0pkuuw4/iszs823_f_series_launch_brochure_mar22_web_single.pdf#page=20), [scribd.com 62](https://www.scribd.com/document/545215555/Isuzu-Engine-Control-System-6HK1-Model-2008-2009-MY-F-G-Series-Workshop-Manual), [isuzu11.ru 63](https://isuzu11.ru/upload/uf/8dd/396d2d3t39kuab25btrh4paxgndl8sl4/cat-forward.pdf#page=4), [scribd.com 64](https://www.scribd.com/document/757084295/ISUZU-F-G-0811LH), [pdfcoffee.com 65](https://pdfcoffee.com/isuzu-engine-control-system-6hk1-model-2008-2009-my-fampg-series-workshop-manual-pdf-free.html), [ru.scribd.com 66](https://ru.scribd.com/document/1041629737/1A-%D0%A1%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0-%D1%83%D0%BF%D1%80%D0%B0%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F-%D0%B4%D0%B2%D0%B8%D0%B3%D0%B0%D1%82%D0%B5%D0%BB%D0%B5%D0%BC-4HK1), [isuzumex.com.mx 67](https://www.isuzumex.com.mx/socioComercial/Forward/Sistema%20de%20Control%20del%20Motor%20Jon1%20-%20copia.pdf#page=44), [isuzutruckservice.com 68](https://www.isuzutruckservice.com/store.php?category=11), [rmi.isuzu.co.jp 69](https://rmi.isuzu.co.jp/introduction), [prd1.isuzu.com.au 70](https://prd1.isuzu.com.au/media/hbpbd2bk/iszs1861_fleet_brochure_nov23_update_web_spreads-1.pdf#page=24), [charm.li 71](https://charm.li/Isuzu/2012/NPR-HD%20L4-5.2L%20DSL%20Turbo%20%284HK1%29/Repair%20and%20Diagnosis/Powertrain%20Management/Emission%20Control%20Systems/Diesel%20Emissions%20Fluid%20%28DEF%29%20System/Testing%20and%20Inspection/Symptom%20Related%20Diagnostic%20Procedures/Scan%20Tool%20Does%20Not%20Communicate%20With%20CAN%20Device/), [isuzutruckservice.com 72](https://www.isuzutruckservice.com/pdf/BodyBuilder/2026/26BBG_Sec15%20N-Series%20Diesel%20Cab%20Chassis%20Electrical%2017-JUNE-2025.pdf#page=35)
+- Справка · 100P, 600P, 700P, CYZ, EXY, FRD, FRR, FSD, FSS, FTS, FVD, FVL, FVY, FVZ, FX series, FXD, FXL, FXR, FXY, FXZ, FY series, FYH, FYJ, FYX, GX series, GXD, Giga, N35.120, NHR, NLS, NNR. [m.qinglingisuzu.com 73](https://m.qinglingisuzu.com/news/what-s-the-difference-between-100p-600p-and-51373615.html), [isuzu-ekb.ru 74](https://isuzu-ekb.ru/models/giga/isuzu-giga-33.0-64.html), [isuzu-petersburg.ru 75](https://www.isuzu-petersburg.ru/assets/files/trucks/giga.pdf#page=12), [isuzu.com.au 76](https://www.isuzu.com.au/Media/Isuzu_Files/Spec_Sheets/Current_spec_sheets/GIGA%20EXY%20240-460_ARK1409_v03.pdf#page=2), [isuzu.com.au 77](https://www.isuzu.com.au/media/013pwhhv/iszs1757_fx_series_brochure_nav_update_sep23_spreads_web.pdf#page=6), [isuzu.com.au 78](https://www.isuzu.com.au/media/xfunzzz0/iszs1757_fy_series_brochure_nav_update_sep23_spreads_web.pdf#page=7), [isuzu.com.au 79](https://www.isuzu.com.au/Media/Isuzu_Files/Spec_Sheets/Current_spec_sheets/FYH_FYJ%20300-350%208x4_ARK1404_v02.pdf#page=2), [isuzu.com.au 80](https://www.isuzu.com.au/Media/Isuzu_Files/Spec_Sheets/Current_spec_sheets/GXD%20165-350_ARK1403_v01.pdf#page=2), [isuzu.co.jp 81](https://www.isuzu.co.jp/world/newsroom/assets/pdf/20151028_01.pdf#page=1), [isuzutruck.co.uk 82](https://www.isuzutruck.co.uk/products/n35120-sa-chassis-cab/)
+
+**JAC**
+
+- Проверка по схеме · N120, N721, N75, N80, N90. [bazaotts.ru 83](https://bazaotts.ru/download-pdf/ts-ru-e-kz-ab58-00467-r5#page=1), [jacrus.ru 84](https://jacrus.ru/articles/561), [jacrus.ru 85](https://jacrus.ru/news/4283), [pro-scan.ru 86](https://pro-scan.ru/wa-data/public/site/files/%D0%A1%D0%BF%D0%B5%D1%86%D0%B8%D1%84%D0%B8%D0%BA%D0%B0%D1%86%D0%B8%D1%8F.pdf#page=12), [jacrus.ru 87](https://jacrus.ru/news/4274), [jacrus.ru 88](https://jacrus.ru/news/4288), [jac-am.ru 89](https://jac-am.ru/news/5076)
+- Справка · HFC1035K, N series, N120X, N200, N56, N90X. [scribd.com 90](https://www.scribd.com/document/709942543/Truckmanualshub-com-JAC-HFC1035K-D8171-Workshop-Manual), [jaltest.com 91](https://www.jaltest.com/en/coverage/17/1/368/9403/kamioni/jac/models/), [jacrus.ru 92](https://jacrus.ru/news/1475), [jac-ptc.ru 93](https://jac-ptc.ru/news/7143), [jacrus.ru 94](https://jacrus.ru/jac-n200), [st-spares.ru 95](https://st-spares.ru/image/catalog/Remont/jac/rukovodstvopoeksplataciijacn56.pdf#page=594), [st-spares.ru 96](https://st-spares.ru/image/catalog/Remont/jac/rukovodstvopoeksplataciijacn56.pdf#page=651)
+
+**JMC**
+
+- Справка · Carrying, Carrying Plus, N720. [jmcg-global.com 97](https://www.jmcg-global.com/jmc_show/6.html), [jmcsouthafrica.co.za 98](https://jmcsouthafrica.co.za/assets/warranty/Carrying_Plus_User_Manual.pdf#page=4), [xtooltech.com 99](https://www.xtooltech.com/official/pack_pdf/PD_JMC/PD_JMC_V21_60_CN.pdf#page=56)
+
+**Kenworth**
+
+- Справка · C509, K220, T909. [kenworth.com.au 100](https://www.kenworth.com.au/wp-content/uploads/dlm_uploads/2026/04/Kenworth-C509-Specifications-2026.pdf#page=2), [kenworth.com.au 101](https://www.kenworth.com.au/wp-content/uploads/dlm_uploads/2026/04/Kenworth-T909-Specifications-2026.pdf#page=2), [kenworth.com.au 102](https://www.kenworth.com.au/wp-content/uploads/dlm_uploads/2026/04/Kenworth-K220-Specifications-2026.pdf#page=2)
+
+**Mack**
+
+- Проверка по схеме · MD. [macktrucks.com 103](https://www.macktrucks.com/media/files/body-builder/2025/md-section-3-vecu5-9-25.pdf#page=41), [macktrucks.com 104](https://www.macktrucks.com/powertrain/engines/cummins-b67)
+
+**Mercedes-Benz**
+
+- Справка · Actros 4, Actros 5, Antos, Arocs. [jaltest.com 105](https://www.jaltest.com/en/coverage/1/4/2569/truck/mercedes-benz/actros-4-wdb963/), [manualslib.de 106](https://www.manualslib.de/manual/104014/Mercedes-Benz-963.html?page=487), [pdfcoffee.com 107](https://pdfcoffee.com/actros-model-963-pdf-free.html), [emdi.app 108](https://emdi.app/en/documents/pe5422w2001sta), [emdi.app 109](https://emdi.app/en/documents/pe5422w2001f), [scribd.com 110](https://www.scribd.com/document/671701338/014-SI-TE-CGW-Description-Wiring-Gen-5)
+
+**Mitsubishi Fuso**
+
+- Проверка по схеме · Canter 3C13, Canter 3C15, Canter 3S13, Canter 3S15. [fuso-trucks.com 111](https://www.fuso-trucks.com/wp-content/uploads/sites/2/2022/08/210804_TheNewCanter_Broschure_EN-1.pdf#page=8), [fuso-trucks.com 112](https://www.fuso-trucks.com/wp-content/uploads/sites/2/2023/02/TD_Canter_2022_EN_220909.pdf#page=14), [unece.org 113](https://unece.org/fileadmin/DAM/trans/main/wp29/wp29regs/R049r5am2e.pdf#page=9), [fuso-trucks.com 114](https://www.fuso-trucks.com/wp-content/uploads/sites/2/2024/10/EN_CANTER_35T_TECHNICAL-DATA-SHEETS.pdf#page=22)
+
+**SITRAK**
+
+- Проверка по схеме · C7H Nano+TFT. [voyager-77.ru 115](https://voyager-77.ru/wp-content/uploads/2024/01/Sitrak-C7H.-%D0%AD%D0%BB%D0%B5%D0%BA%D1%82%D1%80%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B0%D1%8F-%D1%81%D1%85%D0%B5%D0%BC%D0%B0-c-VCU.pdf#page=10), [manualmachine.com 116](https://manualmachine.com/sinotruk/c7h/28646993-service-manual/), [disk.yandex.ru 117](https://disk.yandex.ru/i/27rkhNiLM-adFQ), [disk.yandex.ru 118](https://disk.yandex.ru/i/BQIPTYBirScIgQ), [disk.yandex.ru 119](https://disk.yandex.ru/i/eILKFH-sySOInw)
+- Справка · C7H ZZ3316V306ME, C7H ZZ3406V365ME, C7H ZZ3486V307ME, C7H ZZ4256V364HE. [t-tr.ru 120](https://t-tr.ru/catalog/seriynaya-tekhnika/samosvaly/samosvaly-sitrak/), [hyundai-tmu.ru 121](https://hyundai-tmu.ru/upload/iblock/e88/0uxd72960ypcp9c33buzo5uevsx6gkt0.pdf#page=16)
+
+**Shacman**
+
+- Справка · H3000. [shacman.su 122](https://shacman.su/kakie-dvigateli-ispolzuyutsya-v-gruzovikah-shacman/)
+
+**Ud**
+
+- Справка · Croner, Quon. [udtrucks.com 123](https://www.udtrucks.com/sites/default/files/2022-12/Croner%20Brochure_Nov11th2021_FINAL.pdf#page=22), [udtrucks.com 124](https://www.udtrucks.com/sites/default/files/2022-12/Croner%20Brochure_Nov11th2021_FINAL.pdf#page=10), [jaltest.com 125](https://www.jaltest.com/en/coverage/21/1/377/10019/%D0%BA%D0%B0%D0%BC%D0%B8%D0%BE%D0%BD/ud-trucks/quon-euro-6/)
+
+**Volkswagen**
+
+- Справка · Meteor. [blog.anchietapecas.com.br 126](https://blog.anchietapecas.com.br/pecas-caminhao-volkswagen-constellation-delivery/)
+
+**Volvo**
+
+- Справка · FM4. [scribd.com 127](https://www.scribd.com/document/677734503/89421116-Wiring-Diagram-FM-4)
+
+**Zil**
+
+- Справка · 5301 Бычок. [abit.spb.ru 128](https://www.abit.spb.ru/diagnostics/askan-10/diagnosticheskie-pakety/)
+
+**Валдай**
+
+- Справка · 12, 18, 8, NEXT. [johntruck.ru 129](https://www.johntruck.ru/valdai/), [bronnicy.mactak-m.ru 130](https://bronnicy.mactak-m.ru/catalog/diagnosticheskoe-oborudovanie/avtoskanery/skanery-dlya-gruzovykh-a-m/komplekty-ackan-10-dlya-gruzovykh/programmnyy-modul-abit-pm-gaz-g21/)
+
+**ГАЗ**
+
+- Проверка по схеме · 2705, 3302, 33106, Валдай, Валдай NEXT. [auto.kombat.com.ua 131](https://auto.kombat.com.ua/avtomobili-gazel-biznes-diesel-gaz-3302-gaz-2705-gaz-3221-dizelnymi-dvigatelyami-cummins-isf2-8s3129t-evro-3-cummins-isf2-8s4129r-evro-4-cummins-isf2-8s5129r-evro-5-harakteristiki/), [multitronics.ru 132](https://www.multitronics.ru/info/protocols/), [scanmatik.ru 133](https://scanmatik.ru/support/faq/), [xn--90abj1cm2d.xn--p1ai 134](https://xn--90abj1cm2d.xn--p1ai/tehnika/gruzoviki/gaz/), [gaz-3110.ru 135](https://gaz-3110.ru/pdf/avtomobili_semeistva_valdai_cummins_turbo_diesel_rukovodstvo.pdf), [gazelleclub.ru 136](https://www.gazelleclub.ru/docs/elektroshemy/valdai/shema-dvigatela-valdai-cummins.html), [jaltest.com 137](https://www.jaltest.com/en/coverage/1/199/TRUCK/gaz/)
+- Справка · 33081, 33104, Валдай 8, ГАЗель NN, Соболь NN, Соболь Бизнес. [gaz66avto.ru 138](https://gaz66avto.ru/data/documents/Rukovodstvo-po-ekspluatacii-GAZ-33081.pdf#page=3), [mazcom.ru 139](https://mazcom.ru/upload/iblock/1e3/1e34914a5b08f1119dce748fad96ef15.pdf#page=100), [dolparts.ru 140](https://dolparts.ru/catalogue/gruppi/avtozapchasti/gaz/cobolnn/?type_id=4359), [sobolnnclub.ru 141](https://www.sobolnnclub.ru/sites/default/files/docs/%D0%90%D0%BC_GAZelle_NN_bort.pdf#page=13), [sobolnnclub.ru 142](https://www.sobolnnclub.ru/sites/default/files/docs/%D0%90%D0%BC_GAZelle_NN_furgon.pdf#page=13)
+
+**КамАЗ**
+
+- Проверка по схеме · 65208, 65209, Компас 12, Компас 9. [cdn.vestikamaza.ru 143](https://cdn.vestikamaza.ru/uploads/vestikamaza/filebox/item/file/588/853a66d13cc9a422eab084f9ec56bbf3.pdf#page=12), [ru.kamaz.az 144](https://ru.kamaz.az/%D0%BF%D1%80%D0%BE%D0%B4%D1%83%D0%BA%D1%86%D0%B8%D1%8F/%D1%81%D0%B5%D0%B4%D0%B5%D0%BB%D1%8C%D0%BD%D1%8B%D0%B5-%D1%82%D1%8F%D0%B3%D0%B0%D1%87%D0%B8/item/79-kamaz-65209-001-87-s5.html?ic=1), [scanmatik.ru 145](https://www.scanmatik.ru/downloads/Scanmatik2.pdf#page=75), [autogeriko.com 146](https://autogeriko.com/kamaz--mercedes----5490----------.html), [ru.scribd.com 147](https://ru.scribd.com/document/453172773/skhemy-elektrooborudovanie-diagnostika-kamaz-5490), [trucksvostok.ru 148](https://trucksvostok.ru/upload/kamaz_compass.pdf#page=2), [manualmachine.com 149](https://manualmachine.com/камаз/компас9/28702375-user-manual/)
+- Справка · 53215, 53229, 5325, 5460, 54901, 54902, 55111, 6460, 6595, 65951, 65952, К4, К5, Компас 6. [specneftemash.ru 150](https://specneftemash.ru/f/dvigateli_kamaz_01102017.pdf#page=2), [kamaz.kz 151](https://kamaz.kz/avto/shassi/5325/5325.pdf#page=1), [abit.spb.ru 152](https://abit.spb.ru/diagnostics/askan-10/diagnosticheskie-pakety/), [k5.kamaz.ru 153](https://k5.kamaz.ru/54902), [liebherr.com 154](https://www.liebherr.com/shared/media/corporate/news/news-2018/01/16/liebherr-diesel-engines-for-kamaz.pdf), [eurospeckam.ru 155](https://eurospeckam.ru/files/elektricheskaya-skhema-KAMAZ-54901.pdf#page=8), [eurospeckam.ru 156](https://eurospeckam.ru/files/elektricheskaya-skhema-KAMAZ-54901.pdf#page=4), [ru.scribd.com 157](https://ru.scribd.com/document/1008243749/Elektricheskaya-Skhema-KAMAZ-54901), [abit.spb.ru 158](https://abit.spb.ru/files/m240_J1939.pdf), [scanmatik.ru 159](https://www.scanmatik.ru/downloads/Scanmatik2.pdf#page=80), [ru.scribd.com 160](https://ru.scribd.com/document/902756888/k5-Руководство-Поиск-Неисправностей), [kamaz.ru 161](https://kamaz.ru/catalog/models/kombinirovannye-dorozhnye-mashiny/kamaz-6595/), [kamaz.ru 162](https://kamaz.ru/catalog/models/samosvaly/kamaz-65951-ca1jd/), [kamaz.ru 163](https://kamaz.ru/catalog/models/samosvaly/kamaz-65952-66rn8/), [compasstrucks.ru 164](https://compasstrucks.ru/product/compass-6/)
+
+**МАЗ**
+
+- Проверка по схеме · 4371W1. [izh-maz.ru 165](https://izh-maz.ru/data/documents/4371W1.pdf#page=4), [samara-stavr.ru 166](https://samara-stavr.ru/img/editor/flash/%D0%98%D0%BD%D1%81%D1%82%D1%80%D1%83%D0%BA%D1%86%D0%B8%D1%8F%20%D0%BF%D0%BE%20%D1%8D%D0%BA%D1%81%D0%BF%D0%BB%D1%83%D0%B0%D1%82%D0%B0%D1%86%D0%B8%D0%B8%20%D0%A1%D0%BA%D0%B0%D0%BD%D0%BC%D0%B0%D1%82%D0%B8%D0%BA%202.pdf#page=77), [izh-maz.ru 167](https://izh-maz.ru/data/documents/4371W1.pdf#page=33), [izh-maz.ru 168](https://izh-maz.ru/data/documents/4371W1.pdf#page=54), [yug.maz-rus.com 169](https://yug.maz-rus.com/upload/iblock/9d8/9drrjezvllaa8bcq999sbdaent39nuwu.pdf#page=1)
+- Справка · 4370, 4371W2, 4570, 4571, 5440, 5440A, 5440C, 5440M, 5440С9, 6312A, 6430, 6430A, 6430E, 6430С9. [hpt.su 170](https://hpt.su/documents/otts/%D1%80%D0%BE%D1%81%D1%81-by.%D0%BC%D1%8220.%D0%B502470.%D0%BF1.html), [yug.maz-rus.com 171](https://yug.maz-rus.com/upload/iblock/153/z0p4z73fjbdmx5rr4cp788l2w0qo6sni.pdf#page=1), [maz.ru 172](https://maz.ru/upload/iblock/1dc/Каталог_Тягачи_МАЗ.pdf#page=5), [scanmatik.ru 173](https://www.scanmatik.ru/downloads/Scanmatik2.pdf#page=83), [ru.scribd.com 174](https://ru.scribd.com/document/915283307/YAMZ-5340-3902250-IS-04-02-2022YAMZ-5340-发动机手册), [yug.maz-rus.com 175](https://yug.maz-rus.com/upload/iblock/39e/eehccyx296fe2lfg7b487k9xx6bw5ueu.pdf#page=1), [yug.maz-rus.com 176](https://yug.maz-rus.com/upload/iblock/7ca/srxju43mulaxslvnod23g3kpanqi5efb.pdf), [mazcom.ru 177](https://mazcom.ru/upload/iblock/dd5/dd5ec46bb263fbadb0cb1f261dd3393e.pdf#page=1), [yarmotor.com 178](https://yarmotor.com/files/manual%20yamz-6581.pdf#page=73), [maz.ru 179](https://maz.ru/catalog/cargo/sedelnye-tjagachi/4x2/tyagachi-maz-5440m9/sedelnyy-tyagach-maz-5440m9-evro-6/), [maz.ru 180](https://maz.ru/upload/iblock/1dc/%D0%9A%D0%B0%D1%82%D0%B0%D0%BB%D0%BE%D0%B3_%D0%A2%D1%8F%D0%B3%D0%B0%D1%87%D0%B8_%D0%9C%D0%90%D0%97.pdf#page=5), [maz.ru 181](https://maz.ru/upload/iblock/1dc/Каталог_Тягачи_МАЗ.pdf#page=7), [maz.ru 182](https://maz.ru/upload/iblock/1dc/Каталог_Тягачи_МАЗ.pdf#page=8), [yug.maz-rus.com 183](https://yug.maz-rus.com/upload/iblock/e2b/fv8obi08e7tekz31pi2dacqr9krz00om.pdf#page=1), [yug.maz-rus.com 184](https://yug.maz-rus.com/upload/iblock/de6/65xl118fzszy3ij4o3lkrjrcim3y5sm0.pdf#page=1), [maz.ru 185](https://www.maz.ru/catalog/cargo/sedelnye-tjagachi/6%D1%854/maz-6430e9/sedelnyy-tyagach-maz-6430e9-520-020/)
+
+**УАЗ**
+
+- Справка · 3303, 3741, 39094, Карго, Профи. [scanmatik.ru 186](https://scanmatik.ru/applicability/scanmatik2/UAZ_2.pdf#page=1)
+
+**Урал**
+
+- Проверка по схеме · 44202 Next, 5557 Next. [shop.uralaz.ru 187](https://shop.uralaz.ru/upload/iblock/206/8rdllnfd5nirsqqcfghn5q249yl1tmxv.pdf#page=40), [uralaz.ru 188](https://uralaz.ru/models/ural-next/ural-next-tyagach/), [vk-sto.by 189](https://www.vk-sto.by/DOC/MAZ/instr_diag_yamz5340-536.pdf#page=9), [kmu.td-tall.ru 190](https://kmu.td-tall.ru/catalog/lesovozy/lesovoz-ural-next-5557-72-s-kmu-vm10l74), [exxon-group.com 191](https://exxon-group.com/product/peredvizhnaya-masterskaya-na-shassi-ural-next-5557-6152-72e5-6x6/), [shop.uralaz.ru 192](https://shop.uralaz.ru/upload/iblock/5bd/5bddf8c47682eb5fb2d31eb96bb05b83.pdf#page=7)
+- Справка · 6370, С35510. [shop.uralaz.ru 193](https://shop.uralaz.ru/upload/iblock/6e9/b432u4c59sjonh2zpl02glflwsrdr3p1.pdf#page=34), [shop.uralaz.ru 194](https://shop.uralaz.ru/upload/iblock/d28/t12ufikrhoybdzm03krcmcsfgqferksw.pdf#page=21)
+
+</details>
+
+### Mini · одна сеть по схеме шасси (#447)
+
+В «Диагностика» → «Автоматический поиск» мастер может открыть «Грузовик по схеме шасси». Здесь сеть выбирают вручную. Mini показывает точное исполнение и только один канал CDP+ на один опрос. Без схемы шасси, точного двигателя, распиновки и скорости опрос следует отменить. Настройка машины, очистка кодов и перебор пар не предусмотрены.
+
+- `MiniVerifiedNetworkChoice` формирует отдельный список. На втором этапе он содержит 130 обозначений по 15 маркам, включая 40 позиций, для которых общего однозначного плана в обычном меню не было. Выбор года ограничивает меню. Он не подтверждает комплектацию или год выпуска конкретного ЭБУ.
+- `MiniDriverDialog` запрашивает проверку сети и питания. При изменении плана, готовности, доступа мастера или адаптера подтверждения сбрасываются. `AutocomHome.beginDriver` проверяет доступ перед запуском. `MiniDriverPlan.current` заново строит вариант, включая год, марку, подтверждаемую скорость и кабель. Отдельный этап по другой сети запрещён.
+- `MiniFieldNetwork.events` сохраняет модель, год, группу оборудования, выбранный канал и событие `J1939_DIAGRAM_CONFIRMED`. Это отметка мастера. Для подтверждения чтения нужны ответы блоков. Используется обычный `MiniDriverSearch` → `SppProbe` с одним каналом J1939. DM1, DM2 и идентификация выполняются по действующим условиям драйвера. Нет ответа, неполное сообщение и пустая таблица учитываются раздельно.
+- Проверка `MiniVerifiedNetworkChoiceTest` проходит весь новый список, проверяет доступ, одиночный канал, журнал, подмену исполнения и граничные годы. Для проверки на машине сопоставить SA и оба результата с контрольным прибором на той же сети. При обрыве связи сохранить журнал. Испытания с физическим CDP+ не проводились.
+
+| Машины | Документ и ограничение |
+|---|---|
+| МАЗ | [Каталог самосвалов](https://maz.ru/upload/medialibrary/Самосвалы%20МАЗ_ГЛАВМАЗТОРГ.pdf), таблицы 5550С3, 5550С5 и 6501С5, даёт 16 полных индексов с ЯМЗ-53623.10 и 53603.10. Для новых вариантов окно с 2021 г. [ЯМЗ-530, раздел 1.3](https://www.vk-sto.by/DOC/MAZ/instr_diag_yamz5340-536.pdf#page=9) и [Сканматик, раздел 6.7](https://car-tool.ru/upload/iblock/635/Scanmatik2.pdf#page=80) описывают семейство и вариант OBD-16. Нужна проверка сервисной линии конкретного шасси. |
+| Урал | [Заводская таблица, с. 5–6](https://shop.uralaz.ru/upload/iblock/5bd/5bddf8c47682eb5fb2d31eb96bb05b83.pdf#page=5), строки 19–21, 31–33, 41–43, 52–54 для 55571, 43203 и 43204 с ЯМЗ-53622-10. Те же условия проверки кабеля ЯМЗ, окно с 2016 г. Исключены машины с ЯМЗ-65654 и вахтовые автобусы. |
+| ГАЗ | [ГАЗель Бизнес, Cummins ISF2.8s3129T](https://www.multitronics.ru/company/news/2011/111/) с 2011 г. [Протоколы и схема](https://www.multitronics.ru/info/protocols/), [ГАЗель NEXT](https://gazel-rukovodstvo.ru/next/g111.html), [Сканматик, §6.3](https://www.scanmatik.ru/downloads/Scanmatik2.pdf#page=74). При двух колодках проверяется назначение именно моторной. Условия установки стороннего бортового компьютера не распространяются на CDP+. |
+| XCMG | Для Hanvan G5, G7, G9 с 2017 г. только самосвал Weichai EDC17 по [учебным материалам, слайды 3 и 27](https://www.slideshare.net/slideshow/engine-electronic-control-system-dump-truck-hanvan-xcmg-pptx/283658629). CAN0, K54/K76. Требуется схема именно этого исполнения. 1/9 исключены. |
+| Shacman | [История марки](https://www.shacman.com/about/our-story) ограничивает нижнюю границу меню F3000, X5000, X6000. В обычном меню X5000 только с 2019 г. Для [F3000](https://manualzz.com/doc/6114557/shaanxi-f3000-series-vehicle-type-operating-manual) с ISM и существующих X3000 2023 г. мастер отдельно подтверждает переходник. Для [X6000, слайд 5](https://shacmanafrica.co.za/wp-content/uploads/2025/02/1.X6000-Basic-Electrical-Harness-positions.pdf#page=5) предлагается только Cummins 2/10 при 250 кбит/с через проверенный переходник. Документ не устанавливает полярность и поддержку DM1 на каждом автомобиле. |
+| Freightliner | [Начало выпуска Cascadia](https://www.daimlertruck.com/en/newsroom/pressrelease/daimler-trucks-freightliner-celebrates-milestone-of-1-million-cascadia-52684419), [TS 1033683, с. 1 и 8](https://static.nhtsa.gov/odi/tsbs/2018/MC-10151506-9999.pdf#page=8). Окно 2007–2018, только прежняя архитектура. На C/D возможны J1939 Open и H1939. |
+| International | [IK0800351, с. 2](https://static.nhtsa.gov/odi/tsbs/2019/MC-10162034-0001.pdf#page=2), [IK0800080](https://static.nhtsa.gov/odi/tsbs/2017/MC-10130822-9999.pdf), [IK0800445](https://static.nhtsa.gov/odi/tsbs/2017/MC-10130827-9999.pdf). Чёрная 0508051 на ProStar, WorkStar и DuraStar, окно 2008–2019. Зелёная 0508095/96/97 с 2017 г. по точному коду. Условия двухканального переходника сохранены. Выбирают C/D или H/J. |
+
+#### Расширение выбора по схеме и ответы блоков
+
+Второй этап #2367 добавляет 67 обозначений, из них 46 взяты из прежнего каталога без плана и 21 добавлено в меню мастера. Для 36 из 46 ранее была справка по точному названию. Из 134 таких позиций остаются 98. У количества пунктов меню и количества автомобилей разные единицы измерения. В частности, CF 85 и CF85 ведут к одному исполнению.
+
+В `MiniChassisServiceLines` год задаёт окно поиска, включая годы из документов и годы, когда возможно совпадение комплектации. Он не подтверждает выпуск или наличие диагностической сети. Пара в схеме, поддержка блока сторонним тестером и доступность DM1/DM2 через CDP+ проверяются раздельно. Если на разъёме не подтверждены сервис J1939-73 и скорость, опрос отменяют. Даже при единственной скорости нет автоматического запуска. При двух скоростях мастер выбирает ровно одну по документации. Служебные теги инициализации действующего транспорта не менялись.
+
+После остановки опроса по схеме откройте «Какие блоки ответили». Показаны только ответы текущего сеанса на выбранном канале, адреса SA в шестнадцатеричном виде и отдельные статусы DM1/DM2. Адрес подсказывает возможное назначение блока. Неполные списки, отказ, одна идентификация и отсутствие ответов не приравниваются к отсутствию ошибок.
+
+| Марка | Исполнение и границы доказательства |
+|---|---|
+| DAF | [BBI 2012, §12.34](https://www.dafbbi.com/-/media/files/bbi/euro-3-5/bodybuilder-guidelines/nl/bbg201222nl.pdf#page=418) и [вторая таблица A100](https://www.dafbbi.com/-/media/files/bbi/euro-3-5/bodybuilder-guidelines/nl/bbg201222nl.pdf#page=419). LF45/55 и CF65 через D358L, CF75/85 и XF105 через D358. Провод 3783 H6 и 3782 L14. Скорость 250 из описания архитектуры требует проверки на A100. Окно 2008–2012, только Евро-4/5. Отдельная K-линия EBS не даёт разрешения на опрос EBS. |
+| Tatra | [Руководство Phoenix, §13.23](https://www.lesy.sk/files/OZLT/manual-ku-nadstavbe-tatra.pdf#page=116). Только гражданский MX DMCI с VIC-3 и A100, 2012–2014. Наличие телематики не подтверждает доступ к спискам. |
+| МАЗ | [Руководство для В7/В9, табл. 1.1–1.10 и рис. 3.2.1](https://delzap.ru/netcat_files/userfiles/6430V7_6430V9_5440V3_5440V5.pdf#page=31), [дополнение 6501](https://mig-kama.ru/up/maz/19_6501b9.pdf#page=2). Для 5340, 5440, 6312, 6430, 6501 с В7 требуется ЯМЗ-6511, с В9 ЯМЗ-651. Только Bosch EDC7 с отдельным подтверждением диагностического J1939. Окно с 2013 г. [Сканматик, §6.7.1](https://www.scanmatik.ru/downloads/Scanmatik2.pdf#page=79) различает три типа колодок. Весь новый набор МАЗ ограничен OBD-16 6H/14L. |
+| МАЗ | [Тягачи 5440С5, таблица с. 5](https://maz.ru/upload/iblock/1dc/Каталог_Тягачи_МАЗ.pdf#page=5), [шасси 5340С5](https://mazcentr.ru/catalogue/shassi/kolesnaya-formula-4x2/maz-5340s5/), [6312С5-8525-012](https://maz.ru/catalog/cargo/shassi/shassi-6x4/maz-6312c5/shassi-maz-6312c5-8525-012/). ЯМЗ-53603, с 2021 г. Не переносить на 5440С9. |
+| МАЗ | [АБИТ, сообщения М240, с. 14–15](https://abit.spb.ru/files/m240_J1939.pdf#page=14), [диагностика М240](https://abit.spb.ru/diagnostics/askan-10/diagnosticheskie-pakety/), [ЯМЗ-6585, §2.19](https://din76.ru/upload/medialibrary/8a3/rukovodstvo_po_remontu_dvigateley_yamz_6565_6585.pdf#page=57). DM1 65226 и DM2 65227 указаны для семейства. По шильдику и документам сверить М240, точный мотор и шасси [5516Х5-481-000](https://www.mazbus.ru/samosval_maz_5516x5-481-000.html), [5516Х5-480-050](https://hyundai-hta.kz/ru/samosval-maz-5516h5-480-050/), [6317X5](https://maz.uag.ru/content/pages/шасси?p=2), [6425Х9-450 или 6517Х9](https://yarmz76.ru/catalog/dvigateli1/dvigateli-yamz/yamz-658/dvigatel-yamz-6585/). Окно с 2014 г. |
+| КамАЗ | [К5 Р6 в перечне Сканматик](https://scanmatik.ru/applicability/scanmatik2/KamAZ_2.pdf#page=1) и [примечания АБИТ к v4.08 и v4.09](https://abit.spb.ru/diagnostics/askan-10/diagnosticheskie-pakety/). М240 Р6 UDS 250 и модули М240 J1939 указаны отдельно. Не переносить маршрут МАЗ на 54901, 54902 или всю серию К5. Эта проверка не добавляет запуск для КамАЗа. |
+| ГАЗ | [ОТТС семейств 3309 и 3308](https://hpt.su/documents/otts/тс-ru-e-ru.мт02.00494.р3и1.html), [ЯМЗ-53443, табл. 1](https://ds-yar.ru/store/docs/ymz/ЯМЗ%2053443.3902150-20%20РЭ.pdf#page=3), [ГАЗон NEXT City C41R33-000010 7DA](https://www.orenb-gov.ru/doc/85418), [ЯМЗ-530, диагностический разъём](https://www.vk-sto.by/DOC/MAZ/instr_diag_yamz5340-536.pdf#page=9). Окна 2017–2019 и 2020. Только подтверждённый ЯМЗ-53443 и 16-контактный разъём. |
+| SITRAK | [Чертёж 712-99192-1322 от 17.12.2020, лист 9](https://krutilvertel.com/pdf/demo/motorist/wiring-diagrams-sitrak-c7h-demo.pdf#page=3), [учебное руководство, §1.2.1](https://manualmachine.com/sinotruk/c7h/28646993-service-manual/), [различия версий](https://www.sat93.ru/index.php?id=498&page=showarticle.php). Только C7H Full Engine/NANOBCU без VCU, окно 2020–2021. На оригинале листа XOBD 11 KC, 12 KD, отдельно 6 KA и 14 KB. P-CAN J1939 250. D-CAN UDS исключена. Профиль 2022 с VCU в обычном меню сохранён. |
+| Foton | [Руководство BJ1099, схема 61-150](https://online.flipbuilder.com/smqd/efvs/files/basic-html/page1940.html), [вариант Новой Зеландии 2017](https://autotalk.co.nz/foton-relaunches-aumark-trucks-zealand/). Только C10 H6/L14, ISF 3.8. Не переносить данные FCAR о Perkins или Auman на Cummins. Нужна отдельная проверка J1939-73 для конкретной машины. |
+| Avia | [D60](https://www.jaltest.com/en/coverage/1/46/474/lkw/avia/d60/), [D75](https://www.jaltest.com/en/coverage/1/46/473/truck/avia/d75/), [D90](https://www.jaltest.com/en/coverage/1/46/471/kamioni/avia/d90-euro-4/), [D100](https://www.jaltest.com/en/coverage/1/46/477/truck/avia/d100/), [D120](https://www.jaltest.com/en/coverage/1/46/475/truck/avia/d120-euro-4/). Списки Jaltest различают ISB J1939 и J1708. [Руководство D120, с. 17](https://sd652bdd95dd972a2.jimcontent.com/download/version/1645547535/module/11650870872/name/Avia%20D120%20Truck%20Owner%27s%20Manual%20PDF.pdf#page=17), [кабель Avia Cummins](https://diagnostikavozu.cz/domu/kabel-na-nakladni-vozidla-9pin-line-j1939-cummins-avia-deutsch-9pin-330.html). Только Евро-4 с подтверждённой моторной Type I C/D 250, окно 2007–2010. |
+| Caterpillar | [UENR1838, рисунок 89](https://www.scribd.com/document/964758020/UENR1838-CT660-Truck-Electrical-System). Порт 1386, CT660, C/D, 250, окно 2012–2016. Диагностика отдельных систем требует штатного прибора. |
+| Isuzu | [H-Series 2007](https://gm.saturn.team/Isuzu/Isuzu_H_Series/2007/87/60/6325/148101), [колодка 2008 LF6/LF8](https://gm.saturn.team/Isuzu/Isuzu_H_Series/2008/91/5/7107/164814). Отдельная колодка CAN C/D, не GMLAN. 250 только при подтверждённой Type I. К F/N неприменимо. |
+| Western Star | [Руководство 1A-22, 1A-23](https://www.westernstartrucks.com/media/boyh1piv/chapter_1a-electrical_systems_rev_3-2b.pdf#page=22), [разъёмы Deutsch](https://www.opusivs.com/wp-content/uploads/2023/12/DrewLinQ_Industry_Connectors_Reference_OpusBranded.pdf#page=4). Основной порт 4700L/4800/4900/6900 до 2016 г. 250, затем 500. 4700 ENH отдельно с 2016. Окно 2012–2022, только прежние модели. Второй порт 250 и X-Series исключены. Четыре сочетания 2016 г. есть и в #2366. |
+
+Проверка воспроизводится в `MiniVerifiedNetworkChoiceTest` и `MiniChassisServiceLinesTest`. Сверить с эталонным тестером на каждой подтверждаемой машине. Зафиксировать исполнение разъёма и переходника, отдельные списки по каждому SA и фактический результат закрытия сеанса.
+
+Для исполнений с неизвестной скоростью варианты 250 и 500 кбит/с показывают возможности существующего адаптера. Ни один из них не выбран заранее. Переход на другую скорость после молчания ЭБУ не выполняется.
+
+#### Третий этап · выбор способа чтения двигателя
+
+Срез [42bb5d06](https://github.com/shipaka/traksos/commit/42bb5d069c9b7ff8edc868531f86c61cd07fb19e) содержал 1 801 обозначение без отдельного плана. В меню мастера добавлены 74 из них по 17 маркам. Среди них 17 из 98 с точной справкой. В этой ветке остаётся 1 727, в том числе 81 со справкой. В [#2366](https://github.com/shipaka/traksos/pull/2366) на срезе 0c1ee28e встречается ещё 186 из исходных обозначений по полному совпадению марки и модели. Ветки не объединены. Сходство названий, год меню и количество вариантов не измеряют охват реальных машин.
+
+Мастер выбирает исполнение в «Грузовик по схеме шасси». В объединённом меню 204 обозначения, 28 марок, 1 603 сочетания с годами и 2 838 вариантов. За этап добавилось 441 сочетание и 692 варианта. Из 74 обозначений для 40 есть условный OBD двигателя, для 43 — условный J1939. На девяти IVECO есть оба варианта. Годы ограничивают поиск. Любой вариант требует заводской схемы и отдельного подтверждения сервиса именно на этой колодке. Без подтверждения не запускать.
+
+- `MiniEngineDiagram.index` объединяет только отображение. Для двигателя обязателен классический OBD по ISO 15765-4 и ISO 15031-5 с прямым кабелем 6H/14L. `MiniObdCan` выполняет прежний поиск протокола и проверяет ответ 01 00, затем читает режимы 03 и 07. Для ECB и X13 из этой группы допускается только 250 кбит/с, при несовпадении списки не запрашиваются. Этот опрос не читает память ABS, не заменяет UDS или ISO 27145. Для MAN исключены 12-контактный X200 и показанные в омологации TGS/TGX Euro VI D конфигурации WWH-OBD. Для КамАЗ не задействованы 12/13, 2/10 и K-линии.
+- `MiniChassisServiceLines` задаёт отдельные проверки J1939. Для 24 китайских обозначений требуется точное совпадение внутреннего рынка КНР, дизельного исполнения и подтверждение J1939-73 на 6/14. GB 17691-2018 разрешает также ISO 27145 через CAN либо TCP/IP. Заявленные 250 и 500 кбит/с — альтернативы, выбрать одну по схеме. Нельзя переносить на экспортные машины или использовать как основание для передачи по FMS.
+- `MiniDriverPlan.current` заново проверяет точный автомобиль и единственный шаг. `AutocomHome` проверяет роль мастера при старте и в ходе опроса. Для OBD сохраняется штатный набор событий и полное выбранное исполнение в журнале. Переключения между протоколами после молчания нет. Новых команд адаптера нет.
+- В `MiniEngineDiagramTest` проверяются все варианты, устаревшие и изменённые планы, границы годов и воспроизведение синтетических ответов. Для физической приёмки нужны CDP+, конкретное шасси и сравнение статусов с контрольным тестером. Нельзя считать молчание или ответ только на идентификацию отсутствием неисправностей.
+
+Материалы по комплектациям и линиям ниже имеют разное назначение. Коммерческие каталоги позволяют сверить индексы и двигатели. Они не подтверждают разводку или доступ к диагностическим сообщениям. Для группы КАМАЗ-740.632 использованы конкретные листы шасси, поскольку в сводной легенде двигателя К6 встречается противоречивое написание индекса.
+
+| Марка | Материалы для сверки |
+|---|---|
+| КамАЗ | [Таблица шасси и двигателей](https://kamaz.kz/files/avto/%D0%90%D0%B2%D1%82%D0%BE%D0%BC%D0%BE%D0%B1%D0%B8%D0%BB%D0%B8-%D0%B8-%D1%88%D0%B0%D1%81%D1%81%D0%B8-KAMAZ-%2816%D0%9C%D0%B1%29.pdf#page=3), [65201-43](https://kamaz.kz/files/avto/%D0%90%D0%B2%D1%82%D0%BE%D0%BC%D0%BE%D0%B1%D0%B8%D0%BB%D0%B8-%D0%B8-%D1%88%D0%B0%D1%81%D1%81%D0%B8-KAMAZ-%2816%D0%9C%D0%B1%29.pdf#page=66), [740.632](https://kamdvigatel.ru/modelnyj-ryad-i-primenyaemost-dvigatelej-kamaz/), [EDC7 UC31](https://www.jaltest.com/en/coverage/1/106/10838/TRUCK/kamaz/kamaz/), [5490 NEO](https://kamaz.kz/avto/tyagach/5490-neo/), [65206](https://kamaz.kz/avto/tyagach/65206/), [65207](https://kamaz.kz/avto/bortovoy/65207/), [6580](https://kamaz.kz/inform/spravochnik/6580/), [65801](https://kamaz.kz/inform/spravochnik/65801/), [65802, сверка по каталогу](https://carville.racing/catalogue/filtry-toplivnye/dizel/filtr-toplivnyy-dlya-avtomobiley-kamaz-5490-mercedes-axor-01-actros-03-om457-541-svv9991x/), [EOBD, контакты 6 и 14](https://ru.scribd.com/document/453172773/skhemy-elektrooborudovanie-diagnostika-kamaz-5490), [Сканматик §6.6](https://www.scanmatik.ru/downloads/Scanmatik2.pdf#page=79) |
+| IVECO | [Директива 2005/78/EC, §6.8](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32005L0078), [Eurocargo Tector](https://www.iveco.com/germany/iveco-entdecken/Pressebereich/Presseinformation/2006/IVECO-EURO-4--UND-EURO-5-MOTOREN-JETZT-AUCH-FuR-DEN-EUROCARGO), [ML120E18](https://www.iveco.com/russia/collections/technical_sheets/Documents/Eurocargo/Eurocargo%2012%20%D1%82.%20%D0%A8%D0%B0%D1%81%D1%81%D0%B8.pdf#page=2), [Eurocargo MY2008](https://www.scribd.com/presentation/533024646/08-PL-EuroCargo-2008-Elektyka), [Stralis](https://www.iveco.com/germany/iveco-entdecken/Pressebereich/Presseinformation/2006/IVECOSTRALISJAHRGANG2006), [BC2](https://pdfcoffee.com/iveco-stralis-bc2-circuit-diagrams-pdf-free.html), [Trakker](https://www.iveco.com/germany/iveco-entdecken/Pressebereich/Presseinformation/2006/IVECO), [ECB](https://www.scribd.com/document/831666831/E24-Trakker-Export-GB), [ECB2](https://es.scribd.com/document/564256461/MAGELYS-EURO-VI-EDC17CV41-Y-DENOX2-2) |
+| MAN | [Директива 2005/78/EC, §6.8](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32005L0078), [T106, с. 75–77](https://www.scribd.com/document/901941689/MAN-TGX-Electronic-Brake-System-EBS2-Wabco), [Установка X200](https://www.scribd.com/document/584059768/MAN-Instrumentation), [Двигатели](https://www.man.eu/content/dam/man/man-engines/doc/produkte/on-road/OnRoad-EN.pdf/_jcr_content/renditions/original./OnRoad-EN.pdf#page=8), [Ограничение ISO 27145](https://www.scribd.com/document/496152712/0b758fd8-4601-40e1-a0a1-760b53637b65) |
+| Mercedes-Benz | [Директива 2005/78/EC, §6.8](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32005L0078), [Atego 2, X13](https://www.scribd.com/document/1060703436/1511-3226-02-01-F-102), [Серии](https://www.jaltest.com/en/coverage/1/4/camion-diagnosis/mercedes-benz-diagnosis/) |
+| International | [S08315, шасси](https://www.international.com/-/media/Project/TratonGroup/International/International/Vehicles/Resources/Tem-Body-Builder/Body-Resources-Media/CIRCUIT-DIAGRAMS-DOCUMENTS/s08315.pdf?rev=a51166265ced400e9de62905e0a30f27#page=31), [IK0800080, C/D и скорость](https://static.nhtsa.gov/odi/tsbs/2018/MC-10129124-9999.pdf#page=1) |
+| Kenworth | [DriverTech, T300/T600](https://drivertech.atlassian.net/wiki/spaces/SU/pages/35129180/JBUS%2BTruckPC%2BInstallation%2BWiring%2Bby%2BTruck), [Type I, схема до 2016](https://www.kenworth.com/media/1gznmubb/kenworth-t680-t880-body-builder-manual-2017.pdf#page=174), [Индексы](https://www.jaltest.com/en/coverage/1/52/lkw/kenworth/) |
+| Mack | [CH613](https://data.ntsb.gov/Docket/Document/docBLOB?FileExtension=pdf&FileName=8JR_Vehicle+Factors+Attachment+-+Mack+Invoice+and+Vehicle+Specifications_Redacted-Rel.pdf&ID=18499897#page=2), [V-MAC III, разъёмы](https://manuals-free.com/uploads/files/2021-10/1634316257_mack-vmac-iii-e7-etech-wiring-schematic-and-diagrams.pdf#page=2) |
+| Volvo | [Правила ООН №49, 9B, доб. 6](https://unece.org/fileadmin/DAM/trans/main/wp29/wp29regs/R049r5am2e.pdf#page=9), [FMX, двигатели](https://www.volvotrucks.nl/nl-nl/trucks/models/volvo-fmx/specifications.html) |
+| Renault Trucks | [Правила ООН №49, 9B, доб. 6](https://unece.org/fileadmin/DAM/trans/main/wp29/wp29regs/R049r5am2e.pdf#page=9), [DTI 5 и DTI 8](https://www.renault-trucks.com/en/distribution-range), [Euro VI D](https://www.renault-trucks.com/en/newsroom/press-releases/renault-trucks-d-2019-fuel-savings-7) |
+| FAW | [GB 17691-2018, F.4.7.3](https://www.mee.gov.cn/ywgz/fgbz/bz/bzwb/dqhjbh/dqydywrwpfbz/201807/W020260430500008289846.pdf#page=189), [J6P](https://product.360che.com/chanpin/57b83b01180c1923009e05eb61566ff0.html), [J6L](https://product.360che.com/chanpin/2083195bbc56926c1599b707f1b8fffa.html), [J6M](https://product.360che.com/chanpin/1beb279353c681cbb63ed7d59762dfa6.html), [JH6](https://product.360che.com/m325/81485_index.html) |
+| Dongfeng | [GB 17691-2018, F.4.7.3](https://www.mee.gov.cn/ywgz/fgbz/bz/bzwb/dqhjbh/dqydywrwpfbz/201807/W020260430500008289846.pdf#page=189), [GX, DFH4180](https://dealerm.360che.com/13175/price227178.html), [KX](https://product.360che.com/m370/92586_index.html), [KL](https://product.360che.com/m841/210420_index.html), [KC](https://product.360che.com/chanpin/d63b8148b189b582f82c963f6d042cca.html) |
+| JAC | [GB 17691-2018, F.4.7.3](https://www.mee.gov.cn/ywgz/fgbz/bz/bzwb/dqhjbh/dqydywrwpfbz/201807/W020260430500008289846.pdf#page=189), [K5](https://www.yunshuren.com/product-88074.html), [K7](https://product.360che.com/m480/120045_index.html) |
+| Chenglong | [GB 17691-2018, F.4.7.3](https://www.mee.gov.cn/ywgz/fgbz/bz/bzwb/dqhjbh/dqydywrwpfbz/201807/W020260430500008289846.pdf#page=189), [H7](https://product.360che.com/chanpin/dd3ea92ec15eee3e5813adee6931e04d.html) |
+| Shacman | [GB 17691-2018, F.4.7.3](https://www.mee.gov.cn/ywgz/fgbz/bz/bzwb/dqhjbh/dqydywrwpfbz/201807/W020260430500008289846.pdf#page=189), [L3000](https://product.360che.com/img/c1_s64_b8_s6662_m116299_t0.html), [M3000](https://product.360che.com/m390/97526_index.html), [M3000S](https://product.360che.com/m488/122206_index.html) |
+| SITRAK | [GB 17691-2018, F.4.7.3](https://www.mee.gov.cn/ywgz/fgbz/bz/bzwb/dqhjbh/dqydywrwpfbz/201807/W020260430500008289846.pdf#page=189), [C5H](https://www.yunshuren.com/range-cata-283-14.html), [C9H](https://product.360che.com/m635/158845_index.html) |
+| HOWO | [GB 17691-2018, F.4.7.3](https://www.mee.gov.cn/ywgz/fgbz/bz/bzwb/dqhjbh/dqydywrwpfbz/201807/W020260430500008289846.pdf#page=189), [TH7](https://product.360che.com/chanpin/61ef33a8b028a0f28d3266787e2c109c.html), [T5G](https://product.360che.com/price/c8_s67_b1165_s3358.html), [TX7](https://product.360che.com/s40/10079_66_Price.html) |
+| Foton | [GB 17691-2018, F.4.7.3](https://www.mee.gov.cn/ywgz/fgbz/bz/bzwb/dqhjbh/dqydywrwpfbz/201807/W020260430500008289846.pdf#page=189), [GTL](https://product.360che.com/m475/118969_index.html), [ETX](https://dealerm.360che.com/26959/price141870.html), [EST](https://product.360che.com/chanpin/deb289f0b9c81f2552d0c9c83b7a6d16-8.html), [Galaxy](https://www.chinatruck.org/product/s35_b105_t0_m0_e2_c0.html) |
+
 ### Mini · идентификаторы блоков J1939 (#447)
 
 В «ЭБУ · разобрать запись» → J1939 открывается поиск по изготовителю NAME. Поддержаны название, десятичный код и HEX с префиксом 0x. Поиск по Volvo сохраняет несколько записей. Код 68 и 0x044 указывают на Scania. Название изготовителя контроллера само по себе не определяет марку грузовика, модель ЭБУ и совместимость с маршрутом.

@@ -1304,6 +1304,10 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         if(!genericAdapterReady() || lastVehicleSaving || scan.running || manualPicker || adapterPicker ||
             usbProbeOpen || advanced || tab!=MiniMobileTab.DIAGNOSTICS || step!=MiniMobileStep.VEHICLE ||
             driver.page!=MiniSearchPage.REVIEW || driver.running || driver.selected!=plan || !plan.current())return
+        if(plan.requiresMaster && (!plan.permitted(manualAllowed()) || extra)){
+            driver.notice="Для выбора сети по схеме нужен действующий доступ мастера. Запросы не отправлены."
+            return
+        }
         val connected=sppOpened || MiniSppSessionOwner.state.value.phase==MiniSppPhase.CONNECTED
         val reusable=plan.steps(extra).all{it is MiniDriverStep.Network || it is MiniDriverStep.Field ||
             it is MiniDriverStep.Engine || it==MiniDriverStep.IsuzuTk4}
@@ -1323,6 +1327,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         val token=benchState.epoch
         driver.start(plan,extra,probe,device,heldId=heldId,valid={
             foreground && busy && lastMode=="driver" && selected==device && benchState.epoch==token &&
+                (!plan.requiresMaster || manualAllowed()) &&
                 adapterKind==MiniAdapterKind.AUTOCOM && selectedAdapterReady() &&
                 currentHealth()==MiniBluetoothHealth.READY && !journalExporting &&
                 tab==MiniMobileTab.DIAGNOSTICS && step==MiniMobileStep.VEHICLE
