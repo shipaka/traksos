@@ -47,7 +47,7 @@ internal class MiniSupportJournal(private val context:Context) {
                 "Autocom RX/TX may contain identifiers; review before sharing. No account credentials or location exported.\n"+
                 "vehicle-attempts.csv groups completed field sessions by automatic attempt ID. One attempt may span two sessions. Blank is unknown, not zero.\n"+
                 "vehicle-blocks.csv links validated DM1/DM2 or OBD lists to field attempts. SA is hex. A role is inferred, not a component ID. Missing, partial and unconfirmed are not a clean result.\n"+
-                "adapter-routes.csv lists observed attempts and replies only. Requested pairs and SAE J1962 standard pairs are not measured pins. S6_LIST counts records, not active faults.\n"+
+                "adapter-routes.csv lists observed attempts and replies only. Requested pairs and SAE J1962 standard pairs are not measured pins. S6_LIST counts records, not active faults. 64B_03 and 668_1 identify command patterns only. UDS19_SHAPE counts aligned records after a request, not confirmed ECU identity or validated faults.\n"+
                 "autocom-events.csv contains a shareable relative timeline without raw payloads or free-form detail. The entire ZIP is not anonymized.\n"+
                 "Owner trace contains screen/context changes and named diagnostic/navigation actions with wall and monotonic time; not keyboard text or every tap; bounded to 512 KiB.\n"+
                 "Raw wire export contains completed sessions; any currently open link is excluded without disconnecting it.\n"+
@@ -86,6 +86,14 @@ internal class MiniSupportJournal(private val context:Context) {
 
 // Offline only. Never infer physical contacts from a protocol response.
 internal object MiniRouteEvidence {
+    // Passive only. No TX builder. SIM 2 does not inherit SIM 1 framing.
+    private val k3=Regex("""\*64B_03_(?:81_(10|14|21|2D|38|9A|9C|A8|D0|FB)_F0|80_(1B|20|2C|31|98)_F0_01)_3E""")
+    private val can668=Regex("""\*668_1_500_18DA([0-9A-F]{2})F2_18DAF2\1_000_18DA\1F2_02_3E_00_00_00_00_00_00_050_22_F1_91#""")
+    private val canTargets by lazy {
+        MiniAutocomMatrix.rows.filter{it.make in setOf("Volvo","Renault Trucks") &&
+            it.family=="68" && it.sim=="1" && it.speed==500 && it.state=="full" &&
+            it.id.startsWith("18DAF2") && it.id.length==8}.map{it.id.takeLast(2)}.toSet()
+    }
     private val pilot=Regex("""\*65B_(6E|3B|BC)_(250|500)""")
     private val s6=Regex("""\*66A_1_250_18DA([0-9A-F]{2})FA_18DAFA\1_000_0""")
     private val k=Regex("""\*(644|64B)_07_8[017]_([0-9A-F]{2})_F2(_[0-9A-F]{2})+""")
@@ -103,10 +111,11 @@ internal object MiniRouteEvidence {
         var pending=""
         var reply=""
         var scania=false
+        var canReady=false
         var opened=false
         for(line in lines){
             if(line.startsWith("START ") || line.contains(" END ")){
-                route="";pending="";reply="";opened=false
+                route="";pending="";reply="";opened=false;canReady=false
                 scania=line.startsWith("START ") && line.endsWith(" MODE=scaniaS6")
                 continue
             }
@@ -121,12 +130,22 @@ internal object MiniRouteEvidence {
                 val p=pilot.matchEntire(pending)
                 val a=s6.matchEntire(pending)
                 val b=k.matchEntire(pending)
+                val man=k3.matchEntire(pending)
+                val target=can668.matchEntire(pending)?.groupValues?.get(1)
+                val afterCan=canReady
+                canReady=false
+                if(afterCan && route.startsWith("668_1,") && pending=="*608_19_02_FF"){
+                    emit(route+",UDS19_ATTEMPT,")
+                    continue
+                }
                 route=when {
                     p!=null -> {
                         val pair=when(p.groupValues[1]){"6E"->"6/14";"3B"->"3/11";else->"11/12"}
                         "65B_"+p.groupValues[1]+","+pair+","+p.groupValues[2]+","
                     }
                     a!=null && scania -> "66A_1,unknown,250,"+a.groupValues[1]
+                    man!=null -> "64B_03,3,,"+man.groupValues.drop(1).single{it.isNotEmpty()}
+                    target!=null && target in canTargets -> "668_1,unknown,500,"+target
                     b!=null -> b.groupValues[1]+"_07,unknown,,"+b.groupValues[2]
                     scania && (pending.startsWith("*66A_1_500_18DA00FA_18DAFA00_") ||
                         pending.startsWith("*66A_1_500_1CDA00FA_1CDAFA00_")) -> "66A_1_500,unknown,500,00"
@@ -138,8 +157,6 @@ internal object MiniRouteEvidence {
                         pending.endsWith("_0H10L08#") -> "66B_F1_0H10L08,unknown,250,0B"
                     pending.startsWith("*667_0_500_24A_54A_64A_") -> "667_0,unknown,500,24A_54A_64A"
                     pending.startsWith("*667_0_500_7E0_5E8_7E8_") -> "667_0,unknown,500,7E0_5E8_7E8"
-                    pending.startsWith("*668_1_500_18DA10F2_18DAF210_") -> "668_1,unknown,500,10"
-                    pending.startsWith("*668_1_500_18DA28F2_18DAF228_") -> "668_1,unknown,500,28"
                     pending=="*619_07_80_28_F1_01_3E" -> "619_07,unknown,,28"
                     pending=="*61D_0A_80_0B_FF_01_3E" -> "61D_0A,unknown,,0B"
                     pending=="*652" -> "652,unknown,,"
@@ -160,6 +177,16 @@ internal object MiniRouteEvidence {
             if(!reply.endsWith("\r") || reply.count{it=='\r'}!=1)continue
             val rx=reply.dropLast(1)
             when {
+                route.startsWith("668_1,") && cmd.startsWith("*668_") && rx=="*256" -> {
+                    canReady=true
+                    emit(route+",ADAPTER_256,")
+                }
+                route.startsWith("668_1,") && cmd=="*608_19_02_FF" && rx.startsWith("*89 2 ") -> {
+                    val fields=rx.drop(1).split(' ')
+                    if(fields.size>=3 && (fields.size-3)%4==0 &&
+                        fields.all{it.length in 1..3 && it.all{c->c in '0'..'9'} && it.toInt()<=255})
+                        emit(route+",UDS19_SHAPE,"+((fields.size-3)/4))
+                }
                 rx=="*1" -> emit(route+",ADAPTER_1,")
                 rx=="*!" -> emit(route+",ADAPTER_BANG,")
                 rx=="*255" -> emit(route+",NO_DATA_255,")

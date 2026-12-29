@@ -24,6 +24,26 @@ class MiniRouteEvidenceTest {
         }
         assertFalse(scan(start,init,rx("*!"),read,rx("*87 0")).any{"S6_LIST" in it})
     }
+    @Test fun k3AndCanTracesAreNotInterchangeable(){
+        val k="*64B_03_81_10_F0_3E"
+        val ext="*64B_03_80_1B_F0_01_3E"
+        assertEquals(listOf("64B_03,3,,10,TX_ATTEMPT,","64B_03,3,,1B,TX_ATTEMPT,"),scan(tx(k),tx(ext)))
+        assertTrue(scan(tx(k.replace("10","1B")),tx(ext.replace("03","07"))).isEmpty())
+        val open="*668_1_500_18DA11F2_18DAF211_000_18DA11F2_02_3E_00_00_00_00_00_00_050_22_F1_91#"
+        val query=tx("*608_19_02_FF")
+        val response=rx("*89 2 255 1 2 3 8")
+        val rows=scan(tx(open),rx("*256"),query,response)
+        assertEquals("668_1,unknown,500,11,UDS19_SHAPE,1",rows.last())
+        assertFalse(scan(tx(open),rx("*!"),query,response).any{"UDS19" in it})
+        for(bad in listOf(open.replace("F211","F210"),open.replace("11","FF"),
+                open.replace("668_1","668_2"),open.dropLast(1))){
+            assertTrue(scan(tx(bad),query,response).isEmpty())
+        }
+        for(boundary in listOf(start,tx("*607"),"2 END OK")){
+            assertFalse(scan(tx(open),rx("*256"),boundary,query,response).any{"UDS19" in it})
+        }
+        assertFalse(scan(tx(open),rx("*256"),query,rx("*89 2 255 1")).any{"SHAPE" in it})
+    }
     @Test fun pilotAndFragmentedObd(){
         val rows=scan(tx("*65B_BC_500"),rx("*!"),tx("*652_9_8"),line("RX","*ISO 15765-4 "),rx("(CAN 29-250)"))
         assertEquals("65B_BC,11/12,500,,ADAPTER_BANG,",rows[1])
