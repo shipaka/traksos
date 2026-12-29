@@ -120,7 +120,7 @@ internal class AutocomLocalJournal(private val directory:File) {
         check(existing.sumOf{it.length()}<=MAX_TOTAL_BYTES-MAX_BYTES*(1+openNames().size)){"JOURNAL_STORAGE_FULL"}
         val file=File(directory,UUID.randomUUID().toString()+".log")
         check(file.createNewFile()){"JOURNAL_CREATE"}
-        val session=Session(file,monotonic,mode=="link")
+        val session=Session(file,monotonic)
         session.start(mode,wallTime)
         return session
     }
@@ -188,7 +188,7 @@ internal class AutocomLocalJournal(private val directory:File) {
         check(active==null && operation==null){"SESSION_ACTIVE"}
         return files().map{it.delete()}.all{it}
     }
-    internal class Session(private val file:File,private val monotonic:()->Long,internal val link:Boolean=false) {
+    internal class Session(private val file:File,private val monotonic:()->Long) {
         val fileName:String get()=file.name
         private val start=monotonic()
         private var closed=false
@@ -220,7 +220,10 @@ internal class AutocomLocalJournal(private val directory:File) {
                 throw e
             }
         }
+        internal var link=false
+            private set
         @Synchronized fun start(mode:String,wall:Long) {
+            link=mode=="link"
             append("START UTC_EPOCH_MS=$wall MODE=$mode")
         }
         @Synchronized fun bytes(direction:String,bytes:ByteArray) {
