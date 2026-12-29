@@ -318,14 +318,18 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                         else if(plan.primary.singleOrNull()==MiniDriverStep.Trailer(true))"Проверить связь"
                         else if(v==null && plan.fieldKind==null)"Читать прицеп" else "Читать машину")
                 }
-                if(count>1 || extra || (guide!=null && network==null && !search.showResult)){
+                if(MiniChassisLinks.find(v)!=null || count>1 || extra || (guide!=null && network==null && !search.showResult)){
                     TextButton(onClick={showSetup=!showSetup}){Text("Какие блоки проверим")}
                     if(showSetup) {
                         val profile = MiniChassisLinks.find(v)
                         if (profile == null) Text(plan.steps(extra).joinToString("\n"){it.title})
                         else {
-                            Text(if (profile.round) "Диагностическая сеть C/D и сеть автомобиля F/G"
-                                else "OBD двигателя на 6/14 и общая сеть на 3/11")
+                            Text(when {
+                                profile.round && extra -> "Диагностическая сеть C/D и сеть автомобиля F/G"
+                                profile.round -> "Только диагностическая сеть C/D"
+                                extra -> "OBD двигателя на 6/14 и общая сеть на 3/11"
+                                else -> "Только OBD двигателя на 6/14"
+                            })
                             ChassisEvidencePanel(profile,null)
                         }
                     }

@@ -115,29 +115,79 @@ internal object MiniChassisLinks {
         return sources.associateWith { titles.getValue(it) }
     }
 
-    // Source/PGN pairs from the DL1 tables. Exclude commands, blank source
+    // Passive ID reference from DL1 only. Exclude rows with blank source
     // columns, and translated Ext CAN traffic. The same PGN can have several SAs.
     private val data = mapOf(
         0 to setOf(65269,64891,65110,64946,64947,64948,64892,61444,61443,65247,
             65263,65251,61440,65270,65266,65271,65260),
         3 to setOf(61442,61445,65272),
         11 to setOf(61441,65215,64964,65134,61449,65103),
-        15 to setOf(61440),
+        // Source 15 for ERC1 applies before 2007 only. Retain the SA in the address list.
         17 to setOf(65269,65265,65264),
-        23 to setOf(65198,65269,65276,65254,65217),
+        23 to setOf(57344,65198,65269,65276,65254,65217),
         42 to setOf(65135)
+    )
+    private val descriptions = mapOf(
+        57344 to "Состояние переключателей кабины · CM1",
+        61440 to "Ретардер · ERC1",
+        61441 to "Электронное управление тормозами · EBC1",
+        61442 to "Управление КПП · ETC1",
+        61443 to "Двигатель · EEC2",
+        61444 to "Двигатель · EEC1",
+        61445 to "Управление КПП · ETC2",
+        61449 to "Курсовая устойчивость · VDC2",
+        64891 to "Заполнение сажевого фильтра",
+        64892 to "Состояние сажевого фильтра",
+        64946 to "Параметры газов внутри системы очистки",
+        64947 to "Выхлоп на выходе системы очистки",
+        64948 to "Выхлоп на входе системы очистки",
+        64952 to "Готовность диагностики · DM26",
+        64964 to "Удержание на подъёме · I-Shift или mDrive",
+        65103 to "Курсовая устойчивость · VDC1",
+        65110 to "Уровень реагента SCR",
+        65134 to "Скорость колёс с высоким разрешением",
+        65135 to "Адаптивный круиз-контроль",
+        65198 to "Давление воздуха в пневмосистеме",
+        65215 to "Скорость колёс",
+        65217 to "Пробег с высоким разрешением",
+        65226 to "Активные ошибки · DM1",
+        65247 to "Двигатель · EEC3",
+        65251 to "Конфигурация двигателя",
+        65254 to "Дата и время",
+        65260 to "Идентификация автомобиля · VIN",
+        65263 to "Давление и уровни жидкостей двигателя",
+        65264 to "Отбор мощности · Mack",
+        65265 to "Круиз-контроль и скорость автомобиля",
+        65266 to "Расход топлива",
+        65269 to "Температура и давление воздуха",
+        65270 to "Впуск и выпуск двигателя",
+        65271 to "Электропитание",
+        65272 to "Жидкости КПП",
+        65276 to "Показания приборной панели"
     )
     fun messages(p: Variant, sa: Int): Set<Int> {
         if (p.family == Family.PACCAR || p.family == Family.MD17) return emptySet()
         val base = data[sa].orEmpty()
-        return if (sa == 0 && p.family != Family.MD21) base + setOf(65226,64952) else base
+        return when {
+            sa == 0 && p.family != Family.MD21 -> base + setOf(65226,64952)
+            // The PTO rows say Mack even in the Volvo table. EBC5 is
+            // specified for I-Shift/mDrive, not this Cummins MD selection.
+            sa == 17 && p.family == Family.VOLVO_VN -> base - 65264
+            sa == 11 && p.family == Family.MD21 -> base - 64964
+            else -> base
+        }
     }
     fun source(p: Variant, id: Long): String? {
         if (id !in 0L..0x1FFFFFFFL) return null
         val sa = (id and 255L).toInt()
-        val pgn = (id ushr 8).toInt() and 0x3FFFF
+        val value = (id ushr 8).toInt() and 0x3FFFF
+        // In PDU1 the low byte is DA. Both page bits remain part of the PGN.
+        val pdu1 = ((value ushr 8) and 255) < 240
+        val pgn = if (pdu1) value and 0x3FF00 else value
         if (pgn !in messages(p,sa)) return null
-        return "PGN $pgn · SA 0x" + MiniKwpServices.hex(sa) + " · " + addresses(p).getValue(sa)
+        val target = if (pdu1) " · DA 0x" + MiniKwpServices.hex(value and 255) else ""
+        return descriptions.getValue(pgn) + " · PGN $pgn · SA 0x" + MiniKwpServices.hex(sa) +
+            target + " · " + addresses(p).getValue(sa)
     }
     fun observed(p: Variant, rows: List<MiniScanBlock>): List<String> {
         val names = addresses(p)

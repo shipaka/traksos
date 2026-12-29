@@ -158,6 +158,20 @@ class MiniChassisLinksTest {
         assertNull(catalog.source(hd,0x18FECA0BL))
         assertNull(catalog.source(hd,0x19FECA00L))
         assertNull(catalog.source(hd,0x38FECA00L))
+        assertNull(catalog.source(hd,0x0CF0000FL))
+        assertNotNull(catalog.source(hd,0x0CF00000L))
+        val cab = requireNotNull(catalog.source(hd,0x18E03D17L))
+        assertTrue("PGN 57344" in cab && "DA 0x3D" in cab && "SA 0x17" in cab)
+        assertNull(catalog.source(hd,0x19E03D17L))
+        assertNull(catalog.source(hd,0x18E0173DL))
+        val vn = catalog.profiles.first { it.family == MiniChassisLinks.Family.VOLVO_VN }
+        val md = catalog.profiles.first { it.family == MiniChassisLinks.Family.MD21 }
+        assertNull(catalog.source(vn,0x18FEF011L))
+        assertNotNull(catalog.source(hd,0x18FEF011L))
+        assertNull(catalog.source(md,0x18FDC40BL))
+        assertNotNull(catalog.source(vn,0x18FDC40BL))
+        assertEquals(37,catalog.addresses(vn).keys.sumOf { catalog.messages(vn,it).size })
+        assertEquals(35,catalog.addresses(md).keys.sumOf { catalog.messages(md,it).size })
         for (p in catalog.profiles) {
             if (p.round) assertNull(catalog.source(p,0x18FECA00L))
             for (sa in catalog.addresses(p).keys) for (pgn in catalog.messages(p,sa))
