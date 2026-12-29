@@ -10,12 +10,15 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 internal fun MiniProfileBrowser(initial:String,close:()->Unit){
+    var batch by remember{mutableStateOf(false)}
+    if(batch){MiniBatchDialog{batch=false};return}
     var query by remember(initial){mutableStateOf(initial)}
     var expanded by remember(query){mutableStateOf<Int?>(null)}
     val opening=query.trim().startsWith("*668_")
     val results=remember(query){if(opening)MiniUdsProfileCheck.candidates(query) else MiniProfileIndex.find(query)}
     MiniFullscreenDialog("Профили блоков",close,showConnection=false){
         Column(Modifier.weight(1f).fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+            TextButton(onClick={batch=true}){Text("Сверить журнал CDP+")}
             OutlinedTextField(query,{query=it.take(257)},singleLine=true,modifier=Modifier.fillMaxWidth(),
                 label={Text("Марка, адрес, номер или команда *668")})
             Text("Вариантов · "+results.size+"   ·   Справочник без подключения",style=MaterialTheme.typography.bodySmall)
