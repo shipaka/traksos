@@ -30,7 +30,7 @@ internal class MiniRecordedExchange {
         private var opening = ""
         private var ack: String? = null
         private var addr = ""
-        private var known = false
+        private var priorId: String? = null
         private var readyTk = false
         private var obdName = ""
         private var pendingWabco = 0
@@ -69,7 +69,7 @@ internal class MiniRecordedExchange {
             opening = ""
             ack = null
             addr = ""
-            known = false
+            priorId = null
             readyTk = false
             obdName = ""
             pendingWabco = 0
@@ -161,6 +161,20 @@ internal class MiniRecordedExchange {
                 return
             }
             if (ack == "*2" && (opening.startsWith("*64B_07_") || opening.startsWith("*644_07_"))) {
+                if (q.endsWith("_22_F1_86")) {
+                    val id = r?.let { MiniEcuIdentity.check("MP3", opening, q, it) }
+                    val state = id?.status
+                    if (state == MiniEcuIdentity.Status.PART || state == MiniEcuIdentity.Status.PART_CONFLICT) {
+                        val address = opening.split('_')[3]
+                        val note = when {
+                            state == MiniEcuIdentity.Status.PART -> "Сверить с маркировкой."
+                            address == "91" -> "Роль блока по меню неоднозначна."
+                            else -> "Один номер у BA, 32 и 98. Проверить адрес."
+                        }
+                        add(no, "MP3 · $address · F1 86", State.ID, "Возможный номер A${id.tag}. $note")
+                    } else gap(no, "MP3 · F1 86", r)
+                    return
+                }
                 // Two alternative *archive* openings precede TX 47408 and 56528.
                 // Live readers may have a different opening, or be link-only.
                 val alternative = when (opening) {
@@ -196,7 +210,7 @@ internal class MiniRecordedExchange {
             val res = if (data == null) null else MiniProfileExchange.read(
                 "$prefix: ${route[1]} ${route[2]} $request > ${route[3]} $data")
             if (res == null) {
-                if (sc && q == "*608_1A_80") known = false
+                if (sc && q == "*608_1A_80") priorId = null
                 gap(no, name, r)
                 return
             }
@@ -206,11 +220,15 @@ internal class MiniRecordedExchange {
                 MiniProfileExchange.Kind.COUNT, MiniProfileExchange.Kind.SUPPORTED -> State.INFO
                 else -> State.GAP
             }
+            if (sc && q == "*608_1A_80" && state != State.ID) priorId = null
             val detail = when {
                 state == State.ID && sc -> {
-                    if (known) return
-                    known = true
-                    res.text.substringBefore(". Маркеры").removePrefix("Scania · PGR · адрес $addr · ")
+                    val nameOnly = res.text.substringBefore(". Маркеры").removePrefix("Scania · PGR · адрес $addr · ")
+                    val digits = MiniOemLabelIndex.pgrCandidate(addr, requireNotNull(data))
+                    val display = nameOnly + (digits?.let { " · возможный номер $it" } ?: "")
+                    if (display == priorId) return
+                    priorId = display
+                    display
                 }
                 state == State.ID -> {
                     val did = request.drop(2)
@@ -219,7 +237,7 @@ internal class MiniRecordedExchange {
                     else "Получен ответ на DID $did. Исполнение требует проверки."
                 }
                 state == State.LIST && sc -> res.text.substringAfter("адрес $addr · ")
-                    .substringBefore(" Идентификация") + if (known) " ID получен в этом канале."
+                    .substringBefore(" Идентификация") + if (priorId != null) " ID получен в этом канале."
                     else " ID не подтверждён в этом канале."
                 else -> res.text
             }

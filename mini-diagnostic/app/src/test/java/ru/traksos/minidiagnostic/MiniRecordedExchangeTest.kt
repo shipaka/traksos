@@ -75,4 +75,37 @@ class MiniRecordedExchangeTest {
         assertTrue(parse(AddressedFaultProfile.GM.opening to "*2",q).isEmpty())
         assertFalse(p.canReadList)
     }
+
+    @Test fun mp3VerifiesAddressLengthAndBcd() {
+        val open = "*644_07_81_BA_F2_3E" to "*2"
+        val q = "*608_83_BA_F2_22_F1_86"
+        val id = "*98 241 134 0 20 70 18 88" + " 0".repeat(11)
+        val row = parse(open,q to id).single()
+        assertEquals(State.ID,row.state)
+        assertTrue("A0014461258" in row.detail && "BA" in row.detail && "98" in row.detail)
+        for (r in listOf(id.dropLast(2),id+" 0",id.replace("88","89"),id.replace("88","250"),null)) {
+            assertEquals(State.GAP,parse(open,q to r).single().state)
+        }
+        assertEquals(State.GAP,parse(open,q.replace("BA","98") to id).single().state)
+        assertTrue(parse(open,"*607" to "*1",q to id).isEmpty())
+    }
+
+    @Test fun pgrUsesOnlyTheExpectedPrefixOfARecognisedReply() {
+        val open = "*66A_1_250_18DA2FFA_18DAFA2F_000_0" to "*256"
+        fun id(digits: String, marker: String = "WABCO"): Pair<String,String> {
+            val b = ByteArray(226)
+            b[0] = 90
+            b[1] = 128.toByte()
+            digits.toByteArray().copyInto(b,2)
+            marker.toByteArray().copyInto(b,20)
+            "ECAS CAN2".toByteArray().copyInto(b,123)
+            return "*608_1A_80" to b.joinToString(" ",prefix="*") { (it.toInt() and 255).toString() }
+        }
+        val ok = id("1851677private")
+        val rows = parse(open,ok,ok,id("2057081"),id("1851677","other"),"*608_17_FF_FF" to "*87 0")
+        assertEquals(listOf(State.ID,State.ID,State.GAP,State.LIST),rows.map { it.state })
+        assertTrue("1851677" in rows.first().detail)
+        assertFalse("private" in rows.toString() || "2057081" in rows.toString())
+        assertTrue("ID не подтверждён" in rows.last().detail)
+    }
 }

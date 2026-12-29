@@ -8,7 +8,7 @@ class MiniOemLabelIndexTest {
 
     @Test fun exactLabelsAndNoTransmission() {
         val notes = MiniOemLabelIndex.rows
-        assertEquals(434, notes.distinct().size)
+        assertEquals(459, notes.distinct().size)
         val numbers = notes.mapNotNull { it.number }
         assertEquals(97, numbers.size)
         assertEquals(numbers.size, numbers.distinct().size)
@@ -47,7 +47,7 @@ class MiniOemLabelIndexTest {
         assertTrue(find("Scania 114 Allison").isEmpty())
         assertTrue(find("Isuzu TK4").single().source == "usb")
         assertEquals(8,find("Scania 2011").size)
-        assertEquals(7,find("Actros MP3").size)
+        assertEquals(7,find("Actros MP3").count { it.source == "journal" })
     }
 
     @Test fun partNumberNeedsTheRightIdentifierAndReply() {
@@ -63,6 +63,17 @@ class MiniOemLabelIndexTest {
         assertNull(part("F187","343436303034363132"))
         assertTrue("записей в выборке 0" in requireNotNull(
             MiniProfileExchange.read("KWP: 8310F017FFFF98 > 82F0105700D9")).text)
+    }
+
+    @Test fun archiveIdentifiersDoNotSelectAProfile() {
+        assertEquals(11,find("Actros MP3").count { it.source == "mpPart" })
+        assertEquals(setOf("32","98","BA"),find("A0014461258").map { it.system.take(2) }.toSet())
+        assertEquals(3,find("001 446 12 58").size)
+        assertEquals(14,find("Scania PGR").count { it.source == "scPart" })
+        assertEquals("2057081",find("Scania PGR HPI").single().identifier)
+        assertEquals("2149121",find("Scania PGR PDE").single().identifier)
+        assertNull(MiniOemLabelIndex.byPart("0014461258"))
+        assertNull(MiniOemLabelIndex.byPart("1851677"))
     }
 
     @Test fun wiringIsNotAnEcuAddress() {

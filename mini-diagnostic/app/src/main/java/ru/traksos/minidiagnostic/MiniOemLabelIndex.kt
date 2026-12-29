@@ -6,6 +6,8 @@ internal object MiniOemLabelIndex {
                     val detail: String, val source: String) {
         val number = identifier.takeIf { it.length in 9..10 && it.all(Char::isDigit) }
         val origin get() = when (source) {
+            "mpPart" -> "Actros MP3 · USB · номер из ответа"
+            "scPart" -> "Scania PGR · журнал · фрагмент поля"
             "man131" -> "MAN T131 · с. 54 и 62–64"
             "nqr35" -> "Isuzu NQR75 · 6E-35"
             "nqr58" -> "Isuzu NQR75 · 6E-58"
@@ -22,6 +24,8 @@ internal object MiniOemLabelIndex {
             else -> "Jaltest · применяемость"
         }
         val next get() = when {
+            source == "mpPart" || source == "scPart" ->
+                "Кандидат для сверки с табличкой. По одному номеру нельзя выбрать адрес или исполнение блока."
             source == "man131" -> "Позиция схемы отдельно от адреса ЭБУ. Сверить X200 и поколение до выбора кабеля."
             source == "journal" || source == "usb" -> "Только для этой записи. Год из меню требует сверки."
             number != null -> "Проверить номер целиком, модификацию, схему и кабель. Адрес ЭБУ по номеру не определён."
@@ -59,6 +63,37 @@ internal object MiniOemLabelIndex {
             }
         } }
     }
+
+    private data class PgrField(val address: String, val size: Int, val offset: Int,
+                                val digits: String, val family: String) {
+        val hex = digits.map { it.code.toString(16) }.joinToString("")
+        fun note() = Note("Scania PGR · архив", "$address · $family", digits,
+            "1A 80 · семь цифр со смещения $offset в ответе длиной $size байт. Назначение поля требует сверки.", "scPart")
+    }
+    private val fields by lazy {
+        listOf(
+            PgrField("00", 362, 18, "2057081", "EMS S6 · DC1224 HPI"),
+            PgrField("00", 378, 18, "2149121", "EMS S6 · DC13103 PDE"),
+            PgrField("0B", 195, 18, "2029182", "BMS EBS5 · Knorr-Bremse"),
+            PgrField("0B", 195, 18, "2029746", "BMS EBS5 · Knorr-Bremse"),
+            PgrField("17", 265, 2, "2020196", "ICL2 C · Stoneridge"),
+            PgrField("17", 265, 2, "2052210", "ICL2 C · Stoneridge"),
+            PgrField("19", 119, 2, "2028441", "ACC1 · Климат"),
+            PgrField("1E", 132, 2, "1943618", "VIS • CUV · Hella"),
+            PgrField("1E", 132, 2, "1943668", "VIS • CUV · Hella"),
+            PgrField("27", 163, 34, "2309730", "COO7x · Scania"),
+            PgrField("27", 156, 34, "2161835", "COO7x · Scania"),
+            PgrField("2F", 226, 2, "1851677", "ECAS CAN2 · WABCO"),
+            PgrField("30", 214, 2, "1941956", "APS · WABCO"),
+            PgrField("30", 214, 2, "2148071", "APS · WABCO")
+        )
+    }
+
+    // Only after recordedProfile validated the address, length and family markers.
+    // These are prefixes inside longer fields. Never expose the adjacent data.
+    fun pgrCandidate(address: String, replyHex: String): String? =
+        fields.singleOrNull { it.address == address && it.size * 2 == replyHex.length &&
+            replyHex.startsWith(it.hex, it.offset * 2) }?.digits
 
     // Fields: scope, component, designation or part, diagnostic evidence, source key in PROJECT_MAP.
     val rows: List<Note> by lazy {
@@ -496,10 +531,21 @@ Isuzu México · модель 2020 · 4HK1|ECM|B31 / J105|CAN · B31 на 6 и 1
 Isuzu · один сеанс USB|Профиль без подтверждения блока|C0 · 619|Нет ответа. Назначение по адресу не подтверждено.|usb
 Прицеп · один сеанс USB|TEBS · 125 кбит/с|18CEC8F1 / 18CEF1C8|66B · поле 0B. Открытие подтверждено адаптером. После 606T нет данных блока.|usb
 Прицеп · один сеанс USB|TEBS · 125 кбит/с|18CEC8E8 / 18CEE8C8|66B · поле 0B. После 606T нет данных блока. Не переносить результат Knorr.|usb
-Knorr-Bremse · прицеп · один сеанс USB|Тормоза TEBS|4F0 / 4F1|66C · 125 кбит/с. Ответ 62 00 00 09 02 11 0A. Пять записей перед маркером конца. Версия требует сверки.|usb"""
+Knorr-Bremse · прицеп · один сеанс USB|Тормоза TEBS|4F0 / 4F1|66C · 125 кбит/с. Ответ 62 00 00 09 02 11 0A. Пять записей перед маркером конца. Версия требует сверки.|usb
+Mercedes-Benz Actros MP3 · архив|13 · F1 86|A0004463519|Пять байтов BCD в ответе 62 F1 86 длиной 19 байт.|mpPart
+Mercedes-Benz Actros MP3 · архив|15 · F1 86|A0054463621|Пять байтов BCD в ответе 62 F1 86 длиной 19 байт.|mpPart
+Mercedes-Benz Actros MP3 · архив|20 · F1 86|A0004463232|Пять байтов BCD в ответе 62 F1 86 длиной 19 байт.|mpPart
+Mercedes-Benz Actros MP3 · архив|32 · F1 86|A0014461258|Совпадает с ответами по трём адресам BA, 32 и 98.|mpPart
+Mercedes-Benz Actros MP3 · архив|3D · F1 86|A0004462761|Пять байтов BCD в ответе 62 F1 86 длиной 19 байт.|mpPart
+Mercedes-Benz Actros MP3 · архив|40 · F1 86|A0004461664|Пять байтов BCD в ответе 62 F1 86 длиной 19 байт.|mpPart
+Mercedes-Benz Actros MP3 · архив|91 · F1 86|A0014462717|Роль не определена. Варианты в меню расходятся.|mpPart
+Mercedes-Benz Actros MP3 · архив|97 · F1 86|A9434460523|Пять байтов BCD в ответе 62 F1 86 длиной 19 байт.|mpPart
+Mercedes-Benz Actros MP3 · архив|98 · F1 86|A0014461258|Совпадает с ответами по трём адресам BA, 32 и 98.|mpPart
+Mercedes-Benz Actros MP3 · архив|9D · F1 86|A0004469429|Пять байтов BCD в ответе 62 F1 86 длиной 19 байт.|mpPart
+Mercedes-Benz Actros MP3 · архив|BA · F1 86|A0014461258|Совпадает с ответами по трём адресам BA, 32 и 98.|mpPart"""
         ).flatMap { it.lines() }.map {
             val p = it.split('|')
             Note(p[0],p[1],p[2],p[3],p[4])
-        }
+        } + fields.map { it.note() }
     }
 }
