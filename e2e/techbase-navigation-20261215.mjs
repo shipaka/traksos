@@ -45,8 +45,30 @@ try{
   const context=await browser.newContext({viewport:{width:w,height:h},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',...(w<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
   try{
    await context.addInitScript(()=>{localStorage.setItem('traksos.token','qa-session');localStorage.setItem('traksos.mode','master');localStorage.setItem('traksos.cookie','1');});
+   // Diagnostic-only trace for the existing disposable browser fixture.
+   await context.addInitScript(({heading})=>{
+    const trace=[];let last='';
+    const sample=()=>{
+     const byLabel=label=>document.querySelector('[aria-label="'+label+'"]');
+     const recent=byLabel('Недавно открывали'),filter=byLabel('Поиск технических материалов');
+     const exact=Array.from(recent?.querySelectorAll('a')??[]).find(a=>a.getAttribute('aria-label')==='Повторно открыть: '+heading);
+     const original=document.querySelector('a[data-list-material="isuzu-n-4hk1-nox-v1403"]');
+     const active=document.activeElement;
+     const state={catalog:!!filter,card:Array.from(document.querySelectorAll('h1,h2')).some(e=>e.textContent===heading),
+      marker:!!history.state?.traksosTechCatalogReturn,recent:!!recent,links:recent?.querySelectorAll('a').length??0,
+      exact:!!exact,original:!!original,draft:!!filter?.querySelector('input')?.value,
+      focus:active===document.body?'body':active===exact?'recent':filter?.contains(active)?'manual':'other'};
+     const key=JSON.stringify(state);if(key===last)return;last=key;
+     if(trace.length>=48)trace.shift();trace.push({ms:Math.round(performance.now()),...state});
+    };
+    window.__qaRecentTrace=trace;
+    new MutationObserver(sample).observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','open','aria-label','href']});
+    for(const ev of ['input','change','focusin','hashchange','popstate','pageshow','traksos-auth-session-change','traksos-auth-external-change','traksos-auth-expired'])
+     window.addEventListener(ev,sample,true);
+    sample();console.log('QA_RECENT_DOCUMENT_START');
+   },{heading});
    await context.routeWebSocket('**/ws?*',()=>{});
-   const reads=[],errors=[];
+   const reads=[],errors=[],exactReadEvidence=[];let documentStarts=0;
    await context.route('**/*',async r=>{
     const req=r.request(),u=new URL(req.url()),a=u.pathname;
     if(u.origin!==base)return r.abort();
@@ -55,7 +77,8 @@ try{
     if(a==='/api/me')return r.fulfill({json:{id:'qa-master',name:'Учебный мастер',roles:['master']}});
     if(a==='/api/health')return r.fulfill({json:{ok:true,sandbox:true,buildRevision:process.env.QA_BUILD_REV}});
     if(a===dir||a.startsWith(dir+'/materials/')){
-     reads.push(a);const res=await t.api('GET',a+u.search,undefined,master.token);
+     reads.push(a);const started=Date.now();const res=await t.api('GET',a+u.search,undefined,master.token);
+     if(a===path)exactReadEvidence.push({status:res.status,ms:Date.now()-started});
      return r.fulfill({status:res.status,json:res.body});
     }
     if(a.startsWith('/api/'))return r.fulfill({json:[]});
@@ -66,6 +89,7 @@ try{
     return r.fulfill({status:404,body:''});
    });
    const p=await context.newPage();p.setDefaultTimeout(7500);p.on('pageerror',e=>errors.push(e.message));
+   p.on('console',m=>{if(m.text()==='QA_RECENT_DOCUMENT_START')documentStarts++;});
    await p.goto(base+'/#/techbase/master',{waitUntil:'domcontentloaded'});
    const tree=p.getByRole('region',{name:'Марка или производитель'});
    await tree.waitFor();
@@ -104,7 +128,16 @@ try{
    await manualQuery.fill('Учебный контекст возврата');
    await materialType.selectOption('diagnostics');
    const recentLink=p.getByRole('region',{name:'Недавно открывали'}).getByRole('link',{name:'Повторно открыть: '+heading,exact:true});
-   await recentLink.press('Enter');
+   try{await recentLink.press('Enter');}catch(error){
+    const trace=await p.evaluate(({heading})=>{
+     const recent=document.querySelector('[aria-label="Недавно открывали"]');
+     const exact=Array.from(recent?.querySelectorAll('a')??[]).find(a=>a.getAttribute('aria-label')==='Повторно открыть: '+heading);
+     const visibility=el=>el?{display:getComputedStyle(el).display==='none',hidden:getComputedStyle(el).visibility==='hidden',hasBox:!!el.getClientRects().length}:null;
+     return {states:window.__qaRecentTrace??[],readyState:document.readyState,recent:visibility(recent),exact:visibility(exact)};
+    },{heading}).catch(()=>null);
+    console.log('QA_RECENT_FAILURE_TRACE '+JSON.stringify({w,h,documentStarts,exactReadEvidence,trace}));
+    throw error;
+   }
    await p.waitForURL(u=>u.hash==='#/techbase/master/material/isuzu-n-4hk1-nox-v1403/r1');
    await p.getByRole('heading',{name:heading,exact:true}).waitFor();
    await p.goBack();
