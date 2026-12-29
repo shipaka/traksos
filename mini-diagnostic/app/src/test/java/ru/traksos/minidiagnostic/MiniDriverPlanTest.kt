@@ -81,6 +81,18 @@ class MiniDriverPlanTest {
                 assertNull(MiniFieldNetwork.internationalReport(p,ignored))
                 val report=requireNotNull(MiniFieldNetwork.internationalReport(p,ignored+row))
                 assertTrue("0x0B" in report && "ABS" in report && "TCM" !in report)
+                val addresses=listOf(41,42,51,61,74,76,85,132,139,142,150,160,167,172,209,232,239,249,55,58,151,233,254,255,160)
+                val labels=requireNotNull(MiniFieldNetwork.internationalReport(p,
+                    addresses.map{row.copy(id=step.route.name+"/"+it)}))
+                val phase2=intl.feature=="0508097"
+                val rear=phase2 && step.route==CdpJ1939Route.CAN_3_11_250
+                assertEquals(22,labels.lines().count{it.startsWith("SA ")})
+                assertEquals(phase2,"LCM" in labels)
+                assertEquals(rear,"Задний климатический блок" in labels)
+                assertEquals(2+listOf(phase2,rear).count{!it},labels.lines().count{"Назначение уточняется" in it})
+                assertTrue("SA 160 (0xA0) · Радар WABCO OnGuard" in labels)
+                assertTrue("SA 61 (0x3D) · Дозирование реагента DCU" in labels)
+                assertTrue("SA 85 (0x55) · Очистка выхлопа ACM" in labels)
             }
         }
         assertNull(MiniInternationalRead.offer(truck("International","9900i",2019),false))

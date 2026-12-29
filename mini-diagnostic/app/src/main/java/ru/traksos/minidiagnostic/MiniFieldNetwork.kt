@@ -56,9 +56,12 @@ internal enum class MiniFieldNetwork(val equipment:String,val note:String) {
             "ISUZU_F_B67")
         val fStep=MiniDriverStep.Network(route,fOffer.scope)
 
-        // Navistar IK0800351 pp. 2–3. Addresses in that table are decimal.
+        // Navistar IK0800351 pp. 2–5. Addresses in that table are decimal.
         fun internationalReport(plan:MiniDriverPlan,rows:List<MiniScanBlock>):String? {
-            if(plan.international==null || !plan.current())return null
+            val intl=plan.international ?: return null
+            if(!plan.current())return null
+            val phase2=intl.feature=="0508097"
+            val unknown="Назначение уточняется"
             val prefix=(plan.selectedLine?.name ?: return null)+"/"
             val seen=rows.filter{it.responded && !it.refused && it.id.startsWith(prefix)}
                 .mapNotNull{it.id.removePrefix(prefix).toIntOrNull()?.takeIf{sa->sa in 0..253}}.distinct().sorted()
@@ -76,7 +79,29 @@ internal enum class MiniFieldNetwork(val equipment:String,val note:String) {
                     28 -> "Компас"
                     33 -> if(plan.truck?.model=="PayStar")"MSM" else "Кузовная электроника / ESC"
                     40 -> "Информационный дисплей водителя"
-                    else -> "Назначение уточняется"
+                    // Phase 2 private 125 kbit/s switch and door pods are outside both routes.
+                    55 -> if(phase2)"Управление освещением LCM" else unknown
+                    58 -> if(phase2 && plan.selectedLine==CdpJ1939Route.CAN_3_11_250)
+                        "Задний климатический блок" else unknown
+                    41 -> "Выпускной тормоз · сообщение от ECM"
+                    42 -> "Контроль дистанции · передний радар"
+                    51 -> "Контроль давления в шинах TPMS"
+                    61 -> "Дозирование реагента DCU"
+                    74 -> "Телематика"
+                    76 -> "Радиоприёмник"
+                    85 -> "Очистка выхлопа ACM"
+                    132 -> "Панель выключателей AGSP3"
+                    139 -> "Система Iteris"
+                    142 -> "Преобразователь Qualcomm / PeopleNet"
+                    150 -> "Часы реального времени SART"
+                    160 -> "Радар WABCO OnGuard"
+                    167 -> "Дополнительная приборная панель SIC"
+                    172 -> "Внешняя диагностика EzTech"
+                    209 -> "Bendix Fusion · процессор SafetyDirect"
+                    232 -> "PAM или предупреждение о выходе из полосы LDW, включая камеру Fusion"
+                    239 -> "Гибридная система"
+                    249 -> "Сервисный прибор EzTech"
+                    else -> unknown
                 }
                 "SA "+sa+" (0x"+sa.toString(16).uppercase().padStart(2,'0')+") · "+role
             }+"\nРоли по адресу источника. Получение списков ошибок проверяйте отдельно."
