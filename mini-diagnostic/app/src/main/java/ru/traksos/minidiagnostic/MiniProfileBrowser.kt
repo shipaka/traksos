@@ -16,7 +16,14 @@ internal fun MiniProfileBrowser(initial: String, close: () -> Unit) {
     var menu by remember { mutableStateOf(false) }
     var expanded by remember(query, filter) { mutableStateOf<Int?>(null) }
     val found = remember(query) { MiniProfileIndex.find(query) }
-    val legacy = remember(query) { MiniProfileLegacyRead.cdp(query) ?: MiniProfileLegacyRead.read(query) }
+    val paired = MiniProfileExchange.tagged(query)
+    val exchange = remember(query) { MiniProfileExchange.read(query) }
+    val legacy = remember(query) {
+        if (paired) exchange?.legacy else MiniProfileLegacyRead.cdp(query) ?: MiniProfileLegacyRead.read(query)
+    }
+    val notes = remember(query,filter) {
+        if (filter != null) emptyList() else MiniOemCoverage.find(exchange?.part ?: query)
+    }
     val lookup = remember(query) { MiniProfileLegacyRead.code(query) }
     val canInput = query.trim().startsWith("CAN:", true)
     val report = remember(query) { if (canInput) MiniProfileCanRead.read(query) else null }
@@ -25,14 +32,14 @@ internal fun MiniProfileBrowser(initial: String, close: () -> Unit) {
     MiniFullscreenDialog("Профили блоков", close, showConnection = false) {
         Column(Modifier.weight(1f).fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             OutlinedTextField(query, { query = if (it.length <= 800) it else "Кадр длиннее 800 символов" }, singleLine = true, modifier = Modifier.fillMaxWidth(),
-                label = { Text("Блок, адрес, CAN:, DID:, J1587:, KWP:") })
-            if (query.trim().substringBefore(':').uppercase() in setOf("J1587", "KWP")) {
+                label = { Text("ЭБУ, артикул, адрес или кадр") })
+            if (!paired && query.trim().substringBefore(':').uppercase() in setOf("J1587", "KWP")) {
                 Text("J1587 · кадр с контрольной суммой для PID 194, 234, 243 или запроса PID 128. Секции PID 192 одной передачи разделите знаком +. KWP · ответ 5A, 57 или 58 на F0.",
                     style = MaterialTheme.typography.bodySmall)
             }
             if ("*194" in query && legacy == null)
                 Text("Для строки CDP+ укажите MID из того же сеанса перед *194. Числа после *194 десятичные.", style = MaterialTheme.typography.bodySmall)
-            if (query.isBlank()) Text("Поиск по коду · Рено MID 136 PSID 21", style = MaterialTheme.typography.bodySmall)
+            if (query.isBlank()) Text("Примеры · 4460046120, FAW J6P, Рено MID 136 PSID 21. Для пары введите UDS:, KWP: или J1587: и разделите запрос и ответ знаком >.", style = MaterialTheme.typography.bodySmall)
             if (canInput && report == null) {
                 Text("Пример · CAN: 500 18DA10F2 18DAF210. После адресов можно добавить собранный ответ без заголовков ISO-TP и заполнения.",
                     style = MaterialTheme.typography.bodySmall)
@@ -46,7 +53,7 @@ internal fun MiniProfileBrowser(initial: String, close: () -> Unit) {
             }
             Box {
                 TextButton(onClick = { menu = true }) {
-                    Text((filter?.label ?: "Все грузовые варианты") + " · " + results.size + " ▾")
+                    Text((filter?.label ?: "Все профили") + " · " + results.size + (if (notes.isEmpty()) "" else " + ${notes.size} справок") + " ▾")
                 }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     DropdownMenuItem(text = { Text("Все варианты · " + found.size) },
@@ -57,14 +64,46 @@ internal fun MiniProfileBrowser(initial: String, close: () -> Unit) {
                     }
                 }
             }
-            if (results.isEmpty()) Text("Совпадений нет. Снимите фильтр или уточните адрес.")
+            if (results.isEmpty() && notes.isEmpty() && !paired && report == null)
+                Text("Совпадений нет. Снимите фильтр или уточните адрес.")
             LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (legacy != null) item {
+                if (paired) item {
+                    SelectionContainer {
+                        Text(if (exchange != null) exchange.text + "\n" +
+                            (if (results.isEmpty()) "Профиля по адресу в этой выборке нет."
+                             else "Профили по адресу требуют сверки с номером блока.")
+                        else when (query.substringBefore(':').trim().uppercase()) {
+                            "UDS" -> "Пара не распознана. Пример · UDS: 500 7E0 190208 > 7E8 5902AF12345608. Нужны две полные посылки без заголовков ISO-TP."
+                            "J1587" -> "Проверьте MID, PID и суммы. Пример · J1587: AC80C2888A > 88C200B6"
+                            else -> "Проверьте адреса, длину, сервис и суммы. Пример · KWP: 8310F017FFFF98 > 82F0105700D9"
+                        },style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+                if (notes.isNotEmpty()) item {
+                    Text("Сверка по блоку · ${notes.size}. Данные не включают подключение.",
+                        style = MaterialTheme.typography.titleSmall)
+                }
+                items(notes) { note ->
+                    OutlinedCard(modifier = Modifier.fillMaxWidth()) {
+                        SelectionContainer {
+                            Column(Modifier.padding(12.dp),verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(note.scope + " · " + note.system,style = MaterialTheme.typography.titleSmall)
+                                Text(note.identifier + " · " + note.detail)
+                                Text(note.origin + ". " + note.next,style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    }
+                }
+                if (notes.isNotEmpty() && results.isNotEmpty()) item {
+                    Text("Профили по каталогу · ${results.size}",style = MaterialTheme.typography.titleSmall)
+                }
+                if (legacy != null && !paired) item {
                     Text(legacy.title, style = MaterialTheme.typography.bodyMedium)
                 }
-                if (report != null && found.isNotEmpty()) item {
+                if (report != null) item {
                     SelectionContainer {
-                        Text(report.summary + "\nПоиск по адресам и скорости. Модель и SIM сверить отдельно.",
+                        Text(report.summary + if (found.isEmpty()) "\nПара вне каталога. Модель не определена."
+                            else "\nПоиск по адресам и скорости. Модель и SIM сверить отдельно.",
                             style = MaterialTheme.typography.bodySmall)
                     }
                 }
