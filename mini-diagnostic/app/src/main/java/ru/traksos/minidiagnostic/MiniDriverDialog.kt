@@ -48,6 +48,10 @@ internal fun MiniSearchDialog(search:MiniDriverSearch,master:Boolean,available:B
                 search.picker=DriverPickerState()
                 search.page=MiniSearchPage.TRUCK
             }
+            if(master) MiniGuidedChoiceRow("Грузовик по схеме шасси",available){
+                search.picker=DriverPickerState(byDiagram=true)
+                search.page=MiniSearchPage.TRUCK
+            }
             MiniGuidedChoiceRow("Прицеп / полуприцеп",available){search.page=MiniSearchPage.TRAILER}
         }
         MiniSearchPage.TRAILER->MiniScrollableDialog("Система прицепа",{search.page=MiniSearchPage.KIND},showConnection=false){
@@ -56,15 +60,19 @@ internal fun MiniSearchDialog(search:MiniDriverSearch,master:Boolean,available:B
                 MiniGuidedChoiceRow(plan.title,available){search.select(plan)}
             }
         }
-        MiniSearchPage.TRUCK->MiniDriverPicker(search)
+        MiniSearchPage.TRUCK->if(search.picker.byDiagram && !master) {
+            MiniScrollableDialog("Выбор сети",{search.page=MiniSearchPage.KIND},showConnection=false){
+                Text("Для выбора сети по схеме нужен доступ мастера.")
+            }
+        } else MiniDriverPicker(search)
         MiniSearchPage.REVIEW->search.selected?.let{plan->
-            MiniDriverReview(plan,search,available,ready,adapterKey,connect,cancel,begin)
+            MiniDriverReview(plan,search,available,ready,adapterKey,connect,cancel,begin,master)
         }
         MiniSearchPage.MANUAL->Unit
     }
 }
 
-internal class DriverPickerState{
+internal class DriverPickerState(val byDiagram:Boolean=false){
     var maker by mutableStateOf<TruckCandidate?>(null)
     var family by mutableStateOf<DriverFamily?>(null)
     var model by mutableStateOf<MiniFieldKind?>(null)
@@ -112,8 +120,11 @@ private fun MiniDriverPicker(search:MiniDriverSearch){
     val model=picker.model
     val year=picker.year
     var query by remember(make,series,year,model){mutableStateOf("")}
-    val index by produceState<Map<TruckCandidate,List<DriverFamily>>?>(null){
-        value=withContext(Dispatchers.Default){miniDriverIndex}
+    val diagram=picker.byDiagram
+    val index by produceState<Map<TruckCandidate,List<DriverFamily>>?>(null,diagram){
+        value=withContext(Dispatchers.Default){
+            if(diagram) MiniVerifiedNetworkChoice.index else miniDriverIndex
+        }
     }
     val families=make?.let{index?.get(it)}
     fun back(){
@@ -134,13 +145,16 @@ private fun MiniDriverPicker(search:MiniDriverSearch){
         model!=null->model.model+" · исполнение"
         series==null->make.maker+" · модель"
         year==null->series.group.title+" · год выпуска"
+        diagram->"Выберите сеть по схеме"
         else->"Выберите исполнение"
     }
     MiniFullscreenDialog(title,{back()},showConnection=false){
         Column(Modifier.weight(1f).fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
             if(series==null && model==null)OutlinedTextField(query,{query=it.take(60)},modifier=Modifier.fillMaxWidth(),
                 singleLine=true,label={Text(if(make==null)"Поиск марки" else "Поиск модели")})
-            val brands=MiniFieldKind.brands(index?.keys.orEmpty())
+            if(diagram) Text("Для мастера · выберите одну сеть по схеме машины и переходника. При неизвестной скорости опрос не запускайте.",
+                style=MaterialTheme.typography.bodySmall)
+            val brands=if(diagram)index?.keys.orEmpty().toList() else MiniFieldKind.brands(index?.keys.orEmpty())
             LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)){
                 when{
                     index==null->item{LinearProgressIndicator(Modifier.fillMaxWidth())}
@@ -154,7 +168,7 @@ private fun MiniDriverPicker(search:MiniDriverSearch){
                             MiniGuidedChoiceRow(choice.first){search.select(choice.second)}
                         }
                     }
-                    MiniFieldKind.models(make.maker).isNotEmpty()->{
+                    !diagram && MiniFieldKind.models(make.maker).isNotEmpty()->{
                         val models=MiniFieldKind.models(make.maker).filter{it.matches(query)}
                         if(models.isEmpty())item{Text("Подходящих моделей нет. Попробуйте другое название.")}
                         items(models,key={it.name}){row->
@@ -191,13 +205,18 @@ private fun MiniDriverPicker(search:MiniDriverSearch){
 
 @Composable
 private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,available:Boolean,ready:Boolean,
-    adapterKey:String?,connect:()->Unit,cancel:()->Unit,begin:(MiniDriverPlan,Boolean)->Unit){
-    var confirmed by remember(plan,available,ready,adapterKey){mutableStateOf(false)}
+    adapterKey:String?,connect:()->Unit,cancel:()->Unit,begin:(MiniDriverPlan,Boolean)->Unit,master:Boolean){
+    var confirmed by remember(plan,available,ready,adapterKey,master){mutableStateOf(false)}
     val paired=remember(plan){MiniProtocolSearch.paired(plan)}
     var extra by remember(plan,available,ready,adapterKey){mutableStateOf(paired)}
-    var cableVerified by remember(plan,available,ready,adapterKey){mutableStateOf(false)}
+    var cableVerified by remember(plan,available,ready,adapterKey,master){mutableStateOf(false)}
     val novus=plan.fieldKind==MiniFieldKind.NOVUS
-    val cableReady=!novus || cableVerified
+    val diagram=plan.diagram
+    val cableReady=when {
+        diagram!=null -> master && cableVerified
+        novus -> cableVerified
+        else -> true
+    }
     var showSetup by remember(plan){mutableStateOf(false)}
     val v=plan.truck
     val visit=search.attempt
@@ -256,7 +275,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                     Text("Следующая машина")
                 }
             }
-            if((plan.fieldKind!=null || exact || network!=null || plan.isTk4) && (!ready || adapterKey==null))
+            if((diagram!=null || plan.fieldKind!=null || exact || network!=null || plan.isTk4) && (!ready || adapterKey==null))
                 Text(plan.requirement,style=MaterialTheme.typography.bodyMedium)
             if(directObd)plan.fieldKind?.let{
                 Text(it.warning,style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.error)
@@ -299,13 +318,21 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                     }
                     if(extra)Text(plan.additionalCheck,style=MaterialTheme.typography.bodySmall)
                 }
+                if(diagram!=null){
+                    if(!master) Text("Доступ мастера истёк. Опрос недоступен.",color=MaterialTheme.colorScheme.error)
+                    Row(verticalAlignment=Alignment.CenterVertically){
+                        Checkbox(cableVerified,{cableVerified=it;confirmed=false},enabled=available && master)
+                        Text("Сверил шасси, ЭБУ и кабель. Подтверждаю J1939 на входе адаптера · "+diagram.route.label)
+                    }
+                }
                 if(novus)Row(verticalAlignment=Alignment.CenterVertically){
                     Checkbox(cableVerified,{cableVerified=it;confirmed=false},enabled=available)
                     Text("По схеме проверил совместимость прямого кабеля. Это стандартный OBD с массой на 4/5 и питанием на 16.")
                 }
                 Row(verticalAlignment=Alignment.CenterVertically){
                     Checkbox(confirmed,{confirmed=it},enabled=available && cableReady)
-                    Text(if(plan.isTk4)"Сверил маркировку ABS TK4-24, разъём, питание и кабель. Разрешаю чтение ошибок."
+                    Text(if(diagram!=null)"Проверил питание и массы. Разрешаю один опрос выбранной сети."
+                        else if(plan.isTk4)"Сверил маркировку ABS TK4-24, разъём, питание и кабель. Разрешаю чтение ошибок."
                         else if(directObd)
                         "По схеме проверил OBD CAN на 6/14, питание и прямой кабель. Разрешаю автопоиск."
                         else if(extra && MiniChassisLinks.find(v)?.round == true)
