@@ -38,6 +38,18 @@ try{
  const end=page.getByLabel('Конец выездов');
  const phone=page.getByLabel('На телефоне до');
  check(await start.inputValue()==='09:00','Wrong initial schedule');
+ const cancelSchedule=page.getByRole('button',{name:'Отменить изменения',exact:true});
+ const initialLocal=await page.evaluate(()=>({reloads:window.__reloads,saves:window.__saves.length}));
+ await start.selectOption('11:00');
+ await page.getByRole('group',{name:'Выбрать рабочие дни'}).getByRole('button',{name:'Сб',exact:true}).click();
+ await cancelSchedule.click();
+ check(await start.inputValue()==='09:00'&&await end.inputValue()==='10:00'&&await phone.inputValue()==='11:00','Cancel failed to restore last known schedule');
+ check(await page.getByRole('group',{name:'Выбрать рабочие дни'}).getByRole('button',{name:'Сб',exact:true}).getAttribute('aria-pressed')==='false','Cancel retained an edited day');
+ check(await cancelSchedule.count()===0&&await page.getByRole('button',{name:'Сохранить',exact:true}).isDisabled(),'Cancel retained a dirty draft');
+ check(await page.locator('.performer-schedule-enabled').evaluate(el=>document.activeElement===el),'Cancel lost keyboard focus');
+ check(await page.getByText('Автоматическая подстройка:',{exact:false}).count()===0,'Cancel retained adjustment notice');
+ const afterLocal=await page.evaluate(()=>({reloads:window.__reloads,saves:window.__saves.length}));
+ check(afterLocal.reloads===initialLocal.reloads&&afterLocal.saves===initialLocal.saves,'Cancel issued a request');
  await start.selectOption('11:00');
  check(await end.inputValue()==='11:30','Start change did not move end after start');
  check(await phone.inputValue()==='11:30','Start change left invalid phone time');
@@ -55,6 +67,8 @@ try{
    await page.waitForFunction(count=>(window.__actionErrors??[]).length===count,index+1);
    check(await page.getByText('График изменён, но ещё не сохранён.',{exact:false}).isVisible(),'Unconfirmed schedule discarded dirty state');
    check(await saveSchedule.isEnabled(),'Unconfirmed schedule cannot be retried');
+   check(await cancelSchedule.isDisabled(),'Unconfirmed write allowed a misleading local reset');
+   check(await page.getByText('Сохранение не подтверждено. Отмена черновика недоступна',{exact:false}).isVisible(),'Unconfirmed write status missing');
    const state=await page.evaluate(()=>({reloads:window.__reloads,saves:window.__saves.length,toasts:window.__actionToasts??[],errors:window.__actionErrors}));
    check(state.reloads===initial.reloads&&state.saves===initial.saves+index+1&&state.toasts.length===0&&state.errors.at(-1)==='Не удалось подтвердить сохранение распорядка','Unconfirmed schedule falsely acknowledged or retried');
  }
@@ -69,6 +83,11 @@ try{
  check(saved.path==='/api/performer/schedule','Wrong schedule API');
  check(saved.body.from==='11:00'&&saved.body.to==='12:30'&&saved.body.phoneTo==='12:30',
    'Invalid saved schedule');
+ await start.selectOption('13:00');
+ await cancelSchedule.click();
+ check(await start.inputValue()==='11:00'&&await end.inputValue()==='12:30'&&await phone.inputValue()==='12:30','Cancel did not use latest acknowledged schedule');
+ check(await saveSchedule.isDisabled()&&await cancelSchedule.count()===0,'Cancel after a valid receipt left a dirty draft');
+ check(await page.evaluate(()=>window.__saves.length)===confirmed.saves,'Cancel after save issued another write');
  await render('ScheduleSection','second');
  await page.waitForFunction(()=>document.querySelector('select.field')?.value==='08:00');
  check(await start.inputValue()==='08:00','Schedule draft leaked between users');
@@ -296,7 +315,10 @@ try{
   check((await note.innerText()).includes('Телефон до: 14:00'),'Automatic follow-up phone time was not explained');
   await phone.selectOption('15:00');
   check(await note.count()===0,'Manually selected phone time did not dismiss its notice');
-  check(await page.evaluate(()=>window.__saves.length)===savesBefore,'Changing hours issued an automatic write');
+  await cancelSchedule.click();
+  check(await start.inputValue()==='09:15'&&await end.inputValue()==='10:15'&&await phone.inputValue()==='10:45','Cancel rounded non-grid times');
+  check(await note.count()===0&&await cancelSchedule.count()===0,'Cancel retained an adjustment or dirty state');
+  check(await page.evaluate(()=>window.__saves.length)===savesBefore,'Changing hours or cancel issued an automatic write');
  }
  check(errors.length===0,'Browser error: '+errors.join('; '));
  console.log('PASS: real performer React schedule, session isolation, money errors, pricing form guards');
