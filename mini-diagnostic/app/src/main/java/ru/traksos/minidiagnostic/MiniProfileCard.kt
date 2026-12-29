@@ -9,11 +9,19 @@ internal enum class CardProof(val label: String) {
     DEMO("Только деморежим"),
     COMPARE("Сходный маршрут"),
     TEMPLATE("Шаблон открытия"),
-    MID("Только MID и семейство"),
+    MID("J1587 · нет точного открытия"),
     PAIR("Пара CAN без открытия"),
     PARTIAL("Неполные данные"),
     CONFLICT("Конфликт адреса"),
     ARCHIVE("Вне грузового поиска")
+}
+
+/** SAE J1587 FEB2002 A.128. Only the parameter section of a message in a log.
+ * The sender MID and J1708 checksum are absent. This is not a CDP opening or a wire frame. */
+internal data class MiniJ1587Reference(val mid: Int, val parameter: Int, val label: String) {
+    private fun hex(n: Int) = n.toString(16).uppercase().padStart(2, '0')
+    val lookup get() = "80 " + hex(parameter) + " " + hex(mid)
+    val line get() = "$label · PID $parameter · $lookup"
 }
 
 internal data class MiniProfileCard(
@@ -24,9 +32,15 @@ internal data class MiniProfileCard(
     val command: String,
     val identification: String,
     val connection: String,
-    val missing: String
+    val missing: String,
+    val parameters: List<MiniJ1587Reference> = emptyList()
 ) {
-    val details get() = listOf(title, edition, component, proof.label, command, identification, connection, missing)
+    val parameterGuide get() = if (parameters.isEmpty()) "" else
+        "PID 128 · фрагменты запроса в HEX, без MID отправителя и контрольной суммы.\n" +
+            parameters.joinToString("\n") { it.line } +
+            "\nПроверить MID источника и длину в ответе. Поддержку PID нужно подтвердить на машине."
+    val details get() = listOf(title, edition, component, proof.label, command, identification, connection,
+        missing, parameterGuide)
 }
 
 /** Diagram references are scoped to one manual. Never interpret a schematic label as a bus ID. */
@@ -219,6 +233,11 @@ internal object MiniProfileCards {
                 else -> "Нужна полная адресация из журнала. Ключ ${v.key} не определяет адрес."
             }
         }
-        return MiniProfileCard(title(v, code), edition, component(v, code), proof, command, identification, guide, gap)
+        val parameters = c.mid?.let { mid ->
+            listOf(MiniJ1587Reference(mid, 243, "Блок"), MiniJ1587Reference(mid, 234, "ПО"),
+                MiniJ1587Reference(mid, 194, "Ошибки"))
+        }.orEmpty()
+        return MiniProfileCard(title(v, code), edition, component(v, code), proof, command, identification, guide,
+            gap, parameters)
     }
 }

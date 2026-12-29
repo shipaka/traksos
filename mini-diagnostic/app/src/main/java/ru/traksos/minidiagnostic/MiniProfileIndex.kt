@@ -63,6 +63,7 @@ internal object MiniProfileIndex {
     private val separated = Regex("""\b(?:0x)?(?:18|1c|1f)[ :-](?:da|40)[ :-][0-9a-f]{2}[ :-][0-9a-f]{2}\b""")
     private val hexPrefix = Regex("""\b0x(?=[0-9a-f]{2,}\b)""")
     private val midTerm = Regex("""\bmid\s*([0-9]{3})\b""")
+    private val pidTerm = Regex("""\b80[ :-]?(f3|ea|c2)[ :-]?([0-9a-f]{2})\b""")
     private val spaces = Regex("""\s+""")
     private val ready by lazy {
         rows.filterNot { it.card.proof == CardProof.ARCHIVE }.sortedBy { it.card.proof.ordinal }
@@ -73,9 +74,11 @@ internal object MiniProfileIndex {
         val raw = query.trim().lowercase()
         val q = separated.replace(raw) { hit -> hit.value.filterNot { it in " :-" } }.replace(hexPrefix, "")
         val mids = midTerm.findAll(q).map { it.groupValues[1].toInt() }.toList()
-        val terms = q.replace(midTerm, " ").split(spaces).filter { it.isNotBlank() }
+        val params = pidTerm.findAll(q).map { "80 " + it.groupValues[1] + " " + it.groupValues[2] }.toList()
+        val terms = q.replace(midTerm, " ").replace(pidTerm, " ").split(spaces).filter { it.isNotBlank() }
         return ready.filter { v ->
-            mids.all { v.connection.mid == it } && terms.all { term ->
+            mids.all { v.connection.mid == it } &&
+                params.all { p -> v.card.parameters.any { p.equals(it.lookup, true) } } && terms.all { term ->
                 when {
                     term.length == 4 && term[0] == 'v' && term.drop(1).all(Char::isDigit) -> term.equals(v.ref, true)
                     term.startsWith("*") && '_' in term ->

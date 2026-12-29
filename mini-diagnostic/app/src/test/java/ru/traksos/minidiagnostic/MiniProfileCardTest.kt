@@ -82,4 +82,26 @@ class MiniProfileCardTest {
         assertTrue(find("V443").single().card.identification.contains("V442"))
         assertEquals(442, find("V442").single().number)
     }
+
+    @Test fun saeReferenceIsBoundToOneMidAndNeverAnAdapterFrame() {
+        val withMid = rows.filter { it.card.parameters.isNotEmpty() }
+        assertEquals(290, withMid.size)
+        assertEquals(155, withMid.count { it.state == "mid" })
+        assertEquals(81, withMid.flatMap { it.card.parameters }.map { it.lookup }.distinct().size)
+        for (r in rows) {
+            val p = r.card.parameters
+            if (r.connection.mid == null) assertTrue(p.isEmpty()) else {
+                assertEquals(listOf(243, 234, 194), p.map { it.parameter })
+                assertEquals(listOf("80 F3 ", "80 EA ", "80 C2 ").map { it + r.key }, p.map { it.lookup })
+                assertTrue(p.all { it.mid == r.connection.mid })
+                assertTrue(p.all { MiniProfileIndex.event(r.make, it.lookup) == null })
+            }
+        }
+        assertEquals(find("MID136"), find("80 F3 88"))
+        assertEquals(find("Вольво MID150"), find("Вольво 80-EA-96"))
+        assertEquals(find("Рено MID233"), find("Рено 0x80C2E9"))
+        assertTrue(find("80 C2 AB").isEmpty())
+        assertTrue(find("MID128 80 C2 88").isEmpty())
+        assertTrue(find("80 F3 88 80 EA 80").isEmpty())
+    }
 }

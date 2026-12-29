@@ -59,6 +59,7 @@ internal fun MiniProfileBrowser(initial: String, close: () -> Unit) {
                                     ProfileField("Как подключаться", card.connection)
                                     ProfileField("CDP+ · только для сравнения", card.command)
                                     ProfileField("Идентификация и ошибки", card.identification)
+                                    if (card.parameters.isNotEmpty()) ProfileField("Поля J1587 для сверки", card.parameterGuide)
                                     ProfileField("Что проверить", card.missing)
                                 }
                             }
