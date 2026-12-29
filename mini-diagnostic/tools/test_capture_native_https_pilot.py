@@ -666,6 +666,55 @@ class NativePilotCatalogEditors(unittest.TestCase):
             adb.assert_called_once_with("shell","input","text","170")
             back.assert_called_once_with()
 
+    def result_tree(self, *, heading=pilot.DTC_SCREEN, label=None, port_tag="traksos_mini_dtc_catalog",
+                    scrollable="true", duplicate_port=False, part="[30,160][700,230]"):
+        tree=ET.fromstring(
+            f'<hierarchy><node package="{pilot.PACKAGE}" text="{heading}" bounds="[20,20][800,100]"/>'
+            f'<node package="{pilot.PACKAGE}" resource-id="{port_tag}" class="android.widget.ScrollView" '
+            f'scrollable="{scrollable}" bounds="[10,120][1000,2200]"/></hierarchy>')
+        port=list(tree.iter("node"))[-1]
+        if label:
+            ET.SubElement(port,"node",{"package":pilot.PACKAGE,"class":"android.widget.TextView",
+                                      "text":label,"bounds":part})
+        if duplicate_port:
+            ET.SubElement(tree,"node",dict(port.attrib))
+        return tree
+
+    def test_exact_catalog_result_reveals_only_own_scroll_viewport(self):
+        target="524286:17 · J1939 · TESTPAIR"
+        absent=self.result_tree()
+        found=self.result_tree(label=target)
+        with patch.object(pilot,"hierarchy",side_effect=[(absent,b"old"),(found,b"new")]), \
+             patch.object(pilot.time,"sleep"),patch.object(pilot,"adb") as adb:
+            self.assertEqual(pilot.reveal_catalog_result(target),(found,b"new"))
+            adb.assert_called_once()
+            self.assertEqual(adb.call_args.args[:3],("shell","input","swipe"))
+
+    def test_result_reveal_missing_or_wrong_view_never_succeeds(self):
+        target="524286:17 · J1939 · TESTPAIR"
+        for tree,taps in ((self.result_tree(),2),
+                          (self.result_tree(label=target,heading=pilot.READER),0),
+                          (self.result_tree(label=target,port_tag="foreign"),0),
+                          (self.result_tree(label=target,duplicate_port=True),0),
+                          (self.result_tree(label=target,part="[30,2180][700,2200]"),2),
+                          (self.result_tree(label="local fallback",scrollable="false"),0)):
+            with self.subTest(taps=taps),patch.object(pilot,"hierarchy",return_value=(tree,b"")), \
+                 patch.object(pilot.time,"sleep"),patch.object(pilot,"adb") as adb:
+                with self.assertRaisesRegex(RuntimeError,"Exact synthetic catalog result not fully visible"):
+                    pilot.reveal_catalog_result(target,attempts=3)
+                self.assertEqual(adb.call_count,taps)
+                self.assertTrue(all(c.args[:3]==("shell","input","swipe") for c in adb.call_args_list))
+
+    def test_result_reveal_rejects_forbidden_label_before_scrolling(self):
+        target="524286:17 · J1939 · TESTPAIR"
+        forbidden="524286:17 · OEM · TESTOEM"
+        tree=self.result_tree(label=forbidden)
+        with patch.object(pilot,"hierarchy",return_value=(tree,b"")), \
+             patch.object(pilot,"adb") as adb:
+            with self.assertRaisesRegex(RuntimeError,"Forbidden synthetic catalog result"):
+                pilot.reveal_catalog_result(target,forbidden=(forbidden,))
+            adb.assert_not_called()
+
     def test_only_digits_can_reach_device_from_test_input(self):
         with patch.object(pilot,"adb") as adb:
             for bad in ("", "12a", "1234567", "1 7"):

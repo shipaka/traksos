@@ -121,7 +121,11 @@ try {
    await p.getByRole('button',{name:'Колодки',exact:true}).waitFor();
    await fits();
    assert.ok(await p.locator('.parts-types div button').first().evaluate(el=>el.offsetHeight>=48));
-   await p.getByText('Искать без фильтров').click();
+   // The empty-state reset button disappears when its filters are cleared.
+   // Keyboard users should resume at the permanent search field.
+   await p.getByRole('button',{name:'Искать без фильтров',exact:true}).press('Enter');
+   await p.getByRole('region',{name:'Разделы каталога'}).waitFor();
+   await p.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='Поиск запчастей по названию или артикулу');
    await findPart();
    await add.waitFor();
    const stock=p.getByRole('button',{name:'В наличии',exact:true});

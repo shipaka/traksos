@@ -806,6 +806,48 @@ def open_catalog_dtc():
         tap(label)
     wait_for(DTC_SCREEN)
 
+def reveal_catalog_result(label, *, forbidden=(), attempts=12):
+    """Reveal only an already requested synthetic result in its own viewport."""
+    for attempt in range(attempts):
+        try:
+            tree,raw=hierarchy()
+        except (subprocess.SubprocessError,ET.ParseError):
+            time.sleep(.5)
+            continue
+        headings=[n for n in tree.iter("node") if n.get("package")==PACKAGE and
+                  n.get("text")==DTC_SCREEN and point(n)]
+        ports=[n for n in tree.iter("node") if n.get("package")==PACKAGE and
+               n.get("resource-id")=="traksos_mini_dtc_catalog" and
+               n.get("class")=="android.widget.ScrollView" and bounds(n)]
+        if len(headings)!=1 or len(ports)!=1:
+            time.sleep(.5)
+            continue
+        port=ports[0]
+        left,top,right,bottom=bounds(port)
+        nodes=[n for n in port.iter("node") if n.get("package")==PACKAGE and point(n)]
+        if any(value in n.get("text","") or value in n.get("content-desc","")
+               for value in forbidden for n in nodes):
+            raise RuntimeError("Forbidden synthetic catalog result appeared")
+        matches=[n for n in nodes if n.get("text")==label]
+        if len(matches)==1:
+            x1,y1,x2,y2=bounds(matches[0])
+            if left<=x1<x2<=right and top+8<=y1<y2<=bottom-8:
+                return tree,raw
+        # The catalog form precedes its results. Do not tap or repeat the
+        # submitted request; only scroll the exact owned viewport. A small
+        # correction preserves more of the form when a result enters view.
+        if port.get("scrollable")=="true" and len(matches)<=1 and attempt+1<attempts:
+            span=bottom-top
+            x=left+max(8,(right-left)//32)
+            middle=top+span//2
+            step=span//5
+            reverse=bool(matches and bounds(matches[0])[1]<top+8)
+            start,stop=(middle-step//2,middle+step//2) if reverse else (middle+step//2,middle-step//2)
+            adb("shell","input","swipe",str(x),str(start),str(x),str(stop),"580")
+        time.sleep(.5)
+    raise RuntimeError("Exact synthetic catalog result not fully visible: "+label)
+
+
 def catalog_master(evidence, door_title):
     open_catalog_tree()
     for label in ("Грузовики","Scania","R420","Трансмиссия","GMS · управление КПП","Контроллеры","Коды ошибок"):
@@ -839,8 +881,11 @@ def catalog_master(evidence, door_title):
     catalog_digits("traksos_mini_dtc_query","524286")
     catalog_digits("traksos_mini_dtc_fmi","17")
     tap(CATALOG_SUBMIT)
-    save(evidence,"catalog-dtc-exact-pair",DTC_SCREEN,"524286:17 · J1939 · TESTPAIR",
-         forbidden=("524286:17 · OEM · TESTOEM","Иллюстрация из ТехБазы"))
+    exact_pair="524286:17 · J1939 · TESTPAIR"
+    forbidden_pair=("524286:17 · OEM · TESTOEM","Иллюстрация из ТехБазы")
+    save(evidence,"catalog-dtc-exact-pair",DTC_SCREEN,exact_pair,
+         forbidden=forbidden_pair,
+         reveal_contract=lambda:reveal_catalog_result(exact_pair,forbidden=forbidden_pair))
     tap("SPN/FMI")
     save(evidence,"catalog-dtc-reselected",DTC_SCREEN,"524286","17","524286:17 · J1939 · TESTPAIR")
     tap("Точный код")
