@@ -545,6 +545,7 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
   const results=useRef<HTMLDivElement>(null);
   const [groupId,setGroupId]=useState('');
   const [sectionTerm,setSectionTerm]=useState('');
+  const sectionSearchField=useRef<HTMLInputElement>(null);
   const [cat, setCat] = useState(lab?'traksos':'all');
   const [galleryProduct,setGalleryProduct]=useState<string|null>(null);
   const [technical,setTechnical]=useState(emptyTechnical);
@@ -647,6 +648,9 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
         key!=='traksos'&&key!==cat&&matchSection(key,title,query)).slice(0,4)
     : [];
   const filtered=technicalActive||inStock||(!lab&&cat!=='all');
+  const retainedFilters=[inStock?'В наличии':'',technical.voltage?'Напряжение: '+technical.voltage+' В':'',
+    technical.contactCount?'Контактов: '+technical.contactCount:'',technical.connection?'Подключение: '+technicalConnections[technical.connection]:'',
+    technical.side?'Сторона: '+technicalSides[technical.side]:''].filter(Boolean);
   const sections=groups.filter(g=>!groupId||sectionTerm||g.id===groupId).map(g=>({
     ...g,categories:g.categories.filter(k=>matchSection(k,d.categories[k]??k,sectionTerm))
   })).filter(g=>g.categories.length);
@@ -733,8 +737,15 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
       </section>}
       {panel==='catalog'&&<section className="parts-browser" aria-label="Каталог запчастей">
         <button type="button" className="parts-back" onClick={()=>{returnToGroups();topOfCatalog();}}>← Каталог запчастей</button>
-        <input aria-label="Найти раздел" className="field" placeholder="Найти раздел или деталь" type="search"
+        <input ref={sectionSearchField} aria-label="Найти раздел" className="field" placeholder="Найти раздел или деталь" type="search"
           value={sectionTerm} onChange={e=>setSectionTerm(e.target.value)}/>
+        {retainedFilters.length>0&&<section className="card stack" aria-label="Сохранённые фильтры">
+          <span className="note" role="status">При выборе раздела действуют фильтры: {retainedFilters.join(' · ')}</span>
+          <button type="button" className="btn ghost small" onClick={e=>{
+            setTechnical(emptyTechnical());setInStock(false);setPage(0);
+            if(e.detail===0)sectionSearchField.current?.focus({preventScroll:true});
+          }}>Снять фильтры</button>
+        </section>}
         {!sections.length&&<button className="btn small" onClick={()=>{selectCategory('all');chooseJargon(sectionTerm);}}>Искать среди товаров</button>}
         {sections.map(group=><div key={group.id}>
           <h2>{group.title}</h2>
