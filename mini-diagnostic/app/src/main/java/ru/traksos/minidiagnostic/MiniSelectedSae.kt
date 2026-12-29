@@ -62,6 +62,7 @@ internal object MiniSelectedSae {
         if(variant!=null)return Offer(listOf(CdpJ1939Route.CAN_6_14_250),
             variant.note+if(!requiresDocumentConfirmation(v))"" else " Пилот: не считать J1939 внутренней шины или EOBD формы подтверждением DM1/DM2. Сверьте точный двигатель, год и диагностическое назначение сети.",
             if(variant.make=="MAN")variant.event else "EOBD_VARIANT")
+        MiniProtocolSearch.mackFour(v)?.let{return it}
         val documented=MiniDocumentedRoute.offer(v)
         if(documented!=null)return Offer(listOf(documented.line),documented.variant+" · Только подтверждённый OBD13, прямой кабель CDP+.","DOCUMENTED_OFFER")
         val bound=MiniReadModels.routes(v)

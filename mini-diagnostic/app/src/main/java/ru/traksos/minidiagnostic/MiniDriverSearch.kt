@@ -48,13 +48,7 @@ internal class MiniDriverSearch {
         notice=note
     }
     private fun merge(blocks:List<MiniScanBlock>){
-        val byKey=rows.associateByTo(linkedMapOf()){it.id}
-        for(block in blocks){
-            val old=byKey[block.id]
-            if(old==null || old.codes.isEmpty() || block.complete || block.codes.isNotEmpty())
-                byKey[block.id]=block
-        }
-        rows=byKey.values.toList()
+        rows=MiniProtocolSearch.merge(rows,blocks)
     }
     /** Each step uses the existing fenced SPP reader and a separate journal.
      * Only the final callback after socket and journal closure may advance.

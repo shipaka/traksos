@@ -110,8 +110,40 @@ object TruckSpnExtension {
         it.spn in existingIds || TruckStandardReference.hasBaseSpn(it.spn)
     }
     private val priorIds = priorEntries.map { it.spn }.toSet()
-    val entries = priorEntries + TruckOemSpnReference.entries.filterNot {
+    private val catalog = priorEntries + TruckOemSpnReference.entries.filterNot {
         it.spn in priorIds || TruckStandardReference.hasBaseSpn(it.spn)
+    }
+    private val additional=mapOf(
+        233 to "Номер тягача в парке",
+        237 to "Идентификационный номер автомобиля",
+        244 to "Пробег за поездку",
+        586 to "Марка изготовителя",
+        587 to "Модель",
+        588 to "Серийный номер двигателя",
+        965 to "Число полей идентификации ПО",
+        1634 to "Контрольное число калибровки",
+        1635 to "Идентификатор калибровки",
+        1856 to "Выключатель ремня безопасности",
+        2795 to "Положение привода изменяемой геометрии турбины 1",
+        2796 to "Включение полного привода 4×4",
+        2874 to "Переключатель ближнего и дальнего света",
+        2876 to "Переключатель указателей поворота",
+        3301 to "Длительность работы двигателя",
+        3700 to "Статус активной регенерации сажевого фильтра",
+        5079 to "Команда красного индикатора остановки двигателя",
+        5919 to "Напряжение высоковольтной батареи",
+        5920 to "Ток высоковольтной батареи",
+        7315 to "Состояние зажигания",
+        7426 to "Время до ограничения крутящего момента первой ступени"
+    )
+    private val known=catalog.map{it.spn}.toSet()
+    val entries=catalog+additional.filterKeys{it !in known && !TruckStandardReference.hasBaseSpn(it)}.map{(n,label)->
+        TruckSpnReference(n,label,when(n){
+            2795,3301,5079 -> TruckSystem.ENGINE
+            3700,7426 -> TruckSystem.AFTERTREATMENT
+            else -> TruckSystem.UNKNOWN
+        },"https://pui-gps.atlassian.net/wiki/spaces/KB/pages/10184196100/Vehicle%2BData%2BParameters%2Bfor%2BJ1587%2BJ1939%2Band%2BJ1979",
+        "PUI · J1939 · название поля, не причина отказа. Сверьте применимость к автомобилю.")
     }
     private val bySpn = entries.associateBy { it.spn }
     init { require(bySpn.size==entries.size) }

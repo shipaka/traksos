@@ -26,6 +26,10 @@ internal object MiniEngineNetwork {
         // https://av-grad.ru/catalog/4x2-42/maz-5340v2-427-000
         // https://orelmaz.ru/images/img_user/1/5550-rukovodstvo-po-ekspluatatcii.pdf#page=7
         // https://mig-kama.ru/up/maz/19_6501b9.pdf#page=2
+        // https://yug.maz-rus.com/catalog/products/maz-4371-1/
+        // https://www.maz.ru/catalog/cargo/bortovye-gruzoviki/bortoviki-4x2/maz-4381c0/bortovoy-maz-4381c0/
+        add(Variant("МАЗ","4371",2015..2026,"ЯМЗ-53445.10, исключая Weichai"))
+        add(Variant("МАЗ","4381С0",2017..2026,"ЯМЗ-53423 с EGR"))
         for((m,e) in mapOf("5340В2" to "ЯМЗ-5363","5340В3" to "ЯМЗ-5361","5340В5" to "ЯМЗ-536",
                 "5440В3" to "ЯМЗ-53611","5440В5" to "ЯМЗ-53601","6312В3" to "ЯМЗ-53611",
                 "6312В5" to "ЯМЗ-53601","5550" to "5550В3-420-012, ЯМЗ-5361.10",

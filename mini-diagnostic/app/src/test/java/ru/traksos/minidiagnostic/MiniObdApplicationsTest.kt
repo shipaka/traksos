@@ -24,7 +24,13 @@ class MiniObdApplicationsTest {
             assertTrue(plan.current())
             assertEquals(v.label,listOf(MiniDriverStep.Engine(a.profile)),plan.steps(false))
             assertTrue(v.label,a.equipment in plan.requirement)
-            assertTrue(plan.extra.isEmpty())
+            val paired=a.profile==MiniObdVehicle.MACK_V4 ||
+                (a.profile==MiniObdVehicle.VOLVO_V5 && (a.model in setOf("VN","VHD","VAH") ||
+                    (a.model=="VNL" && a.year>=2022)))
+            if(paired)assertEquals(listOf(MiniDriverStep.Network(CdpJ1939Route.CAN_3_11_250,
+                requireNotNull(MiniSelectedSae.offer(v)).scope)),plan.extra)
+            else assertTrue(plan.extra.isEmpty())
+            assertEquals(paired,MiniProtocolSearch.paired(plan))
         }
         val obd=index.mapValues { (_,groups)->groups.count{group->
             group.plans.values.flatten().any{p->p.steps(true).any{it is MiniDriverStep.Engine}}
