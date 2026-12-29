@@ -76,7 +76,8 @@ internal data class DriverFamily(val group:MiniVehicleSeries,val plans:Map<Int,L
 internal fun driverFamilies(make:TruckCandidate):List<DriverFamily> =
     MiniVehicleSeriesCatalog.groups(make.maker,make.families).mapNotNull{group->
         val candidates=group.exactModels.filter{model->
-            MiniChassisLinks.lookup(make.maker,model) != null ||
+            MiniCumminsApplications.hasModel(make.maker,model) ||
+                MiniChassisLinks.lookup(make.maker,model) != null ||
                 MiniObdApplications.hasModel(make.maker,model) ||
                 miniCatalogModelAvailable(MiniReadBranch.OEM,make.maker,model) ||
                 miniCatalogModelAvailable(MiniReadBranch.NETWORK,make.maker,model) ||
@@ -86,7 +87,7 @@ internal fun driverFamilies(make:TruckCandidate):List<DriverFamily> =
         }
         if(candidates.isEmpty())return@mapNotNull null
         val chosen=group.copy(exactModels=candidates)
-        val years=candidates.flatMap{MiniChassisLinks.years(make.maker,it)}
+        val years=candidates.flatMap{MiniCumminsApplications.years(make.maker,it)}
             .distinct().sortedDescending()
         val plans=years.associateWith{MiniDriverPlan.candidates(make,chosen,it)}.filterValues{it.isNotEmpty()}
         if(plans.isEmpty())null else DriverFamily(chosen,plans)
@@ -95,8 +96,8 @@ internal fun driverFamilies(make:TruckCandidate):List<DriverFamily> =
 /** Filter by executable plans off the UI thread, not just by catalogue presence. */
 internal val miniDriverIndex by lazy {
     MiniTruckPicker.candidates.mapNotNull{original->
-        val item=MiniChassisLinks.expand(MiniObdApplications.driverChoice(original))
-        if(MiniChassisLinks.profiles.any { it.make == item.maker } || MiniObdApplications.hasMake(item.maker) || item.maker in setOf("Mack","Volvo","Mercedes-Benz","FAW") ||
+        val item=MiniCumminsApplications.expand(MiniChassisLinks.expand(MiniObdApplications.driverChoice(original)))
+        if(item.maker=="КамАЗ" || MiniChassisLinks.profiles.any { it.make == item.maker } || MiniObdApplications.hasMake(item.maker) || item.maker in setOf("Mack","Volvo","Mercedes-Benz","FAW") ||
             miniCatalogMakeAvailable(MiniReadBranch.OEM,item) || miniCatalogMakeAvailable(MiniReadBranch.NETWORK,item))
             driverFamilies(item).takeIf{it.isNotEmpty()}?.let{item to it}
         else null

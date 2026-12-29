@@ -18,7 +18,7 @@ internal object MiniEngineNetwork {
         // https://sillan.kz/upload/iblock/27b/ay6cbfhcnwt0e4t12v906vazfzkg30h8.pdf#page=11
         // https://commotor.ru/catalog/dvigatel-6isbe-185-360-l-s
         for(m in listOf("4308","43253","43255","65115","65116","65117"))
-            add(Variant("КамАЗ",m,2008..2026,"Cummins 6ISBe, ЭБУ CM2150C, Евро-3/4",true))
+            add(Variant("КамАЗ",m,2008..2026,"Cummins 6ISBe, ЭБУ CM2150C, Евро-3. Для CM2150E выберите отдельное исполнение Евро-4",true))
         // https://www.vk-sto.by/DOC/MAZ/instr_diag_yamz5340-536.pdf#page=9
         // https://abespb.ru/upload/iblock/f31/pqjuo4eqo3ivjcjem3k8skrdktdqeruu.pdf#page=6
         // https://uzst.ru/tech/avtomobili-maz/shassi-maz/shassi-maz-5340b3

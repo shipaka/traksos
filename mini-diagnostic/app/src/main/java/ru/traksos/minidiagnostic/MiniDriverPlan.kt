@@ -63,6 +63,14 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
                 " Нужен совместимый адаптер ISO 7638 для ISO 11992.","")
         fun forTruck(selection:MiniSelectedRead):MiniDriverPlan? {
             if(selection.system!=null)return null
+            if (MiniCumminsApplications.reserved(selection.model)) {
+                val fit = MiniCumminsApplications.find(selection) ?: return null
+                val offer = fit.offer()
+                if (selection.addressedProfiles().isNotEmpty() ||
+                    MiniAutoRead.networkPlan(selection,offer.routes,null) !is MiniAutoRead.Network) return null
+                val step = MiniDriverStep.Network(offer.routes.single(),offer.scope)
+                return MiniDriverPlan(selection,listOf(step),emptyList(),fit.note,"")
+            }
             // Only exact driver entries can select the documented harness.
             if (MiniChassisLinks.lookup(selection.make,selection.model) != null) {
                 val p = MiniChassisLinks.find(selection) ?: return null
@@ -143,7 +151,7 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
 
         fun candidates(make:TruckCandidate,series:MiniVehicleSeries,year:Int):List<MiniDriverPlan>{
             val exact=series.exactModels.filter{it in make.families}.mapNotNull{m->
-                if(year !in MiniChassisLinks.years(make.maker,m))null
+                if(year !in MiniCumminsApplications.years(make.maker,m))null
                 else MiniSelectedRead.truck(VehicleKind.TRUCK,make,m,year,null)?.let{forTruck(it)}
             }
             // Do not infer a new model from horsepower. For a common route prefer
