@@ -53,6 +53,15 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
     private var lease: MiniSppTransportFence.Lease? = null
     private val fence = MiniSppTransportFence.process
     private var retained = false
+    private var inbox:MiniSppInbox?=null
+    private var borrowed:MiniSppBorrow?=null
+    fun borrow(generation:Long):MiniSppBorrow? {
+        val socket=active ?: return null
+        val parent=journalSession ?: return null
+        if(!retained || !socket.isConnected || lease==null)return null
+        val input=inbox?.begin() ?: return null
+        return MiniSppBorrow(generation,socket,parent,input)
+    }
     private var journalSession: AutocomLocalJournal.Session? = null
     private var pendingOemRows: MiniOemRowDelivery? = null
     private var pendingOemReceiver: ((MiniScanBlock,String)->Unit)? = null
@@ -74,11 +83,17 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         val observations=pendingOemRows?.close(preservePending).orEmpty()
         pendingOemRows=null
         pendingOemReceiver=null
+        inbox?.stop()
+        inbox=null
+        // An interrupted operation cannot return an uncertain stream to another user.
+        val loan=borrowed
+        borrowed=null
+        val aborted=loan?.let{MiniSppSessionOwner.abort(appContext,it)}
         val oldLease = lease
         val socket = active
         lease = null
         active = null
-        val closed = if(oldLease!=null) fence.release(oldLease) { socket?.close(); Unit } else socket==null && !fence.closeUnconfirmed()
+        val closed = if(aborted!=null)aborted.socketClosed else if(oldLease!=null) fence.release(oldLease) { socket?.close(); Unit } else socket==null && !fence.closeUnconfirmed()
         val session = journalSession
         journalSession = null
         val outcome = terminal ?: MiniSppJournalOutcome.stop(retained,reason)
@@ -88,9 +103,9 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         // The socket/lease and journal are finalized before any UI callback.
         // Callers preserving observations still own the old screen at this point.
         if(receiver!=null)MiniOemRowDelivery.deliver(observations,receiver)
-        return close.copy(journalSaved=saved)
+        return close.copy(journalSaved=saved && aborted?.journalSaved!=false)
     }
-    fun start(device: BluetoothDevice, listen: Boolean = false, metadata: Boolean = false, identityOnly: Boolean = false, j1939Bench: Boolean = false, j1939Pilot: Boolean = false, pilotRoutes: Set<CdpJ1939Route> = setOf(CdpJ1939Route.CAN_6_14_250), includeStored: Boolean = false, includeParameters: Boolean = false, seriesRead: CdpJ1939ParameterRead? = null, extra: ExtraSnapshot? = null, groupOnly: Boolean = false, mp3: Mp3Operation? = null, scania:Boolean=false, trailerRead:Boolean=false, wabco:Boolean=false, scaniaTarget:String?=null, btBench:CdpBtBenchProfile?=null, obd:MiniObdVehicle?=null, tk4Plan:MiniDriverPlan?=null, selectionEvents: List<String> = emptyList(), vehicleSelection:String="", unsent:(String)->Unit={}, onOpened: () -> Unit = {}, onLinkLost: (MiniBenchResult) -> Unit = {}, progress: (String) -> Unit = {}, onNetworkRows:(List<MiniScanBlock>,String)->Unit={_,_->}, onOemRow:(MiniScanBlock,String)->Unit={_,_->}, onSnapshot: (J1939SnapshotPreview) -> Unit = {}, onLiveBatch:(J1939LiveBatch)->Unit={}, result: (MiniBenchResult) -> Unit) {
+    fun start(device: BluetoothDevice, listen: Boolean = false, metadata: Boolean = false, identityOnly: Boolean = false, j1939Bench: Boolean = false, j1939Pilot: Boolean = false, pilotRoutes: Set<CdpJ1939Route> = setOf(CdpJ1939Route.CAN_6_14_250), includeStored: Boolean = false, includeParameters: Boolean = false, seriesRead: CdpJ1939ParameterRead? = null, extra: ExtraSnapshot? = null, groupOnly: Boolean = false, mp3: Mp3Operation? = null, scania:Boolean=false, trailerRead:Boolean=false, wabco:Boolean=false, scaniaTarget:String?=null, btBench:CdpBtBenchProfile?=null, obd:MiniObdVehicle?=null, tk4Plan:MiniDriverPlan?=null, heldId:Long?=null, selectionEvents: List<String> = emptyList(), vehicleSelection:String="", unsent:(String)->Unit={}, onOpened: () -> Unit = {}, onLinkLost: (MiniBenchResult) -> Unit = {}, progress: (String) -> Unit = {}, onNetworkRows:(List<MiniScanBlock>,String)->Unit={_,_->}, onOemRow:(MiniScanBlock,String)->Unit={_,_->}, onSnapshot: (J1939SnapshotPreview) -> Unit = {}, onLiveBatch:(J1939LiveBatch)->Unit={}, result: (MiniBenchResult) -> Unit) {
         val genericRead=MiniGenericJ1939.journalEvent in selectionEvents
         require(!genericRead || (j1939Pilot && vehicleSelection.startsWith(MiniGenericJ1939.journalLabel)
             && MiniGenericJ1939.canStart(pilotRoutes,seriesRead!=null || extra!=null,null)
@@ -110,6 +125,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         require(!j1939Pilot || pilotRoutes.isNotEmpty())
         require(!(includeStored || includeParameters) || j1939Pilot)
         require(seriesRead == null || (includeParameters && pilotRoutes.size == 1))
+        require(heldId==null || fieldRead || tk4 || obd!=null || j1939Pilot)
         val previous = stop("REPLACED")
         if(!previous.safeToContinue) {
             unsent("PREVIOUS_SESSION_UNSAFE")
@@ -118,8 +134,16 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                 journalIssue=!previous.journalSaved,transportIssue=!previous.socketClosed))
             return
         }
-        lease = fence.acquire()
-        if(lease==null) {
+        val loan=heldId?.let { MiniSppSessionOwner.borrow(it,device) }
+        if(heldId!=null && loan==null){
+            unsent("ADAPTER_BUSY")
+            result(MiniBenchResult(MiniBenchOutcome.FAILED,
+                "Соединение занято или изменилось. Проверьте адаптер. Команды не отправлены.",transportIssue=true))
+            return
+        }
+        borrowed=loan
+        if(loan==null)lease = fence.acquire()
+        if(loan==null && lease==null) {
             unsent("ADAPTER_BUSY")
             result(MiniBenchResult(MiniBenchOutcome.FAILED,
                 fence.unavailableMessage()+"\nНовые команды не отправлялись.",transportIssue=true))
@@ -128,7 +152,9 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         val holdLink = !tk4 && obd==null && btBench==null && !trailerRead && !scania && mp3==null && !listen && !metadata && !identityOnly && !j1939Bench && !j1939Pilot
         val token = epoch
         val session = try {
-            journal.begin(when { obd!=null -> "obdCan"; fieldRead || tk4 -> "fieldRead"; btBench!=null -> "btBench"; wabco -> "wabcoTebs"; trailerRead -> "knorrTebs"; scania -> "scaniaS6"; mp3!=null -> "mp3snapshot"; j1939Pilot -> "j1939pilot"; j1939Bench -> "j1939bench"; identityOnly -> "identity"; metadata -> "metadata"; listen -> "passive"; else -> "link" }, System.currentTimeMillis(), { SystemClock.elapsedRealtime() })
+            val mode=when { obd!=null -> "obdCan"; fieldRead || tk4 -> "fieldRead"; btBench!=null -> "btBench"; wabco -> "wabcoTebs"; trailerRead -> "knorrTebs"; scania -> "scaniaS6"; mp3!=null -> "mp3snapshot"; j1939Pilot -> "j1939pilot"; j1939Bench -> "j1939bench"; identityOnly -> "identity"; metadata -> "metadata"; listen -> "passive"; else -> "link" }
+            if(loan==null)journal.begin(mode,System.currentTimeMillis()){SystemClock.elapsedRealtime()}
+            else journal.beginHeld(loan.parent,mode,System.currentTimeMillis()){SystemClock.elapsedRealtime()}
         } catch (_: Exception) {
             stop("FAILED")
             result(MiniBenchResult(MiniBenchOutcome.FAILED,"Не удалось начать локальный журнал. Проверьте свободное место и лимит журнала (1000 сеансов или 64 МиБ). Экспортируйте записи и при необходимости очистите журнал. Команды не отправлялись.",journalIssue=true)); return
@@ -169,22 +195,34 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         }
         var latestProgress = ""
         fun report(message: String) { handler.post { if (token == epoch) { latestProgress = message; progress(message) } } }
-        report("Открываем Bluetooth SPP…")
-        val socket = try {
+        report(if(loan==null)"Открываем Bluetooth SPP…" else "Используем подключённый адаптер.")
+        val socket = loan?.socket ?: try {
             device.createRfcommSocketToServiceRecord(UUID.fromString("00001101-0000-1000-8000-00805F9B34FB"))
         } catch (_: Exception) {
             fail("Не удалось открыть RFCOMM"); return
         }
-        active = socket
-        fun finish(message: MiniBenchResult) {
+        if(loan==null)active = socket
+        val reader=if(holdLink)MiniSppInbox().also{inbox=it} else null
+        fun finish(message: MiniBenchResult, completed:Boolean=false) {
             if (token != epoch) return
-            // Stop the socket before finalizing this session; stale workers cannot write to a closed journal.
+            // A timeout or transport exception never returns the socket to idle.
             val tail=if(mp3 is Mp3Operation.Faults) AddressedFaultRead.journalDetail(message.message)
                 else message.message.takeLast(300)
             val roleEvent=if(j1939Pilot)message.blocks.networkInterestResult(selectionEvents) else null
             val roleSaved=roleEvent==null || runCatching{session.event(roleEvent)}.isSuccess
+            val kept=loan!=null && completed && roleSaved && !message.transportIssue &&
+                MiniSppSessionOwner.held(device)==loan.generation && socket.isConnected &&
+                loan.input.finish(true) && runCatching{session.event("SPP_RETAINED")}.isSuccess
+            if(kept)borrowed=null
             val close=stop(terminal=message.outcome.name,detail=tail,preservePending=true)
-            val finalized = if(close.socketClosed) message.copy(message=message.message+"\nBluetooth-сокет закрыт.") else message
+            val note=when{
+                kept -> "\nСвязь с адаптером сохранена."
+                loan!=null -> "\nОпрос остановлен. Удержание связи не подтверждено."
+                close.socketClosed -> "\nBluetooth-сокет закрыт."
+                else -> ""
+            }
+            val finalized=message.copy(message=message.message+note,
+                transportIssue=message.transportIssue || (loan!=null && !kept))
             result(finalized.transportFinalized(close.socketClosed).journalFinalized(close.journalSaved && roleSaved,
                 "Журнал сохранён локально.","Ошибка завершения журнала: запись может быть неполной."))
         }
@@ -194,20 +232,26 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         }
         handler.postDelayed(timeout, 15000L)
         Thread {
+            var completed=false
             val message = try {
                 // Android discovery is system-wide and competes with RFCOMM.
                 // SCAN may be denied independently of CONNECT on Android 12+.
                 if (token != epoch) return@Thread
-                val canCancelDiscovery = Build.VERSION.SDK_INT < 31 ||
-                    appContext.checkSelfPermission(Manifest.permission.BLUETOOTH_SCAN) == PackageManager.PERMISSION_GRANTED
-                if (canCancelDiscovery) {
-                    val cancelled = runCatching { adapter?.cancelDiscovery() == true }.getOrDefault(false)
-                    session.event(if (cancelled) "DISCOVERY_CANCELLED" else "DISCOVERY_CANCEL_UNCONFIRMED")
-                } else {
-                    session.event("DISCOVERY_CANCEL_PERMISSION_MISSING")
+                if(loan==null){
+                    val canCancelDiscovery = Build.VERSION.SDK_INT < 31 ||
+                        appContext.checkSelfPermission(Manifest.permission.BLUETOOTH_SCAN) == PackageManager.PERMISSION_GRANTED
+                    if (canCancelDiscovery) {
+                        val cancelled = runCatching { adapter?.cancelDiscovery() == true }.getOrDefault(false)
+                        session.event(if (cancelled) "DISCOVERY_CANCELLED" else "DISCOVERY_CANCEL_UNCONFIRMED")
+                    } else {
+                        session.event("DISCOVERY_CANCEL_PERMISSION_MISSING")
+                    }
+                    if (token != epoch) return@Thread
+                    socket.connect()
+                }else{
+                    check(loan.input.current())
+                    session.event("SPP_REUSED")
                 }
-                if (token != epoch) return@Thread
-                socket.connect()
                 if (token != epoch) return@Thread
                 if (!socket.isConnected) {
                     handler.post { finish(MiniBenchResult(MiniBenchOutcome.FAILED,"RFCOMM не подтвердил открытый сокет. Команды не отправлялись.")) }
@@ -228,12 +272,13 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                     // IO failure; silence is normal. No writes or automatic ECU commands.
                     val detail = try {
                         val input = socket.inputStream
-                        val buffer = ByteArray(256)
+                        val pump=checkNotNull(reader)
+                        val buffer = ByteArray(4096)
                         var captured = 0
                         while (token == epoch) {
                             val n = input.read(buffer)
                             if (n < 0) break
-                            if (n > 0 && captured < 4096) {
+                            if (n > 0 && !pump.receive(buffer,n) && captured < 4096) {
                                 val take = minOf(n,4096-captured)
                                 session.bytes("RX",buffer.copyOf(take))
                                 captured += take
@@ -244,6 +289,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                     } catch (e: Exception) {
                         "Bluetooth SPP: обрыв чтения (" + e.javaClass.simpleName + ")."
                     }
+                    reader?.stop()
                     handler.post {
                         if (token == epoch) {
                             val close = stop("LINK_LOST",detail)
@@ -263,7 +309,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                 }
                 session.event("SPP_CONNECTED")
                 report("Bluetooth SPP подключён.")
-                if (trailerRead || scania || mp3!=null || j1939Bench || j1939Pilot || btBench!=null || obd!=null || tk4) j1939BenchReceive(socket, { token == epoch }, session, j1939Pilot, pilotRoutes, genericRead, includeStored, includeParameters, seriesRead, mp3, extra, groupOnly, scania, trailerRead, wabco, "KNORR_IDENTIFY_ONLY" in selectionEvents, scaniaTarget, btBench, obd, tk4Plan, fieldRead, CdpFieldRead.pairEvent in selectionEvents, ::report,
+                val received=if (trailerRead || scania || mp3!=null || j1939Bench || j1939Pilot || btBench!=null || obd!=null || tk4) j1939BenchReceive(socket, loan?.input, { token == epoch && loan?.input?.current()!=false }, session, j1939Pilot, pilotRoutes, genericRead, includeStored, includeParameters, seriesRead, mp3, extra, groupOnly, scania, trailerRead, wabco, "KNORR_IDENTIFY_ONLY" in selectionEvents, scaniaTarget, btBench, obd, tk4Plan, fieldRead, CdpFieldRead.pairEvent in selectionEvents, ::report,
                     {block,note->
                         if(oemRows.offer(block,note))handler.post {
                             if(token==epoch)MiniOemRowDelivery.deliver(oemRows.drain(),onOemRow)
@@ -276,12 +322,14 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                 else if (metadata || identityOnly) metadataReceive(socket, { token == epoch }, identityOnly, session, ::report)
                 else if (!listen) MiniBenchResult(MiniBenchOutcome.FAILED,"SPP не удалось удержать открытым.")
                 else MiniBenchResult(MiniBenchOutcome.SPP_PASSIVE,passiveReceive(socket,session))
+                completed=true
+                received
             } catch (_: SecurityException) {
                 MiniBenchResult(MiniBenchOutcome.FAILED,"Разрешение Bluetooth отозвано.")
             } catch (e: Exception) {
                 MiniBenchResult(MiniBenchOutcome.FAILED,(if(obd!=null) "Обмен OBD прерван. Закрытие канала не подтверждено." else if(trailerRead) "Связь с прицепом прервана. Завершение не подтверждено." else if(scania) "Опрос Scania прерван. Закрытие сеанса не подтверждено." else if(mp3!=null) "Опрос MP3 прерван. Завершение не подтверждено." else if (j1939Bench || j1939Pilot) "Ошибка J1939; команда могла быть отправлена. Завершение CAN-сеанса не подтверждено. На неподвижном автомобиле отсоедините адаптер." else if (metadata || identityOnly) "Ошибка SPP; запрос метаданных мог быть отправлен." else "Ошибка соединения или чтения SPP; команды не отправлялись") + " (" + e.javaClass.simpleName + ")")
             }
-            handler.post { finish(message) }
+            handler.post { finish(message,completed) }
         }.start()
     }
 
@@ -342,10 +390,10 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                 "Это данные адаптера, не диагностика ЭБУ.")
     }
 
-    // Separate exclusive socket; bench or explicitly confirmed documented vehicle route.
-    private fun j1939BenchReceive(socket: BluetoothSocket, current: () -> Boolean,
+    // One exclusive operation, on a fresh socket or the retained foreground link.
+    private fun j1939BenchReceive(socket: BluetoothSocket, turn:MiniSppInbox.Turn?, current: () -> Boolean,
         session: AutocomLocalJournal.Session, pilot: Boolean, pilotRoutes: Set<CdpJ1939Route>, genericRead:Boolean, includeStored: Boolean, includeParameters: Boolean, seriesRead: CdpJ1939ParameterRead?, mp3: Mp3Operation?, extra:ExtraSnapshot?, groupOnly:Boolean, scania:Boolean, trailerRead:Boolean, wabco:Boolean, knorrInfo:Boolean, scaniaTarget:String?, btBench:CdpBtBenchProfile?, obd:MiniObdVehicle?, tk4Plan:MiniDriverPlan?, fieldRead:Boolean, paired:Boolean, report: (String) -> Unit, onOemRow:(MiniScanBlock,String)->Unit, onNetworkRows:(List<MiniScanBlock>,String)->Unit, liveBatch:(J1939LiveBatch)->Unit, preview: (J1939SnapshotPreview) -> Unit): MiniBenchResult {
-        val input = socket.inputStream
+        val input = turn ?: socket.inputStream
         val output = socket.outputStream
         session.event(if(tk4Plan!=null) "ISUZU_TK4_READ" else if(obd!=null) "OBD614_READ" else if(fieldRead) "FIELD_CONNECTION_CHECK" else if(btBench!=null) "BT_BENCH_CONNECTION_CHECK" else if(wabco) "WABCO_TEBS_CONNECT" else if(trailerRead) "KNORR_TEBS_READ" else if(scania) "SCANIA_S6_READ" else if(mp3 is Mp3Operation.Faults) "MP3_FAULTS_"+mp3.profile.name
             else if(mp3 is Mp3Operation.Snapshot) "MP3_SNAPSHOT_"+mp3.block.name else if(pilot) "J1939_DM1_ROUTE_SCAN_USER_CONFIRMED" else "J1939_ISOLATED_BENCH")
@@ -358,6 +406,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             override fun send(bytes: ByteArray) {
                 session.bytes("TX_ATTEMPT",bytes)
                 check(current()) { "CANCELLED" }
+                turn?.beforeWrite(bytes.contentEquals("*203\r".toByteArray(Charsets.US_ASCII)))
                 output.write(bytes)
                 output.flush()
                 session.event("TX_OK")
@@ -382,7 +431,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                     for((i,b) in bytes.withIndex()){
                         if(b.toInt()==13){
                             check(i==bytes.lastIndex && line.isNotEmpty())
-                            return line.toString()
+                            return line.toString().also{turn?.response(command,it)}
                         }
                         check(b.toInt() in 32..126 && line.length<4096)
                         line.append(b.toInt().toChar())
@@ -755,6 +804,9 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             }
             if(scan.hasEcuData && !scan.hasCompleteEcuData)
                 lines.add("Получены только неполные данные DM1. Успешное чтение списка не подтверждено.")
+            turn?.networkComplete(scan.entries.isNotEmpty() && scan.entries.all {
+                it.report.reference?.closeConfirmed==true && it.report.transportFailure==null
+            })
             return MiniBenchResult(if(scan.complete && scan.hasCompleteEcuData) MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.FAILED,lines.joinToString("\n"),blocks=scanBlocks)
         }
         val label="Изолированный стенд J1939"
@@ -1251,16 +1303,24 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         if(!genericAdapterReady() || lastVehicleSaving || scan.running || manualPicker || adapterPicker ||
             usbProbeOpen || advanced || tab!=MiniMobileTab.DIAGNOSTICS || step!=MiniMobileStep.VEHICLE ||
             driver.page!=MiniSearchPage.REVIEW || driver.running || driver.selected!=plan || !plan.current())return
-        if((sppOpened || MiniSppSessionOwner.state.value.phase==MiniSppPhase.CONNECTED) && !disconnectLink()){
+        val connected=sppOpened || MiniSppSessionOwner.state.value.phase==MiniSppPhase.CONNECTED
+        val reusable=plan.steps(extra).all{it is MiniDriverStep.Network || it is MiniDriverStep.Field ||
+            it is MiniDriverStep.Engine || it==MiniDriverStep.IsuzuTk4}
+        val heldId=if(connected && reusable)MiniSppSessionOwner.held(device) else null
+        if(connected && reusable && heldId==null){
+            driver.notice="Адаптер изменился. Проверьте подключение. Запросы не отправлены."
+            return
+        }
+        if(connected && !reusable && !disconnectLink()){
             driver.notice="Предыдущее подключение не закрыто. Запросы не отправлены."
             return
         }
         ownerAction("START_DRIVER_SEARCH")
-        lastMode="driver";lastGenericRead=false;busy=true;sppOpened=false
+        lastMode="driver";lastGenericRead=false;busy=true;sppOpened=heldId!=null
         reconnect=MiniReconnectPolicy();benchState=benchState.begin()
         batchPrefix="";lastReport="";lastSelectedLiveSession=null
         val token=benchState.epoch
-        driver.start(plan,extra,probe,device,valid={
+        driver.start(plan,extra,probe,device,heldId=heldId,valid={
             foreground && busy && lastMode=="driver" && selected==device && benchState.epoch==token &&
                 adapterKind==MiniAdapterKind.AUTOCOM && selectedAdapterReady() &&
                 currentHealth()==MiniBluetoothHealth.READY && !journalExporting &&
@@ -1268,6 +1328,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         },update={status=it},done={reply->
             if(benchState.epoch==token){
                 benchState=benchState.complete(token,MiniAdapterKind.AUTOCOM,reply)
+                sppOpened=MiniSppSessionOwner.held(device)!=null
                 busy=false;status=driver.notice;journalRevision++
                 lastReport=plan.title+"\n"+driver.notice+"\n"+driver.reports.joinToString("\n"){it.second}
             }
@@ -1391,11 +1452,23 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }
         val ownerPhase=MiniSppSessionOwner.state.value.phase
         if(ownerPhase==MiniSppPhase.CONNECTING){blocked("Дождитесь переподключения Bluetooth или отмените его.");return}
-        if(ownerPhase==MiniSppPhase.CONNECTED&&!sppOpened){blocked("Связь с адаптером уже удерживается службой. Отключите её перед новой проверкой.");return}
-        if (mode in listOf("obdCan","j1939bench","j1939pilot","mp3snapshot","scaniaS6","knorrTebs","wabcoTebs","btBench") && (sppOpened || MiniSppSessionOwner.state.value.phase in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED))) { blocked("Сначала отключите существующий Bluetooth-сеанс."); return }
-        if (sppOpened && mode=="link") return
-        if (sppOpened && !disconnectLink("REPLACED")) return
         val device = selected ?: run { blocked("Выберите сопряжённый Autocom."); return }
+        val acceptsHeld=mode=="j1939pilot" || mode=="obdCan" ||
+            (mode=="btBench" && "FIELD_CABLE_POWER_CONFIRMED" in selectionEvents)
+        val connected=sppOpened || ownerPhase==MiniSppPhase.CONNECTED
+        val heldId=if(acceptsHeld && connected)MiniSppSessionOwner.held(device) else null
+        if(connected && acceptsHeld && heldId==null){
+            blocked("Адаптер изменился. Проверьте подключение. Запросы не отправлены.")
+            return
+        }
+        if(connected && mode=="link")return
+        if(connected && !acceptsHeld){
+            if(mode in listOf("j1939bench","mp3snapshot","scaniaS6","knorrTebs","wabcoTebs","btBench")){
+                blocked("Сначала отключите существующий Bluetooth-сеанс.")
+                return
+            }
+            if(!disconnectLink("REPLACED"))return
+        }
         if (!allowed()) { blocked("Разрешите доступ к Bluetooth."); return }
         if(mode in listOf("obdCan","scaniaS6","knorrTebs","wabcoTebs","mp3snapshot","j1939pilot","j1939bench","identity","btBench") && !selectedAdapterReady()){
             blocked("Выберите сопряжённый Autocom в списке устройств.")
@@ -1427,9 +1500,9 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         if(mode!="link" && mode!="btBench" && mode!="obdCan" && !genericRead){lastReadBranch = miniSelectedAttemptBranch(mode,readBranch);lastSelectedRead = selection}
         if(mode=="btBench")btBenchReport="" else if(!genericRead && obd==null)lastReport = ""
         journalMessage = ""
-        sppOpened=false
+        sppOpened=heldId!=null
         busy = true
-        status = (batch?.progressLabel()?.plus("\n") ?: "")+"Подключаемся к адаптеру…"
+        status = (batch?.progressLabel()?.plus("\n") ?: "")+if(heldId!=null)"Читаем через подключённый адаптер…" else "Подключаемся к адаптеру…"
         benchState = benchState.begin()
         if(mode=="link"){
             MiniSppSessionOwner.connect(context,device)
@@ -1440,7 +1513,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 (if(includeStored) " + DM2" else "")+"\n"
         } else selection?.let { it.label+"\n" }.orEmpty()
         val token = benchState.epoch
-        probe.start(device, trailerRead=mode in setOf("knorrTebs","wabcoTebs"), wabco=mode=="wabcoTebs", scania=mode=="scaniaS6", scaniaTarget=scaniaTarget, btBench=btBench, obd=obd, extra=extra, groupOnly=onlySelected, mp3=mp, listen = mode == "passive", metadata = mode == "metadata", identityOnly = mode == "identity", j1939Bench = mode == "j1939bench", j1939Pilot = mode == "j1939pilot", pilotRoutes=pilotRoutes, includeStored=includeStored, includeParameters=includeParameters, seriesRead=seriesRead, selectionEvents=selectionEvents, vehicleSelection=readLabel.trim(),
+        probe.start(device, heldId=heldId, trailerRead=mode in setOf("knorrTebs","wabcoTebs"), wabco=mode=="wabcoTebs", scania=mode=="scaniaS6", scaniaTarget=scaniaTarget, btBench=btBench, obd=obd, extra=extra, groupOnly=onlySelected, mp3=mp, listen = mode == "passive", metadata = mode == "metadata", identityOnly = mode == "identity", j1939Bench = mode == "j1939bench", j1939Pilot = mode == "j1939pilot", pilotRoutes=pilotRoutes, includeStored=includeStored, includeParameters=includeParameters, seriesRead=seriesRead, selectionEvents=selectionEvents, vehicleSelection=readLabel.trim(),
             unsent={reason->
                 if(mode in setOf("knorrTebs","wabcoTebs"))blockedTrailer(reason,mode)
                 if(scan.running && selection!=null)logUnsent(selection,reason,
@@ -1510,7 +1583,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                             networkHint=selection.networkSuggestion(pilotRoutes,selectionEvents,reply,includeStored)
                     }
                 }
-                benchState = next; status = reply.message; if(obd!=null)obdScreen.report=readLabel+reply.message else if(btBench!=null)btBenchReport=readLabel+reply.message else if(!genericRead)lastReport = readLabel + reply.message; sppOpened=mode=="link" && reply.outcome==MiniBenchOutcome.SPP_CONNECTED; busy = false; journalRevision++
+                benchState = next; status = reply.message; if(obd!=null)obdScreen.report=readLabel+reply.message else if(btBench!=null)btBenchReport=readLabel+reply.message else if(!genericRead)lastReport = readLabel + reply.message; sppOpened=MiniSppSessionOwner.held(device)!=null; busy = false; journalRevision++
                 if(batch!=null){
                     val finished=batch.finish(reply,foreground && selected==device)
                     lastReport=finished.report
@@ -1579,7 +1652,13 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     // Observe the service even after Activity recreation. Never infer a live
     // connection from a historic successful probe.
     LaunchedEffect(ownedLink){
-        if(benchState.adapter!=MiniAdapterKind.AUTOCOM||lastMode!="link")return@LaunchedEffect
+        if(benchState.adapter!=MiniAdapterKind.AUTOCOM)return@LaunchedEffect
+        if(lastMode!="link"){
+            // A service notification/EOF changes the link only. Do not lose the read result.
+            if(!busy || ownedLink.phase!=MiniSppPhase.CONNECTED)
+                sppOpened=MiniSppSessionOwner.held(selected)!=null
+            return@LaunchedEffect
+        }
         val s=ownedLink
         when(s.phase){
             MiniSppPhase.CONNECTING -> {
@@ -1721,7 +1800,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     val baseConnectionUi=MiniConnectionStatus.derive(adapterKind,bluetoothHealth,selected!=null,benchState,busy,sppOpened,
         if(benchState.result!=null)benchState.result?.message.orEmpty() else status,
         journalMessage.takeIf{it.contains("ошиб",ignoreCase=true)||it.startsWith("Не удалось")}
-            ?: benchState.result?.message?.lineSequence()?.firstOrNull{it.startsWith("Ошибка завершения журнала")||it.startsWith("Ошибка записи журнала")}.orEmpty(),demo||parameterDemo, retainedLink=sppOpened && !busy,
+            ?: benchState.result?.message?.lineSequence()?.firstOrNull{it.startsWith("Ошибка завершения журнала")||it.startsWith("Ошибка записи журнала")}.orEmpty(),demo||parameterDemo, retainedLink=sppOpened && !busy && MiniSppSessionOwner.held(selected)!=null,
         transportBlocked=adapterKind==MiniAdapterKind.AUTOCOM && MiniSppTransportFence.process.closeUnconfirmed())
     val retryUi=when{
         reconnect.dueMs!=null -> baseConnectionUi.copy(hint=baseConnectionUi.hint+" · повтор "+(reconnect.attempt+1)+"/3",tone=if(bluetoothHealth==MiniBluetoothHealth.READY)MiniConnectionTone.WORKING else baseConnectionUi.tone)
@@ -1888,7 +1967,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }
             return skip(refusal,note)
         }
-        if((sppOpened || ownedLink.phase==MiniSppPhase.CONNECTED) && !disconnectLink())
+        if(plan !is MiniAutoRead.Network && (sppOpened || ownedLink.phase==MiniSppPhase.CONNECTED) && !disconnectLink())
             return skip("LINK_CLOSE_FAILED","Не удалось завершить предыдущее подключение.")
         // A refused preflight never clears historical results or the open card.
         if(target==null && hd==null && repeatRow==null){system=TruckSystem.UNKNOWN;scan.focus=null}
@@ -2032,7 +2111,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 if(genericConfirm)Text(CdpBtBenchProfile.genericNote,style=MaterialTheme.typography.bodySmall)
                 if(genericConfirm)Text("Марка, модель и год не определяются. Только поиск ответивших SAE J1939 блоков на выбранных линиях. Ни один маршрут заранее не отмечен.")
                 Text("1 · Маршрут CAN",style=MaterialTheme.typography.titleMedium,color=MaterialTheme.colorScheme.primary)
-                if(sppOpened) Text("После подтверждения Mini закроет соединение ожидания и заново подключится к выбранному адаптеру для чтения.")
+                if(sppOpened) Text("После подтверждения Mini использует уже открытое соединение с выбранным адаптером.")
                 Text("Это только J1939, не поиск всех протоколов. Выберите маршруты, контакты и скорости которых подтверждены документацией грузовика и штатного кабеля. На Actros MP2/MP3 разъём может использовать K-Line; наличие 16 контактов не подтверждает CAN. Неподвижный автомобиль, стояночный тормоз включён, двигатель выключен, зажигание по инструкции, другие сканеры отключены.")
                 if(selectedRead?.system!=null) Text("Запрос касается всей сети J1939. Выбранная система записывается в журнал как контекст, а не как адрес ЭБУ.")
                 if(readChoice!==TruckReadChoice.automatic) {
@@ -2168,7 +2247,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             val generic=genericConfirm
             j1939PilotConfirm=false
             genericConfirm=false
-            val released=if(sppOpened && !busy && !parameterRecording && !journalExporting) disconnectLink() else !sppOpened
+            val released=!sppOpened || MiniSppSessionOwner.held(selected)!=null
             if(!released && generic){
                 val notice=status+"\nОпрос ЭБУ не начинался."
                 genericScan.notice=notice
@@ -2182,7 +2261,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 lastReadScope="Вся сеть J1939"
                 lastSelectedReport=status+"\nОпрос ЭБУ не начинался."
             }
-            if(released && !busy && !parameterRecording && !journalExporting && !sppOpened) {
+            if(released && !busy && !parameterRecording && !journalExporting) {
                 val selection=selectedRead
                 runProbe("j1939pilot",pilotRoutes=routes,includeStored=includeStoredPilot,includeParameters=includeParameterPilot,
                     seriesRead=seriesChoice,extra=extraMode,onlySelected=groupOnly && extraMode?.shortProfile==false,selection=selection,
@@ -2888,9 +2967,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                         },cancel={cancelProbe()}){profile->
                         if(navigationReady && genericAdapterReady() && obdScreen.accepts(profile) &&
                             (obdScreen.source==null || obdScreen.source==truck)){
-                            if((sppOpened || MiniSppSessionOwner.state.value.phase==MiniSppPhase.CONNECTED) && !disconnectLink())
-                                obdScreen.report="Предыдущее подключение не закрыто. Запросы не отправлены."
-                            else runProbe("obdCan",obd=profile,selectionEvents=profile.events())
+                            runProbe("obdCan",obd=profile,selectionEvents=profile.events())
                         }
                     }
                 }else MiniGuidedClientFlow(guidedPage,readBranch,truck,guidedResume,navigationReady,scanReady,
@@ -2979,9 +3056,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 btBenchReport.takeIf{fieldKey==catalogKey}.orEmpty(),{catalogOpen=false},{cancelProbe()}){profile,pair->
                 if(s6Ready && request==null && profile in MiniConnectionCatalog.choices(truck)){
                     fieldKey=catalogKey
-                    if((sppOpened || MiniSppSessionOwner.state.value.phase==MiniSppPhase.CONNECTED) && !disconnectLink())
-                        btBenchReport="Предыдущий сеанс не завершён. Запросы не отправлены."
-                    else runProbe("btBench",btBench=profile,selectionEvents=CdpFieldRead.events(profile,pair))
+                    runProbe("btBench",btBench=profile,selectionEvents=CdpFieldRead.events(profile,pair))
                 }
             }
         }
@@ -3215,9 +3290,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 CdpFieldPanel(fieldVehicleKey,MiniConnectionCatalog.trailers,available,scanReady,
                     busy && lastMode=="btBench" && fieldKey==fieldVehicleKey,btBenchReport.takeIf{fieldKey==fieldVehicleKey}.orEmpty(),{cancelProbe()}){profile,pair->
                     fieldKey=fieldVehicleKey
-                    if((sppOpened || MiniSppSessionOwner.state.value.phase==MiniSppPhase.CONNECTED) && !disconnectLink())
-                        btBenchReport="Не удалось завершить предыдущее подключение. Запросы не отправлены."
-                    else runProbe("btBench",btBench=profile,selectionEvents=CdpFieldRead.events(profile,pair))
+                    runProbe("btBench",btBench=profile,selectionEvents=CdpFieldRead.events(profile,pair))
                 }
                 CdpBtBenchPanel(CdpBtBenchProfile.trailers,available,scanReady,btBenchReport.takeIf{fieldKey.isEmpty() && btBenchLastProfile in CdpBtBenchProfile.trailers}.orEmpty(),
                     busy && lastMode=="btBench" && fieldKey.isEmpty(),{cancelProbe()}){profile->
@@ -3354,9 +3427,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 if(readBranch==MiniReadBranch.OEM)CdpFieldPanel(fieldVehicleKey,MiniConnectionCatalog.choices(truck),foreground && !busy && !scan.running && !journalExporting && !parameterRecording && !journalClearConfirm && !lastVehicleSaving,scanReady,
                     busy && lastMode=="btBench" && fieldKey==fieldVehicleKey,btBenchReport.takeIf{fieldKey==fieldVehicleKey}.orEmpty(),{cancelProbe()}){profile,pair->
                     fieldKey=fieldVehicleKey
-                    if((sppOpened || MiniSppSessionOwner.state.value.phase==MiniSppPhase.CONNECTED) && !disconnectLink())
-                        btBenchReport="Не удалось завершить предыдущее подключение. Запросы не отправлены."
-                    else runProbe("btBench",btBench=profile,selectionEvents=CdpFieldRead.events(profile,pair))
+                    runProbe("btBench",btBench=profile,selectionEvents=CdpFieldRead.events(profile,pair))
                 }
                 CdpBtBenchPanel(CdpBtBenchProfile.forTruck(truck.make,truck.model,truck.year),foreground && !busy && !scan.running && !journalExporting && !parameterRecording && !journalClearConfirm && !lastVehicleSaving,scanReady,btBenchReport.takeIf{fieldKey.isEmpty() && btBenchLastProfile in CdpBtBenchProfile.forTruck(truck.make,truck.model,truck.year)}.orEmpty(),
                     busy && lastMode=="btBench" && fieldKey.isEmpty(),{cancelProbe()}){profile->

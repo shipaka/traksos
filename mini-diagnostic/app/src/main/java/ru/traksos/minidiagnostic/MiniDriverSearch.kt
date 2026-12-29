@@ -51,10 +51,10 @@ internal class MiniDriverSearch {
         rows=MiniProtocolSearch.merge(rows,blocks)
     }
     /** Each step uses the existing fenced SPP reader and a separate journal.
-     * Only the final callback after socket and journal closure may advance.
+     * Advance only after the operation is finalized. Pin any held link across all steps.
      */
     fun start(plan:MiniDriverPlan,extra:Boolean,probe:SppProbe,device:BluetoothDevice,
-              valid:()->Boolean,update:(String)->Unit,done:(MiniBenchResult)->Unit){
+              heldId:Long?=null,valid:()->Boolean,update:(String)->Unit,done:(MiniBenchResult)->Unit){
         require(!running && page==MiniSearchPage.REVIEW && selected==plan && plan.current())
         val visit=MiniFieldVisit.start(plan)
         attempt=visit
@@ -72,7 +72,7 @@ internal class MiniDriverSearch {
         }
         fun advance(index:Int){
             if(token!=epoch || !running)return
-            if(!valid() || selected!=plan || page!=MiniSearchPage.REVIEW || !plan.current()){
+            if((heldId!=null && MiniSppSessionOwner.held(device)!=heldId) || !valid() || selected!=plan || page!=MiniSearchPage.REVIEW || !plan.current()){
                 val msg="Условия подключения изменились. Опрос остановлен."
                 end(MiniBenchResult(MiniBenchOutcome.FAILED,msg),msg)
                 return
@@ -95,7 +95,7 @@ internal class MiniDriverSearch {
                 MiniDriverStep.Scania->requireNotNull(vehicle).scaniaJournalEvents(null)
                 is MiniDriverStep.Trailer->listOf(if(step.wabco)"WABCO_ISO7638_CONFIRMED" else "KNORR_ISO7638_CONFIRMED")
             }
-            probe.start(device,scania=step==MiniDriverStep.Scania,
+            probe.start(device,heldId=heldId,scania=step==MiniDriverStep.Scania,
                 trailerRead=trailer!=null,wabco=trailer?.wabco==true,
                 mp3=(step as? MiniDriverStep.Address)?.operation(),
                 tk4Plan=plan.takeIf{step==MiniDriverStep.IsuzuTk4},
