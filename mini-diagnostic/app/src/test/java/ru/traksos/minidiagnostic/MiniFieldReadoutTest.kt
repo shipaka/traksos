@@ -131,4 +131,41 @@ class MiniFieldReadoutTest {
         }
         assertSame(input,MiniFieldReadout.apply(MiniDriverPlan.field(MiniFieldKind.NOVUS),query,input))
     }
+
+    @Test fun resultForCurrentVehicleHasBothStatusesButNoRawContentOrPriorVisit(){
+        val p=MiniDriverPlan.field(MiniFieldKind.FORWARD)
+        val a=requireNotNull(MiniFieldVisit.start(p))
+        val b=requireNotNull(MiniFieldVisit.start(p))
+        val input=row.copy(codes=listOf("U0110\nСохранённая","U0110\nОжидает подтверждения","P0546\nСохранённая",
+            "C0011\nСохранённая","P0101\nprivate"),title="private",readNote="private",ecuIdentity="private",
+            obdDescriptions=mapOf("U0110" to "private"))
+        val result=MiniFieldReadout.resultText(p,a,listOf(input))
+        assertTrue(a.id in result && b.id !in result && "private" !in result)
+        assertTrue("Сохранённая · U0110" in result && "Ожидает подтверждения · U0110" in result)
+        assertTrue("Нумерация" in result && "6HK1" in result && "C0011" in result)
+        assertTrue("Неполный ответ" in result && "кодов нет" !in result)
+        val silent=MiniFieldReadout.resultText(p,b,emptyList())
+        assertTrue(b.id in silent && a.id !in silent && "не получены" in silent && "U0110" !in silent)
+        val zero=MiniFieldReadout.resultText(p,b,listOf(input.copy(codes=emptyList(),complete=true,readNote=null)))
+        assertTrue("кодов нет" in zero)
+        val novus=MiniDriverPlan.field(MiniFieldKind.NOVUS)
+        val other=MiniFieldReadout.resultText(novus,requireNotNull(MiniFieldVisit.start(novus)),listOf(input))
+        assertFalse("6HK1" in other || "4HK1" in other)
+    }
+
+    @Test fun driverTextUsesOnlyAnsweringAddressesWithTheirOwnStatus(){
+        val p=MiniDriverPlan.isuzuFNetwork()
+        val visit=requireNotNull(MiniFieldVisit.start(p))
+        val one="00 FF 6E 00 03 02 FF FF"
+        val zero="00 FF 00 00 00 00 FF FF"
+        val rows=miniScanRows(MiniFieldNetwork.route,CdpJ1939Envelope.parseLogical("03 $one&00 $zero"),
+            CdpJ1939Envelope.parseLogical("0B $one&00 $zero"),true,true)
+        val text=MiniFieldReadout.resultText(p,visit,rows.map{it.copy(title="private",ecuIdentity="private")}+row)
+        assertTrue("КПП · SA 03" in text && "Тормоза / ABS · SA 0B" in text)
+        assertTrue("Активная · SPN 110 / FMI 3" in text && "Сохранённая · SPN 110 / FMI 3" in text)
+        assertEquals(2,text.lines().count{it=="Неполный ответ."})
+        assertEquals(1,text.lines().count{it=="Оба списка получены и пусты."})
+        assertFalse("P0087" in text || "private" in text)
+        assertTrue("не подтверждены" in MiniFieldReadout.resultText(p,visit,emptyList()))
+    }
 }

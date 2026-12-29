@@ -1,5 +1,9 @@
 package ru.traksos.minidiagnostic
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -221,7 +225,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                     }
                 }
                 if(network==null && guide!=null)Text(guide,style=MaterialTheme.typography.bodySmall)
-                Text(MiniIsuzuField.reportHelp,style=MaterialTheme.typography.bodySmall)
+                MiniSaveFieldResult(plan,visit,search.rows)
                 OutlinedButton(onClick={search.nextVehicle()},enabled=available){Text("Следующая машина")}
             }
             if(blocks!=null)search.reports.filter{it.first=="Двигатель и выбросы"}.forEach{WorkshopReport(it.second)}
@@ -241,7 +245,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
         if(v==null)search.reports.forEach{WorkshopReport(it.second)}
         if(!search.running){
             if(visit!=null && search.showResult){
-                Text(MiniIsuzuField.reportHelp,style=MaterialTheme.typography.bodySmall)
+                MiniSaveFieldResult(plan,visit,search.rows)
                 OutlinedButton(onClick={search.nextVehicle()},enabled=available,modifier=Modifier.fillMaxWidth()){
                     Text("Следующая машина")
                 }
@@ -302,4 +306,44 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
             }
         }
     }
+}
+
+/** This writes the current, already visible result only at the driver's
+ * request. The owner's separate ZIP and its authorization are unchanged. */
+@Composable
+private fun MiniSaveFieldResult(plan:MiniDriverPlan,visit:MiniFieldVisit,rows:List<MiniScanBlock>){
+    val resolver=LocalContext.current.contentResolver
+    val scope=rememberCoroutineScope()
+    var message by remember(visit){mutableStateOf("")}
+    var pending by remember(visit){mutableStateOf<List<MiniScanBlock>?>(null)}
+    val save=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")){uri->
+        val captured=pending
+        if(uri==null || captured==null){
+            pending=null
+            message="Сохранение отменено."
+        }else scope.launch{
+            val ok=withContext(Dispatchers.IO){
+                runCatching{
+                    val text=MiniFieldReadout.resultText(plan,visit,captured)
+                    requireNotNull(resolver.openOutputStream(uri,"wt")).bufferedWriter(Charsets.UTF_8).use{it.write(text)}
+                }.isSuccess
+            }
+            message=if(ok)"Результат сохранён · "+visit.id else "Не удалось записать файл. Выберите другую папку."
+            pending=null
+        }
+    }
+    OutlinedButton(onClick={
+        if(pending==null){
+            pending=rows.toList()
+            message=""
+            runCatching{save.launch("TrakSOS-"+visit.id+".txt")}.onFailure{
+                pending=null
+                message="Не удалось открыть выбор файла. Сделайте снимок результата."
+            }
+        }
+    },enabled=pending==null,modifier=Modifier.fillMaxWidth()){
+        Text(if(pending==null)"Сохранить результат" else "Сохранение…")
+    }
+    Text(message.ifBlank{"Сохраните результат этой машины в TXT перед следующим опросом."},
+        style=MaterialTheme.typography.bodySmall)
 }

@@ -90,4 +90,74 @@ internal object MiniFieldReadout {
             if(choices.isEmpty())null else code+"\n"+choices.joinToString("\n")
         }
     }
+
+    private val savedObd=Regex("""([PCBU][0-3][0-9A-F]{3})\n(Сохранённая|Ожидает подтверждения)""")
+    private val savedJ1939=Regex("""(Активная|Сохранённая) · SPN ([0-9]{1,6}|не определён) / FMI ([0-9]{1,2})""")
+
+    /** A single driver's result only. Never copy a session, identity, raw
+     * request, ECU text, other attempt or internal support export. */
+    fun resultText(plan:MiniDriverPlan,visit:MiniFieldVisit,rows:List<MiniScanBlock>):String {
+        val net=MiniFieldNetwork.from(plan)
+        require(net!=null || fieldObd(plan))
+        val out=mutableListOf("TrakSOS Mini · "+plan.title,"Опрос "+visit.id)
+        if(net==null){
+            val row=rows.singleOrNull{it.id=="OBD_ENGINE" && it.networkSystem==null &&
+                it.oemReference==null && it.responded && !it.refused && !it.linkOnly}
+            if(row==null)out.add("Списки ошибок двигателя не получены.")
+            else{
+                out.add("Двигатель и выбросы · OBD")
+                if(!row.listRead)out.add("Неполный ответ. Показаны только полученные коды.")
+                else if(row.codes.isEmpty())out.add("Сохранённых и ожидающих кодов нет.")
+                else out.add("Оба списка получены.")
+                for(item in row.codes){
+                    val match=savedObd.matchEntire(item)
+                    if(match==null){out.add("Запись не распознана.");continue}
+                    val code=match.groupValues[1]
+                    out.add(match.groupValues[2]+" · "+code)
+                    val exact=plan.truck!=null
+                    val details=conflicting(plan,code,exact)
+                    if(details!=null)out.add(details)
+                    else{
+                        MiniCardLookup.obdSummary(code)?.let{out.add(it)}
+                        if(exact)MiniIsuzu4HK1.labels[code]?.let{out.add("Справочно · 4HK1, 2020 · "+it)}
+                    }
+                }
+                communication(plan,rows)?.let{out.add(it)}
+            }
+            out.add("Этот опрос двигателя не проверяет списки ошибок КПП и ABS.")
+        }else{
+            val prefix=MiniFieldNetwork.route.name+"/"
+            val responses=rows.filter{it.responded && it.id.startsWith(prefix) && !it.refused && !it.linkOnly}
+            var count=0
+            for(row in responses){
+                val sa=row.id.removePrefix(prefix).toIntOrNull()?.takeIf{it in 0..253} ?: continue
+                val system=miniScanSystem(sa)
+                val label=when(system){
+                    TruckSystem.ENGINE -> "Двигатель"
+                    TruckSystem.TRANSMISSION -> "КПП"
+                    TruckSystem.BRAKES -> "Тормоза / ABS"
+                    TruckSystem.INSTRUMENTS -> "Приборы"
+                    else -> "Блок"
+                }
+                out.add(label+" · SA "+sa.toString(16).uppercase().padStart(2,'0'))
+                count++
+                if(!row.listRead)out.add("Неполный ответ.")
+                else if(row.codes.isEmpty())out.add("Оба списка получены и пусты.")
+                else out.add("Оба списка получены.")
+                for(item in row.codes){
+                    val match=savedJ1939.matchEntire(item.substringBefore('\n'))
+                    if(match==null){out.add("Запись не распознана.");continue}
+                    val fields=match.groupValues
+                    val spn=fields[2].toIntOrNull()
+                    val fmi=fields[3].toInt()
+                    if((spn!=null && spn>524287) || fmi>31){out.add("Запись не распознана.");continue}
+                    out.add(match.value)
+                    out.add(MiniFaultPresentation.j1939(spn,fmi,system).title)
+                }
+            }
+            if(count==0)out.add("Ответы блоков не подтверждены.")
+            out.add("Названия определены по адресу. Отсутствие ответа не исключает неисправность.")
+        }
+        return out.joinToString("\n",postfix="\n")
+    }
 }
