@@ -17,6 +17,23 @@ internal object MiniFieldReadout {
      * cannot stand in for responses from the named units or choose a route. */
     private val lossCodes=setOf("U0101","U0103","U0121","U0129","U0132","U0140","U0155","U0167")
 
+    // The MY20 4HK1 numbers the two exhaust temperature sensors differently
+    // from generic OBD. MY08–09 6HK1 uses U0110 for REA and P2456 for learning.
+    private val exhaust=setOf("P0545","P0546","P2032","P2033")
+    private fun conflicting(plan:MiniDriverPlan,code:String,exact:Boolean):String? {
+        val specific=when{
+            code in exhaust && (exact || plan.fieldKind==MiniFieldKind.ELF || plan.fieldKind==MiniFieldKind.FORWARD) ->
+                MiniIsuzu4HK1.labels[code]?.let{"4HK1 · 2020 · "+it}
+            plan.fieldKind==MiniFieldKind.FORWARD && code in setOf("U0110","P2456") ->
+                six[code]?.let{"6HK1 · 2008–2009 · "+it}
+            else -> null
+        } ?: return null
+        val common=MiniCardLookup.obdSummary(code) ?: return null
+        val note=if(code in exhaust)"Нумерация датчиков различается. Сверьте схему своего двигателя."
+            else "Уточните двигатель и год. Значения различаются."
+        return note+"\n"+specific+"\nОбщее OBD · "+common
+    }
+
     private fun fieldObd(plan:MiniDriverPlan):Boolean {
         if(MiniDriverStep.Engine(MiniObdVehicle.FIELD_AUTO) !in plan.primary)return false
         if(plan.fieldKind==null && plan.truck?.let{MiniIsuzuField.fieldProfile(it)}==null)return false
@@ -40,14 +57,8 @@ internal object MiniFieldReadout {
         val exact=plan.truck?.let{MiniIsuzuField.fieldProfile(it)}!=null
         val row=result.blocks.singleOrNull{it.id=="OBD_ENGINE"} ?: return result
         val refs=observed(result.blocks).mapNotNull{code->
-            // U0110 is a drive motor in generic OBD, but REA on the
-            // MY08–09 F/G 6HK1. Never silently pick either interpretation.
-            if(plan.fieldKind==MiniFieldKind.FORWARD && code=="U0110"){
-                val specific=six[code] ?: return@mapNotNull null
-                val common=MiniCardLookup.obdSummary(code) ?: return@mapNotNull null
-                return@mapNotNull code to ("Уточните двигатель и год. Значения различаются.\n"+
-                    "6HK1 · 2008–2009 · "+specific+"\nОбщее OBD · "+common)
-            }
+            val alternate=conflicting(plan,code,exact)
+            if(alternate!=null)return@mapNotNull code to alternate
             if(!exact)return@mapNotNull null
             MiniIsuzu4HK1.labels[code]?.let{
                 val base=row.obdDescriptions[code]?.takeUnless{d->d==it}?.let{d->d+"\n"}.orEmpty()

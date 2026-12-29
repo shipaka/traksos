@@ -108,4 +108,27 @@ class MiniFieldReadoutTest {
             assertSame(input,MiniFieldReadout.apply(MiniDriverPlan.field(family),query,input))
         }
     }
+
+    @Test fun exhaustNumberingAndDpdLearningStayScopedAndNeverPickASensor(){
+        val observed=requireNotNull(MiniObdCan.codes("*01 43 05 05 45 05 46 20 32 20 33 24 56",3))
+        val original=observed.map{it+"\nСохранённая"}
+        val labels=MiniObdCan.descriptions(MiniObdVehicle.FIELD_AUTO,observed)
+        val input=data.copy(blocks=listOf(row.copy(codes=original,obdDescriptions=labels)))
+        val groups=miniDriverIndex.entries.single{it.key.maker=="Isuzu"}.value
+        for(family in listOf(MiniFieldKind.ELF,MiniFieldKind.FORWARD)){
+            val exact=family.choices(groups).single{it.first.contains("4HK1")}.second
+            for(plan in listOf(exact,MiniDriverPlan.field(family))){
+                val actual=MiniFieldReadout.apply(plan,query,input).blocks.single()
+                assertEquals(original,actual.codes)
+                for(code in observed.take(4)){
+                    val name=actual.obdDescriptions.getValue(code)
+                    assertTrue("Нумерация" in name && "4HK1" in name && labels.getValue(code) in name)
+                    assertTrue(MiniIsuzu4HK1.labels.getValue(code) in name)
+                }
+                assertEquals(plan.fieldKind==MiniFieldKind.FORWARD,
+                    "6HK1" in actual.obdDescriptions.getValue("P2456"))
+            }
+        }
+        assertSame(input,MiniFieldReadout.apply(MiniDriverPlan.field(MiniFieldKind.NOVUS),query,input))
+    }
 }
