@@ -86,6 +86,7 @@ internal object MiniScaniaRead {
                     cmd=="*203" && stage!="PREPARE" -> "STATUS"
                     else -> stage
                 }
+                if(cmd.startsWith("*66A_"))MiniProfileIndex.event("Scania",cmd)?.let{event(it)}
                 link.ask(cmd).also{raw->
                     if(cmd=="*608_17_FF_FF")extended=records(raw)
                     if(cmd=="*608_1A_80" && firstIdentity==null)firstIdentity=raw

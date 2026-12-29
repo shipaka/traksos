@@ -133,16 +133,19 @@ internal object AddressedFaultRead {
             if(code=="9714" && !include9714)null else gmDetails[code]?.let{code to it}
         }.take(5)
     }
-    fun gmRecord(text:String,code:String):String? {
+    fun gmRecord(text:String,code:String):String? =
+        detailBytes(text,code,9)?.let{"GM · запись HEX "+it}
+
+    fun detailBytes(text:String,code:String,width:Int):String? {
         val fields=text.split(' ')
-        if(fields.size!=11 || fields.take(2)!=listOf("*87","1"))return null
+        if(fields.size!=width+2 || fields.take(2)!=listOf("*87","1"))return null
         val b=fields.drop(2).map{word->
             val x=word.toIntOrNull() ?: return null
             if(x !in 0..255 || word!=x.toString())return null
             x.toString(16).uppercase().padStart(2,'0')
         }
         if(b[0]+b[1]!=code)return null
-        return "GM · запись HEX "+b.joinToString(" ")
+        return b.joinToString(" ")
     }
 
     // Socket and storage failures may both prepend markers before finish() takes 300 chars.
@@ -412,19 +415,22 @@ internal object AddressedFaultRead {
                         else->"Формат списка не подтверждён. Сохраните журнал."
                     })
                     if(unreadable)onUnrecognized()
-                    if(decoded && gmExtended){
-                        for((code,command) in gmRequests(reply)){
-                            stage="подробности GM · "+code
+                    if(decoded && (gmExtended || (precheck && profile.fieldRequest!=null))){
+                        val details=if(gmExtended)gmRequests(reply) else ActrosRecordedDetails.requests(profile,reply)
+                        val target=if(gmExtended)"GM" else profile.name.removePrefix("ECU_")
+                        for((code,command) in details){
+                            stage="подробности $target · $code"
                             progress(lines.plus(stage).joinToString("\n"))
                             val raw=exchange(command,3500)
                             if(raw=="*!"){
-                                lines.add("GM · подробности недоступны для "+code)
+                                lines.add("$target · подробности недоступны для $code")
                                 break
                             }
-                            val record=gmRecord(raw,code)
+                            val record=if(gmExtended)gmRecord(raw,code)
+                                else ActrosRecordedDetails.record(profile,code,raw)
                             if(record==null){
-                                lines.add("Ответ GM не подтверждён для "+code)
-                                error("GM_DETAIL_MISMATCH")
+                                lines.add("Ответ $target не подтверждён для $code")
+                                error("ACTROS_DETAIL_MISMATCH")
                             }
                             records["Код "+code]=record
                             lines.add(code+" · "+record)
