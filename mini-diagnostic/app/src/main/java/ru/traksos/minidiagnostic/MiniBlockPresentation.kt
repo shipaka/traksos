@@ -258,8 +258,8 @@ internal fun miniDriverFault(row:MiniScanBlock,index:Int,demo:Boolean=false):Min
     val obdStatus=if(!demo && row.id=="OBD_ENGINE" && row.networkSystem==null && row.oemReference==null)
         raw.substringAfter('\n',"").takeIf{it=="Сохранённая" || it=="Ожидает подтверждения"}
         else null
-    val obd=if(obdStatus!=null)row.obdDescriptions[heading] else null
-    val legacy=if(!demo && row.networkSystem==null && row.oemReference==null && heading.startsWith("MID ")) MiniProtocolLabels.manual(heading) else null
+    val obd=if(obdStatus!=null)row.obdDescriptions[heading] ?: MiniCardLookup.obdSummary(heading) else null
+    val legacy=if(!demo && row.networkSystem==null && row.oemReference==null && (heading.startsWith("MID ") || heading.startsWith("PID ") || heading.startsWith("SID "))) MiniProtocolLabels.manual(heading) else null
     val description=when{
         legacy!=null -> legacy
         obd!=null -> obd
@@ -268,7 +268,16 @@ internal fun miniDriverFault(row:MiniScanBlock,index:Int,demo:Boolean=false):Min
         isuzu!=null -> isuzu
         matched!=null -> matched.first
         sae!=null -> listOf(sae.title,sae.meaning,sae.plain).distinct().joinToString("\n")
-        else -> "Для этого блока пока нет точной расшифровки."
+        obdStatus!=null && Regex("[PCBU][0-3][0-9A-F]{3}").matches(heading) -> {
+            val area=when(heading.first()){
+                'P' -> "Двигатель или трансмиссия"
+                'C' -> "Шасси"
+                'B' -> "Кузовное оборудование"
+                else -> "Связь между блоками"
+            }
+            "$area · точное значение $heading уточните по модели и версии ЭБУ."
+        }
+        else -> "Для этого блока пока нет точной расшифровки. Для сверки нужны номер ЭБУ и версия ПО."
     }
     val action=when{
         demo -> "Сохраните код и название блока. Расскажите мастеру, когда появилось предупреждение."

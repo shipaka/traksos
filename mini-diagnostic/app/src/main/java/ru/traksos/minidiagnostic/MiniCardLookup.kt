@@ -69,12 +69,12 @@ internal object MiniCardLookup {
             sameMake(it.family,vehicle)->0
             it.family=="standard:OBD"->1
             else->2
-        }}
+        }} + MiniScopedDtc.search(key,vehicle)
     }
     fun brief(rows:List<TruckReferenceExportRow>,fallback:String,vehicle:String):String{
-        val first=rows.firstOrNull() ?: return fallback
+        val first=rows.firstOrNull{!it.family.startsWith("guide:")} ?: return fallback
         if(first.family=="standard:OBD")return "OBD · "+first.description
-        val local=rows.filter{sameMake(it.family,vehicle)}
+        val local=rows.filter{!it.family.startsWith("guide:") && sameMake(it.family,vehicle)}
         if(local.isEmpty() || local.any{it.description!=first.description}){
             if(fallback.startsWith("Для этого блока пока нет") || fallback=="Код неисправности")
                 return "Справочных вариантов: "+rows.size+" · откройте для сверки блока"
@@ -105,7 +105,7 @@ internal fun MiniCardMatches(rows:List<TruckReferenceExportRow>){
     var limit by remember(rows){mutableIntStateOf(3)}
     Text("Справочник телефона · "+rows.size,style=MaterialTheme.typography.titleMedium)
     Text("Сверьте марку, блок и версию. Варианты из других систем приведены для сравнения.",style=MaterialTheme.typography.bodySmall)
-    for(row in rows.take(limit)){
+    for(row in rows.sortedByDescending{it.family.startsWith("guide:")}.take(limit)){
         HorizontalDivider()
         Text(row.family.substringAfter(':').replace('_',' ')+" · "+row.code,style=MaterialTheme.typography.labelLarge)
         Text(row.description)

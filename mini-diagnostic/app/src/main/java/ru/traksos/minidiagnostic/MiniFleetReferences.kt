@@ -60,7 +60,7 @@ internal fun MiniFleetMatches(q:MiniDtcQuery, showEmpty:Boolean=false){
     if(!q.codeInputValid() || q.bySpn && !q.fmiInputValid())return
     key(q.bySpn,q.value,q.fmi){
         val matches by produceState<List<TruckReferenceExportRow>?>(null){
-            value=withContext(Dispatchers.Default){MiniFleetIndex.bundled.lookup(q)}
+            value=withContext(Dispatchers.Default){MiniFleetIndex.bundled.lookup(q)+MiniScopedDtc.search(if(q.bySpn)"SPN "+q.value.trim()+(if(q.fmi.isBlank())"" else " / FMI "+q.fmi.trim()) else q.value)}
         }
         val rows=matches
         if(rows==null)Text("Проверяем справочники телефона…")
