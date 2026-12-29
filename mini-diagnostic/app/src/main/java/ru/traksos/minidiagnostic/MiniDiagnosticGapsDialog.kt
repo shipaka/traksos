@@ -57,6 +57,8 @@ private fun MiniDiagnosticGapsDialog(close:()->Unit){
                                 key.service?.let{row->
                                     Text("По схеме · "+row.years.first+"–"+row.years.last,style=MaterialTheme.typography.bodySmall)
                                 }
+                                if(key.guide!=null && key.refs.isEmpty() && key.service==null)
+                                    Text("Где уточнить исполнение · по марке",style=MaterialTheme.typography.bodySmall)
                                 if(key.refs.isNotEmpty())Text(key.refs.map{it.kind.title}.distinct().joinToString(" · "),
                                     style=MaterialTheme.typography.bodySmall)
                             }
@@ -93,6 +95,11 @@ private fun MiniDiagnosticGapsDialog(close:()->Unit){
                         style=MaterialTheme.typography.bodySmall) }
                     items(refs){ref->GapCard(ref.kind.title+" · "+ref.scope,ref.fact,ref.url)}
                     if(info!=null){
+                        selected.guide?.let{guide->
+                            item { GapCard("Где уточнить исполнение · "+selected.make,
+                                guide.note+"\nСправка по марке. Проверьте рынок и применимость к своему шасси. Часть источников требует регистрации или подписки.",
+                                guide.references) }
+                        }
                         if(info.chassis.isNotBlank())item{GapCard("Другие схемы в Mini",info.chassis)}
                         items(info.civil){doc->
                             GapCard(doc.configuration,doc.period+"\n"+doc.finding+"\n"+doc.limitation,doc.sources.joinToString("\n"))

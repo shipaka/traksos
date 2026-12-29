@@ -5,6 +5,7 @@ package ru.traksos.minidiagnostic
 internal object MiniDiagnosticGaps {
     data class Key(val make:String,val model:String) {
         val title get()="$make · $model"
+        val guide by lazy { MiniChassisDocuments.forMake(make) }
         val service by lazy { MiniServiceEvidence.row(make,model) }
         val refs by lazy { MiniDiagnosticSources.entries(make,model) }
         val terms by lazy {
@@ -21,7 +22,7 @@ internal object MiniDiagnosticGaps {
     fun search(query:String,sourcesOnly:Boolean):List<Key> {
         val words=query.trim().lowercase().split(Regex("\\s+")).filter{it.isNotBlank()}
         return (trailers+trucks).filter { k ->
-            (!sourcesOnly || k.service!=null || k.refs.isNotEmpty()) && words.all{it in k.terms}
+            (!sourcesOnly || k.guide!=null || k.service!=null || k.refs.isNotEmpty()) && words.all{it in k.terms}
         }
     }
     enum class Step(val title:String,val detail:String) {

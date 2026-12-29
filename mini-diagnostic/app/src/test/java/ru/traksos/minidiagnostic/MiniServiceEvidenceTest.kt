@@ -11,7 +11,7 @@ class MiniServiceEvidenceTest {
     private fun truck(make:String,model:String,year:Int)=requireNotNull(MiniSelectedRead.truck(
         VehicleKind.TRUCK,TruckCandidate(make,listOf(model)),model,year,null))
     private fun proof(v:MiniSelectedRead,r:CdpJ1939Route)=
-        requireNotNull(MiniServiceEvidence.Proof.checked(v,listOf(r),sae,true,true))
+        requireNotNull(MiniServiceEvidence.Proof.checked(v,listOf(r),sae,true,true,scaniaGenerationChecked=v.make=="Scania"))
 
     @Test fun exactMenuWindowsAcrossAllFourteenMakes(){
         val menu=MiniDiagnosticGaps.trucks.associateBy{it.make to it.model}
@@ -76,13 +76,15 @@ class MiniServiceEvidenceTest {
         assertTrue(offer.note.contains("DC13 148 / 164"))
         assertTrue(offer.note.contains("ISO 27145"))
         assertEquals(MiniDiagnosticGaps.Step.MANUAL,MiniDiagnosticGaps.inspect(v.make,v.model,v.year)?.step)
+        assertTrue(offer.note.contains("9742B"))
+        assertNull(MiniServiceEvidence.Proof.checked(v,listOf(low),sae,true,true))
         for(p in listOf(MiniServiceEvidence.Protocol.UNKNOWN,MiniServiceEvidence.Protocol.OTHER)){
-            assertNull(MiniServiceEvidence.Proof.checked(v,listOf(low),p,true,true))
+            assertNull(MiniServiceEvidence.Proof.checked(v,listOf(low),p,true,true,true))
         }
-        assertNull(MiniServiceEvidence.Proof.checked(v,listOf(low),sae,false,true))
-        assertNull(MiniServiceEvidence.Proof.checked(v,listOf(low),sae,true,false))
-        assertNull(MiniServiceEvidence.Proof.checked(v,listOf(low,high),sae,true,true))
-        assertNull(MiniServiceEvidence.Proof.checked(v,listOf(other),sae,true,true))
+        assertNull(MiniServiceEvidence.Proof.checked(v,listOf(low),sae,false,true,true))
+        assertNull(MiniServiceEvidence.Proof.checked(v,listOf(low),sae,true,false,true))
+        assertNull(MiniServiceEvidence.Proof.checked(v,listOf(low,high),sae,true,true,true))
+        assertNull(MiniServiceEvidence.Proof.checked(v,listOf(other),sae,true,true,true))
         val checked=proof(v,low)
         assertFalse(offer.allows(listOf(high),true,false,checked))
         assertEquals(listOf(high),offer.toggle(listOf(low),high,true))
@@ -107,5 +109,22 @@ class MiniServiceEvidenceTest {
         assertNull(MiniServiceEvidence.find(truck("Isuzu","FTR",2016)))
         assertNull(MiniServiceEvidence.find(truck("Isuzu","F series",2023)))
         assertEquals(MiniDiagnosticGaps.Step.LINK,MiniDiagnosticGaps.inspect("Isuzu","F series",2016)?.step)
+    }
+
+    @Test fun brandDocumentsAreSeparateFromTheModelAndRoute() {
+        val makes=MiniDiagnosticGaps.trucks.map{it.make}.toSet()
+        assertEquals(28,MiniChassisDocuments.makes.size)
+        for(make in MiniChassisDocuments.makes){
+            assertTrue(make,make in makes)
+            val guide=requireNotNull(MiniChassisDocuments.forMake(make))
+            assertTrue(guide.note.isNotBlank() && guide.sources.isNotEmpty())
+            assertTrue(guide.sources.all{it.first.isNotBlank() && it.second.startsWith("https://")})
+        }
+        assertNull(MiniChassisDocuments.forMake("DAFxx"))
+        assertNull(MiniChassisDocuments.forMake("WABCO"))
+        assertTrue(requireNotNull(MiniChassisDocuments.forMake("DAF")).references.contains("rmi.daf.com"))
+        val old=truck("DAF","XF",2010)
+        assertNull(MiniSelectedSae.offer(old))
+        assertEquals(MiniNetworkCoverage.UNBOUND,MiniNetworkCoverageIndex.status(old.make,old.model,old.year))
     }
 }

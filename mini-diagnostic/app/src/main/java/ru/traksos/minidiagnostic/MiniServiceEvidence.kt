@@ -23,13 +23,14 @@ internal object MiniServiceEvidence {
               val equipment:String,private val citations:String) {
         val models=labels.split('|')
         val note get()=equipment+"\n"+family.socket+
-            (if(make=="Scania")"\nТолько при совпадении с кабелем AutoPi Scania 16: 5H/9L → 6H/14L. Не использовать прямой кабель для этой колодки, C137 или BWS." else "")+
+            (if(make=="Scania")"\nСверьте поколение электросистемы. Для защищённой Scania 9742B (поколение 7) изготовитель указывает SWS и VCI4. Этот режим Mini для неё исключён. 9742A (поколение 6) сам по себе не подтверждает J1939-73.\nТолько при совпадении с кабелем AutoPi Scania 16: 5H/9L → 6H/14L. Не использовать прямой кабель для этой колодки, C137 или BWS." else "")+
             "\nИсключить FMS, внутреннюю CAN и неизвестные линии. Сверить питание, массу и полярность. Только DM1 и по выбору DM2."
         val sources get()=(citations.split(' ')+
             (if(family==Family.R49)"rules49" else "iso29")+
-            (if(make=="Scania")listOf("special") else emptyList())+"sc1").distinct().map { links.getValue(it) }
+            (if(make=="Scania")listOf("special","scElectrical") else emptyList())+"sc1").distinct().map { links.getValue(it) }
     }
     private val links=mapOf(
+        "scElectrical" to "https://bodybuilder.scania.com/trucks/en/tools-and-services/electric-configuration.html",
         "aer" to "https://www.volvotrucks.de/de-de/trucks/models/volvo-fh-aero/specifications.html",
         "bmc" to "https://www.bmctugra.com/upload/files/tractor-br-tgr-1846-br-4x2-br-standard-roof_2019-02-20_16-00-59.pdf#page=2",
         "daf3" to "https://www.jaltest.com/en/coverage/1/1/truck/daf/",
@@ -296,8 +297,9 @@ internal object MiniServiceEvidence {
     class Proof private constructor(val vehicle:MiniSelectedRead,val line:CdpJ1939Route) {
         companion object {
             fun checked(v:MiniSelectedRead?,chosen:Collection<CdpJ1939Route>,protocol:Protocol,
-                        equipment:Boolean,cable:Boolean):Proof? {
+                        equipment:Boolean,cable:Boolean,scaniaGenerationChecked:Boolean=false):Proof? {
                 if(v==null || protocol!=Protocol.J1939_73 || !equipment || !cable)return null
+                if(v.make=="Scania" && !scaniaGenerationChecked)return null
                 val route=chosen.singleOrNull() ?: return null
                 val record=find(v) ?: return null
                 if(route !in record.family.lines)return null

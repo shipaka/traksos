@@ -1959,10 +1959,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         val service=selectedOffer?.service
         val automaticLine=selectedOffer?.automaticRoutes()?.singleOrNull()
         var protocol by remember(service,selectedAddress,foreground){mutableStateOf(MiniServiceEvidence.Protocol.UNKNOWN)}
+        var scaniaGenerationChecked by remember(service,selectedAddress,foreground,confirmedRoutes,protocol){mutableStateOf(false)}
         var hardwareVerified by remember(service,selectedAddress,foreground,confirmedRoutes,protocol){mutableStateOf(false)}
         var selectedVerified by remember(selectedRead,genericConfirm,selectedAddress,foreground,confirmedRoutes,protocol){mutableStateOf(false)}
         val proof=if(!foreground)null else MiniServiceEvidence.Proof.checked(
-            service,confirmedRoutes,protocol,hardwareVerified,selectedVerified)
+            service,confirmedRoutes,protocol,hardwareVerified,selectedVerified,scaniaGenerationChecked)
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement=Arrangement.spacedBy(8.dp)){
                 Text(if(genericConfirm)MiniGenericJ1939.journalLabel else selectedRead?.label ?: readChoice.label,fontWeight=FontWeight.Bold)
@@ -2011,6 +2012,10 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     }
                 }
                 if(service!=null && confirmedRoutes.size==1 && protocol==MiniServiceEvidence.Protocol.J1939_73){
+                    if(service.make=="Scania")
+                        WorkshopCheck("Поколение электросистемы проверено по шасси. Защищённое исполнение 9742B исключено",scaniaGenerationChecked){
+                            scaniaGenerationChecked=it
+                        }
                     WorkshopCheck("Модификация и маркировка двигателя совпали с выбранным исполнением",hardwareVerified){hardwareVerified=it}
                     WorkshopCheck("По схеме проверены сервисная сеть, скорость, кабель, полярность и питание",selectedVerified){selectedVerified=it}
                 }
