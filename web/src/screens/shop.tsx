@@ -547,9 +547,7 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
   const [sectionTerm,setSectionTerm]=useState('');
   const sectionSearchField=useRef<HTMLInputElement>(null);
   const [cat, setCat] = useState(lab?'traksos':'all');
-  const [galleryProduct,setGalleryProduct]=useState<string|null>(null);
   const [technical,setTechnical]=useState(emptyTechnical);
-  const [expandedTechnical,setExpandedTechnical]=useState<string|null>(null);
   const technicalQuery=new URLSearchParams(Object.entries(technical).filter(([,v])=>v!=='')).toString();
   const technicalActive=!!technicalQuery;
   const scoped=!!contextSuffix;
@@ -557,7 +555,6 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
   const targetQuery=scoped?'&'+contextSuffix.slice(1):'';
   const selectCategory=(key:string)=>{setCat(lab?'traksos':key);setSectionTerm('');setPage(0);setPanel(null);};
   const clearFilters=()=>{selectCategory('all');setTechnical(emptyTechnical());setInStock(false);};
-  useEffect(()=>setExpandedTechnical(null),[cat,technicalQuery]);
   const rawArticle = params.get('article') ?? '';
   const article = /^[A-Za-z0-9][A-Za-z0-9 ._/+-]{1,39}$/.test(rawArticle) ? rawArticle : '';
   const example = params.get('example') === '1' && !!article;
@@ -602,6 +599,18 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
   }, [term]);
   const readyForSearch=!scoped||!!vehicle;
   const browsingResults=!diagnosticActive&&panel!=='catalog'&&(lab||cat!=='all'||!!debouncedTerm.trim()||technicalActive||inStock);
+  // Inline details belong to the result selection, not just the product ID.
+  const detailScope=JSON.stringify([contextSuffix,cat,debouncedTerm,page,technicalQuery,inStock,browsingResults,example]);
+  const [details,setDetails]=useState<{scope:string;gallery:string|null;technical:string|null}>({scope:detailScope,gallery:null,technical:null});
+  const galleryProduct=details.scope===detailScope?details.gallery:null;
+  const expandedTechnical=details.scope===detailScope?details.technical:null;
+  useEffect(()=>{
+    setDetails(old=>old.scope===detailScope?old:{scope:detailScope,gallery:null,technical:null});
+  },[detailScope]);
+  const toggleDetail=(kind:'gallery'|'technical',id:string)=>setDetails(old=>{
+    const current=old.scope===detailScope?old:{scope:detailScope,gallery:null,technical:null};
+    return {...current,[kind]:current[kind]===id?null:id};
+  });
   const search = useShopPrivateLoad<any>(() => c.data?.enabled && browsingResults && !example && safeSearch && readyForSearch
     ? get<any>(`/api/shop/search?q=${encodeURIComponent(debouncedTerm)}&category=${encodeURIComponent(cat)}&page=${page}&includeKits=1${targetQuery}&${technicalQuery}${inStock?'&inStock=1':''}`).then(result=>{
         if(scoped&&(result.fitmentVersion!==1||!Array.isArray(result.items)||result.items.some((p:any)=>p.fitConfirmed!==true)))
@@ -834,7 +843,7 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
             return (<article key={p.id} className="card shop-result">
               <div className="shop-identity">
                 <button className="journey-zoom" type="button" aria-label={'Посмотреть фото · '+p.name}
-                  aria-expanded={galleryProduct===p.id} onClick={()=>setGalleryProduct(x=>x===p.id?null:p.id)}>
+                  aria-expanded={galleryProduct===p.id} onClick={()=>toggleDetail('gallery',p.id)}>
                   <CatalogThumb product={p}/>
                 </button>
                 <div>
@@ -847,9 +856,9 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
               </div>
               <div className="shop-info">
                 <button type="button" aria-label="Фотографии детали" aria-expanded={galleryProduct===p.id}
-                  onClick={()=>setGalleryProduct(x=>x===p.id?null:p.id)}>Фото</button>
+                  onClick={()=>toggleDetail('gallery',p.id)}>Фото</button>
                 <button type="button" aria-label="Характеристики и комплектность" aria-expanded={expandedTechnical===p.id}
-                  onClick={()=>setExpandedTechnical(x=>x===p.id?null:p.id)}>Характеристики</button>
+                  onClick={()=>toggleDetail('technical',p.id)}>Характеристики</button>
               </div>
               {galleryProduct===p.id&&<>
                 {p.hasPhoto&&<div className="journey-large"><CatalogThumb product={p}/></div>}
