@@ -192,12 +192,14 @@ internal object MiniObdCan {
             lines.add(render("Сохранённые",first,vehicle))
             progress(lines.joinToString("\n")+"\nЧитаем ожидающие коды…")
             event("OBD614_STORED_"+first.size)
+            if(vehicle==MiniObdVehicle.FIELD_AUTO)MiniVisitBlocks.record(3,first,event)
             stage="ожидающие ошибки"
             val second=codes(query("*608 01 07"),7)
             if(second==null){lines.add("Список ожидающих кодов не получен.");return}
             pending=second
             lines.add(render("Ожидающие",second,vehicle))
             event("OBD614_PENDING_"+second.size)
+            if(vehicle==MiniObdVehicle.FIELD_AUTO)MiniVisitBlocks.record(7,second,event)
             if(snapshotEnabled){
                 progress(lines.joinToString("\n"))
                 MiniIsuzuField.snapshot(supported,first.size,{cmd->

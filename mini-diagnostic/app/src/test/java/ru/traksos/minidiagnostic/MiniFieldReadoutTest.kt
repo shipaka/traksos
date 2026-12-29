@@ -1,0 +1,71 @@
+package ru.traksos.minidiagnostic
+
+import org.junit.Assert.*
+import org.junit.Test
+
+class MiniFieldReadoutTest {
+    private val query=MiniDriverStep.Engine(MiniObdVehicle.FIELD_AUTO)
+    private val samples=listOf("P0087\nСохранённая","P0087\nОжидает подтверждения",
+        "P0107\nСохранённая","P0027\nСохранённая")
+    private val row=MiniScanBlock("OBD_ENGINE","Двигатель",samples,false,responded=true,
+        obdDescriptions=mapOf("P0087" to "Исходное значение"))
+    private val data=MiniBenchResult(MiniBenchOutcome.SPP_CONNECTED,
+        "Сохранённые · 3\nP0087 — Исходное значение\nU9999 — неизвестно",blocks=listOf(row))
+
+    @Test fun exactNAndFOnlyUseFourCylinderReferencePreservingBothStatuses(){
+        val groups=miniDriverIndex.entries.single{it.key.maker=="Isuzu"}.value
+        for(family in listOf(MiniFieldKind.ELF,MiniFieldKind.FORWARD)){
+            val p=family.choices(groups).single{it.first.contains("4HK1")}.second
+            val enriched=MiniFieldReadout.apply(p,query,data)
+            val actual=enriched.blocks.single()
+            assertEquals(row.codes,actual.codes)
+            assertFalse(actual.complete)
+            assertTrue("4HK1" in enriched.message)
+            assertTrue("Исходное значение" in enriched.message)
+            assertTrue("U9999 — неизвестно" in enriched.message)
+            assertTrue("4HK1" in actual.obdDescriptions.getValue("P0027"))
+            assertNull(actual.obdDescriptions["P0107"])
+            assertTrue(MiniFieldReadout.comparisons(p,enriched.blocks).isEmpty())
+            assertSame(data,MiniFieldReadout.apply(p,MiniDriverStep.Scania,data))
+            assertSame(data,MiniFieldReadout.apply(p.copy(requirement=""),query,data))
+        }
+    }
+
+    @Test fun remainingModelsDoNotSelectAnEngineOrMatchJ1939AsObd(){
+        for(family in MiniFieldKind.entries){
+            val p=MiniDriverPlan.field(family)
+            assertSame(data,MiniFieldReadout.apply(p,query,data))
+            val refs=MiniFieldReadout.comparisons(p,data.blocks)
+            when(family){
+                MiniFieldKind.FORWARD -> {
+                    assertEquals(3,refs.size)
+                    val common=refs.single{it.startsWith("P0087\n")}
+                    assertTrue("4HK1" in common && "6HK1" in common)
+                    assertTrue("4HK1" !in refs.single{it.startsWith("P0107\n")})
+                }
+                MiniFieldKind.ELF -> {
+                    assertEquals(2,refs.size)
+                    assertFalse(refs.any{"6HK1" in it})
+                }
+                else -> assertTrue(refs.isEmpty())
+            }
+            for(bad in listOf(row.copy(id="CAN_6_14_500/0"),row.copy(networkSystem=TruckSystem.ENGINE),
+                row.copy(linkOnly=true),row.copy(responded=false),row.copy(codes=listOf("P0087\nSA 11","P0107"))))
+                assertTrue(MiniFieldReadout.comparisons(p,listOf(bad)).isEmpty())
+        }
+    }
+
+    @Test fun networkSeparatesAddressesAndNeverReportsMissingAsZero(){
+        val one=MiniScanBlock("CAN_6_14_500/3","Коробка передач",listOf("x"),false,
+            networkSystem=TruckSystem.TRANSMISSION,activeResult="1",storedResult="нет ответа")
+        val two=one.copy(id="CAN_6_14_500/11",networkSystem=TruckSystem.BRAKES,activeResult="нет",storedResult="1")
+        val third=one.copy(id="CAN_6_14_500/23",title="Приборы",networkSystem=TruckSystem.INSTRUMENTS)
+        val rows=listOf(one,two,third,one.copy(id="CAN_6_14_250/91"))
+        val report=MiniFieldNetwork.ISUZU_F_B67.summary(rows,true)
+        assertTrue("SA 03 · активные — 1 · сохранённые — нет ответа" in report)
+        assertTrue("SA 0B · активные — нет · сохранённые — 1" in report)
+        assertTrue("Приборы · SA 17" in report)
+        assertFalse("SA 5B" in report)
+        assertFalse("SA 03" in MiniFieldNetwork.ISUZU_PSI_2021.summary(rows))
+    }
+}

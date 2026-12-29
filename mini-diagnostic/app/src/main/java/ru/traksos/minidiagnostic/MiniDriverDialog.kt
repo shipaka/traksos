@@ -201,12 +201,23 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
     val directObd=network==null && (plan.fieldKind!=null || exact)
     if(search.showResult && (v!=null || network!=null || search.rows.isNotEmpty())){
         val blocks=search.rows.takeIf{it.isNotEmpty()}?.let{MiniBlockSnapshot(it,previous=false,notice=search.notice)}
+        val comparisons=remember(plan,visit,search.rows){MiniFieldReadout.comparisons(plan,search.rows)}
+        var compare by remember(plan,visit){mutableStateOf(false)}
         val report=search.reports.joinToString("\n\n"){it.first+"\n"+it.second}
         MiniGuidedResultDialog(if(network!=null || v==null)plan.title else v.label,MiniReadBranch.AUTO,search.running,number+search.notice,number+search.notice+"\n"+report,
             {search.showResult=false},cancel,blocks){
             if(network!=null && !search.running && blocks!=null)
                 Text(network.summary(search.rows),style=MaterialTheme.typography.bodyMedium)
             if(visit!=null && !search.running){
+                if(comparisons.isNotEmpty()){
+                    TextButton(onClick={compare=!compare}){Text(if(compare)"Скрыть справку" else
+                        "Сверить коды по двигателю · "+comparisons.size)}
+                    if(compare){
+                        Text("Двигатель не определён. Сверьте исполнение по табличке машины.",
+                            style=MaterialTheme.typography.bodySmall)
+                        comparisons.forEach{Text(it,style=MaterialTheme.typography.bodyMedium)}
+                    }
+                }
                 if(network==null && guide!=null)Text(guide,style=MaterialTheme.typography.bodySmall)
                 Text(MiniIsuzuField.reportHelp,style=MaterialTheme.typography.bodySmall)
                 OutlinedButton(onClick={search.nextVehicle()},enabled=available){Text("Следующая машина")}

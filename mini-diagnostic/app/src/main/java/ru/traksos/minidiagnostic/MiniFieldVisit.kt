@@ -112,16 +112,16 @@ internal class MiniFieldVisit private constructor(val group:String) {
                 read("OBD614_PENDING_","[0-9]{1,3}"),lamp.substringBefore('_'),
                 lamp.substringAfter('_',""),rpm,reply).joinToString(",")
         }
+        fun readSession(file:File):List<String>{
+            if(file.length() !in 1L..AutocomLocalJournal.MAX_BYTES.toLong())return emptyList()
+            return file.bufferedReader(Charsets.UTF_8).useLines{stream->
+                stream.filter{it.startsWith("START ") || " EVENT " in it || " END " in it}.toList()
+            }
+        }
         fun write(out:OutputStream,files:List<File>){
             fun writeLine(value:String){out.write((value+"\n").toByteArray(Charsets.UTF_8))}
             writeLine(header)
-            for(file in files){
-                if(file.length() !in 1L..AutocomLocalJournal.MAX_BYTES.toLong())continue
-                val lines=file.bufferedReader(Charsets.UTF_8).useLines{stream->
-                    stream.filter{it.startsWith("START ") || " EVENT " in it || " END " in it}.toList()
-                }
-                row(lines)?.let{writeLine(it)}
-            }
+            for(file in files)row(readSession(file))?.let{writeLine(it)}
         }
     }
 }

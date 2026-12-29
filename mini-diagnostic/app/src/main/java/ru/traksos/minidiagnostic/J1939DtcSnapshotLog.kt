@@ -38,6 +38,13 @@ internal object J1939DtcSnapshotLog {
         }
     }
 
+    /** Reuse the history parser's complete bounds and numeric validation.
+     * Only the matched machine fields, never rendered prose, enter CSV. */
+    internal fun validatedParts(row:String):List<String>?{
+        if(render(row)==null)return null
+        return (summary.matchEntire(row) ?: source.matchEntire(row))?.groupValues
+    }
+
     private fun title(route: String, read: String): String? {
         val known=CdpJ1939Route.entries.singleOrNull { it.name==route } ?: return null
         return "J1939 · ${known.label} · $read"

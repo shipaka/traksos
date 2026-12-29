@@ -18,15 +18,22 @@ internal enum class MiniFieldNetwork(val equipment:String,val note:String) {
         "Через общий разъём могут ответить только некоторые из них.");
 
     // Report probable roles only. Never infer a control unit's vendor from SA.
-    fun summary(rows:List<MiniScanBlock>):String {
+    fun summary(rows:List<MiniScanBlock>,detailed:Boolean=false):String {
         val answered=rows.filter{it.responded && it.id.startsWith(route.name+"/")}
+        fun detail(row:MiniScanBlock):String{
+            val address=row.id.substringAfter('/').toIntOrNull()?.takeIf{it in 0..253}
+                ?.toString(16)?.uppercase()?.padStart(2,'0') ?: "?"
+            return (if(detailed)"SA "+address+" · " else "")+"активные — "+(row.activeResult ?: "нет данных")+
+                " · сохранённые — "+(row.storedResult ?: "нет данных")
+        }
         fun state(system:TruckSystem):String {
             val hits=answered.filter{it.networkSystem==system}
-            return when {
+            val status=when {
                 hits.isEmpty() -> "ответ не подтверждён"
                 hits.all{it.listRead} -> "списки прочитаны"
                 else -> "ответ неполный"
             }
+            return (listOf(status)+hits.map{detail(it)}).joinToString("\n")
         }
         return buildList {
             add("Двигатель · "+state(TruckSystem.ENGINE))
@@ -34,6 +41,7 @@ internal enum class MiniFieldNetwork(val equipment:String,val note:String) {
             add("Тормоза / ABS · "+state(TruckSystem.BRAKES))
             val more=answered.filter{it.networkSystem !in setOf(TruckSystem.ENGINE,TruckSystem.TRANSMISSION,TruckSystem.BRAKES)}
             if(more.isNotEmpty())add("Других ответивших блоков · "+more.size)
+            for(row in more)add(row.title+" · "+detail(row))
             add("Названия определены по адресу. Отсутствие ответа не исключает неисправность.")
         }.joinToString("\n")
     }

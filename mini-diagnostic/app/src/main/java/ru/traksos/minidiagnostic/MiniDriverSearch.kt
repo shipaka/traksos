@@ -110,10 +110,11 @@ internal class MiniDriverSearch {
                 progress={text->if(token==epoch)update(prefix+"\n"+text)},
                 onOemRow={block,_->if(token==epoch)merge(listOf(block))},
                 onNetworkRows={items,_->if(token==epoch)merge(items)}
-            ){reply->
+            ){received->
                 if(token==epoch && running){
+                    val reply=MiniFieldReadout.apply(plan,step,received)
                     merge(reply.blocks)
-                    val overview=MiniFieldNetwork.from(plan)?.summary(rows)
+                    val overview=MiniFieldNetwork.from(plan)?.summary(rows,detailed=true)
                     reports=reports+(step.title to (overview?.let{it+"\n\n"}.orEmpty()+reply.message))
                     if(reply.blocks.any{it.responded})anyResponse=true
                     val safe=MiniDriverPlan.canContinue(reply)
