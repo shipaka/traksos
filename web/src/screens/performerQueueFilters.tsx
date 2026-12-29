@@ -22,7 +22,8 @@ export function PerformerQueueFilters<T extends Offer>({items,loading=false,erro
  const id=useId();
  const allOffers=useRef<HTMLButtonElement>(null);
  const brandValues=choices(items,'brand'),serviceValues=choices(items,'service');
- const filtered=urgent||radius!==''||brand!==''||service!=='';
+ const extraCount=[radius,brand,service].filter(Boolean).length;
+ const filtered=urgent||extraCount>0;
  const visible=error||loading?[]:items.filter(o=>(!urgent||o.is_sos===true)
    &&(!radius||finiteKm(o.distance_km)&&o.distance_km<=Number(radius))
    &&(!brand||canonical(o.brand)===brand)
@@ -37,7 +38,7 @@ export function PerformerQueueFilters<T extends Offer>({items,loading=false,erro
     <a href="#/work/me/schedule">По записи · график</a>
    </div>
    <details>
-    <summary>Ещё фильтры</summary>
+    <summary>Ещё фильтры{extraCount>0?' · применено: '+extraCount:''}</summary>
     <div className="performer-queue-more">
      <label htmlFor={id+'-radius'}>Радиус<select aria-label="Радиус" id={id+'-radius'} className="field" value={radius} onChange={e=>setRadius(e.target.value)}>
       <option value="">Любой</option>{[10,25,50,100].map(n=><option key={n} value={n}>{n} км</option>)}</select></label>
@@ -48,9 +49,9 @@ export function PerformerQueueFilters<T extends Offer>({items,loading=false,erro
       <option value="">Все марки</option>{brandValues.map(([key,value])=><option key={key} value={key}>{value}</option>)}
       {brand&&!brandValues.some(([key])=>key===brand)&&<option value={brand}>Выбранная марка сейчас не встречается</option>}</select></label>
     </div>
-    {radius&&<p className="note">Заявки без известного расстояния не входят в выбранный радиус.</p>}
     <a href="#/work/filter">Постоянные настройки заявок</a>
    </details>
+   {radius&&<p className="note">Заявки без известного расстояния не входят в выбранный радиус.</p>}
    <p className="note">Статус предоплаты в этой ленте пока недоступен.</p>
    <p className="note" role="status" tabIndex={focusEmptyResult&&!error&&!loading&&!visible.length?-1:undefined} data-performer-offer-result={focusEmptyResult&&!error&&!loading&&!visible.length?"empty":undefined}>{error?'Предложения недоступны. Повторите загрузку.':loading?'Загружаем предложения…':visible.length?'Показано '+visible.length+' из '+items.length:items.length?'По этим фильтрам предложений нет.':'Новых предложений пока нет.'}</p>
    {filtered&&<button type="button" className="btn ghost small" onClick={()=>{allOffers.current?.focus();setUrgent(false);setRadius('');setBrand('');setService('');}}>Сбросить фильтры</button>}
