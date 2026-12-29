@@ -19,7 +19,7 @@ class MiniVehicleSeriesCatalogTest {
     @Test fun allCatalogExactKeysSurviveExactlyOnce(){
         val input=TruckCatalog.candidates.flatMap{c->c.families.map{c.maker to it}}
         val output=TruckCatalog.candidates.flatMap{c->MiniVehicleSeriesCatalog.groups(c.maker,c.families).flatMap{g->g.exactModels.map{c.maker to it}}}
-        assertEquals(2137,input.size)
+        assertEquals(2148,input.size)
         assertEquals(input.size,output.size)
         assertEquals(input.groupingBy{it}.eachCount(),output.groupingBy{it}.eachCount())
     }

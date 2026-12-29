@@ -43,11 +43,13 @@ object TruckCatalog {
         TruckCandidate("Western Star",listOf("4700 ENH")),
         TruckCandidate("КамАЗ",listOf("5490 NEO дизель")),
         TruckCandidate("МАЗ",listOf("5340В2","5340В3","5340В5","5340В7","5340В9","5440В3","5440В5","5440В7","5440В9","6312В3","6312В5","6312В7","6312В9","6430В7","6430В9")),
-        TruckCandidate("МАЗ",listOf("5363В5","5363В3","5363В2","5550В5","5550В3","5550В2","6501В5")),
-        TruckCandidate("Урал",listOf("4320-74","44202-74","55571-74Г38","5557-74М28")),
         TruckCandidate("Isuzu",listOf("ELF 400"))
     )
-    internal val sourceModels = MiniTruckRegistry.merge(MiniTruckRegistry.merge(curatedCandidates) + RussiaTruckSelection.candidates + guideModels + MiniJ1939CivilReference.additions)
+    private val ymzChassis=listOf(
+        TruckCandidate("МАЗ",listOf("5363В5","5363В3","5363В2","5550В5","5550В3","5550В2","6501В5")),
+        TruckCandidate("Урал",listOf("4320-74","44202-74","55571-74Г38","5557-74М28")),
+    )
+    internal val sourceModels = MiniTruckRegistry.merge(MiniTruckRegistry.merge(curatedCandidates) + RussiaTruckSelection.candidates + guideModels + ymzChassis + MiniJ1939CivilReference.additions)
     val candidates = sourceModels.map(MiniReadModels::expand)
     // No physical profile is verified in this stage.
     fun liveReadAllowed(): Boolean = false

@@ -250,3 +250,5 @@ Mini #447 · КамАЗ 5308 ISBe4 и 65228 EDC Cummins указаны с J1939 
 Mini #447 · MiniEngineNetwork и TruckCatalog. МАЗ 5363В2/В3/В5, 5550В2/В3/В5, 6501В5 и четыре исполнения Урал с ЯМЗ-53602. Таблица применяемости подтверждает сочетание шасси и двигателя. Схема конкретного исполнения должна подтвердить сервисную сеть на 6/14 и скорость. MiniServiceNetworkTest отдельно проверяет присутствие 11 КамАЗ Cummins в меню.
 
 Mini #447 · MiniServiceNetwork.wiring и MiniEngineNetwork.note. Разделены диагностическая и внутренняя CAN на FAW J6 Bosch IV/V и SITRAK C7H. Уточнены MAN FFR, кабель Scania, Deutsch-9 Cummins и K-line ЯМЗ-530. Схемы не выбирают маршрут автоматически.
+
+Mini #447 · TruckCatalog.ymzChassis отделён от guideModels. 11 исполнений по таблице применяемости ЯМЗ не входят в 400 строк mini-can-guide.tsv.
