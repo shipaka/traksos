@@ -53,6 +53,17 @@ class MiniLiveEcuTest {
         assertFalse("*608 02 09 00" in sent)
         assertFalse(read("*607" to "*!").blocks.single().listRead)
     }
+    @Test fun manX200MustBeChosenSeparatelyFromTheBaseTruck(){
+        val truck=miniDriverIndex.keys.single{it.maker=="MAN"}
+        for(model in listOf("TGX","TGS")){
+            val variants=miniDriverIndex.getValue(truck).flatMap{it.plans[2016].orEmpty()}
+            val plan=variants.single{it.truck?.model?.startsWith(model+" · X200")==true}
+            assertEquals(MiniDriverStep.Network(CdpJ1939Route.CAN_6_14_250,"MAN_X200_J1939_614_250"),plan.primary.single())
+            assertTrue(plan.current())
+            assertTrue("X200" in plan.requirement && "250" in plan.requirement)
+            assertFalse(variants.any{it.truck?.model==model && it.primary==plan.primary})
+        }
+    }
     @Test fun volvoConnectsToTheTwoRecordedEndpointsInSeparateSessions(){
         val engine=CdpBtBenchProfile.VOLVO_FH4_ENGINE
         val ebs=CdpBtBenchProfile.VOLVO_FH4_EBS

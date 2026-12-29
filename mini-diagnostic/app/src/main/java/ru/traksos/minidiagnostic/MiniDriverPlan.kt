@@ -4,7 +4,7 @@ package ru.traksos.minidiagnostic
 internal sealed class MiniDriverStep(val title:String){
     object Scania:MiniDriverStep("Электронные блоки")
     data class Address(val profile:AddressedFaultProfile):MiniDriverStep(
-        profile.screenName+if(profile.canReadList)"" else " · проверка связи") {
+        profile.screenName) {
         fun operation()=Mp3Operation.Faults(profile,precheck=true,checkOnly=!profile.canReadList,
             verifyRefusalIdle=profile.canReadList)
     }
@@ -111,7 +111,7 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
             }
             if(primary.isEmpty())return null
             if(v.make=="Mercedes-Benz" && primary.any{it is MiniDriverStep.Address})
-                checks.add("Только Actros MP3 со штатным диагностическим разъёмом.")
+                checks.add("Только Actros MP3 со штатным диагностическим разъёмом. После опознавания запросим ошибки на 14 адресах. Ещё два адреса проверим только на связь. Некоторые блоки могут отсутствовать.")
             if(scania)checks.add("Проверьте штатный диагностический разъём и подходящий кабель Scania.")
             return MiniDriverPlan(v,primary,extra,checks.joinToString("\n"),additional)
         }

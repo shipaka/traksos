@@ -835,6 +835,17 @@ def selected_vehicle_action(root, expected, year):
             _, notice_top, _, notice_bottom = bounds(notices[0])
             safety_at_bottom = (year_pos[1] < notice_top and
                                 bottom-span//12 <= notice_bottom <= bottom)
+        # MAN's optional X200 note can occupy the remaining space below
+        # the safety notice. This only reveals the current form, never taps it.
+        if make == "MAN" and model in ("TGX", "TGS") and len(notices) == 1:
+            cable_notes = [n for n in viewport_nodes if n.get("package")==PACKAGE and
+                           n.get("text", "").startswith("Только X200 на 16 контактов.") and
+                           inside(point(n))]
+            if len(cable_notes) == 1 and inside(point(notices[0])):
+                _, y1, _, y2 = bounds(notices[0])
+                _, y3, _, y4 = bounds(cable_notes[0])
+                safety_at_bottom = safety_at_bottom or (
+                    year_pos[1] < y1 < y2 <= y3 < y4 and bottom-span//12 <= y4 <= bottom)
         if year_pos[1] < top+span*3//4 and not safety_at_bottom:
             return None
     x, center = (left+right)//2, (top+bottom)//2

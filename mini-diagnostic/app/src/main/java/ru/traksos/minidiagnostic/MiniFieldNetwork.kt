@@ -81,9 +81,10 @@ internal enum class MiniFieldNetwork(val equipment:String,val note:String) {
                 else -> null
             }} ?: return null
             return when(model){
-                MiniFieldKind.NOVUS -> "На Novus с Doosan или FPT Euro 6 встречаются коробка AS Tronic и ABS/ASR. " +
-                    "Для них нужен подтверждённый способ подключения. Обычный опрос двигателя их не проверяет."
-                MiniFieldKind.FORWARD -> "У 4HK1 и 6HK1 диагностическая линия двигателя может быть отдельной. " +
+                MiniFieldKind.NOVUS -> "На Novus с Doosan или FPT Euro 6 встречаются AS Tronic и ABS/ASR. " +
+                    "Коробка AS Tronic поддерживает диагностику по J1939 и K-line в зависимости от версии. " +
+                    "Доступ к ней и ABS через этот разъём не подтверждён."
+                MiniFieldKind.FORWARD -> "У 4HK1 и 6HK1 диагностика двигателя может идти по отдельной линии. " +
                     "На FTR США 2018–2021 с 4HK1 для тормозного блока нужен Y-кабель, для коробки — Allison DOC. " +
                     "Обычный опрос двигателя их не проверяет."
                 MiniFieldKind.ELF -> "На части Isuzu КПП и ABS доступны через отдельный разъём. " +

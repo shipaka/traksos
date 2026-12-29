@@ -108,13 +108,13 @@ internal object MiniObdCan {
             else -> MiniCardLookup.obdSummary(code)
         }
         return known ?: when(code){
-        "P0650" -> "Цепь контрольной лампы двигателя"
-        "U0001" -> "Высокоскоростная шина CAN"
-        "P204D" -> "Высокий сигнал датчика давления реагента"
-        "P2063" -> "Низкий уровень в цепи управления подачей реагента"
-        "P203F" -> "Низкий уровень реагента"
-        else -> null
-    }
+            "P0650" -> "Цепь контрольной лампы двигателя"
+            "U0001" -> "Высокоскоростная шина CAN"
+            "P204D" -> "Высокий сигнал датчика давления реагента"
+            "P2063" -> "Низкий уровень в цепи управления подачей реагента"
+            "P203F" -> "Низкий уровень реагента"
+            else -> null
+        }
     }
     private fun render(title:String,codes:List<String>,vehicle:MiniObdVehicle):String =
         if(codes.isEmpty())title+" · список пуст" else title+" · "+codes.size+"\n"+
@@ -200,8 +200,9 @@ internal object MiniObdCan {
                 MiniIsuzuField.snapshot(supported,first.size,{cmd->
                     stage=if(cmd.endsWith("01 01"))"статус CHECK" else "обороты двигателя"
                     bytes(query(cmd)).also{answer->
-                        if(if(cmd.endsWith("01 01"))MiniIsuzuField.monitor(answer)==null
-                           else MiniIsuzuField.rpm(answer)==null)idFailure=true
+                        val valid=if(cmd.endsWith("01 01"))MiniIsuzuField.monitor(answer)!=null
+                            else MiniIsuzuField.rpm(answer)!=null
+                        if(!valid)idFailure=true
                     }
                 },event){line->lines.add(line)}
             }
