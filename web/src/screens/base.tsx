@@ -342,7 +342,9 @@ function BaseHomePanel({ initialTab,returnId,scope }: { initialTab: StationTab;r
   const [backToHistory]=useState(()=>readHistoryReturn(scope));
   const [tab, setTab] = useState<StationTab>(backToHistory?'done':initialTab);
   const [delivery,setDelivery]=useState<StoDeliveryState>('ready');
-  const history=useStoRecentHistory<any>(cab.data?.groups?.done??[],undefined,backToHistory);
+  const historyItems=cab.data?.groups?.done;
+  const historyReadSettled=Array.isArray(historyItems)&&!!cab.checkedAt&&!cab.loading&&!cab.error;
+  const history=useStoRecentHistory<any>(historyItems??[],undefined,backToHistory,historyReadSettled);
   const restored=useRef(false),historyRestored=useRef(false);
   const [missingHistoryEntry,setMissingHistoryEntry]=useState(false);
   const missingNotice=useRef<HTMLParagraphElement>(null);

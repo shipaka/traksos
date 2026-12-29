@@ -5,7 +5,7 @@ const PAGE_SIZE=20;
 const normalize=(value:unknown)=>String(value??'').toLocaleLowerCase('ru-RU').trim().replace(/ё/g,'е');
 /** Only the recent closed bookings already returned by /api/base.
  * No claim to search all historic workshop records. */
-export function useStoRecentHistory<T extends {number?:unknown;vehicle?:any;client?:any;needName?:unknown;statusName?:unknown;works?:unknown[]}>(items:T[],onChange?:()=>void,initial?:{query:string;page:number}|null){
+export function useStoRecentHistory<T extends {number?:unknown;vehicle?:any;client?:any;needName?:unknown;statusName?:unknown;works?:unknown[]}>(items:T[],onChange?:()=>void,initial?:{query:string;page:number}|null,settledRead=false){
   const [query,setQuery]=useState(initial?.query??'');
   const [page,setPage]=useState(initial?.page??1);
   const search=useRef<HTMLInputElement>(null), result=useRef<HTMLSpanElement>(null);
@@ -25,6 +25,9 @@ export function useStoRecentHistory<T extends {number?:unknown;vehicle?:any;clie
   });
   const pages=Math.max(1,Math.ceil(filtered.length/PAGE_SIZE));
   const current=Math.min(page,pages);
+  // Persist the visible clamp only after a confirmed read. A temporary empty
+  // list during loading/error must not erase the page restored by Back.
+  useLayoutEffect(()=>{if(settledRead&&page>pages)setPage(pages);},[settledRead,page,pages]);
   const rows=filtered.slice((current-1)*PAGE_SIZE,current*PAGE_SIZE);
   const pageFor=(matches:(item:T)=>boolean)=>{
     const index=filtered.findIndex(matches);
