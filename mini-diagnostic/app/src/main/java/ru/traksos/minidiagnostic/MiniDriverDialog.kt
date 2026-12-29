@@ -279,6 +279,10 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
             val count=plan.primary.size
             if(count>1)Text("Проверим блоки по очереди · "+count)
             if(!ready || adapterKey==null){
+                if(plan.primary.any{it is MiniDriverStep.Address || it==MiniDriverStep.Scania}){
+                    TextButton(onClick={showSetup=!showSetup}){Text("Разобрать запись CDP+")}
+                    if(showSetup)MiniOemDetails(plan.primary)
+                }
                 v?.let{MiniObdApplications.find(it)}?.let{application->
                     Text(application.equipment,style=MaterialTheme.typography.bodyMedium)
                     Text("Пробное чтение общих ошибок двигателя. Сначала сверьте исполнение по документам машины.",
@@ -332,9 +336,14 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                     Text(if(plan.primary.singleOrNull()==MiniDriverStep.Trailer(true))"Проверить связь"
                         else if(v==null && plan.fieldKind==null)"Читать прицеп" else "Читать машину")
                 }
-                if(plan.primary.any{it is MiniDriverStep.Network} || count>1 || extra || (guide!=null && network==null && !search.showResult)){
+                if(plan.primary.any{it is MiniDriverStep.Network || it is MiniDriverStep.Address || it==MiniDriverStep.Scania} || count>1 || extra || (guide!=null && network==null && !search.showResult)){
                     TextButton(onClick={showSetup=!showSetup}){Text("Какие блоки проверим")}
-                    if(showSetup)Text(plan.steps(extra).joinToString("\n"){miniReadDetails(it)})
+                    if(showSetup){
+                        val steps=plan.steps(extra)
+                        MiniOemDetails(steps)
+                        steps.filterNot{it is MiniDriverStep.Address || it==MiniDriverStep.Scania}
+                            .forEach{Text(miniReadDetails(it))}
+                    }
                 }
             }
         }
