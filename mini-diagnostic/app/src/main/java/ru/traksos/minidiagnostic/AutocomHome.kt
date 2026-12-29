@@ -950,6 +950,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         if(step==MiniMobileStep.ADAPTER&&!guidedReturnFromAdapter){guidedPage=MiniGuidedPage.MODE;guidedResume=false;guidedReturnTab=null}
         if(step==MiniMobileStep.VEHICLE&&guidedReturnFromAdapter)guidedReturnFromAdapter=false
     }
+    var connectionCatalogOpen by remember { mutableStateOf(false) }
     var branchCatalog by remember { mutableStateOf<MiniReadBranch?>(null) }
     val truck=MiniSelectedRead.truck(kind,maker,family,readYear,null)
     LaunchedEffect(guidedPage,truck,readBranch){
@@ -2850,6 +2851,14 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     lastGenericRead,snapshots.isNotEmpty()||liveBatches.isNotEmpty(),exactScope=true))
                     J1939SnapshotPanel(snapshots,liveBatches,busy&&!lastGenericRead&&lastMode=="j1939pilot",liveSessionId)
             }
+            if(guidedPage==MiniGuidedPage.REVIEW && truck!=null){
+                TextButton(onClick={connectionCatalogOpen=true},enabled=navigationReady){
+                    Text("Схемы и протоколы подключения")
+                }
+            }
+        }
+        if(connectionCatalogOpen){
+            MiniTruckConnectionCatalogDialog(makerName,family){connectionCatalogOpen=false}
         }
         if(catalogOpen && truck!=null && foreground && readBranch==MiniReadBranch.OEM && !advanced){
             val catalogKey=listOf(truck.make,truck.model,truck.year,vehicleAlias.trim(),selectedAddress).joinToString("|")
@@ -2885,6 +2894,9 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }
         }
         if(kind==VehicleKind.TRUCK){
+            TextButton(onClick={connectionCatalogOpen=true},enabled=!busy&&!scan.running){
+                Text("Схемы и протоколы подключения")
+            }
             FilledTonalButton(onClick={quickTruck=true},enabled=!busy&&!lastVehicleSaving,
                 modifier=Modifier.fillMaxWidth().heightIn(min=50.dp)){Text("Найти грузовик по модели")}
             if(quickTruck) MiniSelectionDialog("Поиск грузовика",MiniTruckPick.picker,
