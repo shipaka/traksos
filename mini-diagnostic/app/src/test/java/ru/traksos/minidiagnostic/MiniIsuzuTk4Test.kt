@@ -125,6 +125,24 @@ class MiniIsuzuTk4Test {
         }
     }
 
+    @Test fun differentChassisWordNeverGetsTheObservedFaultDescriptionOrACompleteList() {
+        val result = replay(found.replace("66 83", "66 84"))
+        assertEquals(MiniBenchOutcome.FAILED, result.outcome)
+        val row = result.blocks.single()
+        assertFalse(row.complete)
+        val card = requireNotNull(miniDriverFault(row, 0))
+        assertTrue(card.referenceOnly)
+        assertEquals("C0254", card.code)
+        assertTrue("42 54" in card.technical)
+        assertFalse("колеса" in card.description)
+        val v = requireNotNull(MiniFieldVisit.start(plan))
+        val text = MiniFieldReadout.resultText(plan, v, result.blocks)
+        assertTrue("C0254" in text && "C0253" !in text)
+        for (pair in listOf("66 083", "66 256", "0 0", "64 0", "255 255", "66 83 16 89 66 84")) {
+            assertTrue(replay(found.replace("66 83", pair)).blocks.isEmpty())
+        }
+    }
+
     @Test fun oneVisitAndNoUnverifiedEmptyInExport() {
         val v = requireNotNull(MiniFieldVisit.start(plan))
         fun row(value: String, vararg changes: Pair<Int, String>): String {
