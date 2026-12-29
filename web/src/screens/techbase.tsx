@@ -323,7 +323,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
   useLayoutEffect(()=>{
     const href=returnToRecent.current,root=recentLinks.current;
     if(!href)return;
-    if(returning?.session!==transferSession||returning.audience!==audience||initialVehicleId||vehicleId){returnToRecent.current=undefined;return;}
+    if(!returning||returning.session!==transferSession||returning.audience!==audience||initialVehicleId||vehicleId){returnToRecent.current=undefined;return;}
     if(!payload||!root)return;
     returnToRecent.current=undefined;
     const link=Array.from(root.querySelectorAll<HTMLAnchorElement>('a')).find(el=>el.getAttribute('href')===href);
