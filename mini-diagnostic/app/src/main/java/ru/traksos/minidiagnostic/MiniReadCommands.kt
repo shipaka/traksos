@@ -1,0 +1,61 @@
+package ru.traksos.minidiagnostic
+
+// Reverse index of primary steps only. Search text is never converted into a command or a plan.
+internal object MiniReadCommands {
+    data class Route(val label:String,val commands:List<String>)
+    data class Entry(val plan:MiniDriverPlan,val routes:List<Route>)
+    data class Hit(val plan:MiniDriverPlan,val route:Route,val count:Int)
+
+    private val scania by lazy {
+        ScaniaS6.addresses().map { id ->
+            Route("Scania · "+ScaniaS6.candidateTitle(id),listOf(ScaniaS6.openingForAddress(id),
+                "*608_1A_80","*608_17_FF_FF"))
+        }
+    }
+    fun routes(step:MiniDriverStep):List<Route> = when(step){
+        MiniDriverStep.IsuzuTk4 -> listOf(Route("ABS TK4-24 · адрес 29",
+            listOf(MiniIsuzuTk4.open,MiniIsuzuTk4.setup,MiniIsuzuTk4.command)))
+        MiniDriverStep.Scania -> scania
+        is MiniDriverStep.Network -> listOf(Route("J1939 · DM1 / DM2 · "+step.scope,
+            listOf(step.route.initCommand,CdpJ1939Envelope.request(CdpEmissionRead.DM1),
+                CdpJ1939Envelope.request(CdpEmissionRead.DM2))))
+        is MiniDriverStep.Engine -> listOf(Route("OBD · двигатель · 03 / 07",
+            listOf("*650","*652_9_8","*608 02 01 00","*608 01 03","*608 01 07")))
+        is MiniDriverStep.Address -> if(!step.profile.canReadList) emptyList() else
+            listOf(Route(step.title,listOf(step.profile.opening,step.profile.request)))
+        is MiniDriverStep.Field -> {
+            val first=MiniConnectionCatalog.route(step.profile)
+            val second=first.diagnostic.fallback?.let{MiniConnectionCatalog.route(it)}
+            listOfNotNull(first,second).mapNotNull{r->
+                val read=r.diagnostic.list ?: return@mapNotNull null
+                val label=if(r==first)step.title else step.title+" · резервный адрес"
+                Route(label,listOfNotNull(r.adapter.opening,r.diagnostic.next,read))
+            }
+        }
+        is MiniDriverStep.Trailer -> emptyList()
+    }
+
+    fun entries(make:String?,index:Map<TruckCandidate,List<DriverFamily>>):List<Entry> {
+        val cache=mutableMapOf<MiniDriverStep,List<Route>>()
+        return MiniFieldKind.brands(index.keys).filter{make==null || it.maker==make}.flatMap { brand ->
+            val groups=index[brand].orEmpty()
+            val models=MiniFieldKind.models(brand.maker)
+            if(models.isEmpty()) groups.flatMap{it.plans.values.flatten()}
+            else models.flatMap{kind->kind.choices(groups).map{it.second}}
+        }.distinct().mapNotNull{plan->
+            val options=plan.primary.flatMap{step->cache.getOrPut(step){routes(step)}}
+            if(options.isEmpty())null else Entry(plan,options)
+        }
+    }
+
+    fun find(entries:List<Entry>,query:String):List<Hit>{
+        val words=if(query.trim().startsWith("*"))listOf(query.trim()) else query.trim().split(Regex("\\s+")).filter{it.isNotBlank()}
+        return entries.mapNotNull { entry ->
+            val pending=words.filterNot{entry.plan.title.contains(it,true)}
+            val matches=if(pending.isEmpty())entry.routes else entry.routes.filter{route->
+                pending.all{word->route.label.contains(word,true) || route.commands.any{it.contains(word,true)}}
+            }
+            matches.firstOrNull()?.let{Hit(entry.plan,it,matches.size)}
+        }
+    }
+}

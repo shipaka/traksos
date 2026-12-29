@@ -30,6 +30,11 @@ final class ScaniaS6 {
         String base=model.endsWith(suffix)?model.substring(0,model.length()-suffix.length()):model;
         return EARLY_MODELS.contains(base);
     }
+    static String openingForAddress(String address){
+        int index=addresses().indexOf(address);
+        if(index<0)throw new IllegalArgumentException("UNKNOWN_ADDRESS");
+        return opening(index);
+    }
     private static String opening(int index){
         String address=ADDR[index];
         return "*66A_1_250_18DA"+address+"FA_18DAFA"+address+"_000_0";

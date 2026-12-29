@@ -106,6 +106,8 @@ internal val miniDriverIndex by lazy {
 
 @Composable
 private fun MiniDriverPicker(search:MiniDriverSearch){
+    var readSearch by remember{mutableStateOf(false)}
+    var browse by remember{mutableStateOf(false)}
     val picker=search.picker
     val make=picker.maker
     val series=picker.family
@@ -136,10 +138,24 @@ private fun MiniDriverPicker(search:MiniDriverSearch){
         year==null->series.group.title+" · год выпуска"
         else->"Выберите исполнение"
     }
+    if(readSearch){
+        ReadCommandPicker(make?.maker,index,{readSearch=false}) { plan ->
+            if(plan.current())search.select(plan)
+        }
+        return
+    }
+    if(browse){
+        MiniProfileBrowser(make?.maker.orEmpty()){browse=false}
+        return
+    }
     MiniFullscreenDialog(title,{back()},showConnection=false){
         Column(Modifier.weight(1f).fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
             if(series==null && model==null)OutlinedTextField(query,{query=it.take(60)},modifier=Modifier.fillMaxWidth(),
                 singleLine=true,label={Text(if(make==null)"Поиск марки" else "Поиск модели")})
+            if(series==null && model==null)Row(Modifier.fillMaxWidth()){
+                TextButton(onClick={browse=true},modifier=Modifier.weight(1f)){Text("Справочник блоков")}
+                TextButton(onClick={readSearch=true},modifier=Modifier.weight(1f)){Text("Поиск по команде")}
+            }
             val brands=MiniFieldKind.brands(index?.keys.orEmpty())
             LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)){
                 when{
@@ -425,5 +441,48 @@ private fun ChassisEvidencePanel(profile: MiniChassisLinks.Variant, rows: List<M
             match == null -> "Такой пары PGN и SA в выбранной таблице нет."
             else -> "По справочнику · $match"
         },style=style)
+    }
+}
+
+@Composable
+private fun ReadCommandPicker(make:String?,index:Map<TruckCandidate,List<DriverFamily>>?,
+                              close:()->Unit,select:(MiniDriverPlan)->Unit){
+    var query by remember(make){mutableStateOf("")}
+    val entries by produceState<List<MiniReadCommands.Entry>?>(null,make,index){
+        if(index!=null)value=withContext(Dispatchers.Default){MiniReadCommands.entries(make,index)}
+    }
+    MiniFullscreenDialog(make ?: "Команды чтения",close,showConnection=false){
+        Column(Modifier.weight(1f).fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+            OutlinedTextField(query,{query=it.take(150)},singleLine=true,modifier=Modifier.fillMaxWidth(),
+                label={Text("Модель, год, блок или команда CDP+")})
+            Text("Выберите точное исполнение. Откроется план всей машины. Совпадение команды не подтверждает совместимость кабеля и блока.",
+                style=MaterialTheme.typography.bodySmall)
+            val source=entries
+            if(source==null)LinearProgressIndicator(Modifier.fillMaxWidth())
+            else key(query,source){
+                val hits by produceState<List<MiniReadCommands.Hit>?>(null){
+                    value=withContext(Dispatchers.Default){MiniReadCommands.find(source,query)}
+                }
+                val rows=hits
+                if(rows==null)LinearProgressIndicator(Modifier.fillMaxWidth())
+                else if(rows.isEmpty())Text("В основных планах чтения совпадений нет.")
+                else {
+                    Text("Вариантов машины · "+rows.size)
+                    LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(8.dp)){
+                        items(rows){hit->
+                            OutlinedButton(onClick={select(hit.plan)},modifier=Modifier.fillMaxWidth()){
+                                Column(Modifier.fillMaxWidth()){
+                                    Text(hit.plan.title)
+                                    Text(hit.route.label,style=MaterialTheme.typography.bodySmall)
+                                    Text(hit.route.commands.joinToString("\n"),style=MaterialTheme.typography.bodySmall)
+                                    if(hit.count>1)Text("Ещё совпадений в плане · "+(hit.count-1))
+                                    Text("Перейти к плану")
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }

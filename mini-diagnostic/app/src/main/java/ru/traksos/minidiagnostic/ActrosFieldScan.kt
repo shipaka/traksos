@@ -2,6 +2,17 @@ package ru.traksos.minidiagnostic
 
 // Keep the first line stable for history, detail matching and export.
 internal fun AddressedFaultProfile.actrosText(raw:String):String? {
+    if(fieldRequest!=null && '\n' in raw){
+        val parts=raw.lines()
+        if(parts.size!=2)return null
+        val prefix=name.removePrefix("ECU_")+" · запись HEX "
+        val code=parts.first().removePrefix("Код ")
+        val bytes=parts.last().removePrefix(prefix).split(' ')
+        if(bytes.size !in 9..10 || bytes.any{!Regex("[0-9A-F]{2}").matches(it)})return null
+        val reply="*87 1 "+bytes.joinToString(" "){it.toInt(16).toString()}
+        if(ActrosRecordedDetails.record(this,code,reply)!=parts.last())return null
+        return actrosText(parts.first())
+    }
     if(this==AddressedFaultProfile.ECU_98 && raw=="Код C760")
         return MiniWsReference.text("C760")?.let{"Если адрес 98 относится к WS · "+it}
     // Mercedes-Benz B09925280B, GM pp. 59–65. Never match these against GS or BS.

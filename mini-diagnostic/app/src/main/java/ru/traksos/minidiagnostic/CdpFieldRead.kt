@@ -96,6 +96,7 @@ internal object CdpFieldRead {
             val route=MiniConnectionCatalog.route(p)
             event("FIELD_READER_"+route.reader.name)
             event("FIELD_SOCKET_"+route.socket.name)
+            MiniProfileIndex.event(p.make,route.adapter.opening)?.let{event(it)}
             var reply=ask(route.adapter.opening,route.adapter.timeout)
             val next=route.diagnostic.next
             val opened=reply=="*256"
