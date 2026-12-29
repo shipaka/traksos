@@ -10,14 +10,19 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 internal fun MiniProfileBrowser(initial:String,close:()->Unit){
+    var batch by remember{mutableStateOf(false)}
+    if(batch){MiniBatchDialog{batch=false};return}
     var query by remember(initial){mutableStateOf(initial)}
     var expanded by remember(query){mutableStateOf<Int?>(null)}
-    val results=remember(query){MiniProfileIndex.find(query)}
+    val opening=query.trim().startsWith("*668_")
+    val results=remember(query){if(opening)MiniUdsProfileCheck.candidates(query) else MiniProfileIndex.find(query)}
     MiniFullscreenDialog("Профили блоков",close,showConnection=false){
         Column(Modifier.weight(1f).fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-            OutlinedTextField(query,{query=it.take(100)},singleLine=true,modifier=Modifier.fillMaxWidth(),
-                label={Text("Марка, блок, адрес или номер из журнала")})
+            TextButton(onClick={batch=true}){Text("Сверить журнал CDP+")}
+            OutlinedTextField(query,{query=it.take(257)},singleLine=true,modifier=Modifier.fillMaxWidth(),
+                label={Text("Марка, адрес, номер или команда *668")})
             Text("Вариантов · "+results.size+"   ·   Справочник без подключения",style=MaterialTheme.typography.bodySmall)
+            if(opening)Text("Сравнение по семейству, скорости и паре CAN ID. Совпадение не подтверждает модель или сеанс.")
             if(results.isEmpty())Text("Совпадений нет. Попробуйте марку или адрес без модели.")
             LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)){
                 items(results,key={it.number}){r->
@@ -38,6 +43,10 @@ internal fun MiniProfileBrowser(initial:String,close:()->Unit){
                                 Text(if(MiniProfileEvidence.secondary(r)) r.reference else route.check)
                                 if(r.crosscheck.isNotEmpty())Text(r.crosscheck,style=MaterialTheme.typography.bodySmall)
                                 Text(route.instructions,style=MaterialTheme.typography.bodySmall)
+                                if(opening)Text(if(r.opening.isNotBlank() && r.opening==query.trim().uppercase())
+                                    "Полное совпадение с записью открытия" else "Только совпадение параметров канала")
+                                MiniVolvoTrace.note(r)?.let{Text(it,style=MaterialTheme.typography.bodySmall)}
+                                MiniUdsRecord(r)
                             }
                         }
                     }

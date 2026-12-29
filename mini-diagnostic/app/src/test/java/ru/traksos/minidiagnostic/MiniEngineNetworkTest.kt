@@ -11,7 +11,7 @@ class MiniEngineNetworkTest {
         VehicleKind.TRUCK,TruckCatalog.candidates.single{it.maker==make},model,year,null))
     @Test fun exactEquipmentRoutesAndConsent(){
         val rows=MiniEngineNetwork.entries
-        assertEquals(29,rows.distinctBy{it.make to it.model}.size)
+        assertEquals(40,rows.distinctBy{it.make to it.model}.size)
         for(r in rows){
             val expected=if(r.typeOne)listOf(a) else listOf(a,b)
             val maker=TruckCatalog.candidates.single{it.maker==r.make}

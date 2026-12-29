@@ -79,6 +79,81 @@ private val miniSourceRoles=mapOf(
     90 to MiniSourceRole("Управление силовым агрегатом"),
     232 to MiniSourceRole("Обработка изображения передней камеры")
 )
+// Preferred SA hints only. https://docs.rs/j1939/latest/src/j1939/sa.rs.html
+// Keep existing roles authoritative. Never use a hint for routing or SPN decoding.
+private val miniSourceHints=mapOf(
+    1 to "Второй двигатель",
+    2 to "Турбокомпрессор",
+    8 to "Управляемая ось",
+    9 to "Ведущая ось 1",
+    10 to "Ведущая ось 2",
+    25 to "Климатическая установка 1",
+    26 to "Генератор и зарядка",
+    27 to "Управление аэродинамикой",
+    28 to "Навигация",
+    29 to "Охранная система",
+    30 to "Электрооборудование",
+    31 to "Стартер",
+    32 to "Шлюз тягача к прицепу",
+    34 to "Дополнительные клапаны",
+    35 to "Сцепное устройство",
+    36 to "Дополнительный отбор мощности",
+    37 to "Шлюз внешней связи",
+    38 to "Терминал в кабине",
+    44 to "Выпускной тормоз второго двигателя",
+    46 to "Гидронасос",
+    47 to "Управление подвеской 1",
+    48 to "Пневмосистема",
+    51 to "Контроль давления в шинах",
+    52 to "Зажигание 1",
+    53 to "Зажигание 2",
+    54 to "Управление сиденьем 1",
+    55 to "Управление освещением",
+    56 to "Подруливание задней оси",
+    57 to "Насос охлаждения",
+    58 to "Климатическая установка 2",
+    59 to "Дисплей КПП 1",
+    60 to "Дисплей КПП 2",
+    62 to "Курсовая устойчивость",
+    63 to "Датчик масла",
+    64 to "Управление подвеской 2",
+    65 to "Информационная система",
+    66 to "Рампа или гидроборт",
+    67 to "Сцепление или гидротрансформатор",
+    68 to "Автономный отопитель 1",
+    69 to "Автономный отопитель 2",
+    70 to "Управление клапанами двигателя",
+    71 to "Управление шасси 1",
+    72 to "Управление шасси 2",
+    73 to "Зарядка тяговой батареи",
+    74 to "Сотовая связь",
+    75 to "Спутниковая связь",
+    76 to "Радиосвязь",
+    77 to "Рулевая колонка",
+    78 to "Привод вентилятора",
+    79 to "Управление сиденьем 2",
+    80 to "Стояночный тормоз",
+    81 to "Нейтрализация 1, вход газов",
+    82 to "Нейтрализация 1, выход газов",
+    83 to "Пассивная безопасность 1",
+    84 to "Дисплей кабины 2",
+    85 to "Сажевый фильтр",
+    86 to "Нейтрализация 2, вход газов",
+    87 to "Нейтрализация 2, выход газов",
+    88 to "Пассивная безопасность 2",
+    89 to "Атмосферный датчик",
+    91 to "Управление электропитанием",
+    92 to "Управление впрыском",
+    93 to "Противопожарная система",
+    94 to "Контроль состояния водителя",
+    95 to "Связь зарядной станции",
+    96 to "Связь зарядного адаптера машины",
+    97 to "Топливные элементы"
+)
+internal fun miniSourceTitle(source:Int):String=miniSourceRoles[source]?.title
+    ?: miniSourceHints[source]?.let{"Блок №$source · вероятно, $it"}
+    ?: "Блок №$source"
+
 internal fun miniScanSystem(source:Int)=miniSourceRoles[source]?.system ?: TruckSystem.UNKNOWN
 
 private fun List<CdpJ1939EcuReply>.readStatus(read:CdpEmissionRead,confirmed:Boolean):String {
@@ -113,7 +188,7 @@ internal fun miniScanRows(route:CdpJ1939Route,active:CdpJ1939Reply?,stored:CdpJ1
                 "$state · ${help.code}\n${help.title}\n${help.meaning}"
             }}
         }
-        MiniScanBlock("${route.name}/$source",miniSourceRoles[source]?.title ?: "Блок №$source",
+        MiniScanBlock("${route.name}/$source",miniSourceTitle(source),
             codes,complete,responded=true,networkSystem=system,
             faultSpns=(a+b).flatMap{ecu->ecu.codes.map{it.spn}}.toSet(),
             activeResult=a.readStatus(CdpEmissionRead.DM1,activeConfirmed),

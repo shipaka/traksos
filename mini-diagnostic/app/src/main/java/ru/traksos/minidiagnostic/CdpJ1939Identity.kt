@@ -16,7 +16,15 @@ internal object CdpJ1939Identity {
 
     private fun describe(sa:Int,pgn:Int,payload:List<Int>):String? {
         // CDP may pad the bytes after the last delimiter with FF.
-        val body=payload.dropLastWhile{it==255}.map{it.toByte()}.toByteArray()
+        val data=payload.dropLastWhile{it==255}
+        // SAE J1939-71 (2011) p.1045, ECUID. A final '*' terminates the
+        // last supplied field. Never repair an unterminated or empty reply.
+        val normalized=if(pgn==64965){
+            if(data.lastOrNull()!=42)return null
+            val count=data.count{it==42}
+            if(count<5)data+List(5-count){42} else data
+        }else data
+        val body=normalized.map{it.toByte()}.toByteArray()
         val f=MiniNetworkIdentity.j1939(sa,pgn,body)?.fields ?: return null
         fun value(s:String)=s.ifBlank{"не указано"}
         return when(pgn) {
@@ -63,7 +71,7 @@ internal object CdpJ1939Identity {
             if(sa !in 0..253 || !seen.add(sa))return null
             val info=describe(sa,pgn,values.drop(1))?:return null
             if(sa !in sources){other.add(sa);continue}
-            bySource[sa]=info
+            bySource[sa]="PGN $pgn · $info"
             rows.add("PGN $pgn · SA "+sa.toString(16).uppercase().padStart(2,'0')+" · "+info)
         }
         if(other.isNotEmpty())rows.add("PGN $pgn · источники вне DM1: "+other.joinToString{it.toString(16).uppercase().padStart(2,'0')})
@@ -83,9 +91,12 @@ internal fun identifiedNetworkRows(route:CdpJ1939Route,ref:CdpJ1939ReferenceRepo
     if(ref==null || ref.identityBySource.isEmpty())return rows
     val init=ref.steps.getOrNull(1)
     if(init?.command!=route.initCommand || init.logicalReply!="2")return rows
-    val labels=ref.identityBySource.mapKeys{(sa,_)->"${route.name}/$sa"}
+    val labels=ref.identityBySource.entries.associate{(sa,values)->"${route.name}/$sa" to (sa to values)}
     return rows.map { row ->
-        val parts=labels[row.id]
-        if(parts.isNullOrEmpty())row else row.copy(ecuIdentity=parts.joinToString("\n"))
+        val (sa,parts)=labels[row.id] ?: return@map row
+        if(parts.isEmpty())row else {
+            val source="J1939 · SA $sa (0x"+sa.toString(16).uppercase().padStart(2,'0')+")"
+            row.copy(ecuIdentity=source+"\n"+parts.joinToString("\n"))
+        }
     }
 }

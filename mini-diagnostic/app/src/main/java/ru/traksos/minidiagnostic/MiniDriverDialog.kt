@@ -197,11 +197,15 @@ private fun MiniDriverPicker(search:MiniDriverSearch){
 private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,available:Boolean,ready:Boolean,
     adapterKey:String?,connect:()->Unit,cancel:()->Unit,begin:(MiniDriverPlan,Boolean)->Unit){
     var confirmed by remember(plan,available,ready,adapterKey){mutableStateOf(false)}
-    var extra by remember(plan,available,ready,adapterKey){mutableStateOf(false)}
+    var extra by remember(plan,available,ready,adapterKey){mutableStateOf(plan.suggestSecondNetwork)}
     var cableVerified by remember(plan,available,ready,adapterKey){mutableStateOf(false)}
     val novus=plan.fieldKind==MiniFieldKind.NOVUS
     val serviceLead=(plan.primary.singleOrNull() as? MiniDriverStep.Network)?.let{MiniServiceNetwork.needsLead(it.scope)}==true
-    val cableReady=(!novus && !serviceLead) || cableVerified
+    val socketPairs=remember(plan){plan.steps(true).mapNotNull(MiniSocketPairs::pair).distinct()}
+    var missing by remember(plan,adapterKey){mutableStateOf(emptySet<String>())}
+    val primaryMissing=MiniSocketPairs.blocked(plan.primary,missing)
+    val extraMissing=MiniSocketPairs.blocked(plan.extra,missing)
+    val cableReady=(!novus && !serviceLead || cableVerified) && !primaryMissing && !(extra && extraMissing)
     var showSetup by remember(plan){mutableStateOf(false)}
     val v=plan.truck
     val visit=search.attempt
@@ -257,7 +261,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                     Text("Следующая машина")
                 }
             }
-            if((plan.fieldKind!=null || exact || network!=null) && (!ready || adapterKey==null))
+            if((plan.fieldKind!=null || exact || network!=null || plan.isTk4) && (!ready || adapterKey==null))
                 Text(plan.requirement,style=MaterialTheme.typography.bodyMedium)
             if(directObd)plan.fieldKind?.let{
                 Text(it.warning,style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.error)
@@ -275,6 +279,10 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
             val count=plan.primary.size
             if(count>1)Text("Проверим блоки по очереди · "+count)
             if(!ready || adapterKey==null){
+                if(plan.primary.any{it is MiniDriverStep.Address || it==MiniDriverStep.Scania}){
+                    TextButton(onClick={showSetup=!showSetup}){Text("Разобрать запись CDP+")}
+                    if(showSetup)MiniOemDetails(plan.primary)
+                }
                 v?.let{MiniObdApplications.find(it)}?.let{application->
                     Text(application.equipment,style=MaterialTheme.typography.bodyMedium)
                     Text("Пробное чтение общих ошибок двигателя. Сначала сверьте исполнение по документам машины.",
@@ -284,9 +292,24 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
             }else{
                 Text(miniReadSafety,style=MaterialTheme.typography.bodyMedium)
                 if(plan.requirement.isNotBlank())Text(plan.requirement,style=MaterialTheme.typography.bodySmall)
+                if(socketPairs.isNotEmpty()){
+                    Text("Осмотрите гнёзда машины по номерам на колодке. Отметьте пару, если хотя бы одно гнездо пустое. Наличие контактов не подтверждает протокол.",style=MaterialTheme.typography.bodySmall)
+                    for(pair in socketPairs)Row(verticalAlignment=Alignment.CenterVertically){
+                        Checkbox(pair in missing,{absent->
+                            val next=if(absent)missing+pair else missing-pair
+                            missing=next
+                            if(MiniSocketPairs.blocked(plan.extra,next))extra=false
+                            confirmed=false
+                            cableVerified=false
+                        },enabled=available)
+                        Text("Нет контакта в паре "+pair)
+                    }
+                    if(primaryMissing)Text("Основная линия недоступна. Вернитесь к выбору подключения.",color=MaterialTheme.colorScheme.error)
+                    else if(extraMissing)Text("Дополнительная линия исключена. Основная проверка доступна.")
+                }
                 if(plan.extra.isNotEmpty()){
                     Row(verticalAlignment=Alignment.CenterVertically){
-                        Checkbox(extra,{extra=it;confirmed=false},enabled=available)
+                        Checkbox(extra,{extra=it;confirmed=false},enabled=available && !extraMissing)
                         Text(if(plan.extra.first() is MiniDriverStep.Engine)"Проверить также ошибки двигателя" else "Проверить также вторую сеть машины")
                     }
                     Text(plan.additionalCheck,style=MaterialTheme.typography.bodySmall)
@@ -301,19 +324,28 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                 }
                 Row(verticalAlignment=Alignment.CenterVertically){
                     Checkbox(confirmed,{confirmed=it},enabled=available && cableReady)
-                    Text(if(plan.chosenLine!=null)"По схеме проверил диагностическую сеть, скорость, питание и кабель для выбранной линии"
+                    Text(if(plan.isTk4)"Сверил маркировку ABS TK4-24, разъём, питание и кабель. Разрешаю чтение ошибок."
+                        else if(plan.chosenLine!=null)"По схеме проверил диагностическую сеть, скорость, питание и кабель для выбранной линии"
+                        else if(extra && plan.suggestSecondNetwork)
+                        "По схеме проверил обе сети, скорость, питание и прямой кабель. Разрешаю оба опроса подряд."
                         else if(directObd)
                         "По схеме проверил OBD CAN на 6/14, питание и прямой кабель. Разрешаю автопоиск."
                         else "Проверил исполнение, разъём, питание и кабель по схеме")
                 }
                 Button(onClick={if(confirmed && cableReady && available){confirmed=false;cableVerified=false;begin(plan,extra)}},
                     enabled=confirmed && cableReady && available,modifier=Modifier.fillMaxWidth().heightIn(min=56.dp)){
-                    Text(if(plan.primary.singleOrNull()==MiniDriverStep.Trailer(true))"Проверить связь"
+                    Text(if(plan.isTk4)"Читать ABS"
+                        else if(plan.primary.singleOrNull()==MiniDriverStep.Trailer(true))"Проверить связь"
                         else if(v==null && plan.fieldKind==null)"Читать прицеп" else "Читать машину")
                 }
-                if(count>1 || extra || (guide!=null && network==null && !search.showResult)){
+                if(plan.primary.any{it is MiniDriverStep.Network || it is MiniDriverStep.Address || it==MiniDriverStep.Scania} || count>1 || extra || (guide!=null && network==null && !search.showResult)){
                     TextButton(onClick={showSetup=!showSetup}){Text("Какие блоки проверим")}
-                    if(showSetup)Text(plan.steps(extra).joinToString("\n"){it.title})
+                    if(showSetup){
+                        val steps=plan.steps(extra)
+                        MiniOemDetails(steps)
+                        steps.filterNot{it is MiniDriverStep.Address || it==MiniDriverStep.Scania}
+                            .forEach{Text(miniReadDetails(it))}
+                    }
                 }
             }
         }
