@@ -31,4 +31,20 @@ class MiniIdentityPanelTest {
         check("Марка · A" in x && "SEC" !in x)
         check("блок 136" in MiniIdentityPanelData.parse(2,"144","","F3 06 88 41 2A 42 2A 43"))
     }
+    @Test fun profileAndStatuses(){
+        val stored="*01 43 09 19 50 19 51 19 56 19 57 20 4D 20 63 20 3F 06 50 C0 01"
+        val pending="*01 47 06 D1 40 20 4D 20 63 20 3F 06 50 C0 01"
+        val pair=stored+"\r\n"+pending
+        fun mb(s:String)=MiniIdentityPanelData.parse(0,"","",s,"Mercedes-Benz")
+        val report=mb(pair)
+        check("Разных кодов · 10" in report && "нет подтверждённой" !in report)
+        check("P1950 · Сохранённые · Зарегистрирован пустой бак" in report)
+        check("U1140 · Ожидающие подтверждения · Нет связи" in report)
+        check("P0650 · Сохранённые, Ожидающие подтверждения" in report)
+        check("Зарегистрирован пустой бак" !in obd(pair))
+        check("Конкретный узел" !in MiniIdentityPanelData.parse(0,"","",pair,"MAN"))
+        check("Постоянные" in mb(pair+"\n*01 4a 01 06 50"))
+        for(bad in listOf(stored,"*FF","*01 47 01 06","*01 47 01 00 00"))
+            check("P1950" !in mb(stored+"\n"+bad))
+    }
 }

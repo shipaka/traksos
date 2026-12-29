@@ -40,18 +40,46 @@ internal object MiniIdentityPanelData {
         val match=MiniEcuIdentity.check("SC",opening,"*608_1A_80",response)
         return match.tag.takeIf{match.status==MiniEcuIdentity.Status.SIGNATURE}
     }
-    fun parse(mode:Int,source:String,query:String,raw:String):String{
+    val obdProfiles=listOf("Общие OBD","Mercedes-Benz","MAN","Isuzu 4HK1","Isuzu 6HK1")
+    private fun faults(input:String,profile:String):String {
+        val records=input.lines()
+        if(records.size !in 1..3)return invalid
+        val totals=linkedMapOf<String,String>()
+        val codes=linkedMapOf<String,MutableSet<String>>()
+        for(record in records){
+            val svc=record.take(6).uppercase()
+            if(svc !in setOf("*01 43","*01 47","*01 4A") || svc in totals)return invalid
+            val lines=MiniRecordedObd.report(record).lines()
+            if(!lines.first().contains(" · "))return invalid
+            totals[svc]=lines.first()
+            for(code in lines.drop(1))codes.getOrPut(code){linkedSetOf()}.add(lines.first().substringBefore(" · "))
+        }
+        val make=profile.substringBefore(" ")
+        val engine=profile.substringAfter(" ","")
+        return buildString {
+            append(totals.values.joinToString("\n"))
+            if(records.size>1)append("\nРазных кодов · "+codes.size)
+            for((code,statuses) in codes){
+                append("\n\n"+code)
+                if(records.size>1)append(" · "+statuses.joinToString(", "))
+                append(" · "+(MiniCardLookup.obdSummary(code,make,engine)
+                    ?: "Для выбранного профиля нет подтверждённой расшифровки"))
+            }
+        }
+    }
+
+    fun parse(mode:Int,source:String,query:String,raw:String,obdProfile:String=obdProfiles.first()):String{
         if(raw.length !in 1..8192 || source.length>256 || query.length>256)return invalid
         val input=raw.trimEnd('\r','\n')
         if(mode==0){
+            if(input.take(6).uppercase() in setOf("*01 43","*01 47","*01 4A"))
+                return faults(input,obdProfile)
             val result=MiniRecordedObd.report(input)
             return result.lines().mapIndexed{i,line->
                 if(i==0)line
                 else if(result.startsWith("Калибровка CALID"))isuzuNumbers[line]?.let{
                     line+" · совпадение номера IDSS, Isuzu N (США) · "+it+" · соответствие CALID не подтверждено"
                 } ?: line
-                else if(input.startsWith("*01 43 ") || input.startsWith("*01 47 ") || input.startsWith("*01 4A ",true))
-                    MiniCardLookup.obdSummary(line)?.let{line+" · "+it} ?: line
                 else line
             }.joinToString("\n")
         }
@@ -114,7 +142,7 @@ internal fun MiniIdentityPanel(){
     val db=MiniIdentityPanelData
     var mode by remember{mutableIntStateOf(0)}
     var profile by remember{mutableStateOf("4HK1")}
-    Text("Только локальная проверка одного ответа. Без связи с машиной. Используйте данные одного сеанса. Не вставляйте VIN.")
+    Text("Локальная проверка без связи с машиной. Используйте ответы одного ЭБУ из одного сеанса. Не вставляйте VIN.")
     IdentityChoice(db.modes[mode],db.modes){mode=db.modes.indexOf(it)}
     if(mode==6)IdentityChoice(profile,db.profiles.keys.toList()){profile=it}
     key(mode,profile){
@@ -122,20 +150,22 @@ internal fun MiniIdentityPanel(){
         var query by remember{mutableStateOf("")}
         var raw by remember{mutableStateOf("")}
         var report by remember{mutableStateOf("")}
+        var obdProfile by remember{mutableStateOf(db.obdProfiles.first())}
+        if(mode==0)IdentityChoice(obdProfile,db.obdProfiles){obdProfile=it;report=""}
         val full=Modifier.fillMaxWidth()
         if(mode in 1..5)OutlinedTextField(source,{source=it.take(257);report=""},full,
             label={Text(when(mode){1->"SA · десятичный";2->"MID · десятичный";else->"Строка открытия CDP"})},singleLine=true)
         if(mode==1 || mode>=3)OutlinedTextField(query,{query=it.take(257);report=""},full,
             label={Text(if(mode==1)"PGN · десятичный" else "Строка запроса CDP")},singleLine=true)
         Text(when(mode){
-            0->"Ответ HEX со слотом *01. Поддержаны маски, CHECK, обороты, списки ошибок, CALID, CVN и имя ЭБУ."
+            0->"Ответ HEX со слотом *01. Для сводки ошибок вставьте до трёх строк, по одной на статус (43, 47, 4A). Поддержаны маски, CHECK, обороты, списки ошибок, CALID, CVN и имя ЭБУ."
             1->"Собранные данные HEX, без заголовка CAN. PGN 60928, 64965, 65242, 65259, 65260."
             2->"HEX от F3 с длиной и адресом блока, без внешнего MID и контрольной суммы."
             else->"Полный десятичный ответ CDP со звёздочкой."
         },style=MaterialTheme.typography.bodySmall)
         OutlinedTextField(raw,{raw=it.take(8193);report=""},full,label={Text("Ответ из журнала")},maxLines=5,isError=raw.length>8192)
         if(mode==0)TextButton(onClick={raw="*01 49 00 50 00 00 00";report=""}){Text("Пример маски полей")}
-        Button(onClick={report=db.parse(mode,if(mode==6)profile else source,query,raw)},
+        Button(onClick={report=db.parse(mode,if(mode==6)profile else source,query,raw,obdProfile)},
             enabled=raw.isNotBlank() && raw.length<=8192 && query.length<=256 && source.length<=256,modifier=full){
             Text("Разобрать ответ")
         }
