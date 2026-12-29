@@ -163,6 +163,11 @@ internal fun PhoneDtcCatalog(onClose: () -> Unit) {
         if (showReference) (reference ?: overview).search(query) else
         if(mp3) Mp3ParameterEvidence.search(query) else index?.find(query, trucks).orEmpty()
     }
+    var localCodes by remember { mutableStateOf(false) }
+    if (localCodes) {
+        MiniTechBaseDtcScreen { localCodes=false }
+        return
+    }
     if (usb) {
         UsbArchiveView { usb = false }
         return
@@ -171,6 +176,7 @@ internal fun PhoneDtcCatalog(onClose: () -> Unit) {
         text = {
             LazyColumn(Modifier.fillMaxWidth().heightIn(max = 480.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 item {
+                    TextButton(onClick={localCodes=true}) { Text("Ошибки J1939 и Scania · офлайн") }
                     TextButton(onClick={calcOpen=true}) { Text("Параметры Mercedes и Scania") }
                     Text("Справочник работает без сети. Выбор строки не отправляет команд в автомобиль.")
                     if (!mp3 && !showReference && !math && !trailer)

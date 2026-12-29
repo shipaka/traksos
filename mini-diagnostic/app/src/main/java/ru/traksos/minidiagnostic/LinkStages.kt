@@ -14,6 +14,7 @@ internal object LinkStages {
     private val stages by lazy {
         buildMap<String,String> {
             for(p in AddressedFaultProfile.entries){
+                if(p.archiveOnly)continue
                 val plan=AddressedPrecheck.forProfile(p)
                 val addr=plan.opening.split('_')[3]
                 val id=if(plan.query.contains("_22_F1_86"))"F186" else "2103"
@@ -55,6 +56,7 @@ internal object LinkStages {
                 reply=="*2\r" && label.startsWith("Открытие")->"адаптер подтвердил открытие · ответ ЭБУ проверяется отдельно"
                 (label.startsWith("2103") || label.startsWith("F186")) && reply.endsWith("\r") &&
                     AddressedFaultProfile.entries.any { p->
+                        if(p.archiveOnly)return@any false
                         val plan=AddressedPrecheck.forProfile(p)
                         plan.query==cmd && plan.accepts(reply.dropLast(1))
                     }->if(label.startsWith("2103"))"эхо 61 03 получено" else "эхо 62 F1 86 получено"

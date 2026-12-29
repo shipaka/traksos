@@ -34,7 +34,17 @@ class MiniDriverPlanTest {
         assertTrue(p.current())
         assertNull(MiniDriverPlan.forTruck(v.forSystem(TruckSystem.BRAKES)))
         assertTrue(p.primary.any{it is MiniDriverStep.Address})
-        assertEquals(v.addressedProfiles().filter{it.canReadList},p.primary.filterIsInstance<MiniDriverStep.Address>().map{it.profile})
+        val addressed=p.primary.filterIsInstance<MiniDriverStep.Address>()
+        assertEquals(v.withActrosScan().addressedProfiles().sortedByDescending{it.canReadList},addressed.map{it.profile})
+        assertEquals(14,addressed.count{it.profile.canReadList})
+        assertEquals(2,addressed.count{it.operation().checkOnly})
+        addressed.forEach{step->
+            val op=step.operation()
+            assertTrue(op.precheck)
+            assertEquals(step.profile.canReadList,op.verifyRefusalIdle)
+            assertTrue(requireNotNull(p.truck).journalEvents(step.profile,op.checkOnly).contains(
+                if(op.checkOnly)"SEL_MODE_ADDRESSED_LINK" else "SEL_MODE_ADDRESSED_LIST"))
+        }
         assertEquals(p.primary,p.steps(false))
         assertEquals(MiniDriverStep.Engine(MiniObdVehicle.ACTROS),p.steps(true).last())
         assertFalse(p.copy(primary=emptyList()).current())

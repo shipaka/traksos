@@ -16,6 +16,7 @@ fun OfflineIdentityContent(targetId:String?) {
     var tooLong by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf<OfflineIdentityResult?>(null) }
     val clipboard=LocalClipboardManager.current
+    MiniIdentityPanel()
     Text("Идентификационные данные UDS",fontWeight=FontWeight.Bold)
     targetId?.let(CoverageRoadmap::byId)?.let {
         Text("Ручной выбор: "+it.maker+" · "+it.model+". Он не подтверждает источник.")

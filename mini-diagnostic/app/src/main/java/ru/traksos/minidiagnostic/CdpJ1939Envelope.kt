@@ -45,7 +45,7 @@ internal object CdpJ1939Envelope {
         // In a dedicated group read, reject even normally valid base reads
         // and emissions probes at both the planner and the port boundary.
         if (groupOnly && (!includeParameters || extra==null || extra.shortProfile)) return null
-        val selectedInformation=extra==ExtraSnapshot.CALIBRATION || extra==ExtraSnapshot.READINESS ||
+        val selectedInformation=extra==ExtraSnapshot.IDENTITY || extra==ExtraSnapshot.CALIBRATION || extra==ExtraSnapshot.READINESS ||
             extra==ExtraSnapshot.OBD_FAULTS
         val restrictBase=groupOnly || extra?.pairedSeries==true || selectedInformation
         val allowed = command == RESET_OR_CLOSE || command == route.initCommand ||
@@ -114,7 +114,8 @@ internal data class CdpJ1939ReferenceReport(val steps: List<CdpJ1939ReferenceSte
     val parameters: Map<CdpJ1939ParameterRead,CdpJ1939ParameterReply> = emptyMap(),
     val series: List<CdpJ1939ParameterReply> = emptyList(),
     val rejectedSources: Set<Int> = emptySet(), val additional:List<String> = emptyList(),
-    val fullSummary:List<String> = emptyList(), val pairedSamples:List<J1939PairedSample> = emptyList())
+    val fullSummary:List<String> = emptyList(), val pairedSamples:List<J1939PairedSample> = emptyList(),
+    val identityBySource:Map<Int,List<String>> = emptyMap())
 internal object CdpJ1939ReferenceSession {
     // 3200/3201 firmware dispatcher and reply literals establish ACKs 1/2.
     // This is static evidence, not a physical validation of a truck or cable.
@@ -134,6 +135,7 @@ internal object CdpJ1939ReferenceSession {
         require(!groupOnly || extra?.shortProfile==false)
         var full:FullJ1939Snapshot?=null
         val additional=mutableListOf<String>()
+        val identityBySource=linkedMapOf<Int,MutableList<String>>()
         val series = mutableListOf<CdpJ1939ParameterReply>()
         val paired = mutableListOf<J1939PairedSample>()
         var rejectedSources: Set<Int> = emptySet()
@@ -273,7 +275,14 @@ internal object CdpJ1939ReferenceSession {
                             val raw=step(extra.request(pgn),10000)
                             if(raw==null){additional.add("$label · ответ не получен, опрос остановлен");failure="EXTRA_NO_RESPONSE";break}
                             val group=full?.let { FullJ1939Snapshot.Group() }
-                            val values=extra.decode(pgn,raw,sources,group) { observations ->
+                            val values=if(extra==ExtraSnapshot.IDENTITY) {
+                                // Publish a PGN only after checking every segment, including
+                                // duplicates. Keep earlier observations if a later PGN fails.
+                                CdpJ1939Identity.group(pgn,raw,sources)?.also { identity ->
+                                    for((source,description) in identity.bySource)
+                                        identityBySource.getOrPut(source){mutableListOf()}.add(description)
+                                }?.rows
+                            } else extra.decode(pgn,raw,sources,group) { observations ->
                                 // Presentation cannot influence the established request or close sequence.
                                 if(active()) try { onExtraParameter(pgn,observations) } catch (_: Exception) { }
                             }
@@ -288,6 +297,7 @@ internal object CdpJ1939ReferenceSession {
             if(initAttempted) closed = step(CdpJ1939Envelope.RESET_OR_CLOSE,2200) == "1"
         }
         if(initAttempted && !closed && failure == null) failure = "CLOSE_UNCONFIRMED"
-        return CdpJ1939ReferenceReport(steps.toList(),results.toMap(),failure,closed,parameters.toMap(),series.toList(),rejectedSources,additional.toList(),full?.summary().orEmpty(),paired.toList())
+        return CdpJ1939ReferenceReport(steps.toList(),results.toMap(),failure,closed,parameters.toMap(),series.toList(),rejectedSources,additional.toList(),full?.summary().orEmpty(),paired.toList(),
+            identityBySource.mapValues{it.value.toList()})
     }
 }

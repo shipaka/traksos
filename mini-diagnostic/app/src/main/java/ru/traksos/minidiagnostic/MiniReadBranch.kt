@@ -132,7 +132,7 @@ internal data class MiniOemCoverage(val listCount:Int,val linkCount:Int,val scan
 }
 internal object MiniOemCoverageIndex {
     fun status(make:String,model:String,year:Int):MiniOemCoverage{
-        val profiles=AddressedVehicle.profiles(make,model,year)
+        val profiles=AddressedVehicle.fieldProfiles(make,model,year)
         return MiniOemCoverage(profiles.count{it.canReadList},profiles.count{!it.canReadList},
             if(ScaniaS6.supports(make,model,year))ScaniaS6.routeCount() else 0)
     }

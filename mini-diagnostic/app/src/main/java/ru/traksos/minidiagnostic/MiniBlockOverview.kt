@@ -222,7 +222,8 @@ internal fun MiniBlockStatus(item:MiniBlockItem,showCount:Boolean=true){
     if(row?.activeResult!=null)Text("Активные · "+row.activeResult+
         (row.storedResult?.let{"   Сохранённые · "+it} ?: "   Архив не запрашивался"),
         style=MaterialTheme.typography.bodySmall,color=scheme.onSurfaceVariant)
-    if(row?.readNote!=null && item.phase!=MiniBlockPhase.NO_DATA && !row.complete)
+    row?.ecuIdentity?.let{Text("Идентификация · "+it,style=MaterialTheme.typography.bodyMedium)}
+    if(row?.readNote!=null && (item.phase!=MiniBlockPhase.NO_DATA || row.linkOnly) && !row.complete)
         Text(row.readNote,style=MaterialTheme.typography.bodySmall,color=scheme.onSurfaceVariant)
 }
 
@@ -414,7 +415,7 @@ internal fun MiniBlockCodes(item:MiniBlockItem,vehicle:String,enabled:Boolean=tr
                             entry.referenceOnly -> "Возможно · "+entry.description
                             else -> entry.description
                         }
-                        Text(brief,maxLines=2,overflow=TextOverflow.Ellipsis,style=MaterialTheme.typography.bodyMedium)
+                        Text(MiniCardLookup.brief(miniDriverRows(entry,vehicle,demo),brief,vehicle),maxLines=2,overflow=TextOverflow.Ellipsis,style=MaterialTheme.typography.bodyMedium)
                         if(row.activeResult!=null)Text(entry.status,style=MaterialTheme.typography.labelMedium,color=scheme.onSurfaceVariant)
                     }
                     Text("›",style=MaterialTheme.typography.headlineSmall,color=color)
@@ -464,6 +465,7 @@ internal fun MiniDriverFaultDialog(vehicle:String,item:MiniBlockItem,entry:MiniD
                         else if(entry.referenceOnly)Text("Возможное значение. Версия блока не подтверждена.",
                             style=MaterialTheme.typography.bodySmall,color=blockAmber)
                         SelectionContainer{Text(entry.description,style=MaterialTheme.typography.bodyLarge)}
+                        MiniCardMatches(miniDriverRows(entry,vehicle,demo))
                     }
                 }
                 Surface(Modifier.fillMaxWidth(),color=scheme.primary.copy(alpha=.075f),

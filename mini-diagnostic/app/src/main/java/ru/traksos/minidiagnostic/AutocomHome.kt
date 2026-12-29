@@ -348,6 +348,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             else if(mp3 is Mp3Operation.Snapshot) "MP3_SNAPSHOT_"+mp3.block.name else if(pilot) "J1939_DM1_ROUTE_SCAN_USER_CONFIRMED" else "J1939_ISOLATED_BENCH")
         if(mp3 is Mp3Operation.Faults && mp3.precheck)session.event("MP3_PRECHECK")
         if(mp3 is Mp3Operation.Faults && mp3.checkOnly)session.event("MP3_CHECK_ONLY")
+        var omitVehicleIdentifier=false
         val port = object : AutocomMetadataPort {
             override fun connected() = socket.isConnected
             override fun available() = input.available()
@@ -361,7 +362,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             override fun receive(maxBytes: Int): ByteArray? {
                 val b = ByteArray(maxBytes)
                 val n = input.read(b)
-                return if(n<=0) null else b.copyOf(n).also { session.bytes("RX",it) }
+                return if(n<=0) null else b.copyOf(n).also { if(!omitVehicleIdentifier)session.bytes("RX",it) }
             }
         }
         if(scania || trailerRead || btBench!=null || obd!=null){
@@ -388,7 +389,11 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                     SystemClock.elapsedRealtime()>=deadline && port.available()==0)return ""
                 error("SCANIA_NO_FRAME")
             }
-            if(obd!=null)return MiniObdCan.run(obd,true,{cmd,ms->ask(cmd,ms)},{session.event(it)},report)
+            if(obd!=null)return MiniObdCan.run(obd,true,{cmd,ms->
+                omitVehicleIdentifier=cmd==MiniObdIdentity.request
+                if(omitVehicleIdentifier)session.event("OBD614_PRIVATE_RX_OMITTED")
+                ask(cmd,ms)
+            },{session.event(it)},report,identify=true)
             if(btBench!=null){
                 if(fieldRead){
                     report(btBench.title+" · проверка связи с блоком")
@@ -486,7 +491,8 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                 }
                 val detail=if(values.isEmpty())"" else "\nЗначения записей без расшифровки: "+values.joinToString()
                 return MiniBenchResult(if(state=="IDENTIFIED" || state=="COMPLETE" || state=="EMPTY_MARKER")MiniBenchOutcome.SPP_CONNECTED
-                    else MiniBenchOutcome.FAILED,(if(variantId)"TEBS · другой идентификатор · " else "Knorr TEBS · ")+note+identifier+detail)
+                    else MiniBenchOutcome.FAILED,(if(variantId)"TEBS · другой идентификатор · " else "Knorr TEBS · ")+note+identifier+detail,
+                    blocks=miniKnorrBlocks(state,identifier,variantId,values))
             }
             return MiniScaniaRead.read(scaniaTarget,{cmd->ask(cmd)},session::event,onOemRow)
         }
@@ -494,6 +500,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             var cleanRefusal=false
             var unrecognized=false
             var codes:List<String>?=null
+            var mp3Identity:String?=null
             val (ok,detail)=when(mp3){
                 is Mp3Operation.Snapshot -> {
                     if(mp3.onlyIdentity)session.event("MP3_IDENTITY_ONLY")
@@ -501,12 +508,13 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                 }
                 is Mp3Operation.Faults -> AddressedFaultRead.read(mp3.profile,port,{SystemClock.elapsedRealtime()},{Thread.sleep(it)},current,report,mp3.precheck,mp3.checkOnly,mp3.verifyRefusalIdle,onList={codes=it},onUnrecognized={unrecognized=true},
                     gmExtended=mp3.profile==AddressedFaultProfile.GM && !mp3.checkOnly,
-                    onObservedList={observed->onOemRow(MiniScanBlock(mp3.profile.name,mp3.profile.screenName,observed,false,responded=true),
+                    onIdentity={mp3Identity=it},
+                    onObservedList={observed->onOemRow(MiniScanBlock(mp3.profile.name,mp3.profile.screenName,observed,false,responded=true,ecuIdentity=mp3Identity),
                         mp3.profile.screenName+" · список получен, завершение связи")}){cleanRefusal=true}
             }
             return MiniBenchResult(if(ok) MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.FAILED,detail,addressedCleanRefusal=cleanRefusal,
                 blocks=if(mp3 is Mp3Operation.Faults)listOf(MiniScanBlock(mp3.profile.name,mp3.profile.screenName,
-                    codes.orEmpty(),ok,cleanRefusal && !unrecognized,mp3.checkOnly,ok || codes!=null || unrecognized)) else emptyList())
+                    codes.orEmpty(),ok,cleanRefusal && !unrecognized,mp3.checkOnly,ok || codes!=null || unrecognized || mp3Identity!=null,ecuIdentity=mp3Identity)) else emptyList())
         }
         if(pilot) {
             session.event(if(includeStored) "J1939_DM2_OPT_IN" else "J1939_DM1_ONLY")
@@ -531,7 +539,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                         // Persist immediately after the validated read, not only
                         // once all routes, stored reads and close have succeeded.
                         session.snapshot(J1939DtcSnapshotLog.rows(route,read,reply))
-                        if(genericRead || (extra==null && !includeParameters)){
+                        if(genericRead || extra==ExtraSnapshot.IDENTITY || (extra==null && !includeParameters)){
                             if(read==CdpEmissionRead.DM1)activeReply=reply
                             val stored=reply.takeIf{read==CdpEmissionRead.DM2}
                             val pending=miniScanRows(route,activeReply,stored,includeStored,false)
@@ -563,15 +571,13 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                     else report("J1939 · " + route.label + " · " + command)
                 }.also{result->
                     val ref=result.reference
-                    val blocks=miniScanRows(route,ref?.results?.get(CdpEmissionRead.DM1),
-                        ref?.results?.get(CdpEmissionRead.DM2),includeStored,
-                        ref?.closeConfirmed==true && ref.failure==null && result.transportFailure==null)
+                    val blocks=identifiedNetworkRows(route,ref,includeStored,result.transportFailure==null)
                     scanBlocks.addAll(blocks)
                     // Each attempted physical route gets a terminal diagnostic stage immediately,
                     // even if a subsequent route is interrupted or the Activity is stopped.
                     val field=CdpFieldDiagnostic.classify(result,route)
                     MiniReadLifecycle.routeEvents(route,field,result).forEach(session::event)
-                    if(genericRead || (extra==null && !includeParameters))onNetworkRows(blocks,routeNote+" · прочитано "+blocks.count{it.listRead})
+                    if(genericRead || extra==ExtraSnapshot.IDENTITY || (extra==null && !includeParameters))onNetworkRows(blocks,routeNote+" · прочитано "+blocks.count{it.listRead})
                 }
             }
             for(line in pilotRoutes) {
@@ -954,7 +960,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         if(step==MiniMobileStep.VEHICLE&&guidedReturnFromAdapter)guidedReturnFromAdapter=false
     }
     var branchCatalog by remember { mutableStateOf<MiniReadBranch?>(null) }
-    val truck=MiniSelectedRead.truck(kind,maker,family,readYear,null)
+    val truck=MiniSelectedRead.truck(kind,maker,family,readYear,null)?.withActrosScan()
     val driver=remember{MiniDriverSearch()}
     var masterWindow by remember { mutableStateOf<MiniPrivateHistory.ManualWindow?>(null) }
     fun manualAllowed()=accountLinked && !miniAccountOpen && masterWindow?.valid(context)==true
@@ -1402,7 +1408,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             liveVehicle=selection
             liveVehicleAlias=vehicleAlias.trim()
             liveSessionId++
-            if(selection!=null && extra==null && scan.running)scan.displaySession=liveSessionId
+            if(selection!=null && (extra==null || extra==ExtraSnapshot.IDENTITY) && scan.running)scan.displaySession=liveSessionId
             if(selection!=null && mode=="j1939pilot" && !scan.running)
                 scan.selectedView=MiniSelectedBlockView(liveSessionId)
             if(mode=="j1939pilot" && selection!=null)lastSelectedLiveSession=liveSessionId
@@ -1439,7 +1445,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     if(genericRead && genericScan.running){
                         genericScan.updateNetwork(blocks,note)
                         status=readLabel+note
-                    }else if(!genericRead && extra==null && scan.running){
+                    }else if(!genericRead && (extra==null || extra==ExtraSnapshot.IDENTITY) && scan.running){
                         scan.updateNetwork(blocks,note)
                         status=readLabel+note
                     }else if(!genericRead && !scan.running && selection!=null){
@@ -1489,7 +1495,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     genericReport=readLabel+reply.message
                 }else if(scan.running){
                     val target=(mp as? Mp3Operation.Faults)?.profile
-                    if(extra!=null)scan.acceptParameters(reply,readLabel)
+                    if(extra!=null && extra!=ExtraSnapshot.IDENTITY)scan.acceptParameters(reply,readLabel)
                     else {
                         scan.accept(reply,target)
                         if(mode=="j1939pilot" && !includeParameters && selection!=null && selection==truck)
@@ -1887,12 +1893,12 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     selectionEvents=vehicle.journalEvents(link,true))
             }
             is MiniAutoRead.Direct -> {
-                val batch=if(plan.profiles.size>1)MiniAddressedBatch.start(vehicle,false) else null
+                val batch=if(plan.profiles.size>1)MiniAddressedBatch.start(vehicle,true) else null
                 if(batch==null && plan.profiles.size>1)return skip("BATCH_UNAVAILABLE","Не удалось начать опрос.")
                 val profile=batch?.current ?: plan.profiles.single()
                 scan.begin(profile,target==null)
                 if(target==null)scan.blockPlan=plan.profiles.map{it.name to it.screenName}
-                runProbe("mp3snapshot",mp=Mp3Operation.Faults(profile,verifyRefusalIdle=batch!=null),
+                runProbe("mp3snapshot",mp=Mp3Operation.Faults(profile,precheck=true,verifyRefusalIdle=batch!=null),
                     selection=vehicle,selectionEvents=vehicle.journalEvents(profile),batch=batch)
             }
             is MiniAutoRead.Network -> {
@@ -1922,10 +1928,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         startMachine(scoped,target,checkOnly=!target.canReadList)
     }
     faultVehicle?.let { vehicle ->
-        val selection=faultSelection ?: MiniSelectedRead.exact(vehicle)
+        val selection=faultSelection ?: MiniSelectedRead.exact(vehicle).withActrosScan()
         val profiles=MiniConnectionCatalog.plan(selection).blocks
         val readable=profiles.filter{it.canReadList}
         val linkOnly=faultChoice?.canReadList==false
+        val needIdentity=if(faultBatch)readable.any{it.fieldRequest!=null} else faultChoice?.fieldRequest!=null
         val canBatch=faultBatch && readable.size>1 && faultConfirmed && !busy && !sppOpened && !parameterRecording && !journalExporting
         val canStart=!faultBatch && faultChoice?.let{it in profiles}==true && faultChoice?.vehicle==vehicle && faultConfirmed && !busy && !sppOpened && !parameterRecording && !journalExporting
         fun startAddressed(checkOnly:Boolean){
@@ -1934,12 +1941,12 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             faultVehicle=null
             faultConfirmed=false
             if(faultSelection==null)step=MiniMobileStep.ADAPTER
-            runProbe("mp3snapshot",mp=Mp3Operation.Faults(profile,checkOnly || faultPrecheck,checkOnly),
+            runProbe("mp3snapshot",mp=Mp3Operation.Faults(profile,checkOnly || needIdentity || faultPrecheck,checkOnly),
                 selection=selection,selectionEvents=selection.journalEvents(profile,checkOnly))
         }
         fun startBatch(){
             if(!canBatch)return
-            val batch=MiniAddressedBatch.start(selection,faultPrecheck) ?: return
+            val batch=MiniAddressedBatch.start(selection,needIdentity || faultPrecheck) ?: return
             faultVehicle=null;faultConfirmed=false;faultBatch=false
             if(faultSelection==null)step=MiniMobileStep.ADAPTER
             runProbe("mp3snapshot",mp=Mp3Operation.Faults(batch.current,batch.precheck,verifyRefusalIdle=true),selection=selection,
@@ -1963,10 +1970,10 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 Text("Для чтения ошибок этого блока требуется отдельный сеанс. Доступна проверка связи.")
             }else{
                 Row(verticalAlignment=Alignment.CenterVertically){
-                    Checkbox(checked=faultPrecheck,onCheckedChange={faultPrecheck=it;faultConfirmed=false})
+                    Checkbox(checked=needIdentity || faultPrecheck,enabled=!needIdentity,onCheckedChange={faultPrecheck=it;faultConfirmed=false})
                     Text("Проверить связь перед чтением списка")
                 }
-                Text(if(faultPrecheck)"Сначала проверка ответа блока, для MR дважды. После закрытия и двух проверок статуса — чтение списка. При отказе опрос остановится."
+                Text(if(needIdentity || faultPrecheck)"Сначала проверка ответа блока, для MR дважды. После закрытия и двух проверок статуса — чтение списка. При отказе опрос остановится."
                     else "Кнопка «Прочитать список» запускает прямое чтение.")
             }
             Text("«Только связь» проверяет ответ выбранного блока и закрывает сеанс без чтения ошибок.")
@@ -2049,6 +2056,12 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 Text("2 · Что прочитать",style=MaterialTheme.typography.titleMedium,color=MaterialTheme.colorScheme.primary)
                 Text("Активные ошибки DM1 входят в каждый сеанс. Отсутствие ответа или сообщение только о состоянии ламп не означает ноль ошибок.")
                 WorkshopCheck("Ранее активные ошибки DM2",includeStoredPilot){includeStoredPilot=it}
+                WorkshopCheck("Опознать ответившие блоки · одна сеть",extraMode==ExtraSnapshot.IDENTITY){enabled->
+                    includeParameterPilot=enabled
+                    extraMode=if(enabled) ExtraSnapshot.IDENTITY else null
+                    seriesChoice=null
+                    groupOnly=false
+                }
                 WorkshopCheck("Параметры J1939",includeParameterPilot){
                     includeParameterPilot=it;seriesChoice=null;extraMode=null;groupOnly=false
                 }
@@ -3103,7 +3116,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 val ready=adapterKind==MiniAdapterKind.AUTOCOM && allowed() && bluetoothHealth==MiniBluetoothHealth.READY &&
                     selectedAdapterReady()
                 if(!ready) Text("Для чтения выберите Autocom на шаге подключения.")
-                val profiles=AddressedVehicle.profiles(makerName,family,readYear)
+                val profiles=AddressedVehicle.fieldProfiles(makerName,family,readYear)
                 if(scaniaAvailable){
                     ScaniaSimpleMode(!busy && !lastVehicleSaving && !journalExporting){
                         advanced=false
@@ -3143,7 +3156,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     }
                 }else{
                     OutlinedButton(onClick={
-                        faultSelection=null
+                        faultSelection=truck
                         faultChoice=null
                         faultConfirmed=false
                         faultBatch=false
@@ -3292,6 +3305,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }
             if(truck!=null && !advanced){
                 val direct=truck.addressedProfiles().count{it.canReadList}
+                if(direct>0 && readBranch!=MiniReadBranch.NETWORK) Text("Actros MP3 · пробное чтение после опознавания. Для адресов 07 и 98 доступна отдельная проверка связи.")
                 val generic=!s6 && direct==0 && scan.routes.isEmpty() &&
                     !MiniNinePinRead.canSpecifyBus(truck,false) && MiniNinePinRead.offer(truck,false)==null && MiniVariantChoice.offer(truck,false)==null
                 val access=when {

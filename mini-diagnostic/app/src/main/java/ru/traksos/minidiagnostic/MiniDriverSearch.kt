@@ -87,14 +87,13 @@ internal class MiniDriverSearch {
             val prefix=(index+1).toString()+" из "+steps.size+" · "+step.title
             notice=prefix
             update(prefix)
-            val addressed=(step as? MiniDriverStep.Address)?.profile
             val field=(step as? MiniDriverStep.Field)?.profile
             val obd=(step as? MiniDriverStep.Engine)?.profile
             val net=step as? MiniDriverStep.Network
             val trailer=step as? MiniDriverStep.Trailer
             val routes=if(net==null)emptyList() else listOf(net.route)
             val events=when(step){
-                is MiniDriverStep.Address->requireNotNull(vehicle).journalEvents(step.profile)
+                is MiniDriverStep.Address->requireNotNull(vehicle).journalEvents(step.profile,!step.profile.canReadList)
                 is MiniDriverStep.Engine->step.profile.events()
                 is MiniDriverStep.Field->CdpFieldRead.events(step.profile)
                 is MiniDriverStep.Network->MiniFieldNetwork.events(plan,step)
@@ -103,9 +102,10 @@ internal class MiniDriverSearch {
             }
             probe.start(device,scania=step==MiniDriverStep.Scania,
                 trailerRead=trailer!=null,wabco=trailer?.wabco==true,
-                mp3=addressed?.let{Mp3Operation.Faults(it,verifyRefusalIdle=true)},
+                mp3=(step as? MiniDriverStep.Address)?.operation(),
                 btBench=field,obd=obd,j1939Pilot=net!=null,pilotRoutes=routes.toSet(),
-                includeStored=net!=null,vehicleSelection=visit?.journalLabel(plan.title) ?: vehicle?.label ?: plan.title,
+                includeStored=net!=null,includeParameters=net!=null,extra=net?.let{ExtraSnapshot.IDENTITY},
+                vehicleSelection=visit?.journalLabel(plan.title) ?: vehicle?.label ?: plan.title,
                 selectionEvents=events,
                 progress={text->if(token==epoch)update(prefix+"\n"+text)},
                 onOemRow={block,_->if(token==epoch)merge(listOf(block))},
@@ -115,7 +115,7 @@ internal class MiniDriverSearch {
                     merge(reply.blocks)
                     val overview=MiniFieldNetwork.from(plan)?.summary(rows)
                     reports=reports+(step.title to (overview?.let{it+"\n\n"}.orEmpty()+reply.message))
-                    if(reply.outcome==MiniBenchOutcome.SPP_CONNECTED || reply.blocks.any{it.responded})anyResponse=true
+                    if(reply.blocks.any{it.responded})anyResponse=true
                     val safe=MiniDriverPlan.canContinue(reply)
                     if(safe && index+1<steps.size)advance(index+1)
                     else {

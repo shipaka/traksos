@@ -25,7 +25,7 @@ internal object CdpFieldRead {
             if(n !in 0..255 || word!=n.toString())return null
             n
         }
-        if(bytes.all{it==0 || it==255})return null
+        if(bytes.all{it==0 || it==255 || it==32})return null
         return bytes.joinToString(" "){it.toString(16).uppercase().padStart(2,'0')}
     }
     fun paired(progress:(String)->Unit,ask:(String,Long)->String,event:(String)->Unit):MiniBenchResult {
@@ -39,7 +39,7 @@ internal object CdpFieldRead {
         progress(head+"\nПроверяем EBS…")
         val second=read(CdpBtBenchProfile.VOLVO_FH4_EBS)
         val result=if(second.outcome==MiniBenchOutcome.SPP_NO_ECU_DATA)first.outcome else second.outcome
-        return second.copy(outcome=result,message=head+"\nEBS · "+second.message)
+        return second.copy(outcome=result,message=head+"\nEBS · "+second.message,blocks=first.blocks+second.blocks)
     }
     fun run(p:CdpBtBenchProfile,confirmed:Boolean,ask:(String,Long)->String,event:(String)->Unit):MiniBenchResult {
         require(confirmed && entry(p))
@@ -92,7 +92,6 @@ internal object CdpFieldRead {
     }
     internal fun attempt(p:CdpBtBenchProfile,ask:(String,Long)->String,event:(String)->Unit):MiniBenchResult {
             require(supports(p))
-            fun failed(note:String)=MiniBenchResult(MiniBenchOutcome.FAILED,note+" Ошибки не прочитаны.")
             event("FIELD_OPEN_"+p.name)
             val route=MiniConnectionCatalog.route(p)
             event("FIELD_READER_"+route.reader.name)
@@ -108,23 +107,34 @@ internal object CdpFieldRead {
             val id=if(next==null || opened)identity(p,reply) else null
             val state=if(reply.isEmpty() && opened && next=="*606T")CdpReadObservation.NO_FRAME
                 else CdpReadObservation.exact(reply)
-            val note=if(id!=null)"Получен ответ на запрос идентификации · "+id else state.label
+            val isVolvo=p==CdpBtBenchProfile.VOLVO_FH4_ENGINE || p==CdpBtBenchProfile.VOLVO_FH4_EBS
+            val tag=if(id==null)null else if(isVolvo)"Номер оборудования · "+id.take(95) else "Получен ответ на запрос идентификации"
+            val note=tag ?: state.label
+            fun linkResult(outcome:MiniBenchOutcome,noteText:String,unclosed:Boolean=false):MiniBenchResult {
+                val row=MiniScanBlock(p.name,p.title,emptyList(),false,linkOnly=true,
+                    readNote=if(unclosed)"Завершение сеанса не подтверждено." else if(tag==null)note else null,
+                    responded=tag!=null,ecuIdentity=tag)
+                return MiniBenchResult(outcome,noteText,blocks=listOf(row),transportIssue=unclosed)
+            }
             event(if(id!=null)"FIELD_ID_REPLY" else "FIELD_"+state.name)
             if(id!=null && CdpRouteMatch.scaniaList(p) && ScaniaS6.hasIdentity(reply))
                 return readList(p,ask,event)
-            if(id==null && state==CdpReadObservation.UNKNOWN)
-                return failed(note+". Сеанс остановлен, сохраните журнал.")
-            if(ask(route.adapter.closing,5000L)!="*1" || !KnorrRead.idle { cmd->ask(cmd,5000L) })
-                return failed(note+". Готовность адаптера после закрытия не подтверждена.")
+            // An unrecognized logical frame still needs the matching close.
+            // Never use a delayed frame from an interrupted read as a close ACK.
+            val closed=try{ask(route.adapter.closing,5000L)=="*1" && KnorrRead.idle { cmd->ask(cmd,5000L) }}
+                catch(e:Exception){if(e is InterruptedException)Thread.currentThread().interrupt();false}
+            if(!closed)return linkResult(MiniBenchOutcome.FAILED,
+                note+". Готовность адаптера после закрытия не подтверждена. Ошибки не прочитаны.",true)
             event("FIELD_CLOSE_OK")
-            if(p==CdpBtBenchProfile.VOLVO_FH4_ENGINE && id==null && state!=CdpReadObservation.NO_DATA)
-                return failed(note+". Продолжение остановлено.")
+            if(id==null && (state==CdpReadObservation.UNKNOWN || state==CdpReadObservation.CABLE_REJECTED ||
+                (p==CdpBtBenchProfile.VOLVO_FH4_ENGINE && state!=CdpReadObservation.NO_DATA)))
+                return linkResult(MiniBenchOutcome.FAILED,note+". Продолжение остановлено. Ошибки не прочитаны.")
             val fallback=route.diagnostic.fallback
             if(fallback!=null && opened && reply=="*255"){
                 event("FIELD_EMS_SECOND_ADDRESS")
                 return attempt(fallback,ask,event)
             }
-            return MiniBenchResult(if(id!=null)MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.SPP_NO_ECU_DATA,
+            return linkResult(if(id!=null)MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.SPP_NO_ECU_DATA,
                 note+". Ошибки не запрашивались.")
     }
 }

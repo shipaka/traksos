@@ -7,7 +7,7 @@ internal class Mp3PrecheckTrace {
         val sequence=check.commands+listOf(profile.opening,"*203",profile.request)
     }
     private companion object {
-        val starts=AddressedFaultProfile.entries.map { Plan(it) }.associateBy { it.check.opening }
+        val starts=AddressedFaultProfile.entries.filterNot{it.archiveOnly}.map { Plan(it) }.associateBy { it.check.opening }
     }
     private var plan:Plan?=null
     private var first=0
@@ -47,7 +47,8 @@ internal class Mp3PrecheckTrace {
         val last=p.sequence.lastIndex
         val valid=when(step) {
             0,last-2 -> text=="*2"
-            in 1..check.copies -> check.accepts(text) && (echo==null || echo==text)
+            in 1..check.copies -> check.accepts(text) && (echo==null || echo==text) &&
+                (p.profile.fieldRequest==null || check.identity(text)!=null)
             check.copies+1 -> text=="*1"
             last -> p.profile.summary(text)!=null
             else -> Mp3AdapterStatus.parse(text+"\r")?.let {

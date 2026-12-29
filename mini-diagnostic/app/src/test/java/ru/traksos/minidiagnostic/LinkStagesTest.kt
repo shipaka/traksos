@@ -23,11 +23,10 @@ class LinkStagesTest {
         assertTrue(LinkStages.rows(pending).last().contains("итог не подтверждён"))
         assertTrue(LinkStages.rows(pending+"\n9000 RX "+hex("*!\r")).last().contains("получен отказ"))
     }
-    @Test fun ninePrechecks(){
-        for(p in AddressedFaultProfile.entries){
+    @Test fun availablePrechecks(){
+        for(p in AddressedFaultProfile.entries.filterNot{it.archiveOnly}){
             val plan=AddressedPrecheck.forProfile(p)
-            val long=p in setOf(AddressedFaultProfile.GM,AddressedFaultProfile.INS,AddressedFaultProfile.EAPU,
-                AddressedFaultProfile.SUSPENSION,AddressedFaultProfile.FM)
+            val long=plan.query.endsWith("_22_F1_86")
             val data=if(long)"98 241 134"+" 0".repeat(16) else "97 3 10 3 14 255 255"
             val log="START MODE=mp3snapshot\n1 EVENT MP3_PRECHECK\n"+exchange(plan.query,data)
             val expected=if(long)"эхо 62 F1 86" else "эхо 61 03"

@@ -101,7 +101,13 @@ internal object MiniObdCan {
             "PCBU"[hi shr 6].toString()+(((hi and 63) shl 8) or lo).toString(16).uppercase().padStart(4,'0')
         }
     }
-    private fun summary(code:String)=when(code){
+    private fun summary(code:String,vehicle:MiniObdVehicle):String? {
+        val known=when(vehicle) {
+            MiniObdVehicle.ISUZU -> MiniCardLookup.obdSummary(code,"Isuzu","4HK1")
+            MiniObdVehicle.ACTROS -> MiniCardLookup.obdSummary(code,"Mercedes-Benz")
+            else -> MiniCardLookup.obdSummary(code)
+        }
+        return known ?: when(code){
         "P0650" -> "Цепь контрольной лампы двигателя"
         "U0001" -> "Высокоскоростная шина CAN"
         "P204D" -> "Высокий сигнал датчика давления реагента"
@@ -109,26 +115,30 @@ internal object MiniObdCan {
         "P203F" -> "Низкий уровень реагента"
         else -> null
     }
-    private fun render(title:String,codes:List<String>):String =
+    }
+    private fun render(title:String,codes:List<String>,vehicle:MiniObdVehicle):String =
         if(codes.isEmpty())title+" · список пуст" else title+" · "+codes.size+"\n"+
-            codes.joinToString("\n"){code->summary(code)?.let{code+" — "+it} ?: code}
+            codes.joinToString("\n"){code->summary(code,vehicle)?.let{code+" — "+it} ?: code}
 
     fun run(vehicle:MiniObdVehicle,confirmed:Boolean,ask:(String,Long)->String,
-            event:(String)->Unit,progress:(String)->Unit):MiniBenchResult {
+            event:(String)->Unit,progress:(String)->Unit,identify:Boolean=false):MiniBenchResult {
         require(confirmed)
         if(CdpPreparation.run({cmd->ask(cmd,5000L)},ScaniaS6.AdapterIdentity())!="READY")
             return MiniBenchResult(MiniBenchOutcome.FAILED,"Адаптер CDP+ не готов. Опрос не начат.")
-        return read(vehicle,ask,event,progress)
+        return read(vehicle,ask,event,progress,identify)
     }
 
     /** After the existing firmware and idle checks. Fixed commands only.
      * 652_9_8 is protocol discovery, not proof of CDP relay positions.
      */
     internal fun read(vehicle:MiniObdVehicle,ask:(String,Long)->String,
-                      event:(String)->Unit={},progress:(String)->Unit={}):MiniBenchResult {
+                      event:(String)->Unit={},progress:(String)->Unit={},identify:Boolean=false):MiniBenchResult {
         val lines=mutableListOf<String>()
         var stored:List<String>?=null
         var pending:List<String>?=null
+        var standard:String?=null
+        var vehicleId:String?=null
+        var idFailure=false
         var closed=false
         var lost=false
         var completeFrame=true
@@ -166,6 +176,7 @@ internal object MiniObdCan {
                 return
             }
             event("OBD614_PID00_OK")
+            standard=channel
             if(snapshotEnabled){
                 val pids=(1..32).filter{MiniIsuzuField.supports(supported,it)}
                 lines.add("Двигатель ответил по OBD. В первой группе поддержано параметров · "+pids.size)
@@ -175,21 +186,41 @@ internal object MiniObdCan {
             val first=codes(query("*608 01 03"),3)
             if(first==null){lines.add("Ответ на запрос сохранённых кодов не распознан.");return}
             stored=first
-            lines.add(render("Сохранённые",first))
+            lines.add(render("Сохранённые",first,vehicle))
             progress(lines.joinToString("\n")+"\nЧитаем ожидающие коды…")
             event("OBD614_STORED_"+first.size)
             stage="ожидающие ошибки"
             val second=codes(query("*608 01 07"),7)
             if(second==null){lines.add("Список ожидающих кодов не получен.");return}
             pending=second
-            lines.add(render("Ожидающие",second))
+            lines.add(render("Ожидающие",second,vehicle))
             event("OBD614_PENDING_"+second.size)
             if(snapshotEnabled){
                 progress(lines.joinToString("\n"))
                 MiniIsuzuField.snapshot(supported,first.size,{cmd->
                     stage=if(cmd.endsWith("01 01"))"статус CHECK" else "обороты двигателя"
-                    bytes(query(cmd))
+                    bytes(query(cmd)).also{answer->
+                        if(if(cmd.endsWith("01 01"))MiniIsuzuField.monitor(answer)==null
+                           else MiniIsuzuField.rpm(answer)==null)idFailure=true
+                    }
                 },event){line->lines.add(line)}
+            }
+            // Same slot, after both DTC replies, using the observed 09 00 / 09 02 pair only.
+            if(identify && !idFailure){
+                stage="поддержка идентификации"
+                progress(lines.joinToString("\n")+"\nПроверяем идентификацию…")
+                val mask=bytes(query("*608 02 09 00"))
+                if(!MiniObdIdentity.advertised(mask)){
+                    event("OBD614_VIN_NOT_CONFIRMED")
+                    return
+                }
+                stage="идентификация автомобиля"
+                val wmi=MiniObdIdentity.manufacturer(bytes(query(MiniObdIdentity.request)))
+                if(wmi!=null){
+                    event("OBD614_VIN_FORMAT_OK")
+                    vehicleId="VIN получен · код изготовителя "+wmi
+                    lines.add(requireNotNull(vehicleId))
+                }else event("OBD614_VIN_INVALID")
             }
         }
         try {
@@ -213,6 +244,16 @@ internal object MiniObdCan {
             stored==null -> MiniBenchOutcome.SPP_NO_ECU_DATA
             else -> MiniBenchOutcome.SPP_CONNECTED
         }
-        return MiniBenchResult(outcome,lines.joinToString("\n"),transportIssue=!closed)
+        val rows=standard?.let{format->
+            val info="ISO 15765-4 · "+format.substringBefore('-')+" бит · "+
+                format.substringAfter('-')+" кбит/с"+vehicleId?.let{"\n"+it}.orEmpty()
+            val full=closed && !lost && stored!=null && pending!=null
+            val records=stored.orEmpty().map{it+"\nСохранённая"}+
+                pending.orEmpty().map{it+"\nОжидает подтверждения"}
+            listOf(MiniScanBlock("OBD_ENGINE","Двигатель и выбросы · OBD",records,full,
+                responded=true,ecuIdentity=info,
+                readNote=if(full)null else "Опрос не завершён. Показаны только полученные коды."))
+        }.orEmpty()
+        return MiniBenchResult(outcome,lines.joinToString("\n"),transportIssue=!closed,blocks=rows)
     }
 }

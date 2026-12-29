@@ -196,10 +196,10 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
     val network=remember(plan){MiniFieldNetwork.from(plan)}
     val guide=remember(plan){MiniFieldNetwork.guide(plan)}
     val directObd=network==null && (plan.fieldKind!=null || exact)
-    if(search.showResult && (v!=null || network!=null)){
+    if(search.showResult && (v!=null || network!=null || search.rows.isNotEmpty())){
         val blocks=search.rows.takeIf{it.isNotEmpty()}?.let{MiniBlockSnapshot(it,previous=false,notice=search.notice)}
         val report=search.reports.joinToString("\n\n"){it.first+"\n"+it.second}
-        MiniGuidedResultDialog(if(network!=null)plan.title else requireNotNull(v).label,MiniReadBranch.AUTO,search.running,number+search.notice,number+search.notice+"\n"+report,
+        MiniGuidedResultDialog(if(network!=null || v==null)plan.title else v.label,MiniReadBranch.AUTO,search.running,number+search.notice,number+search.notice+"\n"+report,
             {search.showResult=false},cancel,blocks){
             if(network!=null && !search.running)
                 Text(network.summary(search.rows),style=MaterialTheme.typography.bodyMedium)
@@ -209,6 +209,9 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                 OutlinedButton(onClick={search.nextVehicle()},enabled=available){Text("Следующая машина")}
             }
             if(blocks!=null)search.reports.filter{it.first=="Двигатель и выбросы"}.forEach{WorkshopReport(it.second)}
+            if(visit==null && !search.running && v==null){
+                Text("Сохранить журнал можно в настройках.",style=MaterialTheme.typography.bodySmall)
+            }
         }
         return
     }

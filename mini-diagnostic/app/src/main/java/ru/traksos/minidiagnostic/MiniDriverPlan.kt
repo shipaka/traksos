@@ -3,7 +3,11 @@ package ru.traksos.minidiagnostic
 /** A displayed series is never a transport key. Resolve only exact, existing profiles. */
 internal sealed class MiniDriverStep(val title:String){
     object Scania:MiniDriverStep("Электронные блоки")
-    data class Address(val profile:AddressedFaultProfile):MiniDriverStep(profile.screenName)
+    data class Address(val profile:AddressedFaultProfile):MiniDriverStep(
+        profile.screenName+if(profile.canReadList)"" else " · проверка связи") {
+        fun operation()=Mp3Operation.Faults(profile,precheck=true,checkOnly=!profile.canReadList,
+            verifyRefusalIdle=profile.canReadList)
+    }
     data class Engine(val profile:MiniObdVehicle):MiniDriverStep("Двигатель и выбросы")
     data class Network(val route:CdpJ1939Route,val scope:String):MiniDriverStep("Общий опрос блоков")
     data class Field(val profile:CdpBtBenchProfile):MiniDriverStep(
@@ -44,15 +48,17 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
         fun trailer(wabco:Boolean)=MiniDriverPlan(null,listOf(MiniDriverStep.Trailer(wabco)),emptyList(),
             "Убедитесь, что установлен "+(if(wabco)"WABCO TEBS E. Проверяем только связь с блоком." else "Knorr TEBS.")+
                 " Нужен совместимый адаптер ISO 7638 для ISO 11992.","")
-        fun forTruck(v:MiniSelectedRead):MiniDriverPlan? {
-            if(v.system!=null)return null
+        fun forTruck(selection:MiniSelectedRead):MiniDriverPlan? {
+            if(selection.system!=null)return null
+            val v=selection.withActrosScan()
             val primary=mutableListOf<MiniDriverStep>()
             val extra=mutableListOf<MiniDriverStep>()
             val checks=mutableListOf<String>()
             var additional=""
             val scania=MiniScaniaRead.supported(v)
             if(scania)primary.add(MiniDriverStep.Scania)
-            v.addressedProfiles().filter{it.canReadList}.forEach{primary.add(MiniDriverStep.Address(it))}
+            // Keep identification-only checks after list readers. Each has its own close.
+            v.addressedProfiles().sortedByDescending{it.canReadList}.forEach{primary.add(MiniDriverStep.Address(it))}
             if(primary.isEmpty()){
                 val fields=MiniConnectionCatalog.choices(v)
                 for(p in fields)primary.add(MiniDriverStep.Field(p))
@@ -89,10 +95,10 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
             // rates, an unknown cable or alternative wiring requires a master.
             val offer=MiniSelectedSae.offer(v)
             val one=offer?.routes?.singleOrNull()
-            if(offer!=null && offer.scope!="SCANIA_PGR" && one!=null && offer.allows(listOf(one),true,false) &&
+            if(offer!=null && offer.scope!="SCANIA_PGR" && one!=null && offer.allows(listOf(one),true,true) &&
                 MiniAutoRead.networkPlan(v,listOf(one),null) is MiniAutoRead.Network){
                 val step=MiniDriverStep.Network(one,offer.scope)
-                val note=offer.note+" Подключение: "+one.label+"."
+                val note=offer.note+" Подключение · "+one.label+". После ответа опросим идентификаторы блоков в этой сети."
                 if(primary.isEmpty()){
                     primary.add(step)
                     checks.add(note)
