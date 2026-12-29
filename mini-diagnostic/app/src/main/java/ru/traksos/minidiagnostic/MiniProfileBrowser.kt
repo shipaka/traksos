@@ -45,6 +45,7 @@ internal fun MiniProfileBrowser(initial:String,close:()->Unit){
                                 Text(route.instructions,style=MaterialTheme.typography.bodySmall)
                                 if(opening)Text(if(r.opening.isNotBlank() && r.opening==query.trim().uppercase())
                                     "Полное совпадение с записью открытия" else "Только совпадение параметров канала")
+                                MiniVolvoTrace.note(r)?.let{Text(it,style=MaterialTheme.typography.bodySmall)}
                                 MiniUdsRecord(r)
                             }
                         }

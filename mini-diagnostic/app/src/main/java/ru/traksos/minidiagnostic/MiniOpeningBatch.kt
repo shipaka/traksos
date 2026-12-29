@@ -1,5 +1,9 @@
 package ru.traksos.minidiagnostic
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -12,7 +16,7 @@ import androidx.compose.ui.unit.dp
  * across an unknown command, a different opening, or the end of the session. */
 internal object MiniOpeningBatch {
     data class Hit(val opening:String,val exact:List<String>,val channel:List<String>,
-                   val template:List<String>,val codes:List<String>?)
+                   val template:List<String>,val codes:List<String>?,val status:String?)
     private val known by lazy {MiniProfileIndex.rows.filter{!it.excluded && it.opening.isNotBlank()}.groupBy{it.opening}}
     private val man by lazy {MiniProfileIndex.rows.filter{it.make=="MAN" && it.state=="k3" && !it.excluded}
         .groupBy{"*6"+it.pattern}}
@@ -23,7 +27,7 @@ internal object MiniOpeningBatch {
         val lines=text.lineSequence().map{it.trim()}.filter{it.isNotEmpty()}.toList()
         val out=mutableListOf<Hit>()
         for((i,cmd) in lines.withIndex()){
-            if(!opening.matches(cmd))continue
+            if(cmd!="*66F_80" && !opening.matches(cmd))continue
             val exact=known[cmd].orEmpty()
             val channel=if(cmd.startsWith("*668_"))MiniUdsProfileCheck.candidates(cmd)-exact.toSet() else emptyList()
             val template=man[cmd].orEmpty()
@@ -31,7 +35,13 @@ internal object MiniOpeningBatch {
             val codes=if(cmd.startsWith("*668_") && (exact.isNotEmpty() || channel.isNotEmpty()))
                 volvo(cmd,exchange)
                 else if(exact.isNotEmpty() && cmd.startsWith("*66A_1_250_"))scania(exchange) else null
-            out.add(Hit(cmd,refs(exact),refs(channel),refs(template),codes))
+            val status=when(exchange.firstOrNull()){
+                "*Wrong cable!"->"Адаптер отклонил кабель"
+                "*255"->"Данные блока не получены"
+                else->null
+            }?.let{it+if(exchange.getOrNull(1)=="*607" && exchange.getOrNull(2)=="*1")
+                " · закрытие подтверждено" else " · закрытие не подтверждено"}
+            out.add(Hit(cmd,refs(exact),refs(channel),refs(template),codes,status))
         }
         return out
     }
@@ -65,10 +75,34 @@ internal object MiniOpeningBatch {
 internal fun MiniBatchDialog(close:()->Unit){
     var input by remember{mutableStateOf("")}
     var hits by remember{mutableStateOf<List<MiniOpeningBatch.Hit>?>(null)}
+    val scope=rememberCoroutineScope()
+    val context=LocalContext.current
+    var loading by remember{mutableStateOf(false)}
+    var error by remember{mutableStateOf(false)}
+    val picker=rememberLauncherForActivityResult(ActivityResultContracts.GetContent()){uri->
+        if(uri!=null){
+            loading=true
+            input=""
+            hits=null
+            error=false
+            scope.launch{
+                try{
+                    hits=withContext(Dispatchers.IO){
+                        requireNotNull(context.contentResolver.openInputStream(uri)).use{MiniVolvoTrace.scan(it)}
+                    }
+                }catch(e:CancellationException){throw e}
+                catch(e:Exception){error=true}
+                finally{loading=false}
+            }
+        }
+    }
     MiniFullscreenDialog("Сверка записей CDP+",close,showConnection=false){
         Column(Modifier.weight(1f).fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
             Text("По одному сообщению на строку без времени и меток. Проверяются *668, *66A и *64B. Передачи в адаптер нет.")
-            OutlinedTextField(input,{input=it.take(131073);hits=null},maxLines=5,label={Text("Команды и ответы CDP+")})
+            TextButton(onClick={picker.launch("*/*")},enabled=!loading){Text("Открыть Bluetooth PCAPNG · до 32 МБ")}
+            if(loading)Text("Читаем запись…")
+            if(error)Text("Нужна запись Bluetooth HCI H4 с одним интерфейсом. Проверьте формат и размер.")
+            OutlinedTextField(input,{input=it.take(131073);hits=null;error=false},enabled=!loading,maxLines=5,label={Text("Команды и ответы CDP+")})
             if(input.length>131072)Text("Слишком большой фрагмент. Разделите по сеансам.")
             Button(onClick={hits=MiniOpeningBatch.scan(input)},enabled=input.isNotBlank() && input.length<=131072){Text("Сопоставить")}
             hits?.let{result->
@@ -76,6 +110,7 @@ internal fun MiniBatchDialog(close:()->Unit){
                 Text("Совпадение строки или канала не подтверждает модель ЭБУ.",style=MaterialTheme.typography.bodySmall)
                 LazyColumn(Modifier.weight(1f)){
                     items(result){hit->
+                        hit.status?.let{Text(it)}
                         Text(hit.opening,style=MaterialTheme.typography.bodySmall)
                         if(hit.exact.isNotEmpty())Text("Открытие из записи · "+hit.exact.joinToString())
                         if(hit.channel.isNotEmpty())Text("Только пара ID и канал · "+hit.channel.joinToString())
