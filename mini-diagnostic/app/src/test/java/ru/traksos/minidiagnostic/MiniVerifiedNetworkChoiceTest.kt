@@ -14,7 +14,8 @@ class MiniVerifiedNetworkChoiceTest {
 
     @Test fun allDiagramPlansRequireMasterAndRevalidateTheExactNetwork() {
         val index = MiniVerifiedNetworkChoice.index
-        assertEquals(setOf("МАЗ","Урал","ГАЗ","Xcmg","Shacman","International","Freightliner"),
+        assertEquals(setOf("МАЗ","Урал","ГАЗ","Xcmg","Shacman","International","Freightliner",
+            "DAF","Tatra","Caterpillar","Isuzu","Western Star","SITRAK","Avia","Foton"),
             index.keys.map { it.maker }.toSet())
         val validTag = Regex("[A-Z0-9_]{1,64}")
         for ((make,groups) in index) for (group in groups) for ((year,plans) in group.plans) {
@@ -52,14 +53,17 @@ class MiniVerifiedNetworkChoiceTest {
         assertFalse(p.copy(truck=truck("ГАЗ","Садко NEXT",2020)).current())
         assertThrows(IllegalArgumentException::class.java) { MiniFieldNetwork.events(p,other) }
         assertTrue(MiniVerifiedNetworkChoice.choices(variants.first().vehicle.forSystem(TruckSystem.ENGINE)).isEmpty())
-        assertTrue(choices("ГАЗ","ГАЗон NEXT City",2020).isEmpty())
+        assertTrue(choices("ГАЗ","ГАЗон NEXT City",2019).isEmpty())
+        assertTrue(choices("ГАЗ","ГАЗон NEXT City",2021).isEmpty())
+        assertEquals(listOf(low,high),choices("ГАЗ","ГАЗон NEXT City",2020)
+            .filter { it.scope=="GAZ_CITY_53443" && "C41R33-000010" in it.check }.map { it.route })
         assertTrue(choices("ГАЗ","ГАЗель Бизнес",2011).all { "ISF2.8s3129T" in it.check })
         assertTrue(choices("ГАЗ","ГАЗель Бизнес",2010).isEmpty())
     }
 
     @Test fun factoryIndexesKeepTheEngineAndTheFullSuffix() {
         val maz = MiniVerifiedNetworkChoice.index.entries.single { it.key.maker=="МАЗ" }.value
-        assertEquals(16,maz.count { '-' in it.group.title })
+        assertEquals(16,maz.count { it.group.title.substringBefore('-') in setOf("5550С3","5550С5","6501С5") })
         assertEquals(2,choices("МАЗ","5550С3-521-000",2021).count { "ЯМЗ-53623.10" in it.check })
         assertEquals(2,choices("МАЗ","6501С5-535-000",2021).count { "ЯМЗ-53603.10" in it.check })
         for (m in listOf("5550C3-520-000","5550С3-520-001","6501С5-535","6501С5-523-000","5550С5-520-000"))

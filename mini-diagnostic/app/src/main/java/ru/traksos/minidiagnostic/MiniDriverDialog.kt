@@ -236,6 +236,14 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
             if(!search.running) MiniChassisLinks.find(v)?.let { profile ->
                 ChassisEvidencePanel(profile,search.rows)
             }
+            if(diagram!=null && !search.running){
+                var expanded by remember(plan,visit){mutableStateOf(false)}
+                TextButton(onClick={expanded=!expanded}){
+                    Text(if(expanded)"Скрыть ответы сети" else "Какие блоки ответили")
+                }
+                if(expanded)Text(MiniChassisServiceLines.answers(diagram.route,search.rows),
+                    style=MaterialTheme.typography.bodySmall)
+            }
             if(network!=null && !search.running && blocks!=null)
                 Text(network.summary(search.rows),style=MaterialTheme.typography.bodyMedium)
             if(visit!=null && !search.running){
@@ -322,7 +330,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                     if(!master) Text("Доступ мастера истёк. Опрос недоступен.",color=MaterialTheme.colorScheme.error)
                     Row(verticalAlignment=Alignment.CenterVertically){
                         Checkbox(cableVerified,{cableVerified=it;confirmed=false},enabled=available && master)
-                        Text("Сверил шасси, ЭБУ и кабель. Подтверждаю J1939 на входе адаптера · "+diagram.route.label)
+                        Text("Сверил ЭБУ и кабель. Схема подтверждает сервисную J1939-73 с чтением ошибок на выбранной линии · "+diagram.route.label)
                     }
                 }
                 if(novus)Row(verticalAlignment=Alignment.CenterVertically){

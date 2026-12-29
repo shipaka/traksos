@@ -1,0 +1,133 @@
+package ru.traksos.minidiagnostic
+
+/**
+ * Additional, document-gated service checks. Never used by the normal index.
+ * A model/year narrows the manual picker, not the ECU or the protocol on the
+ * socket. Evidence and limits for each family are in docs/PROJECT_MAP.md.
+ */
+internal object MiniChassisServiceLines {
+    private val low = CdpJ1939Route.CAN_6_14_250
+    private val high = CdpJ1939Route.CAN_6_14_500
+    private val onBoard = listOf(low, high)
+    private val slow = listOf(low)
+    private val fast = listOf(high)
+    private val power = listOf(CdpJ1939Route.CAN_11_12_250)
+    private const val direct = " Только штатная моторная OBD-16 с подтверждёнными H6/L14 и прямым кабелем. Исключить другие колодки и сеть ABS."
+    private const val round = " Нужна отдельная 9-контактная колодка и проверенный переходник C (+) → 6, D (−) → 14 на CDP+. Не использовать прямой OBD, J1708 или другие пары."
+    private const val a100 = " Только HD-OBD A100, D-CAN 250, провод 3783 H6 и 3782 L14, прямой кабель. Сверьте доступ к диагностическим сообщениям J1939-73 через VIC. При доступе только к FMS, K-линии или фирменной диагностике отмените опрос."
+    private const val m240 = " Сверьте шильдик М240 и наличие сервисного J1939 для этой версии. Не подходит для М230, Р6 UDS, Bosch или MD22."
+    internal data class Entry(
+        val make: String, val model: String, val years: IntRange, val scope: String,
+        val label: String, val check: String, val routes: List<CdpJ1939Route>
+    )
+    private val entries = buildList {
+        fun row(make:String, names:String, years:IntRange, scope:String, label:String,
+                note:String, routes:List<CdpJ1939Route>) {
+            for(model in names.split('|')) add(Entry(make,model,years,scope,label,note,routes))
+        }
+        // DAF BBI 2012 §12.34. LF/CF65 uses D358L, CF/XF uses D358.
+        // Do not apply a Euro VI diagram or infer brake access from the CAN pair.
+        fun daf(keys:String, equipment:String, vic:String) {
+            row("DAF",keys,2008..2012,"DAF_A100_"+vic,
+                equipment+" · "+vic+" · A100",
+                "Только "+equipment+" Евро-4/5. Сверьте "+vic+" B12/B06. Не для Euro VI, NGD или XF106."+a100,slow)
+        }
+        daf("LF","LF45 или LF55","D358L")
+        daf("LF45|LF 45","LF45","D358L")
+        daf("LF55|LF 55","LF55","D358L")
+        daf("CF65|CF 65","CF65","D358L")
+        daf("CF75|CF 75","CF75","D358")
+        daf("CF85|CF 85","CF85","D358")
+        daf("XF|XF105|XF 105","XF105","D358")
+        daf("CF","CF65","D358L")
+        daf("CF","CF75 или CF85","D358")
+        row("Tatra","Phoenix",2012..2014,"PHOENIX_A100","DAF MX · VIC-3 · A100",
+            "Только гражданский Phoenix по руководству 02.2012, MX DMCI, VIC-3 D358 B12/B06. Исключены Euro VI и другие платформы."+a100,slow)
+
+        // 5440В9-3902002 РЭ, tables 1.1–1.10, fig. 3.2.1, and 6501В9 supplement.
+        // Keep Cyrillic В separate from Latin B. Exact engine labels matter.
+        for(base in listOf("5340","5440","6312","6430","6501")) {
+            for((suffix,engine) in listOf("В7" to "6511","В9" to "651")) {
+                val model=base+suffix
+                row("МАЗ",model,2013..2026,"MAZ_EDC7_"+engine,"ЯМЗ-"+engine+" · Bosch EDC7",
+                    "Только МАЗ-"+model+" Евро-4 с ЯМЗ-"+engine+" и Bosch EDC7. Проверьте колодку ЭСУ двигателя. При наличии только K-линии или диагностики Bosch по ISO этот выбор не подходит."+direct,onBoard)
+            }
+        }
+        val suffixes=listOf("8520","8580").flatMap { spec ->
+            listOf("000","002","030","031").map { end -> "5440С5-"+spec+"-"+end }
+        }
+        row("МАЗ","5440С5|"+suffixes.joinToString("|"),2021..2026,"MAZ_TRACTOR_53603","ЯМЗ-53603.10 · тягач",
+            "Только тягач 5440С5-8520 или 5440С5-8580 с окончанием 000, 002, 030 или 031. ЯМЗ-53603.10, Евро-5. Не для 5440С9 и ЯМЗ-653."+direct,onBoard)
+        row("МАЗ","5340С5|6312С5-8525-012",2021..2026,"MAZ_RIGID_53603","ЯМЗ-53603 · шасси",
+            "Только грузовое шасси Евро-5 с подтверждённым ЯМЗ-53603. Сверьте маркировку ЭБУ и наличие моторной диагностики. Не применять к Weichai."+direct,onBoard)
+        row("МАЗ","5516|5516Х5-481-000|5516Х5-480-050",2014..2026,"MAZ_65853_M240","5516Х5 · ЯМЗ-65853 · М240",
+            "Только самосвал 5516Х5-481-000 или 5516Х5-480-050 с ЯМЗ-65853 Евро-4."+m240+direct,onBoard)
+        row("МАЗ","6425|6425Х9-450|6517|6517Х9",2014..2026,"MAZ_6585_M240","ЯМЗ-6585 · М240",
+            "Только гражданский грузовик 6425Х9-450 или 6517Х9 с ЯМЗ-6585. Исключить другие двигатели и кабины с иной колодкой."+m240+direct,onBoard)
+        row("МАЗ","6317|6317X5-471-001|6317X5-482-001|6317X5-490-000|6317X5-491-050",2014..2026,
+            "MAZ_6317X5_M240","6317X5 · ЯМЗ-65853 · М240",
+            "Только гражданское грузовое шасси 6317X5-471-001, -482-001, -490-000 или -491-050 с ЯМЗ-65853."+m240+direct,onBoard)
+        row("ГАЗ","3309|3308",2017..2019,"GAZ_53443","ЯМЗ-53443 · Евро-5",
+            "Только грузовое шасси указанного семейства с ЯМЗ-53443 Евро-5 по ОТТС МТ02.00494.Р3И1. ММЗ Д-245 и старая 12-контактная колодка исключены."+direct,onBoard)
+        row("ГАЗ","ГАЗон NEXT City",2020..2020,"GAZ_CITY_53443","C41R33-000010 7DA · ЯМЗ-53443",
+            "Только грузовое шасси ГАЗон NEXT City C41R33-000010 7DA с ЯМЗ-53443. Не для пассажирской ГАЗели City и не для Cummins."+direct,onBoard)
+
+        // Sinotruk 712-99192-1322 sheet 9. Never substitute D-CAN 6/14 (UDS).
+        row("SITRAK","C7H",2020..2021,"C7H_FULL_NANO_2020","Full Engine / NANOBCU · P-CAN",
+            "Только C7H без VCU по схеме 712-99192-1322 от 17.12.2020, лист 9. XOBD 11H (KC) и 12L (KD), P-CAN 250, прямой кабель. Подтвердите доступ к DM1/DM2. Не использовать D-CAN 6/14, вариант с VCU, MAX или C9H.",power)
+
+        // Aumark BJ1099 manual 61-150: C10. This is wiring evidence only.
+        row("Foton","Aumark|BJ1099",2017..2017,"AUMARK_C10_ISF","BJ1099 · Cummins ISF 3.8 · C10",
+            "Только грузовой BJ1099 Евро-5, Новая Зеландия, ISF 3.8. Схема 61-150 указывает C10, H6 (RW) / L14 (LY). Она не определяет протокол. Нужна отдельная документация о диагностике J1939-73 на C10. Исключить BJ1051, BJ1079 и Auman."+direct,onBoard)
+        row("Avia","D60|D75|D90|D100|D120",2007..2010,"AVIA_ISB_E4","Cummins ISB · Евро-4 · Type I",
+            "Только грузовое исполнение Евро-4 с Cummins ISB и отдельной моторной розеткой Deutsch Type I J1939 250. На D120 под вещевым ящиком сверить позицию 2. Исключить 6 контактов, ABS и J1708."+round,slow)
+
+        // UENR1838 fig. 89. Isuzu H has a different connector from GMLAN.
+        row("Caterpillar","CT660",2012..2016,"CT660_1386","Колодка 1386 · C/D",
+            "Только CT660 с колодкой 1386 под замком со стороны водителя по UENR1838, рисунок 89. Проверьте тип I и J1939 250. Не для CT610/630."+round,slow)
+        row("Isuzu","H series",2007..2008,"ISUZU_H_US","США · H-Series · Deutsch C/D",
+            "Только американская H-Series с отдельной чёрной колодкой CAN Type I для J1939 250. Для 2008 г. сверить LF6/LF8, C 2361 и D 2362. Колодка GMLAN на 16 контактов, N- и F-серия исключены."+round,slow)
+        val western=" Только прежняя архитектура 4700L, 4800, 4900 или 6900 по Western Star 1A-22. Не для X-Series."
+        row("Western Star","4700|4800|4900|6900",2012..2015,"WSTAR_1A22_I","Type I · основной порт",
+            "Проверьте J1939 250 на основном чёрном порту Type I."+western+round,slow)
+        row("Western Star","4700|4800|4900|6900",2016..2022,"WSTAR_1A22_II","Type II · основной порт",
+            "Проверьте J1939 500 на основном зелёном порту Type II. Не для дополнительной колодки 250."+western+round,fast)
+        row("Western Star","4700 ENH",2016..2022,"WSTAR_1A23_ENH","ENH · Type II · основной порт",
+            "Только 4700 ENH по Western Star 1A-23. Основной порт Type II для J1939 500. Исключить дополнительный разъём 250 и центральный шлюз."+round,fast)
+    }
+    private val byKey=entries.groupBy { it.make to it.model }
+    val makes=entries.map { it.make }.toSet()
+    fun models(make:String)=entries.filter { it.make==make }.map { it.model }.toSet()
+    fun find(v:MiniSelectedRead):List<Entry> {
+        if(v.system!=null)return emptyList()
+        return byKey[v.make to v.model].orEmpty().filter { v.year in it.years }
+    }
+
+    /** Read-only view of the current attempt. A source may be present because
+     * only an identity or a fragment was received. Never infer an empty list. */
+    fun answers(route:CdpJ1939Route, rows:List<MiniScanBlock>):String {
+        val prefix=route.name+"/"
+        val bySource=rows.mapNotNull { row ->
+            if(!row.responded || !row.id.startsWith(prefix))return@mapNotNull null
+            val address=row.id.removePrefix(prefix).toIntOrNull() ?: return@mapNotNull null
+            if(address !in 0..253 || row.id!=prefix+address)return@mapNotNull null
+            address to row
+        }.groupBy({it.first},{it.second}).toSortedMap()
+        if(bySource.isEmpty())return "На выбранной сети нет подтверждённых ответов. Наличие ошибок неизвестно."
+        val lines=bySource.map { (source,items) ->
+            val sa=source.toString(16).uppercase().padStart(2,'0')
+            val row=items.singleOrNull()
+            val status=when {
+                row==null -> "несколько записей, сверьте журнал"
+                row.refused -> "отказ в чтении"
+                row.linkOnly -> "только идентификация"
+                row.activeResult==null && row.storedResult==null -> "списки не подтверждены"
+                else -> (if(row.complete)"" else "неполный ответ · ")+
+                    "DM1 — "+(row.activeResult ?: "нет данных")+" · DM2 — "+(row.storedResult ?: "нет данных")
+            }
+            "SA "+sa+" · "+miniSourceTitle(source)+"\n"+status
+        }
+        return "Ответивших адресов · "+bySource.size+" · J1939 "+route.label+"\n"+
+            lines.joinToString("\n")+"\nНазначение блока предположено по адресу. Отсутствие ответа не исключает ошибок."
+    }
+}

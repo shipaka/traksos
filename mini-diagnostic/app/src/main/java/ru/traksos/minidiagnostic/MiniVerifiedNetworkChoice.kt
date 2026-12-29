@@ -42,7 +42,7 @@ internal data class MiniVerifiedNetworkChoice private constructor(
             "43203" to "43203-1ХХХ-71 или 43203-1ХХХ-79",
             "43204" to "43204-1ХХХ-70, 43204-1ХХХ-78 либо 43204-5ХХХ-70А04"
         )
-        private val makes = setOf("МАЗ","Урал","ГАЗ","Xcmg","Shacman","International","Freightliner")
+        private val makes = setOf("МАЗ","Урал","ГАЗ","Xcmg","Shacman","International","Freightliner") + MiniChassisServiceLines.makes
         private val hanvan = setOf("Hanvan G5","Hanvan G7","Hanvan G9")
         private val black = setOf("Prostar","DuraStar","WorkStar")
         private const val straight = " Прямая диагностическая колодка OBD-16, H6/L14, кабель без перекрёстных соединений."
@@ -56,7 +56,7 @@ internal data class MiniVerifiedNetworkChoice private constructor(
         }
         private val trucks by lazy {
             MiniTruckPicker.candidates.filter { it.maker in makes }.associate { t ->
-                val extra = additions(t.maker).filter { MiniTruckPicker.exclusionReason(t.maker,it) == null }
+                val extra = (additions(t.maker) + MiniChassisServiceLines.models(t.maker)).filter { MiniTruckPicker.exclusionReason(t.maker,it) == null }
                 t.maker to t.copy(families = (t.families + extra).distinct())
             }
         }
@@ -79,6 +79,13 @@ internal data class MiniVerifiedNetworkChoice private constructor(
             val offer = MiniSelectedSae.offer(v)
             // Never replace a live model's dedicated profile with a generic connection.
             if (offer == null) {
+                val service = MiniChassisServiceLines.find(v)
+                if (service.isNotEmpty()) {
+                    if (MiniDriverPlan.forTruck(v) != null) return emptyList()
+                    for (entry in service) for (line in entry.routes)
+                        add(line,entry.scope,entry.label,entry.check)
+                    return found
+                }
                 when (v.make) {
                     "МАЗ" -> if (model in maz && year in 2021..2026)
                         engine("MAZ_DUMP_530",maz.getValue(model),
