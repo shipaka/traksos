@@ -233,6 +233,7 @@ private fun miniDriverScania(scope:String,code:String):Pair<String,String>? {
 
 internal fun miniDriverFault(row:MiniScanBlock,index:Int,demo:Boolean=false):MiniDriverFault?{
     val raw=row.codes.getOrNull(index) ?: return null
+    if(!demo && row.id==MiniIsuzuTk4.id)MiniIsuzuTk4.fault(row,index)?.let{return it}
     val scope=row.scopedReference()
     val actros=if(!demo && row.networkSystem==null && row.oemReference==null)
         AddressedFaultProfile.entries.singleOrNull{it.name==row.id && it.screenName==row.title} else null
