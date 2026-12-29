@@ -35,15 +35,16 @@ try{for(const [width,height] of dims)await Promise.all(Object.keys(routes).map(a
     ...(width<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
   const p=await c.newPage();p.setDefaultTimeout(11000);
   try{
-    const jsErrors=[],seen=[];let narrowed=false,faults=0;
+    const jsErrors=[],seen=[];let narrowed=false,faults=0,pageReadGate=null;
     p.on('pageerror',e=>jsErrors.push(e.message));
     await c.addInitScript(t=>localStorage.setItem('traksos.token',t),tokens[role]);
-    await c.route('**/*',r=>{
+    await c.route('**/*',async r=>{
       const u=new URL(r.request().url());
       if(u.origin!==base||r.request().method()!=='GET')return r.abort();
       if(!['/api/support/page','/api/admin/support/page'].includes(u.pathname))return r.continue();
       const page=Number(u.searchParams.get('page')),q=u.searchParams.get('q')??'',status=u.searchParams.get('status');
       if(page===2&&faults>0){faults--;seen.push({page,q,code:503});return r.fulfill({status:503,json:{error:'Учебный 503'}});}
+      if(page===2&&pageReadGate){const gate=pageReadGate;pageReadGate=null;await gate;}
       const total=narrowed?1:61; // many matches for the fixture search; query is independently recorded
       const items=Array.from({length:Math.min(30,Math.max(0,total-(page-1)*30))},(_,i)=>({
         id:'e1000000-0000-4000-8000-'+String(page*30+i).padStart(12,'0'),number:Number(q||820)+i,
@@ -107,8 +108,25 @@ try{for(const [width,height] of dims)await Promise.all(Object.keys(routes).map(a
     if(!baseline)await p.waitForFunction(()=>document.activeElement?.textContent?.includes('страница 2 из 3'));
     assert.deepEqual(seen.filter(x=>x.page===2).map(x=>x.code),[503,503,200]);
     await input.fill('822');await input.press('Enter');await queue.getByText('Учебное обращение 822 / 1').first().waitFor();
-    await next.press('Enter');await loaded(2).waitFor();
+    if(!baseline){
+      let release;pageReadGate=new Promise(resolve=>{release=resolve;});
+      try{
+        const requested=p.waitForRequest(r=>/\/support\/page\?/.test(r.url())&&new URL(r.url()).searchParams.get('page')==='2');
+        await next.press('Enter');await requested;
+        await input.focus();await input.fill('823');
+        assert.ok(await focus(input));
+      }finally{release();}
+      await loaded(2).waitFor();
+      // Let the result's effect settle before testing the focused element.
+      await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      assert.ok(await focus(input));assert.equal(await input.inputValue(),'823');
+      assert.equal(seen.at(-1).q,'822');
+      assert.ok(await queue.getByText('Применён номер: 822').isVisible());
+      await input.fill('822');
+      console.log('PASS delayed support page preserves draft focus',role,width,height);
+    }else{await next.press('Enter');await loaded(2).waitFor();}
     await next.press('Enter');await loaded(3).waitFor();
+    if(!baseline)await p.waitForFunction(()=>document.activeElement?.textContent?.includes('страница 3 из 3'));
     narrowed=true;
     await p.evaluate(()=>window.dispatchEvent(new Event('online')));
     const unavailable=queue.getByText(/Страница (3 )?больше недоступна/i).first();await unavailable.waitFor();
