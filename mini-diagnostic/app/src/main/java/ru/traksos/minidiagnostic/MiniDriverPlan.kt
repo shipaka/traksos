@@ -25,7 +25,40 @@ internal sealed class MiniDriverStep(val title:String){
 
 internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRead?,
     val primary:List<MiniDriverStep>,val extra:List<MiniDriverStep>,
-    val requirement:String,val additionalCheck:String,val fieldKind:MiniFieldKind?=null,val chassisOnly:Boolean=false){
+    val requirement:String,val additionalCheck:String,val fieldKind:MiniFieldKind?=null,val chassisOnly:Boolean=false,
+    val block:Block?=null){
+    data class Block(val step:MiniDriverStep,val title:String,val scaniaAddress:String?=null)
+
+    fun blocks():List<Block> {
+        if(block!=null || truck==null || chassisOnly)return emptyList()
+        return primary.flatMap { step ->
+            when(step){
+                MiniDriverStep.Scania -> ScaniaS6.addresses().map { id ->
+                    Block(step,ScaniaS6.candidateTitle(id),id)
+                }
+                is MiniDriverStep.Address -> if(step.profile.canReadList)
+                    listOf(Block(step,step.title)) else emptyList()
+                is MiniDriverStep.Field -> if(step.profile==CdpBtBenchProfile.SCANIA_S_ENGINE_18 ||
+                    step.profile==CdpBtBenchProfile.SCANIA_S_COORDINATOR)
+                    listOf(Block(step,step.title)) else emptyList()
+                else -> emptyList()
+            }
+        }
+    }
+
+    fun onlyBlock(choice:Block):MiniDriverPlan? {
+        val v=truck ?: return null
+        if(choice !in blocks())return null
+        val check=when(choice.step){
+            MiniDriverStep.Scania -> "Scania P/G/R · проверьте штатный разъём и подходящий кабель. Название блока предварительное."
+            is MiniDriverStep.Address -> "Только Actros MP3 со штатным диагностическим разъёмом. После опознавания запросим список ошибок выбранного блока."
+            is MiniDriverStep.Field -> "Только Scania S 2018 с DC16. Пробное чтение."+
+                if(choice.step.profile==CdpBtBenchProfile.SCANIA_S_ENGINE_18)
+                    " Если двигатель не ответит, возможна проверка его резервного адреса." else ""
+            else -> return null
+        }
+        return MiniDriverPlan(v,listOf(choice.step),emptyList(),check,"",block=choice)
+    }
     val isTk4 get()=primary.singleOrNull()==MiniDriverStep.IsuzuTk4
     val modelLabel get()=if(isTk4)"ELF · ABS TK4-24" else when(truck?.let{MiniIsuzuField.fieldProfile(it)}){
         CdpBtBenchProfile.ISUZU_F_ENGINE -> "Forward · 4HK1"
@@ -35,12 +68,13 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
         .replace(" · штатный OBD J1939 напрямую"," · штатный разъём")
         .replace(" · OBD13 напрямую"," · штатный 16-контактный разъём")
     }
-    val title get()=truck?.let { it.make+" · "+modelLabel+" · "+it.year+(if(chassisOnly)" · только сеть шасси" else "") }
+    val title get()=truck?.let { it.make+" · "+modelLabel+" · "+it.year+(if(chassisOnly)" · только сеть шасси" else block?.let{" · "+it.title}.orEmpty()) }
         ?: if(isFNetwork) MiniFieldKind.FORWARD.title+" · "+MiniFieldNetwork.ISUZU_F_B67.equipment
             else fieldKind?.title ?: primary.first().title
     val isFNetwork get()=truck==null && fieldKind==MiniFieldKind.FORWARD && primary.singleOrNull()==MiniFieldNetwork.fStep
     fun steps(confirmed:Boolean)=if(confirmed)primary+extra else primary
     fun current():Boolean = when {
+        block!=null -> truck!=null && forTruck(truck)?.onlyBlock(block)==this
         chassisOnly -> truck!=null && forTruck(truck)?.standaloneChassis()==this
         isTk4 -> this==tk4()
         truck!=null -> forTruck(truck)==this

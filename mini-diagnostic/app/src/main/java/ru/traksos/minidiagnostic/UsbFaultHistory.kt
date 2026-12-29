@@ -102,7 +102,9 @@ internal class UsbFaultHistory {
             return
         }
         if(tx){
-            if(exchanges.size >= (if(selected?.profile==AddressedFaultProfile.GM) 17 else 15)){invalid=true;return}
+            val profile=selected?.profile
+            val limit=if(profile==AddressedFaultProfile.GM || profile?.fieldRequest!=null)17 else 15
+            if(exchanges.size >= limit){invalid=true;return}
             exchanges.add(Exchange(String(bytes,Charsets.US_ASCII).removeSuffix("\r"),line,us))
         }else if(exchanges.isEmpty())invalid=true
         else if(!invalid)exchanges.last().append(bytes,us)
@@ -160,35 +162,39 @@ internal class UsbFaultHistory {
             return !state.busy && state.centivolts>0 && q[i+1].idleAfter(first)
         }
         if(invalid)return stop(0,"Нарушена последовательность обмена")
-        // Old sessions close immediately. A newer GM session may insert
+        // Old sessions close immediately. A newer session may insert
         // details from its own decoded list, in order, before that close.
         val details=mutableListOf<String>()
-        var gmMismatch=false
+        var detailMismatch=false
         val after=listIndex+1
-        if(profile==AddressedFaultProfile.GM && !session.checkOnly &&
-            q.getOrNull(after)?.command?.startsWith("*608_83_BA_F2_17_")==true){
+        val gm=profile==AddressedFaultProfile.GM
+        val target=if(gm)"GM" else profile.name.removePrefix("ECU_")
+        fun parseRecord(raw:String,code:String)=if(gm)AddressedFaultRead.gmRecord(raw,code)
+            else ActrosRecordedDetails.record(profile,code,raw)
+        if((gm || profile.fieldRequest!=null) && !session.checkOnly &&
+            q.getOrNull(after)?.command?.startsWith("*608_")==true){
             val list=q[listIndex]
-            if(list.command!=profile.request)return stop(listIndex,"Не подтверждён запрос списка GM")
-            // v12 closed after its own allowlist. Accept only the entire old sequence,
-            // not a missing middle exchange, missing close or arbitrary prefix.
+            if(list.command!=profile.request)return stop(listIndex,"Не подтверждён запрос списка $target")
             val rawList=list.reply().orEmpty()
-            val old=AddressedFaultRead.gmRequests(rawList,include9714=false)
-            val oldSequence=old.map{it.second}+profile.closing
-            val wanted=if(q.drop(after).map{it.command}==oldSequence)old
+            val wanted=if(gm){
+                // v12 did not request 9714. Only accept its entire sequence.
+                val old=AddressedFaultRead.gmRequests(rawList,include9714=false)
+                if(q.drop(after).map{it.command}==old.map{it.second}+profile.closing)old
                 else AddressedFaultRead.gmRequests(rawList)
-            if(wanted.isEmpty())return stop(listIndex,"Нет соответствующих кодов GM")
+            }else ActrosRecordedDetails.requests(profile,rawList)
+            if(wanted.isEmpty())return stop(listIndex,"Нет соответствующих кодов $target")
             for((code,command) in wanted){
-                val step=q.getOrNull(after) ?: return stop(listIndex,"Неполная запись подробностей GM")
-                if(step.command!=command)return stop(listIndex,"Запрос подробностей не совпадает со списком GM")
+                val step=q.getOrNull(after) ?: return stop(listIndex,"Неполная запись подробностей $target")
+                if(step.command!=command)return stop(listIndex,"Запрос подробностей не совпадает со списком $target")
                 val raw=step.reply() ?: return stop(listIndex,step.reason())
                 q.removeAt(after)
                 if(raw=="*!"){
-                    details.add("GM · подробности недоступны для "+code)
+                    details.add("$target · подробности недоступны для "+code)
                     break
                 }
-                val record=AddressedFaultRead.gmRecord(raw,code)
+                val record=parseRecord(raw,code)
                 if(record==null){
-                    val why="Ответ GM не соответствует коду "+code
+                    val why="Ответ $target не соответствует коду "+code
                     // A matching, timely detail request returned a well-formed
                     // record for a DIFFERENT code in this validated list. The
                     // live reader stops here. Only the exact failed/cancelled
@@ -196,16 +202,16 @@ internal class UsbFaultHistory {
                     // A foreign command, malformed reply, extra exchange or
                     // claimed successful terminal never qualifies.
                     if(!session.failedOrCancelled || session.completed || q.size!=after ||
-                        wanted.none{(other,_)->other!=code && AddressedFaultRead.gmRecord(raw,other)!=null})
+                        wanted.none{(other,_)->other!=code && parseRecord(raw,other)!=null})
                         return stop(listIndex,why)
-                    gmMismatch=true
+                    detailMismatch=true
                     details.add(why+" · запись отброшена")
                     break
                 }
                 details.add(code+" · "+record)
             }
-            if(!gmMismatch && (q.size!=commands.size || q.last().command!=profile.closing))
-                return stop(listIndex,"Нарушена последовательность обмена GM")
+            if(!detailMismatch && (q.size!=commands.size || q.last().command!=profile.closing))
+                return stop(listIndex,"Нарушена последовательность обмена $target")
         }
         val skipTail=q.size>commands.size
         if(skipTail){

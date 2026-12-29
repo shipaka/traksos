@@ -210,7 +210,22 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
     adapterKey:String?,connect:()->Unit,cancel:()->Unit,begin:(MiniDriverPlan,Boolean)->Unit){
     var confirmed by remember(plan,available,ready,adapterKey){mutableStateOf(false)}
     val alternative=remember(plan){
-        if(plan.chassisOnly)plan.truck?.let{MiniDriverPlan.forTruck(it)} else plan.standaloneChassis()
+        if(plan.chassisOnly || plan.block!=null)plan.truck?.let{MiniDriverPlan.forTruck(it)} else plan.standaloneChassis()
+    }
+    val choices=remember(plan){plan.blocks()}
+    var choose by remember(plan){mutableStateOf(false)}
+    if(choose && !search.running && !search.showResult){
+        MiniFullscreenDialog("Выберите блок",{choose=false},showConnection=false){
+            LazyColumn(Modifier.weight(1f).fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
+                item{Text(plan.title)}
+                items(choices){choice->
+                    MiniGuidedChoiceRow(choice.title){
+                        plan.onlyBlock(choice)?.takeIf{it.current()}?.let{choose=false;search.select(it)}
+                    }
+                }
+            }
+        }
+        return
     }
     val paired=remember(plan){MiniProtocolSearch.paired(plan)}
     var extra by remember(plan,available,ready,adapterKey){mutableStateOf(paired)}
@@ -231,7 +246,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
         var compare by remember(plan,visit){mutableStateOf(false)}
         val links=remember(plan,visit,search.rows){MiniFieldReadout.communication(plan,search.rows)}
         val report=listOfNotNull(links,search.reports.joinToString("\n\n"){it.first+"\n"+it.second}).joinToString("\n\n")
-        MiniGuidedResultDialog(if(network!=null || v==null || plan.chassisOnly)plan.title else v.label,MiniReadBranch.AUTO,search.running,number+search.notice,number+search.notice+"\n"+report,
+        MiniGuidedResultDialog(if(network!=null || v==null || plan.chassisOnly || plan.block!=null)plan.title else v.label,MiniReadBranch.AUTO,search.running,number+search.notice,number+search.notice+"\n"+report,
             {search.showResult=false},cancel,blocks){
             if(!search.running) MiniChassisLinks.find(v)?.let { profile ->
                 ChassisEvidencePanel(profile,search.rows)
@@ -290,10 +305,15 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
             LinearProgressIndicator(Modifier.fillMaxWidth())
             OutlinedButton(onClick=cancel){Text("Остановить чтение")}
         }else{
+            if(choices.isNotEmpty()){
+                OutlinedButton(onClick={choose=true},enabled=available,modifier=Modifier.fillMaxWidth()){
+                    Text("Выбрать один блок · "+choices.size)
+                }
+            }
             if(alternative!=null){
                 OutlinedButton(onClick={if(alternative.current())search.select(alternative)},
                     enabled=available,modifier=Modifier.fillMaxWidth()){
-                    Text(if(plan.chassisOnly)"Вернуть полный план" else "Выбрать только сеть шасси")
+                    Text(if(plan.chassisOnly || plan.block!=null)"Вернуть полный план" else "Выбрать только сеть шасси")
                 }
             }
             val count=plan.steps(extra).size
@@ -305,7 +325,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
             }else if(count>1)Text("Проверим блоки по очереди · "+count)
             if(!ready || adapterKey==null){
                 MiniChassisLinks.find(v)?.let { ChassisEvidencePanel(it,null) }
-                if(plan.chassisOnly)Text(plan.requirement,style=MaterialTheme.typography.bodySmall)
+                if(plan.chassisOnly || plan.block!=null)Text(plan.requirement,style=MaterialTheme.typography.bodySmall)
                 else v?.let{MiniObdApplications.find(it)}?.let{application->
                     Text(application.equipment,style=MaterialTheme.typography.bodyMedium)
                     Text("Пробное чтение общих ошибок двигателя. Сначала сверьте исполнение по документам машины.",
@@ -342,7 +362,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                 }
                 Button(onClick={if(confirmed && cableReady && available){confirmed=false;cableVerified=false;begin(plan,extra)}},
                     enabled=confirmed && cableReady && available,modifier=Modifier.fillMaxWidth().heightIn(min=56.dp)){
-                    Text(if(plan.chassisOnly)"Читать сеть шасси" else if(plan.isTk4)"Читать ABS"
+                    Text(if(plan.block!=null)"Читать выбранный блок" else if(plan.chassisOnly)"Читать сеть шасси" else if(plan.isTk4)"Читать ABS"
                         else if(plan.primary.singleOrNull()==MiniDriverStep.Trailer(true))"Проверить связь"
                         else if(v==null && plan.fieldKind==null)"Читать прицеп" else "Читать машину")
                 }
@@ -482,13 +502,14 @@ private fun ReadCommandPicker(make:String?,index:Map<TruckCandidate,List<DriverF
                     Text("Планов чтения · "+rows.size)
                     LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(8.dp)){
                         items(rows){hit->
-                            OutlinedButton(onClick={select(hit.plan)},modifier=Modifier.fillMaxWidth()){
+                            val isolated=remember(hit){MiniReadCommands.singleBlock(hit)}
+                            OutlinedButton(onClick={select(isolated ?: hit.plan)},modifier=Modifier.fillMaxWidth()){
                                 Column(Modifier.fillMaxWidth()){
                                     Text(hit.plan.title)
                                     Text(hit.route.label,style=MaterialTheme.typography.bodySmall)
                                     Text(hit.route.commands.joinToString("\n"),style=MaterialTheme.typography.bodySmall)
                                     if(hit.count>1)Text("Ещё совпадений в плане · "+(hit.count-1))
-                                    Text("Перейти к плану")
+                                    Text(if(isolated!=null)"К выбранному блоку" else "Перейти к плану")
                                 }
                             }
                         }

@@ -6,6 +6,18 @@ internal object MiniReadCommands {
     data class Entry(val plan:MiniDriverPlan,val routes:List<Route>)
     data class Hit(val plan:MiniDriverPlan,val route:Route,val count:Int)
 
+    // Resolve only one unambiguous hit against the original plan. Never parse an
+    // ECU address from query text. The reserve S opening belongs to the engine.
+    fun singleBlock(hit:Hit):MiniDriverPlan? {
+        if(hit.count!=1)return null
+        val choice=hit.plan.blocks().singleOrNull{block->
+            val address=block.scaniaAddress
+            if(address!=null)hit.route.commands.firstOrNull()==ScaniaS6.openingForAddress(address)
+            else hit.route in routes(block.step)
+        } ?: return null
+        return hit.plan.onlyBlock(choice)
+    }
+
     private val scania by lazy {
         ScaniaS6.addresses().map { id ->
             Route("Scania · "+ScaniaS6.candidateTitle(id),listOf(ScaniaS6.openingForAddress(id),
