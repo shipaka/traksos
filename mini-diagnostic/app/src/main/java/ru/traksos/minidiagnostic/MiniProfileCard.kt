@@ -74,6 +74,18 @@ internal object MiniProfileCards {
         "TCM" to "A5", "SCH" to "A8", "RCM" to "A11", "EAPU" to "A18",
         "CLCS" to "A26", "MSF" to "A43", "VRDU" to "A53", "ACM" to "A60"
     )
+    // Numbered components for diagram lookup only. No cross-generation fitment.
+    private val pgr = mapOf(
+        "COO" to "E30", "VIS" to "E32 CUV", "BMU" to "E81", "MGU" to "E82",
+        "APS" to "E56", "AUS" to "E33 / E92 / E100", "AWD" to "E65", "BWEBCI" to "E111",
+        "BWS" to "E57", "CLIMATEACC" to "E17", "CSS" to "E11", "DIS" to "E70", "FLC" to "E101",
+        "GMSOPC" to "E28", "GMSTMS" to "E28", "GMSZF" to "E28", "ICL" to "O1A / O1B",
+        "OCS" to "E103", "RTI" to "E73", "SMS" to "E18"
+    )
+    private val tgs = mapOf(
+        "EBS5" to "A402", "EDC7" to "A435", "ECAS2" to "A143", "FFR" to "A403",
+        "HYDRODRIVE" to "A626", "KSM" to "A312", "INST" to "A407", "ZBR2" to "A302"
+    )
     private val truckNames = mapOf(
         "CCM" to "Климат", "FLS" to "Датчик переднего обзора", "LPOS" to "Контроль полосы и объектов",
         "VMCU" to "Главный блок управления автомобилем", "ALARM" to "Сигнализация",
@@ -142,6 +154,15 @@ internal object MiniProfileCards {
             if (label != null) return "Схема Volvo FH4 · $label"
         } else if (v.make == "Mercedes-Benz" && v.model != "Unimog") {
             actros[code]?.let { return "Схема Actros 963 · $it" }
+        } else if (v.make == "Scania" && v.pattern.startsWith("6A_1_250_")) {
+            pgr.entries.firstOrNull { code.startsWith(it.key) }?.let {
+                return "Перечень Scania PGRT 2004–2016 · " + it.value
+            }
+        } else if (v.make == "MAN" && v.state != "conflict") {
+            if (code.startsWith("PTM")) return "MAN TGS/TGX · PTM SI 3671 · A1124"
+            tgs.entries.firstOrNull { code.startsWith(it.key) }?.let {
+                return "Схема MAN TGS/TGX K100 · " + it.value
+            }
         }
         return ""
     }
@@ -215,6 +236,14 @@ internal object MiniProfileCards {
         val guide = when {
             v.make == "Volvo" && v.pattern.startsWith("68_") && v.model != "FE" ->
                 "Только для FH4 по схеме XA · X43 OBD, контакты 6 и 14, провода 7018 и 7019. " + c.instructions
+            v.make == "Scania" && v.pattern.startsWith("6A_1_250_") -> {
+                val box = if (code.startsWith("GMS")) "Для АКП указана и отдельная розетка K2. " else ""
+                "Только PGRT 2004–2016 · K1 на панели приборов. " + box +
+                    "Это обозначения разъёмов. Проверить исполнение по схеме шасси. " + c.instructions
+            }
+            v.make == "MAN" && v.state != "conflict" ->
+                "Только TGS/TGX по схеме K100 · диагностический разъём X200. " +
+                    (if (v.state == "k3") "X2544 обозначает распределитель K-line. " else "") + c.instructions
             proof == CardProof.REPLY || proof == CardProof.OPEN -> c.instructions
             v.make == "Scania" -> "В журнале Scania CDP+ использовал 6/14. Для этой версии сверить схему. " + c.instructions
             else -> c.instructions

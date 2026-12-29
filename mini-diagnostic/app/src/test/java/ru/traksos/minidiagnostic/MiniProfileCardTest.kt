@@ -109,4 +109,23 @@ class MiniProfileCardTest {
         assertTrue(find("MID128 80 C2 88").isEmpty())
         assertTrue(find("80 F3 88 80 EA 80").isEmpty())
     }
+
+    @Test fun drawingReferencesDoNotChangeTheChannel() {
+        assertEquals(394, rows.count { it.card.component.isNotBlank() })
+        assertEquals(39, rows.count { it.make == "Scania" && it.card.component.isNotBlank() })
+        assertEquals(12, rows.count { it.make == "MAN" && it.card.component.isNotBlank() })
+        val coo = find("V354").single()
+        assertTrue("E30" in coo.card.component)
+        assertTrue("K1" in coo.card.connection)
+        assertFalse("K2" in coo.card.connection)
+        assertTrue("K2" in find("V403").single().card.connection)
+        assertTrue(rows.filter { it.make == "Scania" && it.pattern.startsWith("6A_1_500") }
+            .none { "PGRT" in it.card.component || "K1" in it.card.connection })
+        assertTrue("A435" in find("V027").single().card.component)
+        assertTrue("X2544" in find("V027").single().card.connection)
+        assertFalse("X2544" in find("V003").single().card.connection)
+        assertFalse("X200" in find("V004").single().card.connection)
+        assertTrue("A1124" in find("V012").single().card.component)
+        assertTrue(find("V012").single().opening.isEmpty())
+    }
 }
