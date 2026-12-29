@@ -16,14 +16,27 @@ internal fun MiniProfileBrowser(initial: String, close: () -> Unit) {
     var menu by remember { mutableStateOf(false) }
     var expanded by remember(query, filter) { mutableStateOf<Int?>(null) }
     val found = remember(query) { MiniProfileIndex.find(query) }
+    val canInput = query.trim().startsWith("CAN:", true)
+    val report = remember(query) { if (canInput) MiniProfileCanRead.read(query) else null }
     val groups = remember(found) { found.groupingBy { it.card.proof }.eachCount() }
     val results = remember(found, filter) { found.filter { filter == null || it.card.proof == filter } }
     MiniFullscreenDialog("Профили блоков", close, showConnection = false) {
         Column(Modifier.weight(1f).fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             OutlinedTextField(query, { query = if (it.length <= 800) it else "Кадр длиннее 800 символов" }, singleLine = true, modifier = Modifier.fillMaxWidth(),
-                label = { Text("Блок, адрес, команда, J1587: или KWP:") })
+                label = { Text("Блок, адрес, CAN:, DID:, J1587:, KWP:") })
             if (query.trim().substringBefore(':').uppercase() in setOf("J1587", "KWP")) {
                 Text("После двоеточия вставьте один HEX-кадр с контрольной суммой. J1587 · один PID 194, 234 или 243 либо адресный запрос. KWP · ответ 5A, 57 или 58 на F0. Поиск только по адресу.",
+                    style = MaterialTheme.typography.bodySmall)
+            }
+            if (canInput && report == null) {
+                Text("Пример · CAN: 500 18DA10F2 18DAF210. После адресов можно добавить собранный ответ без заголовков ISO-TP и заполнения.",
+                    style = MaterialTheme.typography.bodySmall)
+            }
+            if (query.trim().startsWith("DID:", true)) {
+                val id = query.substringAfter(':').trim().uppercase().replace(" ", "")
+                val label = MiniProfileCanRead.didName(id)
+                Text(if (label == null) "Введите DID, например DID: F191" else
+                    "$id · $label. Показаны только упоминания в записях и документации. Поддержка на машине требует проверки.",
                     style = MaterialTheme.typography.bodySmall)
             }
             Box {
@@ -41,6 +54,12 @@ internal fun MiniProfileBrowser(initial: String, close: () -> Unit) {
             }
             if (results.isEmpty()) Text("Совпадений нет. Снимите фильтр или уточните адрес.")
             LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (report != null && found.isNotEmpty()) item {
+                    SelectionContainer {
+                        Text(report.summary + "\nПоиск по адресам и скорости. Модель и SIM сверить отдельно.",
+                            style = MaterialTheme.typography.bodySmall)
+                    }
+                }
                 items(results, key = { it.number }) { r ->
                     val card = r.card
                     OutlinedCard(onClick = { expanded = if (expanded == r.number) null else r.number },
@@ -57,6 +76,7 @@ internal fun MiniProfileBrowser(initial: String, close: () -> Unit) {
                                     Text(r.name, style = MaterialTheme.typography.bodySmall)
                                     if (card.edition.isNotBlank()) Text(card.edition)
                                     if (card.component.isNotBlank()) Text("Для сверки · " + card.component)
+                                    if (r.modelNote.isNotEmpty()) ProfileField("Исполнение по документации", r.modelNote)
                                     Text(route.method, style = MaterialTheme.typography.titleSmall)
                                     Text(route.address)
                                     if (r.context.isNotEmpty()) Text("Запись · " + r.context)
@@ -65,6 +85,17 @@ internal fun MiniProfileBrowser(initial: String, close: () -> Unit) {
                                     ProfileField("Идентификация и ошибки", card.identification)
                                     if (card.parameters.isNotEmpty()) ProfileField("Поля J1587 для сверки", card.parameterGuide)
                                     ProfileField("Что проверить", card.missing)
+                                    r.canRoute?.let { pair ->
+                                        TextButton(onClick = {
+                                            filter = null
+                                            query = "CAN: ${pair.rate} ${pair.tx} ${pair.rx}"
+                                        }) { Text("Все варианты с этой парой CAN") }
+                                        var showServices by remember(r.ref) { mutableStateOf(false) }
+                                        TextButton(onClick = { showServices = !showServices }) {
+                                            Text(if (showServices) "Скрыть команды" else "Команды чтения для сверки")
+                                        }
+                                        if (showServices) Text(MiniProfileCanRead.services(r), style = MaterialTheme.typography.bodySmall)
+                                    }
                                 }
                             }
                         }

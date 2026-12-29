@@ -66,7 +66,10 @@ class MiniProfileCardTest {
         assertTrue(find("рено MID 233 ADS").isNotEmpty())
         assertTrue(find("MID 136 4x2 тягач").isNotEmpty())
         assertTrue(find("X43").isNotEmpty())
-        assertTrue(find("X43").all { it.make == "Volvo" && it.pattern.startsWith("68_") && it.model != "FE" })
+        assertTrue(find("X43").all {
+            (it.make == "Volvo" && it.pattern.startsWith("68_") && it.model != "FE") ||
+                (it.make == "Renault Trucks" && "C2c" in it.modelNote && it.connection.mid == null)
+        })
         assertTrue(find("Volvo 18DAF210").none { it.key.startsWith("1F40") })
         assertTrue(find("18DAF903").none { it.key == "18DAF9031" })
         assertEquals(8, rows.count { MiniProfileCards.alternate(it) != null })
