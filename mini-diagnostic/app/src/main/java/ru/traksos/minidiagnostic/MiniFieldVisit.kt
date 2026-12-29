@@ -14,7 +14,7 @@ internal enum class MiniFieldKind(val make:String,val model:String,private val a
 
     val title:String get()=make+" · "+model
     val warning:String get()=when(this){
-        NOVUS -> "У Novus встречаются разные разъёмы и K-line. Если в документации нет стандартного OBD CAN на 6/14, не подключайте адаптер в этом режиме."
+        NOVUS -> "На Ultra Novus с колодкой ABS D-Basic по схеме DE/DV контакты 8 и 5 отведены под K и L, массы — 12 и 13. Прямой OBD-кабель к такой колодке не подключайте. Если схема неизвестна, остановитесь."
         ELF -> MiniIsuzuField.warning
         else -> "Если диагностика двигателя идёт по K-line или назначение контактов неизвестно, этот способ не подходит."
     }

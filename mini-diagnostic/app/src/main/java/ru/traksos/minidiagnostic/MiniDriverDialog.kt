@@ -188,6 +188,9 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
     adapterKey:String?,connect:()->Unit,cancel:()->Unit,begin:(MiniDriverPlan,Boolean)->Unit){
     var confirmed by remember(plan,available,ready,adapterKey){mutableStateOf(false)}
     var extra by remember(plan,available,ready,adapterKey){mutableStateOf(false)}
+    var cableVerified by remember(plan,available,ready,adapterKey){mutableStateOf(false)}
+    val novus=plan.fieldKind==MiniFieldKind.NOVUS
+    val cableReady=!novus || cableVerified
     var showSetup by remember(plan){mutableStateOf(false)}
     val v=plan.truck
     val visit=search.attempt
@@ -201,7 +204,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
         val report=search.reports.joinToString("\n\n"){it.first+"\n"+it.second}
         MiniGuidedResultDialog(if(network!=null)plan.title else requireNotNull(v).label,MiniReadBranch.AUTO,search.running,number+search.notice,number+search.notice+"\n"+report,
             {search.showResult=false},cancel,blocks){
-            if(network!=null && !search.running)
+            if(network!=null && !search.running && blocks!=null)
                 Text(network.summary(search.rows),style=MaterialTheme.typography.bodyMedium)
             if(visit!=null && !search.running){
                 if(network==null && guide!=null)Text(guide,style=MaterialTheme.typography.bodySmall)
@@ -229,7 +232,9 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
             }
             if((plan.fieldKind!=null || exact || network!=null) && (!ready || adapterKey==null))
                 Text(plan.requirement,style=MaterialTheme.typography.bodyMedium)
-            if(directObd)plan.fieldKind?.let{Text(it.warning,style=MaterialTheme.typography.bodySmall)}
+            if(directObd)plan.fieldKind?.let{
+                Text(it.warning,style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.error)
+            }
             if(guide!=null){
                 Text(if(network==null)"КПП и тормоза в этот опрос не входят" else "Общий опрос блоков",
                     style=MaterialTheme.typography.titleSmall)
@@ -259,14 +264,18 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                     }
                     Text(plan.additionalCheck,style=MaterialTheme.typography.bodySmall)
                 }
+                if(novus)Row(verticalAlignment=Alignment.CenterVertically){
+                    Checkbox(cableVerified,{cableVerified=it;confirmed=false},enabled=available)
+                    Text("По схеме проверил совместимость прямого кабеля. Это стандартный OBD с массой на 4/5 и питанием на 16.")
+                }
                 Row(verticalAlignment=Alignment.CenterVertically){
-                    Checkbox(confirmed,{confirmed=it},enabled=available)
+                    Checkbox(confirmed,{confirmed=it},enabled=available && cableReady)
                     Text(if(directObd)
                         "По схеме проверил OBD CAN на 6/14, питание и прямой кабель. Разрешаю автопоиск."
                         else "Проверил исполнение, разъём, питание и кабель по схеме")
                 }
-                Button(onClick={if(confirmed && available){confirmed=false;begin(plan,extra)}},
-                    enabled=confirmed && available,modifier=Modifier.fillMaxWidth().heightIn(min=56.dp)){
+                Button(onClick={if(confirmed && cableReady && available){confirmed=false;cableVerified=false;begin(plan,extra)}},
+                    enabled=confirmed && cableReady && available,modifier=Modifier.fillMaxWidth().heightIn(min=56.dp)){
                     Text(if(plan.primary.singleOrNull()==MiniDriverStep.Trailer(true))"Проверить связь"
                         else if(v==null && plan.fieldKind==null)"Читать прицеп" else "Читать машину")
                 }

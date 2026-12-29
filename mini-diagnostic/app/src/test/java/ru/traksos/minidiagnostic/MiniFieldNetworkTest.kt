@@ -9,6 +9,15 @@ class MiniFieldNetworkTest {
     private val f get()=MiniFieldKind.FORWARD.choices(groups).single{it.first.contains("B6.7")}.second
     private val n get()=MiniFieldKind.ELF.choices(groups).single{it.first.contains("PSI")}.second
 
+    @Test fun nonstandardNovusSocketHasAWarningAndNeverBecomesANetwork(){
+        val text=MiniFieldKind.NOVUS.warning
+        assertTrue("D-Basic" in text && "8 и 5" in text && "12 и 13" in text)
+        val choice=MiniFieldKind.NOVUS.choices(groups).single().second
+        assertTrue(choice.current())
+        assertNull(MiniFieldNetwork.from(choice))
+        assertTrue(runCatching{MiniFieldNetwork.events(choice,MiniFieldNetwork.fStep)}.isFailure)
+    }
+
     @Test fun noInferenceFromModelEngineOrObd(){
         for(kind in MiniFieldKind.entries){
             val p=MiniDriverPlan.field(kind)
