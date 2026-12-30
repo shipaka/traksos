@@ -598,6 +598,44 @@ class NativePilotCatalogEditors(unittest.TestCase):
                     pilot.catalog_digits("traksos_mini_dtc_fmi",bad)
             adb.assert_not_called()
 
+    def test_fmi_reflow_requires_stable_box_and_focus_before_text(self):
+        tag="traksos_mini_dtc_fmi"
+        def frame(y,focused=False,text=""):
+            t=self.tree(part=f"[30,{y}][700,{y+100}]")
+            n=pilot.catalog_editor(t,tag)
+            n.set("focused","true" if focused else "false")
+            n.set("text",text)
+            return t,None
+        with patch.object(pilot,"wait_for",side_effect=[frame(150),frame(350,True,"17")]), \
+             patch.object(pilot,"hierarchy",side_effect=[frame(250),frame(250),frame(350),frame(350),frame(350,True),frame(350,True,"17")]), \
+             patch.object(pilot.time,"sleep"),patch.object(pilot,"adb",return_value=b"mInputShown=false") as adb:
+            pilot.catalog_digits(tag,"17")
+        self.assertEqual([c.args for c in adb.call_args_list if c.args[1]=="input"],[
+            ("shell","input","tap","365","290"),("shell","input","tap","365","390"),
+            ("shell","input","text","17")])
+
+    def test_wrong_focus_never_receives_digits(self):
+        t=self.tree()
+        with patch.object(pilot,"wait_for",return_value=(t,None)),patch.object(pilot,"hierarchy",return_value=(t,None)), \
+             patch.object(pilot.time,"sleep"),patch.object(pilot,"adb") as adb:
+            with self.assertRaisesRegex(RuntimeError,"No focus"):
+                pilot.catalog_digits("traksos_mini_dtc_fmi","17")
+            self.assertFalse(any("text" in c.args for c in adb.call_args_list))
+
+    def test_keyboard_dismissal_checks_same_exact_value(self):
+        tag="traksos_mini_dtc_fmi"
+        t=self.tree()
+        pilot.catalog_editor(t,tag).set("text","17")
+        with patch.object(pilot,"wait_for",return_value=(t,None)),patch.object(pilot.time,"sleep"), \
+             patch.object(pilot,"adb",side_effect=[b"mInputShown=true",b"mInputShown=false"]),patch.object(pilot,"back") as back:
+            pilot.catalog_restore(t,tag,"17")
+            back.assert_called_once()
+        with patch.object(pilot,"wait_for",return_value=(t,None)),patch.object(pilot.time,"sleep"), \
+             patch.object(pilot,"adb",return_value=b"mInputShown=false"),patch.object(pilot,"back") as back:
+            with self.assertRaisesRegex(RuntimeError,"survive"):
+                pilot.catalog_restore(t,tag,"1")
+            back.assert_not_called()
+
 class NativeFaultAction(unittest.TestCase):
     def tree(self,clickable="true",tag=pilot.READER_PORT_TAG,enabled="true",cls="android.widget.Button"):
         return ET.fromstring(f'<hierarchy><node package="{pilot.PACKAGE}" class="android.widget.ScrollView" resource-id="{tag}" bounds="[20,200][1000,2200]">'
