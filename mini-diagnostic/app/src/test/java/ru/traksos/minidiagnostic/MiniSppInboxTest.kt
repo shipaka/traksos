@@ -123,4 +123,55 @@ class MiniSppInboxTest {
         assertArrayEquals(a.copyOfRange(8000,a.size)+b,out.copyOfRange(1,13001))
         assertEquals(0,t.available())
     }
+
+    @Test fun noWriteCompletedOperationCanReturnExplicitly() {
+        val first=requireNotNull(reader.begin())
+        assertTrue(first.finish(transportOk=true,allowUnsent=true))
+        val next=requireNotNull(reader.begin())
+        assertThrows(IllegalStateException::class.java){first.beforeWrite(false)}
+        assertTrue(next.current())
+    }
+
+    @Test fun defaultCompletionStillRequiresEvidence() {
+        val t=requireNotNull(reader.begin())
+        assertFalse(t.finish(true))
+        assertNull(reader.begin())
+    }
+
+    @Test fun cancellationBeforeWriteAtomicallyReturnsTurn() {
+        val cancelled=requireNotNull(reader.begin())
+        assertTrue(cancelled.releaseUnsent())
+        val next=requireNotNull(reader.begin())
+        assertThrows(IllegalStateException::class.java){cancelled.beforeWrite(false)}
+        assertFalse(cancelled.releaseUnsent())
+        assertTrue(next.current())
+    }
+
+    @Test fun attemptedWriteCannotBecomeUnsentEvenWithoutReply() {
+        val t=requireNotNull(reader.begin())
+        t.beforeWrite(false)
+        assertFalse(t.releaseUnsent())
+        assertFalse(t.finish(transportOk=true,allowUnsent=true))
+        assertNull(reader.begin())
+    }
+
+    @Test fun physicalFailureStillBlocksUnsentReturn() {
+        val t=requireNotNull(reader.begin())
+        assertFalse(t.finish(transportOk=false,allowUnsent=true))
+        assertNull(reader.begin())
+    }
+
+    @Test fun lateIdleBytesCannotBecomeNextOperationResponse() {
+        val t=requireNotNull(reader.begin())
+        assertTrue(t.releaseUnsent())
+        assertFalse(reader.receive(byteArrayOf(1),1))
+        assertNull(reader.begin())
+    }
+
+    @Test fun explicitNoWriteOptionDoesNotWeakenExistingCloseCheck() {
+        val t=requireNotNull(reader.begin())
+        exchange(t,"*607","*1")
+        assertFalse(t.finish(transportOk=true,allowUnsent=true))
+        assertNull(reader.begin())
+    }
 }
