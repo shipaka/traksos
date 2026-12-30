@@ -253,6 +253,13 @@ async function linkedJourney(role,width,height){
   await exactRow.click();await page.waitForURL(u=>u.hash===href);await detail('Закрыта');
   await page.locator('.banner').getByText('Работы подтверждены',{exact:true}).waitFor();
   await page.getByText('Платёж ожидает подтверждения в TrakSOS.',{exact:false}).waitFor();
+  // Reload creates a fresh document; Back then uses the explicit fallback route.
+  await page.reload();await detail('Закрыта');
+  const fallbackBack=page.locator('main a.note[href="#/orders/history"]').filter({hasText:'← Заявки'});
+  await fallbackBack.waitFor();await fallbackBack.click();
+  await page.waitForURL(u=>u.hash==='#/orders/history');
+  await exactRow.waitFor();assert.equal(await exactRow.count(),1);
+  assert.match(await exactRow.innerText(),/Закрыта/);
   assert.ok(listReads.some(x=>x.created&&!x.closed)&&listReads.some(x=>x.closed));
   assert.ok(detailReads.some(x=>x.created&&!x.closed)&&detailReads.some(x=>x.closed));
   assert.equal(writes.length,1);assert.deepEqual(receipts,[writes[0].key]);
