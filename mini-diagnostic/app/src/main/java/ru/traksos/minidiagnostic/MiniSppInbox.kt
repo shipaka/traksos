@@ -55,6 +55,7 @@ internal class MiniSppInbox {
         private var closed = false
         private var idle = false
         private var network = false
+        private var gmReleased = false
         fun current(): Boolean = synchronized(lock) { !stopped && active === this }
         override fun available(): Int = synchronized(lock) {
             check(current())
@@ -85,6 +86,7 @@ internal class MiniSppInbox {
             if (!status || idle) closed = false
             idle = false
             network = false
+            gmReleased = false
         }
         fun response(command: String, reply: String) = synchronized(lock) {
             check(current())
@@ -102,9 +104,14 @@ internal class MiniSppInbox {
             check(current())
             network = clean
         }
+        // Only the GM reader can attest an addressed close followed by confirmed idle.
+        fun actrosReleased() = synchronized(lock) {
+            check(current() && sent && size==0)
+            gmReleased = true
+        }
         fun finish(transportOk: Boolean): Boolean = synchronized(lock) {
             if (!current()) return@synchronized false
-            val clean = transportOk && size == 0 && sent && (idle || network)
+            val clean = transportOk && size == 0 && sent && (idle || network || gmReleased)
             active = null
             stopped = !clean
             bytes.fill(0)
