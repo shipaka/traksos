@@ -23,12 +23,14 @@ const last=uid(31), open=uid(47),time='2026-12-11T14:00:00Z';
 const makeRow=(n,status)=>({id:uid(n),number:7000+n,topic:'Учебный вопрос '+n,status,created_at:time,updated_at:time,
   first_pending:false,overdue:false,name:'Учебный участник'});
 const detail=(id,status)=>({id,status,number:id===last?7031:7047,topic:'Учебная переписка',createdAt:time,messages:[{id:'m1',body:'Учебное сообщение'}]});
-async function run([width,height],role){
+async function run([width,height],role,linked=false){
  const ctx=await b.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',
    reducedMotion:width===568?'reduce':'no-preference',...(width<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
  const page=await ctx.newPage();page.setDefaultTimeout(7500);
  const writes=[],errors=[],queries=[],checks=[];
  const id=width+'x'+height+'-'+role;
+ const linkedId=uid(88), linkedText='Учебный вопрос о работе приложения.', reply='Учебный ответ специалиста о проверке обращения.', heading='№7088 · Другое';
+ let created=false,linkedReads=0; const linkedWrites=[];
  page.on('pageerror',e=>errors.push(String(e)));
  let oldContract=false,closePhase='lost-before-server', actual='open', fail=false,shrink=false,closeReads=0,holdClose=null,holdVerify=null;
  const block=key=>{
@@ -45,6 +47,19 @@ async function run([width,height],role){
    // Realtime recovery is covered separately. Keep manual close/read counts deterministic here.
    if(req.method()==='POST'&&p==='/api/auth/realtime-ticket')
      return r.fulfill({status:503,json:{error:'fixture-realtime-offline'}});
+   if(linked&&p==='/api/support'&&req.method()==='POST'){
+     linkedWrites.push(req.postDataJSON());created=true;return r.fulfill({json:{id:linkedId}});
+   }
+   if(linked&&p==='/api/support/topics')return r.fulfill({json:['Другое']});
+   if(linked&&p==='/api/support/technical-capability')return r.fulfill({json:{enabled:false}});
+   if(linked&&p==='/api/support/'+linkedId){
+     assert.ok(created);linkedReads++;
+     if(linkedReads===3)return r.fulfill({status:503,json:{error:'fixture-offline'}});
+     const messages=[{id:'first',sender_id:'qa-client',body:linkedText,created_at:time}];
+     if(linkedReads>=2)messages.push({id:'answer',sender_id:'qa-specialist',from_staff:true,body:reply,created_at:time});
+     return r.fulfill({json:{id:linkedId,status:'open',number:7088,topic:'Другое',createdAt:time,messages,
+       slaDeadlineAt:'2026-12-11T15:00:00Z',firstStaffReplyAt:linkedReads>=2?time:null}});
+   }
    if(req.method()==='POST'&&p==='/api/support/'+open+'/close'){
      writes.push(p);
      if(holdClose)await holdClose;
@@ -57,6 +72,10 @@ async function run([width,height],role){
    if(p==='/api/support/page'||p==='/api/admin/support/page'){
      const status=u.searchParams.get('status'), pn=Number(u.searchParams.get('page')), q=u.searchParams.get('q');
      const assignment=u.searchParams.get('assignment'),assigneeName=u.searchParams.get('assigneeName');queries.push([p,status,pn,q,assignment,assigneeName]);
+     if(linked){
+       const rows=created&&status==='open'?[{...makeRow(88,status),topic:'Другое',last:linkedText}]:[];
+       return r.fulfill({json:{status,page:pn,pageSize:30,total:rows.length,serverNow:time,items:rows}});
+     }
      const items=assignment==='mine'?[47]:assignment==='unassigned'?[31]:assigneeName?[47]:[31,47];
      return r.fulfill({json:{status,page:pn,pageSize:30,total:items.length,serverNow:time,items:items.map(i=>makeRow(i,status)),
        ...(assignment&&!oldContract?{staffFilters:{assignment,assigneeName}}:{})}});
@@ -83,6 +102,38 @@ async function run([width,height],role){
   });
   const button=n=>page.getByRole('button',{name:n,exact:true});
   await page.goto(base+'/'+routes[role]);
+  if(linked){
+   // One synthetic identity, actual navigation. No real network or ticket sends.
+   await button('Написать').click();await button('Другое').click();
+   await page.getByRole('textbox',{name:'Описание проблемы'}).fill(linkedText);
+   await button('Отправить').click();await page.waitForURL(u=>u.hash==='#/support/'+linkedId);
+   const thread=page.locator('main.support-thread');
+   await thread.getByRole('heading',{name:heading,exact:true}).waitFor();
+   await thread.getByText(linkedText,{exact:true}).waitFor();
+   assert.equal(linkedReads,1);
+   await thread.locator('a[href="#/support"]').click();await page.waitForURL(u=>u.hash==='#/support');
+   const row=page.locator('main.support-list-page a[href="#/support/'+linkedId+'"]');
+   await row.waitFor();assert.equal(await row.count(),1);assert.ok((await row.innerText()).includes(heading));
+   await row.click();await page.waitForURL(u=>u.hash==='#/support/'+linkedId);
+   await thread.getByRole('heading',{name:heading,exact:true}).waitFor();
+   const staffReply=thread.locator('.msgs .msg').filter({hasText:reply});
+   await staffReply.getByText(reply,{exact:true}).waitFor();
+   assert.equal(await staffReply.getByText('Поддержка',{exact:true}).count(),1);
+   const draft=thread.getByRole('textbox',{name:'Сообщение поддержке'});
+   await draft.fill('Учебный неотправленный черновик');
+   await page.evaluate(()=>window.dispatchEvent(new Event('online')));
+   const retry=button('Повторить обновление переписки');await retry.waitFor();
+   assert.equal(linkedReads,3);assert.equal(await staffReply.count(),1);
+   assert.equal(await draft.inputValue(),'Учебный неотправленный черновик');
+   await retry.click();await retry.waitFor({state:'hidden'});
+   assert.equal(linkedReads,4);assert.equal(await staffReply.count(),1);
+   assert.equal(await staffReply.getByText(reply,{exact:true}).innerText(),reply);
+   assert.equal(await draft.inputValue(),'Учебный неотправленный черновик');
+   await thread.getByText('Первый ответ специалиста получен',{exact:false}).waitFor();
+   assert.deepEqual(linkedWrites,[{topic:'Другое',text:linkedText}]);assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
+   console.log('PASS linked synthetic support receipt, personal history and read retry',width,height);
+   return;
+  }
   const assignment=page.getByLabel('Ответственный',{exact:true}), user=page.getByText('№7047 · Учебный вопрос 47',{exact:true}), empty=page.getByText('№7031 · Учебный вопрос 31',{exact:true});
   await user.waitFor();await empty.waitFor();
   assert.deepEqual(queries.at(-1).slice(4),[null,null],'default queue keeps the existing request contract');
@@ -122,6 +173,9 @@ async function run([width,height],role){
 try{
  for(const role of (process.env.ROLE?[process.env.ROLE]:roles)){
   const widths=process.env.WIDTH?[Number(process.env.WIDTH)]:[390,1440];
-  for(const w of widths)await run([w,w<900?844:900],role);
+  for(const w of widths){
+   await run([w,w<900?844:900],role);
+   if(role==='client')await run([w,w<900?844:900],role,true);
+  }
  }
 }finally{await b.close();await fs.rm(root,{recursive:true,force:true});}
