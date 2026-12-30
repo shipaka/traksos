@@ -131,9 +131,16 @@ internal class MiniSppInbox {
             check(current() && sent && size==0)
             gmReleased = true
         }
-        fun finish(transportOk: Boolean): Boolean = synchronized(lock) {
+        // Atomically invalidate an untouched turn before its worker can write.
+        // Never reinterpret a quarantined J1939 turn as an ordinary idle link.
+        fun releaseUnsent(): Boolean = synchronized(lock) {
+            if (!current() || sent || size != 0 || !recovered || pendingSync || parked) return@synchronized false
+            finish(transportOk = true, allowUnsent = true)
+        }
+        fun finish(transportOk: Boolean, allowUnsent: Boolean = false): Boolean = synchronized(lock) {
             if (!current()) return@synchronized false
-            val clean = transportOk && (parked ||
+            val cleanUnsent = allowUnsent && !sent && size == 0 && recovered && !pendingSync && !parked
+            val clean = transportOk && (parked || cleanUnsent ||
                 (recovered && size == 0 && sent && (idle || network || gmReleased)))
             active = null
             stopped = !clean
