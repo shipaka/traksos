@@ -1906,12 +1906,15 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         runCatching{exportSupport.launch("TrakSOS-Support-v${BuildConfig.VERSION_CODE}-$stamp.zip")}
             .onFailure{journalExporting=false;journalMessage="Не удалось открыть сохранение файла"}
     }
+    val liveSpp=MiniLiveSppState.from(ownedLink.phase,selected!=null && selected==ownedLink.device,
+        ownedLink.retryAttempt,ownedLink.retryDueMs!=null)
     val baseConnectionUi=MiniConnectionStatus.derive(adapterKind,bluetoothHealth,selected!=null,benchState,busy,sppOpened,
         if(benchState.result!=null)benchState.result?.message.orEmpty() else status,
         journalMessage.takeIf{it.contains("ошиб",ignoreCase=true)||it.startsWith("Не удалось")}
             ?: benchState.result?.message?.lineSequence()?.firstOrNull{it.startsWith("Ошибка завершения журнала")||it.startsWith("Ошибка записи журнала")}.orEmpty(),demo||parameterDemo, retainedLink=sppOpened && !busy && MiniSppSessionOwner.held(selected)!=null,
-        transportBlocked=adapterKind==MiniAdapterKind.AUTOCOM && MiniSppTransportFence.process.closeUnconfirmed())
+        transportBlocked=adapterKind==MiniAdapterKind.AUTOCOM && MiniSppTransportFence.process.closeUnconfirmed(),liveSpp=liveSpp)
     val retryUi=when{
+        liveSpp!=MiniLiveSppState.NONE -> baseConnectionUi
         reconnect.dueMs!=null -> baseConnectionUi.copy(hint=baseConnectionUi.hint+" · повтор "+(reconnect.attempt+1)+"/3",tone=if(bluetoothHealth==MiniBluetoothHealth.READY)MiniConnectionTone.WORKING else baseConnectionUi.tone)
         busy && lastMode=="link" && reconnect.attempt>0 -> baseConnectionUi.copy(hint="Повторная проверка SPP "+reconnect.attempt+"/3")
         else -> baseConnectionUi
