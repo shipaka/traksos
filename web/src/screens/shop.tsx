@@ -1221,12 +1221,12 @@ export function ShopHistory({ vehicleId }: { vehicleId?: string }) {
     </div> : <>
       {history.data.items.length === 0 ? <div className="empty">{page>0?'На этой странице покупок больше нет. Вернитесь назад.':vehicleId ? 'Покупок по выбранной технике пока нет' : 'Покупок пока нет'}</div> :
         <MyShopOrders key={JSON.stringify([me?.id, vehicleId, page])} orders={history.data.items} reload={history.reload} canOrder={!!c.data?.enabled} historyAsset={vehicleId} />}
-      {(page > 0 || history.data.hasMore) && <div className="between">
-        <button className="btn ghost small" disabled={page === 0} onClick={() => changePage(page-1)}>Назад</button>
-        <span className="note">Страница {page + 1}</span>
-        <button className="btn ghost small" disabled={!history.data.hasMore||page>=1000} onClick={() => changePage(page+1)}>Дальше</button>
-      </div>}
     </>}
+    {(page > 0 || history.data?.hasMore) && <div className="between">
+      <button className="btn ghost small" disabled={page === 0} onClick={() => changePage(page-1)}>Назад</button>
+      <span className="note">Страница {page + 1}</span>
+      <button className="btn ghost small" disabled={!history.data?.hasMore||page>=1000} onClick={() => changePage(page+1)}>Дальше</button>
+    </div>}
   </main>;
 }
 
