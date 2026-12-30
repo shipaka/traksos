@@ -1291,12 +1291,14 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         probe.record=null
         val isDriver=lastMode=="driver"
         val app=context.applicationContext
-        val snapshot=rows.toList()
-        val attempt=driver.attempt
+        val snapshot=record.observations.finish(rows,!finished || reply==null || reply.transportIssue ||
+            reply.outcome in setOf(MiniBenchOutcome.FAILED,MiniBenchOutcome.CANCELLED))
+        val attempt=driver.resultTag
         MiniJourneys.storage.launch{
             val message=record.save(app,snapshot,reply,finished)
-            journalScope.launch{
-                if(isDriver && driver.attempt===attempt && !driver.running)driver.syncMessage=message
+            journalScope.launch notify@{
+                if(record.account!=MiniPrivateHistory.account(app))return@notify
+                if(isDriver && driver.acceptsMessage(attempt))driver.syncMessage=message
                 else if(!isDriver)journalMessage=message
             }
         }
@@ -1378,11 +1380,12 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }
         if(driver.manualPlan&&!manualAllowed()){driver.notice="Подтвердите доступ мастера.";return}
         val card=driver.garage
-        if(card!=null && (card.owner!=MiniPrivateHistory.account(context)||!miniMatches(card,plan))){
+        if(card!=null && (!MiniPrivateHistory.driverCardCurrent(context,card)||!miniMatches(card,plan))){
             driver.notice="Машина или кабинет изменились. Выберите машину заново.";return
         }
         driver.syncMessage=""
         probe.record=MiniJourneys.begin(context,MiniScope.from(plan),card,driver.trail)
+        if(plan.pgrSeven)probe.record?.trace?.add(MiniTap.BLOCK,7)
         driver.trail=null
         ownerAction("START_DRIVER_SEARCH")
         lastMode="driver";lastGenericRead=false;busy=true;sppOpened=heldId!=null
@@ -1631,6 +1634,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             onOpened = { if(busy && benchState.epoch==token) sppOpened=true },
             onNetworkRows={blocks,note->
                 if(busy && benchState.epoch==token && mode=="j1939pilot"){
+                    probe.record?.observations?.observe(blocks)
                     if(genericRead && genericScan.running){
                         genericScan.updateNetwork(blocks,note)
                         status=readLabel+note
@@ -1643,6 +1647,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 }
             },
             onOemRow={row,note->
+                if(busy && benchState.epoch==token)probe.record?.observations?.observe(listOf(row))
                 if(busy && benchState.epoch==token && mp is Mp3Operation.Composition){
                     gmState.observe(row)
                     status=readLabel+note
@@ -1885,7 +1890,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }
         }
         lifecycle?.addObserver(observer)
-        onDispose { lifecycle?.removeObserver(observer);probe.stop("APP_DISPOSED","Экран уничтожен; автоматического повтора нет.") }
+        onDispose {
+            lifecycle?.removeObserver(observer)
+            probe.stop("APP_DISPOSED","Экран уничтожен. Автоматического повтора нет.",preservePending=true)
+            if(probe.record!=null)finishRecord(if(lastMode=="driver")driver.rows else emptyList(),null,false)
+        }
     }
     val exportSupport=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")){uri->
         if(uri==null)journalExporting=false
