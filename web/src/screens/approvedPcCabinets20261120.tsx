@@ -276,7 +276,7 @@ function CustomerDesk({owner}:{owner:boolean}){
     setDetailJump(null);
   },[detailJump,selectedId]);
   const confirmedFleet=fleet.error?null:fleet.data;
-  const cars=owner?(confirmedFleet?.cars||[]):[];
+  const cars=owner&&!fleet.error?(fleet.data?.cars||[]):[];
   const sidebar=<><Pane title={owner?'Сводка автопарка':'Быстрые переходы'}>
         {owner?<><p>Машин в автопарке: <strong>{confirmedFleet?cars.length:'—'}</strong></p>
           <p>Ждут решения владельца: <strong>{confirmedFleet?confirmedFleet.pending?.length||0:'—'}</strong></p></>
