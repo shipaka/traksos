@@ -636,6 +636,32 @@ class NativePilotCatalogEditors(unittest.TestCase):
                 pilot.catalog_restore(t,tag,"1")
             back.assert_not_called()
 
+    def test_tab_moves_only_after_verified_spn_and_never_types_fmi(self):
+        t=self.tree()
+        e=pilot.catalog_editor(t,"traksos_mini_dtc_fmi")
+        e.set("resource-id","traksos_mini_dtc_query")
+        e.set("focused","true")
+        e.set("text","5242860")
+        port=pilot.catalog_port(t)
+        with patch.object(pilot,"catalog_focus",return_value=port),patch.object(pilot,"hierarchy",return_value=(t,None)), \
+             patch.object(pilot,"adb") as adb:
+            self.assertEqual(pilot.catalog_digits("traksos_mini_dtc_query","5242860",advance=True),port)
+            self.assertEqual([x.args for x in adb.call_args_list],[("shell","input","text","5242860"),
+                                                                 ("shell","input","keyevent","KEYCODE_TAB")])
+            with self.assertRaisesRegex(RuntimeError,"Only SPN"):
+                pilot.catalog_digits("traksos_mini_dtc_fmi","170",advance=True)
+
+    def test_pair_requires_both_exact_fields_after_tab(self):
+        t=self.tree()
+        fmi=pilot.catalog_editor(t,"traksos_mini_dtc_fmi")
+        fmi.set("text","170")
+        q=ET.SubElement(t[1],"node",{**fmi.attrib,"resource-id":"traksos_mini_dtc_query","text":"5242860"})
+        with patch.object(pilot,"catalog_digits"),patch.object(pilot,"wait_for",return_value=(t,None)):
+            pilot.catalog_pair("5242860","170")
+            q.set("text","524286")
+            with self.assertRaisesRegex(RuntimeError,"lost an exact value"):
+                pilot.catalog_pair("5242860","170")
+
 class NativeFaultAction(unittest.TestCase):
     def tree(self,clickable="true",tag=pilot.READER_PORT_TAG,enabled="true",cls="android.widget.Button"):
         return ET.fromstring(f'<hierarchy><node package="{pilot.PACKAGE}" class="android.widget.ScrollView" resource-id="{tag}" bounds="[20,200][1000,2200]">'

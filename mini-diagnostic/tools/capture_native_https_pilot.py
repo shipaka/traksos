@@ -738,10 +738,16 @@ def catalog_editor(tree, tag):
     x1,y1,x2,y2=bounds(n)
     return n if left<=x1<x2<=right and top<=y1<y2<=bottom else None
 
+def catalog_port(tree):
+    ports=[bounds(n) for n in tree.iter("node") if n.get("package")==PACKAGE and
+           n.get("resource-id")=="traksos_mini_dtc_catalog" and bounds(n)]
+    return ports[0] if len(ports)==1 else None
+
 def catalog_focus(tag):
     # Supporting text under SPN and the closing IME both move FMI. Reacquire
     # the exact editor, never reuse the previous layout's tap coordinates.
     tree,_=wait_for(DTC_SCREEN)
+    initial=catalog_port(tree)
     last=None
     taps=0
     dismissed=False
@@ -763,7 +769,7 @@ def catalog_focus(tag):
             if re.fullmatch(r"[0-9]+",node.get("text","")):
                 raise RuntimeError("Expected an empty catalog test field")
             if node.get("focused")=="true":
-                return
+                return initial
             if box==last and taps<3 and not ime_is_visible(tree):
                 left,top,right,bottom=box
                 # The bottom portion of an outlined field can be supporting text.
@@ -776,38 +782,64 @@ def catalog_focus(tag):
         tree,_=hierarchy()
     raise RuntimeError(f"No focus on the exact native catalog editor: {tag}, boxes/focus={states}")
 
-def catalog_restore(tree,tag,raw):
+def catalog_restore(tree,tag,raw,before=None):
     # One Back only for an open keyboard. Do not exit the dialog if Android
     # kept its hardware keyboard active and no IME window is showing.
     def ime(t):
         return ime_is_visible(t,adb("shell","dumpsys","input_method",timeout=8).decode(errors="replace"))
-    if ime(tree):
+    viewport=catalog_port(tree)
+    if ime(tree) or (before and viewport and viewport[3]<before[3]-8):
         back()
+    states=[]
     for _ in range(6):
         tree,_=wait_for(DTC_SCREEN)
         node=catalog_editor(tree,tag)
-        if node is not None and node.get("text")==raw and not ime(tree):
+        port=catalog_port(tree)
+        # InputMethodManager can retain mInputShown for a focused editor.
+        # The actual Compose viewport must have returned to its pre-edit size.
+        restored=port and (not before or (port[:3]==before[:3] and port[3]>=before[3]-8))
+        exact=node is not None and node.get("text")==raw
+        states.append((port,exact,ime_is_visible(tree)))
+        if exact and restored and not ime_is_visible(tree):
             return
         time.sleep(.35)
-    raise RuntimeError("Catalog field did not survive keyboard dismissal: "+tag)
+    raise RuntimeError(f"Catalog field did not survive keyboard dismissal: {tag} {before} {states}")
 
-def catalog_digits(tag, raw):
+def catalog_digits(tag, raw, *, advance=False, full_port=None):
     if tag not in ("traksos_mini_dtc_query","traksos_mini_dtc_fmi"):
         raise RuntimeError("Unknown native catalog field")
     fixture_overflow=tag=="traksos_mini_dtc_query" and raw=="5242860"
     fixture_scroll=tag=="traksos_mini_dtc_query" and raw=="QA-SCROLL-R1"
     if not re.fullmatch(r"[0-9]{1,6}",raw) and not fixture_overflow and not fixture_scroll:
         raise RuntimeError("Only fixture digits belong in this diagnostic input")
-    catalog_focus(tag)
+    if advance and tag!="traksos_mini_dtc_query":
+        raise RuntimeError("Only SPN can advance to FMI")
+    before=catalog_focus(tag)
     adb("shell","input","text",raw)
     for _ in range(8):
         tree,_=hierarchy()
         node=catalog_editor(tree,tag)
         if node is not None and node.get("text")==raw:
-            catalog_restore(tree,tag,raw)
+            if advance:
+                # Stay in the same form. Never type the next value here:
+                # catalog_focus has to prove focus on the FMI tag independently.
+                if node.get("focused")!="true" or not before:
+                    raise RuntimeError("SPN no longer focused before Tab")
+                adb("shell","input","keyevent","KEYCODE_TAB")
+                return before
+            catalog_restore(tree,tag,raw,full_port or before)
             return
         time.sleep(.35)
     raise RuntimeError("Expected exact diagnostic digits were not visible")
+
+def catalog_pair(spn,fmi):
+    port=catalog_digits("traksos_mini_dtc_query",spn,advance=True)
+    catalog_digits("traksos_mini_dtc_fmi",fmi,full_port=port)
+    tree,_=wait_for(DTC_SCREEN)
+    for tag,raw in (("traksos_mini_dtc_query",spn),("traksos_mini_dtc_fmi",fmi)):
+        n=catalog_editor(tree,tag)
+        if n is None or n.get("text")!=raw:
+            raise RuntimeError("Catalog pair lost an exact value: "+tag)
 
 def open_catalog_tree():
     for label in ("Справочники",TREE_ENTRY):
@@ -839,8 +871,7 @@ def catalog_master(evidence, door_title):
         wait_for("ТехБаза · "+title if title!="Справочники" else title)
     back()
     open_catalog_dtc()
-    catalog_digits("traksos_mini_dtc_query","5242860")
-    catalog_digits("traksos_mini_dtc_fmi","170")
+    catalog_pair("5242860","170")
     save(evidence,"catalog-dtc-overflow",DTC_SCREEN,"SPN: от 0 до 524287, до 6 цифр.","FMI: от 0 до 31, до 2 цифр.",
          forbidden=("524286:17 · J1939 · TESTPAIR",))
     tree,_=hierarchy()
@@ -849,8 +880,7 @@ def catalog_master(evidence, door_title):
         raise RuntimeError("The exact diagnostic search button must be disabled after overflow")
     tap("Точный код")
     tap("SPN/FMI")
-    catalog_digits("traksos_mini_dtc_query","524286")
-    catalog_digits("traksos_mini_dtc_fmi","17")
+    catalog_pair("524286","17")
     tap(DTC_SUBMIT)
     save(evidence,"catalog-dtc-exact-pair",DTC_SCREEN,"524286:17 · J1939 · TESTPAIR",
          forbidden=("524286:17 · OEM · TESTOEM","Иллюстрация из ТехБазы"))
