@@ -4,6 +4,7 @@ package ru.traksos.minidiagnostic
 internal object ActrosGmRead {
     const val confirmed="ACTROS_GM_K7_CONFIRMED"
     const val inventory="*608_82_BA_F2_84_80"
+    const val a1Counter="*605m050"
     private val gm=AddressedFaultProfile.GM
     enum class Target(val profile:AddressedFaultProfile,val address:Int,val marker:Int) {
         MR(AddressedFaultProfile.MR,0xA8,0x50),
@@ -30,7 +31,11 @@ internal object ActrosGmRead {
         val chain get()=buildList {
             addAll(listOf("*20A","*201","*203"))
             if(precheck)addAll(AddressedPrecheck.forProfile(profile).commands)
-            if(!linkOnly)addAll(listOf(profile.opening,"*203",profile.request,profile.closing))
+            if(!linkOnly){
+                addAll(listOf(profile.opening,"*203"))
+                if(this@Target==ECU_A1)add(a1Counter)
+                addAll(listOf(profile.request,profile.closing))
+            }
             add("*203")
         }
         fun valid():Boolean {

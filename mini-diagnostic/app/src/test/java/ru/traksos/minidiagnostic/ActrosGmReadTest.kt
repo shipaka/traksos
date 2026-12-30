@@ -155,7 +155,8 @@ class ActrosGmReadTest {
     private val ids=listOf("0014462717","0004462761","0004463519","0004463232",
         "9434460523","0004469429").map(::part)+a1
     private fun identified(id:String)=setup+listOf(id,"*1","*0 2450","*0 2450")
-    private fun readAfterId(id:String,reply:String)=identified(id)+block(reply).drop(3)
+    private fun readAfterId(id:String,reply:String)=identified(id)+
+        block(reply).drop(3).let{if(id==a1)it.take(2)+"*80"+it.drop(2) else it}
     // Shuffled inventory with 14 read targets, 2 link-only and 4 unavailable pairs.
     private val fullRoster="*196 128 20 50 132 7 80 152 132 38 92 62 132 26 132 2 80 21 132 "+
         "186 132 64 132 137 80 164 80 168 80 145 132 61 132 19 132 32 132 151 132 157 132 161 80"
@@ -169,13 +170,14 @@ class ActrosGmReadTest {
         val f=Fake(longScript(),2)
         val r=f.run(extended)
         check(f.released && r.outcome==MiniBenchOutcome.SPP_CONNECTED){r.message}
-        check(f.commands.size==154 && r.blocks.size==14 && r.blocks.all{it.complete && !it.linkOnly})
+        check(f.commands.size==155 && r.blocks.size==14 && r.blocks.all{it.complete && !it.linkOnly})
         check(f.commands==ActrosGmRead.rosterChain+ActrosGmRead.candidates(null,true).flatMap{it.chain})
         check(r.blocks.takeLast(7).map{it.id}==listOf("ECU_91","ECU_3D","ECU_13","ECU_20","ECU_97","ECU_9D","ECU_A1"))
         check(r.blocks.takeLast(7).all{it.ecuIdentity!=null && it.origins.size==1})
         check(r.blocks.last().codes.single()=="Код 1204")
         check(f.commands.count{it=="*607_81_BA_F2_82"}==2)
-        check(f.commands.none{it.startsWith("*605") || "_17_" in it})
+        check(f.commands.filter{it.startsWith("*605")}==listOf("*605m050"))
+        check(f.commands.none{"_17_" in it})
         check(f.commands.subList(66,76)==listOf("*644_07_81_91_F2_3E","*608_83_91_F2_22_F1_86",
             "*607_81_91_F2_82","*203","*203","*644_07_80_91_F2_02_3E_01","*203",
             "*608_80_91_F2_04_18_02_FF_FF","*607_80_91_F2_01_82","*203"))
@@ -211,13 +213,31 @@ class ActrosGmReadTest {
         }
     }
 
+    @Test fun counterRequiresExactResponseInsideVerifiedA1Only(){
+        val target=ActrosGmRead.Target.ECU_A1
+        val job=Mp3Operation.Composition(v,false,target)
+        val replies=roster(fullRoster)+identified(a1)+listOf("*2","*1 2450")
+        for(raw in listOf("*!","*255","*080","*79","*80 ","*80\r*80","*80 0","*1")){
+            val f=Fake(replies+raw)
+            val r=f.run(job)
+            check(r.outcome==MiniBenchOutcome.FAILED && !f.released && !r.blocks.single().complete)
+            check(f.commands.last()=="*605m050" && target.profile.request !in f.commands)
+        }
+        val f=Fake(replies+listOf("*80","*2 225","*1","*0 2450"))
+        check(f.run(job).blocks.single().complete && f.released)
+        check(f.commands.takeLast(6)==listOf("*64B_07_81_A1_F2_3E","*203","*605m050",
+            "*609_114_3_87_A1_F2_A1_FF_FF_FF_FF_FF_FF","*607_81_A1_F2_82","*203"))
+        val nope=Fake(roster(fullRoster)+identified(a1)+listOf("*2","*0 2450"))
+        check(!nope.run(job).blocks.single().complete && "*605m050" !in nope.commands)
+    }
+
     @Test fun wrongIdentityOrMarkerNeverTriggersAList(){
         for((target,id) in listOf(ActrosGmRead.Target.ECU_13 to part("0004463232"),
                 ActrosGmRead.Target.ECU_A1 to "*97 3 8 255 255 255 255")){
             val f=Fake(roster(fullRoster)+identified(id))
             val r=f.run(Mp3Operation.Composition(v,false,target))
             check(f.released && !r.blocks.single().complete && !r.blocks.single().refused)
-            check(r.blocks.single().responded && target.profile.request !in f.commands && f.commands.size==15)
+            check(r.blocks.single().responded && target.profile.request !in f.commands && "*605m050" !in f.commands && f.commands.size==15)
             val wrong=Fake(roster("*196 128 2 186 132 "+target.address+" 92"))
             check(wrong.run(Mp3Operation.Composition(v,false,target)).blocks.isEmpty())
             check(wrong.commands==ActrosGmRead.rosterChain && wrong.released)

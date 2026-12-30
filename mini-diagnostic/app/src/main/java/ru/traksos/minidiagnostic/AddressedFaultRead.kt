@@ -158,6 +158,8 @@ internal object AddressedFaultRead {
              gmExtended:Boolean=false,onObservedList:(List<String>)->Unit={},onIdentity:(String)->Unit={},
              gmRoster:Boolean=false,onCleanRefusal:()->Unit={}):Pair<Boolean,String>{
         require(!gmRoster || !gmExtended)
+        val a1Wait=gmRoster && profile==AddressedFaultProfile.ECU_A1
+        require(!a1Wait || (precheck && !checkOnly && verifyRefusalIdle))
         require(!gmExtended || (profile==AddressedFaultProfile.GM && !checkOnly))
         val records=mutableMapOf<String,String>()
         require(!checkOnly || precheck)
@@ -394,6 +396,16 @@ internal object AddressedFaultRead {
                 quiet(2900)
                 if(!status().busy)lines.add("Адаптер свободен. Запрос списка не отправлен.")
                 else {
+                    if(a1Wait){
+                        // C 60164–60182. Adapter counter for the active K channel, not an ECU reply.
+                        // A1's exact 21 03, first close, idle checks and second opening precede this.
+                        stage="порог ожидания A1"
+                        progress(lines.plus(stage).joinToString("\n"))
+                        if(exchange(ActrosGmRead.a1Counter,2200)!="*80"){
+                            lines.add("Порог ожидания A1 не подтверждён. Список не запрашивался.")
+                            return finish(false)
+                        }
+                    }
                     stage="список ошибок"
                     listState="нет подтверждения"
                     val reply=exchange(profile.request,3500)
