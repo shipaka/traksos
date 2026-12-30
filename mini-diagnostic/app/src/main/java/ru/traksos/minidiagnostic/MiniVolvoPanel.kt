@@ -45,13 +45,15 @@ internal fun MiniVolvoPanel(truck:MiniSelectedRead,alias:String,adapter:String?,
     val paths=remember(truck){MiniVolvoRead.routes(truck)}
     if(paths.isEmpty())return
     var show by remember(truck,alias){mutableStateOf(false)}
-    OutlinedButton(onClick={show=true},enabled=enabled || running,
+    Button(onClick={show=true},enabled=enabled || running,
         modifier=Modifier.fillMaxWidth().heightIn(min=54.dp)){
         Text(if(running)"Volvo · идёт чтение" else "Volvo · ошибки одного блока")
     }
     if(!show)return
     val groups=remember(paths){paths.groupBy{it.channel().substringBefore(" · ")}}
     var group by remember(paths,adapter){mutableStateOf(groups.keys.first())}
+    val listed=remember(truck){MiniVolvoRead.listed(truck)}
+    var all by remember(group,truck){mutableStateOf(false)}
     var selected by remember(group,adapter){mutableStateOf<Routes15.Path?>(null)}
     val path=selected
     var picking by remember(group,adapter){mutableStateOf(true)}
@@ -95,9 +97,17 @@ internal fun MiniVolvoPanel(truck:MiniSelectedRead,alias:String,adapter:String?,
                     }else Text(group)
                     if(picking || path==null){
                         Text("Выберите один блок по комплектации машины. Совместимость с этим шасси не проверена.")
-                        groups.getValue(group).forEach { p->
+                        val byModel=listed.isNotEmpty() && group=="J1708"
+                        if(byModel){
+                            Text("По каталогу для этого года · "+listed.size+" блоков")
+                            TextButton(onClick={all=!all}){
+                                Text(if(all)"Оставить только варианты из каталога" else "Показать также остальные MID")
+                            }
+                        }
+                        val rows=groups.getValue(group).filter{!byModel || all || it.mid in listed}
+                        rows.sortedBy{if(byModel && it.mid !in listed)1 else 0}.forEach { p->
                             OutlinedButton(onClick={selected=p;picking=false},modifier=Modifier.fillMaxWidth()){
-                                Text(p.title())
+                                Text(p.title()+(if(byModel && p.mid !in listed)" · уточнить" else ""))
                             }
                         }
                     }else{
@@ -114,7 +124,7 @@ internal fun MiniVolvoPanel(truck:MiniSelectedRead,alias:String,adapter:String?,
                 if(path!=null && !picking){
                     val req=MiniVolvoRead.Request(truck,path.key,direct,d4,detail)
                     if(path.legacy()){
-                        Text("J1708 / J1587 · 9600 бит/с. Сверьте переходник по схеме шасси. Для D12C с колодкой DC используются 2 (A) и 3 (B).")
+                        Text("J1708 / J1587 · 9600 бит/с. "+MiniVolvoRead.wiring(truck))
                     }else{
                         Text("CAN · 500 кбит/с · контакты 6 и 14\nЗапрос "+path.tx+" · ответ "+path.rx)
                         if(path.source=="hypothesis" || path.source=="catalog_calculation")
@@ -123,7 +133,7 @@ internal fun MiniVolvoPanel(truck:MiniSelectedRead,alias:String,adapter:String?,
                     if(confirm){
                         Text(req.title,style=MaterialTheme.typography.titleMedium)
                         Text(req.mode)
-                        Text("Проверяйте на стоящей машине. Подтвердите питание, кабель и выбранную линию. Один запрос чтения без удаления ошибок.")
+                        Text("Проверяйте на стоящей машине. Подтвердите питание, кабель и выбранную линию. Чтение одного блока без удаления ошибок.")
                         Button(onClick={if(confirm){confirm=false;previous=false;read(req)}},
                             enabled=enabled && ready,modifier=Modifier.fillMaxWidth()){Text("Подтверждаю · читать ошибки")}
                         TextButton(onClick={confirm=false}){Text("Вернуться к выбору")}

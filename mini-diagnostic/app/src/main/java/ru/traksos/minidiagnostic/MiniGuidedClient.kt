@@ -411,30 +411,32 @@ internal fun MiniGuidedReviewDialog(vehicle:MiniSelectedRead,branch:MiniReadBran
                     }
                 }
                 Spacer(Modifier.height(layout.gap.dp))
-                Button(onClick={if(branch==MiniReadBranch.OEM && MiniConnectionCatalog.fieldOnly(vehicle) && linkReady)read() else confirm=true},enabled=readEnabled,shape=buttonShape,
+                val volvoChoice=branch==MiniReadBranch.OEM && MiniVolvoRead.offered(vehicle.make,vehicle.model,vehicle.year)
+                if(volvoChoice)volvo()
+                if(!volvoChoice || readAllowed)Button(onClick={if(branch==MiniReadBranch.OEM && MiniConnectionCatalog.fieldOnly(vehicle) && linkReady)read() else confirm=true},enabled=readEnabled,shape=buttonShape,
                     colors=ButtonDefaults.buttonColors(containerColor=Color.Transparent,contentColor=scheme.onPrimary,
                         disabledContainerColor=Color.Transparent,disabledContentColor=scheme.onSurface.copy(alpha=.48f)),
                     modifier=Modifier.fillMaxWidth().heightIn(min=layout.readHeight.dp).clip(buttonShape)
                         .background(readBrush,buttonShape),contentPadding=PaddingValues(horizontal=18.dp,vertical=14.dp)){
-                    Text(if(branch==MiniReadBranch.OEM && MiniConnectionCatalog.fieldOnly(vehicle))"Выбрать блок"
+                    Text(if(volvoChoice && MiniConnectionCatalog.fieldOnly(vehicle))"Проверить связь с блоком"
+                        else if(branch==MiniReadBranch.OEM && MiniConnectionCatalog.fieldOnly(vehicle))"Выбрать блок"
                         else if(branch==MiniReadBranch.OEM)"Читать всю машину" else "Читать машину",
                         style=if(layout.compact)MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge,
                         fontWeight=FontWeight.SemiBold)
                 }
-                if(branch==MiniReadBranch.OEM){
+                if(branch==MiniReadBranch.OEM && !volvoChoice){
                     Spacer(Modifier.height(10.dp))
                     OutlinedButton(onClick=blocks,enabled=enabled,shape=buttonShape,
                         border=BorderStroke(1.dp,scheme.primary),modifier=Modifier.fillMaxWidth().heightIn(min=58.dp)){
                         Text("Выбрать блок",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
                     }
                 }
-                if(branch==MiniReadBranch.OEM && vehicle.make=="Volvo")volvo()
                 if(obd!=null && MiniObdVehicle.offer(vehicle)!=null){
                     OutlinedButton(onClick={obd(vehicle)},enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=50.dp)){
                         Text("Прочитать общие ошибки OBD")
                     }
                 }
-                if(!readAllowed)Text((if(branch==MiniReadBranch.OEM)MiniConnectionCatalog.reason(vehicle) else null) ?: "Общее чтение пока недоступно.",style=MaterialTheme.typography.bodySmall)
+                if(!readAllowed && !volvoChoice)Text((if(branch==MiniReadBranch.OEM)MiniConnectionCatalog.reason(vehicle) else null) ?: "Общее чтение пока недоступно.",style=MaterialTheme.typography.bodySmall)
                 if(message.isNotBlank())Text(message,style=MaterialTheme.typography.bodySmall)
                 Spacer(Modifier.height(8.dp))
                 TextButton(onClick=more,enabled=enabled,modifier=Modifier.heightIn(min=48.dp)){

@@ -360,7 +360,7 @@ internal object MiniNetworkCoverageIndex {
 // A field connection can be selected even when the full-list reader is unavailable.
 // Keep the full-read coverage unchanged so link checks never count as DTC support.
 private fun miniFieldChoice(make:String,model:String,year:Int?=null)=
-    MiniConnectionCatalog.routes.any { r ->
+    MiniVolvoRead.offered(make,model,year) || MiniConnectionCatalog.routes.any { r ->
         val p=r.profile
         r.primary && p.make==make && model in p.models && (year==null || year==p.year)
     }

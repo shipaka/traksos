@@ -10,8 +10,27 @@ internal object MiniVolvoRead {
         "FM12","FM13","FMX","FL","FL6","FL7","FL10","FL12","FE","NH","NH12")
     private val late=setOf("FH","FH13","FH16","FH Aero","FH16 Aero","FM","FM11","FM13","FMX")
 
+    fun offered(make:String,model:String,year:Int?)=make=="Volvo" &&
+        ((model in early && (year==null || year in 1995..2013)) ||
+         (model in late && (year==null || year in 2013..2026)))
+
+    // Catalogue examples from R15. Absence from a list does not imply absence from a truck.
+    fun listed(v:MiniSelectedRead):Set<Int> = when(v.make+" "+v.model+" "+v.year){
+        "Volvo FM12 1998" -> setOf(128,136,171,222,223,163,203,144,150)
+        "Volvo FH12 2005" -> setOf(128,136,222,140,146,223,163,232,219,249,214,203,184,179,216,142,250,231,166,144,150)
+        "Volvo FM 2012" -> setOf(128,233,136,222,140,146,223,163,232,219,249,214,203,141,184,179,216,220,231,166,144,150)
+        "Volvo FE 2006","Volvo FE 2007" -> setOf(128,233,136,140,163,249,214,184,179,216,220,144,150)
+        else -> emptySet()
+    }
+
+    fun wiring(v:MiniSelectedRead)=when(v.model){
+        "FE" -> "Для X43 по схеме FE 89046088 выводы 12 (A) и 13 (B) относятся к J1587. Проверьте редакцию и кабель. Это не выбор CAN."
+        "FH12","FM12","FM9" -> "На X01 Version 2 по TSP175664 используются 2 (A) и 3 (B). На D12C по TSP135717 — DC 2 (A) и 3 (B). Сверьте исполнение."
+        else -> "Проверьте назначение A и B и переходник по схеме именно этого шасси."
+    }
+
     fun routes(v:MiniSelectedRead):List<Routes15.Path> {
-        if(v.make!="Volvo" || v.system!=null)return emptyList()
+        if(!offered(v.make,v.model,v.year) || v.system!=null)return emptyList()
         val legacy=v.model in early && v.year in 1995..2013
         val can=v.model in late && v.year in 2013..2026
         return Routes15.ALL.filter { if(it.legacy())legacy else can }
@@ -99,7 +118,7 @@ internal object MiniVolvoRead {
             addAll(r.faults)
         }.distinct().joinToString("\n")
         val codes=r.faults.map { it.lineSequence().take(2).joinToString(" · ") }
-        val block=MiniScanBlock("VOLVO_"+req.key.uppercase(Locale.ROOT),req.title,codes,complete,
+        val block=MiniScanBlock("VOLVO_"+req.key.uppercase(Locale.ROOT),req.title+" · "+req.mode,codes,complete,
             responded=responded,linkOnly=!r.table,readNote=if(complete)null else message.take(240))
         event("VOLVO_"+r.state)
         if(r.table)event(if(codes.isEmpty())"VOLVO_TABLE_EMPTY" else "VOLVO_TABLE_CODES")

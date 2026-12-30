@@ -1591,6 +1591,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 if(mode=="j1939pilot")pilotRoutes.forEach{add(MiniTap.J1939,route=it)}
                 if(mode=="mp3snapshot")add(MiniTap.ACTROS)
                 if(mode=="scaniaS6")add(MiniTap.SCANIA)
+                if(mode=="volvo")add(MiniTap.FIELD)
                 if(mode=="obdCan")add(MiniTap.OBD)
                 if(scope.trailer)add(if(mode=="knorrTebs")MiniTap.KNORR else MiniTap.WABCO)
             })

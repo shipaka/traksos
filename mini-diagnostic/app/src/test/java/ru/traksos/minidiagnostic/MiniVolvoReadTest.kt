@@ -44,6 +44,27 @@ class MiniVolvoReadTest {
         assertTrue(events.all{it.matches(Regex("[A-Z0-9_]{1,64}"))})
         return r
     }
+    @Test fun accessibleFromTheOemPickerOnlyForTheRightModels(){
+        val oem=MiniReadBranch.OEM
+        val maker=MiniTruckPicker.candidates.single{it.maker=="Volvo"}
+        assertTrue(miniCatalogMakeAvailable(oem,maker))
+        for((model,year,n) in listOf(Triple("FH12",2005,21),Triple("FM12",1998,9),Triple("FM",2012,22),
+            Triple("FE",2006,13),Triple("FE",2007,13),Triple("FH",2019,0))){
+            assertTrue(model,model in maker.families)
+            assertTrue(model,miniCatalogModelAvailable(oem,"Volvo",model))
+            assertTrue(model,year in MiniReadModels.years("Volvo",model))
+            assertTrue(model,miniCatalogYearAvailable(oem,"Volvo",model,year))
+            val v=truck(model,year)
+            val addresses=MiniVolvoRead.routes(v)
+            val match=MiniVolvoRead.listed(v)
+            assertEquals(model,n,match.size)
+            assertTrue(addresses.isNotEmpty() && addresses.map{it.mid}.containsAll(match))
+            assertFalse(MiniOemCoverageIndex.status("Volvo",model,year).canReadAll)
+        }
+        assertFalse(MiniVolvoRead.offered("Volvo","VNL",2019))
+        assertFalse(MiniVolvoRead.offered("Volvo","FH12",2025))
+        assertFalse(MiniVolvoRead.offered("Volvo","FH Electric",2025))
+    }
     @Test fun allManualPathsWithAndWithoutId(){
         assertEquals(138,frames.size)
         val old=MiniVolvoRead.routes(truck("FH12",2005))
