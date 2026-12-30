@@ -17,6 +17,7 @@ internal object MiniOemLabelIndex {
             "usb" -> "Запись Autocom · USB"
             "w11702" -> "WABCO · ABS, стр. 111–112"
             "w20997" -> "WABCO · ECAS, стр. 199–200"
+            "asTrailerLabel" -> "auto-scaner.com · подбор ПО WABCO · сверить"
             "wprem", "wbasic", "wpem" -> "WABCO · TEBS E"
             "halcat" -> "Haldex · EB+ Gen3, стр. 130"
             "kam", "maz", "gaz" -> "Сканматик · применяемость"
@@ -44,6 +45,105 @@ internal object MiniOemLabelIndex {
         .replace(separators, "")
     fun byPart(number: String): Note? = byNumber[number]
     private val byNumber by lazy { rows.filter { it.number != null }.associateBy { it.identifier } }
+
+    // Advisory lookup for typed trailer labels only. No transport or identity registration.
+    private val trailerLabels by lazy {
+        """4005000820|VCS II
+4005000830|VCS II
+4005000840|VCS II
+4005000860|VCS II
+4005000880|VCS II
+4015000700|VCS II
+4015000810|VCS II
+4015000820|VCS II
+4015000830|VCS II
+4015000840|VCS II
+4015000860|VCS II
+4025000700|VCS II
+4025000810|VCS II
+4025000820|VCS II
+4025000830|VCS II
+4025000840|VCS II
+4025000860|VCS II
+4461080310|VCS
+4461080320|VCS
+4461080350|VCS
+4461080400|VCS
+4461080410|VCS
+4461080450|VCS
+4461220700|TEBS-E / TEBS-E Light
+4461220800|TEBS-E / TEBS-E Light
+4461451002|TEBS-D
+4462907000|TEBS-E / TEBS-E Light
+4471080850|VCS II
+4481080850|VCS II
+4801020007|TEBS-D
+4801020100|TEBS-D
+4801020107|TEBS-D
+4801020140|TEBS-D
+4801020147|TEBS-D
+4801020150|TEBS-D
+4801020200|TEBS-D
+4801020307|TEBS-E / TEBS-E Light
+4801020310|TEBS-E / TEBS-E Light
+4801020330|TEBS-E / TEBS-E Light
+4801020340|TEBS-E / TEBS-E Light
+4801020350|TEBS-E / TEBS-E Light
+4801020360|TEBS-E / TEBS-E Light
+4801020370|TEBS-E
+4801020380|TEBS-E
+4801020390|TEBS-E
+4801020400|TEBS-E
+4801020410|TEBS-E
+4801020420|TEBS-E
+4801020430|TEBS-E
+4801020440|TEBS-E
+4801020450|TEBS-E
+4801020460|TEBS-E
+4801020470|TEBS-E
+4801020480|TEBS-E
+4801020490|TEBS-E
+4801020500|TEBS-E
+4801020510|TEBS-E
+4801020520|TEBS-E
+4801020530|TEBS-E
+4801020540|TEBS-E
+4801020550|TEBS-E
+4801020560|TEBS-E
+4801020570|TEBS-E
+4801020580|TEBS-E
+4801020590|TEBS-E
+4801020607|TEBS-E / TEBS-E Light
+4801020610|TEBS-E / TEBS-E Light
+4801020650|TEBS-E / TEBS-E Light
+4801020670|TEBS-E
+4801020680|TEBS-E
+4801020690|TEBS-E
+4801020700|TEBS-E
+4801020710|TEBS-E
+4801020720|TEBS-E
+4801020730|TEBS-E
+4801020740|TEBS-E
+4801020750|TEBS-E
+4801020760|TEBS-E
+4801020770|TEBS-E
+4801020780|TEBS-E
+4801020790|TEBS-E
+4801020810|TEBS-E
+4801020820|TEBS-E
+4801020830|TEBS-E
+4801020850|TEBS-E
+4801020860|TEBS-E
+4801020870|TEBS-E
+4801020880|TEBS-E""".lineSequence().associate { line ->
+            val number = line.substringBefore('|')
+            number to Note("WABCO · прицеп", line.substringAfter('|'), number,
+                if (line.substringAfter('|').startsWith("TEBS-E"))
+                    "Сверьте маркировку. В Mini проверка связи через передний ISO 7638. Жёлтая боковая розетка Premium использует другой кабель."
+                else "Подсказка по каталогу ПО. Сверьте исполнение модуля и кабель по документации изготовителя.",
+                "asTrailerLabel")
+        }
+    }
     fun find(text: String): List<Note> {
         val q = text.trim()
         if (q.isEmpty() || q.length > 100 || q.any { it in ":>*" }) return emptyList()
@@ -51,6 +151,10 @@ internal object MiniOemLabelIndex {
         if (key.isEmpty()) return emptyList()
         if (key.length == 11 && key.first() == 'a' && key.drop(1).all(Char::isDigit))
             return rows.filter { it.source == "mpPart" && norm(it.identifier) == key }
+        if (key.length == 10 && key.all(Char::isDigit) && byPart(key) == null &&
+            q.all { it in '0'..'9' || it in " .-" }) {
+            trailerLabels[key]?.let { return listOf(it) }
+        }
         if (key.all(Char::isDigit) && key.length >= 9) return byPart(key)?.let { listOf(it) }
             ?: rows.filter { if (it.source == "mpPart") key == it.identifier.drop(1)
                 else it.number == null && key in norm(it.identifier) }

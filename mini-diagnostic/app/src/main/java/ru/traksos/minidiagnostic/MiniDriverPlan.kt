@@ -26,11 +26,11 @@ internal sealed class MiniDriverStep(val title:String){
 internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRead?,
     val primary:List<MiniDriverStep>,val extra:List<MiniDriverStep>,
     val requirement:String,val additionalCheck:String,val fieldKind:MiniFieldKind?=null,val chassisOnly:Boolean=false,
-    val block:Block?=null){
+    val block:Block?=null,val pgrSeven:Boolean=false){
     data class Block(val step:MiniDriverStep,val title:String,val scaniaAddress:String?=null)
 
     fun blocks():List<Block> {
-        if(block!=null || truck==null || chassisOnly)return emptyList()
+        if(block!=null || truck==null || chassisOnly || pgrSeven)return emptyList()
         return primary.flatMap { step ->
             when(step){
                 MiniDriverStep.Scania -> ScaniaS6.addresses().map { id ->
@@ -44,6 +44,17 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
                 else -> emptyList()
             }
         }
+    }
+
+    fun scaniaSeven():MiniDriverPlan? {
+        val v=truck ?: return null
+        if(pgrSeven || block!=null || chassisOnly || v.system!=null ||
+            primary.singleOrNull()!=MiniDriverStep.Scania || !MiniScaniaRead.supported(v) ||
+            this!=forTruck(v))return null
+        return MiniDriverPlan(v,listOf(MiniDriverStep.Scania),emptyList(),
+            "Для Scania P/G/R прежнего поколения. Двигатель, тормоза, приборы, подвеска, подготовка воздуха, видимость и координатор. "+
+            "Только прямой кабель и штатная 16-контактная колодка. Круглый переходник Scania/DAF не подходит.",
+            "",pgrSeven=true)
     }
 
     fun onlyBlock(choice:Block):MiniDriverPlan? {
@@ -68,12 +79,13 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
         .replace(" · штатный OBD J1939 напрямую"," · штатный разъём")
         .replace(" · OBD13 напрямую"," · штатный 16-контактный разъём")
     }
-    val title get()=truck?.let { it.make+" · "+modelLabel+" · "+it.year+(if(chassisOnly)" · только сеть шасси" else block?.let{" · "+it.title}.orEmpty()) }
+    val title get()=truck?.let { it.make+" · "+modelLabel+" · "+it.year+(if(pgrSeven)" · 7 блоков" else if(chassisOnly)" · только сеть шасси" else block?.let{" · "+it.title}.orEmpty()) }
         ?: if(isFNetwork) MiniFieldKind.FORWARD.title+" · "+MiniFieldNetwork.ISUZU_F_B67.equipment
             else fieldKind?.title ?: primary.first().title
     val isFNetwork get()=truck==null && fieldKind==MiniFieldKind.FORWARD && primary.singleOrNull()==MiniFieldNetwork.fStep
     fun steps(confirmed:Boolean)=if(confirmed)primary+extra else primary
     fun current():Boolean = when {
+        pgrSeven -> truck!=null && forTruck(truck)?.scaniaSeven()==this
         block!=null -> truck!=null && forTruck(truck)?.onlyBlock(block)==this
         chassisOnly -> truck!=null && forTruck(truck)?.standaloneChassis()==this
         isTk4 -> this==tk4()
@@ -110,7 +122,7 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
         fun field(model:MiniFieldKind)=MiniDriverPlan(null,listOf(MiniDriverStep.Engine(MiniObdVehicle.FIELD_AUTO)),
             emptyList(),MiniIsuzuField.check,"",model)
         fun trailer(wabco:Boolean)=MiniDriverPlan(null,listOf(MiniDriverStep.Trailer(wabco)),emptyList(),
-            "Убедитесь, что установлен "+(if(wabco)"WABCO TEBS E. Проверяем только связь с блоком." else "Knorr TEBS.")+
+            "Убедитесь, что установлен "+(if(wabco)"WABCO TEBS E. Проверяем только связь. Для этого режима нужен передний разъём, боковая розетка не подходит." else "Knorr TEBS.")+
                 " Нужен совместимый адаптер ISO 7638 для ISO 11992.","")
         fun forTruck(selection:MiniSelectedRead):MiniDriverPlan? {
             if(selection.system!=null)return null

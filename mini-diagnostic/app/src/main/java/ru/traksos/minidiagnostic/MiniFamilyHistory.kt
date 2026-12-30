@@ -29,6 +29,7 @@ internal object MiniFamilyHistory {
         private var position=0
         var info=false
         var target:String?=null
+        var seven=false
         var btProfile:CdpBtBenchProfile?=null
         var isolatedConfirmed=false
         var terminal=""
@@ -78,7 +79,12 @@ internal object MiniFamilyHistory {
                                 require(mode=="btBench" && isolatedConfirmed && !connected && btProfile==null && request==null && frames.isEmpty())
                                 btProfile=CdpBtBenchProfile.entries.singleOrNull{data=="BT_BENCH_PROFILE_"+it.name} ?: error("unknown bench profile")
                             }
+                            if(data=="S6_GROUP_PGR7"){
+                                require(mode=="scaniaS6" && connected && !seven && target==null && request==null && frames.isEmpty())
+                                seven=true
+                            }
                             if(data.startsWith("S6_TARGET_")){
+                                require(!seven)
                                 val address=data.removePrefix("S6_TARGET_")
                                 require(mode=="scaniaS6" && connected && target==null && request==null && frames.isEmpty() && ScaniaS6.acceptsAddress(address))
                                 target=address
@@ -159,9 +165,11 @@ internal object MiniFamilyHistory {
 
     private fun replayScania(record:Recording,log:String):ScaniaArchive{
         val events=mutableListOf<String>()
-        val reply=MiniScaniaRead.read(record.target,{record.next(it)},{events.add(it)}){_,_->}
+        val reply=MiniScaniaRead.readScope(record.target,record.seven,{record.next(it)},{events.add(it)}){_,_->}
         val replayed="S6_INTERRUPTED" !in events && events.any{it=="S6_COMPLETE" || it=="S6_PARTIAL"}
-        val safe=record.connected && record.valid && log.endsWith("\n") &&
+        val selected=MiniSelectedJournalContext.selected(log.lineSequence().take(64).toList())
+        val validGroup=if(record.seven)selected?.mode=="SCANIA_PGR7" else selected?.mode!="SCANIA_PGR7"
+        val safe=validGroup && record.connected && record.valid && log.endsWith("\n") &&
             record.terminal in setOf("SPP_CONNECTED","SPP_NO_ECU_DATA","FAILED","CANCELLED")
         val clean=safe && record.terminal=="SPP_CONNECTED" && replayed && record.consumed
         val noData=events.count{it.endsWith("_ADAPTER_NO_DATA_255")}

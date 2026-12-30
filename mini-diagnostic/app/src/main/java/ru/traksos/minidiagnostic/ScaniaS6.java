@@ -12,6 +12,10 @@ final class ScaniaS6 {
     private static final String[] ADDR={"00","0B","17","2F","30","1E","27",
         "03","10","19","1D","21","28","2A","2C","2E","44","45","64","04","01",
         "DC","E6","E8","F0","F3","FB"};
+    // A separate operator-selected group. Exact destinations from the 250 kbit/s trace,
+    // never a prefix length, user-supplied list or a substitute for an individual address.
+    static final List<String> PGR_SEVEN = Collections.unmodifiableList(
+        Arrays.asList("00","0B","17","2F","30","1E","27"));
     static int routeCount(){return ADDR.length;}
     // Exact overlap of the two names in the catalog. A short name does not
     // identify an engine, an emissions class or a later-generation vehicle.
@@ -165,11 +169,14 @@ final class ScaniaS6 {
     }
     static void scan(String only,Link link,Sink sink){scan(only,link,null,sink);}
     static void scan(String only,Link link,Progress progress,Sink sink){
-        if(only!=null && !acceptsAddress(only))throw new IllegalArgumentException("UNKNOWN_ADDRESS");
+        scanScope(only,false,link,progress,sink);
+    }
+    static void scanScope(String only,boolean seven,Link link,Progress progress,Sink sink){
+        if(only!=null && (seven || !acceptsAddress(only)))throw new IllegalArgumentException("UNKNOWN_ADDRESS");
         AdapterIdentity adapter=new AdapterIdentity();
-        for(int i=0;i<ADDR.length;i++){
-            String addr=ADDR[i];
-            if(only!=null && !addr.equals(only))continue;
+        List<String> targets=seven ? PGR_SEVEN : only==null ? addresses() : Collections.singletonList(only);
+        for(String addr:targets){
+            int i=addresses().indexOf(addr);
             if(progress!=null)progress.starting(addr);
             String ready=CdpPreparation.run(link::ask,adapter);
             if(!"READY".equals(ready))throw new IllegalStateException("BUSY".equals(ready)?"NOT_IDLE":"UNEXPECTED_REPLY");

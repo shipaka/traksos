@@ -29,7 +29,11 @@ internal data class MiniSelectedRead private constructor(
 
     /** Persist the chosen Scania vehicle and scope before opening Bluetooth.
      * This is operator metadata, not ECU identity or authorization to transmit. */
-    fun scaniaJournalEvents(target:String?):List<String> {
+    fun scaniaJournalEvents(target:String?,seven:Boolean=false):List<String> {
+        if(seven){
+            require(target==null && system==null && MiniScaniaRead.supported(this))
+            return journalTags("SCANIA_PGR7",null)+listOf("SCANIA_"+year+"_CAN250","SCANIA_ROUTES_7")
+        }
         require(ScaniaS6.supports(make,model,year))
         require(target==null || ScaniaS6.acceptsAddress(target))
         return journalTags("SCANIA_OEM",target?.let{"S6_"+it})+

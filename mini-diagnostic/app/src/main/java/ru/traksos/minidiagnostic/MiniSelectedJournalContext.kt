@@ -13,7 +13,7 @@ internal object MiniSelectedJournalContext {
     data class Selection(val make:String,val model:String,val year:Int,val system:String,val mode:String,val ecu:String?) {
         val label:String get()=listOfNotNull(make,model,year.toString(),
             TruckSystem.entries.firstOrNull{it.name==system}?.title,
-            if(mode=="SCANIA_OEM")ecu?.let{"ЭБУ "+it.removePrefix("S6_")} else ecu).joinToString(" · ")
+            if(mode=="SCANIA_PGR7")"7 блоков" else if(mode=="SCANIA_OEM")ecu?.let{"ЭБУ "+it.removePrefix("S6_")} else ecu).joinToString(" · ")
     }
     /** Local unsent recordings from all three journal writers. Exactly two
      * bounded rows, never transport evidence; preserve the old context label. */
@@ -85,13 +85,15 @@ internal object MiniSelectedJournalContext {
         if(transport=="mp3snapshot" && (mode !in setOf("ADDRESSED_LINK","ADDRESSED_LIST") ||
                 ecu==null || AddressedFaultProfile.entries.none{it.name==ecu}))return null
         if(transport=="scaniaS6"){
-            if(mode!="SCANIA_OEM"||!ScaniaS6.supports(make,model,year))return null
+            val seven=mode=="SCANIA_PGR7"
+            if((!seven && mode!="SCANIA_OEM") || !ScaniaS6.supports(make,model,year))return null
+            if(seven && (ecu!=null || system!="NETWORK"))return null
             if(ecu!=null && (!ecu.startsWith("S6_")||!ScaniaS6.acceptsAddress(ecu.removePrefix("S6_"))))return null
             // The context remains recoverable even if the process dies immediately
             // after COMPLETE. If route metadata is present, it may not contradict it.
             val tail=events.drop(end+1)
             val yearTag="SCANIA_"+year+"_CAN250"
-            val routeTag="SCANIA_ROUTES_"+(if(ecu==null)ScaniaS6.routeCount() else 1)
+            val routeTag="SCANIA_ROUTES_"+(if(seven)7 else if(ecu==null)ScaniaS6.routeCount() else 1)
             val yearTags=tail.filter{it.startsWith("SCANIA_")&&it.endsWith("_CAN250")}
             val routeTags=tail.filter{it.startsWith("SCANIA_ROUTES_")}
             if(yearTags.isNotEmpty()&&yearTags!=listOf(yearTag) ||

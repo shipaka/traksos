@@ -211,9 +211,10 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
     val owner=MiniPrivateHistory.account(app)
     var confirmed by remember(plan,available,ready,adapterKey){mutableStateOf(false)}
     val alternative=remember(plan){
-        if(plan.chassisOnly || plan.block!=null)plan.truck?.let{MiniDriverPlan.forTruck(it)} else plan.standaloneChassis()
+        if(plan.chassisOnly || plan.block!=null || plan.pgrSeven)plan.truck?.let{MiniDriverPlan.forTruck(it)} else plan.standaloneChassis()
     }
     val choices=remember(plan){plan.blocks()}
+    val seven=remember(plan){plan.scaniaSeven()}
     var choose by remember(plan){mutableStateOf(false)}
     if(choose && !search.running && !search.showResult){
         MiniFullscreenDialog("Выберите блок",{choose=false},showConnection=false){
@@ -252,7 +253,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
         var compare by remember(plan,visit){mutableStateOf(false)}
         val links=remember(plan,visit,search.rows){MiniFieldReadout.communication(plan,search.rows)}
         val report=listOfNotNull(links,search.reports.joinToString("\n\n"){it.first+"\n"+it.second}).joinToString("\n\n")
-        MiniGuidedResultDialog(if(network!=null || v==null || plan.chassisOnly || plan.block!=null)plan.title else v.label,MiniReadBranch.AUTO,search.running,number+search.notice,number+search.notice+"\n"+report,
+        MiniGuidedResultDialog(if(network!=null || v==null || plan.chassisOnly || plan.block!=null || plan.pgrSeven)plan.title else v.label,MiniReadBranch.AUTO,search.running,number+search.notice,number+search.notice+"\n"+report,
             {search.showResult=false},cancel,blocks){
             if(!search.running && search.syncMessage.isNotBlank())Text(search.syncMessage)
             if(!search.running) MiniChassisLinks.find(v)?.let { profile ->
@@ -325,6 +326,12 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
             OutlinedButton(onClick=cancel){Text("Остановить чтение")}
         }else{
             var expand by remember(plan){mutableStateOf(false)}
+            if(seven!=null){
+                OutlinedButton(onClick={if(seven.current()){search.tap(MiniTap.ALTERNATIVE);search.select(seven)}},
+                    enabled=available,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+                    Text("Выбрать 7 блоков Scania")
+                }
+            }
             if(choices.isNotEmpty() || alternative!=null){
                 TextButton(onClick={expand=!expand},enabled=available,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
                     Text(if(expand)"Скрыть варианты" else "Изменить состав проверки")
@@ -338,7 +345,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
             if(expand && alternative!=null){
                 OutlinedButton(onClick={if(alternative.current()){search.tap(MiniTap.ALTERNATIVE);search.select(alternative)}},
                     enabled=available,modifier=Modifier.fillMaxWidth()){
-                    Text(if(plan.chassisOnly || plan.block!=null)"Вернуть полный план" else "Выбрать только сеть шасси")
+                    Text(if(plan.chassisOnly || plan.block!=null || plan.pgrSeven)"Вернуть полный план" else "Выбрать только сеть шасси")
                 }
             }
             val count=plan.steps(extra).size
@@ -350,7 +357,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
             }else if(count>1)Text("Проверим блоки по очереди · "+count)
             if(!ready || adapterKey==null){
                 MiniChassisLinks.find(v)?.let { ChassisEvidencePanel(it,null) }
-                if(plan.chassisOnly || plan.block!=null)Text(plan.requirement,style=MaterialTheme.typography.bodySmall)
+                if(plan.chassisOnly || plan.block!=null || plan.pgrSeven)Text(plan.requirement,style=MaterialTheme.typography.bodySmall)
                 else v?.let{MiniObdApplications.find(it)}?.let{application->
                     Text(application.equipment,style=MaterialTheme.typography.bodyMedium)
                     Text("Пробное чтение общих ошибок двигателя. Сначала сверьте исполнение по документам машины.",
@@ -382,7 +389,8 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                     .toggleable(value=confirmed,enabled=available && cableReady,role=Role.Checkbox,onValueChange={confirmed=it}),
                     verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
                     Checkbox(confirmed,null,enabled=available && cableReady)
-                    Text(if(plan.isTk4)"Сверил маркировку ABS TK4-24, разъём, питание и кабель. Разрешаю чтение ошибок."
+                    Text(if(plan.pgrSeven)"По схеме проверил прямой разъём 16 pin, питание и контакты 6/14. Разрешаю чтение семи блоков."
+                        else if(plan.isTk4)"Сверил маркировку ABS TK4-24, разъём, питание и кабель. Разрешаю чтение ошибок."
                         else if(plan.chassisOnly)"Проверил по схеме питание, кабель и отдельную сеть шасси на 3/11 адаптера. Разрешаю один опрос."
                         else if(directObd)
                         "По схеме проверил OBD CAN на 6/14, питание и прямой кабель. Разрешаю автопоиск."
@@ -393,7 +401,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                 }
                 Button(onClick={if(confirmed && cableReady && available){confirmed=false;cableVerified=false;search.tap(MiniTap.CONFIRM);if(extra)search.tap(MiniTap.EXTRA);begin(plan,extra)}},
                     enabled=confirmed && cableReady && available,modifier=Modifier.fillMaxWidth().heightIn(min=56.dp)){
-                    Text(if(plan.block!=null)"Читать выбранный блок" else if(plan.chassisOnly)"Читать сеть шасси" else if(plan.isTk4)"Читать ABS"
+                    Text(if(plan.pgrSeven)"Читать 7 блоков" else if(plan.block!=null)"Читать выбранный блок" else if(plan.chassisOnly)"Читать сеть шасси" else if(plan.isTk4)"Читать ABS"
                         else if(plan.primary.singleOrNull()==MiniDriverStep.Trailer(true))"Проверить связь"
                         else if(v==null && plan.fieldKind==null)"Читать прицеп" else "Читать машину")
                 }

@@ -477,3 +477,7 @@ Mini #447 · Поиск по команде охватывает предвар�
 **Администратор**. #/admin/mini-research → «Открыть профили». Остановка охватывает точное название профиля для всех годов, исключает накопленные записи из передачи после обновления правил и проверяется при приёме каждой записи. Старые серверные записи остаются в архиве. Отключение на телефоне удаляет локальную техническую очередь. Удаление подписки из БД каскадно удаляет её технические сеансы. Выгрузка JSON до 128 МиБ, при превышении доступна выгрузка по отдельному профилю.
 
 Проверки — MiniJourneyTest, AutocomLocalJournalTest, MiniJournalPresentationTest, server/test/miniJourney.test.ts на изолированной PostgreSQL, e2e/mini-journey.mjs после сборки веба. До выпуска проверить на устройстве реальные права, отзыв, работу очередей после потери сети и повторный опрос по Bluetooth.
+
+### Mini · Scania P/G/R и поиск WABCO
+
+[Семь блоков Scania](../mini-diagnostic/docs/scania-pgr7-cdp.md) — MiniDriverPlan, MiniDriverDialog, MiniDriverSearch, SppProbe, MiniScaniaRead, ScaniaS6 и повторная проверка в MiniFamilyHistory. Поиск по точному номеру в MiniOemLabelIndex. Тесты ScaniaPgrSevenTest и TrailerLabelR5Test.
