@@ -229,7 +229,7 @@ function OrderForSession({id,initialTab,userId}:{
 
   return (
     <main ref={orderView}>
-      <Back to={d.you === 'performer' ? 'work/jobs' : d.you === 'candidate' ? 'work' : d.you === 'admin' ? 'admin' : 'orders'} />
+      <Back to={d.you === 'performer' ? 'work/jobs' : d.you === 'candidate' ? 'work' : d.you === 'admin' ? 'admin' : d.you === 'client' && !o.loading && !o.error && ['completed','cancelled','no_performer'].includes(d.status) ? 'orders/history' : 'orders'} />
       <div className="between" style={{ alignItems: 'flex-start' }}>
         <div>
           <h1 tabIndex={-1} ref={retryOrderHeading}>№{d.number} · {SERVICES[d.service]?.name ?? d.service}</h1>
