@@ -689,6 +689,26 @@ class NativePilotCatalogEditors(unittest.TestCase):
             self.assertFalse(pilot.catalog_keyboard(tree,port))
             adb.assert_called_once()
 
+    def test_server_result_below_local_explanation_scrolls_without_resubmitting(self):
+        t=self.tree()
+        shown=self.tree()
+        label="524286:17 · J1939 · TESTPAIR"
+        ET.SubElement(shown[1],"node",{"package":pilot.PACKAGE,"text":label,"bounds":"[15,1750][925,1910]"})
+        with patch.object(pilot,"wait_for",side_effect=[(t,None),(t,None),(shown,None)]), \
+             patch.object(pilot.time,"sleep"),patch.object(pilot,"adb") as adb:
+            self.assertEqual(pilot.reveal_catalog(label),(470,1830))
+            adb.assert_called_once()
+            self.assertEqual(adb.call_args.args[:3],("shell","input","swipe"))
+            self.assertGreater(int(adb.call_args.args[4]),int(adb.call_args.args[6]))
+
+    def test_reveal_does_not_scroll_an_unrelated_dialog(self):
+        tree=self.tree()
+        tree[1].set("resource-id","unrelated")
+        with patch.object(pilot,"wait_for",return_value=(tree,None)),patch.object(pilot,"adb") as adb:
+            with self.assertRaisesRegex(RuntimeError,"viewport"):
+                pilot.reveal_catalog(pilot.DTC_SUBMIT)
+            adb.assert_not_called()
+
 class NativeFaultAction(unittest.TestCase):
     def tree(self,clickable="true",tag=pilot.READER_PORT_TAG,enabled="true",cls="android.widget.Button"):
         return ET.fromstring(f'<hierarchy><node package="{pilot.PACKAGE}" class="android.widget.ScrollView" resource-id="{tag}" bounds="[20,200][1000,2200]">'

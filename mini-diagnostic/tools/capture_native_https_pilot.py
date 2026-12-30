@@ -859,11 +859,43 @@ def catalog_digits(tag, raw, *, advance=False, full_port=None):
 def catalog_pair(spn,fmi):
     port=catalog_digits("traksos_mini_dtc_query",spn,advance=True)
     catalog_digits("traksos_mini_dtc_fmi",fmi,full_port=port)
+    check_catalog_pair(spn,fmi)
+
+def check_catalog_pair(spn,fmi):
     tree,_=wait_for(DTC_SCREEN)
     for tag,raw in (("traksos_mini_dtc_query",spn),("traksos_mini_dtc_fmi",fmi)):
         n=catalog_editor(tree,tag)
         if n is None or n.get("text")!=raw:
             raise RuntimeError("Catalog pair lost an exact value: "+tag)
+
+def reveal_catalog(label,*,up=False):
+    # A search resets the scroll position. Local explanations can fill the
+    # first screen, ahead of the actual server response. Scroll the tagged
+    # catalogue only, and never repeat the request to reveal a result.
+    for attempt in range(18):
+        tree,_=wait_for(DTC_SCREEN)
+        port=catalog_port(tree)
+        if not port:
+            raise RuntimeError("Missing or ambiguous diagnostic viewport")
+        x1,y1,x2,y2=port
+        rows=[n for n in tree.iter("node") if n.get("package")==PACKAGE and n.get("text")==label and bounds(n)]
+        if len(rows)>1:
+            raise RuntimeError("Ambiguous diagnostic label: "+label)
+        if rows:
+            left,top,right,bottom=bounds(rows[0])
+            if x1<=left<right<=x2 and y1+3<top<bottom<y2-3:
+                return point(rows[0])
+        if attempt:
+            x=x1+max(8,(x2-x1)//40)
+            delta=(y2-y1)//(10 if rows else 5)
+            mid=(y1+y2)//2
+            start,end=(mid-delta,mid+delta) if up else (mid+delta,mid-delta)
+            adb("shell","input","swipe",str(x),str(start),str(x),str(end),"520")
+        time.sleep(.35)
+    raise RuntimeError("Missing exact diagnostic label in catalogue: "+label)
+
+def tap_catalog(label,*,up=False):
+    adb("shell","input","tap",*map(str,reveal_catalog(label,up=up)))
 
 def open_catalog_tree():
     for label in ("Справочники",TREE_ENTRY):
@@ -905,17 +937,20 @@ def catalog_master(evidence, door_title):
     tap("Точный код")
     tap("SPN/FMI")
     catalog_pair("524286","17")
-    tap(DTC_SUBMIT)
+    tap_catalog(DTC_SUBMIT)
+    reveal_catalog("524286:17 · J1939 · TESTPAIR")
     save(evidence,"catalog-dtc-exact-pair",DTC_SCREEN,"524286:17 · J1939 · TESTPAIR",
          forbidden=("524286:17 · OEM · TESTOEM","Иллюстрация из ТехБазы"))
-    tap("SPN/FMI")
+    tap_catalog("SPN/FMI",up=True)
+    check_catalog_pair("524286","17")
+    reveal_catalog("524286:17 · J1939 · TESTPAIR")
     save(evidence,"catalog-dtc-reselected",DTC_SCREEN,"524286","17","524286:17 · J1939 · TESTPAIR")
-    tap("Точный код")
+    tap_catalog("Точный код",up=True)
     catalog_digits("traksos_mini_dtc_query","QA-SCROLL-R1")
-    tap(DTC_SUBMIT)
-    wait_for("Варианты: 14. Проверьте протокол и ЭБУ.")
+    tap_catalog(DTC_SUBMIT)
+    reveal_catalog("Варианты: 14. Проверьте протокол и ЭБУ.")
     scroll_anchor="Учебная ссылка на A16 r1"
-    tap(scroll_anchor)
+    tap_catalog(scroll_anchor)
     save(evidence,"catalog-dtc-scrolled-detail","Карточка ТехБазы","Версия r1","Иллюстрация из ТехБазы")
     back()
     # Do not scroll or repeat the request: the A16 link must already be in view.
@@ -923,6 +958,7 @@ def catalog_master(evidence, door_title):
     try:
         adb("shell","cmd","connectivity","airplane-mode","enable")
         wait_default_network("offline")
+        reveal_catalog("Нет сети. Подробные карточки ТехБазы доступны при подключении.")
         save(evidence,"catalog-dtc-offline",DTC_SCREEN,"Нет сети. Подробные карточки ТехБазы доступны при подключении.",
              forbidden=("524286:17 · J1939 · TESTPAIR",scroll_anchor,"Иллюстрация из ТехБазы"))
     finally:
