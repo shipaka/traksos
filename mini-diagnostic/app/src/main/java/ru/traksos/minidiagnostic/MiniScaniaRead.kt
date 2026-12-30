@@ -18,8 +18,17 @@ internal object MiniScaniaRead {
 
     fun read(only:String?, link:ScaniaS6.Link, event:(String)->Unit,
              update:(MiniScanBlock,String)->Unit):MiniBenchResult {
-        require(only==null || ScaniaS6.acceptsAddress(only))
-        val targets=if(only==null)ScaniaS6.addresses() else listOf(only)
+        return readScope(only,false,link,event,update)
+    }
+
+    fun readScope(only:String?,seven:Boolean,link:ScaniaS6.Link,event:(String)->Unit,
+                  update:(MiniScanBlock,String)->Unit):MiniBenchResult {
+        require(only==null || (!seven && ScaniaS6.acceptsAddress(only)))
+        val targets=when {
+            seven -> ScaniaS6.PGR_SEVEN
+            only!=null -> listOf(only)
+            else -> ScaniaS6.addresses()
+        }
         val expected=targets.size
         var stage="PREPARE"
         var stoppedAt=""
@@ -75,9 +84,10 @@ internal object MiniScaniaRead {
                 event(ScaniaS6.outcome(address,if(listReceived)row.codes else null,row.responded))
             }
         }
+        if(seven)event("S6_GROUP_PGR7")
         if(only!=null)event("S6_TARGET_"+only)
         val finished=try {
-            ScaniaS6.scan(only,{cmd->
+            ScaniaS6.scanScope(only,seven,{cmd->
                 stage=when {
                     cmd.startsWith("*66A_") -> "OPEN"
                     cmd.startsWith("*608_1A_") -> "IDENTITY"
@@ -148,6 +158,12 @@ internal object MiniScaniaRead {
         })
         val note=buildList {
             add("Прочитано блоков · "+read+" из "+expected)
+            if(seven){
+                val closedLists=blocks.filter{it.complete && it.responded}
+                add("С ошибками · "+closedLists.count{it.codes.isNotEmpty()}+
+                    ". Пустых списков · "+closedLists.count{it.codes.isEmpty()}+
+                    ". Без подтверждённого списка · "+(expected-closedLists.size)+".")
+            }
             if(!finished){
                 add("Опрос прерван. Завершение связи не подтверждено.")
                 if(stoppedAt.isNotEmpty())add(stoppedAt)

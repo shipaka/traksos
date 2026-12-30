@@ -97,7 +97,7 @@ internal class MiniDriverSearch {
             }
             val step=steps[index]
             probe.record?.trace?.apply{add(MiniTap.STEP,index+1);this.step(step)}
-            val stepTitle=plan.block?.title ?: step.title
+            val stepTitle=if(plan.pgrSeven)"Scania · 7 блоков" else plan.block?.title ?: step.title
             val prefix=(index+1).toString()+" из "+steps.size+" · "+stepTitle
             notice=prefix
             update(prefix)
@@ -112,11 +112,11 @@ internal class MiniDriverSearch {
                 is MiniDriverStep.Field->CdpFieldRead.events(step.profile)
                 is MiniDriverStep.Network->MiniFieldNetwork.events(plan,step)
                 MiniDriverStep.IsuzuTk4->MiniIsuzuTk4.events(plan)
-                MiniDriverStep.Scania->requireNotNull(vehicle).scaniaJournalEvents(plan.block?.scaniaAddress)
+                MiniDriverStep.Scania->requireNotNull(vehicle).scaniaJournalEvents(plan.block?.scaniaAddress,plan.pgrSeven)
                 is MiniDriverStep.Trailer->listOf(if(step.wabco)"WABCO_ISO7638_CONFIRMED" else "KNORR_ISO7638_CONFIRMED")
             }
             probe.start(device,heldId=heldId,scania=step==MiniDriverStep.Scania,
-                scaniaTarget=plan.block?.scaniaAddress,
+                scaniaTarget=plan.block?.scaniaAddress,scaniaGroup=plan.takeIf{it.pgrSeven},
                 trailerRead=trailer!=null,wabco=trailer?.wabco==true,
                 mp3=(step as? MiniDriverStep.Address)?.operation(),
                 tk4Plan=plan.takeIf{step==MiniDriverStep.IsuzuTk4},
@@ -140,6 +140,11 @@ internal class MiniDriverSearch {
                     else {
                         val note=when {
                             reply.journalIssue -> "Опрос остановлен. Ошибка записи журнала. Проверьте уже полученные ответы на экране."
+                            plan.pgrSeven && reply.blocks.isNotEmpty() -> {
+                                val complete=reply.blocks.count{it.responded && it.complete}
+                                val summary="Списки ошибок получены · "+complete+" из 7"
+                                if(!safe)"Опрос остановлен. "+summary else summary
+                            }
                             !safe -> "Опрос остановлен. Проверьте результаты ниже."
                             !anyResponse && rows.none{it.responded} &&
                                 steps.any{it==MiniDriverStep.Engine(MiniObdVehicle.FIELD_AUTO)} ->
