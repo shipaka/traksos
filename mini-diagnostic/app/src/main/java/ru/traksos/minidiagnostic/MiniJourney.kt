@@ -135,7 +135,8 @@ internal class MiniReadRecord(val account:String,val scope:MiniScope,val garageI
                 summary.outcome==AutocomRecordedOutcome.PARTIAL->MiniTap.PARTIAL
                 else->MiniTap.NO_REPLY
             },rows.size)
-            if(!runCatching{MiniJourneys.enqueue(c,account,scope,trace.snapshot())}.getOrDefault(false))
+            val events=trace.snapshot()
+            if(!runCatching{MiniJourneys.enqueue(c,account,scope,events)}.getOrDefault(false))
                 return "$message Техническая очередь заполнена или недоступна."
         }
         return message
