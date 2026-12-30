@@ -38,6 +38,8 @@ fun MiniAccountDialog(onClose:()->Unit){
     var expiry by remember{mutableLongStateOf(0L)}
     var linked by remember{mutableStateOf(false)}
     var count by remember{mutableIntStateOf(0)}
+    var rejected by remember{mutableIntStateOf(0)}
+    var delivered by remember{mutableLongStateOf(0L)}
     var founder by remember{mutableStateOf<Boolean?>(null)}
     var accountLoaded by remember{mutableStateOf(false)}
     var revision by remember{mutableIntStateOf(0)}
@@ -52,6 +54,8 @@ fun MiniAccountDialog(onClose:()->Unit){
             Triple(MiniPrivateHistory.linked(context),MiniPrivateHistory.expiry(context),MiniPrivateHistory.pending(context))
         }
         linked=snapshot.first;expiry=snapshot.second;count=snapshot.third
+        rejected=MiniPrivateHistory.rejected(context)
+        delivered=MiniPrivateHistory.lastSuccess(context)
         accountLoaded=true
     }
     LaunchedEffect(Unit){founder=withContext(Dispatchers.IO){MiniFounderGrant.enabled()&&MiniFounderGrant.active(context)}}
@@ -79,7 +83,12 @@ fun MiniAccountDialog(onClose:()->Unit){
                     if(!linked)Text("Получите ключ в личном кабинете TrakSOS.",style=MaterialTheme.typography.bodyMedium)
                     Text("После входа в поиске появится ваша техника. Отчёты об опросах сохраняются в личной истории автоматически. Отправка технического журнала включается отдельно в настройках.",style=MaterialTheme.typography.bodySmall)
                     HorizontalDivider()
-                    Text(if(count==0)"Нет отчётов в очереди отправки" else "Ожидают отправки: "+count,style=MaterialTheme.typography.bodyMedium)
+                    Text(if(count==0)"Нет отчётов в очереди отправки" else "Ожидают отправки · "+count+" из 100",style=MaterialTheme.typography.bodyMedium)
+                    if(linked && delivered>0)Text("Последняя отправка · "+java.text.DateFormat.getDateTimeInstance(
+                        java.text.DateFormat.SHORT,java.text.DateFormat.SHORT).format(java.util.Date(delivered)),style=MaterialTheme.typography.bodySmall)
+                    if(linked && rejected>0)Text("Сервер не принял отчётов · "+rejected+". Они сохранены на телефоне. Остальные отправляются отдельно.",
+                        color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodyMedium)
+                    if(count>=100)Text("Очередь заполнена. Синхронизируйте отчёты перед новым чтением.",color=MaterialTheme.colorScheme.error)
                 }
             }
             if(!linked){

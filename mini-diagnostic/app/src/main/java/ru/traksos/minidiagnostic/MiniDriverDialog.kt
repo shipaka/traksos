@@ -274,7 +274,13 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                 }
                 if(network==null && guide!=null)Text(guide,style=MaterialTheme.typography.bodySmall)
                 MiniSaveFieldResult(plan,visit,search.rows)
-                OutlinedButton(onClick={search.nextVehicle()},enabled=available){Text("Следующая машина")}
+            }
+            if(!search.running){
+                OutlinedButton(onClick={search.showResult=false},enabled=available,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+                    Text("Повторить проверку")
+                }
+                if(!search.manualPlan)OutlinedButton(onClick={search.nextVehicle()},enabled=available,
+                    modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Следующая машина")}
             }
             if(blocks!=null)search.reports.filter{it.first=="Двигатель и выбросы"}.forEach{WorkshopReport(it.second)}
             if(visit==null && !search.running && v==null){
@@ -283,7 +289,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
         }
         return
     }
-    MiniScrollableDialog("Автоматический поиск",{
+    MiniScrollableDialog(if(search.manualPlan)"Ручной поиск" else "Автоматический поиск",{
         search.tap(MiniTap.BACK)
         search.trail?.let{trail->
             MiniJourneys.reviewClosed(app,owner,MiniScope.from(plan),trail.snapshot())
@@ -298,7 +304,10 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
         val photo=remember(plan){miniSeriesPhoto(plan.title)}
         if(photo!=null)MiniSeriesImage(photo,Modifier.fillMaxWidth().height(128.dp))
         Text(plan.title,style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
-        search.garage?.let{Text("Отчёт будет в карточке · "+it.label,style=MaterialTheme.typography.bodyMedium)}
+        search.garage?.let{
+            Text("Моя машина · "+it.label,style=MaterialTheme.typography.bodyMedium)
+            if(!MiniPrivateHistory.acceptsLive(app))Text("Сервер пока не принимает отчёты. Журнал останется на телефоне.",style=MaterialTheme.typography.bodySmall)
+        }
         if(!search.running&&!search.showResult)MiniMark(plan,available,search)
         if(search.syncMessage.isNotBlank())Text(search.syncMessage,style=MaterialTheme.typography.bodySmall)
         if(search.notice.isNotBlank())Text(number+search.notice)
@@ -326,15 +335,15 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
             OutlinedButton(onClick=cancel){Text("Остановить чтение")}
         }else{
             var expand by remember(plan){mutableStateOf(false)}
-            if(seven!=null){
+            if(choices.isNotEmpty() || alternative!=null || seven!=null){
+                TextButton(onClick={expand=!expand},enabled=available,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+                    Text(if(expand)"Скрыть варианты" else "Изменить состав проверки")
+                }
+            }
+            if(expand && seven!=null){
                 OutlinedButton(onClick={if(seven.current()){search.tap(MiniTap.ALTERNATIVE);search.select(seven)}},
                     enabled=available,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
                     Text("Выбрать 7 блоков Scania")
-                }
-            }
-            if(choices.isNotEmpty() || alternative!=null){
-                TextButton(onClick={expand=!expand},enabled=available,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
-                    Text(if(expand)"Скрыть варианты" else "Изменить состав проверки")
                 }
             }
             if(expand && choices.isNotEmpty()){

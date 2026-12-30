@@ -14,6 +14,11 @@ data class MiniGarageVehicle(val id:String,val brand:String,val model:String,val
 data class MiniReportPoint(val lat:Double,val lon:Double,val capturedAt:Long,val accuracyM:Double)
 object MiniPrivateHistory {
     private val lock=Any()
+    private val transferLock=Any()
+    private val garageMemory=MiniGarageMemory()
+    private const val CURSOR="retryAfterId"
+    internal fun rejected(c:Context)=prefs(c).getStringSet("rejectedReports",emptySet()).orEmpty().size
+    internal fun lastSuccess(c:Context)=prefs(c).getLong("lastPrivateDelivery",0L)
     private const val WORK="mini-private-history-upload"
     private const val PERIODIC="mini-private-history-periodic"
     private fun prefs(c:Context)=c.applicationContext.getSharedPreferences("mini_private_history_v1",Context.MODE_PRIVATE)
@@ -77,6 +82,22 @@ object MiniPrivateHistory {
                 ManualWindow(credential.second,android.os.SystemClock.elapsedRealtime()+minOf(300_000L,end-now))
             else null
         }
+    }
+    private fun activeOwner(c:Context,owner:String)=owner.isNotBlank() && owner==account(c) && expiry(c)>System.currentTimeMillis()
+    internal fun driverCache(c:Context,owner:String,kind:VehicleKind):List<MiniGarageCard> =
+        if(!activeOwner(c,owner))emptyList() else garageMemory.cached(owner,kind,android.os.SystemClock.elapsedRealtime())
+    internal fun driverCardCurrent(c:Context,card:MiniGarageCard):Boolean =
+        card in driverCache(c,card.owner,if(card.trailer)VehicleKind.TRAILER else VehicleKind.TRUCK)
+    internal fun driverGarage(c:Context,owner:String,kind:VehicleKind):MiniGaragePage {
+        if(owner.isBlank()||account(c)!=owner)return MiniGaragePage(emptyList(),true)
+        val token=garageMemory.begin(kind)
+        val result=try{garage(c,kind)}catch(e:Exception){
+            if(e is java.util.concurrent.CancellationException)throw e
+            val rows=garageMemory.failure(owner,kind,token,android.os.SystemClock.elapsedRealtime(),e)
+            return MiniGaragePage(if(activeOwner(c,owner))rows else emptyList(),true)
+        }
+        if(!activeOwner(c,owner))return MiniGaragePage(emptyList(),true)
+        return MiniGaragePage(garageMemory.update(owner,kind,token,android.os.SystemClock.elapsedRealtime(),result),false)
     }
     fun garage(c:Context,kind:VehicleKind=VehicleKind.TRUCK):List<MiniGarageVehicle> {
         val credential=synchronized(lock){prefs(c).getString("key","").orEmpty() to account(c)}
@@ -323,7 +344,11 @@ object MiniPrivateHistory {
             val p=prefs(c);val previous=p.getString("account","").orEmpty()
             if(previous.isNotEmpty()&&previous!=account&&outbox(c).length()>0)return false
             if(!p.edit().putString("account",account).putString("key",key).putLong("expiry",expiry).putBoolean("liveReports",r.optBoolean("liveReports")).commit())return false
-            if(previous.isNotEmpty() && previous!=account)MiniJourneys.forget(c,previous)
+            garageMemory.clear()
+            if(previous!=account){
+                p.edit().remove(CURSOR).remove("rejectedReports").remove("lastPrivateDelivery").apply()
+                if(previous.isNotEmpty())MiniJourneys.forget(c,previous)
+            }
             MiniOfflineDtcStore.clear(c)
         }
         schedule(c);return true
@@ -331,6 +356,8 @@ object MiniPrivateHistory {
     // Never transfer unsent history to a different account.
     fun unlink(c:Context):Boolean=synchronized(lock){
         if(outbox(c).length()>0)return@synchronized false
+        garageMemory.clear()
+        prefs(c).edit().remove(CURSOR).remove("rejectedReports").remove("lastPrivateDelivery").apply()
         MiniJourneys.forget(c,account(c))
         prefs(c).edit().remove("account").remove("key").remove("expiry").remove("liveReports").commit().also{if(it)MiniOfflineDtcStore.clear(c)}
     }
@@ -397,34 +424,59 @@ object MiniPrivateHistory {
                 PeriodicWorkRequestBuilder<MiniPrivateWorker>(15,TimeUnit.MINUTES).setConstraints(constraints).build())
         }
     }
-    fun transfer(c:Context,stopped:()->Boolean):Boolean {
+    fun transfer(c:Context,stopped:()->Boolean):Boolean=synchronized(transferLock){deliver(c,stopped)}
+    private fun deliver(c:Context,stopped:()->Boolean):Boolean {
         val key=synchronized(lock){prefs(c).getString("key","").orEmpty()}
         if(key.isEmpty())return true
-        val info=try{request("/api/mini/subscription",key)}catch(e:MiniHttpFailure){
-            synchronized(lock){if(e.status in setOf(401,403)&&prefs(c).getString("key","")==key)MiniOfflineDtcStore.clear(c)}
+        val info=try{request("/api/mini/subscription?capabilities=diagnostics",key)}catch(e:MiniHttpFailure){
+            synchronized(lock){if(e.status in setOf(401,403)&&prefs(c).getString("key","")==key){
+                garageMemory.clear()
+                MiniOfflineDtcStore.clear(c)
+            }}
             throw e
         }
         synchronized(lock){
             val p=prefs(c)
             if(p.getString("key","")!=key||p.getString("account","")!=info.optString("accountId"))return false
-            if(!p.edit().putLong("expiry",info.getLong("expiresAt")).commit())return false
-            if(info.opt("active")!=true)MiniOfflineDtcStore.clear(c)
+            if(!p.edit().putLong("expiry",info.getLong("expiresAt")).putBoolean("liveReports",info.optBoolean("liveReports")).commit())return false
+            if(info.opt("active")!=true){
+                garageMemory.clear()
+                MiniOfflineDtcStore.clear(c)
+            }
         }
-        repeat(15){
-            if(stopped())return false
-            val event=synchronized(lock){
-                if(prefs(c).getString("key","")!=key)return false
-                outbox(c).optJSONObject(0)
-            }?:return true
+        val events=synchronized(lock){
+            if(prefs(c).getString("key","")!=key)return false
+            val rows=outbox(c)
+            miniDeliveryBatch(List(rows.length()){rows.getJSONObject(it)},prefs(c).getString(CURSOR,null),15){it.getString("id")}
+        }
+        for(event in events){
             val id=event.getString("id")
-            val reply=request("/api/mini/private-reports",key,event)
-            if(reply.optString("accepted")!=id)return false
+            val account=event.getString("accountId")
+            fun current()=prefs(c).getString("key","")==key && prefs(c).getString("account","")==account
+            if(stopped()||!synchronized(lock){current()})return false
+            val accepted=try{
+                val reply=request("/api/mini/private-reports",key,event)
+                if(reply.optString("accepted")!=id)return false
+                true
+            }catch(e:MiniHttpFailure){
+                if(!miniRecordRejected(e.status))throw e
+                false
+            }
             synchronized(lock){
+                if(!current())return false
                 val p=prefs(c)
-                if(p.getString("account","")!=event.getString("accountId"))return false
-                val out=outbox(c);val next=JSONArray()
-                for(i in 0 until out.length()){val row=out.getJSONObject(i);if(row.optString("id")!=id)next.put(row)}
-                if(!p.edit().putString("outbox",next.toString()).commit())return false
+                val failed=p.getStringSet("rejectedReports",emptySet()).orEmpty()
+                if(!accepted){
+                    // An unaccepted report is never discarded or reassigned.
+                    if(!p.edit().putString(CURSOR,id).putStringSet("rejectedReports",failed+id).commit())return false
+                }else{
+                    val out=outbox(c);val next=JSONArray()
+                    for(i in 0 until out.length()){val row=out.getJSONObject(i);if(row.optString("id")!=id)next.put(row)}
+                    val edit=p.edit().putString("outbox",next.toString()).putStringSet("rejectedReports",failed-id)
+                        .putLong("lastPrivateDelivery",System.currentTimeMillis())
+                    if(next.length()==0||p.getString(CURSOR,null)==id)edit.remove(CURSOR)
+                    if(!edit.commit())return false
+                }
             }
         }
         return pending(c)==0

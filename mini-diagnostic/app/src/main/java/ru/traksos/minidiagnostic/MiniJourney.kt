@@ -105,6 +105,7 @@ internal fun miniLiveSummary(rows:List<MiniScanBlock>,failed:Boolean,finished:Bo
 
 /** A read keeps its original account and garage binding even if another screen opens. */
 internal class MiniReadRecord(val account:String,val scope:MiniScope,val garageId:String?,val trace:MiniTrace?) {
+    val observations=MiniAttemptRows()
     private val time=System.currentTimeMillis()
     private val id=UUID.randomUUID().toString()
     fun save(c:Context,rows:List<MiniScanBlock>,reply:MiniBenchResult?,finished:Boolean):String {
@@ -165,7 +166,7 @@ internal object MiniJourneys {
     }
     @Synchronized fun forget(c:Context,owner:String){
         if(owner.isEmpty())return
-        prefs(c).edit().remove(owner).remove("paused-$owner").commit()
+        prefs(c).edit().remove(owner).remove("paused-$owner").remove("cursor-$owner").remove("last-$owner").commit()
         runCatching{dir(c,owner).deleteRecursively()}
         runCatching{WorkManager.getInstance(c).cancelUniqueWork(WORK)}
     }
@@ -215,20 +216,37 @@ internal object MiniJourneys {
             check(prefs(c).edit().putStringSet("paused-$owner",blocked).commit())
         }
         if(!rules.getBoolean("enabled"))return true
-        var sent=0
-        for(file in files(c,owner).sortedBy{it.lastModified()}){
+        val ordered=files(c,owner).sortedWith(compareBy<File>({it.lastModified()},{it.name}))
+        val batch=miniDeliveryBatch(ordered,prefs(c).getString("cursor-$owner",null),40){it.name}
+        var retained=false
+        for(file in batch){
             if(!active())return true
-            val data=runCatching{JSONObject(file.readText())}.getOrNull()?:continue
-            val id=data.getString("id")
-            if(data.getString("profile") in blocked){check(file.delete());continue}
-            if(sent++>=40)return false
+            val data=runCatching{JSONObject(file.readText())}.getOrNull()
+            val id=file.nameWithoutExtension
+            val profile=data?.optString("profile").orEmpty()
+            if(profile in blocked){check(file.delete());continue}
             if(!active())return true
-            val answer=MiniPrivateHistory.journal(c,owner,data)
-            if(answer.optString("accepted")!=id && answer.optString("skipped")!=id)return false
-            check(file.delete())
+            val answer=if(data==null || profile.isBlank() || data.optString("id")!=id)null else try{
+                MiniPrivateHistory.journal(c,owner,data)
+            }catch(e:MiniPrivateHistory.MiniHttpFailure){
+                if(!miniRecordRejected(e.status))throw e
+                null
+            }
+            synchronized(this){
+                if(!active())return true
+                if(answer==null || (answer.optString("accepted")!=id && answer.optString("skipped")!=id)){
+                    retained=true
+                    prefs(c).edit().putString("cursor-$owner",file.name).apply()
+                }else{
+                    check(file.delete())
+                    if(answer.optString("accepted")==id)
+                        prefs(c).edit().putLong("last-$owner",System.currentTimeMillis()).apply()
+                }
+            }
         }
-        return true
+        return !retained && ordered.size<=batch.size
     }
+    fun lastUpload(c:Context,owner:String)=prefs(c).getLong("last-$owner",0L)
 }
 class MiniJourneyWorker(c:Context,p:WorkerParameters):Worker(c,p){
     override fun doWork():Result=try{
@@ -245,7 +263,13 @@ internal fun MiniJournalSettings(available:Boolean){
     var enabled by remember(owner){mutableStateOf(MiniJourneys.enabled(c,owner))}
     var changing by remember{mutableStateOf(false)}
     var error by remember{mutableStateOf(false)}
-    val pending by produceState(0,owner,enabled){value=withContext(Dispatchers.IO){MiniJourneys.pending(c,owner)}}
+    val status by produceState(0 to 0L,owner,enabled){
+        value=0 to 0L
+        while(enabled && MiniJourneys.enabled(c,owner)){
+            value=withContext(Dispatchers.IO){MiniJourneys.pending(c,owner) to MiniJourneys.lastUpload(c,owner)}
+            kotlinx.coroutines.delay(5000L)
+        }
+    }
     MiniSettingsHeading("Помощь в улучшении Mini")
     OutlinedCard(onClick={
         changing=true
@@ -262,7 +286,13 @@ internal fun MiniJournalSettings(available:Boolean){
         }
         Text("С вашего разрешения Mini отправляет в TrakSOS профиль машины, год, действия при опросе, типы команд, размеры ответов и сбои. Без номера машины, VIN, координат и содержимого ответов. При наличии сети — примерно раз в 30 минут. Отключение удалит очередь журналов на телефоне. Личные отчёты сохраняются отдельно.",
             Modifier.padding(start=12.dp,end=12.dp,bottom=12.dp),style=MaterialTheme.typography.bodySmall)
-        if(enabled)Text("В очереди · $pending из 5000",Modifier.padding(12.dp))
+        if(enabled){
+            Text("В очереди · ${status.first} из 5000",Modifier.padding(12.dp))
+            if(status.second>0L)Text("Последняя отправка · "+
+                java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT,java.text.DateFormat.SHORT)
+                    .format(java.util.Date(status.second)),Modifier.padding(start=12.dp,end=12.dp,bottom=12.dp),
+                style=MaterialTheme.typography.bodySmall)
+        }
         if(error)Text("Не удалось изменить настройку.",color=MaterialTheme.colorScheme.error)
     }
 }

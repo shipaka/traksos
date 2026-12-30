@@ -10,6 +10,9 @@ internal class MiniDriverSearch {
     var direct=false
     var manualPlan=false
     var syncMessage by mutableStateOf("")
+    var resultTag=Any()
+        private set
+    fun acceptsMessage(tag:Any)=resultTag===tag && !running
     var trail:MiniTrace?=null
     fun tap(action:MiniTap){trail?.add(action)}
     fun home(){
@@ -39,6 +42,7 @@ internal class MiniDriverSearch {
             notice="Профиль не соответствует году или марке машины. Выберите другое исполнение."
             return
         }
+        resultTag=Any()
         tap(MiniTap.PROFILE)
         syncMessage=""
         showResult=false
@@ -52,6 +56,7 @@ internal class MiniDriverSearch {
     fun nextVehicle(){
         if(running)return
         epoch++
+        resultTag=Any()
         selected=null
         attempt=null
         notice=""
@@ -74,6 +79,7 @@ internal class MiniDriverSearch {
     fun start(plan:MiniDriverPlan,extra:Boolean,probe:SppProbe,device:BluetoothDevice,
               heldId:Long?=null,valid:()->Boolean,update:(String)->Unit,done:(MiniBenchResult)->Unit){
         require(!running && page==MiniSearchPage.REVIEW && selected==plan && plan.current())
+        resultTag=Any()
         val visit=MiniFieldVisit.start(plan)
         attempt=visit
         val steps=plan.steps(extra)
