@@ -15,7 +15,7 @@ try {
   const ctx=await browser.newContext({viewport:{width:w,height:h},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',...(w<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
   try{
    const writes=[],errors=[],queries=[],referenceQueries=[],availabilityReads=[],detailReads=[];
-   let omitOther=false;
+   let omitOther=false,failCataloguePage=false;
    const contextPages=[];
    const fits=async()=>assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'overflow '+w);
    const p=await ctx.newPage();p.on('pageerror',e=>errors.push(String(e)));
@@ -45,6 +45,7 @@ try {
         if(url.searchParams.get('q')==='учебная страница техники'){
           const id=url.searchParams.get('vehicleId'),page=Number(url.searchParams.get('page')||0);
           contextPages.push([id,page]);
+          if(failCataloguePage&&page===1)return r.fulfill({status:503,json:{error:'fixture_only',message:'Учебный сбой страницы'}});
           return json({fitmentVersion:1,items:[{...product,fitConfirmed:true}],total:id===available?25:1,limit:24,page});
         }
         if(url.searchParams.get('vehicleId')===available&&url.searchParams.get('q')==='учебные аналоги'){
@@ -313,6 +314,28 @@ try {
    await p.getByText('КамАЗ 54901 2022',{exact:true}).waitFor();
    assert.deepEqual(detailReads,['gallery','technical']);
    await fits();
+   await p.getByRole('button',{name:'Дальше',exact:true}).click();
+   await p.getByText('Страница 2 из 2',{exact:true}).waitFor();
+   // A failed catalogue page must permit returning without resetting the search or selected truck.
+   await p.getByRole('button',{name:'Назад',exact:true}).click();
+   await p.getByText('Страница 1 из 2',{exact:true}).waitFor();
+   const beforePageFailure=contextPages.length;
+   failCataloguePage=true;
+   await p.getByRole('button',{name:'Дальше',exact:true}).click();
+   await p.getByRole('button',{name:'Повторить поиск',exact:true}).waitFor();
+   await p.getByText('Страница 2 · не удалось загрузить',{exact:true}).waitFor();
+   assert.equal(await inlineCard.count(),0);
+   assert.ok(await p.getByRole('button',{name:'Дальше',exact:true}).isDisabled());
+   assert.ok(await p.getByRole('button',{name:'Назад',exact:true}).isEnabled());
+   await p.getByRole('button',{name:'Назад',exact:true}).click();
+   await p.getByText('Страница 1 из 2',{exact:true}).waitFor();
+   await inlineCard.waitFor();
+   assert.deepEqual(contextPages.slice(beforePageFailure),[[available,1],[available,0]]);
+   assert.equal(await field.inputValue(),'учебная страница техники');
+   await p.getByText('КамАЗ 54901 2022',{exact:true}).waitFor();
+   assert.deepEqual(writes,[]);
+   console.log('PASS catalogue failed page back preserves selection',w,h);
+   failCataloguePage=false;
    await p.getByRole('button',{name:'Дальше',exact:true}).click();
    await p.getByText('Страница 2 из 2',{exact:true}).waitFor();
    const newScopeResponse=id=>p.waitForResponse(r=>{
