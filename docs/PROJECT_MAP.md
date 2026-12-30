@@ -491,3 +491,7 @@ Mini #447 · Поиск по команде охватывает предвар�
 Основные файлы в `mini-diagnostic/app/src/main/java/ru/traksos/minidiagnostic` — `AutocomHome.kt`, `CdpJ1939Eobd.kt`, `CdpJ1939BenchDriver.kt`, `CdpFieldDiagnostic.kt`, `CdpJ1939Recovery.kt`, `MiniSppInbox.kt`, `MiniSppForegroundService.kt`. Проверки в `CdpJ1939EobdTest` и `MiniSppInboxTest`. Нужна проверка на реальной машине.
 
 [Совместная проверка CDP+ и TEBS E](../mini-diagnostic/docs/cdp-field-r6.md) — TrailerLinkReview, MiniDriverSearch и MiniFamilyHistory. В поиске J1939 результаты с неизвестной скоростью отделены от прямого опроса 250 кбит/с в CdpJ1939Eobd, J1939DtcSnapshotLog и BluetoothReadingReview. Проверки TrailerFieldR6Test, CdpJ1939EobdTest и ScaniaPgrSevenTest.
+
+### Mini · общая устойчивость Bluetooth (R4, #447)
+
+Поверх CDP R6 восстановлены правила R3: завершённая операция без записи и отмена/сворачивание до первой записи могут вернуть чистый удерживаемый SPP. Watchdog также возвращает только ещё нетронутый turn, атомарно лишая старого worker доступа. При этом состояние, ожидающее синхронизации после J1939, не превращается в обычный idle через no-TX путь. Полное подтверждение после передачи, существующий изолированный J1939 путь, ограничения транспорта и политика повторов сохранены. Ошибка завершения журнала запрещает сохранение даже после возврата turn. UI не утверждает, что ЭБУ ответил, если чтение не началось. Девять добавленных тестов MiniSppInboxTest относительно CDP R6 (семь R3, два взаимодействия с карантином), физическая приёмка отдельно.
