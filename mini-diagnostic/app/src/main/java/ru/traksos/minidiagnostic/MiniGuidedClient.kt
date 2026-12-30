@@ -376,7 +376,7 @@ internal fun MiniGuidedBranchDialog(branch:MiniReadBranch,enabled:Boolean,close:
 @Composable
 internal fun MiniGuidedReviewDialog(vehicle:MiniSelectedRead,branch:MiniReadBranch,enabled:Boolean,
     readAllowed:Boolean,linkReady:Boolean,message:String,close:()->Unit,read:()->Unit,more:()->Unit,blocks:()->Unit,obd:((MiniSelectedRead?)->Unit)?=null,
-    volvo:@Composable ()->Unit={}){
+    manualOem:@Composable ()->Unit={}){
     // One-use confirmation keyed to exact vehicle, mode and current admission.
     // The existing resolver rechecks its own guards again in the callback.
     var confirm by remember(vehicle,branch,enabled,readAllowed,linkReady){mutableStateOf(false)}
@@ -412,7 +412,7 @@ internal fun MiniGuidedReviewDialog(vehicle:MiniSelectedRead,branch:MiniReadBran
                 }
                 Spacer(Modifier.height(layout.gap.dp))
                 val volvoChoice=branch==MiniReadBranch.OEM && MiniVolvoRead.offered(vehicle.make,vehicle.model,vehicle.year)
-                if(volvoChoice)volvo()
+                if(volvoChoice || (branch==MiniReadBranch.OEM && ActrosGmRead.offered(vehicle)))manualOem()
                 if(!volvoChoice || readAllowed)Button(onClick={if(branch==MiniReadBranch.OEM && MiniConnectionCatalog.fieldOnly(vehicle) && linkReady)read() else confirm=true},enabled=readEnabled,shape=buttonShape,
                     colors=ButtonDefaults.buttonColors(containerColor=Color.Transparent,contentColor=scheme.onPrimary,
                         disabledContainerColor=Color.Transparent,disabledContentColor=scheme.onSurface.copy(alpha=.48f)),
@@ -618,13 +618,13 @@ internal fun MiniGuidedClientFlow(page:MiniGuidedPage,branch:MiniReadBranch,vehi
     onAddress:(AddressedFaultProfile)->Unit,onScania:(String)->Unit,connectTrailer:(MiniGuidedTrailerAction)->Unit,
     readTrailer:(MiniGuidedTrailerAction)->Unit,cancel:()->Unit,trailerReview:MiniGuidedTrailerAction?,clearTrailerReview:()->Unit,
     resultBlocks:MiniBlockSnapshot?,obd:((MiniSelectedRead?)->Unit)?=null,command:((MiniDriverPlan)->Unit)?=null,
-    volvo:@Composable ()->Unit={},parameters:@Composable ()->Unit){
+    manualOem:@Composable ()->Unit={},parameters:@Composable ()->Unit){
     when(page){
         MiniGuidedPage.MODE->MiniGuidedModesDialog(enabled,close,mode,obd?.let{open->{open(null)}},command)
         MiniGuidedPage.CHOICE->MiniGuidedBranchDialog(branch,enabled,back,truck,trailer,generic)
         MiniGuidedPage.CATALOG->MiniReadCatalog(branch,back,guided=true,initial=vehicle.takeIf{resume},select=select)
         MiniGuidedPage.REVIEW->if(vehicle!=null)MiniGuidedReviewDialog(vehicle,branch,enabled,
-            miniGuidedReadAllowed(branch,vehicle),linkReady,readMessage,back,read,more,blocks,obd,volvo)
+            miniGuidedReadAllowed(branch,vehicle),linkReady,readMessage,back,read,more,blocks,obd,manualOem)
             else MiniGuidedModesDialog(enabled,close,mode,obd?.let{open->{open(null)}},command)
         MiniGuidedPage.MORE->MiniGuidedMoreDialog(branch,enabled,hasResult,back,blocks,details,result)
         MiniGuidedPage.BLOCKS->if(vehicle!=null&&branch==MiniReadBranch.OEM)

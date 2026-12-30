@@ -457,6 +457,21 @@ internal object AddressedFaultRead {
 
 // Preserve distinct user choices, including the identity-only short BS opening.
 internal sealed class Mp3Operation {
+    data class Composition(val truck:MiniSelectedRead,val inventoryOnly:Boolean,
+                           val one:ActrosGmRead.Target?=null):Mp3Operation(){
+        init {
+            require(ActrosGmRead.offered(truck) && !(inventoryOnly && one!=null))
+        }
+        val title get()=when {
+            inventoryOnly -> "Только состав машины"
+            one!=null -> "Ошибки · "+one.title
+            else -> "Ошибки доступных блоков · до 7"
+        }
+        val label get()=truck.label+" · GM · "+title
+        fun events()=listOf(ActrosGmRead.confirmed,"GM_YEAR_"+truck.year,
+            if(inventoryOnly)"GM_INVENTORY_ONLY" else "GM_LISTS_"+(one?.name ?: "MATCHED"))
+        fun matches(events:List<String>,selection:String)=events==events() && selection==label
+    }
     data class Snapshot(val block:Mp3Snapshot,val onlyIdentity:Boolean):Mp3Operation()
     data class Faults(val profile:AddressedFaultProfile,val precheck:Boolean=false,val checkOnly:Boolean=false,val verifyRefusalIdle:Boolean=false):Mp3Operation(){
         init { require(!checkOnly || precheck); require(!verifyRefusalIdle || !checkOnly) }

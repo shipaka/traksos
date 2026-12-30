@@ -120,6 +120,8 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         require(tk4Plan==null || (!wabco && MiniIsuzuTk4.valid(tk4Plan,selectionEvents,vehicleSelection)))
         require((volvo!=null)==("VOLVO_CABLE_POWER_CONFIRMED" in selectionEvents))
         require(volvo==null || (!wabco && volvo.matches(selectionEvents,vehicleSelection)))
+        require((mp3 is Mp3Operation.Composition)==(ActrosGmRead.confirmed in selectionEvents))
+        if(mp3 is Mp3Operation.Composition)require(!wabco && mp3.matches(selectionEvents,vehicleSelection))
         val fieldRead="FIELD_CABLE_POWER_CONFIRMED" in selectionEvents
         require((btBench!=null)==(fieldRead || "BT_BENCH_ISOLATED_CONFIRMED" in selectionEvents))
         require(btBench==null || CdpFieldRead.valid(btBench,selectionEvents))
@@ -129,7 +131,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         require(!j1939Pilot || pilotRoutes.isNotEmpty())
         require(!(includeStored || includeParameters) || j1939Pilot)
         require(seriesRead == null || (includeParameters && pilotRoutes.size == 1))
-        require(heldId==null || fieldRead || tk4 || volvo!=null || obd!=null || j1939Pilot)
+        require(heldId==null || mp3 is Mp3Operation.Composition || fieldRead || tk4 || volvo!=null || obd!=null || j1939Pilot)
         val previous = stop("REPLACED")
         if(!previous.safeToContinue) {
             unsent("PREVIOUS_SESSION_UNSAFE")
@@ -177,6 +179,10 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         // Persist the selected context before opening RFCOMM or sending commands.
         try {
             when(mp3) {
+                is Mp3Operation.Composition -> {
+                    session.event("SELECTED_MP3_GM_INVENTORY")
+                    session.networkSelection(vehicleSelection)
+                }
                 is Mp3Operation.Faults -> session.event("SELECTED_MP3_FAULTS_"+mp3.profile.name)
                 is Mp3Operation.Snapshot -> session.event("SELECTED_MP3_SNAPSHOT_"+mp3.block.name)
                 null -> Unit
@@ -310,7 +316,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                     if (token == epoch) {
                         if(socket.isConnected) onOpened()
                         handler.removeCallbacks(timeout)
-                        handler.postDelayed(timeout, if(volvo!=null) 180000L else if(scania) 480000L else if(tk4) 120000L else if(obd!=null) 120000L else if(trailerRead || btBench!=null) 150000L else if(mp3 is Mp3Operation.Faults && mp3.profile==AddressedFaultProfile.GM) 92000L else if(mp3 is Mp3Operation.Faults && mp3.precheck) 72000L else if(mp3 is Mp3Operation.Faults && mp3.verifyRefusalIdle) 47000L else if(mp3!=null) 40000L else if (j1939Pilot) (if(extra==ExtraSnapshot.EXTENDED) 780000L else if(includeParameters) 360000L else if(includeStored) 210000L else 150000L) else if (j1939Bench) 60000L else if (metadata || identityOnly) 12000L else 5000L)
+                        handler.postDelayed(timeout, if(mp3 is Mp3Operation.Composition) 300000L else if(volvo!=null) 180000L else if(scania) 480000L else if(tk4) 120000L else if(obd!=null) 120000L else if(trailerRead || btBench!=null) 150000L else if(mp3 is Mp3Operation.Faults && mp3.profile==AddressedFaultProfile.GM) 92000L else if(mp3 is Mp3Operation.Faults && mp3.precheck) 72000L else if(mp3 is Mp3Operation.Faults && mp3.verifyRefusalIdle) 47000L else if(mp3!=null) 40000L else if (j1939Pilot) (if(extra==ExtraSnapshot.EXTENDED) 780000L else if(includeParameters) 360000L else if(includeStored) 210000L else 150000L) else if (j1939Bench) 60000L else if (metadata || identityOnly) 12000L else 5000L)
                     }
                 }
                 session.event("SPP_CONNECTED")
@@ -402,7 +408,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         val input = turn ?: socket.inputStream
         val output = socket.outputStream
         session.event(if(volvo!=null)"VOLVO_FIELD_READ" else if(tk4Plan!=null) "ISUZU_TK4_READ" else if(obd!=null) "OBD614_READ" else if(fieldRead) "FIELD_CONNECTION_CHECK" else if(btBench!=null) "BT_BENCH_CONNECTION_CHECK" else if(wabco) "WABCO_TEBS_CONNECT" else if(trailerRead) "KNORR_TEBS_READ" else if(scania) "SCANIA_S6_READ" else if(mp3 is Mp3Operation.Faults) "MP3_FAULTS_"+mp3.profile.name
-            else if(mp3 is Mp3Operation.Snapshot) "MP3_SNAPSHOT_"+mp3.block.name else if(pilot) "J1939_DM1_ROUTE_SCAN_USER_CONFIRMED" else "J1939_ISOLATED_BENCH")
+            else if(mp3 is Mp3Operation.Composition) "MP3_GM_ROSTER" else if(mp3 is Mp3Operation.Snapshot) "MP3_SNAPSHOT_"+mp3.block.name else if(pilot) "J1939_DM1_ROUTE_SCAN_USER_CONFIRMED" else "J1939_ISOLATED_BENCH")
         if(mp3 is Mp3Operation.Faults && mp3.precheck)session.event("MP3_PRECHECK")
         if(mp3 is Mp3Operation.Faults && mp3.checkOnly)session.event("MP3_CHECK_ONLY")
         var omitVehicleIdentifier=false
@@ -578,6 +584,8 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             var codes:List<String>?=null
             var mp3Identity:String?=null
             val (ok,detail)=when(mp3){
+                is Mp3Operation.Composition -> return ActrosGmRead.run(mp3,port,{SystemClock.elapsedRealtime()},
+                    {Thread.sleep(it)},current,session::event,report,onOemRow){turn?.actrosReleased()}
                 is Mp3Operation.Snapshot -> {
                     if(mp3.onlyIdentity)session.event("MP3_IDENTITY_ONLY")
                     mp3.block.read(port,{SystemClock.elapsedRealtime()},{Thread.sleep(it)},current,report,identifyOnly=mp3.onlyIdentity)
@@ -928,6 +936,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var liveVehicleAlias by remember { mutableStateOf("") }
     var liveSessionId by remember { mutableLongStateOf(0L) }
     val volvoResults=remember{MiniVolvoResults()}
+    val gmState=remember{ActrosGmState()}
     var lastMode by remember { mutableStateOf("link") }
     var lastExtra by remember { mutableStateOf<ExtraSnapshot?>(null) }
     var lastReport by remember { mutableStateOf("") }
@@ -1314,7 +1323,9 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             (if(!close.safeToContinue)"\n"+close.note() else "")
         status = cancelledReport
         if(lastMode=="volvo")volvoResults.finish(cancelledReport)
-        finishRecord(if(lastMode=="driver")driver.rows else emptyList(),null,false)
+        val gmCancelled=gmState.running
+        if(gmCancelled)gmState.finish(cancelledReport)
+        finishRecord(if(lastMode=="driver")driver.rows else if(gmCancelled)gmState.rows else emptyList(),null,false)
         if(lastMode=="driver"){driver.stop(cancelledReport);lastReport=cancelledReport;return}
         if(!lastGenericRead && lastMode=="j1939pilot")
             scan.selectedView=scan.selectedView?.merge(emptyList(),transportIssue=true)
@@ -1446,6 +1457,13 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 miniSelectedAttemptBranch(mode,readBranch))
             return
         }
+        if(mp is Mp3Operation.Composition){
+            if(mode!="mp3snapshot" || batch!=null || scan.running || parameterRecording || !foreground ||
+                adapterKind!=MiniAdapterKind.AUTOCOM || readBranch!=MiniReadBranch.OEM ||
+                truck!=selection || selection!=mp.truck || !mp.matches(selectionEvents,mp.label) ||
+                genericRead || extra!=null || selectedAddress==null)return
+            gmState.begin(mp,vehicleAlias,selectedAddress)
+        }
         require((mode=="volvo")==(volvo!=null))
         if(volvo!=null){
             if(!foreground || adapterKind!=MiniAdapterKind.AUTOCOM || scan.running || parameterRecording ||
@@ -1484,6 +1502,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         if(selection!=null)lastGenericRead=false
         lastSelectedReport=""
         lastReadScope=when {
+            mp is Mp3Operation.Composition -> mp.title
             volvo!=null -> volvo.title
             scaniaTarget!=null -> "Scania · ЭБУ "+scaniaTarget
             mode=="scaniaS6" -> "Scania · ${ScaniaS6.routeCount()} адресов"
@@ -1495,6 +1514,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         if(btBench!=null){btBenchLastProfile=btBench;btBenchReport="";if("FIELD_CABLE_POWER_CONFIRMED" !in selectionEvents)fieldKey=""}
         fun blocked(message:String) {
             status=message
+            if(mp is Mp3Operation.Composition)gmState.finish(message+" Запросы не отправлены.")
             if(volvo!=null)volvoResults.finish(message+" Запросы не отправлены.")
             if(obd!=null)obdScreen.report=message+" Запросы не отправлены."
             if(btBench!=null)btBenchReport=btBench.title+"\n"+message+" Запросы не отправлены."
@@ -1518,7 +1538,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         val ownerPhase=MiniSppSessionOwner.state.value.phase
         if(ownerPhase==MiniSppPhase.CONNECTING){blocked("Дождитесь переподключения Bluetooth или отмените его.");return}
         val device = selected ?: run { blocked("Выберите сопряжённый Autocom."); return }
-        val acceptsHeld=mode=="j1939pilot" || mode=="obdCan" || mode=="volvo" ||
+        val acceptsHeld=mp is Mp3Operation.Composition || mode=="j1939pilot" || mode=="obdCan" || mode=="volvo" ||
             (mode=="btBench" && "FIELD_CABLE_POWER_CONFIRMED" in selectionEvents)
         val connected=sppOpened || ownerPhase==MiniSppPhase.CONNECTED
         val heldId=if(acceptsHeld && connected)MiniSppSessionOwner.held(device) else null
@@ -1573,7 +1593,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             MiniSppSessionOwner.connect(context,device)
             return
         }
-        val readLabel = if(volvo!=null)volvo.label+"\n" else if(obd!=null)(obdScreen.source?.label ?: obd.title)+" · OBD CAN\n" else if(CdpFieldRead.pairEvent in selectionEvents)"Volvo FH4 2019 · двигатель и EBS\n" else if(btBench==CdpBtBenchProfile.SCANIA_S_ENGINE_18 && "FIELD_CABLE_POWER_CONFIRMED" in selectionEvents)"Scania S 2018 · EMS DC16\n" else if(btBench!=null)btBench.title+"\n" else if(mode in setOf("knorrTebs","wabcoTebs"))trailerLabel(mode)+"\n" else if(mode=="j1939pilot") {
+        val readLabel = if(mp is Mp3Operation.Composition)mp.label+"\n" else if(volvo!=null)volvo.label+"\n" else if(obd!=null)(obdScreen.source?.label ?: obd.title)+" · OBD CAN\n" else if(CdpFieldRead.pairEvent in selectionEvents)"Volvo FH4 2019 · двигатель и EBS\n" else if(btBench==CdpBtBenchProfile.SCANIA_S_ENGINE_18 && "FIELD_CABLE_POWER_CONFIRMED" in selectionEvents)"Scania S 2018 · EMS DC16\n" else if(btBench!=null)btBench.title+"\n" else if(mode in setOf("knorrTebs","wabcoTebs"))trailerLabel(mode)+"\n" else if(mode=="j1939pilot") {
             (if(genericRead)MiniGenericJ1939.journalLabel else selection?.label ?: readChoice.label)+" · "+(extra?.name ?: seriesRead?.name ?: if(includeParameters) "BASE" else "DM1")+
                 (if(includeStored) " + DM2" else "")+"\n"
         } else selection?.let { it.label+"\n" }.orEmpty()
@@ -1618,7 +1638,10 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 }
             },
             onOemRow={row,note->
-                if(busy && benchState.epoch==token && scan.running){
+                if(busy && benchState.epoch==token && mp is Mp3Operation.Composition){
+                    gmState.observe(row)
+                    status=readLabel+note
+                }else if(busy && benchState.epoch==token && scan.running){
                     if(mode=="scaniaS6"){
                         scan.updateScania(row,note)
                         status=readLabel+note
@@ -1648,7 +1671,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }) { reply ->
             val next = benchState.complete(token, MiniAdapterKind.AUTOCOM, reply)
             if (next != benchState) {
-                finishRecord(reply.blocks,reply)
+                if(mp is Mp3Operation.Composition)gmState.finish(reply.message,reply.blocks)
+                finishRecord(if(mp is Mp3Operation.Composition)gmState.rows else reply.blocks,reply)
                 if(volvo!=null)volvoResults.finish(reply.message)
                 ownerAction("FINISH_"+reply.outcome.name)
                 if(!genericRead && !scan.running && mode=="j1939pilot" && selection!=null){
@@ -3043,7 +3067,18 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             if(guidedPendingRead==ticket)cancelGuidedRead("Время подключения истекло. Повторите чтение.")
         }
         // Keep the guided flow outside the already large root Compose method.
-        val volvoContent:@Composable ()->Unit={
+        val manualOemContent:@Composable ()->Unit={
+            if(truck!=null && manualAccess && readBranch==MiniReadBranch.OEM && ActrosGmRead.offered(truck)){
+                val free=foreground && !busy && !scan.running && !journalExporting && !parameterRecording &&
+                    !lastVehicleSaving && !journalClearConfirm && request==null && guidedPendingRead==null
+                ActrosGmPanel(truck,vehicleAlias,selectedAddress,free,scanReady,gmState,status,
+                    connect={if(free){guidedReturnFromAdapter=!advanced;step=MiniMobileStep.ADAPTER}},
+                    cancel={if(busy && gmState.running)cancelProbe()},
+                    read={job->
+                        if(free && scanReady && selectedAddress!=null && manualAllowed() && job.truck==truck)
+                            runProbe("mp3snapshot",mp=job,selection=truck,selectionEvents=job.events())
+                    })
+            }
             if(truck!=null && truck.make=="Volvo" && manualAccess && readBranch==MiniReadBranch.OEM){
                 val free=foreground && !busy && !scan.running && !journalExporting && !parameterRecording &&
                     !lastVehicleSaving && !journalClearConfirm && request==null && guidedPendingRead==null
@@ -3162,7 +3197,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                             driver.garage=null;driver.manualPlan=true;driver.tap(MiniTap.COMMAND);driver.select(plan)
                         }
                     },
-                    volvo=volvoContent,
+                    manualOem=manualOemContent,
                     resultBlocks=scan.resultBlocks(exactResult || (guidedPage==MiniGuidedPage.BLOCKS &&
                         scan.sameOemBlock(truck,lastSelectedRead,vehicleAlias,lastReadAlias,readBranch,lastReadBranch,lastGenericRead)),
                         lastSelectedLiveSession,liveSessionId)){
@@ -3504,7 +3539,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             Button(onClick={readOrSpecify(fromCard=true)},enabled=generalAllowed&&request==null&&truck!=null&&!busy&&!lastVehicleSaving&&!journalExporting,
                 modifier=Modifier.fillMaxWidth().heightIn(min=54.dp)){Text(if(advanced)"Инструменты диагностики" else "Читать машину")}
             MiniVehicleCivilReference(makerName,family)
-            if(advanced || guidedPage==MiniGuidedPage.DETAILS)volvoContent()
+            if(advanced || guidedPage==MiniGuidedPage.DETAILS)manualOemContent()
             if(truck!=null && !advanced && readBranch==MiniReadBranch.OEM){
                 MiniConnectionCatalog.selected(truck).forEach { route->
                     val note=MiniChannelEvidence.note(route.profile)
