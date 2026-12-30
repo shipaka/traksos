@@ -1793,7 +1793,7 @@ function BookingPagePanel({ id }: { id: string }) {
   const at = d.status === 'clarify' ? 0 : ['diagnostics', 'waiting_part', 'agreeing'].includes(d.status) ? 3 : d.status === 'invoiced' || d.status === 'disputed' ? 4 : steps.indexOf(d.status);
   return (
     <main>
-      <Back to="orders" label="Заявки" />
+      <Back to={!b.error&&!b.loading&&!isOpenBooking(d)?"orders/history":"orders"} label="Заявки" />
       <div>
         <h1>Ремонт на рембазе</h1>
         <div className="sub">«{d.center.name}» · {d.center.address}</div>
