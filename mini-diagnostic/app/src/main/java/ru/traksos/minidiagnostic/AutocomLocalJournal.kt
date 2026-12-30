@@ -12,9 +12,9 @@ import java.util.UUID
 // Files are never silently rotated; export and explicit deletion free capacity.
 internal class AutocomLocalJournal(private val directory:File) {
     companion object {
-        const val MAX_SESSIONS=1000
-        const val MAX_TOTAL_BYTES=64L*1024*1024
-        const val MAX_EXPORT_BYTES=66*1024*1024
+        const val MAX_SESSIONS=4000
+        const val MAX_TOTAL_BYTES=128L*1024*1024
+        const val MAX_EXPORT_BYTES=132*1024*1024
         const val MAX_BYTES=256*1024
         internal const val INCOMPLETE_EXPORT_ROW="INCOMPLETE_LOCAL_ROW"
         private val NAME=Regex("[0-9a-f-]{36}\\.log")
@@ -190,6 +190,7 @@ internal class AutocomLocalJournal(private val directory:File) {
     }
     internal class Session(private val file:File,private val monotonic:()->Long) {
         val fileName:String get()=file.name
+        internal var trace:MiniTrace?=null
         private val start=monotonic()
         private var closed=false
         private var size=0
@@ -231,6 +232,7 @@ internal class AutocomLocalJournal(private val directory:File) {
             require(direction in setOf("TX_ATTEMPT","RX") && bytes.size in 1..4096)
             val hex=bytes.joinToString(" "){(it.toInt() and 255).toString(16).padStart(2,'0').uppercase()}
             append("${(monotonic()-start).coerceAtLeast(0)} $direction $hex")
+            trace?.wire(direction=="TX_ATTEMPT",bytes)
         }
         private var selection=""
         // Catalog values only. Never persist the local alias, adapter name or phone address.

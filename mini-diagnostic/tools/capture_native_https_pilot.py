@@ -715,6 +715,7 @@ def reader(make="Mercedes-Benz", family="Actros 4"):
 TREE_ENTRY="Структура ТехБазы · онлайн"
 DTC_ENTRY="Поиск по SPN/FMI или коду · онлайн"
 DTC_SCREEN="Поиск кодов ТехБазы"
+DTC_SUBMIT="Найти в ТехБазе"
 DENIED="Проверьте доступ мастера и действующую подписку."
 
 def catalog_editor(tree, tag):
@@ -727,43 +728,174 @@ def catalog_editor(tree, tag):
         return None
     left,top,right,bottom=bounds(ports[0])
     nodes=[n for n in ports[0].iter("node") if n.get("package")==PACKAGE and
-           n.get("resource-id")==tag and n.get("class")=="android.widget.EditText" and
-           n.get("enabled")=="true" and bounds(n)]
+           n.get("resource-id")==tag]
     if len(nodes)!=1:
         return None
-    n=nodes[0];x1,y1,x2,y2=bounds(n)
+    n=nodes[0]
+    if (n.get("class")!="android.widget.EditText" or n.get("enabled")!="true"
+            or n.get("password")=="true" or not bounds(n)):
+        return None
+    x1,y1,x2,y2=bounds(n)
     return n if left<=x1<x2<=right and top<=y1<y2<=bottom else None
 
-def catalog_digits(tag, raw):
+def catalog_port(tree):
+    ports=[bounds(n) for n in tree.iter("node") if n.get("package")==PACKAGE and
+           n.get("resource-id")=="traksos_mini_dtc_catalog" and bounds(n)]
+    return ports[0] if len(ports)==1 else None
+
+def catalog_observation(tree,tag,raw):
+    # Geometry and comparisons only: neither the XML nor any text from the device.
+    fields=[(bounds(n),n.get("focused")=="true",len(n.get("text","")),n.get("text")==raw)
+            for n in tree.iter("node") if n.get("package")==PACKAGE and n.get("resource-id")==tag]
+    return (catalog_port(tree),ime_is_visible(tree),fields)
+
+def catalog_keyboard(tree,before):
+    # This fixed portrait fixture uses imePadding. A resized tagged viewport
+    # is reliable even on Android images where dumpsys exits with status 255.
+    now=catalog_port(tree)
+    if before and now and now[:3]==before[:3] and 4*(before[3]-now[3])>=before[3]-before[1]:
+        return True
+    if ime_is_visible(tree):
+        return True
+    try:
+        dump=adb("shell","dumpsys","input_method",timeout=8).decode(errors="replace")
+    except subprocess.SubprocessError:
+        return False
+    return ime_is_visible(tree,dump)
+
+def catalog_focus(tag,full_port=None):
+    # Supporting text under SPN and the closing IME both move FMI. Reacquire
+    # the exact editor, never reuse the previous layout's tap coordinates.
+    tree,_=wait_for(DTC_SCREEN)
+    initial=catalog_port(tree)
+    last=None
+    taps=0
+    dismissed=False
+    states=[]
+    for _ in range(10):
+        node=catalog_editor(tree,tag)
+        box=bounds(node) if node is not None else None
+        states.append((box,node is not None and node.get("focused")=="true"))
+        if node is None and (taps or full_port) and not dismissed:
+            # A resized dialog can clip the focused editor. Hide only a proven
+            # open IME, then demand the same fully visible, focused field again.
+            editing=[n for n in tree.iter("node") if n.get("package")==PACKAGE and
+                     n.get("focused")=="true" and n.get("class")=="android.widget.EditText"]
+            if len(editing)==1 and editing[0].get("resource-id")==tag and catalog_keyboard(tree,full_port or initial):
+                back()
+                dismissed=True
+        if node is not None:
+            if re.fullmatch(r"[0-9]+",node.get("text","")):
+                raise RuntimeError("Expected an empty catalog test field")
+            if node.get("focused")=="true":
+                return initial
+            if box==last and taps<3 and not ime_is_visible(tree):
+                left,top,right,bottom=box
+                # The bottom portion of an outlined field can be supporting text.
+                y=top+(bottom-top)*2//5
+                adb("shell","input","tap",str((left+right)//2),str(y))
+                taps+=1
+                box=None
+        last=box
+        time.sleep(.35)
+        tree,_=hierarchy()
+    raise RuntimeError(f"No focus on the exact native catalog editor: {tag}, boxes/focus={states}")
+
+def catalog_restore(tree,tag,raw,before=None):
+    # One Back only for an open keyboard. Do not exit the dialog if Android
+    # kept its hardware keyboard active and no IME window is showing.
+    if catalog_keyboard(tree,before):
+        back()
+    states=[]
+    for _ in range(6):
+        tree,_=wait_for(DTC_SCREEN)
+        node=catalog_editor(tree,tag)
+        port=catalog_port(tree)
+        # InputMethodManager can retain mInputShown for a focused editor.
+        # The actual Compose viewport must have returned to its pre-edit size.
+        restored=port and (not before or (port[:3]==before[:3] and port[3]>=before[3]-8))
+        exact=node is not None and node.get("text")==raw
+        states.append(catalog_observation(tree,tag,raw))
+        if exact and restored and not ime_is_visible(tree):
+            return
+        time.sleep(.35)
+    raise RuntimeError(f"Catalog field did not survive keyboard dismissal: {tag} {before} {states}")
+
+def catalog_digits(tag, raw, *, advance=False, full_port=None):
+    if tag not in ("traksos_mini_dtc_query","traksos_mini_dtc_fmi"):
+        raise RuntimeError("Unknown native catalog field")
     fixture_overflow=tag=="traksos_mini_dtc_query" and raw=="5242860"
     fixture_scroll=tag=="traksos_mini_dtc_query" and raw=="QA-SCROLL-R1"
     if not re.fullmatch(r"[0-9]{1,6}",raw) and not fixture_overflow and not fixture_scroll:
         raise RuntimeError("Only fixture digits belong in this diagnostic input")
-    tree,_=wait_for(DTC_SCREEN)
-    node=catalog_editor(tree,tag)
-    if node is None:
-        raise RuntimeError("Native catalog editor unavailable: "+tag)
-    adb("shell","input","tap",*map(str,point(node)))
-    for _ in range(8):
+    if advance and tag!="traksos_mini_dtc_query":
+        raise RuntimeError("Only SPN can advance to FMI")
+    before=catalog_focus(tag,full_port)
+    adb("shell","input","text",raw)
+    for attempt in range(8):
         tree,_=hierarchy()
         node=catalog_editor(tree,tag)
-        if node is not None and node.get("focused")=="true":
-            if re.fullmatch(r"[0-9]+",node.get("text","")):
-                raise RuntimeError("Expected an empty catalog test field")
-            adb("shell","input","text",raw)
-            break
-        time.sleep(.35)
-    else:
-        raise RuntimeError("No focus on the exact native catalog editor: "+tag)
-    for _ in range(8):
-        tree,_=hierarchy()
-        node=catalog_editor(tree,tag)
+        if attempt in (0,3,7):
+            print("DTC fixture",tag,attempt,catalog_observation(tree,tag,raw),flush=True)
         if node is not None and node.get("text")==raw:
-            back()
-            wait_for(DTC_SCREEN)
+            if advance:
+                # Stay in the same form. Never type the next value here:
+                # catalog_focus has to prove focus on the FMI tag independently.
+                if node.get("focused")!="true" or not before:
+                    raise RuntimeError("SPN no longer focused before Tab")
+                adb("shell","input","keyevent","KEYCODE_TAB")
+                return before
+            catalog_restore(tree,tag,raw,full_port or before)
+            return
+        # Validation text can push the editor below the keyboard. Do not send
+        # any additional digits. Restore the viewport and require the complete
+        # original value in the unique visible editor and the exact pair.
+        if not advance and attempt==3 and catalog_port(tree):
+            catalog_restore(tree,tag,raw,full_port or before)
             return
         time.sleep(.35)
     raise RuntimeError("Expected exact diagnostic digits were not visible")
+
+def catalog_pair(spn,fmi):
+    port=catalog_digits("traksos_mini_dtc_query",spn,advance=True)
+    catalog_digits("traksos_mini_dtc_fmi",fmi,full_port=port)
+    check_catalog_pair(spn,fmi)
+
+def check_catalog_pair(spn,fmi):
+    tree,_=wait_for(DTC_SCREEN)
+    for tag,raw in (("traksos_mini_dtc_query",spn),("traksos_mini_dtc_fmi",fmi)):
+        n=catalog_editor(tree,tag)
+        if n is None or n.get("text")!=raw:
+            raise RuntimeError("Catalog pair lost an exact value: "+tag)
+
+def reveal_catalog(label,*,up=False):
+    # A search resets the scroll position. Local explanations can fill the
+    # first screen, ahead of the actual server response. Scroll the tagged
+    # catalogue only, and never repeat the request to reveal a result.
+    for attempt in range(18):
+        tree,_=wait_for(DTC_SCREEN)
+        port=catalog_port(tree)
+        if not port:
+            raise RuntimeError("Missing or ambiguous diagnostic viewport")
+        x1,y1,x2,y2=port
+        rows=[n for n in tree.iter("node") if n.get("package")==PACKAGE and n.get("text")==label and bounds(n)]
+        if len(rows)>1:
+            raise RuntimeError("Ambiguous diagnostic label: "+label)
+        if rows:
+            left,top,right,bottom=bounds(rows[0])
+            if x1<=left<right<=x2 and y1+3<top<bottom<y2-3:
+                return point(rows[0])
+        if attempt:
+            x=x1+max(8,(x2-x1)//40)
+            delta=(y2-y1)//(10 if rows else 5)
+            mid=(y1+y2)//2
+            start,end=(mid-delta,mid+delta) if up else (mid+delta,mid-delta)
+            adb("shell","input","swipe",str(x),str(start),str(x),str(end),"520")
+        time.sleep(.35)
+    raise RuntimeError("Missing exact diagnostic label in catalogue: "+label)
+
+def tap_catalog(label,*,up=False):
+    adb("shell","input","tap",*map(str,reveal_catalog(label,up=up)))
 
 def open_catalog_tree():
     for label in ("Справочники",TREE_ENTRY):
@@ -795,8 +927,7 @@ def catalog_master(evidence, door_title):
         wait_for("ТехБаза · "+title if title!="Справочники" else title)
     back()
     open_catalog_dtc()
-    catalog_digits("traksos_mini_dtc_query","5242860")
-    catalog_digits("traksos_mini_dtc_fmi","170")
+    catalog_pair("5242860","170")
     save(evidence,"catalog-dtc-overflow",DTC_SCREEN,"SPN: от 0 до 524287, до 6 цифр.","FMI: от 0 до 31, до 2 цифр.",
          forbidden=("524286:17 · J1939 · TESTPAIR",))
     tree,_=hierarchy()
@@ -805,27 +936,30 @@ def catalog_master(evidence, door_title):
         raise RuntimeError("The exact diagnostic search button must be disabled after overflow")
     tap("Точный код")
     tap("SPN/FMI")
-    catalog_digits("traksos_mini_dtc_query","524286")
-    catalog_digits("traksos_mini_dtc_fmi","17")
-    tap("Найти")
+    catalog_pair("524286","17")
+    tap_catalog(DTC_SUBMIT)
+    reveal_catalog("524286:17 · J1939 · TESTPAIR")
     save(evidence,"catalog-dtc-exact-pair",DTC_SCREEN,"524286:17 · J1939 · TESTPAIR",
          forbidden=("524286:17 · OEM · TESTOEM","Иллюстрация из ТехБазы"))
-    tap("SPN/FMI")
+    tap_catalog("SPN/FMI",up=True)
+    check_catalog_pair("524286","17")
+    reveal_catalog("524286:17 · J1939 · TESTPAIR")
     save(evidence,"catalog-dtc-reselected",DTC_SCREEN,"524286","17","524286:17 · J1939 · TESTPAIR")
-    tap("Точный код")
+    tap_catalog("Точный код",up=True)
     catalog_digits("traksos_mini_dtc_query","QA-SCROLL-R1")
-    tap("Найти")
-    wait_for("Варианты: 14. Проверьте протокол и ЭБУ.")
+    tap_catalog(DTC_SUBMIT)
+    reveal_catalog("Варианты: 14. Проверьте протокол и ЭБУ.")
     scroll_anchor="Учебная ссылка на A16 r1"
-    tap(scroll_anchor)
+    tap_catalog(scroll_anchor)
     save(evidence,"catalog-dtc-scrolled-detail","Карточка ТехБазы","Версия r1","Иллюстрация из ТехБазы")
     back()
     # Do not scroll or repeat the request: the A16 link must already be in view.
-    save(evidence,"catalog-dtc-scrolled-return",DTC_SCREEN,scroll_anchor,forbidden=("Найти",))
+    save(evidence,"catalog-dtc-scrolled-return",DTC_SCREEN,scroll_anchor,forbidden=(DTC_SUBMIT,))
     try:
         adb("shell","cmd","connectivity","airplane-mode","enable")
         wait_default_network("offline")
-        save(evidence,"catalog-dtc-offline",DTC_SCREEN,"Нет сети. Краткие расшифровки доступны в офлайн-справочнике.",
+        reveal_catalog("Нет сети. Подробные карточки ТехБазы доступны при подключении.")
+        save(evidence,"catalog-dtc-offline",DTC_SCREEN,"Нет сети. Подробные карточки ТехБазы доступны при подключении.",
              forbidden=("524286:17 · J1939 · TESTPAIR",scroll_anchor,"Иллюстрация из ТехБазы"))
     finally:
         adb("shell","cmd","connectivity","airplane-mode","disable")

@@ -598,6 +598,117 @@ class NativePilotCatalogEditors(unittest.TestCase):
                     pilot.catalog_digits("traksos_mini_dtc_fmi",bad)
             adb.assert_not_called()
 
+    def test_fmi_reflow_requires_stable_box_and_focus_before_text(self):
+        tag="traksos_mini_dtc_fmi"
+        def frame(y,focused=False,text=""):
+            t=self.tree(part=f"[30,{y}][700,{y+100}]")
+            n=pilot.catalog_editor(t,tag)
+            n.set("focused","true" if focused else "false")
+            n.set("text",text)
+            return t,None
+        with patch.object(pilot,"wait_for",side_effect=[frame(150),frame(350,True,"17")]), \
+             patch.object(pilot,"hierarchy",side_effect=[frame(250),frame(250),frame(350),frame(350),frame(350,True),frame(350,True,"17")]), \
+             patch.object(pilot.time,"sleep"),patch.object(pilot,"adb",return_value=b"mInputShown=false") as adb:
+            pilot.catalog_digits(tag,"17")
+        self.assertEqual([c.args for c in adb.call_args_list if c.args[1]=="input"],[
+            ("shell","input","tap","365","290"),("shell","input","tap","365","390"),
+            ("shell","input","text","17")])
+
+    def test_wrong_focus_never_receives_digits(self):
+        t=self.tree()
+        with patch.object(pilot,"wait_for",return_value=(t,None)),patch.object(pilot,"hierarchy",return_value=(t,None)), \
+             patch.object(pilot.time,"sleep"),patch.object(pilot,"adb") as adb:
+            with self.assertRaisesRegex(RuntimeError,"No focus"):
+                pilot.catalog_digits("traksos_mini_dtc_fmi","17")
+            self.assertFalse(any("text" in c.args for c in adb.call_args_list))
+
+    def test_keyboard_dismissal_checks_same_exact_value(self):
+        tag="traksos_mini_dtc_fmi"
+        t=self.tree()
+        pilot.catalog_editor(t,tag).set("text","17")
+        with patch.object(pilot,"wait_for",return_value=(t,None)),patch.object(pilot.time,"sleep"), \
+             patch.object(pilot,"adb",side_effect=[b"mInputShown=true",b"mInputShown=false"]),patch.object(pilot,"back") as back:
+            pilot.catalog_restore(t,tag,"17")
+            back.assert_called_once()
+        with patch.object(pilot,"wait_for",return_value=(t,None)),patch.object(pilot.time,"sleep"), \
+             patch.object(pilot,"adb",return_value=b"mInputShown=false"),patch.object(pilot,"back") as back:
+            with self.assertRaisesRegex(RuntimeError,"survive"):
+                pilot.catalog_restore(t,tag,"1")
+            back.assert_not_called()
+
+    def test_tab_moves_only_after_verified_spn_and_never_types_fmi(self):
+        t=self.tree()
+        e=pilot.catalog_editor(t,"traksos_mini_dtc_fmi")
+        e.set("resource-id","traksos_mini_dtc_query")
+        e.set("focused","true")
+        e.set("text","5242860")
+        port=pilot.catalog_port(t)
+        with patch.object(pilot,"catalog_focus",return_value=port),patch.object(pilot,"hierarchy",return_value=(t,None)), \
+             patch.object(pilot,"adb") as adb:
+            self.assertEqual(pilot.catalog_digits("traksos_mini_dtc_query","5242860",advance=True),port)
+            self.assertEqual([x.args for x in adb.call_args_list],[("shell","input","text","5242860"),
+                                                                 ("shell","input","keyevent","KEYCODE_TAB")])
+            with self.assertRaisesRegex(RuntimeError,"Only SPN"):
+                pilot.catalog_digits("traksos_mini_dtc_fmi","170",advance=True)
+
+    def test_pair_requires_both_exact_fields_after_tab(self):
+        t=self.tree()
+        fmi=pilot.catalog_editor(t,"traksos_mini_dtc_fmi")
+        fmi.set("text","170")
+        q=ET.SubElement(t[1],"node",{**fmi.attrib,"resource-id":"traksos_mini_dtc_query","text":"5242860"})
+        with patch.object(pilot,"catalog_digits"),patch.object(pilot,"wait_for",return_value=(t,None)):
+            pilot.catalog_pair("5242860","170")
+            q.set("text","524286")
+            with self.assertRaisesRegex(RuntimeError,"lost an exact value"):
+                pilot.catalog_pair("5242860","170")
+
+    def test_clipped_fmi_restores_before_check_and_never_retypes(self):
+        tag="traksos_mini_dtc_fmi"
+        full=self.tree()
+        pilot.catalog_editor(full,tag).set("text","170")
+        low=self.tree(part="[30,1190][700,1520]")
+        low[1].set("bounds","[10,120][1000,1200]")
+        low[1][0].set("text","170")
+        port=pilot.catalog_port(full)
+        with patch.object(pilot,"catalog_focus",return_value=port),patch.object(pilot.time,"sleep"), \
+             patch.object(pilot,"hierarchy",return_value=(low,None)),patch.object(pilot,"wait_for",return_value=(full,None)), \
+             patch.object(pilot,"adb",return_value=b"mInputShown=true") as adb,patch.object(pilot,"back") as back:
+            pilot.catalog_digits(tag,"170",full_port=port)
+            back.assert_called_once()
+            self.assertEqual([x.args for x in adb.call_args_list if "text" in x.args],[("shell","input","text","170")])
+            self.assertNotIn("170",repr(pilot.catalog_observation(full,tag,"170")))
+
+    def test_android_35_ime_resize_and_unavailable_dumpsys(self):
+        tree=self.tree()
+        tree[1].set("bounds","[0,243][1080,1152]")
+        port=(0,243,1080,2160)
+        with patch.object(pilot,"adb",side_effect=pilot.subprocess.CalledProcessError(255,"dumpsys")) as adb:
+            self.assertTrue(pilot.catalog_keyboard(tree,port))
+            adb.assert_not_called()
+            tree[1].set("bounds","[0,243][1080,2160]")
+            self.assertFalse(pilot.catalog_keyboard(tree,port))
+            adb.assert_called_once()
+
+    def test_server_result_below_local_explanation_scrolls_without_resubmitting(self):
+        t=self.tree()
+        shown=self.tree()
+        label="524286:17 · J1939 · TESTPAIR"
+        ET.SubElement(shown[1],"node",{"package":pilot.PACKAGE,"text":label,"bounds":"[15,1750][925,1910]"})
+        with patch.object(pilot,"wait_for",side_effect=[(t,None),(t,None),(shown,None)]), \
+             patch.object(pilot.time,"sleep"),patch.object(pilot,"adb") as adb:
+            self.assertEqual(pilot.reveal_catalog(label),(470,1830))
+            adb.assert_called_once()
+            self.assertEqual(adb.call_args.args[:3],("shell","input","swipe"))
+            self.assertGreater(int(adb.call_args.args[4]),int(adb.call_args.args[6]))
+
+    def test_reveal_does_not_scroll_an_unrelated_dialog(self):
+        tree=self.tree()
+        tree[1].set("resource-id","unrelated")
+        with patch.object(pilot,"wait_for",return_value=(tree,None)),patch.object(pilot,"adb") as adb:
+            with self.assertRaisesRegex(RuntimeError,"viewport"):
+                pilot.reveal_catalog(pilot.DTC_SUBMIT)
+            adb.assert_not_called()
+
 class NativeFaultAction(unittest.TestCase):
     def tree(self,clickable="true",tag=pilot.READER_PORT_TAG,enabled="true",cls="android.widget.Button"):
         return ET.fromstring(f'<hierarchy><node package="{pilot.PACKAGE}" class="android.widget.ScrollView" resource-id="{tag}" bounds="[20,200][1000,2200]">'

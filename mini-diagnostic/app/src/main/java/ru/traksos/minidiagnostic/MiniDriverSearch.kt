@@ -6,6 +6,19 @@ import androidx.compose.runtime.*
 internal enum class MiniSearchPage { HOME, KIND, TRUCK, TRAILER, REVIEW, MANUAL }
 
 internal class MiniDriverSearch {
+    var garage by mutableStateOf<MiniGarageCard?>(null)
+    var direct=false
+    var manualPlan=false
+    var syncMessage by mutableStateOf("")
+    var trail:MiniTrace?=null
+    fun tap(action:MiniTap){trail?.add(action)}
+    fun home(){
+        if(running)return
+        direct=false;manualPlan=false;garage=null;trail=null;page=MiniSearchPage.HOME
+    }
+    fun catalog(){
+        direct=false;manualPlan=false;garage=null;notice="";picker=DriverPickerState();page=MiniSearchPage.KIND
+    }
     var picker=DriverPickerState()
     var page by mutableStateOf(MiniSearchPage.HOME)
     var selected by mutableStateOf<MiniDriverPlan?>(null)
@@ -22,6 +35,12 @@ internal class MiniDriverSearch {
     private var epoch=0L
     fun select(plan:MiniDriverPlan){
         if(running)return
+        if(garage?.let{!miniMatches(it,plan)}==true){
+            notice="Профиль не соответствует году или марке машины. Выберите другое исполнение."
+            return
+        }
+        tap(MiniTap.PROFILE)
+        syncMessage=""
         showResult=false
         selected=plan
         attempt=null
@@ -39,8 +58,7 @@ internal class MiniDriverSearch {
         reports=emptyList()
         rows=emptyList()
         showResult=false
-        picker=DriverPickerState()
-        page=MiniSearchPage.TRUCK
+        syncMessage="";trail=null;catalog()
     }
     fun stop(note:String){
         epoch++
@@ -78,6 +96,7 @@ internal class MiniDriverSearch {
                 return
             }
             val step=steps[index]
+            probe.record?.trace?.apply{add(MiniTap.STEP,index+1);this.step(step)}
             val stepTitle=plan.block?.title ?: step.title
             val prefix=(index+1).toString()+" из "+steps.size+" · "+stepTitle
             notice=prefix
@@ -112,6 +131,7 @@ internal class MiniDriverSearch {
                 if(token==epoch && running){
                     val reply=MiniFieldReadout.apply(plan,step,received)
                     merge(reply.blocks)
+                    probe.record?.trace?.add(if(reply.blocks.any{it.responded})MiniTap.REPLY else MiniTap.NO_REPLY,reply.blocks.size)
                     val overview=MiniFieldNetwork.from(plan)?.summary(rows,detailed=true)
                     reports=reports+(stepTitle to (overview?.let{it+"\n\n"}.orEmpty()+reply.message))
                     if(reply.blocks.any{it.responded})anyResponse=true

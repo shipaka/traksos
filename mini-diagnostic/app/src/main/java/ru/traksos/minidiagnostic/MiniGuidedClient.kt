@@ -314,7 +314,18 @@ internal fun MiniGuidedChoiceRow(title:String,enabled:Boolean=true,selected:Bool
 }
 
 @Composable
-internal fun MiniGuidedModesDialog(enabled:Boolean,close:()->Unit,choose:(MiniReadBranch)->Unit,obd:(()->Unit)?=null){
+internal fun MiniGuidedModesDialog(enabled:Boolean,close:()->Unit,choose:(MiniReadBranch)->Unit,obd:(()->Unit)?=null,command:((MiniDriverPlan)->Unit)?=null){
+    var tool by remember{mutableStateOf("")}
+    if(tool=="profiles"){MiniProfileBrowser(""){tool=""};return}
+    if(command!=null && tool.isNotEmpty()){
+        val index by produceState<Map<TruckCandidate,List<DriverFamily>>?>(null){
+            value=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default){miniDriverIndex}
+        }
+        ReadCommandPicker(null,index,{tool=""},trailer=tool=="trailer"){plan->
+            if(enabled && plan.current()){tool="";command(plan)}
+        }
+        return
+    }
     MiniFullscreenDialog("Ручной поиск",close,canClose=enabled){
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().guidedAmbient(MaterialTheme.colorScheme.primary)){
             val layout=miniGuidedHeroLayout(maxHeight.value,maxWidth.value,LocalDensity.current.fontScale)
@@ -329,6 +340,13 @@ internal fun MiniGuidedModesDialog(enabled:Boolean,close:()->Unit,choose:(MiniRe
                 if(obd!=null){
                     Spacer(Modifier.height(layout.gap.dp))
                     MiniGuidedChoiceRow("OBD · ISO 15765-4 · ошибки двигателя",enabled,onClick=obd)
+                }
+                if(command!=null){
+                    Spacer(Modifier.height(12.dp))
+                    MiniSettingsHeading("Инструменты мастера")
+                    MiniSettingsAction("Скорость, контакты и команды","CAN 250 / 500 кбит/с · поиск плана CDP+",enabled){tool="truck"}
+                    MiniSettingsAction("Команды прицепа","Knorr TEBS",enabled){tool="trailer"}
+                    MiniSettingsAction("Справочник блоков","Профили и разбор журнала",enabled){tool="profiles"}
                 }
             }
         }
@@ -595,14 +613,14 @@ internal fun MiniGuidedClientFlow(page:MiniGuidedPage,branch:MiniReadBranch,vehi
     generic:()->Unit,select:(MiniSelectedRead)->Unit,read:()->Unit,connect:()->Unit,more:()->Unit,blocks:()->Unit,details:()->Unit,result:()->Unit,
     onAddress:(AddressedFaultProfile)->Unit,onScania:(String)->Unit,connectTrailer:(MiniGuidedTrailerAction)->Unit,
     readTrailer:(MiniGuidedTrailerAction)->Unit,cancel:()->Unit,trailerReview:MiniGuidedTrailerAction?,clearTrailerReview:()->Unit,
-    resultBlocks:MiniBlockSnapshot?,obd:((MiniSelectedRead?)->Unit)?=null,parameters:@Composable ()->Unit){
+    resultBlocks:MiniBlockSnapshot?,obd:((MiniSelectedRead?)->Unit)?=null,command:((MiniDriverPlan)->Unit)?=null,parameters:@Composable ()->Unit){
     when(page){
-        MiniGuidedPage.MODE->MiniGuidedModesDialog(enabled,close,mode,obd?.let{open->{open(null)}})
+        MiniGuidedPage.MODE->MiniGuidedModesDialog(enabled,close,mode,obd?.let{open->{open(null)}},command)
         MiniGuidedPage.CHOICE->MiniGuidedBranchDialog(branch,enabled,back,truck,trailer,generic)
         MiniGuidedPage.CATALOG->MiniReadCatalog(branch,back,guided=true,initial=vehicle.takeIf{resume},select=select)
         MiniGuidedPage.REVIEW->if(vehicle!=null)MiniGuidedReviewDialog(vehicle,branch,enabled,
             miniGuidedReadAllowed(branch,vehicle),linkReady,readMessage,back,read,more,blocks,obd)
-            else MiniGuidedModesDialog(enabled,close,mode,obd?.let{open->{open(null)}})
+            else MiniGuidedModesDialog(enabled,close,mode,obd?.let{open->{open(null)}},command)
         MiniGuidedPage.MORE->MiniGuidedMoreDialog(branch,enabled,hasResult,back,blocks,details,result)
         MiniGuidedPage.BLOCKS->if(vehicle!=null&&branch==MiniReadBranch.OEM)
             MiniGuidedBlocksDialog(vehicle,blockReady,back,onAddress,onScania,resultBlocks,connect,enabled && !linkReady)

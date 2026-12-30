@@ -10,7 +10,11 @@ export async function diagnosticTimeline(q:Queryable,user:AuthUser,id:string,sco
  const column=scope==='truck'?'garage_vehicle_id':'garage_trailer_id';
  const own=await q.query<MiniTimelineEntry>(`select id::text as id,'diagnostic' as kind,observed_at as at,
  coalesce(nullif(payload->>'blockLabel',''),'Неизвестный блок') as title,
- concat_ws(' · ',payload->>'format',payload->>'outcome') as subtitle
+ case when payload->>'kind'='LIVE_READ' then case payload->>'outcome'
+   when 'DECODED' then 'Опрос Mini · списки получены'
+   when 'PARTIAL' then 'Опрос Mini · неполный результат'
+   else 'Опрос Mini · нет подтверждённого списка' end
+ else concat_ws(' · ',payload->>'format',payload->>'outcome') end as subtitle
  from mini_private_reports where owner_id=$1 and ${column}=$2
  order by observed_at desc,id desc limit 100`,[user.id,id]);
  if(user.owner_id||user.roles.includes('driver')||!user.roles.includes('client'))return own;

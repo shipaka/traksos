@@ -16,7 +16,7 @@ internal class MiniSupportJournal(private val context:Context) {
     private val trace=File(context.noBackupFilesDir,"mini-support-actions-v1.jsonl")
     companion object {
         private val lock=Any()
-        private const val LIMIT=512*1024L
+        private const val LIMIT=8*1024*1024L
     }
     fun observe(state:Map<String,String>):Boolean=append(JSONObject().put("utcMs",System.currentTimeMillis())
         .put("elapsedMs",android.os.SystemClock.elapsedRealtime()).put("state",JSONObject(state)))
@@ -49,7 +49,7 @@ internal class MiniSupportJournal(private val context:Context) {
                 "vehicle-blocks.csv links validated DM1/DM2 or OBD lists to field attempts. SA is hex. A role is inferred, not a component ID. Missing, partial and unconfirmed are not a clean result.\n"+
                 "adapter-routes.csv lists observed attempts and replies only. Requested pairs and SAE J1962 standard pairs are not measured pins. S6_LIST counts records, not active faults.\n"+
                 "autocom-events.csv contains a shareable relative timeline without raw payloads or free-form detail. The entire ZIP is not anonymized.\n"+
-                "Owner trace contains screen/context changes and named diagnostic/navigation actions with wall and monotonic time; not keyboard text or every tap; bounded to 512 KiB.\n"+
+                "Owner trace contains screen/context changes and named diagnostic/navigation actions with wall and monotonic time; not keyboard text or every tap; bounded to 8 MiB.\n"+
                 "Raw wire export contains completed sessions; any currently open link is excluded without disconnecting it.\n"+
                 "scania-dtc-redecoded.csv contains derived, scope-checked DTC text for completed local files, no raw identity or alias; activity is unknown. Original wire data is unchanged.\n"+
                 "Reports, gaps and parameters reflect retained local records and their storage limits.\n")
