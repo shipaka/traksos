@@ -120,9 +120,17 @@ try{
    }
    await page.waitForURL('**/#/garage');
    const garage=page.locator('main.client-garage-page');
-   await garage.getByRole('heading',{name:'Мой гараж',exact:true}).waitFor();
+   await garage.waitFor();
    await garage.getByText('Ваш автопарк пока пуст',{exact:true}).waitFor();
-   await garage.locator('#garage-add-form').getByRole('heading',{name:'Добавить машину'}).waitFor();
+   const compact=garage.getByRole('button',{name:/Добавить машину/});
+   await compact.press('Enter');
+   const addHeading=garage.locator('#garage-add-form').getByRole('heading',{name:'Добавить машину',exact:true});
+   const el=await addHeading.elementHandle();
+   try{await page.waitForFunction(e=>{
+     const r=e.getBoundingClientRect();
+     return document.activeElement===e&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+   },el);}
+   finally{await el?.dispose();}
    assert.equal(await tour.count(),0);assert.equal((await state()).completed,true);
    console.log('PASS first-client garage after closed catalogue and completed tour',width);
    assert.deepEqual(writes,['/api/auth/code','/api/auth/verify']);assert.deepEqual(unexpected,[]);assert.deepEqual(errors,[]);
