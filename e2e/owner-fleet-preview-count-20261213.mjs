@@ -20,14 +20,14 @@ if(screenshots)await fs.mkdir(screenshots,{recursive:true});
 async function open(width,height,role='owner',fault=null){
  const wide=width>=900,ctx=await browser.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',...(wide?{}:{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent})});
  const page=await ctx.newPage();page.setDefaultTimeout(7500);
- const writes=[],errors=[],serviceReads=[],fleetReads=[],maintenanceReads=[];
+ const writes=[],errors=[],serviceReads=[],fleetReads=[],maintenanceReads=[],sockets=[];let socketReady;const ready=new Promise(resolve=>{socketReady=resolve;});
  page.on('pageerror',e=>errors.push(String(e)));
  await ctx.addInitScript(()=>{
   localStorage.setItem('traksos.cookie','1');localStorage.setItem('traksos.mode','client');localStorage.setItem('traksos.token','fixture-owner-location');
   window.qaGpsCalls=0;
   Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(_yes,no){window.qaGpsCalls++;queueMicrotask(()=>no({code:1,message:'Permission denied (fixture)'}));}}});
  });
- await ctx.routeWebSocket('**/ws?*',()=>{});
+ await ctx.routeWebSocket('**/ws?*',ws=>{sockets.push(ws);socketReady();});
  await ctx.route('**/*',async r=>{
   const q=r.request(),u=new URL(q.url()),a=u.pathname;if(u.origin!==base)return r.abort(); const ok=json=>r.fulfill({json});
   if(q.method()==='POST'&&a==='/api/auth/realtime-ticket')return ok({ticket:'fixture-only'});
@@ -38,6 +38,8 @@ async function open(width,height,role='owner',fault=null){
   if(a.startsWith('/api/orders/'))return ok(orders.find(o=>o.id===a.split('/').at(-1))??{});
   if(a==='/api/fleet'){
    fleetReads.push(a);
+   if(fault==='fleet-repeat'&&fleetReads.length===2)return r.fulfill({status:503,json:{error:'fixture_only',message:'Учебный сбой'}});
+   if(fault==='fleet-repeat'&&fleetReads.length>=3)return ok({cars:cars.slice(0,2),pending:[],settings:{mode:'approve',allow:{},perOrder:null,perMonth:null},company:{}});
    return fault==='fleet-retry'&&fleetReads.length===1?r.fulfill({status:503,json:{error:'fixture_only',message:'Учебный сбой'}}):ok({cars,pending:[],settings:{mode:'approve',allow:{},perOrder:null,perMonth:null},company:{}});
   }
   if(fault==='maintenance'&&/^\/api\/vehicles\/[^/]+\/maintenance-dates$/.test(a)){
@@ -55,7 +57,7 @@ async function open(width,height,role='owner',fault=null){
   const f=resolve(root,a==='/'?'index.html':'.'+a);if(!f.startsWith(root+'/'))return r.abort();
   return r.fulfill({path:f,contentType:mime[extname(f)]}).catch(()=>r.fulfill({status:404}));
  });
- return {page,ctx,writes,errors,serviceReads,fleetReads,maintenanceReads,wide,shot:label=>screenshots&&[390,1440].includes(width)?page.screenshot({path:screenshots+'/'+width+'-'+label+'.png',fullPage:true,animations:'disabled'}):Promise.resolve()};
+ return {page,ctx,writes,errors,serviceReads,fleetReads,maintenanceReads,sockets,ready,wide,shot:label=>screenshots&&[390,1440].includes(width)?page.screenshot({path:screenshots+'/'+width+'-'+label+'.png',fullPage:true,animations:'disabled'}):Promise.resolve()};
 }
 const active=el=>el===document.activeElement;
 
@@ -77,6 +79,32 @@ try{for(const [w,h] of [[900,700],[1440,900],[1536,864]]){
  }finally{await ctx.close();}
 }
 
+ for(const [w,h] of [[900,700],[1440,900]]){
+  const fixture=await open(w,h,'owner','fleet-repeat');
+  const p=fixture.page;
+  try{
+   await p.goto(base+'/#/');
+   const pane=p.locator('.approved-pc-fleet-list');
+   const cards=pane.locator('a.approved-pc-fleet-vehicle');
+   const summary=p.locator('.approved-pc-pane').filter({has:p.getByRole('heading',{name:'Сводка автопарка',exact:true})});
+   await cards.first().waitFor();
+   await summary.getByText('7',{exact:true}).waitFor();
+   await Promise.race([fixture.ready,p.waitForTimeout(5000).then(()=>{throw Error('fixture websocket not ready');})]);
+   fixture.sockets.at(-1).send(JSON.stringify({type:'fleet'}));
+   const retry=pane.getByRole('button',{name:'Обновить',exact:true});
+   await retry.waitFor();
+   assert.equal(await cards.count(),0);
+   assert.match(await summary.innerText(),/Машин в автопарке: —/);
+   assert.match(await summary.innerText(),/Ждут решения владельца: —/);
+   assert.equal(await pane.getByText(/Показано 5 из 7/).count(),0);
+   await retry.press('Enter');
+   await summary.getByText('2',{exact:true}).waitFor();
+   assert.equal(await cards.count(),2);
+   assert.deepEqual(fixture.fleetReads,['/api/fleet','/api/fleet','/api/fleet']);
+   assert.deepEqual(fixture.writes,[]);assert.deepEqual(fixture.errors,[]);
+   console.log('PASS owner fleet preview failure and retry',w,h);
+  }finally{await fixture.ctx.close();}
+ }
  // Real compiled account shell: fixed instant lies on the Moscow calendar date
  // 31 December regardless of the browser host timezone.
  for(const [w,h] of [[390,844],[1440,900]]){
