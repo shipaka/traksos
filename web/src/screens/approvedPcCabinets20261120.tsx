@@ -275,10 +275,11 @@ function CustomerDesk({owner}:{owner:boolean}){
     }
     setDetailJump(null);
   },[detailJump,selectedId]);
-  const cars=owner?(fleet.data?.cars||[]):[];
+  const confirmedFleet=fleet.error?null:fleet.data;
+  const cars=owner&&!fleet.error?(fleet.data?.cars||[]):[];
   const sidebar=<><Pane title={owner?'Сводка автопарка':'Быстрые переходы'}>
-        {owner?<><p>Машин в автопарке: <strong>{fleet.data?cars.length:'—'}</strong></p>
-          <p>Ждут решения владельца: <strong>{fleet.data?fleet.data.pending?.length||0:'—'}</strong></p></>
+        {owner?<><p>Машин в автопарке: <strong>{confirmedFleet?cars.length:'—'}</strong></p>
+          <p>Ждут решения владельца: <strong>{confirmedFleet?confirmedFleet.pending?.length||0:'—'}</strong></p></>
           :<><a className="approved-pc-small-link" href="#/orders">Заявки и история →</a><a className="approved-pc-small-link" href="#/garage">Моя техника →</a></>}
       </Pane><Bot message={owner?'Помогу с историей техники и заявками.':'Помогу с неисправностью или заявкой.'}/></>;
   return <main className="approved-pc approved-pc-client">
@@ -330,7 +331,7 @@ function CustomerDesk({owner}:{owner:boolean}){
         </table></div>
       </Pane>}
       <Pane title="Техника автопарка" className="approved-pc-fleet-list">
-        {!fleet.data?<LoadingBlock error={fleet.error} retry={fleet.reload}/>:cars.length?
+        {!confirmedFleet?<LoadingBlock error={fleet.error} retry={fleet.reload}/>:cars.length?
           <div className="approved-pc-fleet-vehicle-row">{cars.slice(0,5).map((c:any)=>
             <a key={c.id} href={'#/garage/'+c.id} className="approved-pc-fleet-vehicle">
               <Photo v={c}/><strong>{vehicleLabel(c)}</strong>
