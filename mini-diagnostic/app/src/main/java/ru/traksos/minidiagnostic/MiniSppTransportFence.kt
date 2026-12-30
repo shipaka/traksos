@@ -41,7 +41,10 @@ internal class MiniSppTransportFence {
     }
 }
 
-internal data class MiniSppCloseResult(val socketClosed: Boolean = true, val journalSaved: Boolean = true) {
+// socketClosed means the operation's socket ownership is settled; the
+// foreground service may still own a deliberately returned idle socket.
+internal data class MiniSppCloseResult(val socketClosed: Boolean = true, val journalSaved: Boolean = true,
+    val retainedLink: Boolean = false) {
     val safeToContinue get() = socketClosed && journalSaved
     fun terminal(outcome: String) = if (socketClosed) outcome else "FAILED"
     fun detail(text: String) = if (socketClosed) text else "SPP_CLOSE_UNCONFIRMED $text"
