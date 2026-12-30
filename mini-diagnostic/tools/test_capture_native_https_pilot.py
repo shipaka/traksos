@@ -678,6 +678,17 @@ class NativePilotCatalogEditors(unittest.TestCase):
             self.assertEqual([x.args for x in adb.call_args_list if "text" in x.args],[("shell","input","text","170")])
             self.assertNotIn("170",repr(pilot.catalog_observation(full,tag,"170")))
 
+    def test_android_35_ime_resize_and_unavailable_dumpsys(self):
+        tree=self.tree()
+        tree[1].set("bounds","[0,243][1080,1152]")
+        port=(0,243,1080,2160)
+        with patch.object(pilot,"adb",side_effect=pilot.subprocess.CalledProcessError(255,"dumpsys")) as adb:
+            self.assertTrue(pilot.catalog_keyboard(tree,port))
+            adb.assert_not_called()
+            tree[1].set("bounds","[0,243][1080,2160]")
+            self.assertFalse(pilot.catalog_keyboard(tree,port))
+            adb.assert_called_once()
+
 class NativeFaultAction(unittest.TestCase):
     def tree(self,clickable="true",tag=pilot.READER_PORT_TAG,enabled="true",cls="android.widget.Button"):
         return ET.fromstring(f'<hierarchy><node package="{pilot.PACKAGE}" class="android.widget.ScrollView" resource-id="{tag}" bounds="[20,200][1000,2200]">'

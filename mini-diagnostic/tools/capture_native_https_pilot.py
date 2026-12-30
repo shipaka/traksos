@@ -749,7 +749,21 @@ def catalog_observation(tree,tag,raw):
             for n in tree.iter("node") if n.get("package")==PACKAGE and n.get("resource-id")==tag]
     return (catalog_port(tree),ime_is_visible(tree),fields)
 
-def catalog_focus(tag):
+def catalog_keyboard(tree,before):
+    # This fixed portrait fixture uses imePadding. A resized tagged viewport
+    # is reliable even on Android images where dumpsys exits with status 255.
+    now=catalog_port(tree)
+    if before and now and now[:3]==before[:3] and 4*(before[3]-now[3])>=before[3]-before[1]:
+        return True
+    if ime_is_visible(tree):
+        return True
+    try:
+        dump=adb("shell","dumpsys","input_method",timeout=8).decode(errors="replace")
+    except subprocess.SubprocessError:
+        return False
+    return ime_is_visible(tree,dump)
+
+def catalog_focus(tag,full_port=None):
     # Supporting text under SPN and the closing IME both move FMI. Reacquire
     # the exact editor, never reuse the previous layout's tap coordinates.
     tree,_=wait_for(DTC_SCREEN)
@@ -762,13 +776,12 @@ def catalog_focus(tag):
         node=catalog_editor(tree,tag)
         box=bounds(node) if node is not None else None
         states.append((box,node is not None and node.get("focused")=="true"))
-        if node is None and taps and not dismissed:
+        if node is None and (taps or full_port) and not dismissed:
             # A resized dialog can clip the focused editor. Hide only a proven
             # open IME, then demand the same fully visible, focused field again.
             editing=[n for n in tree.iter("node") if n.get("package")==PACKAGE and
                      n.get("focused")=="true" and n.get("class")=="android.widget.EditText"]
-            if len(editing)==1 and editing[0].get("resource-id")==tag and ime_is_visible(
-                    tree,adb("shell","dumpsys","input_method",timeout=8).decode(errors="replace")):
+            if len(editing)==1 and editing[0].get("resource-id")==tag and catalog_keyboard(tree,full_port or initial):
                 back()
                 dismissed=True
         if node is not None:
@@ -791,10 +804,7 @@ def catalog_focus(tag):
 def catalog_restore(tree,tag,raw,before=None):
     # One Back only for an open keyboard. Do not exit the dialog if Android
     # kept its hardware keyboard active and no IME window is showing.
-    def ime(t):
-        return ime_is_visible(t,adb("shell","dumpsys","input_method",timeout=8).decode(errors="replace"))
-    viewport=catalog_port(tree)
-    if ime(tree) or (before and viewport and viewport[3]<before[3]-8):
+    if catalog_keyboard(tree,before):
         back()
     states=[]
     for _ in range(6):
@@ -820,7 +830,7 @@ def catalog_digits(tag, raw, *, advance=False, full_port=None):
         raise RuntimeError("Only fixture digits belong in this diagnostic input")
     if advance and tag!="traksos_mini_dtc_query":
         raise RuntimeError("Only SPN can advance to FMI")
-    before=catalog_focus(tag)
+    before=catalog_focus(tag,full_port)
     adb("shell","input","text",raw)
     for attempt in range(8):
         tree,_=hierarchy()
