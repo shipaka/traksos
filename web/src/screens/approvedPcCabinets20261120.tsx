@@ -990,13 +990,14 @@ function ModeratorDesk(){
 function AdminDesk(){
   const summary=useLoad(()=>get<any>('/api/admin/summary'),[],e=>['order','mod_case','service','partner','registry'].includes(e.type));
   const live=useLoad(()=>get<any[]>('/api/admin/live'),[],e=>e.type==='order');
-  const d=summary.data;
+  const d=summary.error?null:summary.data;
+  const confirmedLive=live.error?null:live.data;
   const [geoChoice,setGeoChoice]=useState('');
   const geoCenters = (Array.isArray(d?.coverage?.centers)?d.coverage.centers:[])
     .filter((c:any)=>Number.isFinite(c?.lat)&&Number.isFinite(c?.lng)
       &&Math.abs(c.lat)<=90&&Math.abs(c.lng)<=180);
   const geoSelected = geoCenters.find((c:any)=>c.id===geoChoice)||geoCenters[0];
-  const alertItems=(live.data||[]).filter((o:any)=>o.unilateral_status==='disputed'||o.status==='no_performer'||o.is_sos).slice(0,5);
+  const alertItems=(confirmedLive||[]).filter((o:any)=>o.unilateral_status==='disputed'||o.status==='no_performer'||o.is_sos).slice(0,5);
   const tiles:[string,string,string][]=[['Заявок сегодня',d?number(d.today?.orders):'—','#/admin/section/cases'],
     ['На линии',d?number((d.today?.mastersOnline||0)+(d.today?.towOnline||0)):'—','#/admin/section/dispatch'],
     ['Открытые споры',d?number(d.today?.disputesOpen):'—','#/admin/section/queue'],
@@ -1004,7 +1005,7 @@ function AdminDesk(){
   return <main className="approved-pc approved-pc-admin">
     <Heading title="Центр управления TrakSOS" roleArt="admin" description="Операции · Партнёры · Заявки · Проверки · Безопасность"/>
     <div className="approved-pc-metrics">{tiles.map(([label,value,href])=><a href={href} key={label}><small>{label}</small><strong>{value}</strong></a>)}</div>
-    <WorkLayout left={<><Pane title="Требуют внимания">{!live.data?<LoadingBlock error={live.error} retry={live.reload}/>:alertItems.length?
+    <WorkLayout left={<><Pane title="Требуют внимания">{!confirmedLive?<LoadingBlock error={live.error} retry={live.reload}/>:alertItems.length?
       alertItems.map((o:any)=><RowItem href={'#/order/'+o.id} key={o.id} label={'№'+text(o.number)} info={text(o.address,statusName(o))}
         badge={statusName(o)}/>):<Empty>Срочных заявок в текущей выборке нет.</Empty>}
     </Pane><Pane title="Управление"><a className="approved-pc-small-link" href="#/admin/section/registry">Единая база компаний и партнёров →</a>
