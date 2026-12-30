@@ -5,7 +5,8 @@ import {chromium,devices} from 'playwright';
 const base='http://sto-admission.invalid', rev=process.env.QA_BUILD_REV??process.env.TRAKSOS_BUILD_REV??'unknown',root=resolve(process.env.QA_WEB_DIST??'web/dist');
 const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,args:['--disable-dev-shm-usage']});
 const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg'};
-const path='/api/base/availability', stock={center:{id:'qa-only',name:'Учебный ремонт',address:'Учебный адрес',hours:'08:00–20:00',verification:'approved',rating:null,accepts:[],reviews:0},groups:{requests:[],repair:[],ready:[],done:[],expected:[]}};
+const repair={id:'11111111-2222-4333-8444-000000007731',number:7731,status:'in_work',statusName:'В работе',needName:'Учебный текущий ремонт',whenDay:'2026-12-30',arrival:'self',vehicle:{brand:'Scania',model:'R440',year:2015},client:{name:'Учебный клиент'}};
+const path='/api/base/availability', stock={center:{id:'qa-only',name:'Учебный ремонт',address:'Учебный адрес',hours:'08:00–20:00',verification:'approved',rating:null,accepts:[],reviews:0},groups:{requests:[],repair:[repair],ready:[],done:[],expected:[]}};
 const hold=()=>{let go;return {p:new Promise(r=>go=r),go:()=>go()}};
 const done=[],shots=process.env.QA_SHOTS;if(shots)await fs.mkdir(shots,{recursive:true});
 for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
@@ -30,6 +31,7 @@ for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
     if(current==='onboarding')return ok({center:null});
     return ok(stock);
    }
+   if(a==='/api/bookings/'+repair.id)return ok({...repair,comment:'Учебная карточка подтверждена'});
    if(a===path){
     const current=mode;reads.push(current);
     if(current==='hold'){const gate=held;entered.go();await gate.p;}
@@ -45,6 +47,24 @@ for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
   const control=p.locator('[aria-label="Доступность СТО для новых записей"]');
   const retry=control.getByRole('button',{name:'Повторить',exact:true});
   const btn=n=>control.getByRole('button',{name:new RegExp('Статус · '+n)});
+  // Same actual repair, not another queue row or an optimistic admission status.
+  const assertCurrentRepair=async()=>{
+   if(width>=900){
+    const card=p.locator('.approved-pc-service-case');
+    await card.getByRole('heading',{name:'Ремонт №7731 · В работе',exact:true}).waitFor();
+    await card.getByText('Учебная карточка подтверждена',{exact:false}).waitFor();
+    assert.equal(await card.locator('[aria-current="step"]').innerText(),'В работе');
+    const open=card.getByRole('link',{name:'Открыть карточку ремонта',exact:true});await open.waitFor();
+    assert.equal(await open.getAttribute('href'),'#/base/car/'+repair.id);
+   }else{
+    const card=p.locator('[aria-label="Текущий ремонт или ближайшая запись"]');
+    await card.getByText('Текущий ремонт',{exact:true}).waitFor();
+    await card.getByText(repair.needName,{exact:true}).waitFor();
+    assert.equal(await card.locator('.and20-state').innerText(),'В работе');
+    const open=card.getByRole('link',{name:'Открыть заказ',exact:true});await open.waitFor();
+    assert.equal(await open.getAttribute('href'),'#/base/car/'+repair.id);
+   }
+  };
   const shot=async label=>{if(shots&&[320,568,1440].includes(width)){await control.scrollIntoViewIfNeeded();await p.screenshot({path:shots+'/'+width+'-'+label+'.png'});}};
   const focus=()=>p.evaluate(()=>{const e=document.activeElement;return {tag:e?.tagName,text:e===document.body?'BODY':e?.textContent?.trim().slice(0,120),href:e?.getAttribute('href')};});
   const tick=async fn=>{for(let i=0;i<100&&!fn();i++)await p.waitForTimeout(20);};
@@ -81,12 +101,13 @@ for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
   await reloadWith('pending');await btn('Недоступен до проверки').waitFor();
   assert.equal(await btn('Приём разрешён').count(),0);
 
-  mode='good';await reloadWith('good');await btn('Приём разрешён').press('Enter');
+  mode='good';await reloadWith('good');await btn('Приём разрешён').waitFor();await assertCurrentRepair();await btn('Приём разрешён').press('Enter');
   putMode='lost';const pause=control.getByRole('button',{name:'Приостановить приём',exact:true});await pause.press('Enter');
   await control.getByText('Приём приостановлен. Статус подтверждён сервером.',{exact:true}).waitFor();
   assert.equal(await control.getByRole('alert').count(),0);
   assert.equal(await btn('Приём приостановлен').evaluate(e=>e===document.activeElement),true);
   assert.equal(await pause.count(),0);assert.equal(simulated.length,1);
+  await assertCurrentRepair();
   await shot('lost-but-read-confirmed');
 
   // Receipt and readback fail; only a retry GET is offered, without duplicate PUT.
@@ -102,7 +123,10 @@ for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
   assert.equal(simulated.length,2);
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
   assert.deepEqual(unexpected,[]);assert.deepEqual(errors,[]);
+  await assertCurrentRepair();
+  assert.deepEqual(simulated.map(x=>x.status),[true,false]);
   console.log('PASS station admission recovery reconciliation accessibility',width,height);
+  console.log('PASS station admission preserves same confirmed active repair',width,height);
   // A station not yet connected must also mark retained status as unconfirmed.
   baseMode='onboarding';await p.goto(base+'/#/base/inbox');
   const onboarding=p.getByRole('heading',{name:'Подключите рембазу',exact:true});
