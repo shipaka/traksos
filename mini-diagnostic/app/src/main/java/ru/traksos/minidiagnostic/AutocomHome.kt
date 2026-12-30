@@ -106,7 +106,8 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         if(receiver!=null)MiniOemRowDelivery.deliver(observations,receiver)
         return close.copy(journalSaved=saved && aborted?.journalSaved!=false)
     }
-    fun start(device: BluetoothDevice, listen: Boolean = false, metadata: Boolean = false, identityOnly: Boolean = false, j1939Bench: Boolean = false, j1939Pilot: Boolean = false, pilotRoutes: Set<CdpJ1939Route> = setOf(CdpJ1939Route.CAN_6_14_250), includeStored: Boolean = false, includeParameters: Boolean = false, seriesRead: CdpJ1939ParameterRead? = null, extra: ExtraSnapshot? = null, groupOnly: Boolean = false, mp3: Mp3Operation? = null, scania:Boolean=false, trailerRead:Boolean=false, wabco:Boolean=false, scaniaTarget:String?=null, btBench:CdpBtBenchProfile?=null, obd:MiniObdVehicle?=null, tk4Plan:MiniDriverPlan?=null, heldId:Long?=null, selectionEvents: List<String> = emptyList(), vehicleSelection:String="", unsent:(String)->Unit={}, onOpened: () -> Unit = {}, onLinkLost: (MiniBenchResult) -> Unit = {}, progress: (String) -> Unit = {}, onNetworkRows:(List<MiniScanBlock>,String)->Unit={_,_->}, onOemRow:(MiniScanBlock,String)->Unit={_,_->}, onSnapshot: (J1939SnapshotPreview) -> Unit = {}, onLiveBatch:(J1939LiveBatch)->Unit={}, result: (MiniBenchResult) -> Unit) {
+    fun start(device: BluetoothDevice, listen: Boolean = false, metadata: Boolean = false, identityOnly: Boolean = false, j1939Bench: Boolean = false, isolatedDm1: CdpIsolatedDm1? = null, j1939Pilot: Boolean = false, pilotRoutes: Set<CdpJ1939Route> = setOf(CdpJ1939Route.CAN_6_14_250), includeStored: Boolean = false, includeParameters: Boolean = false, seriesRead: CdpJ1939ParameterRead? = null, extra: ExtraSnapshot? = null, groupOnly: Boolean = false, mp3: Mp3Operation? = null, scania:Boolean=false, trailerRead:Boolean=false, wabco:Boolean=false, scaniaTarget:String?=null, btBench:CdpBtBenchProfile?=null, obd:MiniObdVehicle?=null, tk4Plan:MiniDriverPlan?=null, heldId:Long?=null, selectionEvents: List<String> = emptyList(), vehicleSelection:String="", unsent:(String)->Unit={}, onOpened: () -> Unit = {}, onLinkLost: (MiniBenchResult) -> Unit = {}, progress: (String) -> Unit = {}, onNetworkRows:(List<MiniScanBlock>,String)->Unit={_,_->}, onOemRow:(MiniScanBlock,String)->Unit={_,_->}, onSnapshot: (J1939SnapshotPreview) -> Unit = {}, onLiveBatch:(J1939LiveBatch)->Unit={}, result: (MiniBenchResult) -> Unit) {
+        require(isolatedDm1 == null || (j1939Bench && selectionEvents.isEmpty()))
         val genericRead=MiniGenericJ1939.journalEvent in selectionEvents
         require(!genericRead || (j1939Pilot && vehicleSelection.startsWith(MiniGenericJ1939.journalLabel)
             && MiniGenericJ1939.canStart(pilotRoutes,seriesRead!=null || extra!=null,null)
@@ -179,6 +180,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                 null -> Unit
             }
             if(j1939Pilot || trailerRead || scania || btBench!=null || obd!=null || tk4) session.networkSelection(vehicleSelection)
+            isolatedDm1?.let { session.event(it.event) }
             selectionEvents.forEach { session.event(it) }
         } catch (_: Exception) {
             fail("Не удалось записать выбранную машину и блок. Команды не отправлялись.")
@@ -311,7 +313,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                 }
                 session.event("SPP_CONNECTED")
                 report("Bluetooth SPP подключён.")
-                val received=if (trailerRead || scania || mp3!=null || j1939Bench || j1939Pilot || btBench!=null || obd!=null || tk4) j1939BenchReceive(socket, loan?.input, { token == epoch && loan?.input?.current()!=false }, session, j1939Pilot, pilotRoutes, genericRead, includeStored, includeParameters, seriesRead, mp3, extra, groupOnly, scania, trailerRead, wabco, "KNORR_IDENTIFY_ONLY" in selectionEvents, scaniaTarget, btBench, obd, tk4Plan, fieldRead, CdpFieldRead.pairEvent in selectionEvents, ::report,
+                val received=if (trailerRead || scania || mp3!=null || j1939Bench || j1939Pilot || btBench!=null || obd!=null || tk4) j1939BenchReceive(socket, loan?.input, { token == epoch && loan?.input?.current()!=false }, session, isolatedDm1, j1939Pilot, pilotRoutes, genericRead, includeStored, includeParameters, seriesRead, mp3, extra, groupOnly, scania, trailerRead, wabco, "KNORR_IDENTIFY_ONLY" in selectionEvents, scaniaTarget, btBench, obd, tk4Plan, fieldRead, CdpFieldRead.pairEvent in selectionEvents, ::report,
                     {block,note->
                         if(oemRows.offer(block,note))handler.post {
                             if(token==epoch)MiniOemRowDelivery.deliver(oemRows.drain(),onOemRow)
@@ -394,7 +396,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
 
     // One exclusive operation, on a fresh socket or the retained foreground link.
     private fun j1939BenchReceive(socket: BluetoothSocket, turn:MiniSppInbox.Turn?, current: () -> Boolean,
-        session: AutocomLocalJournal.Session, pilot: Boolean, pilotRoutes: Set<CdpJ1939Route>, genericRead:Boolean, includeStored: Boolean, includeParameters: Boolean, seriesRead: CdpJ1939ParameterRead?, mp3: Mp3Operation?, extra:ExtraSnapshot?, groupOnly:Boolean, scania:Boolean, trailerRead:Boolean, wabco:Boolean, knorrInfo:Boolean, scaniaTarget:String?, btBench:CdpBtBenchProfile?, obd:MiniObdVehicle?, tk4Plan:MiniDriverPlan?, fieldRead:Boolean, paired:Boolean, report: (String) -> Unit, onOemRow:(MiniScanBlock,String)->Unit, onNetworkRows:(List<MiniScanBlock>,String)->Unit, liveBatch:(J1939LiveBatch)->Unit, preview: (J1939SnapshotPreview) -> Unit): MiniBenchResult {
+        session: AutocomLocalJournal.Session, isolatedDm1: CdpIsolatedDm1?, pilot: Boolean, pilotRoutes: Set<CdpJ1939Route>, genericRead:Boolean, includeStored: Boolean, includeParameters: Boolean, seriesRead: CdpJ1939ParameterRead?, mp3: Mp3Operation?, extra:ExtraSnapshot?, groupOnly:Boolean, scania:Boolean, trailerRead:Boolean, wabco:Boolean, knorrInfo:Boolean, scaniaTarget:String?, btBench:CdpBtBenchProfile?, obd:MiniObdVehicle?, tk4Plan:MiniDriverPlan?, fieldRead:Boolean, paired:Boolean, report: (String) -> Unit, onOemRow:(MiniScanBlock,String)->Unit, onNetworkRows:(List<MiniScanBlock>,String)->Unit, liveBatch:(J1939LiveBatch)->Unit, preview: (J1939SnapshotPreview) -> Unit): MiniBenchResult {
         val input = turn ?: socket.inputStream
         val output = socket.outputStream
         session.event(if(tk4Plan!=null) "ISUZU_TK4_READ" else if(obd!=null) "OBD614_READ" else if(fieldRead) "FIELD_CONNECTION_CHECK" else if(btBench!=null) "BT_BENCH_CONNECTION_CHECK" else if(wabco) "WABCO_TEBS_CONNECT" else if(trailerRead) "KNORR_TEBS_READ" else if(scania) "SCANIA_S6_READ" else if(mp3 is Mp3Operation.Faults) "MP3_FAULTS_"+mp3.profile.name
@@ -811,13 +813,20 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             })
             return MiniBenchResult(if(scan.complete && scan.hasCompleteEcuData) MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.FAILED,lines.joinToString("\n"),blocks=scanBlocks)
         }
-        val label="Изолированный стенд J1939"
+        val label=isolatedDm1?.let { "Стенд DM1 · " + it.label } ?: "Изолированный стенд J1939"
         report(label+": определяем CDP+ и прошивку…")
-        val r = CdpJ1939BenchDriver.run(port,{SystemClock.elapsedRealtime()},{Thread.sleep(it)},current) {
+        val r = CdpJ1939BenchDriver.run(port,{SystemClock.elapsedRealtime()},{Thread.sleep(it)},current,
+            activeDm1Only = isolatedDm1 != null, route = isolatedDm1 ?: CdpJ1939Route.CAN_6_14_250) {
             report(label+": "+it+" · ожидаем ответ…")
         }
         val ref = r.reference
-        val lines = mutableListOf(if(pilot) "Пробное чтение активных ошибок DM1. Только подтверждённый маршрут J1939 250 кбит/с, контакты CDP+ 6/14. Не полный скан автомобиля." else "J1939: экспериментальный изолированный стенд. Не диагностика автомобиля.")
+        val complete = if (isolatedDm1 != null) isolatedDm1.receivedDm1(r)
+            else r.transportFailure==null && ref!=null && ref.failure==null && ref.closeConfirmed
+        val lines = mutableListOf(when {
+            isolatedDm1 == null -> "J1939 · экспериментальный изолированный стенд. Не диагностика автомобиля."
+            complete -> label + "\nПолучены данные DM1. Сверьте источник и коды с симулятором."
+            else -> label + "\nПроверка не подтверждена. Сверьте контакты и скорость на стенде."
+        })
         for(o in r.identity.observations) lines.add(o.key.name+": "+o.value)
         r.identity.failure?.let{lines.add("Идентификация: "+it)}
         r.transportFailure?.let{lines.add("Транспорт: "+it)}
@@ -836,8 +845,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             }
         }
         lines.add(if(ref?.closeConfirmed==true) "Получен ожидаемый кандидат ответа завершения." else "Завершение CAN-сеанса не подтверждено.")
-        lines.add(if(pilot) "Сокет закрывается. Результаты предварительные; при неподтверждённом завершении на неподвижном автомобиле отсоедините адаптер. Сохраните журнал." else "Сокет закрывается. Не подключайте к автомобилю по результатам этой проверки.")
-        val complete = r.transportFailure==null && ref!=null && ref.failure==null && ref.closeConfirmed
+        lines.add("Сокет закрывается. Не подключайте к автомобилю по результатам этой проверки.")
         return MiniBenchResult(if(complete) MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.FAILED,lines.joinToString("\n"))
     }
 
@@ -1404,7 +1412,9 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }finally{journalExporting=false}
         }
     }
-    fun runProbe(mode: String, extra:ExtraSnapshot?=null, onlySelected:Boolean=false, mp:Mp3Operation?=null, pilotRoutes: Set<CdpJ1939Route> = setOf(CdpJ1939Route.CAN_6_14_250), includeStored: Boolean = false, includeParameters: Boolean = false, seriesRead: CdpJ1939ParameterRead? = null, selection: MiniSelectedRead? = null, selectionEvents: List<String> = emptyList(), batch: MiniAddressedBatch? = null, scaniaTarget:String?=null, genericRead:Boolean=false, btBench:CdpBtBenchProfile?=null, obd:MiniObdVehicle?=null) {
+    fun runProbe(mode: String, extra:ExtraSnapshot?=null, onlySelected:Boolean=false, mp:Mp3Operation?=null, pilotRoutes: Set<CdpJ1939Route> = setOf(CdpJ1939Route.CAN_6_14_250), includeStored: Boolean = false, includeParameters: Boolean = false, seriesRead: CdpJ1939ParameterRead? = null, selection: MiniSelectedRead? = null, selectionEvents: List<String> = emptyList(), batch: MiniAddressedBatch? = null, scaniaTarget:String?=null, genericRead:Boolean=false, btBench:CdpBtBenchProfile?=null, obd:MiniObdVehicle?=null, isolatedDm1:CdpIsolatedDm1?=null) {
+        if (isolatedDm1 != null && (mode != "j1939bench" || scan.running || parameterRecording ||
+            adapterKind != MiniAdapterKind.AUTOCOM || selection != null || batch != null)) return
         if(mode !in setOf("link","identity","metadata") && !manualAllowed()){
             if(!busy){
                 status="Ручной поиск доступен только мастерам."
@@ -1558,7 +1568,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 if(scope.trailer)add(if(mode=="knorrTebs")MiniTap.KNORR else MiniTap.WABCO)
             })
         }
-        probe.start(device, heldId=heldId, trailerRead=mode in setOf("knorrTebs","wabcoTebs"), wabco=mode=="wabcoTebs", scania=mode=="scaniaS6", scaniaTarget=scaniaTarget, btBench=btBench, obd=obd, extra=extra, groupOnly=onlySelected, mp3=mp, listen = mode == "passive", metadata = mode == "metadata", identityOnly = mode == "identity", j1939Bench = mode == "j1939bench", j1939Pilot = mode == "j1939pilot", pilotRoutes=pilotRoutes, includeStored=includeStored, includeParameters=includeParameters, seriesRead=seriesRead, selectionEvents=selectionEvents, vehicleSelection=readLabel.trim(),
+        probe.start(device, heldId=heldId, trailerRead=mode in setOf("knorrTebs","wabcoTebs"), wabco=mode=="wabcoTebs", scania=mode=="scaniaS6", scaniaTarget=scaniaTarget, btBench=btBench, obd=obd, extra=extra, groupOnly=onlySelected, mp3=mp, listen = mode == "passive", metadata = mode == "metadata", identityOnly = mode == "identity", j1939Bench = mode == "j1939bench", isolatedDm1=isolatedDm1, j1939Pilot = mode == "j1939pilot", pilotRoutes=pilotRoutes, includeStored=includeStored, includeParameters=includeParameters, seriesRead=seriesRead, selectionEvents=selectionEvents, vehicleSelection=readLabel.trim(),
             unsent={reason->
                 if(mode in setOf("knorrTebs","wabcoTebs"))blockedTrailer(reason,mode)
                 if(scan.running && selection!=null)logUnsent(selection,reason,
@@ -2675,7 +2685,19 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     d!=null,manualSelection,deviceType,cache,benchState.result?.outcome,reconnect.attempt,journalCount)
             },enabled=settingsEnabled,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Отчёт о соединении (без идентификаторов)")}
             OutlinedButton(onClick={identityConfirm=true},enabled=selectedAdapterReady()&&settingsEnabled&&allowed(),modifier=Modifier.fillMaxWidth()){Text("Проверить мой Autocom")}
-            OutlinedButton(onClick={j1939BenchConfirm=true},enabled=selectedAdapterReady()&&settingsEnabled&&!sppOpened&&allowed()&&ownedLink.phase !in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED),modifier=Modifier.fillMaxWidth()){Text("J1939 · эксперимент на изолированном стенде")}
+            val freeBench = settingsEnabled && !sppOpened && selectedAdapterReady() &&
+                ownedLink.phase !in listOf(MiniSppPhase.CONNECTING, MiniSppPhase.CONNECTED)
+            OutlinedButton(onClick={j1939BenchConfirm=true},enabled=freeBench,modifier=Modifier.fillMaxWidth()){Text("J1939 · эксперимент на изолированном стенде")}
+            if (manualAccess && adapterKind == MiniAdapterKind.AUTOCOM) {
+                val ready = freeBench && foreground && !scan.running && !parameterRecording
+                var pairDialog by remember(ready, selectedAddress, masterWindow) { mutableStateOf(false) }
+                OutlinedButton(onClick = { pairDialog = true }, enabled = ready,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("CAN 12/13 · проверка на стенде") }
+                if (pairDialog && ready) CdpIsolatedDm1Dialog(onDismiss = { pairDialog = false }) { chosen ->
+                    pairDialog = false
+                    runProbe("j1939bench", isolatedDm1 = chosen)
+                }
+            }
             OutlinedButton(onClick = { metadataConfirm = true },
                 enabled = selected != null && settingsEnabled && allowed(), modifier = Modifier.fillMaxWidth()) {
                 Text("Прочитать данные Autocom (изолированный стенд)")

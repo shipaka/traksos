@@ -16,7 +16,7 @@ internal sealed interface CdpJ1939Reply {
     object AdapterError: CdpJ1939Reply
 }
 // Firmware-derived candidates; vehicle/cable applicability must be established separately.
-internal enum class CdpJ1939Route(val routeCode: String, val pins: String, val kbps: Int) {
+internal enum class CdpJ1939Route(val routeCode: String, val pins: String, val kbps: Int) : CdpJ1939Channel {
     CAN_6_14_250("6E","6/14",250),
     CAN_6_14_500("6E","6/14",500),
     CAN_3_11_250("3B","3/11",250),
@@ -25,7 +25,7 @@ internal enum class CdpJ1939Route(val routeCode: String, val pins: String, val k
     CAN_11_12_250("BC","11/12",250),
     CAN_11_12_500("BC","11/12",500);
     val label: String get() = "$pins · $kbps кбит/с"
-    val initCommand: String get() = "*65B_" + routeCode + "_" + kbps
+    override val initCommand: String get() = "*65B_" + routeCode + "_" + kbps
 }
 
 internal object CdpJ1939Envelope {
@@ -39,9 +39,13 @@ internal object CdpJ1939Envelope {
     fun request(read: CdpEmissionRead): String = "*608V" + listOf(
         read.pgn shr 16, (read.pgn shr 8) and 255, read.pgn and 255
     ).joinToString("_") { hexByte(it) }
-    fun wire(command: String, route: CdpJ1939Route = CdpJ1939Route.CAN_6_14_250,
+    fun wire(command: String, route: CdpJ1939Channel = CdpJ1939Route.CAN_6_14_250,
         includeStored: Boolean = false, includeParameters: Boolean = false,
         extra:ExtraSnapshot?=null, groupOnly:Boolean=false): ByteArray? {
+        if (route is CdpIsolatedDm1) {
+            if (includeStored || includeParameters || extra != null || groupOnly) return null
+            if (command != RESET_OR_CLOSE && command != route.initCommand && command != request(CdpEmissionRead.DM1)) return null
+        }
         // In a dedicated group read, reject even normally valid base reads
         // and emissions probes at both the planner and the port boundary.
         if (groupOnly && (!includeParameters || extra==null || extra.shortProfile)) return null
@@ -121,7 +125,7 @@ internal object CdpJ1939ReferenceSession {
     // 3200/3201 firmware dispatcher and reply literals establish ACKs 1/2.
     // This is static evidence, not a physical validation of a truck or cable.
     fun run(port: CdpJ1939ReferencePort, active: () -> Boolean = { true },
-        activeDm1Only: Boolean = false, route: CdpJ1939Route = CdpJ1939Route.CAN_6_14_250,
+        activeDm1Only: Boolean = false, route: CdpJ1939Channel = CdpJ1939Route.CAN_6_14_250,
         includeStored: Boolean = false, includeParameters: Boolean = false,
         seriesRead: CdpJ1939ParameterRead? = null, nextSample: () -> Boolean = { false },
         extra:ExtraSnapshot?=null, groupOnly:Boolean=false,
@@ -130,6 +134,8 @@ internal object CdpJ1939ReferenceSession {
         onExtraParameter: (Int, List<MiniJ1939Observation>) -> Unit = { _, _ -> },
         onPairedSample:(J1939PairedSample)->Boolean={false},
         onParameter: (CdpJ1939ParameterRead, CdpJ1939ParameterReply) -> Unit = { _, _ -> }): CdpJ1939ReferenceReport {
+        require(route !is CdpIsolatedDm1 || (activeDm1Only && !includeStored && !includeParameters &&
+            seriesRead == null && extra == null && !groupOnly))
         require(!(includeStored || includeParameters) || activeDm1Only)
         require(seriesRead == null || includeParameters)
         require(extra==null || (includeParameters && seriesRead==null))
