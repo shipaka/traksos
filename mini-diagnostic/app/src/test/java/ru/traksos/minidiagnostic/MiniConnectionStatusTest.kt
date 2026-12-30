@@ -7,8 +7,9 @@ class MiniConnectionStatusTest {
     private val adapter=MiniAdapterKind.AUTOCOM
     private val ready=MiniBenchState().select(adapter)
     private fun ui(bench:MiniBenchState=ready,health:MiniBluetoothHealth=MiniBluetoothHealth.READY,
-        probing:Boolean=false,opened:Boolean=false,selected:Boolean=true,demo:Boolean=false,journal:String="",retained:Boolean=false,blocked:Boolean=false)=
-        MiniConnectionStatus.derive(adapter,health,selected,bench,probing,opened,"details",journal,demo,retainedLink=retained,transportBlocked=blocked)
+        probing:Boolean=false,opened:Boolean=false,selected:Boolean=true,demo:Boolean=false,journal:String="",retained:Boolean=false,blocked:Boolean=false,
+        live:MiniLiveSppState=MiniLiveSppState.NONE)=
+        MiniConnectionStatus.derive(adapter,health,selected,bench,probing,opened,"details",journal,demo,retainedLink=retained,transportBlocked=blocked,liveSpp=live)
     @Test fun retainedBluetoothDoesNotClaimEcuConnection(){
         val running=ready.begin()
         val completed=running.complete(running.epoch,adapter,MiniBenchResult(MiniBenchOutcome.SPP_CONNECTED,"OK"))
@@ -149,5 +150,45 @@ class MiniConnectionStatusTest {
         assertFalse(status.retainedLink)
         assertEquals(MiniConnectionTone.ERROR,status.tone)
         assertEquals(MiniSppTransportFence.CLOSE_UNCONFIRMED,status.hint)
+    }
+
+    @Test fun liveRetryOverridesHistoricalSuccessAndStaleSocket(){
+        val running=ready.begin()
+        val done=running.complete(running.epoch,adapter,MiniBenchResult(MiniBenchOutcome.SPP_CONNECTED,"previous"))
+        val status=ui(done,opened=true,retained=true,live=MiniLiveSppState.RECONNECTING).clientView()
+        assertEquals(MiniConnectionTone.WORKING,status.tone)
+        assertFalse(status.retainedLink)
+        assertEquals("Восстановление связи",status.link)
+        assertEquals("Восстановление связи",status.compactLabels().adapter)
+        assertEquals("Bluetooth · восстановление связи",status.narrowHeadline())
+        assertEquals("Связь не подтверждена",status.stages().vehicle)
+        assertEquals("previous",done.result?.message)
+    }
+    @Test fun liveFailureOverridesHistoricalSuccessWithoutChangingResult(){
+        val running=ready.begin()
+        val done=running.complete(running.epoch,adapter,MiniBenchResult(MiniBenchOutcome.SPP_CONNECTED,"previous"))
+        val status=ui(done,live=MiniLiveSppState.FAILED).clientView()
+        assertEquals(MiniConnectionTone.ERROR,status.tone)
+        assertEquals("Нет связи",status.compactLabels().adapter)
+        assertTrue(status.hint.contains("Адаптер не отвечает"))
+        assertEquals("previous",done.result?.message)
+    }
+    @Test fun foregroundStateOnlyAppliesToSelectedDeviceAndLiveTransition(){
+        for(phase in MiniSppPhase.entries){
+            assertEquals(MiniLiveSppState.NONE,MiniLiveSppState.from(phase,false,2,true))
+        }
+        assertEquals(MiniLiveSppState.NONE,MiniLiveSppState.from(MiniSppPhase.IDLE,true,0,false))
+        assertEquals(MiniLiveSppState.NONE,MiniLiveSppState.from(MiniSppPhase.CONNECTED,true,2,false))
+        assertEquals(MiniLiveSppState.CONNECTING,MiniLiveSppState.from(MiniSppPhase.CONNECTING,true,0,false))
+        assertEquals(MiniLiveSppState.RECONNECTING,MiniLiveSppState.from(MiniSppPhase.CONNECTING,true,0,true))
+        assertEquals(MiniLiveSppState.RECONNECTING,MiniLiveSppState.from(MiniSppPhase.CONNECTING,true,1,false))
+        assertEquals(MiniLiveSppState.FAILED,MiniLiveSppState.from(MiniSppPhase.FAILED,true,3,false))
+    }
+    @Test fun recoveryNeverHidesSafetyAndJournalWarnings(){
+        val retry=MiniLiveSppState.RECONNECTING
+        assertTrue(ui(blocked=true,live=retry).clientView().transportBlocked)
+        assertEquals("Bluetooth выключен",ui(health=MiniBluetoothHealth.OFF,live=retry).clientView().hint)
+        assertTrue(ui(journal="Ошибка записи журнала",live=retry).clientView().hint.contains("журнал"))
+        assertEquals(MiniConnectionTone.NEUTRAL,ui(selected=false,live=retry).tone)
     }
 }

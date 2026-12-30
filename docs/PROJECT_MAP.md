@@ -481,3 +481,13 @@ Mini #447 · Поиск по команде охватывает предвар�
 ### Mini · Scania P/G/R и поиск WABCO
 
 [Семь блоков Scania](../mini-diagnostic/docs/scania-pgr7-cdp.md) — MiniDriverPlan, MiniDriverDialog, MiniDriverSearch, SppProbe, MiniScaniaRead, ScaniaS6 и повторная проверка в MiniFamilyHistory. Поиск по точному номеру в MiniOemLabelIndex. Тесты ScaniaPgrSevenTest и TrailerLabelR5Test.
+
+### Mini #447 · Второй способ подключения SAE J1939
+
+В диалоге чтения J1939 пользователь выбирает единственный маршрут 6/14, 250 кбит/с и отдельно разрешает поиск Autocom на двух скоростях. Прямой режим остаётся по умолчанию. Вариант eOBD требует CDP+ с поддерживаемой основной прошивкой и eOBD 128. После проверки готовности Mini выполняет `*650` и `*652_9_8`. На выбор протокола отведено 12 секунд. Только точный ответ `*SAE J1939-21` разрешает отдельное чтение DM1 с таким же пределом ожидания. При выборе ISO, одиночном `*1` или отказе результат не считается списком ошибок. Очистка, DM2 и параметры в этом режиме не запрашиваются.
+
+Фоновая служба остаётся единственным читателем Bluetooth. После подтверждённого завершения канал можно использовать снова. При тайм-ауте Mini не повторяет запрос и не отправляет команду закрытия вслед за ним. Поздние данные отделены от нового опроса. Только ручной повтор J1939 может запросить состояние адаптера, подтвердить закрытие и повторно проверить готовность. Физический обрыв и ручное отключение остаются отдельными событиями.
+
+Основные файлы в `mini-diagnostic/app/src/main/java/ru/traksos/minidiagnostic` — `AutocomHome.kt`, `CdpJ1939Eobd.kt`, `CdpJ1939BenchDriver.kt`, `CdpFieldDiagnostic.kt`, `CdpJ1939Recovery.kt`, `MiniSppInbox.kt`, `MiniSppForegroundService.kt`. Проверки в `CdpJ1939EobdTest` и `MiniSppInboxTest`. Нужна проверка на реальной машине.
+
+[Совместная проверка CDP+ и TEBS E](../mini-diagnostic/docs/cdp-field-r6.md) — TrailerLinkReview, MiniDriverSearch и MiniFamilyHistory. В поиске J1939 результаты с неизвестной скоростью отделены от прямого опроса 250 кбит/с в CdpJ1939Eobd, J1939DtcSnapshotLog и BluetoothReadingReview. Проверки TrailerFieldR6Test, CdpJ1939EobdTest и ScaniaPgrSevenTest.

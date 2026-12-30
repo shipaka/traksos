@@ -18,11 +18,25 @@ internal enum class MiniBluetoothHealth {
     UNKNOWN, READY, OFF, PERMISSION_REQUIRED, UNSUPPORTED, PAIRING_LOST
 }
 internal enum class MiniConnectionTone { NEUTRAL, WORKING, OPEN, ERROR }
+// Only the currently selected adapter's foreground service is authoritative for
+// live transport state. A historical diagnostic report is not a link state.
+internal enum class MiniLiveSppState { NONE, CONNECTING, RECONNECTING, FAILED;
+    companion object {
+        fun from(phase:MiniSppPhase,sameDevice:Boolean,attempt:Int,retryPending:Boolean):MiniLiveSppState {
+            if(!sameDevice)return NONE
+            return when(phase){
+                MiniSppPhase.CONNECTING -> if(retryPending || attempt>0) RECONNECTING else CONNECTING
+                MiniSppPhase.FAILED -> FAILED
+                else -> NONE
+            }
+        }
+    }
+}
 internal data class MiniConnectionUi(
     val adapter:String,val link:String,val ecu:String,val hint:String,
     val tone:MiniConnectionTone,val details:String="",val historical:Boolean=false,val retainedLink:Boolean=false,
     val bluetoothHealth:MiniBluetoothHealth=MiniBluetoothHealth.UNKNOWN,
-    val transportBlocked:Boolean=false
+    val transportBlocked:Boolean=false,val liveSpp:MiniLiveSppState=MiniLiveSppState.NONE
 )
 internal object MiniConnectionStatus {
     // A previous bench result is evidence, never an open connection.
@@ -30,7 +44,7 @@ internal object MiniConnectionStatus {
     fun derive(adapter:MiniAdapterKind?, health:MiniBluetoothHealth, selected:Boolean,
         bench:MiniBenchState, probing:Boolean, sppOpened:Boolean,
         detail:String, journalWarning:String, demo:Boolean=false, retainedLink:Boolean=false,
-        transportBlocked:Boolean=false):MiniConnectionUi {
+        transportBlocked:Boolean=false,liveSpp:MiniLiveSppState=MiniLiveSppState.NONE):MiniConnectionUi {
         val name=adapter?.title ?: "Адаптер не выбран"
         val ecu=if(demo)"ЭБУ: нет связи · ДЕМО" else "ЭБУ: не подключён"
         val failure=when(health){
@@ -46,6 +60,17 @@ internal object MiniConnectionStatus {
             MiniConnectionTone.ERROR).copy(transportBlocked=true)
         if(failure!=null)return ui("Не подключён",failure,MiniConnectionTone.ERROR)
         if(health==MiniBluetoothHealth.UNKNOWN)return ui("Не подтверждён","Проверяем состояние Bluetooth",MiniConnectionTone.NEUTRAL)
+        // A service transition must not be masked by a previous successful or
+        // failed read. Never turn RFCOMM recovery into an established ECU session.
+        if(adapter==MiniAdapterKind.AUTOCOM && selected && liveSpp!=MiniLiveSppState.NONE){
+            if(journalWarning.isNotBlank())return ui("Не подключён",journalWarning,MiniConnectionTone.ERROR)
+            return when(liveSpp){
+                MiniLiveSppState.CONNECTING -> ui("Проверка соединения…","Подключаем адаптер",MiniConnectionTone.WORKING)
+                MiniLiveSppState.RECONNECTING -> ui("Восстановление связи","Восстанавливаем Bluetooth",MiniConnectionTone.WORKING)
+                MiniLiveSppState.FAILED -> ui("Не подключён","Адаптер не отвечает · проверьте питание и Bluetooth",MiniConnectionTone.ERROR)
+                MiniLiveSppState.NONE -> error("Unreachable live SPP state")
+            }.copy(liveSpp=liveSpp)
+        }
         if(retainedLink && !probing && sppOpened && selected && adapter==MiniAdapterKind.AUTOCOM)
             return ui("Bluetooth подключён",if(journalWarning.isNotBlank())journalWarning else "Канал открыт · ЭБУ не подключён",MiniConnectionTone.OPEN).copy(retainedLink=true)
         if(probing && adapter==MiniAdapterKind.AUTOCOM && sppOpened)
@@ -73,6 +98,7 @@ internal fun MiniConnectionUi.clientView():MiniConnectionUi {
     val shortLink=when{
         transportBlocked -> link
         retainedLink -> "Bluetooth подключён"
+        liveSpp==MiniLiveSppState.RECONNECTING -> "Восстановление связи"
         tone==MiniConnectionTone.OPEN || tone==MiniConnectionTone.WORKING -> "Проверка связи"
         link=="Не подтверждён" -> "Не подтверждён"
         else -> "Не подключён"
@@ -80,6 +106,7 @@ internal fun MiniConnectionUi.clientView():MiniConnectionUi {
     val shortHint=when{
         transportBlocked -> hint
         retainedLink -> hint
+        liveSpp==MiniLiveSppState.RECONNECTING -> hint
         tone==MiniConnectionTone.ERROR && hint.contains("журнал",ignoreCase=true) -> "Не удалось сохранить журнал. Откройте историю."
         tone==MiniConnectionTone.ERROR && hint in listOf("Bluetooth выключен","Нет разрешения Bluetooth","Bluetooth недоступен","Сопряжение потеряно") -> hint
         tone==MiniConnectionTone.ERROR -> "Адаптер не отвечает · проверьте питание и Bluetooth"
@@ -97,7 +124,8 @@ internal fun MiniConnectionUi.clientView():MiniConnectionUi {
 // probe or historical result never becomes an established ECU session.
 internal data class MiniCompactConnectionLabels(val adapter:String,val ecu:String)
 internal fun MiniConnectionUi.compactLabels():MiniCompactConnectionLabels {
-    val adapterState=if(transportBlocked) "Подключения заблокированы" else if(retainedLink) "Подключён" else when(tone){
+    val adapterState=if(transportBlocked) "Подключения заблокированы" else if(retainedLink) "Подключён"
+    else if(liveSpp==MiniLiveSppState.RECONNECTING) "Восстановление связи" else when(tone){
         MiniConnectionTone.WORKING,MiniConnectionTone.OPEN -> "Проверка связи"
         MiniConnectionTone.ERROR -> "Нет связи"
         MiniConnectionTone.NEUTRAL -> if(link=="Не подтверждён")"Не подтверждён" else "Не подключён"

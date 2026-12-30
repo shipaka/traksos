@@ -45,8 +45,8 @@ internal object MiniSppSessionOwner {
         return s.generation.takeIf { device!=null && s.device==device && s.phase==MiniSppPhase.CONNECTED &&
             !s.journalIssue && !s.transportIssue && probe!=null }
     }
-    fun borrow(id:Long,device:BluetoothDevice):MiniSppBorrow? =
-        if(held(device)==id)probe?.borrow(id) else null
+    fun borrow(id:Long,device:BluetoothDevice,j1939:Boolean=false):MiniSppBorrow? =
+        if(held(device)==id)probe?.borrow(id,j1939) else null
     fun abort(c:Context,borrow:MiniSppBorrow):MiniSppCloseResult {
         val s=state.value
         return if(s.generation==borrow.generation && s.phase==MiniSppPhase.CONNECTED)

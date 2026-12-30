@@ -7,6 +7,37 @@ internal class TrailerLinkReview {
     private var phase=Phase.PREP
     private var transport:String?=null
     private var started=false
+    private var before:String?=null
+    private var after:String?=null
+    private var configured=false
+
+    private fun voltage(rx:String):String? {
+        if(!rx.matches(Regex("""\*0 [0-9]{4}""")))return null
+        val v=AutocomBenchCapture.parseObservation(BenchMetaKey.VOLTAGE,rx)?.value?.toInt() ?: return null
+        return (v/100).toString()+","+(v%100).toString().padStart(2,'0')+" В"
+    }
+
+    /** Only measurements paired with the recorded *203 on this run. */
+    fun measurements():String? {
+        val v=before ?: return null
+        val tail=after?.let{" · после закрытия "+it}.orEmpty()
+        return "Питание по данным Autocom до проверки "+v+tail+"."
+    }
+    fun channel():String?=if(!configured)null else
+        if(phase==Phase.DONE)"Канал настроен, закрытие и готовность подтверждены."
+        else "Настройка канала подтверждена."
+
+    /** Sample the existing wait loop without polling the adapter. */
+    class Countdown {
+        private var previous=36
+        fun next(remainingMs:Long):String? {
+            if(remainingMs !in 1L..35000L)return null
+            val current=((remainingMs+999L)/1000L).toInt()
+            if(current>=previous)return null
+            previous=current
+            return "WABCO TEBS E · Ожидание ответа · осталось до "+current+" с"
+        }
+    }
 
     fun run(link:KnorrRead.Link):String {
         check(!started)
@@ -20,7 +51,13 @@ internal class TrailerLinkReview {
                 else -> Phase.PREP
             }
             val rx=link.ask(cmd)
-            if(cmd=="*606T")transport=TrailerIso7638.transport(rx)
+            when(phase){
+                Phase.PREP -> if(cmd=="*203")before=voltage(rx)
+                Phase.OPEN -> configured=rx=="*256"
+                Phase.WAIT -> transport=TrailerIso7638.transport(rx)
+                Phase.IDLE -> after=voltage(rx)
+                else -> Unit
+            }
             rx
         }.also { if(it==transport)phase=Phase.DONE }
     }

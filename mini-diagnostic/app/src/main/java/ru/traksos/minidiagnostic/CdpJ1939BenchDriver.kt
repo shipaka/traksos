@@ -22,6 +22,7 @@ internal object CdpJ1939BenchDriver {
         onDtc: (CdpEmissionRead, CdpJ1939Reply) -> Unit = { _, _ -> },
         onExtraParameter: (Int, List<MiniJ1939Observation>) -> Unit = { _, _ -> },
         onPairedSample:(J1939PairedSample)->Boolean={false},
+        eobd:Boolean = false,
         stage: (String) -> Unit = {}): CdpJ1939BenchReport {
         require(activeDm1Only || route == CdpJ1939Route.CAN_6_14_250)
         require(route !is CdpIsolatedDm1 || (activeDm1Only && !includeStored && !includeParameters &&
@@ -29,6 +30,8 @@ internal object CdpJ1939BenchDriver {
         require(!(includeStored || includeParameters) || activeDm1Only)
         require(seriesRead == null || (activeDm1Only && includeParameters))
         require(!groupOnly || (extra?.shortProfile==false && includeParameters && seriesRead==null))
+        require(!eobd || (route == CdpJ1939Route.CAN_6_14_250 && activeDm1Only &&
+            !includeStored && !includeParameters && seriesRead == null && extra == null && !groupOnly))
         val identity = AutocomMetadataDriver.run(port,clock,pause,active,identityOnly=true)
         if (PhoneAdapterCheck.from(identity) != PhoneAdapterCheck.MATCH)
             return CdpJ1939BenchReport(identity,null,"IDENTITY_OR_FIRMWARE_UNCONFIRMED")
@@ -47,7 +50,7 @@ internal object CdpJ1939BenchDriver {
             return null
         }
         fun usable() = active() && port.connected()
-        val reference = CdpJ1939ReferenceSession.run(exchange@{ frame,timeout ->
+        val exchangePort = CdpJ1939ReferencePort exchange@{ frame,timeout ->
             // Once timing/framing/I/O is uncertain, no more writes, even
             // cleanup. Socket closure is not proof of bus teardown.
             if(transportFailure != null) null
@@ -59,7 +62,7 @@ internal object CdpJ1939BenchDriver {
                 else if(pending!=0) fail("UNEXPECTED_INPUT")
                 else {
                     val command = frame.toString(Charsets.US_ASCII).removeSuffix("\r")
-                    val exact = CdpJ1939Envelope.wire(command,route,includeStored,includeParameters,extra,groupOnly)
+                    val exact = if(eobd) CdpJ1939Eobd.wire(command) else CdpJ1939Envelope.wire(command,route,includeStored,includeParameters,extra,groupOnly)
                     if(exact == null || !frame.contentEquals(exact)) fail("TX_NOT_ALLOWED")
                     else {
                         stage(command)
@@ -123,7 +126,7 @@ internal object CdpJ1939BenchDriver {
                                     // data reply follows the existing invalid-read/close path.
                                     result = CdpJ1939WireNumbers.forCommand(command,logical)
                                     when (command) {
-                                        route.initCommand -> initReplyMs = complete - start
+                                        route.initCommand, CdpJ1939Eobd.SEARCH -> initReplyMs = complete - start
                                         CdpJ1939Envelope.request(CdpEmissionRead.DM1) -> dm1ReplyMs = complete - start
                                     }
                                     break
@@ -136,7 +139,10 @@ internal object CdpJ1939BenchDriver {
                     }
                 }
             } catch(_: Exception) { fail("IO_CLOCK_OR_JOURNAL") }
-        }, { transportFailure == null && active() },activeDm1Only=activeDm1Only,route=route,includeStored=includeStored,includeParameters=includeParameters,onParameter=onParameter,extra=extra,groupOnly=groupOnly,onDtc=onDtc,
+        }
+        val ready = { transportFailure == null && active() }
+        val reference = if(eobd) CdpJ1939Eobd.run(exchangePort,ready,onDtc)
+            else CdpJ1939ReferenceSession.run(exchangePort,ready,activeDm1Only=activeDm1Only,route=route,includeStored=includeStored,includeParameters=includeParameters,onParameter=onParameter,extra=extra,groupOnly=groupOnly,onDtc=onDtc,
             seriesRead=seriesRead, roomForFullRead=roomForSample, onExtraParameter=onExtraParameter,onPairedSample=onPairedSample, nextSample={
                 // Keep cancellation responsive during the inter-sample pause.
                 var remaining = 20
