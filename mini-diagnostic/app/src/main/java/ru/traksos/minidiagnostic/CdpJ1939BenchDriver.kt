@@ -14,7 +14,7 @@ internal object CdpJ1939BenchDriver {
     private const val MAX_REPLY = 16386
     private const val QUIET_MS = 100L
     fun run(port: AutocomMetadataPort, clock: () -> Long, pause: (Long) -> Unit,
-        active: () -> Boolean, activeDm1Only: Boolean = false, route: CdpJ1939Route = CdpJ1939Route.CAN_6_14_250, includeStored: Boolean = false, includeParameters: Boolean = false,
+        active: () -> Boolean, activeDm1Only: Boolean = false, route: CdpJ1939Channel = CdpJ1939Route.CAN_6_14_250, includeStored: Boolean = false, includeParameters: Boolean = false,
         seriesRead: CdpJ1939ParameterRead? = null,
         roomForSample: () -> Boolean = { true },
         onParameter: (CdpJ1939ParameterRead, CdpJ1939ParameterReply) -> Unit = { _, _ -> },
@@ -24,6 +24,8 @@ internal object CdpJ1939BenchDriver {
         onPairedSample:(J1939PairedSample)->Boolean={false},
         stage: (String) -> Unit = {}): CdpJ1939BenchReport {
         require(activeDm1Only || route == CdpJ1939Route.CAN_6_14_250)
+        require(route !is CdpIsolatedDm1 || (activeDm1Only && !includeStored && !includeParameters &&
+            seriesRead == null && extra == null && !groupOnly))
         require(!(includeStored || includeParameters) || activeDm1Only)
         require(seriesRead == null || (activeDm1Only && includeParameters))
         require(!groupOnly || (extra?.shortProfile==false && includeParameters && seriesRead==null))

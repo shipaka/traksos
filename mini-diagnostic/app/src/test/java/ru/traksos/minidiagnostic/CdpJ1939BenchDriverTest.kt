@@ -35,8 +35,87 @@ class CdpJ1939BenchDriverTest {
             if(sent.last().startsWith("*65B_")) time += initReadMs
             readHook()
         }
-        fun run(pilot:Boolean=false,route:CdpJ1939Route=CdpJ1939Route.CAN_6_14_250,stored:Boolean=false,parameters:Boolean=false)=CdpJ1939BenchDriver.run(this,{time},{time+=it},{enabled},activeDm1Only=pilot,route=route,includeStored=stored,includeParameters=parameters)
+        fun run(pilot:Boolean=false,route:CdpJ1939Channel=CdpJ1939Route.CAN_6_14_250,stored:Boolean=false,parameters:Boolean=false)=CdpJ1939BenchDriver.run(this,{time},{time+=it},{enabled},activeDm1Only=pilot,route=route,includeStored=stored,includeParameters=parameters)
     }
+    @Test fun benchPairAndControlUseOneExactRouteAndOnlyDm1() {
+        val commands = mapOf(
+            CdpIsolatedDm1.CAN_12_13_250 to "*65B_CD_250\r",
+            CdpIsolatedDm1.CAN_12_13_500 to "*65B_CD_500\r",
+            CdpIsolatedDm1.CONTROL_250 to "*65B_6E_250\r",
+            CdpIsolatedDm1.CONTROL_500 to "*65B_6E_500\r"
+        )
+        check(CdpIsolatedDm1.entries.toSet() == commands.keys)
+        check(commands.keys.map { it.event }.toSet().size == commands.size)
+        for ((route, init) in commands) for (fw in listOf("3200", "3201")) {
+            val p = Fake(fw, listOf("*1\r", "*2\r", "*00 00 FF 6E 00 03 02 FF FF\r", "*1\r"))
+            p.chunkSize = 1
+            val report = p.run(pilot = true, route = route)
+            check(route.receivedDm1(report))
+            check(commands.keys.filter { it.receivedDm1(report) } == listOf(route))
+            check(p.sent == listOf("*20A\r", "*201\r", "*607\r", init, "*608V00_FE_CA\r", "*607\r"))
+            check(report.reference?.results?.keys == setOf(CdpEmissionRead.DM1))
+            check(route.event.matches(Regex("[A-Z0-9_]{1,64}")))
+        }
+    }
+
+    @Test fun benchPairNeverEntersVehicleScanOrGeneralCommandSet() {
+        check(CdpJ1939Route.entries.map { it.pins to it.kbps }.toSet() ==
+            setOf("6/14", "3/11", "11/12").flatMap { listOf(it to 250, it to 500) }.toSet())
+        for (route in CdpJ1939Route.entries) {
+            for (speed in listOf(250, 500)) {
+                check(CdpJ1939Envelope.wire("*65B_CD_" + speed, route) == null)
+                check(CdpJ1939Envelope.wire("*65B_DC_" + speed, route) == null)
+            }
+        }
+        for (route in CdpIsolatedDm1.entries) {
+            val dm1 = CdpJ1939Envelope.request(CdpEmissionRead.DM1)
+            val forbidden = CdpEmissionRead.entries.filter { it != CdpEmissionRead.DM1 }.map { CdpJ1939Envelope.request(it) } +
+                CdpJ1939ParameterRead.entries.map { it.command } +
+                CdpIsolatedDm1.entries.filter { it != route }.map { it.initCommand } +
+                listOf("*65B_DC_250", "*65B_DC_500", "*65B_CD_125", dm1 + "\r", "*608V00_FE_D3")
+            check(forbidden.all { CdpJ1939Envelope.wire(it, route) == null })
+            check(CdpJ1939Envelope.wire(dm1, route, includeStored = true) == null)
+            check(CdpJ1939Envelope.wire(dm1, route, includeParameters = true) == null)
+            check(CdpJ1939Envelope.wire(dm1, route, extra = ExtraSnapshot.EXTENDED) == null)
+            val p = Fake()
+            check(runCatching { p.run(route = route) }.exceptionOrNull() is IllegalArgumentException)
+            check(runCatching { p.run(true, route, stored = true) }.exceptionOrNull() is IllegalArgumentException)
+            check(runCatching { p.run(true, route, parameters = true) }.exceptionOrNull() is IllegalArgumentException)
+            check(p.sent.isEmpty())
+        }
+    }
+
+    @Test fun benchPairStopsOnUnknownFirmwareRefusalTimeoutOrDisconnect() {
+        for (route in listOf(CdpIsolatedDm1.CAN_12_13_250, CdpIsolatedDm1.CAN_12_13_500)) {
+            val unknown = Fake("1622")
+            check(!route.receivedDm1(unknown.run(true, route)))
+            val identity = listOf("*20A\r", "*201\r")
+            check(unknown.sent == identity)
+            val start = identity + listOf("*607\r", route.initCommand + "\r")
+            val refused = Fake(replies = listOf("*1\r", "*!\r", "*1\r"))
+            check(!route.receivedDm1(refused.run(true, route)))
+            check(refused.sent == start + "*607\r")
+            val timeout = Fake(replies = listOf("*1\r", null))
+            check(timeout.run(true, route).transportFailure == "RESPONSE_TIMEOUT")
+            check(timeout.sent == start)
+            val lost = Fake(replies = listOf("*1\r", "*2\r"))
+            lost.readHook = { if (lost.sent.last() == start.last()) lost.enabled = false }
+            check(lost.run(true, route).transportFailure == "CANCELLED_OR_DISCONNECTED")
+            check(lost.sent == start)
+        }
+    }
+
+    @Test fun benchPairNeedsDataAndConfirmedCloseEvenAfterAnAck() {
+        val route = CdpIsolatedDm1.CAN_12_13_250
+        for ((reply, close) in listOf("*#\r" to "*1\r", "*00 00 FF\r" to "*1\r", "*!\r" to "*1\r",
+            "*00 00 FF 6E 00 03 02 FF FF\r" to null, "*00 00 FF 6E 00 03 02 FF FF\r" to "*!\r")) {
+            val p = Fake(replies = listOf("*1\r", "*2\r", reply, close))
+            check(!route.receivedDm1(p.run(true, route)))
+            check(p.sent.count { it.startsWith("*65B") } == 1)
+            check(p.sent.count { it.startsWith("*608") } == 1)
+        }
+    }
+
     @Test fun boundedSameSocketIdentityAndSyntheticExchange() {
         val p=Fake()
         val r=p.run()
