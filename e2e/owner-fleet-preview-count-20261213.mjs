@@ -20,10 +20,10 @@ if(screenshots)await fs.mkdir(screenshots,{recursive:true});
 async function open(width,height,role='owner',fault=null){
  const wide=width>=900,ctx=await browser.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',...(wide?{}:{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent})});
  const page=await ctx.newPage();page.setDefaultTimeout(7500);
- const writes=[],errors=[],serviceReads=[],fleetReads=[],maintenanceReads=[],adminSummaryReads=[],adminLiveReads=[],sockets=[];let socketReady;const ready=new Promise(resolve=>{socketReady=resolve;});
+ const writes=[],errors=[],serviceReads=[],fleetReads=[],maintenanceReads=[],adminSummaryReads=[],adminLiveReads=[],modQueueReads=[],sockets=[];let socketReady;const ready=new Promise(resolve=>{socketReady=resolve;});
  page.on('pageerror',e=>errors.push(String(e)));
  await ctx.addInitScript(role=>{
-  localStorage.setItem('traksos.cookie','1');localStorage.setItem('traksos.mode',role==='admin'?'admin':'client');localStorage.setItem('traksos.token','fixture-owner-location');
+  localStorage.setItem('traksos.cookie','1');localStorage.setItem('traksos.mode',role==='admin'?'admin':role==='moderator'?'moderator':'client');localStorage.setItem('traksos.token','fixture-owner-location');
   window.qaGpsCalls=0;
   Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(_yes,no){window.qaGpsCalls++;queueMicrotask(()=>no({code:1,message:'Permission denied (fixture)'}));}}});
  },role);
@@ -33,7 +33,7 @@ async function open(width,height,role='owner',fault=null){
   if(q.method()==='POST'&&a==='/api/auth/realtime-ticket')return ok({ticket:'fixture-only'});
   if(q.method()!=='GET'){writes.push(q.method()+' '+a);return r.abort();}
   if(a==='/api/health')return ok({ok:true,sandbox:true,buildRevision:rev});
-  if(a==='/api/me')return ok({id:id(role==='owner'?1:2),name:'Учебный пользователь',roles:role==='admin'?['admin']:role==='owner'?['client']:['driver'],owner_id:role==='driver'?id(1):null});
+  if(a==='/api/me')return ok({id:id(role==='owner'?1:2),name:'Учебный пользователь',roles:role==='admin'?['admin']:role==='moderator'?['moderator']:role==='owner'?['client']:['driver'],owner_id:role==='driver'?id(1):null});
   if(a==='/api/admin/summary'&&fault==='admin-repeat'){
    adminSummaryReads.push(a);
    if(adminSummaryReads.length===2)return r.fulfill({status:503,json:{error:'fixture_only',message:'Учебный сбой сводки'}});
@@ -44,6 +44,12 @@ async function open(width,height,role='owner',fault=null){
    if(adminLiveReads.length===2)return r.fulfill({status:503,json:{error:'fixture_only',message:'Учебный сбой ленты'}});
    return ok(adminLiveReads.length===1?[{...orders[0],is_sos:true}]:[]);
   }
+  if(a==='/api/mod/cases'&&fault==='mod-repeat'){
+   modQueueReads.push(u.search);
+   if(modQueueReads.length===2)return r.fulfill({status:503,json:{error:'fixture_only',message:'Учебный сбой очереди'}});
+   return ok({items:modQueueReads.length===1?[{id:id(811),number:811,title:'Учебное обращение',priority:1}]:[]});
+  }
+  if(a==='/api/mod/cases/'+id(811)&&fault==='mod-repeat')return ok({number:811,title:'Учебное дело',status:'open'});
   if(a==='/api/orders')return ok(fault==='active'?orders:[]);
   if(a.startsWith('/api/orders/'))return ok(orders.find(o=>o.id===a.split('/').at(-1))??{});
   if(a==='/api/fleet'){
@@ -67,7 +73,7 @@ async function open(width,height,role='owner',fault=null){
   const f=resolve(root,a==='/'?'index.html':'.'+a);if(!f.startsWith(root+'/'))return r.abort();
   return r.fulfill({path:f,contentType:mime[extname(f)]}).catch(()=>r.fulfill({status:404}));
  });
- return {page,ctx,writes,errors,serviceReads,fleetReads,maintenanceReads,adminSummaryReads,adminLiveReads,sockets,ready,wide,shot:label=>screenshots&&[390,1440].includes(width)?page.screenshot({path:screenshots+'/'+width+'-'+label+'.png',fullPage:true,animations:'disabled'}):Promise.resolve()};
+ return {page,ctx,writes,errors,serviceReads,fleetReads,maintenanceReads,adminSummaryReads,adminLiveReads,modQueueReads,sockets,ready,wide,shot:label=>screenshots&&[390,1440].includes(width)?page.screenshot({path:screenshots+'/'+width+'-'+label+'.png',fullPage:true,animations:'disabled'}):Promise.resolve()};
 }
 const active=el=>el===document.activeElement;
 
@@ -140,6 +146,31 @@ try{for(const [w,h] of [[900,700],[1440,900],[1536,864]]){
    assert.deepEqual(fixture.adminLiveReads,['/api/admin/live','/api/admin/live','/api/admin/live']);
    assert.deepEqual(fixture.writes,[]);assert.deepEqual(fixture.errors,[]);
    console.log('PASS admin desktop summary and live read failure/retry',w,h);
+  }finally{await fixture.ctx.close();}
+ }
+ for(const [w,h] of [[900,700],[1440,900]]){
+  const fixture=await open(w,h,'moderator','mod-repeat');
+  const p=fixture.page;
+  try{
+   await p.goto(base+'/#/moderation');
+   const desk=p.locator('main.approved-pc-moderator');
+   const queue=desk.locator('.approved-pc-pane').filter({has:p.getByRole('heading',{name:'Очередь обращений',exact:true})});
+   const card=desk.locator('.approved-pc-case');
+   await queue.getByText('Учебное обращение',{exact:true}).waitFor();
+   await card.getByText('Учебное дело',{exact:true}).waitFor();
+   await Promise.race([fixture.ready,p.waitForTimeout(5000).then(()=>{throw Error('fixture websocket not ready');})]);
+   fixture.sockets.at(-1).send(JSON.stringify({type:'mod_case'}));
+   const retry=queue.getByRole('button',{name:'Обновить',exact:true});
+   await retry.waitFor();
+   assert.equal(await queue.getByText('Учебное обращение',{exact:true}).count(),0);
+   assert.equal(await card.count(),0);
+   assert.equal(await queue.getByText('Открытых дел в очереди нет.',{exact:true}).count(),0);
+   await retry.press('Enter');
+   await queue.getByText('Открытых дел в очереди нет.',{exact:true}).waitFor();
+   assert.equal(await card.count(),0);
+   assert.deepEqual(fixture.modQueueReads,['?kind=dispute','?kind=dispute','?kind=dispute']);
+   assert.deepEqual(fixture.writes,[]);assert.deepEqual(fixture.errors,[]);
+   console.log('PASS moderator desktop queue failed read and retry',w,h);
   }finally{await fixture.ctx.close();}
  }
  // Real compiled account shell: fixed instant lies on the Moscow calendar date
