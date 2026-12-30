@@ -109,9 +109,17 @@ internal class MiniSppInbox {
             check(current() && sent && size==0)
             gmReleased = true
         }
-        fun finish(transportOk: Boolean): Boolean = synchronized(lock) {
+        // Only a completed operation may explicitly opt into the no-write case.
+        // For cancellation use releaseUnsent(), which fences the old worker
+        // atomically before a later call to beforeWrite can reach the socket.
+        fun releaseUnsent(): Boolean = synchronized(lock) {
+            if (!current() || sent || size != 0) return@synchronized false
+            finish(transportOk = true, allowUnsent = true)
+        }
+        fun finish(transportOk: Boolean, allowUnsent: Boolean = false): Boolean = synchronized(lock) {
             if (!current()) return@synchronized false
-            val clean = transportOk && size == 0 && sent && (idle || network || gmReleased)
+            val clean = transportOk && size == 0 &&
+                ((!sent && allowUnsent) || (sent && (idle || network || gmReleased)))
             active = null
             stopped = !clean
             bytes.fill(0)
