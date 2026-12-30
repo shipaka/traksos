@@ -63,7 +63,15 @@ async function run(role,width,height){
   await current.press('Enter');await closed();await triggerFocused();
   assert.equal(new URL(page.url()).hash,'#/profile');
   assert.equal(await page.evaluate(()=>history.length),historyLength);
-  let dialog=await kick();await page.keyboard.press('Escape');
+  let dialog=await kick();
+  if(role==='moderator'){
+   await dialog.getByRole('heading',{name:'Это ваш TrakSOS',exact:true}).waitFor();
+   await dialog.getByRole('button',{name:'Дальше',exact:true}).press('Enter');
+   await dialog.getByRole('heading',{name:'Очередь решений',exact:true}).waitFor();
+   await dialog.getByText('Открывайте карточку, проверяйте факты обеих сторон, сохраняйте основание решения и способ оспорить.',{exact:true}).waitFor();
+   assert.equal(new URL(page.url()).hash,'#/profile');
+  }
+  await page.keyboard.press('Escape');
   await dialog.waitFor({state:'hidden'});await triggerFocused();await closed();
   dialog=await kick();await dialog.getByRole('button',{name:'Закрыть',exact:true}).click();
   await dialog.waitFor({state:'hidden'});await triggerFocused();await closed();
@@ -74,8 +82,9 @@ async function run(role,width,height){
   assert.equal(await page.evaluate(()=>history.length),historyLength+1);
   assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
   console.log('PASS current link, Escape, Close, different route',role,width,height);
+  if(role==='moderator')console.log('PASS moderator role tour guidance and return without writes',width,height);
  }catch(e){console.error('Failed',role,width,height,metrics,String(e),(await page.locator('body').innerText()).slice(0,2000));throw e;}finally{await ctx.close();}
 }
 try{
- for(const role of ['owner','master','admin'])for(const [w,h] of [[1440,900],[390,844],[568,320]])await run(role,w,h);
+ for(const role of ['owner','master','admin','moderator'])for(const [w,h] of [[1440,900],[390,844],[568,320]])await run(role,w,h);
 }finally{await browser.close();}
