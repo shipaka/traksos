@@ -967,7 +967,8 @@ function ModeratorDesk(){
   const [kind,setKind]=useState<'dispute'|'appeal'|'review'>('dispute');
   const source=useLoad(()=>get<any>('/api/mod/cases?kind='+kind),[kind],e=>e.type==='mod_case');
   const [chosen,setChosen]=useState('');
-  const items=source.data?.items||[];
+  const confirmed=source.error?null:source.data;
+  const items=confirmed?.items||[];
   const selected=items.find((o:any)=>String(o.id)===chosen)||items[0];
   return <main className="approved-pc approved-pc-moderator">
     <Heading title="Модератор" roleArt="moderator" description="Споры, обращения, проверка партнёров и журнал решений"/>
@@ -975,12 +976,12 @@ function ModeratorDesk(){
       ['dispute','Споры и жалобы',null],['appeal','Обжалования',null],['review','Отзывы и отметки',null]]}/>
     <div className="approved-pc-subnav"><a href="#/moderation/support">Обращения</a><a href="#/moderation/verify">Проверка партнёров</a>
       <a href="#/moderation/flagged">Подозрительные сообщения</a><a href="#/moderation/cases">Журнал решений</a></div>
-    <WorkLayout left={<Pane title="Очередь обращений">{!source.data?<LoadingBlock error={source.error} retry={source.reload}/>:items.length?
+    <WorkLayout left={<Pane title="Очередь обращений">{!confirmed?<LoadingBlock error={source.error} retry={source.reload}/>:items.length?
       items.map((o:any)=><RowItem key={o.id} label={'№'+text(o.number)} info={text(o.title)}
         badge={o.priority===1?'Срочно':'На проверке'} active={selected?.id===o.id} onClick={()=>setChosen(String(o.id))}/>)
       :<Empty>Открытых дел в очереди нет.</Empty>}</Pane>}
       center={selected?<ModeratorSelectedCase id={String(selected.id)}/>:<Pane title="Модерация">
-        {!source.data?<LoadingBlock error={source.error} retry={source.reload}/>:<Empty>Выберите обращение слева.</Empty>}
+        {!confirmed?<LoadingBlock error={source.error} retry={source.reload}/>:<Empty>Выберите обращение слева.</Empty>}
       </Pane>}
       right={<><Pane title="Что проверить"><p>✓ Связанная заявка и статус</p><p>✓ Доказательства обеих сторон</p><p>✓ Переписка и правила площадки</p><p>✓ Основание и журнал решения</p></Pane>
         <Pane title="Рабочие инструменты"><a className="approved-pc-small-link" href="#/moderation/support">Очередь поддержки →</a>
