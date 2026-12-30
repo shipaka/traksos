@@ -15,6 +15,15 @@ const roles={
  service:['service','service'],insurer:['insurer','insurer'],inspection:['inspection_operator','inspection'],
  courier:['courier','courier'],moderator:['moderator','moderator'],admin:['admin','admin'],
 };
+const guidance={
+ moderator:["Очередь решений","Открывайте карточку, проверяйте факты обеих сторон, сохраняйте основание решения и способ оспорить."],
+ driver:["Помощь для вашей машины","Выберите проблему или SOS. Если сумма выше лимита, её подтверждает владелец."],
+ tow:["Ваши эвакуации","Сверьте возможность перевозки, стоимость и маршрут до принятия новой заявки."],
+ service:["Рабочий стол СТО","Здесь новые обращения, машины в ремонте и финансы. Каждая смета согласуется с клиентом."],
+ insurer:["Страхование по разделам","Запросы, техосмотры, финансы и настройки отделены друг от друга."],
+ inspection:["Технические осмотры","Здесь учёт назначенных запросов. Отметка статуса — не выдача диагностической карты."],
+ courier:["Мои доставки","На рабочем столе откройте назначенную доставку, проверьте адрес и статус. Экскурсия не принимает рейс и не меняет статус."],
+};
 const result=[];
 async function run(role,width,height){
  const touch=width<900,[roleKey,mode]=roles[role];
@@ -64,11 +73,12 @@ async function run(role,width,height){
   assert.equal(new URL(page.url()).hash,'#/profile');
   assert.equal(await page.evaluate(()=>history.length),historyLength);
   let dialog=await kick();
-  if(role==='moderator'){
+  if(guidance[role]){
+   const [heading,description]=guidance[role];
    await dialog.getByRole('heading',{name:'Это ваш TrakSOS',exact:true}).waitFor();
    await dialog.getByRole('button',{name:'Дальше',exact:true}).press('Enter');
-   await dialog.getByRole('heading',{name:'Очередь решений',exact:true}).waitFor();
-   await dialog.getByText('Открывайте карточку, проверяйте факты обеих сторон, сохраняйте основание решения и способ оспорить.',{exact:true}).waitFor();
+   await dialog.getByRole('heading',{name:heading,exact:true}).waitFor();
+   await dialog.getByText(description,{exact:true}).waitFor();
    assert.equal(new URL(page.url()).hash,'#/profile');
   }
   await page.keyboard.press('Escape');
@@ -82,9 +92,9 @@ async function run(role,width,height){
   assert.equal(await page.evaluate(()=>history.length),historyLength+1);
   assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
   console.log('PASS current link, Escape, Close, different route',role,width,height);
-  if(role==='moderator')console.log('PASS moderator role tour guidance and return without writes',width,height);
+  if(guidance[role])console.log(`PASS ${role} role tour guidance and return without writes`,width,height);
  }catch(e){console.error('Failed',role,width,height,metrics,String(e),(await page.locator('body').innerText()).slice(0,2000));throw e;}finally{await ctx.close();}
 }
 try{
- for(const role of ['owner','master','admin','moderator'])for(const [w,h] of [[1440,900],[390,844],[568,320]])await run(role,w,h);
+ for(const role of ['owner','master','admin','moderator','driver','tow','service','insurer','inspection','courier'])for(const [w,h] of [[1440,900],[390,844],[568,320]])await run(role,w,h);
 }finally{await browser.close();}
