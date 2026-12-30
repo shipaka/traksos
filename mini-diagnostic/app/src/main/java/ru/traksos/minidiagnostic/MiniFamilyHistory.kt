@@ -107,6 +107,8 @@ internal object MiniFamilyHistory {
                     }
                     "RX" -> {
                         require(sent && request!=null && !response.endsWith("\r"))
+                        if(mode=="wabcoTebs")
+                            require(time-sentAt < if(request=="*606T")35000L else VEHICLE_REPLY_WINDOW_MS)
                         if(mode=="scaniaS6" || mode=="knorrTebs")
                             require(time-sentAt<VEHICLE_REPLY_WINDOW_MS)
                         response.append(ascii(data))
@@ -221,7 +223,9 @@ internal object MiniFamilyHistory {
                 result=="CLOSE_UNCONFIRMED" -> review.interrupted()
                 else -> "Обмен не подтверждён полностью"
             }
-            return listOf("WABCO TEBS E · проверка связи",detail,"Ошибки не запрашивались")
+            val verified=if(full)listOfNotNull(review.channel(),review.measurements()) else emptyList()
+            return listOf("WABCO TEBS E · проверка связи",
+                (listOf(detail)+verified).joinToString("\n"),"Ошибки не запрашивались")
         }
         val clean=record.valid && log.endsWith("\n") && record.terminal=="SPP_CONNECTED"
         val output=mutableListOf<String>()

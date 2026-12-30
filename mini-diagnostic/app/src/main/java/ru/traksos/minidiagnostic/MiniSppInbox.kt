@@ -12,13 +12,16 @@ internal class MiniSppInbox {
     private var stopped = false
     private var unexpected = false
     private var active: Turn? = null
+    // A diagnostic timeout does not imply RFCOMM failure. Only an explicit
+    // J1939 retry may borrow this socket and must first synchronize with CDP+.
+    private var pendingSync = false
     private val bytes = ByteArray(16384)
     private var offset = 0
     private var size = 0
 
-    fun begin(): Turn? = synchronized(lock) {
-        if (stopped || unexpected || active != null || size != 0) null
-        else Turn().also { active = it }
+    fun begin(j1939:Boolean=false): Turn? = synchronized(lock) {
+        if (stopped || unexpected || active != null || size != 0 || (pendingSync && !j1939)) null
+        else Turn(pendingSync).also { active = it }
     }
 
     /** false = unsolicited bytes for the passive journal, never a future response. */
@@ -26,6 +29,8 @@ internal class MiniSppInbox {
         require(length in 1..src.size)
         check(!stopped)
         val current = active
+        if (pendingSync && current?.sent != true || current?.parked == true)
+            return@synchronized false
         if (current == null) {
             unexpected = true
             return@synchronized false
@@ -49,7 +54,10 @@ internal class MiniSppInbox {
         size = 0
     }
 
-    inner class Turn internal constructor() : InputStream() {
+    inner class Turn internal constructor(val needsSync:Boolean) : InputStream() {
+        var parked = false
+            private set
+        private var recovered = !needsSync
         var sent = false
             private set
         private var closed = false
@@ -81,7 +89,7 @@ internal class MiniSppInbox {
             return one[0].toInt() and 255
         }
         fun beforeWrite(status: Boolean) = synchronized(lock) {
-            check(current() && size == 0)
+            check(current() && size == 0 && !parked)
             sent = true
             if (!status || idle) closed = false
             idle = false
@@ -99,6 +107,20 @@ internal class MiniSppInbox {
                 else -> closed = false
             }
         }
+        // A late reply cannot be passed into another operation. The service
+        // still reads the socket and journals any delayed bytes passively.
+        fun parkNetwork() = synchronized(lock) {
+            check(current() && (sent || needsSync))
+            parked = true
+            network = false
+            idle = false
+            pendingSync = true
+        }
+        fun synchronizedNetwork() = synchronized(lock) {
+            check(current() && needsSync && !parked && size == 0 && idle)
+            pendingSync = false
+            recovered = true
+        }
         // J1939 has its own typed close acknowledgement on each attempted route.
         fun networkComplete(clean: Boolean) = synchronized(lock) {
             check(current())
@@ -111,7 +133,8 @@ internal class MiniSppInbox {
         }
         fun finish(transportOk: Boolean): Boolean = synchronized(lock) {
             if (!current()) return@synchronized false
-            val clean = transportOk && size == 0 && sent && (idle || network || gmReleased)
+            val clean = transportOk && (parked ||
+                (recovered && size == 0 && sent && (idle || network || gmReleased)))
             active = null
             stopped = !clean
             bytes.fill(0)

@@ -124,7 +124,10 @@ internal class MiniDriverSearch {
                 includeStored=net!=null,includeParameters=net!=null,extra=net?.let{ExtraSnapshot.IDENTITY},
                 vehicleSelection=visit?.journalLabel(plan.title) ?: vehicle?.label ?: plan.title,
                 selectionEvents=events,
-                progress={text->if(token==epoch)update(prefix+"\n"+text)},
+                progress={text->if(token==epoch && running){
+                    if(trailer?.wabco==true)notice=text
+                    update(prefix+"\n"+text)
+                }},
                 onOemRow={block,_->if(token==epoch)merge(listOf(block))},
                 onNetworkRows={items,_->if(token==epoch)merge(items)}
             ){received->
@@ -140,6 +143,11 @@ internal class MiniDriverSearch {
                     else {
                         val note=when {
                             reply.journalIssue -> "Опрос остановлен. Ошибка записи журнала. Проверьте уже полученные ответы на экране."
+                            trailer?.wabco==true -> when(reply.outcome){
+                                MiniBenchOutcome.SPP_CONNECTED -> "Autocom подтвердил обмен. Идентификация ЭБУ не выполнена."
+                                MiniBenchOutcome.SPP_NO_ECU_DATA -> "Связь с ЭБУ не подтверждена."
+                                else -> "Проверка связи не завершена."
+                            }
                             plan.pgrSeven && reply.blocks.isNotEmpty() -> {
                                 val complete=reply.blocks.count{it.responded && it.complete}
                                 val summary="Списки ошибок получены · "+complete+" из 7"

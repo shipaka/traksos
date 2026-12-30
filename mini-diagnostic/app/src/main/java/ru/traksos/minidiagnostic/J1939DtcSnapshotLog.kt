@@ -13,9 +13,10 @@ internal object J1939DtcSnapshotLog {
     private val source = Regex("DTC ROUTE=([A-Z0-9_]+) READ=(DM1|DM2) SA=([0-9]{1,3}) STATE=(COMPLETE|PARTIAL) COUNT=([0-9]{1,3}) UNRESOLVED=([0-9]{1,3}) CODES=([0-9/,-]+)(?: OFFSET=([0-9]{1,3}))?")
     private val code = Regex("([0-9]{1,6})/([0-9]{1,2})/([0-9]{1,3}|-)")
 
-    fun rows(route: CdpJ1939Route, read: CdpEmissionRead, reply: CdpJ1939Reply): List<String> {
+    fun rows(route: CdpJ1939Route, read: CdpEmissionRead, reply: CdpJ1939Reply, auto:Boolean=false): List<String> {
+        require(!auto || (route==CdpJ1939Route.CAN_6_14_250 && read==CdpEmissionRead.DM1))
         require(read==CdpEmissionRead.DM1 || read==CdpEmissionRead.DM2)
-        val head="DTC ROUTE=${route.name} READ=${read.name}"
+        val head="DTC ROUTE=${if(auto) CdpJ1939Eobd.RESULT_KEY else route.name} READ=${read.name}"
         return when(reply) {
             CdpJ1939Reply.NoData -> listOf("$head STATE=NO_DATA")
             CdpJ1939Reply.Invalid -> listOf("$head STATE=INVALID")
@@ -46,6 +47,8 @@ internal object J1939DtcSnapshotLog {
     }
 
     private fun title(route: String, read: String): String? {
+        if(route==CdpJ1939Eobd.RESULT_KEY)
+            return if(read=="DM1")"J1939 · "+CdpJ1939Eobd.LABEL+" · DM1" else null
         val known=CdpJ1939Route.entries.singleOrNull { it.name==route } ?: return null
         return "J1939 · ${known.label} · $read"
     }
