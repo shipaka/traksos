@@ -103,6 +103,28 @@ try{
    const shop=page.getByRole('heading',{name:'Каталог запчастей пока закрыт',exact:true});await shop.waitFor();assert.ok(shopReads>0);
    const state=()=>page.evaluate(id=>JSON.parse(localStorage.getItem('traksos.first-role-tour.v1:'+id)??'null'),id);
    assert.equal((await state()).completed,true);await page.reload();await shop.waitFor();assert.equal(await tour.count(),0);assert.equal((await state()).completed,true);
+   // Continue the same newly-created owner journey after the closed-Shop reload.
+   const garageLink=page.locator('.tabbar a[href="#/garage"]:visible,.desktop-sidebar a[href="#/garage"]:visible').first();
+   if(await garageLink.count())await garageLink.click();else if(await summary.isVisible()){
+    await summary.click();
+    const link=page.locator('header details.account-menu a[href="#/garage"]');
+    const details=link.locator('xpath=ancestor::details[1]');
+    if(!(await details.evaluate(e=>e.open)))await details.locator(':scope > summary').click();
+    await link.click();
+   }else{
+    await page.locator('.tabbar a[href="#/menu"]').click();
+    const link=page.locator('main.tr-mobile-menu-page a[href="#/garage"]');
+    const details=link.locator('xpath=ancestor::details[1]');
+    if(!(await details.evaluate(e=>e.open)))await details.locator(':scope > summary').click();
+    await link.click();
+   }
+   await page.waitForURL('**/#/garage');
+   const garage=page.locator('main.client-garage-page');
+   await garage.getByRole('heading',{name:'Мой гараж',exact:true}).waitFor();
+   await garage.getByText('Ваш автопарк пока пуст',{exact:true}).waitFor();
+   await garage.locator('#garage-add-form').getByRole('heading',{name:'Добавить машину'}).waitFor();
+   assert.equal(await tour.count(),0);assert.equal((await state()).completed,true);
+   console.log('PASS first-client garage after closed catalogue and completed tour',width);
    assert.deepEqual(writes,['/api/auth/code','/api/auth/verify']);assert.deepEqual(unexpected,[]);assert.deepEqual(errors,[]);
    console.log('PASS actual first-client UI, SOS directions and Support, 14 controls, Shop closed state and reload',width);
   }catch(e){console.error('first-client rehearsal failed',width,String(e),(await page.locator('body').innerText()).slice(0,2000));throw e;}
