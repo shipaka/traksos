@@ -908,11 +908,11 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
           </article>}
         </div>
       )}
-      {safeSearch && search.data && (page>0||search.data.total > search.data.limit) && (
+      {safeSearch && readyForSearch && (page>0||!!search.data&&search.data.total > search.data.limit) && (
         <div className="between">
           <button className="btn ghost small" disabled={page === 0} onClick={()=>{setPage(n=>pageOutsideResults?0:Math.max(0,n-1));results.current?.scrollIntoView();}}>{pageOutsideResults?'К первой странице':'Назад'}</button>
-          <span className="note">{pageOutsideResults?'Страница больше недоступна':`Страница ${page+1} из ${Math.ceil(search.data.total/search.data.limit)}`}</span>
-          <button className="btn ghost small" disabled={(page + 1) * search.data.limit >= search.data.total}
+          <span className="note">{pageOutsideResults?'Страница больше недоступна':search.data?`Страница ${page+1} из ${Math.ceil(search.data.total/search.data.limit)}`:search.error?`Страница ${page+1} · не удалось загрузить`:`Страница ${page+1} · загружается…`}</span>
+          <button className="btn ghost small" disabled={!search.data||(page + 1) * search.data.limit >= search.data.total}
             onClick={()=>{setPage(n=>n+1);results.current?.scrollIntoView();}}>Дальше</button>
         </div>
       )}
