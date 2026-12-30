@@ -62,6 +62,13 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         val input=inbox?.begin(j1939) ?: return null
         return MiniSppBorrow(generation,socket,parent,input)
     }
+    // All return/abort decisions are made on the owner thread. The turn itself
+    // invalidates stale writer calls under its lock.
+    private fun loanStillHeld(loan:MiniSppBorrow):Boolean {
+        val owner=MiniSppSessionOwner.state.value
+        return owner.generation==loan.generation &&
+            MiniSppSessionOwner.held(owner.device)==loan.generation && loan.socket.isConnected
+    }
     internal var record:MiniReadRecord?=null
     private var journalSession: AutocomLocalJournal.Session? = null
     private var pendingOemRows: MiniOemRowDelivery? = null
@@ -86,10 +93,15 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         pendingOemReceiver=null
         inbox?.stop()
         inbox=null
-        // An interrupted operation cannot return an uncertain stream to another user.
+        // A cancelled read can keep the foreground socket only if it never
+        // reached a write attempt and the old turn is atomically fenced.
+        // A failed/uncertain exchange, device change or explicit disconnect
+        // retains the existing conservative close path.
         val loan=borrowed
         borrowed=null
-        val aborted=loan?.let{MiniSppSessionOwner.abort(appContext,it)}
+        val unsentReturned=loan!=null && terminal==null && reason in setOf("CANCELLED","APP_BACKGROUND") &&
+            journalSession!=null && loanStillHeld(loan) && loan.input.releaseUnsent()
+        val aborted=if(unsentReturned)null else loan?.let{MiniSppSessionOwner.abort(appContext,it)}
         val oldLease = lease
         val socket = active
         lease = null
@@ -100,11 +112,19 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         val outcome = terminal ?: MiniSppJournalOutcome.stop(retained,reason)
         retained = false
         val close = MiniSppCloseResult(socketClosed=closed)
-        val saved = session?.let { journal.end(it,close.terminal(outcome),close.detail(detail)) } ?: true
+        val returnMarker=if(unsentReturned)runCatching{checkNotNull(session).event("SPP_RETAINED_UNSENT")}.isSuccess else true
+        val stopDetail=if(unsentReturned)"Опрос остановлен до записи в сокет. Причина: "+reason else detail
+        val saved = session?.let { journal.end(it,close.terminal(outcome),close.detail(stopDetail)) } ?: true
+        val retained=unsentReturned && returnMarker && saved && close.socketClosed
+        // A journal failure must not leave the borrowed foreground socket
+        // available for another read, even when the turn was already released.
+        val lateAbort=if(unsentReturned && !retained)loan?.let{MiniSppSessionOwner.abort(appContext,it)} else null
         // The socket/lease and journal are finalized before any UI callback.
         // Callers preserving observations still own the old screen at this point.
         if(receiver!=null)MiniOemRowDelivery.deliver(observations,receiver)
-        return close.copy(journalSaved=saved && aborted?.journalSaved!=false)
+        return close.copy(socketClosed=close.socketClosed && lateAbort?.socketClosed!=false,
+            journalSaved=saved && returnMarker && aborted?.journalSaved!=false && lateAbort?.journalSaved!=false,
+            retainedLink=retained)
     }
     fun start(device: BluetoothDevice, listen: Boolean = false, metadata: Boolean = false, identityOnly: Boolean = false, j1939Bench: Boolean = false, isolatedDm1: CdpIsolatedDm1? = null, j1939Pilot: Boolean = false, eobdSearch:Boolean=false, pilotRoutes: Set<CdpJ1939Route> = setOf(CdpJ1939Route.CAN_6_14_250), includeStored: Boolean = false, includeParameters: Boolean = false, seriesRead: CdpJ1939ParameterRead? = null, extra: ExtraSnapshot? = null, groupOnly: Boolean = false, mp3: Mp3Operation? = null, scania:Boolean=false, trailerRead:Boolean=false, wabco:Boolean=false, scaniaTarget:String?=null, scaniaGroup:MiniDriverPlan?=null, btBench:CdpBtBenchProfile?=null, obd:MiniObdVehicle?=null, tk4Plan:MiniDriverPlan?=null, volvo:MiniVolvoRead.Request?=null, heldId:Long?=null, selectionEvents: List<String> = emptyList(), vehicleSelection:String="", unsent:(String)->Unit={}, onOpened: () -> Unit = {}, onLinkLost: (MiniBenchResult) -> Unit = {}, progress: (String) -> Unit = {}, onNetworkRows:(List<MiniScanBlock>,String)->Unit={_,_->}, onOemRow:(MiniScanBlock,String)->Unit={_,_->}, onSnapshot: (J1939SnapshotPreview) -> Unit = {}, onLiveBatch:(J1939LiveBatch)->Unit={}, result: (MiniBenchResult) -> Unit) {
         require(!eobdSearch || (j1939Pilot && heldId!=null && CdpJ1939Eobd.eligible(pilotRoutes) &&
@@ -222,19 +242,30 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         }
         if(loan==null)active = socket
         val reader=if(holdLink)MiniSppInbox().also{inbox=it} else null
-        fun finish(message: MiniBenchResult, completed:Boolean=false) {
+        fun finish(message: MiniBenchResult, completed:Boolean=false, deadlineReached:Boolean=false) {
             if (token != epoch) return
-            // A timeout or transport exception never returns the socket to idle.
+            // A watchdog can return only an untouched, non-quarantined turn.
+            // After a write, ordinary completion still requires the existing
+            // attestation (or the explicitly parked J1939 path).
             val tail=if(mp3 is Mp3Operation.Faults) AddressedFaultRead.journalDetail(message.message)
                 else message.message.takeLast(300)
             val roleEvent=if(j1939Pilot)message.blocks.networkInterestResult(selectionEvents) else null
             val roleSaved=roleEvent==null || runCatching{session.event(roleEvent)}.isSuccess
-            val kept=loan!=null && completed && roleSaved && !message.transportIssue &&
-                MiniSppSessionOwner.held(device)==loan.generation && socket.isConnected &&
-                loan.input.finish(true) && runCatching{session.event("SPP_RETAINED")}.isSuccess
-            if(kept)borrowed=null
-            val close=stop(terminal=message.outcome.name,detail=tail,preservePending=true)
+            val returnCandidate=loan!=null && roleSaved && !message.transportIssue && !message.journalIssue &&
+                loanStillHeld(loan) &&
+                (if(deadlineReached)loan.input.releaseUnsent()
+                 else completed && loan.input.finish(transportOk=true,allowUnsent=true)) &&
+                runCatching{session.event(if(deadlineReached)"SPP_RETAINED_TIMEOUT_UNSENT" else "SPP_RETAINED")}.isSuccess
+            if(returnCandidate)borrowed=null
+            var close=stop(terminal=message.outcome.name,detail=tail,preservePending=true)
+            val kept=returnCandidate && close.safeToContinue
+            if(returnCandidate && !kept && loan!=null){
+                val aborted=MiniSppSessionOwner.abort(appContext,loan)
+                close=close.copy(socketClosed=close.socketClosed && aborted.socketClosed,
+                    journalSaved=close.journalSaved && aborted.journalSaved)
+            }
             val note=when{
+                kept && deadlineReached -> "\nВремя вышло до записи в сокет. Bluetooth сохранён; опрос машины не начат."
                 kept && loan?.input?.parked==true -> "\nBluetooth подключён. При повторном запуске J1939 Mini сначала проверит готовность адаптера."
                 kept -> "\nСвязь с адаптером сохранена."
                 loan!=null -> "\nОпрос остановлен. Удержание связи не подтверждено."
@@ -248,7 +279,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         }
         val timeout = Runnable {
             finish(MiniBenchResult(MiniBenchOutcome.FAILED,
-                listOf(latestProgress, "Истекло время проверки SPP. Проверьте питание, сопряжение и отсутствие другого активного клиента.").filter { it.isNotBlank() }.joinToString("\n")))
+                listOf(latestProgress, "Истекло время проверки SPP. Проверьте питание, сопряжение и отсутствие другого активного клиента.").filter { it.isNotBlank() }.joinToString("\n")),deadlineReached=true)
         }
         handler.postDelayed(timeout, 15000L)
         Thread {
@@ -1370,18 +1401,21 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         val close=if(lastMode=="link")MiniSppSessionOwner.stop(context,reason) else probe.stop(reason,detail+" Причина: "+reason,terminal=if(failed)"FAILED" else null,preservePending=true)
         if(stoppingScan.running && !lastGenericRead && lastMode=="j1939pilot" && !stoppingScan.parametersOnly)
             stoppingScan.rows=stoppingScan.rows.map{if(it.id in stoppingScan.oldIds)it else it.interruptedList()}
-        if(stoppingScan.running){stoppingScan.restorePreviousIfNoResponse();stoppingScan.preferred=null;stoppingScan.running=false;stoppingScan.notice=if(failed)
-            "Чтение прервано: "+(if(reason=="BLUETOOTH_UNAVAILABLE")"потеряна доступность Bluetooth." else "не удалось записать событие журнала.")+" Полученные ответы сохранены отдельно. Завершение связи не подтверждено."
+        if(stoppingScan.running){stoppingScan.restorePreviousIfNoResponse();stoppingScan.preferred=null;stoppingScan.running=false;stoppingScan.notice=if(close.retainedLink)
+            "Чтение остановлено до отправки запросов. Bluetooth сохранён."
+            else if(failed)"Чтение прервано: "+(if(reason=="BLUETOOTH_UNAVAILABLE")"потеряна доступность Bluetooth." else "не удалось записать событие журнала.")+" Полученные ответы сохранены отдельно. Завершение связи не подтверждено."
             else "Чтение остановлено. Завершение связи не подтверждено. На неподвижной машине отсоедините адаптер."}
-        sppOpened=false
+        sppOpened=close.retainedLink
         journalRevision++; journalMessage=if(close.journalSaved) "Сеанс сохранён" else "Ошибка записи журнала"
         benchState=if(failed && benchState.adapter==MiniAdapterKind.AUTOCOM)
             benchState.complete(benchState.epoch,MiniAdapterKind.AUTOCOM,MiniBenchResult(MiniBenchOutcome.FAILED,detail+" Причина: "+reason,
                 journalIssue=!close.journalSaved || reason=="FAILED",transportIssue=reason=="BLUETOOTH_UNAVAILABLE" || !close.socketClosed))
             else benchState.cancel()
         busy=false
-        val cancelledReport = batchPrefix + status + "\n"+detail+" Причина: "+reason+(if(close.socketClosed)" Сокет закрыт." else "")+
-            (if(diagnostic&&close.socketClosed)" На неподвижном автомобиле отсоедините адаптер." else "")+
+        val cancelDetail=if(close.retainedLink)"Чтение остановлено до отправки запросов. Bluetooth сохранён." else detail
+        val cancelledReport = batchPrefix + status + "\n"+cancelDetail+" Причина: "+reason+
+            (if(close.socketClosed&&!close.retainedLink)" Сокет закрыт." else "")+
+            (if(diagnostic&&close.socketClosed&&!close.retainedLink)" На неподвижном автомобиле отсоедините адаптер." else "")+
             (if(!close.safeToContinue)"\n"+close.note() else "")
         status = cancelledReport
         if(lastMode=="volvo")volvoResults.finish(cancelledReport)
