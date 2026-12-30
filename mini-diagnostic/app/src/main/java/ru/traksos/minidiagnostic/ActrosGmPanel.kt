@@ -50,12 +50,15 @@ internal fun ActrosGmPanel(truck:MiniSelectedRead,alias:String,adapter:String?,e
         Text(if(running)"Идёт опрос по составу GM" else "Actros MP3 · прочитать по составу GM")
     }
     if(!visible)return
-    var onlyList by remember(truck,adapter){mutableStateOf(false)}
-    var one by remember(truck,adapter){mutableStateOf<ActrosGmRead.Target?>(null)}
+    var job by remember(truck,alias,adapter){mutableStateOf(Mp3Operation.Composition(truck,false))}
     var choose by remember(truck,adapter){mutableStateOf(false)}
     var wire by remember(truck){mutableStateOf(false)}
-    var confirm by remember(truck,alias,adapter,one,onlyList,enabled,ready){mutableStateOf(false)}
-    val job=Mp3Operation.Composition(truck,onlyList,one)
+    var confirm by remember(job,alias,adapter,enabled,ready){mutableStateOf(false)}
+    fun select(next:Mp3Operation.Composition){
+        job=next
+        choose=false
+        wire=false
+    }
     MiniFullscreenDialog("Состав Actros MP3",{visible=false},canClose=!running){
         Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement=Arrangement.spacedBy(10.dp)){
@@ -70,6 +73,7 @@ internal fun ActrosGmPanel(truck:MiniSelectedRead,alias:String,adapter:String?,e
                     Card(Modifier.fillMaxWidth()){
                         Column(Modifier.padding(12.dp)){
                             Text(row.title+" · "+row.id,style=MaterialTheme.typography.titleMedium)
+                            row.ecuIdentity?.let{Text(it,style=MaterialTheme.typography.bodySmall)}
                             Text(row.summary)
                             val p=AddressedFaultProfile.entries.firstOrNull{it.name==row.id}
                             row.codes.forEach{code->
@@ -89,10 +93,15 @@ internal fun ActrosGmPanel(truck:MiniSelectedRead,alias:String,adapter:String?,e
                         Text(job.title+" · изменить")
                     }
                     if(choose){
-                        TextButton(onClick={one=null;onlyList=true;choose=false}){Text("Только состав машины")}
-                        TextButton(onClick={one=null;onlyList=false;choose=false}){Text("Ошибки доступных блоков · до 7")}
+                        listOf(Mp3Operation.Composition(truck,true),Mp3Operation.Composition(truck,false),
+                            Mp3Operation.Composition(truck,false,extended=true)).forEach{choice->
+                            TextButton(onClick={select(choice)}){Text(choice.title)}
+                        }
+                        Text("Один блок",style=MaterialTheme.typography.titleMedium)
                         ActrosGmRead.Target.entries.forEach{target->
-                            TextButton(onClick={onlyList=false;one=target;choose=false}){Text(target.title)}
+                            if(target==ActrosGmRead.Target.ECU_07)
+                                Text("Проверить связь без чтения ошибок",style=MaterialTheme.typography.titleMedium)
+                            TextButton(onClick={select(Mp3Operation.Composition(truck,false,target))}){Text(target.title)}
                         }
                     }
                     TextButton(onClick={wire=!wire}){Text(if(wire)"Скрыть команды" else "Контакты и команды")}
@@ -101,7 +110,7 @@ internal fun ActrosGmPanel(truck:MiniSelectedRead,alias:String,adapter:String?,e
                         Text("Каждая строка заканчивается CR. После открытия ждём подтверждение. После закрытия проверяем, что адаптер свободен.")
                         Text("Состав GM",style=MaterialTheme.typography.titleSmall)
                         Text(ActrosGmRead.rosterChain.joinToString("\n"),fontFamily=FontFamily.Monospace)
-                        if(!onlyList)ActrosGmRead.Target.entries.filter{one==null || one==it}.forEach{
+                        if(!job.inventoryOnly)ActrosGmRead.candidates(job.one,job.extended).forEach{
                             Text(it.title+" · "+it.key,style=MaterialTheme.typography.titleSmall)
                             Text(it.chain.joinToString("\n"),fontFamily=FontFamily.Monospace)
                         }
@@ -110,6 +119,14 @@ internal fun ActrosGmPanel(truck:MiniSelectedRead,alias:String,adapter:String?,e
                         modifier=Modifier.fillMaxWidth()){Text("Проверить выбор")}
                 }else{
                     Text(job.title,style=MaterialTheme.typography.titleMedium)
+                    if(job.extended || job.one?.precheck==true){
+                        Text(when {
+                            job.one?.linkOnly==true -> "Только опознавание. Список ошибок не запрашивается."
+                            else -> "Дополнительные блоки проверяются по идентификатору. При несовпадении список не запрашивается. Полный проход по Bluetooth ещё не проверен на машине."
+                        })
+                        if(job.extended || job.one==ActrosGmRead.Target.ECU_A1)
+                            Text("A1 использует профиль Mini без дополнительной настройки адаптера из записи USB.")
+                    }
                     Text(miniReadSafety)
                     Text("Только CDP+ 3201. Сверьте исполнение MP3, питание и вывод K7 по схеме машины и кабеля. Пробный режим. При несовпадении состава адрес пропускается.")
                     Button(onClick={if(confirm){confirm=false;read(job)}},enabled=enabled && ready,

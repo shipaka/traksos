@@ -12,13 +12,43 @@ internal object ActrosGmRead {
         FR(AddressedFaultProfile.FR,0x02,0x50),
         GM(AddressedFaultProfile.GM,0xBA,0x84),
         INS(AddressedFaultProfile.INS,0x15,0x84),
-        EAPU(AddressedFaultProfile.EAPU,0x40,0x84);
+        EAPU(AddressedFaultProfile.EAPU,0x40,0x84),
+        ECU_91(AddressedFaultProfile.ECU_91,0x91,0x84),
+        ECU_3D(AddressedFaultProfile.ECU_3D,0x3D,0x84),
+        ECU_13(AddressedFaultProfile.ECU_13,0x13,0x84),
+        ECU_20(AddressedFaultProfile.ECU_20,0x20,0x84),
+        ECU_97(AddressedFaultProfile.ECU_97,0x97,0x84),
+        ECU_9D(AddressedFaultProfile.ECU_9D,0x9D,0x84),
+        ECU_A1(AddressedFaultProfile.ECU_A1,0xA1,0x50),
+        ECU_07(AddressedFaultProfile.ECU_07,0x07,0x50),
+        ECU_98(AddressedFaultProfile.ECU_98,0x98,0x84);
 
         val key get()=hex(address)
-        val title get()=profile.screenName+" · "+name
-        val chain get()=listOf("*20A","*201","*203",profile.opening,"*203",profile.request,profile.closing,"*203")
+        val precheck get()=profile.fieldRequest!=null
+        val linkOnly get()=this==ECU_07 || this==ECU_98
+        val title get()=if(precheck)profile.screenName else profile.screenName+" · "+name
+        val chain get()=buildList {
+            addAll(listOf("*20A","*201","*203"))
+            if(precheck)addAll(AddressedPrecheck.forProfile(profile).commands)
+            if(!linkOnly)addAll(listOf(profile.opening,"*203",profile.request,profile.closing))
+            add("*203")
+        }
         fun valid():Boolean {
-            if(!profile.canReadList || profile.fieldRequest!=null)return false
+            if(profile.archiveOnly || profile.canReadList==linkOnly || profile.name!=name)return false
+            if(precheck){
+                val probe=AddressedPrecheck.forProfile(profile)
+                val head=probe.opening.split('_')
+                if(head.size<6 || head[0] !in setOf("*644","*64B") || head[1]!="07" ||
+                    head[3]!=key || head[4]!="F2" || probe.copies!=1 ||
+                    !probe.closing.startsWith("*607_"+head[2]+"_"+key+"_F2_"))return false
+                val id=when(marker){
+                    0x84 -> "*608_83_"+key+"_F2_22_F1_86"
+                    0x50 -> "*608_87_"+key+"_F2_21_03_FF_FF_FF_FF_FF"
+                    else -> return false
+                }
+                if(probe.query!=id)return false
+                if(linkOnly)return true
+            }
             val start=profile.opening.split('_')
             if(start.size<6 || start[0] !in setOf("*644","*64B") ||
                 start[1]!="07" || start[3]!=key || start[4]!="F2")return false
@@ -51,9 +81,18 @@ internal object ActrosGmRead {
         return pairs
     }
 
-    fun eligible(pairs:Map<Int,Int>,one:Target?):List<Target> =
+    fun candidates(one:Target?,extended:Boolean):List<Target> =
+        if(one!=null)listOf(one) else Target.entries.filter{!it.linkOnly && (extended || !it.precheck)}
+
+    fun eligible(pairs:Map<Int,Int>,one:Target?,extended:Boolean=false):List<Target> =
         if(pairs[Target.GM.address]!=Target.GM.marker)emptyList()
-        else Target.entries.filter{(one==null || one==it) && it.valid() && pairs[it.address]==it.marker}
+        else candidates(one,extended).filter{it.valid() && pairs[it.address]==it.marker}
+
+    private fun unavailable(a:Int,m:Int)=when {
+        m==0x84 && a in setOf(0x1A,0x32) -> "нет подтверждённого закрытия по адресу"
+        (a==0x26 && m==0x5C) || (a==0x3E && m==0x84) -> "известен только состав GM"
+        else -> "вне этого режима"
+    }
 
     private class Wire(val port:AutocomMetadataPort,val now:()->Long,val pause:(Long)->Unit,val active:()->Boolean) {
         fun ready()=active() && !Thread.currentThread().isInterrupted && port.connected() && active()
@@ -116,7 +155,7 @@ internal object ActrosGmRead {
         var stage="проверка CDP+"
         fun step(s:String){stage=s;progress(s)}
         fun result(ok:Boolean,note:String):MiniBenchResult{
-            val summary=if(rows.isEmpty())"" else "\nСписков получено "+rows.count{it.complete}+
+            val summary=if(rows.isEmpty() || job.one?.linkOnly==true)"" else "\nСписков получено "+rows.count{it.complete}+
                 " из "+rows.size+" попыток. Кодов "+rows.sumOf{it.codes.size}+"."
             return MiniBenchResult(if(ok)MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.FAILED,
                 (report+note).joinToString("\n")+summary,blocks=rows.toList())
@@ -148,15 +187,17 @@ internal object ActrosGmRead {
                 released()
                 return result(false,"Адаптер отказал в чтении перечня. Сеанс закрыт, ошибки не запрашивались.")
             }
-            val group=eligible(pairs,null)
-            val selected=eligible(pairs,job.one)
+            val group=eligible(pairs,null,extended=true)
+            val selected=eligible(pairs,job.one,job.extended)
             event("GM_ROSTER_COUNT_"+pairs.size)
-            report.add("GM сообщил блоков · "+pairs.size+". Совпало профилей · "+group.size+".")
+            report.add("GM сообщил блоков · "+pairs.size+". Профилей чтения по адресу и маркеру · "+group.size+".")
             report.add(pairs.entries.joinToString("\n"){(a,m)->
                 val target=Target.entries.firstOrNull{it.address==a}
                 hex(a)+" / "+hex(m)+" · "+when{
-                    target==null -> "вне этого режима"
-                    target !in group -> target.name+" · исполнение не подтверждено"
+                    target==null -> unavailable(a,m)
+                    target.marker!=m || pairs[Target.GM.address]!=Target.GM.marker -> "маркер не подтверждён"
+                    target.linkOnly -> target.title
+                    target.precheck -> target.title+" · требуется опознавание"
                     else -> target.title
                 }
             })
@@ -165,39 +206,59 @@ internal object ActrosGmRead {
                 return result(job.inventoryOnly,if(job.inventoryOnly)"Состав получен. Ошибки не запрашивались."
                     else "Нет совпадения с выбранным профилем или маркером GM. Опрос не начат.")
             }
-            report.add("Выбрано для чтения · "+selected.size)
+            report.add(if(job.one?.linkOnly==true)"Выбрана только проверка связи." else "Выбрано для чтения · "+selected.size)
             for((i,target) in selected.withIndex()){
                 val p=target.profile
                 val prefix=(i+1).toString()+"/"+selected.size+" · "+target.title
                 step(prefix+" · подключение")
                 check(link.ready())
-                event("GM_LIST_START_"+target.name)
+                val kind=if(target.linkOnly)"GM_LINK_" else "GM_LIST_"
+                event(kind+"START_"+target.name)
+                var ecuIdentity:String?=null
                 var codes:List<String>?=null
                 var cleanRefusal=false
                 var unrecognized=false
                 fun row(complete:Boolean,note:String?=null)=MiniFaultOrigins.actros(
                     MiniScanBlock(p.name,p.screenName,codes.orEmpty(),complete,
-                        refused=cleanRefusal && !unrecognized,responded=codes!=null || unrecognized,readNote=note),p)
+                        refused=cleanRefusal && !unrecognized,linkOnly=target.linkOnly,
+                        responded=codes!=null || unrecognized || ecuIdentity!=null,readNote=note,
+                        ecuIdentity=ecuIdentity),p)
                 val (ok,detail)=AddressedFaultRead.read(p,port,clock,pause,active,{step(prefix+"\n"+it)},
-                    verifyRefusalIdle=true,onList={codes=it},onUnrecognized={unrecognized=true},
+                    precheck=target.precheck,checkOnly=target.linkOnly,gmRoster=true,
+                    verifyRefusalIdle=!target.linkOnly,onList={codes=it},onUnrecognized={unrecognized=true},
+                    onIdentity={ecuIdentity=it},
                     onObservedList={observed->
                         codes=observed
                         publish(row(false),prefix+" · список получен, проверяем закрытие")
                     },onCleanRefusal={cleanRefusal=true})
-                val block=row(ok,if(!ok && unrecognized)"Ответ получен, формат не подтверждён" else null)
+                // Keep the codes but never certify a clean list before the last idle reply.
+                if(ok){
+                    try{
+                        step(prefix+" · проверка свободного адаптера")
+                        link.free()
+                    }catch(e:Exception){
+                        val partial=row(false,"Готовность адаптера после закрытия не подтверждена")
+                        rows.add(partial)
+                        publish(partial,prefix+" · "+partial.summary)
+                        event(kind+target.name+"_IDLE_LOST")
+                        throw e
+                    }
+                }
+                val block=row(ok,when {
+                    ok || !unrecognized -> null
+                    target.precheck && ecuIdentity==null -> "Блок ответил, исполнение не подтверждено. Список не запрошен"
+                    else -> "Ответ получен, формат не подтверждён"
+                })
                 rows.add(block)
                 report.add(target.name+" · "+block.summary+
                     if(block.codes.isEmpty())"" else "\n"+block.codes.joinToString(", "))
                 publish(block,prefix+" · "+block.summary)
-                event("GM_LIST_"+target.name+when{ok->"_CLOSED";cleanRefusal->"_SKIP";else->"_STOP"})
+                event(kind+target.name+when{ok->"_CLOSED";cleanRefusal->"_SKIP";else->"_STOP"})
                 if(!ok && !cleanRefusal)return result(false,detail+"\nОпрос остановлен. Новые адреса не запрошены.")
-                // Refusals already need two idle replies in AddressedFaultRead.
-                if(ok){
-                    step(prefix+" · проверка свободного адаптера")
-                    link.free()
-                }
+
             }
             released()
+            if(job.one?.linkOnly==true)return result(true,"Связь подтверждена. Список ошибок не запрашивался.")
             val full=rows.all{it.complete}
             return result(full,if(full)"Выбранные профили прочитаны. Активность кодов не определена."
                 else "Опрос завершён частично. Не все блоки вернули список.")

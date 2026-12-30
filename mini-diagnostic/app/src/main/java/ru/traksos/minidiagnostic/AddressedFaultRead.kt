@@ -155,7 +155,9 @@ internal object AddressedFaultRead {
     fun read(profile:AddressedFaultProfile,port:AutocomMetadataPort,clock:()->Long,pause:(Long)->Unit,
              active:()->Boolean,progress:(String)->Unit,precheck:Boolean=false,checkOnly:Boolean=false,
              verifyRefusalIdle:Boolean=false,onList:(List<String>)->Unit={},onUnrecognized:()->Unit={},
-             gmExtended:Boolean=false,onObservedList:(List<String>)->Unit={},onIdentity:(String)->Unit={},onCleanRefusal:()->Unit={}):Pair<Boolean,String>{
+             gmExtended:Boolean=false,onObservedList:(List<String>)->Unit={},onIdentity:(String)->Unit={},
+             gmRoster:Boolean=false,onCleanRefusal:()->Unit={}):Pair<Boolean,String>{
+        require(!gmRoster || !gmExtended)
         require(!gmExtended || (profile==AddressedFaultProfile.GM && !checkOnly))
         val records=mutableMapOf<String,String>()
         require(!checkOnly || precheck)
@@ -276,7 +278,7 @@ internal object AddressedFaultRead {
         fun status():Mp3AdapterStatus {
             val s=checkNotNull(Mp3AdapterStatus.parse(exchange("*203",2200)+"\r"))
             lines.add(s.display())
-            check(s.centivolts>0)
+            check(s.centivolts>0 && (!gmRoster || s.centivolts>=1000))
             if(supply==null)supply=java.lang.String.format(java.util.Locale.ROOT,"%.2f В",s.centivolts/100.0)
             return s
         }
@@ -360,7 +362,10 @@ internal object AddressedFaultRead {
                     onCleanRefusal()
                     return finish(false)
                 }
-                val identified=plan.identity(first ?: return finish(false))
+                // A1 has no part-number reply. In the roster flow require the observed
+                // 21 03 variant before attempting the existing standalone list request.
+                val identified=if(gmRoster && profile==AddressedFaultProfile.ECU_A1 &&
+                    first!="*97 3 7 255 255 255 255") null else plan.identity(first ?: return finish(false))
                 if(identified!=null){
                     lines.add(identified)
                     try{onIdentity(identified)}catch(_:Exception){/* presentation only */}
@@ -416,7 +421,7 @@ internal object AddressedFaultRead {
                         else->"Формат списка не подтверждён. Сохраните журнал."
                     })
                     if(unreadable)onUnrecognized()
-                    if(decoded && (gmExtended || (precheck && profile.fieldRequest!=null))){
+                    if(decoded && !gmRoster && (gmExtended || (precheck && profile.fieldRequest!=null))){
                         val details=if(gmExtended)gmRequests(reply) else ActrosRecordedDetails.requests(profile,reply)
                         val target=if(gmExtended)"GM" else profile.name.removePrefix("ECU_")
                         for((code,command) in details){
@@ -458,18 +463,25 @@ internal object AddressedFaultRead {
 // Preserve distinct user choices, including the identity-only short BS opening.
 internal sealed class Mp3Operation {
     data class Composition(val truck:MiniSelectedRead,val inventoryOnly:Boolean,
-                           val one:ActrosGmRead.Target?=null):Mp3Operation(){
+                           val one:ActrosGmRead.Target?=null,val extended:Boolean=false):Mp3Operation(){
         init {
             require(ActrosGmRead.offered(truck) && !(inventoryOnly && one!=null))
+            require(!extended || (!inventoryOnly && one==null))
         }
         val title get()=when {
             inventoryOnly -> "Только состав машины"
-            one!=null -> "Ошибки · "+one.title
+            extended -> "Расширенный опрос · до 14 блоков"
+            one!=null -> if(one.linkOnly)one.title else "Ошибки · "+one.title
             else -> "Ошибки доступных блоков · до 7"
         }
         val label get()=truck.label+" · GM · "+title
         fun events()=listOf(ActrosGmRead.confirmed,"GM_YEAR_"+truck.year,
-            if(inventoryOnly)"GM_INVENTORY_ONLY" else "GM_LISTS_"+(one?.name ?: "MATCHED"))
+            when {
+                inventoryOnly -> "GM_INVENTORY_ONLY"
+                extended -> "GM_LISTS_EXTENDED"
+                one!=null && one.linkOnly -> "GM_LINK_"+one.name
+                else -> "GM_LISTS_"+(one?.name ?: "MATCHED")
+            })
         fun matches(events:List<String>,selection:String)=events==events() && selection==label
     }
     data class Snapshot(val block:Mp3Snapshot,val onlyIdentity:Boolean):Mp3Operation()

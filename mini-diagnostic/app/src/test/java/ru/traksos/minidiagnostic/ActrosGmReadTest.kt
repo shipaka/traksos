@@ -41,7 +41,7 @@ class ActrosGmReadTest {
             val f=Fake(roster()+replies.flatMap{block(it)},size)
             val r=f.run(all)
             check(r.outcome==MiniBenchOutcome.SPP_CONNECTED && f.released){r.message}
-            check(f.commands==ActrosGmRead.rosterChain+ActrosGmRead.Target.entries.flatMap{it.chain})
+            check(f.commands==ActrosGmRead.rosterChain+ActrosGmRead.candidates(null,false).flatMap{it.chain})
             check(f.commands.size==63 && f.commands.count{it=="*203"}==23)
             check(f.commands.none{it.startsWith("*65B") || it.contains("_19_") || it.contains("_14_FF")})
             check(r.blocks.map{it.id}==listOf("MR","BS","GS","FR","GM","INS","EAPU"))
@@ -145,5 +145,85 @@ class ActrosGmReadTest {
         val t=checkNotNull(c.begin())
         t.beforeWrite(true);t.actrosReleased()
         check(c.receive(byteArrayOf(42),1) && !t.finish(true))
+    }
+
+    private val extended=Mp3Operation.Composition(v,false,extended=true)
+    // Synthetic CID payloads. Only address-specific part numbers are significant.
+    private fun part(bcd:String)="*98 241 134 "+bcd.chunked(2).joinToString(" "){it.toInt(16).toString()}+
+        " 0 0 0 0 0 0 0 0 0 0 0"
+    private val a1="*97 3 7 255 255 255 255"
+    private val ids=listOf("0014462717","0004462761","0004463519","0004463232",
+        "9434460523","0004469429").map(::part)+a1
+    private fun identified(id:String)=setup+listOf(id,"*1","*0 2450","*0 2450")
+    private fun readAfterId(id:String,reply:String)=identified(id)+block(reply).drop(3)
+    // Shuffled inventory with 14 read targets, 2 link-only and 4 unavailable pairs.
+    private val fullRoster="*196 128 20 50 132 7 80 152 132 38 92 62 132 26 132 2 80 21 132 "+
+        "186 132 64 132 137 80 164 80 168 80 145 132 61 132 19 132 32 132 151 132 157 132 161 80"
+    private fun longScript()=roster(fullRoster)+
+        List(4){block("*2 225")}.flatten()+List(3){block("*88 0")}.flatten()+
+        ids.flatMap{readAfterId(it,if(it==a1)"*6 225 12 4 3 0" else "*88 1 35 23 99")}
+
+    @Test fun extendedUsesFourteenListsAndSevenIdentityChecksOnlyWhenRequested(){
+        val plain=Fake(longScript().take(63))
+        check(plain.run(all).blocks.size==7 && plain.commands.size==63 && plain.released)
+        val f=Fake(longScript(),2)
+        val r=f.run(extended)
+        check(f.released && r.outcome==MiniBenchOutcome.SPP_CONNECTED){r.message}
+        check(f.commands.size==154 && r.blocks.size==14 && r.blocks.all{it.complete && !it.linkOnly})
+        check(f.commands==ActrosGmRead.rosterChain+ActrosGmRead.candidates(null,true).flatMap{it.chain})
+        check(r.blocks.takeLast(7).map{it.id}==listOf("ECU_91","ECU_3D","ECU_13","ECU_20","ECU_97","ECU_9D","ECU_A1"))
+        check(r.blocks.takeLast(7).all{it.ecuIdentity!=null && it.origins.size==1})
+        check(r.blocks.last().codes.single()=="Код 1204")
+        check(f.commands.count{it=="*607_81_BA_F2_82"}==2)
+        check(f.commands.none{it.startsWith("*605") || "_17_" in it})
+        check(f.commands.subList(66,76)==listOf("*644_07_81_91_F2_3E","*608_83_91_F2_22_F1_86",
+            "*607_81_91_F2_82","*203","*203","*644_07_80_91_F2_02_3E_01","*203",
+            "*608_80_91_F2_04_18_02_FF_FF","*607_80_91_F2_01_82","*203"))
+        check(f.events.all{it.matches(Regex("[A-Z0-9_]{1,64}"))})
+        check(!extended.matches(all.events(),extended.label))
+        check(runCatching{extended.copy(inventoryOnly=true)}.isFailure)
+        check(runCatching{extended.copy(one=ActrosGmRead.Target.GM)}.isFailure)
+    }
+
+    @Test fun everyLostReplyStopsAndNeverCertifiesAnUnverifiedFinalIdle(){
+        val script=longScript()
+        for(i in script.indices){
+            val f=Fake(script.take(i),128)
+            val r=f.run(extended)
+            check(f.commands.size==i+1 && !f.released && r.outcome==MiniBenchOutcome.FAILED){"loss at $i"}
+            if(i==14 || i==script.lastIndex)check(!r.blocks.last().complete && r.blocks.last().summary!="Ошибок нет")
+            if(i>=76)check(r.blocks[7].complete && r.blocks[7].codes.single()=="Код 2317")
+            if(i==script.lastIndex)check(r.blocks.last().codes.single()=="Код 1204")
+        }
+    }
+
+    @Test fun idOnlyIsASeparateChoiceAndNeverASuccessfulDtcList(){
+        for((target,id) in listOf(ActrosGmRead.Target.ECU_07 to "*97 3 1 2 3 4 5",
+                ActrosGmRead.Target.ECU_98 to part("0014461258"))){
+            val job=Mp3Operation.Composition(v,false,target)
+            val f=Fake(roster(fullRoster)+identified(id)+"*0 2450")
+            val r=f.run(job)
+            val item=r.blocks.single()
+            check(f.released && item.complete && item.linkOnly && item.responded && item.ecuIdentity!=null)
+            check(item.codes.isEmpty() && item.summary!="Ошибок нет" && !r.message.contains("Списков получено"))
+            check(f.commands==ActrosGmRead.rosterChain+target.chain && target.profile.request !in f.commands)
+            check(job.events().last().startsWith("GM_LINK_") && "Ошибки · " !in job.title)
+        }
+    }
+
+    @Test fun wrongIdentityOrMarkerNeverTriggersAList(){
+        for((target,id) in listOf(ActrosGmRead.Target.ECU_13 to part("0004463232"),
+                ActrosGmRead.Target.ECU_A1 to "*97 3 8 255 255 255 255")){
+            val f=Fake(roster(fullRoster)+identified(id))
+            val r=f.run(Mp3Operation.Composition(v,false,target))
+            check(f.released && !r.blocks.single().complete && !r.blocks.single().refused)
+            check(r.blocks.single().responded && target.profile.request !in f.commands && f.commands.size==15)
+            val wrong=Fake(roster("*196 128 2 186 132 "+target.address+" 92"))
+            check(wrong.run(Mp3Operation.Composition(v,false,target)).blocks.isEmpty())
+            check(wrong.commands==ActrosGmRead.rosterChain && wrong.released)
+        }
+        val weak=Fake(roster(fullRoster)+identified(ids[0]).toMutableList().apply{this[7]="*0 0900"})
+        check(weak.run(Mp3Operation.Composition(v,false,ActrosGmRead.Target.ECU_91)).outcome==MiniBenchOutcome.FAILED)
+        check(!weak.released && weak.commands.size==15)
     }
 }
