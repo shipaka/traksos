@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { api } from '../api.ts';
+import { MiniJourneyAdmin } from './miniJourneyAdmin.tsx';
 import { MiniResearchGroups } from './miniResearchGroups.tsx';
 import { MiniDisplayResearch } from './miniDisplayResearch.tsx';
 import { MiniRepairCatalogReview } from './miniRepairCatalogReview.tsx';
@@ -9,6 +10,7 @@ export function MiniResearchAdmin(){
   async function run(fn:()=>Promise<void>){setBusy(true);setMessage('');try{await fn();}catch{setMessage('Операция не выполнена');}finally{setBusy(false);}}
   const refresh=async()=>setKeys(await api('GET','/api/admin/mini-research/keys'));
   return <main><h1>Mini Diagnostic — исследования</h1><p>Непроверенные случаи для пополнения базы. Не подтверждают совместимость ЭБУ.</p>
+    <MiniJourneyAdmin />
     <div className="card"><button disabled={busy} onClick={()=>void run(async()=>{const r=await api('POST','/api/admin/mini-research/keys',{});setToken(r.token);await refresh();})}>Выдать ключ загрузки Mini</button>
     {token&&<p>Ключ показывается один раз. Введите его на телефоне: <code style={{overflowWrap:'anywhere'}}>{token}</code> <button onClick={()=>setToken('')}>Скрыть</button></p>}
     <button disabled={busy} onClick={()=>void run(refresh)}>Список ключей</button>

@@ -62,6 +62,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         val input=inbox?.begin() ?: return null
         return MiniSppBorrow(generation,socket,parent,input)
     }
+    internal var record:MiniReadRecord?=null
     private var journalSession: AutocomLocalJournal.Session? = null
     private var pendingOemRows: MiniOemRowDelivery? = null
     private var pendingOemReceiver: ((MiniScanBlock,String)->Unit)? = null
@@ -157,8 +158,9 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             else journal.beginHeld(loan.parent,mode,System.currentTimeMillis()){SystemClock.elapsedRealtime()}
         } catch (_: Exception) {
             stop("FAILED")
-            result(MiniBenchResult(MiniBenchOutcome.FAILED,"Не удалось начать локальный журнал. Проверьте свободное место и лимит журнала (1000 сеансов или 64 МиБ). Экспортируйте записи и при необходимости очистите журнал. Команды не отправлялись.",journalIssue=true)); return
+            result(MiniBenchResult(MiniBenchOutcome.FAILED,"Не удалось начать локальный журнал. Проверьте свободное место и лимит журнала (4000 сеансов или 128 МиБ). Экспортируйте записи и при необходимости очистите журнал. Команды не отправлялись.",journalIssue=true)); return
         }
+        session.trace=record?.trace
         journalSession = session
         val oemRows=MiniOemRowDelivery()
         pendingOemRows=oemRows
@@ -1245,6 +1247,21 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     LaunchedEffect(adapterKind) {
         if (adapterKind == MiniAdapterKind.AUTOCOM && allowed()) refresh()
     }
+    fun finishRecord(rows:List<MiniScanBlock>,reply:MiniBenchResult?,finished:Boolean=true){
+        val record=probe.record?:return
+        probe.record=null
+        val isDriver=lastMode=="driver"
+        val app=context.applicationContext
+        val snapshot=rows.toList()
+        val attempt=driver.attempt
+        MiniJourneys.storage.launch{
+            val message=record.save(app,snapshot,reply,finished)
+            journalScope.launch{
+                if(isDriver && driver.attempt===attempt && !driver.running)driver.syncMessage=message
+                else if(!isDriver)journalMessage=message
+            }
+        }
+    }
     fun cancelProbe(reason:String="CANCELLED") {
         ownerAction("CANCEL_OR_FAILURE_"+reason)
         reconnect=MiniReconnectPolicy()
@@ -1271,6 +1288,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             (if(diagnostic&&close.socketClosed)" На неподвижном автомобиле отсоедините адаптер." else "")+
             (if(!close.safeToContinue)"\n"+close.note() else "")
         status = cancelledReport
+        finishRecord(if(lastMode=="driver")driver.rows else emptyList(),null,false)
         if(lastMode=="driver"){driver.stop(cancelledReport);lastReport=cancelledReport;return}
         if(!lastGenericRead && lastMode=="j1939pilot")
             scan.selectedView=scan.selectedView?.merge(emptyList(),transportIssue=true)
@@ -1316,6 +1334,14 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             driver.notice="Предыдущее подключение не закрыто. Запросы не отправлены."
             return
         }
+        if(driver.manualPlan&&!manualAllowed()){driver.notice="Подтвердите доступ мастера.";return}
+        val card=driver.garage
+        if(card!=null && (card.owner!=MiniPrivateHistory.account(context)||!miniMatches(card,plan))){
+            driver.notice="Машина или кабинет изменились. Выберите машину заново.";return
+        }
+        driver.syncMessage=""
+        probe.record=MiniJourneys.begin(context,MiniScope.from(plan),card,driver.trail)
+        driver.trail=null
         ownerAction("START_DRIVER_SEARCH")
         lastMode="driver";lastGenericRead=false;busy=true;sppOpened=heldId!=null
         reconnect=MiniReconnectPolicy();benchState=benchState.begin()
@@ -1330,6 +1356,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             if(benchState.epoch==token){
                 benchState=benchState.complete(token,MiniAdapterKind.AUTOCOM,reply)
                 sppOpened=MiniSppSessionOwner.held(device)!=null
+                finishRecord(driver.rows,reply,driver.reports.size==plan.steps(extra).size)
                 busy=false;status=driver.notice;journalRevision++
                 lastReport=plan.title+"\n"+driver.notice+"\n"+driver.reports.joinToString("\n"){it.second}
             }
@@ -1514,6 +1541,23 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 (if(includeStored) " + DM2" else "")+"\n"
         } else selection?.let { it.label+"\n" }.orEmpty()
         val token = benchState.epoch
+        val recordScope=when{
+            mode in setOf("knorrTebs","wabcoTebs")->MiniScope.trailer(mode=="wabcoTebs")
+            selection!=null->MiniScope.truck(selection)
+            mode=="obdCan"->obdScreen.source?.let{MiniScope.truck(it)}?:MiniScope("OBD","ISO 15765-4",null)
+            mode=="j1939pilot" && genericRead->MiniScope("SAE","J1939",null)
+            else->null
+        }
+        probe.record=recordScope?.let{scope->
+            MiniJourneys.begin(context,scope,null,MiniTrace().apply{
+                add(MiniTap.MANUAL)
+                if(mode=="j1939pilot")pilotRoutes.forEach{add(MiniTap.J1939,route=it)}
+                if(mode=="mp3snapshot")add(MiniTap.ACTROS)
+                if(mode=="scaniaS6")add(MiniTap.SCANIA)
+                if(mode=="obdCan")add(MiniTap.OBD)
+                if(scope.trailer)add(if(mode=="knorrTebs")MiniTap.KNORR else MiniTap.WABCO)
+            })
+        }
         probe.start(device, heldId=heldId, trailerRead=mode in setOf("knorrTebs","wabcoTebs"), wabco=mode=="wabcoTebs", scania=mode=="scaniaS6", scaniaTarget=scaniaTarget, btBench=btBench, obd=obd, extra=extra, groupOnly=onlySelected, mp3=mp, listen = mode == "passive", metadata = mode == "metadata", identityOnly = mode == "identity", j1939Bench = mode == "j1939bench", j1939Pilot = mode == "j1939pilot", pilotRoutes=pilotRoutes, includeStored=includeStored, includeParameters=includeParameters, seriesRead=seriesRead, selectionEvents=selectionEvents, vehicleSelection=readLabel.trim(),
             unsent={reason->
                 if(mode in setOf("knorrTebs","wabcoTebs"))blockedTrailer(reason,mode)
@@ -1566,6 +1610,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }) { reply ->
             val next = benchState.complete(token, MiniAdapterKind.AUTOCOM, reply)
             if (next != benchState) {
+                finishRecord(reply.blocks,reply)
                 ownerAction("FINISH_"+reply.outcome.name)
                 if(!genericRead && !scan.running && mode=="j1939pilot" && selection!=null){
                     scan.selectedView=scan.selectedView?.takeIf{it.session==liveSessionId}
@@ -2346,7 +2391,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     }
     if (benchOpen) AutocomBenchDialog { benchOpen = false }
     if(usbProbeOpen)AutocomUsbProbeDialog(isolated={MiniSppSessionOwner.state.value.phase !in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED)},onClose={usbProbeOpen=false})
-    if (miniAccountOpen) MiniAccountDialog { miniAccountOpen=false;accountLinked=MiniPrivateHistory.linked(context) }
+    if (miniAccountOpen) MiniAccountDialog { driver.home();miniAccountOpen=false;accountLinked=MiniPrivateHistory.linked(context) }
     if (developerOpen) MiniDeveloperDialog { developerOpen=false }
     referencePage?.let{page->MiniHomeReferenceDialog(page,onNavigate={referencePage=it},onClose={referencePage=null})}
     if (gapsOpen) MiniGapDialog(kind){gapsOpen=false}
@@ -2570,7 +2615,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 if(journalCount<0)TextButton(onClick={journalRevision++},enabled=!busy&&!journalExporting){
                     Text("Повторить чтение журнала")
                 }
-                Text("Запросы, ответы, ошибки и отмены сохраняются локально. Журнал не удаляется при смене адаптера. Автоматической отправки нет.",style=MaterialTheme.typography.bodySmall)
+                Text("Полный обмен хранится на телефоне. Личные отчёты и отправка технических событий настраиваются отдельно.",style=MaterialTheme.typography.bodySmall)
                 Text("Сырые данные могут содержать идентификаторы. Проверьте файл перед передачей.",style=MaterialTheme.typography.bodySmall)
                 OutlinedButton(onClick={benchOpen=true},enabled=!busy&&!journalExporting,modifier=Modifier.fillMaxWidth()){Text("Разобрать сохранённый файл")}
                 if(founderActive)TextButton(onClick={reconnect=MiniReconnectPolicy();journalClearConfirm=true},enabled=!busy && !sppOpened && !journalExporting && journalCount>0){Text("Очистить журнал")}
@@ -2592,7 +2637,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         MiniSettingsAction("Личный кабинет",
             if(founderActive)"Доступ владельца · личная история отдельно" else if(accountLinked)"Кабинет подключён" else "Вход по ключу подписки",
             settingsEnabled){miniAccountOpen=true}
-        MiniSettingsAction("Журнал и отчёты","История диагностики",settingsEnabled){tab=MiniMobileTab.HISTORY}
+        MiniSettingsAction("История диагностики",if(accountLinked)"Сеансы и отчёты · очередь в личном кабинете" else "Сохранённые сеансы",settingsEnabled){tab=MiniMobileTab.HISTORY}
+        MiniJournalSettings(settingsEnabled)
         if(founderActive){
             MiniSettingsHeading("Внутренний журнал владельца")
             MiniSettingsAction("Скачать журнал","ZIP: команды, ответы, время, действия, причины отказа",settingsEnabled){saveJournal()}
@@ -2610,8 +2656,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             MiniSettingsAction("Подключение автомобиля",truck.label,settingsEnabled){cableSetup=true}
             if(cableSetup)MiniCableSettings(truck,scan){cableSetup=false}
         }
-        MiniSettingsAction("Технический раздел",
-            if(!manualAccess)"Доступен мастерам" else if(advanced)"Вернуть простое чтение" else "Показать дополнительные инструменты в диагностике",
+        if(manualAccess)MiniSettingsAction("Технический раздел",
+            if(advanced)"Вернуть простое чтение" else "Показать дополнительные инструменты в диагностике",
             settingsEnabled && manualAccess){
                 if(manualAllowed())advanced=!advanced
                 scan.focus=null
@@ -2978,7 +3024,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     busy&&lastMode in setOf("knorrTebs","wabcoTebs"),status,
                     lastReport.takeIf{lastMode in setOf("knorrTebs","wabcoTebs")&&it.startsWith(trailerLabel(lastMode)+"\n")}.orEmpty(),selectedAddress,
                     busy&&!lastGenericRead,status,lastSelectedReport.takeIf{exactResult}.orEmpty(),
-                    close={driver.page=MiniSearchPage.HOME;guidedPage=MiniGuidedPage.MODE},back={previousStep()},
+                    close={driver.home();guidedPage=MiniGuidedPage.MODE},back={previousStep()},
                     mode={choice->
                         if(navigationReady){
                             ownerAction("MODE_"+choice.name);readBranch=choice;guidedResume=false;guidedReadMessage="";guidedResultFromMore=false
@@ -3040,6 +3086,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                         }
                     },cancel={cancelProbe()},trailerReview=trailerReviewAction,clearTrailerReview={trailerReviewAction=null},
                     obd={vehicle->if(navigationReady && foreground)obdScreen.open(vehicle)},
+                    command={plan->
+                        if(navigationReady && foreground && manualAllowed() && plan.current()){
+                            driver.garage=null;driver.manualPlan=true;driver.tap(MiniTap.COMMAND);driver.select(plan)
+                        }
+                    },
                     resultBlocks=scan.resultBlocks(exactResult || (guidedPage==MiniGuidedPage.BLOCKS &&
                         scan.sameOemBlock(truck,lastSelectedRead,vehicleAlias,lastReadAlias,readBranch,lastReadBranch,lastGenericRead)),
                         lastSelectedLiveSession,liveSessionId)){
@@ -3885,7 +3936,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
       if(!keyboardVisible)MiniMobileNav(tab,!busy && !parameterRecording && !journalExporting){next->
           ownerAction("TAB_"+next.name)
           if(miniGuidedDirectEntry(tab,next,step,advanced)){
-              if(!guidedReturnFromAdapter){driver.page=MiniSearchPage.HOME;guidedReturnTab=tab;guidedPage=MiniGuidedPage.MODE;guidedResume=false}
+              if(!guidedReturnFromAdapter){driver.home();guidedReturnTab=tab;guidedPage=MiniGuidedPage.MODE;guidedResume=false}
               step=MiniMobileStep.VEHICLE
           }
           tab=next

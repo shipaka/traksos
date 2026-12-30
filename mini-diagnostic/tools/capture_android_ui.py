@@ -1274,12 +1274,15 @@ DRIVER_HIDDEN=("Фирменная диагностика","Универсаль
 
 
 def capture_modes(output,name,*,master=False):
-    frame=wait_for("Диагностика",*SEARCH_MODES)
-    locked=() if master else (SEARCH_MODES[1],)
-    assert_guided_hero_balance(frame[0],SEARCH_MODES,disabled=locked)
-    return save(output,name,"Диагностика",*SEARCH_MODES,exact_labels=SEARCH_MODES,
-                enabled_actions=SEARCH_MODES if master else SEARCH_MODES[:1],
-                forbidden=DRIVER_HIDDEN+("Разрешить Bluetooth","Читать машину"),reveal_contract=lambda:frame)
+    modes=SEARCH_MODES if master else SEARCH_MODES[:1]
+    frame=wait_for("Диагностика",*modes)
+    if master:
+        assert_guided_hero_balance(frame[0],modes)
+    else:
+        assert_guided_viewport(frame[0],modes)
+    hidden=() if master else (SEARCH_MODES[1],"Поиск по команде","Справочник блоков")
+    return save(output,name,"Диагностика",*modes,exact_labels=modes,enabled_actions=modes,
+                forbidden=DRIVER_HIDDEN+hidden+("Разрешить Bluetooth","Читать машину"),reveal_contract=lambda:frame)
 
 
 def capture_driver(output,stem,*,check_back):
@@ -1287,7 +1290,7 @@ def capture_driver(output,stem,*,check_back):
     completed=[capture_modes(output,stem+"-driver-mode")]
     def screen(suffix,*expected,actions=(),extra=()):
         completed.append(save(output,stem+"-"+suffix,*expected,
-                              enabled_actions=actions,forbidden=DRIVER_HIDDEN+extra,
+                              enabled_actions=actions,forbidden=DRIVER_HIDDEN+extra+("Поиск по команде","Справочник блоков","Поиск по команде Knorr TEBS"),
                               reveal_contract=lambda:guided_ready(*expected,actions=actions)))
     tap(SEARCH_MODES[0],exact=True)
     kinds=("Грузовик","Прицеп / полуприцеп")
@@ -1319,7 +1322,7 @@ def capture_driver(output,stem,*,check_back):
         screen("trailer-check",wabco,connect,actions=(connect,),extra=("Читать прицеп","Ошибок нет"))
         back();wait_for("Система прицепа")
         back();wait_for(*kinds)
-        back();wait_for(*SEARCH_MODES)
+        back();wait_for(SEARCH_MODES[0])
         back();wait_for("Подключение","Разрешить Bluetooth")
         reveal("Выбрать машину",exact=True)
         tap("Главная");wait_for("Подключение","База ошибок")
@@ -1541,7 +1544,7 @@ def main():
             tap("Автоматический поиск",exact=True)
             completed.append(save(output,"legacy-01-kind","Грузовик","Прицеп / полуприцеп",
                                   enabled_actions=("Грузовик","Прицеп / полуприцеп"),forbidden=DRIVER_HIDDEN))
-            back();wait_for(*SEARCH_MODES)
+            back();wait_for(SEARCH_MODES[0])
             back();wait_for("Подключение","База ошибок");tap("Подключение")
             completed.append(save(output, "legacy-02-connection", "Подключение",
                                   "Выбрать машину",

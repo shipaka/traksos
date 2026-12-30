@@ -5,6 +5,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -23,6 +25,11 @@ import kotlinx.coroutines.withContext
 internal fun MiniSearchDialog(search:MiniDriverSearch,master:Boolean,available:Boolean,ready:Boolean,
     adapterKey:String?,exit:()->Unit,connect:()->Unit,cancel:()->Unit,
     begin:(MiniDriverPlan,Boolean)->Unit){
+    val c=LocalContext.current
+    fun newTrail(action:MiniTap){
+        search.trail=if(MiniJourneys.enabled(c,MiniPrivateHistory.account(c)))MiniTrace() else null
+        search.tap(action)
+    }
     when(search.page){
         MiniSearchPage.HOME->MiniFullscreenDialog("Диагностика",exit,canClose=available,showConnection=false){
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()){
@@ -30,36 +37,24 @@ internal fun MiniSearchDialog(search:MiniDriverSearch,master:Boolean,available:B
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
                     verticalArrangement=Arrangement.Center){
                     GuidedModePanel("Автоматический поиск",GuidedHeroArtKind.SCAN,layout,available){
-                        search.page=MiniSearchPage.KIND
+                        newTrail(MiniTap.AUTO);search.catalog()
                     }
-                    Spacer(Modifier.height(layout.gap.dp))
-                    GuidedModePanel("Ручной поиск",GuidedHeroArtKind.NETWORK,layout,available && master){
-                        if(master)search.page=MiniSearchPage.MANUAL
-                    }
-                    if(!master)Text(if(BuildConfig.MINI_API_URL.isBlank())
-                        "Только для мастеров. В этой сборке нет подключения к серверу для проверки роли."
-                        else "Только для мастеров. Для проверки роли нужны вход в кабинет и интернет.",
-                        style=MaterialTheme.typography.bodySmall,modifier=Modifier.padding(top=8.dp))
+                    if(master){
+                        Spacer(Modifier.height(layout.gap.dp))
+                        GuidedModePanel("Ручной поиск",GuidedHeroArtKind.NETWORK,layout,available){
+                            newTrail(MiniTap.MANUAL);search.page=MiniSearchPage.MANUAL
+                        }
+                    }else Text("Выберите свою машину или найдите её по марке. Перед чтением Mini попросит проверить подключение.",
+                        style=MaterialTheme.typography.bodyMedium,modifier=Modifier.padding(top=16.dp))
                 }
             }
         }
-        MiniSearchPage.KIND->MiniScrollableDialog("Автоматический поиск",{search.page=MiniSearchPage.HOME},showConnection=false){
-            MiniGuidedChoiceRow("Грузовик",available){
-                search.picker=DriverPickerState()
-                search.page=MiniSearchPage.TRUCK
-            }
-            MiniGuidedChoiceRow("Прицеп / полуприцеп",available){search.page=MiniSearchPage.TRAILER}
-        }
-        MiniSearchPage.TRAILER->{
-            var lookup by remember{mutableStateOf(false)}
-            if(lookup)ReadCommandPicker(null,null,{lookup=false},trailer=true){plan->
-                if(available && plan.current())search.select(plan)
-            }else MiniScrollableDialog("Система прицепа",{search.page=MiniSearchPage.KIND},showConnection=false){
-                listOf(false,true).forEach{wabco->
-                    val plan=MiniDriverPlan.trailer(wabco)
-                    MiniGuidedChoiceRow(plan.title,available){search.select(plan)}
-                }
-                TextButton(onClick={lookup=true},enabled=available){Text("Поиск по команде Knorr TEBS")}
+        MiniSearchPage.KIND->MiniGaragePicker(search,available)
+        MiniSearchPage.TRAILER->MiniScrollableDialog("Система прицепа",{search.catalog()},showConnection=false){
+            search.garage?.let{Text(it.label)}
+            listOf(false,true).forEach{wabco->
+                val plan=MiniDriverPlan.trailer(wabco)
+                MiniGuidedChoiceRow(plan.title,available){search.select(plan)}
             }
         }
         MiniSearchPage.TRUCK->MiniDriverPicker(search)
@@ -112,8 +107,7 @@ internal val miniDriverIndex by lazy {
 
 @Composable
 private fun MiniDriverPicker(search:MiniDriverSearch){
-    var readSearch by remember{mutableStateOf(false)}
-    var browse by remember{mutableStateOf(false)}
+    val garage=search.garage
     val picker=search.picker
     val make=picker.maker
     val series=picker.family
@@ -123,17 +117,23 @@ private fun MiniDriverPicker(search:MiniDriverSearch){
     val index by produceState<Map<TruckCandidate,List<DriverFamily>>?>(null){
         value=withContext(Dispatchers.Default){miniDriverIndex}
     }
-    val families=make?.let{index?.get(it)}
+    val families=remember(make,index,garage){
+        val source=make?.let{index?.get(it)}
+        val y=garage?.vehicle?.year
+        if(y==null)source else source?.mapNotNull{row->row.plans[y]?.let{row.copy(plans=mapOf(y to it))}}
+    }
     fun back(){
+        search.tap(MiniTap.BACK)
         when{
             model!=null->picker.model=null
             year!=null->{picker.year=null;if(series?.plans?.size==1)picker.family=null}
             series!=null->picker.family=null
-            make!=null->picker.maker=null
-            else->search.page=MiniSearchPage.KIND
+            make!=null && garage==null->picker.maker=null
+            else->search.catalog()
         }
     }
     fun selectYear(group:DriverFamily,y:Int){
+        search.tap(MiniTap.YEAR)
         val options=group.plans.getValue(y)
         if(options.size==1)search.select(options.single()) else picker.year=y
     }
@@ -144,23 +144,14 @@ private fun MiniDriverPicker(search:MiniDriverSearch){
         year==null->series.group.title+" · год выпуска"
         else->"Выберите исполнение"
     }
-    if(readSearch){
-        ReadCommandPicker(make?.maker,index,{readSearch=false}) { plan ->
-            if(plan.current())search.select(plan)
-        }
-        return
-    }
-    if(browse){
-        MiniProfileBrowser(make?.maker.orEmpty()){browse=false}
-        return
-    }
     MiniFullscreenDialog(title,{back()},showConnection=false){
         Column(Modifier.weight(1f).fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
             if(series==null && model==null)OutlinedTextField(query,{query=it.take(60)},modifier=Modifier.fillMaxWidth(),
                 singleLine=true,label={Text(if(make==null)"Поиск марки" else "Поиск модели")})
-            if(series==null && model==null)Row(Modifier.fillMaxWidth()){
-                TextButton(onClick={browse=true},modifier=Modifier.weight(1f)){Text("Справочник блоков")}
-                TextButton(onClick={readSearch=true},modifier=Modifier.weight(1f)){Text("Поиск по команде")}
+            if(garage!=null){
+                Text("Из гаража · "+garage.label,style=MaterialTheme.typography.titleSmall)
+                Text("Уточните исполнение по документам машины.",style=MaterialTheme.typography.bodySmall)
+                if(search.notice.isNotBlank())Text(search.notice,color=MaterialTheme.colorScheme.error)
             }
             val brands=MiniFieldKind.brands(index?.keys.orEmpty())
             LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)){
@@ -169,10 +160,10 @@ private fun MiniDriverPicker(search:MiniDriverSearch){
                     make==null->{
                         val visible=brands.filter{MiniFieldKind.matchBrand(it.maker,query)}
                         if(visible.isEmpty())item{Text("Нет подходящей марки")}
-                        items(visible,key={it.maker}){item->MiniGuidedChoiceRow(item.maker){picker.maker=item}}
+                        items(visible,key={it.maker}){item->MiniGuidedChoiceRow(item.maker){search.tap(MiniTap.MAKE);picker.maker=item}}
                     }
                     model!=null->{
-                        items(model.choices(families.orEmpty()),key={it.first}){choice->
+                        items(model.choices(families.orEmpty()).filter{garage==null||miniMatches(garage,it.second)},key={it.first}){choice->
                             MiniGuidedChoiceRow(choice.first){search.select(choice.second)}
                         }
                     }
@@ -181,6 +172,7 @@ private fun MiniDriverPicker(search:MiniDriverSearch){
                         if(models.isEmpty())item{Text("Подходящих моделей нет. Попробуйте другое название.")}
                         items(models,key={it.name}){row->
                             MiniGuidedChoiceRow(row.model){
+                                search.tap(MiniTap.MODEL)
                                 val options=row.choices(families.orEmpty())
                                 if(options.size==1)search.select(options.single().second)
                                 else picker.model=row
@@ -194,6 +186,7 @@ private fun MiniDriverPicker(search:MiniDriverSearch){
                         else items(visible,key={it.group.id}){row->
                             val only=row.plans.keys.singleOrNull()
                             MiniGuidedChoiceRow(row.group.title+(only?.let{" · "+it} ?: "")){
+                                search.tap(MiniTap.MODEL)
                                 if(only==null || row.plans.getValue(only).size>1)picker.family=row
                                 if(only!=null)selectYear(row,only)
                             }
@@ -214,6 +207,8 @@ private fun MiniDriverPicker(search:MiniDriverSearch){
 @Composable
 private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,available:Boolean,ready:Boolean,
     adapterKey:String?,connect:()->Unit,cancel:()->Unit,begin:(MiniDriverPlan,Boolean)->Unit){
+    val app=LocalContext.current.applicationContext
+    val owner=MiniPrivateHistory.account(app)
     var confirmed by remember(plan,available,ready,adapterKey){mutableStateOf(false)}
     val alternative=remember(plan){
         if(plan.chassisOnly || plan.block!=null)plan.truck?.let{MiniDriverPlan.forTruck(it)} else plan.standaloneChassis()
@@ -226,7 +221,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                 item{Text(plan.title)}
                 items(choices){choice->
                     MiniGuidedChoiceRow(choice.title){
-                        plan.onlyBlock(choice)?.takeIf{it.current()}?.let{choose=false;search.select(it)}
+                        plan.onlyBlock(choice)?.takeIf{it.current()}?.let{choose=false;search.tap(MiniTap.BLOCK);search.select(it)}
                     }
                 }
             }
@@ -240,6 +235,11 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
     val cableReady=!novus || cableVerified
     var showSetup by remember(plan){mutableStateOf(false)}
     val v=plan.truck
+    LaunchedEffect(plan,owner){
+        if(search.trail==null && !search.running && !search.showResult && MiniJourneys.enabled(app,owner)){
+            search.trail=MiniTrace().apply{add(if(search.manualPlan)MiniTap.MANUAL else MiniTap.AUTO);add(MiniTap.PROFILE)}
+        }
+    }
     val visit=search.attempt
     val number=visit?.let{"Опрос "+it.id+" · "}.orEmpty()
     val exact=v?.let{MiniIsuzuField.fieldProfile(it)}!=null
@@ -254,6 +254,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
         val report=listOfNotNull(links,search.reports.joinToString("\n\n"){it.first+"\n"+it.second}).joinToString("\n\n")
         MiniGuidedResultDialog(if(network!=null || v==null || plan.chassisOnly || plan.block!=null)plan.title else v.label,MiniReadBranch.AUTO,search.running,number+search.notice,number+search.notice+"\n"+report,
             {search.showResult=false},cancel,blocks){
+            if(!search.running && search.syncMessage.isNotBlank())Text(search.syncMessage)
             if(!search.running) MiniChassisLinks.find(v)?.let { profile ->
                 ChassisEvidencePanel(profile,search.rows)
             }
@@ -282,11 +283,23 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
         return
     }
     MiniScrollableDialog("Автоматический поиск",{
-        search.page=if(v==null && plan.fieldKind==null)MiniSearchPage.TRAILER else MiniSearchPage.TRUCK
+        search.tap(MiniTap.BACK)
+        search.trail?.let{trail->
+            MiniJourneys.reviewClosed(app,owner,MiniScope.from(plan),trail.snapshot())
+            search.trail=null
+        }
+        when {
+            search.manualPlan->{search.manualPlan=false;search.page=MiniSearchPage.MANUAL}
+            search.direct->search.catalog()
+            else->search.page=if(v==null && plan.fieldKind==null)MiniSearchPage.TRAILER else MiniSearchPage.TRUCK
+        }
     },canClose=!search.running,showConnection=false){
         val photo=remember(plan){miniSeriesPhoto(plan.title)}
         if(photo!=null)MiniSeriesImage(photo,Modifier.fillMaxWidth().height(128.dp))
         Text(plan.title,style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
+        search.garage?.let{Text("Отчёт будет в карточке · "+it.label,style=MaterialTheme.typography.bodyMedium)}
+        if(!search.running&&!search.showResult)MiniMark(plan,available,search)
+        if(search.syncMessage.isNotBlank())Text(search.syncMessage,style=MaterialTheme.typography.bodySmall)
         if(search.notice.isNotBlank())Text(number+search.notice)
         if(v==null)search.reports.forEach{WorkshopReport(it.second)}
         if(!search.running){
@@ -311,13 +324,19 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
             LinearProgressIndicator(Modifier.fillMaxWidth())
             OutlinedButton(onClick=cancel){Text("Остановить чтение")}
         }else{
-            if(choices.isNotEmpty()){
+            var expand by remember(plan){mutableStateOf(false)}
+            if(choices.isNotEmpty() || alternative!=null){
+                TextButton(onClick={expand=!expand},enabled=available,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+                    Text(if(expand)"Скрыть варианты" else "Изменить состав проверки")
+                }
+            }
+            if(expand && choices.isNotEmpty()){
                 OutlinedButton(onClick={choose=true},enabled=available,modifier=Modifier.fillMaxWidth()){
                     Text("Выбрать один блок · "+choices.size)
                 }
             }
-            if(alternative!=null){
-                OutlinedButton(onClick={if(alternative.current())search.select(alternative)},
+            if(expand && alternative!=null){
+                OutlinedButton(onClick={if(alternative.current()){search.tap(MiniTap.ALTERNATIVE);search.select(alternative)}},
                     enabled=available,modifier=Modifier.fillMaxWidth()){
                     Text(if(plan.chassisOnly || plan.block!=null)"Вернуть полный план" else "Выбрать только сеть шасси")
                 }
@@ -337,7 +356,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                     Text("Пробное чтение общих ошибок двигателя. Сначала сверьте исполнение по документам машины.",
                         style=MaterialTheme.typography.bodySmall)
                 }
-                Button(onClick=connect,enabled=available,modifier=Modifier.fillMaxWidth()){Text("Подключить адаптер")}
+                Button(onClick={search.tap(MiniTap.CONNECT);connect()},enabled=available,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Подключить адаптер")}
             }else{
                 Text(miniReadSafety,style=MaterialTheme.typography.bodyMedium)
                 if(plan.requirement.isNotBlank())Text(plan.requirement,style=MaterialTheme.typography.bodySmall)
@@ -345,18 +364,24 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                     val split = MiniChassisLinks.find(v)?.round == true
                     if(split) Text("Сначала C/D. F/G включайте отдельно после проверки разводки двухканального переходника.",
                         style=MaterialTheme.typography.bodySmall)
-                    Row(verticalAlignment=Alignment.CenterVertically){
-                        Checkbox(extra,{extra=it;confirmed=false},enabled=available)
+                    Row(Modifier.fillMaxWidth().heightIn(min=52.dp)
+                    .toggleable(value=extra,enabled=available,role=Role.Checkbox,onValueChange={extra=it;confirmed=false}),
+                    verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
+                    Checkbox(extra,null,enabled=available)
                         Text(if(split) "Проверить также F/G через 3/11" else if(plan.extra.first() is MiniDriverStep.Engine)"Проверить также ошибки двигателя" else "Проверить также вторую сеть машины")
                     }
                     if(extra)Text(plan.additionalCheck,style=MaterialTheme.typography.bodySmall)
                 }
-                if(novus)Row(verticalAlignment=Alignment.CenterVertically){
-                    Checkbox(cableVerified,{cableVerified=it;confirmed=false},enabled=available)
+                if(novus)Row(Modifier.fillMaxWidth().heightIn(min=52.dp)
+                    .toggleable(value=cableVerified,enabled=available,role=Role.Checkbox,onValueChange={cableVerified=it;confirmed=false}),
+                    verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
+                    Checkbox(cableVerified,null,enabled=available)
                     Text("По схеме проверил совместимость прямого кабеля. Это стандартный OBD с массой на 4/5 и питанием на 16.")
                 }
-                Row(verticalAlignment=Alignment.CenterVertically){
-                    Checkbox(confirmed,{confirmed=it},enabled=available && cableReady)
+                Row(Modifier.fillMaxWidth().heightIn(min=52.dp)
+                    .toggleable(value=confirmed,enabled=available && cableReady,role=Role.Checkbox,onValueChange={confirmed=it}),
+                    verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
+                    Checkbox(confirmed,null,enabled=available && cableReady)
                     Text(if(plan.isTk4)"Сверил маркировку ABS TK4-24, разъём, питание и кабель. Разрешаю чтение ошибок."
                         else if(plan.chassisOnly)"Проверил по схеме питание, кабель и отдельную сеть шасси на 3/11 адаптера. Разрешаю один опрос."
                         else if(directObd)
@@ -366,7 +391,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                         else if(paired && extra)"По схеме проверил исполнение, питание и кабель для обоих этапов. Разрешаю оба опроса."
                         else "Проверил исполнение, разъём, питание и кабель по схеме")
                 }
-                Button(onClick={if(confirmed && cableReady && available){confirmed=false;cableVerified=false;begin(plan,extra)}},
+                Button(onClick={if(confirmed && cableReady && available){confirmed=false;cableVerified=false;search.tap(MiniTap.CONFIRM);if(extra)search.tap(MiniTap.EXTRA);begin(plan,extra)}},
                     enabled=confirmed && cableReady && available,modifier=Modifier.fillMaxWidth().heightIn(min=56.dp)){
                     Text(if(plan.block!=null)"Читать выбранный блок" else if(plan.chassisOnly)"Читать сеть шасси" else if(plan.isTk4)"Читать ABS"
                         else if(plan.primary.singleOrNull()==MiniDriverStep.Trailer(true))"Проверить связь"
@@ -483,9 +508,12 @@ private fun ChassisEvidencePanel(profile: MiniChassisLinks.Variant, rows: List<M
 }
 
 @Composable
-private fun ReadCommandPicker(make:String?,index:Map<TruckCandidate,List<DriverFamily>>?,
+internal fun ReadCommandPicker(make:String?,index:Map<TruckCandidate,List<DriverFamily>>?,
                               close:()->Unit,trailer:Boolean=false,select:(MiniDriverPlan)->Unit){
     var query by remember(make){mutableStateOf("")}
+    var speed by remember{mutableStateOf<Int?>(null)}
+    var pair by remember{mutableStateOf<String?>(null)}
+    var menu by remember{mutableStateOf(false)}
     val entries by produceState<List<MiniReadCommands.Entry>?>(null,make,index,trailer){
         if(trailer)value=listOf(MiniReadCommands.trailer())
         else if(index!=null)value=withContext(Dispatchers.Default){MiniReadCommands.entries(make,index)}
@@ -496,11 +524,28 @@ private fun ReadCommandPicker(make:String?,index:Map<TruckCandidate,List<DriverF
                 label={Text("Модель, год, блок или команда CDP+")})
             Text("Выберите точное исполнение. Откроется выбранный план чтения. Совпадение команды не подтверждает совместимость кабеля и блока.",
                 style=MaterialTheme.typography.bodySmall)
+            if(!trailer){
+                Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){
+                    listOf<Int?>(null,250,500).forEach{rate->
+                        FilterChip(selected=speed==rate,onClick={speed=rate},label={Text(rate?.toString()?:"Все")})
+                    }
+                }
+                Box{
+                    OutlinedButton(onClick={menu=true},modifier=Modifier.fillMaxWidth()){
+                        Text("CAN · "+(pair?:"любая пара")+" · "+(speed?.let{"$it кбит/с"}?:"любая скорость"))
+                    }
+                    DropdownMenu(menu,{menu=false}){
+                        listOf(null,"6/14","3/11","11/12").forEach{pins->
+                            DropdownMenuItem(text={Text(pins?:"Все пары")},onClick={pair=pins;menu=false})
+                        }
+                    }
+                }
+            }
             val source=entries
             if(source==null)LinearProgressIndicator(Modifier.fillMaxWidth())
-            else key(query,source){
+            else key(query,source,speed,pair){
                 val hits by produceState<List<MiniReadCommands.Hit>?>(null){
-                    value=withContext(Dispatchers.Default){MiniReadCommands.find(source,query)}
+                    value=withContext(Dispatchers.Default){MiniReadCommands.find(miniFilterRoutes(source,speed,pair),query)}
                 }
                 val rows=hits
                 if(rows==null)LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -531,5 +576,15 @@ private fun ReadCommandPicker(make:String?,index:Map<TruckCandidate,List<DriverF
                 }
             }
         }
+    }
+}
+
+internal fun miniFilterRoutes(entries:List<MiniReadCommands.Entry>,speed:Int?,pair:String?):List<MiniReadCommands.Entry>{
+    if(speed==null && pair==null)return entries
+    val commands=CdpJ1939Route.entries.filter{(speed==null||speed==it.kbps)&&(pair==null||pair==it.pins)}
+        .map{it.initCommand}.toSet()
+    return entries.mapNotNull{entry->
+        val routes=entry.routes.filter{route->route.commands.any{it in commands}}
+        if(routes.isEmpty())null else entry.copy(routes=routes)
     }
 }

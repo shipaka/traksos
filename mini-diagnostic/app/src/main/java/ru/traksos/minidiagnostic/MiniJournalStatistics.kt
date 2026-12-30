@@ -48,7 +48,7 @@ internal fun MiniJournalStatistics(journal:AutocomLocalJournal,count:Int,generat
                 LinearProgressIndicator(progress={capacity.sessions},modifier=Modifier.fillMaxWidth().semantics{
                     contentDescription="Заполненность по количеству сеансов"
                 })
-                Text(java.lang.String.format(java.util.Locale.ROOT,"Хранилище: %.2f / 64 МиБ",s.bytes/1048576.0),
+                Text(java.lang.String.format(java.util.Locale.ROOT,"Хранилище: %.2f / %d МиБ",s.bytes/1048576.0,AutocomLocalJournal.MAX_TOTAL_BYTES/1048576),
                     style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
                 LinearProgressIndicator(progress={capacity.storage},modifier=Modifier.fillMaxWidth().semantics{
                     contentDescription="Заполненность хранилища журнала"
