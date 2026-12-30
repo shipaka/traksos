@@ -662,6 +662,22 @@ class NativePilotCatalogEditors(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError,"lost an exact value"):
                 pilot.catalog_pair("5242860","170")
 
+    def test_clipped_fmi_restores_before_check_and_never_retypes(self):
+        tag="traksos_mini_dtc_fmi"
+        full=self.tree()
+        pilot.catalog_editor(full,tag).set("text","170")
+        low=self.tree(part="[30,1190][700,1520]")
+        low[1].set("bounds","[10,120][1000,1200]")
+        low[1][0].set("text","170")
+        port=pilot.catalog_port(full)
+        with patch.object(pilot,"catalog_focus",return_value=port),patch.object(pilot.time,"sleep"), \
+             patch.object(pilot,"hierarchy",return_value=(low,None)),patch.object(pilot,"wait_for",return_value=(full,None)), \
+             patch.object(pilot,"adb",return_value=b"mInputShown=true") as adb,patch.object(pilot,"back") as back:
+            pilot.catalog_digits(tag,"170",full_port=port)
+            back.assert_called_once()
+            self.assertEqual([x.args for x in adb.call_args_list if "text" in x.args],[("shell","input","text","170")])
+            self.assertNotIn("170",repr(pilot.catalog_observation(full,tag,"170")))
+
 class NativeFaultAction(unittest.TestCase):
     def tree(self,clickable="true",tag=pilot.READER_PORT_TAG,enabled="true",cls="android.widget.Button"):
         return ET.fromstring(f'<hierarchy><node package="{pilot.PACKAGE}" class="android.widget.ScrollView" resource-id="{tag}" bounds="[20,200][1000,2200]">'

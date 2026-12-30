@@ -743,6 +743,12 @@ def catalog_port(tree):
            n.get("resource-id")=="traksos_mini_dtc_catalog" and bounds(n)]
     return ports[0] if len(ports)==1 else None
 
+def catalog_observation(tree,tag,raw):
+    # Geometry and comparisons only: neither the XML nor any text from the device.
+    fields=[(bounds(n),n.get("focused")=="true",len(n.get("text","")),n.get("text")==raw)
+            for n in tree.iter("node") if n.get("package")==PACKAGE and n.get("resource-id")==tag]
+    return (catalog_port(tree),ime_is_visible(tree),fields)
+
 def catalog_focus(tag):
     # Supporting text under SPN and the closing IME both move FMI. Reacquire
     # the exact editor, never reuse the previous layout's tap coordinates.
@@ -799,7 +805,7 @@ def catalog_restore(tree,tag,raw,before=None):
         # The actual Compose viewport must have returned to its pre-edit size.
         restored=port and (not before or (port[:3]==before[:3] and port[3]>=before[3]-8))
         exact=node is not None and node.get("text")==raw
-        states.append((port,exact,ime_is_visible(tree)))
+        states.append(catalog_observation(tree,tag,raw))
         if exact and restored and not ime_is_visible(tree):
             return
         time.sleep(.35)
@@ -816,9 +822,11 @@ def catalog_digits(tag, raw, *, advance=False, full_port=None):
         raise RuntimeError("Only SPN can advance to FMI")
     before=catalog_focus(tag)
     adb("shell","input","text",raw)
-    for _ in range(8):
+    for attempt in range(8):
         tree,_=hierarchy()
         node=catalog_editor(tree,tag)
+        if attempt in (0,3,7):
+            print("DTC fixture",tag,attempt,catalog_observation(tree,tag,raw),flush=True)
         if node is not None and node.get("text")==raw:
             if advance:
                 # Stay in the same form. Never type the next value here:
@@ -827,6 +835,12 @@ def catalog_digits(tag, raw, *, advance=False, full_port=None):
                     raise RuntimeError("SPN no longer focused before Tab")
                 adb("shell","input","keyevent","KEYCODE_TAB")
                 return before
+            catalog_restore(tree,tag,raw,full_port or before)
+            return
+        # Validation text can push the editor below the keyboard. Do not send
+        # any additional digits. Restore the viewport and require the complete
+        # original value in the unique visible editor and the exact pair.
+        if not advance and attempt==3 and catalog_port(tree):
             catalog_restore(tree,tag,raw,full_port or before)
             return
         time.sleep(.35)
