@@ -194,4 +194,17 @@ class CdpJ1939EobdTest {
         check("PRIVATE_UNKNOWN_NAME" !in CdpFieldDiagnostic.classify(unknown.read(),route).message())
         check(dm1 !in unknown.tx)
     }
+
+    @Test fun replayObservedSearchDelaysAndFamiliesWithoutVehicleRequest(){
+        val samples=listOf(7957L to "1",7970L to "1",544L to "ISO 15765-4 (CAN 29-250)")
+        for((ms,reply) in samples){
+            val link=Link().apply{ protocol=reply; delay=ms }
+            val result=link.read()
+            val ref=checkNotNull(result.reference)
+            check(ref.failure==if(reply=="1") "EOBD_NOT_FOUND" else "EOBD_OTHER_PROTOCOL")
+            check(ref.closeConfirmed && link.tx==begin+close && link.callbacks==0)
+            link.finish(result)
+            check(link.inbox.begin()?.needsSync==false)
+        }
+    }
 }
