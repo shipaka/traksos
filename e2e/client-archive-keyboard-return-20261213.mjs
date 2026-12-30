@@ -86,6 +86,16 @@ try{for(const who of ['driver','owner'])for(const [width,height] of [[320,568],[
  // Intent is consumed once and doesn't refocus the tab on reload.
  await p.reload();await claims.waitFor();
  assert.equal(await focusIs(tab),false);
+ // Fresh detail document: the explicit Back fallback must target the archive.
+ missing=false;
+ await p.goto(base+'/'+targetHref);
+ await p.getByRole('heading',{name:/№9513.*Электрик/}).waitFor();
+ await p.reload();
+ await p.getByRole('heading',{name:/№9513.*Электрик/}).waitFor();
+ const archiveFallback=p.locator('main a.note[href="#/orders/history"]').filter({hasText:'← Назад'});
+ await archiveFallback.waitFor();await archiveFallback.click();await route();
+ await target.waitFor();assert.equal(await target.count(),1);
+ console.log('PASS closed service request fallback after reload',who,width,height);
  assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
  console.log('PASS archive keyboard, pointer, delayed claims and deleted row',who,width,height);
  }catch(e){console.error(who,width,height,await p.evaluate(()=>({hash:location.hash,focused:document.activeElement?.outerHTML.slice(0,160),scrollY})));throw e;}
