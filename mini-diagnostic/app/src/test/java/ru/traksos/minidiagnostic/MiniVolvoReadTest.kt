@@ -49,7 +49,7 @@ class MiniVolvoReadTest {
         val maker=MiniTruckPicker.candidates.single{it.maker=="Volvo"}
         assertTrue(miniCatalogMakeAvailable(oem,maker))
         for((model,year,n) in listOf(Triple("FH12",2005,21),Triple("FM12",1998,9),Triple("FM",2012,22),
-            Triple("FE",2006,13),Triple("FE",2007,13),Triple("FH",2019,0))){
+            Triple("FE",2006,13),Triple("FE",2007,13),Triple("FM12",1999,1),Triple("FH",2019,0),Triple("FH4",2019,0))){
             assertTrue(model,model in maker.families)
             assertTrue(model,miniCatalogModelAvailable(oem,"Volvo",model))
             assertTrue(model,year in MiniReadModels.years("Volvo",model))
@@ -60,6 +60,10 @@ class MiniVolvoReadTest {
             assertEquals(model,n,match.size)
             assertTrue(addresses.isNotEmpty() && addresses.map{it.mid}.containsAll(match))
             assertFalse(MiniOemCoverageIndex.status("Volvo",model,year).canReadAll)
+        }
+        for((model,year) in listOf("FM12" to 2003,"FH4" to 2018,"FM" to 2011,"FE" to 2008,"FH12" to 1996)){
+            assertFalse(MiniVolvoRead.offered("Volvo",model,year))
+            assertTrue(MiniVolvoRead.routes(truck(model,year)).isEmpty())
         }
         assertFalse(MiniVolvoRead.offered("Volvo","VNL",2019))
         assertFalse(MiniVolvoRead.offered("Volvo","FH12",2025))

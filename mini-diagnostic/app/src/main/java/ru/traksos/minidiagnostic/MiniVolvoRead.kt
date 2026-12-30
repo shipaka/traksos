@@ -6,16 +6,20 @@ import java.util.Locale
 
 /** Manual candidates only. A model/year is a menu filter, never proof of a pinout. */
 internal object MiniVolvoRead {
-    private val early=setOf("FH","FH12","FH13","FH16","FM","FM7","FM9","FM10","FM11",
-        "FM12","FM13","FMX","FL","FL6","FL7","FL10","FL12","FE","NH","NH12")
-    private val late=setOf("FH","FH13","FH16","FH Aero","FH16 Aero","FM","FM11","FM13","FMX")
+    // Never inherit a diagnostic route from a nearby catalogue year.
+    private val early=mapOf("FM12" to setOf(1998,1999),"FH12" to setOf(2005),
+        "FE" to setOf(2006,2007),"FM" to setOf(2012))
+    private val late=mapOf("FH" to setOf(2019),"FH4" to setOf(2019))
 
-    fun offered(make:String,model:String,year:Int?)=make=="Volvo" &&
-        ((model in early && (year==null || year in 1995..2013)) ||
-         (model in late && (year==null || year in 2013..2026)))
+    fun offered(make:String,model:String,year:Int?):Boolean {
+        if(make!="Volvo")return false
+        val allowed=early[model] ?: late[model] ?: return false
+        return year==null || year in allowed
+    }
 
     // Catalogue examples from R15. Absence from a list does not imply absence from a truck.
     fun listed(v:MiniSelectedRead):Set<Int> = when(v.make+" "+v.model+" "+v.year){
+        "Volvo FM12 1999" -> setOf(171)
         "Volvo FM12 1998" -> setOf(128,136,171,222,223,163,203,144,150)
         "Volvo FH12 2005" -> setOf(128,136,222,140,146,223,163,232,219,249,214,203,184,179,216,142,250,231,166,144,150)
         "Volvo FM 2012" -> setOf(128,233,136,222,140,146,223,163,232,219,249,214,203,141,184,179,216,220,231,166,144,150)
@@ -25,15 +29,15 @@ internal object MiniVolvoRead {
 
     fun wiring(v:MiniSelectedRead)=when(v.model){
         "FE" -> "Для X43 по схеме FE 89046088 выводы 12 (A) и 13 (B) относятся к J1587. Проверьте редакцию и кабель. Это не выбор CAN."
-        "FH12","FM12","FM9" -> "На X01 Version 2 по TSP175664 используются 2 (A) и 3 (B). На D12C по TSP135717 — DC 2 (A) и 3 (B). Сверьте исполнение."
+        "FM12" -> "Для D12C по TSP135717 — DC 2 (A) и 3 (B). Сверьте исполнение и переходник Volvo 8 pin."
+        "FH12" -> "На X01 Version 2 по TSP175664 используются 2 (A) и 3 (B). На D12C по TSP135717 — DC 2 (A) и 3 (B). Сверьте исполнение."
         else -> "Проверьте назначение A и B и переходник по схеме именно этого шасси."
     }
 
     fun routes(v:MiniSelectedRead):List<Routes15.Path> {
         if(!offered(v.make,v.model,v.year) || v.system!=null)return emptyList()
-        val legacy=v.model in early && v.year in 1995..2013
-        val can=v.model in late && v.year in 2013..2026
-        return Routes15.ALL.filter { if(it.legacy())legacy else can }
+        val legacy=v.model in early
+        return Routes15.ALL.filter { it.legacy()==legacy }
     }
 
     class Request(val truck:MiniSelectedRead,val key:String,val direct:Boolean=false,
