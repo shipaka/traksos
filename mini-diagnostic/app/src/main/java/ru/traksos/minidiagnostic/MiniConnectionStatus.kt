@@ -36,15 +36,17 @@ internal data class MiniConnectionUi(
     val adapter:String,val link:String,val ecu:String,val hint:String,
     val tone:MiniConnectionTone,val details:String="",val historical:Boolean=false,val retainedLink:Boolean=false,
     val bluetoothHealth:MiniBluetoothHealth=MiniBluetoothHealth.UNKNOWN,
-    val transportBlocked:Boolean=false,val liveSpp:MiniLiveSppState=MiniLiveSppState.NONE
+    val transportBlocked:Boolean=false,val liveSpp:MiniLiveSppState=MiniLiveSppState.NONE,
+    val syncPending:Boolean=false
 )
 internal object MiniConnectionStatus {
+    const val SYNC_NOTICE="Bluetooth сохранён. Повторите чтение J1939: сначала будет проверена готовность адаптера."
     // A previous bench result is evidence, never an open connection.
     // No persistent real ECU session exists in this build.
     fun derive(adapter:MiniAdapterKind?, health:MiniBluetoothHealth, selected:Boolean,
         bench:MiniBenchState, probing:Boolean, sppOpened:Boolean,
         detail:String, journalWarning:String, demo:Boolean=false, retainedLink:Boolean=false,
-        transportBlocked:Boolean=false,liveSpp:MiniLiveSppState=MiniLiveSppState.NONE):MiniConnectionUi {
+        transportBlocked:Boolean=false,liveSpp:MiniLiveSppState=MiniLiveSppState.NONE,syncPending:Boolean=false):MiniConnectionUi {
         val name=adapter?.title ?: "Адаптер не выбран"
         val ecu=if(demo)"ЭБУ: нет связи · ДЕМО" else "ЭБУ: не подключён"
         val failure=when(health){
@@ -72,7 +74,11 @@ internal object MiniConnectionStatus {
             }.copy(liveSpp=liveSpp)
         }
         if(retainedLink && !probing && sppOpened && selected && adapter==MiniAdapterKind.AUTOCOM)
-            return ui("Bluetooth подключён",if(journalWarning.isNotBlank())journalWarning else "Канал открыт · ЭБУ не подключён",MiniConnectionTone.OPEN).copy(retainedLink=true)
+            return ui("Bluetooth подключён",when{
+                journalWarning.isNotBlank() -> journalWarning
+                syncPending -> SYNC_NOTICE
+                else -> "Канал открыт · ЭБУ не подключён"
+            },MiniConnectionTone.OPEN).copy(retainedLink=true,syncPending=syncPending)
         if(probing && adapter==MiniAdapterKind.AUTOCOM && sppOpened)
             return ui("SPP открыт · проверка","Связь с ЭБУ не установлена",MiniConnectionTone.OPEN)
         if(probing || bench.phase==MiniBenchPhase.RUNNING)
@@ -124,7 +130,7 @@ internal fun MiniConnectionUi.clientView():MiniConnectionUi {
 // probe or historical result never becomes an established ECU session.
 internal data class MiniCompactConnectionLabels(val adapter:String,val ecu:String)
 internal fun MiniConnectionUi.compactLabels():MiniCompactConnectionLabels {
-    val adapterState=if(transportBlocked) "Подключения заблокированы" else if(retainedLink) "Подключён"
+    val adapterState=if(transportBlocked) "Подключения заблокированы" else if(retainedLink && syncPending) "Нужна проверка" else if(retainedLink) "Подключён"
     else if(liveSpp==MiniLiveSppState.RECONNECTING) "Восстановление связи" else when(tone){
         MiniConnectionTone.WORKING,MiniConnectionTone.OPEN -> "Проверка связи"
         MiniConnectionTone.ERROR -> "Нет связи"
@@ -162,7 +168,8 @@ internal fun MiniConnectionUi.narrowHeadline():String = if(transportBlocked) "Bl
     MiniBluetoothHealth.OFF -> "Bluetooth выключен"
     MiniBluetoothHealth.UNSUPPORTED -> "Bluetooth недоступен"
     MiniBluetoothHealth.PAIRING_LOST -> "Bluetooth · сопряжение потеряно"
-    else -> if(retainedLink)"Bluetooth подключён" else "Bluetooth · "+compactLabels().adapter.lowercase()
+    else -> if(retainedLink && syncPending)"Bluetooth подключён · нужна проверка"
+        else if(retainedLink)"Bluetooth подключён" else "Bluetooth · "+compactLabels().adapter.lowercase()
 }
 internal fun miniCanSearchBluetooth(permission:Boolean,health:MiniBluetoothHealth,blocked:Boolean):Boolean =
     permission&&!blocked&&health in setOf(MiniBluetoothHealth.READY,MiniBluetoothHealth.PAIRING_LOST)
@@ -201,7 +208,7 @@ internal fun MiniConnectionBanner(ui:MiniConnectionUi,onDetails:(()->Unit)?=null
                     }
                     val journalNotice=ui.hint.contains("журнал",ignoreCase=true)&&
                         (ui.tone==MiniConnectionTone.ERROR||ui.retainedLink)
-                    if(ui.transportBlocked||journalNotice||wide&&ui.hint!="Нет разрешения Bluetooth"&&(ui.tone==MiniConnectionTone.ERROR || ui.hint.startsWith("Выберите") ||
+                    if(ui.transportBlocked||journalNotice||ui.syncPending||wide&&ui.hint!="Нет разрешения Bluetooth"&&(ui.tone==MiniConnectionTone.ERROR || ui.hint.startsWith("Выберите") ||
                         ui.link=="Не подтверждён"))Text(ui.hint,
                         modifier=Modifier.fillMaxWidth().padding(start=16.dp,end=16.dp,bottom=8.dp),
                         color=if(ui.tone==MiniConnectionTone.ERROR||ui.hint.contains("журнал",ignoreCase=true))MaterialTheme.colorScheme.error
