@@ -197,4 +197,17 @@ class MiniSppInboxTest {
         assertFalse(reader.receive(byteArrayOf(1),1))
         assertTrue(requireNotNull(reader.begin(j1939=true)).needsSync)
     }
+
+    @Test fun pendingRecoveryIsObservableWithoutBorrowingOrWriting() {
+        assertFalse(reader.awaitingSync())
+        val first=requireNotNull(reader.begin(j1939=true))
+        first.beforeWrite(false)
+        first.parkNetwork()
+        assertTrue(first.finish(true))
+        assertTrue(reader.awaitingSync())
+        assertNull(reader.begin())
+        assertTrue(reader.awaitingSync())
+        reader.stop()
+        assertFalse(reader.awaitingSync())
+    }
 }
