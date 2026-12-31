@@ -80,7 +80,7 @@ internal fun MiniMark(plan:MiniDriverPlan,available:Boolean,search:MiniDriverSea
 }
 
 @Composable
-internal fun MiniGaragePicker(search:MiniDriverSearch,available:Boolean){
+internal fun MiniGaragePicker(search:MiniDriverSearch,available:Boolean,master:Boolean){
     val c=LocalContext.current.applicationContext
     val owner=MiniPrivateHistory.account(c)
     val worker=rememberCoroutineScope()
@@ -168,6 +168,17 @@ internal fun MiniGaragePicker(search:MiniDriverSearch,available:Boolean){
             item{MiniGuidedChoiceRow("Прицеп / полуприцеп",ready){
                 search.garage=null;search.direct=false;search.tap(MiniTap.TRAILER);search.page=MiniSearchPage.TRAILER
             }}
+            if(master){
+                item{MiniSettingsHeading("Для мастера")}
+                item{MiniGuidedChoiceRow("Грузовик по схеме шасси",ready){
+                    search.garage=null;search.direct=false;search.tap(MiniTap.TRUCK)
+                    search.picker=DriverPickerState(byDiagram=true);search.page=MiniSearchPage.TRUCK
+                }}
+                item{MiniGuidedChoiceRow("Поиск по двигателю и ЭБУ",ready){
+                    search.garage=null;search.direct=false;search.tap(MiniTap.TRUCK)
+                    search.picker=DriverPickerState(byDiagram=true,byEngine=true);search.page=MiniSearchPage.TRUCK
+                }}
+            }
         }
     }
 }

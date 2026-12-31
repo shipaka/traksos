@@ -7,6 +7,14 @@ internal object MiniShacmanRead {
     private val high=CdpJ1939Route.CAN_6_14_500
     private val gearbox=CdpJ1939Route.CAN_3_11_500
     private const val check=" До подключения проверьте по схеме шасси и кабеля питание, массы, полярность H/L, назначение сети и скорость. При расхождении не подключайте. Опрос DM1 экспериментальный. Молчание не означает отсутствие ошибок."
+    // Factory launch years. Bound automatic selection without relaxing any manual line restriction.
+    // https://www.shacman.com/about/our-story
+    fun inGeneration(v:MiniSelectedRead) = v.make!="Shacman" || when(v.model){
+        "F3000" -> v.year >= 2009
+        "X5000" -> v.year >= 2019
+        "X6000" -> v.year >= 2020
+        else -> true
+    }
     fun offer(v:MiniSelectedRead):MiniSelectedSae.Offer? {
         if(v.make!="Shacman" || v.system!=null)return null
         return when(v.model){
@@ -19,7 +27,7 @@ internal object MiniShacmanRead {
                 "Bosch EDC17CV44. Сверьте маркировку ЭБУ. Только подтверждённый J1939 двигателя на 1H/9L через отдельный изолированный переходник на 6H/14L CDP+. Прямой кабель для этой пары не подходит. Скорость по схеме ЭБУ, при неизвестной скорости или 1 Мбит/с отмените. Не меняйте проводку машины."+check,"SHACMAN_X3") else null
             // X5000 manual II pp.344-345. D_CAN via GW, not C_CAN.
             "X5000" -> MiniSelectedSae.Offer(listOf(high),
-                "Только исполнение с D_CAN через шлюз, 6H/14L, 500 кбит/с и прямым кабелем. Сеть шасси 250 сюда не относится. 12/13 не подключать как 11/12."+check,"SHACMAN_X5")
+                "Только исполнение с D_CAN через шлюз, 6H/14L, 500 кбит/с и прямым кабелем. Отдельно подтвердите сервисный J1939 через шлюз. При доступе только по UDS этот опрос не подходит. Сеть шасси 250 сюда не относится. 12/13 не подключать как 11/12."+check,"SHACMAN_X5")
             // X6000 Basic Electrical Harness Positions I.3. Cummins uses a
             // different physical lead. Never combine that lead with direct OBD.
             "X6000" -> MiniSelectedSae.Offer(listOf(high,gearbox,low),
