@@ -55,6 +55,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
     private var retained = false
     private var inbox:MiniSppInbox?=null
     private var borrowed:MiniSppBorrow?=null
+    fun awaitingSync():Boolean = retained && inbox?.awaitingSync()==true
     fun borrow(generation:Long,j1939:Boolean=false):MiniSppBorrow? {
         val socket=active ?: return null
         val parent=journalSession ?: return null
@@ -165,6 +166,11 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             result(MiniBenchResult(MiniBenchOutcome.FAILED,
                 previous.note()+"\nНовые команды не отправлялись.",
                 journalIssue=!previous.journalSaved,transportIssue=!previous.socketClosed))
+            return
+        }
+        if(heldId!=null && !j1939Pilot && MiniSppSessionOwner.awaitingSync(device)){
+            unsent("ADAPTER_SYNC_REQUIRED")
+            result(MiniBenchResult(MiniBenchOutcome.FAILED,MiniConnectionStatus.SYNC_NOTICE+" Запросы не отправлены."))
             return
         }
         val loan=heldId?.let { MiniSppSessionOwner.borrow(it,device,j1939Pilot) }
@@ -1439,6 +1445,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         if(reason=="CANCELLED" && trailerAdapterDraft!=null){discardTrailerDraft();step=MiniMobileStep.VEHICLE}
     }
     fun disconnectLink(reason: String = "USER_DISCONNECTED"):Boolean {
+        // Do not silently close a parked link to bypass its recovery restriction.
+        if(reason=="REPLACED" && MiniSppSessionOwner.awaitingSync(MiniSppSessionOwner.state.value.device)){
+            status=MiniConnectionStatus.SYNC_NOTICE
+            return false
+        }
         reconnect=MiniReconnectPolicy()
         sppOpened=false
         val close=MiniSppSessionOwner.stop(context,reason)
@@ -1456,6 +1467,10 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             usbProbeOpen || advanced || tab!=MiniMobileTab.DIAGNOSTICS || step!=MiniMobileStep.VEHICLE ||
             driver.page!=MiniSearchPage.REVIEW || driver.running || driver.selected!=plan || !plan.current())return
         val connected=sppOpened || MiniSppSessionOwner.state.value.phase==MiniSppPhase.CONNECTED
+        if(MiniSppSessionOwner.awaitingSync(device) && plan.steps(extra).any{it !is MiniDriverStep.Network}){
+            driver.notice=MiniConnectionStatus.SYNC_NOTICE+" Запросы не отправлены."
+            return
+        }
         val reusable=plan.steps(extra).all{it is MiniDriverStep.Network || it is MiniDriverStep.Field ||
             it is MiniDriverStep.Engine || it==MiniDriverStep.IsuzuTk4}
         val heldId=if(connected && reusable)MiniSppSessionOwner.held(device) else null
@@ -1463,7 +1478,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             driver.notice="Адаптер изменился. Проверьте подключение. Запросы не отправлены."
             return
         }
-        if(connected && !reusable && !disconnectLink()){
+        if(connected && !reusable && !disconnectLink("REPLACED")){
             driver.notice="Предыдущее подключение не закрыто. Запросы не отправлены."
             return
         }
@@ -1644,6 +1659,10 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         val ownerPhase=MiniSppSessionOwner.state.value.phase
         if(ownerPhase==MiniSppPhase.CONNECTING){blocked("Дождитесь переподключения Bluetooth или отмените его.");return}
         val device = selected ?: run { blocked("Выберите сопряжённый Autocom."); return }
+        if(mode!="link" && mode!="j1939pilot" && MiniSppSessionOwner.awaitingSync(device)){
+            blocked(MiniConnectionStatus.SYNC_NOTICE)
+            return
+        }
         val acceptsHeld=mp is Mp3Operation.Composition || mode=="j1939pilot" || mode=="obdCan" || mode=="volvo" ||
             (mode=="btBench" && "FIELD_CABLE_POWER_CONFIRMED" in selectionEvents)
         val connected=sppOpened || ownerPhase==MiniSppPhase.CONNECTED
@@ -2029,7 +2048,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         if(benchState.result!=null)benchState.result?.message.orEmpty() else status,
         journalMessage.takeIf{it.contains("ошиб",ignoreCase=true)||it.startsWith("Не удалось")}
             ?: benchState.result?.message?.lineSequence()?.firstOrNull{it.startsWith("Ошибка завершения журнала")||it.startsWith("Ошибка записи журнала")}.orEmpty(),demo||parameterDemo, retainedLink=sppOpened && !busy && MiniSppSessionOwner.held(selected)!=null,
-        transportBlocked=adapterKind==MiniAdapterKind.AUTOCOM && MiniSppTransportFence.process.closeUnconfirmed(),liveSpp=liveSpp)
+        transportBlocked=adapterKind==MiniAdapterKind.AUTOCOM && MiniSppTransportFence.process.closeUnconfirmed(),liveSpp=liveSpp,
+        syncPending=MiniSppSessionOwner.awaitingSync(selected))
     val retryUi=when{
         liveSpp!=MiniLiveSppState.NONE -> baseConnectionUi
         reconnect.dueMs!=null -> baseConnectionUi.copy(hint=baseConnectionUi.hint+" · повтор "+(reconnect.attempt+1)+"/3",tone=if(bluetoothHealth==MiniBluetoothHealth.READY)MiniConnectionTone.WORKING else baseConnectionUi.tone)
@@ -2206,7 +2226,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             runProbe("link")
             return
         }
-        if(plan !is MiniAutoRead.Network && (sppOpened || ownedLink.phase==MiniSppPhase.CONNECTED) && !disconnectLink())
+        if(plan !is MiniAutoRead.Network && (sppOpened || ownedLink.phase==MiniSppPhase.CONNECTED) && !disconnectLink("REPLACED"))
             return skip("LINK_CLOSE_FAILED","Не удалось завершить предыдущее подключение.")
         // A refused preflight never clears historical results or the open card.
         if(target==null && hd==null && repeatRow==null){system=TruckSystem.UNKNOWN;scan.focus=null}
@@ -3152,7 +3172,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             if(only!=null && (!scaniaAvailable || truck==null || advanced || !ScaniaS6.acceptsAddress(only)))return
             if((s6 || only!=null) && truck!=null && !advanced){
                 if(s6Ready){
-                    if((sppOpened || MiniSppSessionOwner.state.value.phase==MiniSppPhase.CONNECTED) && !disconnectLink()){
+                    if((sppOpened || MiniSppSessionOwner.state.value.phase==MiniSppPhase.CONNECTED) && !disconnectLink("REPLACED")){
                         logUnsent(truck,"LINK_CLOSE_FAILED","Не удалось завершить предыдущее подключение.")
                         return
                     }
@@ -3351,7 +3371,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     },
                     readTrailer={action->
                         if(navigationReady&&scanReady){
-                            if((sppOpened || MiniSppSessionOwner.state.value.phase==MiniSppPhase.CONNECTED) && !disconnectLink())
+                            if((sppOpened || MiniSppSessionOwner.state.value.phase==MiniSppPhase.CONNECTED) && !disconnectLink("REPLACED"))
                                 blockedTrailer("Не удалось завершить предыдущее подключение.",action.mode)
                             else runProbe(action.mode,selectionEvents=listOf(if(action.mode=="wabcoTebs")"WABCO_ISO7638_CONFIRMED" else "KNORR_ISO7638_CONFIRMED")+
                                 listOfNotNull(if(action.info)"KNORR_IDENTIFY_ONLY" else null))
@@ -3621,7 +3641,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 }
                 CdpBtBenchPanel(CdpBtBenchProfile.trailers,available,scanReady,btBenchReport.takeIf{fieldKey.isEmpty() && btBenchLastProfile in CdpBtBenchProfile.trailers}.orEmpty(),
                     busy && lastMode=="btBench" && fieldKey.isEmpty(),{cancelProbe()}){profile->
-                    if((sppOpened || MiniSppSessionOwner.state.value.phase==MiniSppPhase.CONNECTED) && !disconnectLink())
+                    if((sppOpened || MiniSppSessionOwner.state.value.phase==MiniSppPhase.CONNECTED) && !disconnectLink("REPLACED"))
                         btBenchReport="Не удалось завершить предыдущее подключение. Запросы не отправлены."
                     else runProbe("btBench",btBench=profile,selectionEvents=listOf("BT_BENCH_ISOLATED_CONFIRMED","BT_BENCH_PROFILE_"+profile.name))
                 }
@@ -3642,7 +3662,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                         confirmButton={Button(onClick={
                             if(confirm && available && scanReady){
                                 confirm=false
-                                if((sppOpened || MiniSppSessionOwner.state.value.phase==MiniSppPhase.CONNECTED) && !disconnectLink())
+                                if((sppOpened || MiniSppSessionOwner.state.value.phase==MiniSppPhase.CONNECTED) && !disconnectLink("REPLACED"))
                                     blockedTrailer("Не удалось завершить предыдущее подключение.",mode)
                                 else runProbe(mode,selectionEvents=listOf(if(wabco)"WABCO_ISO7638_CONFIRMED" else "KNORR_ISO7638_CONFIRMED")+listOfNotNull(if(info)"KNORR_IDENTIFY_ONLY" else null))
                             }
@@ -3759,7 +3779,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 }
                 CdpBtBenchPanel(CdpBtBenchProfile.forTruck(truck.make,truck.model,truck.year),foreground && !busy && !scan.running && !journalExporting && !parameterRecording && !journalClearConfirm && !lastVehicleSaving,scanReady,btBenchReport.takeIf{fieldKey.isEmpty() && btBenchLastProfile in CdpBtBenchProfile.forTruck(truck.make,truck.model,truck.year)}.orEmpty(),
                     busy && lastMode=="btBench" && fieldKey.isEmpty(),{cancelProbe()}){profile->
-                    if((sppOpened || MiniSppSessionOwner.state.value.phase==MiniSppPhase.CONNECTED) && !disconnectLink())
+                    if((sppOpened || MiniSppSessionOwner.state.value.phase==MiniSppPhase.CONNECTED) && !disconnectLink("REPLACED"))
                         btBenchReport="Не удалось завершить предыдущее подключение. Запросы не отправлены."
                     else runProbe("btBench",btBench=profile,selectionEvents=listOf("BT_BENCH_ISOLATED_CONFIRMED","BT_BENCH_PROFILE_"+profile.name))
                 }
