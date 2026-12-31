@@ -8,8 +8,8 @@ class MiniConnectionStatusTest {
     private val ready=MiniBenchState().select(adapter)
     private fun ui(bench:MiniBenchState=ready,health:MiniBluetoothHealth=MiniBluetoothHealth.READY,
         probing:Boolean=false,opened:Boolean=false,selected:Boolean=true,demo:Boolean=false,journal:String="",retained:Boolean=false,blocked:Boolean=false,
-        live:MiniLiveSppState=MiniLiveSppState.NONE)=
-        MiniConnectionStatus.derive(adapter,health,selected,bench,probing,opened,"details",journal,demo,retainedLink=retained,transportBlocked=blocked,liveSpp=live)
+        live:MiniLiveSppState=MiniLiveSppState.NONE,sync:Boolean=false)=
+        MiniConnectionStatus.derive(adapter,health,selected,bench,probing,opened,"details",journal,demo,retainedLink=retained,transportBlocked=blocked,liveSpp=live,syncPending=sync)
     @Test fun retainedBluetoothDoesNotClaimEcuConnection(){
         val running=ready.begin()
         val completed=running.complete(running.epoch,adapter,MiniBenchResult(MiniBenchOutcome.SPP_CONNECTED,"OK"))
@@ -190,5 +190,23 @@ class MiniConnectionStatusTest {
         assertEquals("Bluetooth выключен",ui(health=MiniBluetoothHealth.OFF,live=retry).clientView().hint)
         assertTrue(ui(journal="Ошибка записи журнала",live=retry).clientView().hint.contains("журнал"))
         assertEquals(MiniConnectionTone.NEUTRAL,ui(selected=false,live=retry).tone)
+    }
+
+    @Test fun pendingRecoveryDoesNotLookLikeEcuConnectionOrPhysicalDisconnect(){
+        val view=ui(opened=true,retained=true,sync=true).clientView()
+        assertTrue(view.retainedLink)
+        assertTrue(view.syncPending)
+        assertEquals("Bluetooth подключён · нужна проверка",view.narrowHeadline())
+        assertEquals("Нужна проверка",view.compactLabels().adapter)
+        assertEquals("Связь не подтверждена",view.stages().vehicle)
+        assertEquals(MiniConnectionStatus.SYNC_NOTICE,view.hint)
+    }
+
+    @Test fun pendingRecoveryNeverMasksLossOrFenceOrJournalWarning(){
+        assertFalse(ui(opened=true,retained=true,sync=true,health=MiniBluetoothHealth.OFF).syncPending)
+        assertFalse(ui(opened=true,retained=true,sync=true,blocked=true).syncPending)
+        assertFalse(ui(opened=true,retained=true,sync=true,selected=false).syncPending)
+        val warning=ui(opened=true,retained=true,sync=true,journal="Ошибка записи журнала").clientView()
+        assertTrue(warning.hint.contains("журнал"))
     }
 }

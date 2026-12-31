@@ -19,6 +19,9 @@ internal class MiniSppInbox {
     private var offset = 0
     private var size = 0
 
+    // Read-only state for UI and replacement gates; it never grants TX.
+    fun awaitingSync(): Boolean = synchronized(lock) { !stopped && pendingSync }
+
     fun begin(j1939:Boolean=false): Turn? = synchronized(lock) {
         if (stopped || unexpected || active != null || size != 0 || (pendingSync && !j1939)) null
         else Turn(pendingSync).also { active = it }
