@@ -65,6 +65,7 @@ try {
             nearbyReads.push(url.search);
             if(nearbyReads.length===1){await firstNearby;return json({message:'Учебный сбой'},503);}
             if(nearbyReads.length===2){await retryNearby;return json({scope:'network',items:[{name:'Учебный мастер А',tier:'pro'},{name:'Учебный мастер Б',tier:'eco'}],online:6,free:4,match:2});}
+            if(url.searchParams.get('brand')==='Scania')return json({scope:'network',items:[{name:'Учебный мастер В',tier:'pro',brandStars:2,verification:'approved'},{name:'Учебный мастер Г',tier:'eco',brandStars:3},{name:'Учебный мастер Д',tier:'eco',brandStars:1}],online:6,free:4,match:3});
             return json({scope:'network',items:[],online:0,free:0,match:0});
           }
         }
@@ -93,6 +94,18 @@ try {
       await nearby.getByText('Исполнители в сети TrakSOS',{exact:true}).waitFor();
       assert.deepEqual(nearbyReads,[nearbyReads[0],nearbyReads[0]]);
       assert.match(await nearby.locator('.grid3').innerText(),/6\s*на линии\s*4\s*свободны\s*2\s*подходят вам/);
+      await page.getByRole('combobox',{name:'Марка',exact:true}).selectOption('Scania');
+      await nearby.getByText('Scania · ★★ (анкета или значение по умолчанию)',{exact:false}).waitFor();
+      await nearby.getByText('Scania · самооценка ★★★',{exact:false}).waitFor();
+      await nearby.getByText(/Scania · самооценка ★$/).waitFor();
+      assert.equal(await nearby.getByLabel('Проверен TrakSOS').count(),1);
+      assert.match(await nearby.innerText(),/Проверен.+статус профиля\. Звёзды по марке не подтверждают опыт\./);
+      const brandSort=nearby.getByRole('button',{name:'По оценке: Scania',exact:true});
+      await brandSort.click();
+      await nearby.getByText('Scania · ★★ (анкета или значение по умолчанию)',{exact:false}).waitFor();
+      assert.equal(new URLSearchParams(nearbyReads.at(-1)).get('sort'),'brand');
+      console.log('PASS master brand score origin',width+'×'+height);
+      await page.getByRole('combobox',{name:'Марка',exact:true}).selectOption('');
       assert.deepEqual(writes,[]);
       await task.fill('Прицеп не растормаживается, иногда гаснет панель');
       await address.fill('Санкт-Петербург, учебная стоянка');
