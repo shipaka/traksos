@@ -117,7 +117,7 @@ internal enum class AddressedFaultProfile(
     }
 }
 
-// One selected ECU per connection. Never proceed to another route after a failure.
+// One selected ECU per operation. The caller owns the physical Bluetooth link.
 internal object AddressedFaultRead {
     // actros 40404..40630, b 145860..145994. No arbitrary service or target.
     private val gmDetails=mapOf(
@@ -156,9 +156,11 @@ internal object AddressedFaultRead {
              active:()->Boolean,progress:(String)->Unit,precheck:Boolean=false,checkOnly:Boolean=false,
              verifyRefusalIdle:Boolean=false,onList:(List<String>)->Unit={},onUnrecognized:()->Unit={},
              gmExtended:Boolean=false,onObservedList:(List<String>)->Unit={},onIdentity:(String)->Unit={},
-             gmRoster:Boolean=false,rosterDetails:Boolean=false,
+             gmRoster:Boolean=false,rosterDetails:Boolean=false,held:Boolean=false,
              onDetails:(Int,Int)->Unit={_,_->},onCleanRefusal:()->Unit={}):Pair<Boolean,String>{
         require(!gmRoster || !gmExtended)
+        require(!held || !gmRoster && precheck && checkOnly!=profile.canReadList &&
+            (verifyRefusalIdle || checkOnly))
         require(!rosterDetails || (gmRoster && !checkOnly && verifyRefusalIdle && profile.canReadList))
         val a1Wait=gmRoster && !checkOnly && profile==AddressedFaultProfile.ECU_A1
         require(!a1Wait || (precheck && !checkOnly && verifyRefusalIdle))
@@ -179,6 +181,7 @@ internal object AddressedFaultRead {
         var attempted=false
         var closed=false
         var decoded=false
+        var released=false
         var listReply:String?=null
         // Keep the outcome and first measurements together in the journal's
         // bounded tail. Only finished exchanges count, never infer KL15.
@@ -282,14 +285,14 @@ internal object AddressedFaultRead {
         fun status():Mp3AdapterStatus {
             val s=checkNotNull(Mp3AdapterStatus.parse(exchange("*203",2200)+"\r"))
             lines.add(s.display())
-            check(s.centivolts>0 && (!gmRoster || s.centivolts>=1000))
+            check(s.centivolts>0 && (!(gmRoster || held) || s.centivolts>=1000))
             if(supply==null)supply=java.lang.String.format(java.util.Locale.ROOT,"%.2f В",s.centivolts/100.0)
             return s
         }
         // A skipped block needs two idle observations after a confirmed close
         // or explicit open rejection. No timeout or ambiguous frame qualifies.
         fun verifyIdleAfterSkip(openRejected:Boolean=false) {
-            if(!verifyRefusalIdle)return
+            if(!verifyRefusalIdle && !held)return
             stage="контроль освобождения адаптера"
             if(status().busy)return
             quiet(900)
@@ -377,7 +380,7 @@ internal object AddressedFaultRead {
                     probe="исполнение не подтверждено"
                     lines.add("Блок ответил, исполнение не подтверждено. Сеанс закрыт, список не запрашивался.")
                     onUnrecognized()
-                    if(verifyRefusalIdle)onCleanRefusal()
+                    if(verifyRefusalIdle || held)onCleanRefusal()
                     return finish(false)
                 }
                 if(checkOnly){
@@ -469,16 +472,51 @@ internal object AddressedFaultRead {
                         stage="завершение"
                         closed=exchange(profile.closing,3500)=="*1"
                         if(closed && !decoded)verifyIdleAfterSkip()
+                        if(closed && decoded && held){
+                            // The addressed *607_xx ACK alone does not release a shared SPP socket.
+                            stage="готовность адаптера после закрытия"
+                            progress(stage)
+                            released=!status().busy && ready() && port.available()==0 && ready()
+                        }
                     }
                 }
             }
         }catch(_:Exception){
             lines.add("Остановка · $stage. Проверьте журнал и связь с адаптером.")
         }
-        listReply?.let{reply->onList(profile.screenCodes(reply).map{code->code+records[code]?.let{"\n"+it}.orEmpty()});profile.summary(reply,closed)?.let{lines.add(it)}}
+        val complete=decoded && closed && (!held || released)
+        if(held && closed && decoded && !released)
+            lines.add("Готовность адаптера после закрытия не подтверждена. Опрос остановлен.")
+        listReply?.let{reply->onList(profile.screenCodes(reply).map{code->code+records[code]?.let{"\n"+it}.orEmpty()});profile.summary(reply,complete)?.let{lines.add(it)}}
         if(attempted && !closed)lines.add("Завершение не подтверждено. Повторный опрос не выполняется.")
         if(closed)lines.add("Завершение подтверждено.")
-        return finish(decoded && closed)
+        return finish(complete)
+    }
+
+    fun run(op:Mp3Operation.Faults,port:AutocomMetadataPort,clock:()->Long,pause:(Long)->Unit,
+            active:()->Boolean,progress:(String)->Unit,publish:(MiniScanBlock,String)->Unit,
+            turn:MiniSppInbox.Turn?):MiniBenchResult {
+        require(turn==null || op.canReuseLink)
+        val profile=op.profile
+        var refusal=false
+        var unrecognized=false
+        var codes:List<String>?=null
+        var identity:String?=null
+        fun row(values:List<String>,complete:Boolean)=MiniFaultOrigins.actros(
+            MiniScanBlock(profile.name,profile.screenName,values,complete,refused=refusal && !unrecognized,
+                linkOnly=op.checkOnly,responded=complete || values.isNotEmpty() || codes!=null ||
+                    unrecognized || identity!=null,ecuIdentity=identity),profile)
+        val (ok,detail)=read(profile,port,clock,pause,active,progress,op.precheck,op.checkOnly,
+            op.verifyRefusalIdle,onList={codes=it},onUnrecognized={unrecognized=true},
+            gmExtended=profile==AddressedFaultProfile.GM && !op.checkOnly,held=turn!=null,
+            onIdentity={identity=it},onObservedList={values->
+                publish(row(values,false),profile.screenName+" · список получен, завершение связи")
+            },onCleanRefusal={refusal=true})
+        // Both skip paths have already seen two free statuses. A successful
+        // list has an explicit final status, a link-only check has two.
+        if(turn!=null && (ok || refusal))turn.actrosReleased()
+        return MiniBenchResult(if(ok)MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.FAILED,
+            detail,addressedCleanRefusal=refusal,blocks=listOf(row(codes.orEmpty(),ok)))
     }
 }
 
@@ -520,5 +558,7 @@ internal sealed class Mp3Operation {
     data class Snapshot(val block:Mp3Snapshot,val onlyIdentity:Boolean):Mp3Operation()
     data class Faults(val profile:AddressedFaultProfile,val precheck:Boolean=false,val checkOnly:Boolean=false,val verifyRefusalIdle:Boolean=false):Mp3Operation(){
         init { require(!checkOnly || precheck); require(!verifyRefusalIdle || !checkOnly) }
+        val canReuseLink get()=precheck && !profile.archiveOnly && checkOnly!=profile.canReadList &&
+            verifyRefusalIdle==profile.canReadList && (profile.canReadList || profile.fieldRequest!=null)
     }
 }

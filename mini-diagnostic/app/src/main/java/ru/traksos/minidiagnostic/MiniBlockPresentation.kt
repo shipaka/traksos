@@ -25,7 +25,8 @@ internal enum class MiniBlockFilter(val label:String) {
 }
 internal data class MiniBlockBoard(
     val items:List<MiniBlockItem>, val answered:Int, val read:Int, val codes:Int,
-    val title:String, val plannedCount:Int, val current:String?, val previous:Boolean, val total:Int
+    val title:String, val plannedCount:Int, val current:String?, val previous:Boolean, val total:Int,
+    val linkCheckCount:Int=0, val incomplete:Boolean=false
 )
 
 internal fun miniBlockPhase(row:MiniScanBlock?, active:Boolean, reading:Boolean):MiniBlockPhase=when{
@@ -42,7 +43,8 @@ internal fun miniBlockPhase(row:MiniScanBlock?, active:Boolean, reading:Boolean)
 
 internal fun miniBlockBoard(
     rows:List<MiniScanBlock>, planned:List<Pair<String,String>>, currentId:String?, reading:Boolean,
-    previous:Boolean, interest:TruckSystem?=null, oldIds:Set<String> = emptySet()
+    previous:Boolean, interest:TruckSystem?=null, oldIds:Set<String> = emptySet(),
+    linkChecks:Set<String> = emptySet(), incomplete:Boolean=false
 ):MiniBlockBoard {
     val byId=rows.associateBy{it.id}
     val plan=if(previous && rows.any{row->planned.none{it.first==row.id}})emptyMap() else planned.toMap()
@@ -59,7 +61,8 @@ internal fun miniBlockBoard(
     // A repeat may keep other blocks for comparison. Their counts belong to the older attempt.
     val counted=all.filter{previous || !it.earlier}
     val observed=counted.mapNotNull{it.block}
-    val read=observed.count{it.listRead}
+    val linkCount=counted.count{it.id in plan && it.id in linkChecks}
+    val read=observed.count{it.listRead && it.id !in linkChecks}
     val answered=observed.count{it.responded && !it.refused}
     val codes=observed.sumOf{it.codes.size}
     val title=when {
@@ -68,7 +71,7 @@ internal fun miniBlockBoard(
         counted.isEmpty() -> "Нет данных ЭБУ"
         read==0 && answered==0 -> "Нет подтверждённых ответов"
         read==0 && observed.all{it.linkOnly} -> "Проверка связи"
-        read<counted.size -> "Частичное чтение"
+        incomplete || read<counted.size-linkCount -> "Частичное чтение"
         plan.isEmpty() -> "Результаты по блокам"
         else -> "Чтение завершено"
     }
@@ -78,7 +81,7 @@ internal fun miniBlockBoard(
         .thenByDescending{it.hasCodes}.thenByDescending{it.block?.responded==true}
         .thenBy{it.block==null})
     return MiniBlockBoard(sorted,answered,read,codes,title,plan.keys.count{it !in oldIds || previous},
-        all.firstOrNull{it.id==active && !it.earlier}?.title,previous,counted.size)
+        all.firstOrNull{it.id==active && !it.earlier}?.title,previous,counted.size,linkCount,incomplete)
 }
 
 internal fun miniBlockLinkText(ui:MiniConnectionUi?):String=when{
@@ -124,7 +127,8 @@ internal data class MiniSelectedBlockView(val session:Long,val rows:List<MiniSca
 
 internal data class MiniBlockSnapshot(
     val rows:List<MiniScanBlock>,val plan:List<Pair<String,String>> = emptyList(),val current:String?=null,
-    val previous:Boolean=false,val oldIds:Set<String> = emptySet(),val notice:String=""
+    val previous:Boolean=false,val oldIds:Set<String> = emptySet(),val notice:String="",
+    val linkChecks:Set<String> = emptySet(),val incomplete:Boolean?=null
 )
 
 /** One occurrence in one response. Equal DTC numbers remain distinct, including on the same ECU. */

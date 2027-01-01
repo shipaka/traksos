@@ -140,6 +140,10 @@ private fun MiniDriverPicker(search:MiniDriverSearch,master:Boolean){
         val y=garage?.vehicle?.year
         if(y==null)source else source?.mapNotNull{row->row.plans[y]?.let{row.copy(plans=mapOf(y to it),exact=mapOf(y to row.exact.getValue(y)))}}
     }
+    val fieldOptions=remember(make,index,garage,diagram){
+        if(make==null || index==null || diagram)emptyMap()
+        else MiniFieldKind.models(make.maker).associateWith{it.pickerChoices(make,garage)}
+    }
     fun back(){
         search.tap(MiniTap.BACK)
         when{
@@ -185,17 +189,19 @@ private fun MiniDriverPicker(search:MiniDriverSearch,master:Boolean){
                         items(visible,key={it.maker}){item->MiniGuidedChoiceRow(item.maker){search.tap(MiniTap.MAKE);picker.maker=item}}
                     }
                     model!=null->{
-                        items(model.choices(families.orEmpty()).filter{garage==null||miniMatches(garage,it.second)},key={it.first}){choice->
+                        val options=fieldOptions[model].orEmpty()
+                        if(options.isEmpty())item{Text("Для этой машины нет подходящего варианта чтения.")}
+                        items(options,key={it.first}){choice->
                             MiniGuidedChoiceRow(choice.first){search.select(choice.second)}
                         }
                     }
-                    !diagram && MiniFieldKind.models(make.maker).isNotEmpty()->{
-                        val models=MiniFieldKind.models(make.maker).filter{it.matches(query)}
+                    fieldOptions.isNotEmpty()->{
+                        val models=fieldOptions.keys.filter{it.matches(query) && fieldOptions.getValue(it).isNotEmpty()}
                         if(models.isEmpty())item{Text("Подходящих моделей нет. Попробуйте другое название.")}
                         items(models,key={it.name}){row->
                             MiniGuidedChoiceRow(row.model){
                                 search.tap(MiniTap.MODEL)
-                                val options=row.choices(families.orEmpty())
+                                val options=fieldOptions.getValue(row)
                                 if(options.size==1)search.select(options.single().second)
                                 else picker.model=row
                             }
@@ -304,7 +310,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
     val guide=remember(plan){MiniFieldNetwork.guide(plan)}
     val directObd=network==null && (plan.fieldKind!=null || exact)
     if(search.showResult && (v!=null || network!=null || search.rows.isNotEmpty())){
-        val blocks=search.rows.takeIf{it.isNotEmpty()}?.let{MiniBlockSnapshot(it,previous=false,notice=search.notice)}
+        val blocks=search.snapshot
         val comparisons=remember(plan,visit,search.rows){MiniFieldReadout.comparisons(plan,search.rows)}
         var compare by remember(plan,visit){mutableStateOf(false)}
         val links=remember(plan,visit,search.rows){MiniFieldReadout.communication(plan,search.rows)}

@@ -618,9 +618,11 @@ internal fun MiniGuidedResultDialog(vehicle:String,branch:MiniReadBranch,busy:Bo
             OutlinedButton(onClick=cancel){Text("Остановить чтение")}
         }
         if(results!=null){
-            if(!busy && results.notice.isNotBlank())Text(results.notice,color=MaterialTheme.colorScheme.error)
+            if(!busy && results.notice.isNotBlank())Text(results.notice,
+                color=if(results.incomplete==false)MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error)
             MiniBlockOverview(results.rows,results.plan,results.current,busy,results.previous,{focus=it},
-                oldIds=results.oldIds,filterState=filter,gearboxState=gearbox)
+                oldIds=results.oldIds,filterState=filter,gearboxState=gearbox,
+                linkChecks=results.linkChecks,incomplete=results.incomplete==true)
         }
         if(!busy && report.isNotBlank()){
             if(results!=null)WorkshopDisclosure("Полный отчёт",showReport){showReport=!showReport}

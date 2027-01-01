@@ -33,7 +33,8 @@ internal object MiniSppArchive {
     }
 
     data class AddressedSession(val profile:AddressedFaultProfile,val precheck:Boolean,
-                                val checkOnly:Boolean,val completed:Boolean,val failedOrCancelled:Boolean=false)
+                                val checkOnly:Boolean,val completed:Boolean,val failedOrCancelled:Boolean=false,
+                                val reused:Boolean=false)
 
     fun read(input:InputStream,active:()->Unit,
         addressed:(String,AddressedSession)->Unit={_,_->},
@@ -46,6 +47,7 @@ internal object MiniSppArchive {
         var number=0
         var position=0
         var mp3=false
+        var reused=false
         var scania=false
         var blocked=false
         var isolatedBench=false
@@ -142,7 +144,7 @@ internal object MiniSppArchive {
                 else {
                     imported++
                     metadata()
-                    selected?.let { addressed("SPP №$number",AddressedSession(it,precheck,checkOnly,completed,failedOrCancelled)) }
+                    selected?.let { addressed("SPP №$number",AddressedSession(it,precheck,checkOnly,completed,failedOrCancelled,reused)) }
                     familyLog?.let { family?.invoke("SPP №$number",it.toString()) }
                     for (chunk in chunks) emit("SPP №$number",chunk.tx,chunk.line,chunk.ms*1000,chunk.bytes)
                 }
@@ -150,6 +152,7 @@ internal object MiniSppArchive {
             currentId=null
             familyLog=null
             mp3=false
+            reused=false
             scania=false
             blocked=false
             isolatedBench=false
@@ -246,6 +249,11 @@ internal object MiniSppArchive {
                 if (value=="SPP_DISCONNECTED" || value=="TX_FAILED") {
                     bad=true
                     return
+                }
+                if(mp3 && value=="SPP_REUSED"){
+                    if(connected || reused || pending!=null || chunks.isNotEmpty() || ms<last)bad=true
+                    reused=true
+                    last=ms
                 }
                 if(value=="MP3_CHECK_ONLY"){
                     if(!precheck || checkOnly || pending!=null || chunks.isNotEmpty() || ms<last)bad=true

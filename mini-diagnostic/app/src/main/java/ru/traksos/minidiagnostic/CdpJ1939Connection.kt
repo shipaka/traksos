@@ -27,6 +27,10 @@ internal enum class CdpJ1939Connection(val label:String) {
         return attempt(true)
     }
 
+    // Share the exact direct transcript check without enabling a method switch.
+    fun confirmsNoData(report:CdpJ1939BenchReport,route:CdpJ1939Route):Boolean =
+        this==DIRECT && reason(report,route)==Reason.NO_DATA
+
     private fun reason(first:CdpJ1939BenchReport,route:CdpJ1939Route):Reason? {
         val ref=first.reference ?: return null
         if(first.transportFailure!=null || PhoneAdapterCheck.from(first.identity)!=PhoneAdapterCheck.MATCH ||

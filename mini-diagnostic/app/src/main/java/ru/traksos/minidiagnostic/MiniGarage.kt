@@ -29,11 +29,41 @@ internal fun miniMakeKey(make:String)=when(val key=make.lowercase().filter{it.is
     "kamaz"->"камаз"
     else->key
 }
+// A free-form search alias (e.g. "4HK1") is not a garage series key.
+private fun isuzuFamily(model:String):MiniFieldKind? = when(model.trim().lowercase()){
+    "elf","n series",MiniFieldKind.ELF.model.lowercase() -> MiniFieldKind.ELF
+    "forward","f series",MiniFieldKind.FORWARD.model.lowercase() -> MiniFieldKind.FORWARD
+    "giga" -> MiniFieldKind.GIGA
+    else -> null
+}
+
 internal fun miniMatches(card:MiniGarageCard,plan:MiniDriverPlan):Boolean {
     val scope=MiniScope.from(plan)
     if(card.trailer||scope.trailer)return card.trailer==scope.trailer
-    return miniMakeKey(card.vehicle.brand)==miniMakeKey(scope.make) &&
-        (card.vehicle.year==null || (plan.truck?.span==null && (scope.year==null||card.vehicle.year==scope.year)))
+    if(miniMakeKey(card.vehicle.brand)!=miniMakeKey(scope.make))return false
+    if(scope.make=="Isuzu"){
+        val saved=isuzuFamily(card.vehicle.model)
+        val chosen=plan.fieldKind ?: isuzuFamily(scope.model)
+        if(saved!=null && chosen!=null && saved!=chosen)return false
+    }
+    val year=card.vehicle.year ?: return true
+    // The F-Series HD OBD profile has a known range but no synthetic vehicle year.
+    if(plan.isFNetwork)return year in 2022..2023
+    return plan.truck?.span==null && (scope.year==null || year==scope.year)
+}
+
+// Build the field choices first. TK4-24 is independent of the N-series engine
+// entries, so filtering the engine index by garage year would lose the ABS.
+internal fun MiniFieldKind.pickerChoices(brand:TruckCandidate,card:MiniGarageCard?):List<Pair<String,MiniDriverPlan>> {
+    if(brand.maker!=make)return emptyList()
+    return choices(miniDriverIndex[brand].orEmpty()).filter{card==null || miniMatches(card,it.second)}
+}
+
+// An exact N/F series badge can match just one dated profile while the
+// separate, conditional engine procedure remains available. Ask which one.
+internal fun miniGarageField(brand:TruckCandidate,card:MiniGarageCard):MiniFieldKind? {
+    if(brand.maker!="Isuzu")return null
+    return isuzuFamily(card.vehicle.model)?.takeIf{it.pickerChoices(brand,card).size>1}
 }
 internal fun miniShortKey(plan:MiniDriverPlan):String{
     val scope=MiniScope.from(plan)
@@ -126,21 +156,22 @@ internal fun MiniGaragePicker(search:MiniDriverSearch,available:Boolean,master:B
         choosing=true
         worker.launch{
             try{
-                val (make,exact)=withContext(Dispatchers.Default){
+                val (make,exact,field)=withContext(Dispatchers.Default){
                     val match=MiniFieldKind.brands(miniDriverIndex.keys).singleOrNull{
                         miniMakeKey(it.maker)==miniMakeKey(card.vehicle.brand)
                     }
                     val v=card.vehicle
-                    val plan=if(match==null||v.year==null||v.model.isBlank())null else
+                    val family=match?.let{miniGarageField(it,card)}
+                    val plan=if(match==null||family!=null||v.year==null||v.model.isBlank())null else
                         allPlans().filter{p->p.truck?.let{it.make==match.maker && it.exactYear==v.year &&
                             it.model.equals(v.model.trim(),true)}==true}.distinct().singleOrNull()
-                    match to plan?.takeIf{it.current()}
+                    Triple(match,plan?.takeIf{it.current()},family)
                 }
                 if(owner!=MiniPrivateHistory.account(c) || search.page!=MiniSearchPage.KIND)return@launch
                 when{
                     make==null->{note="Для этой марки пока нет плана чтения. Карточка осталась в гараже.";search.garage=null}
                     exact!=null->{search.direct=true;search.select(exact)}
-                    else->{search.picker=DriverPickerState().apply{maker=make};search.page=MiniSearchPage.TRUCK}
+                    else->{search.picker=DriverPickerState().apply{maker=make;model=field};search.page=MiniSearchPage.TRUCK}
                 }
             }finally{choosing=false}
         }

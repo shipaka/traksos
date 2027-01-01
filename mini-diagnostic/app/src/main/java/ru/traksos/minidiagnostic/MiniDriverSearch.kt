@@ -51,6 +51,23 @@ internal class MiniDriverSearch {
         private set
     var attempt by mutableStateOf<MiniFieldVisit?>(null)
         private set
+    private var progress by mutableStateOf<MiniDriverProgress?>(null)
+    private var currentId by mutableStateOf<String?>(null)
+    private var obdStarted=false
+    var missingStepData by mutableStateOf(false)
+        private set
+    val snapshot:MiniBlockSnapshot? get(){
+        val queue=progress?.queue.orEmpty()
+        if(rows.isEmpty() && queue.isEmpty())return null
+        return MiniBlockSnapshot(rows,queue,currentId,notice=notice,
+            linkChecks=progress?.linkIds.orEmpty(),incomplete=missingStepData)
+    }
+    private fun resetProgress(value:MiniDriverProgress?=null){
+        progress=value
+        currentId=null
+        obdStarted=false
+        missingStepData=false
+    }
     private var epoch=0L
     fun select(plan:MiniDriverPlan){
         if(running)return
@@ -63,6 +80,7 @@ internal class MiniDriverSearch {
         showResult=false
         selected=plan
         attempt=null
+        resetProgress()
         reports=emptyList()
         rows=emptyList()
         notice=""
@@ -73,6 +91,7 @@ internal class MiniDriverSearch {
         epoch++
         selected=null
         attempt=null
+        resetProgress()
         notice=""
         reports=emptyList()
         rows=emptyList()
@@ -80,9 +99,15 @@ internal class MiniDriverSearch {
         syncMessage="";trail=null;catalog()
     }
     fun stop(note:String){
+        missingStepData=true
+        finish(note)
+    }
+    private fun finish(note:String){
         epoch++
         running=false
-        notice=note
+        currentId=null
+        val counts=progress?.summary(rows,obdStarted).orEmpty()
+        notice=listOf(note,counts).filter{it.isNotBlank()}.joinToString("\n")
     }
     private fun merge(blocks:List<MiniScanBlock>){
         rows=MiniProtocolSearch.merge(rows,blocks)
@@ -96,6 +121,8 @@ internal class MiniDriverSearch {
         val visit=MiniFieldVisit.start(plan)
         attempt=visit
         val steps=plan.steps(extra)
+        val meter=MiniDriverProgress(plan,steps)
+        resetProgress(meter)
         val token=++epoch
         running=true
         showResult=true
@@ -104,7 +131,8 @@ internal class MiniDriverSearch {
         val vehicle=plan.truck
         var anyResponse=false
         fun end(result:MiniBenchResult,note:String){
-            stop(note)
+            if(!MiniDriverPlan.canContinue(result))missingStepData=true
+            finish(note)
             done(result)
         }
         fun advance(index:Int){
@@ -117,7 +145,9 @@ internal class MiniDriverSearch {
             val step=steps[index]
             probe.record?.trace?.apply{add(MiniTap.STEP,index+1);this.step(step)}
             val stepTitle=if(plan.pgrSeven)"Scania · 7 блоков" else plan.block?.title ?: step.title
-            val prefix=(index+1).toString()+" из "+steps.size+" · "+stepTitle
+            currentId=meter.current(step)
+            if(step is MiniDriverStep.Engine)obdStarted=true
+            val prefix=meter.label(step,index,steps.size,stepTitle)
             notice=prefix
             update(prefix)
             val field=(step as? MiniDriverStep.Field)?.profile
@@ -140,6 +170,7 @@ internal class MiniDriverSearch {
                 scaniaTarget=plan.block?.scaniaAddress,scaniaGroup=plan.takeIf{it.scaniaPass!=ScaniaS6.Pass.TRUCK},
                 trailerRead=trailer!=null,wabco=trailer?.wabco==true,
                 mp3=(step as? MiniDriverStep.Address)?.operation(),
+                addressedPlan=plan.takeIf{heldId!=null && step is MiniDriverStep.Address},
                 tk4Plan=plan.takeIf{step==MiniDriverStep.IsuzuTk4},
                 btBench=field,obd=obd,j1939Pilot=net!=null,pilotRoutes=routes.toSet(),
                 includeStored=net!=null,includeParameters=net!=null,extra=net?.let{ExtraSnapshot.IDENTITY},
@@ -150,11 +181,19 @@ internal class MiniDriverSearch {
                     if(trailer?.wabco==true)notice=text
                     update(prefix+"\n"+text)
                 }},
-                onOemRow={block,_->if(token==epoch)merge(listOf(block))},
+                onOemRow={block,note->if(token==epoch && running){
+                    merge(listOf(block))
+                    if(step==MiniDriverStep.Scania){
+                        currentId=block.id
+                        notice=note
+                        update(note)
+                    }
+                }},
                 onNetworkRows={items,_->if(token==epoch)merge(items)}
             ){received->
                 if(token==epoch && running){
                     val reply=MiniFieldReadout.apply(plan,step,received)
+                    if(meter.missing(step,reply))missingStepData=true
                     merge(reply.blocks)
                     probe.record?.trace?.add(if(reply.blocks.any{it.responded})MiniTap.REPLY else MiniTap.NO_REPLY,reply.blocks.size)
                     val overview=MiniFieldNetwork.from(plan)?.summary(rows,detailed=true)
@@ -170,16 +209,13 @@ internal class MiniDriverSearch {
                                 MiniBenchOutcome.SPP_NO_ECU_DATA -> "Связь с ЭБУ не подтверждена."
                                 else -> "Проверка связи не завершена."
                             }
-                            plan.pgrSeven && reply.blocks.isNotEmpty() -> {
-                                val complete=reply.blocks.count{it.responded && it.complete}
-                                val summary="Списки ошибок получены · "+complete+" из 7"
-                                if(!safe)"Опрос остановлен. "+summary else summary
-                            }
                             !safe -> "Опрос остановлен. Проверьте результаты ниже."
+                            meter.queue.isNotEmpty() -> if(missingStepData)"Получены не все результаты." else ""
                             !anyResponse && rows.none{it.responded} &&
                                 steps.any{it==MiniDriverStep.Engine(MiniObdVehicle.FIELD_AUTO)} ->
                                 "Полный список ошибок не получен. Проверьте ответы ниже."
                             !anyResponse && rows.none{it.responded} -> "Связь с блоками не подтверждена. Ошибки не прочитаны."
+                            missingStepData -> "Получены не все результаты. Проверьте ответы по этапам."
                             else -> "Опрос завершён · "+reports.size+" из "+steps.size+". Проверьте результаты ниже."
                         }
                         end(reply,note)
