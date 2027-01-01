@@ -1474,7 +1474,7 @@ function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:strin
       {showingNow&&list.data&&<h2 ref={currentOrdersHeading} tabIndex={-1}
         style={{scrollMarginBlock:'84px 76px'}}>Текущие обращения и заявки на подтверждении · {list.data.filter(live).length}</h2>}
       {as === 'client' && ctab === 'hist' && <MyWarrantyClaims onSettled={setClaimsSettled}/>}
-      {as === 'client' && ctab === 'hist' && <TaskArchive orders={list.data?.filter((o: any) => !live(o))??null} orderError={list.error} retryOrders={()=>void list.reload()} bookings={bookings.data} bookingError={bookings.error} retryBookings={()=>void bookings.reload()} />}
+      {as === 'client' && ctab === 'hist' && <TaskArchive userId={userId} orders={list.data?.filter((o: any) => !live(o))??null} orderError={list.error} retryOrders={()=>void list.reload()} bookings={bookings.data} bookingError={bookings.error} retryBookings={()=>void bookings.reload()} />}
       {as === 'client' && (ctab === 'my' || ctab === 'black') ? <MyPerformers black={ctab === 'black'} /> :
       as === 'client' && ctab === 'hist' ? null : !list.data ? <Loading error={list.error} /> : !shown!.length ?
         showingNow && (!bookings.data || activeBookings.length > 0)
@@ -2737,8 +2737,13 @@ function MastersNearby({ service, geo, brand, verifiedOnly }: { service: string;
 }
 
 /** Архив задач: одна поломка — одна задача. Консультация, выезды по ней и ремонт в сервисе по совету мастера — вместе. */
-function TaskArchive({ orders,orderError,retryOrders,bookings,bookingError,retryBookings }: { orders:any[]|null;orderError:string|null;retryOrders:()=>void;bookings:any[]|null;bookingError:string|null;retryBookings:()=>void }) {
-  const [filters,setFilters]=useState<ArchiveFilters>(noArchiveFilters);
+// Search text stays only in this document, never in browser history/storage.
+const archiveFiltersReturnKey='traksosArchiveFiltersReturn20270101';
+let archiveFiltersReturn:{marker:string;account:string;epoch:ReturnType<typeof getSessionEpoch>;filters:ArchiveFilters;opened:boolean}|null=null;
+function TaskArchive({ userId,orders,orderError,retryOrders,bookings,bookingError,retryBookings }: { userId:string;orders:any[]|null;orderError:string|null;retryOrders:()=>void;bookings:any[]|null;bookingError:string|null;retryBookings:()=>void }) {
+  const [returned]=useState(()=>archiveFiltersReturn&&userId!=='guest'&&archiveFiltersReturn.account===userId&&archiveFiltersReturn.epoch===getSessionEpoch()&&archiveFiltersReturn.marker===history.state?.[archiveFiltersReturnKey]?archiveFiltersReturn:null);
+  const [filters,setFilters]=useState<ArchiveFilters>(returned?.filters??noArchiveFilters);
+  const filterPanel=useRef<HTMLDetailsElement>(null);
   const queryInput=useRef<HTMLInputElement>(null);
   const grouped=groupClosedCases(orders??[],(bookings??[]).filter(x=>!isOpenBooking(x)));
   const filtering=Boolean(filters.query.trim())||filters.kind!=='all'||filters.status!=='all';
@@ -2750,13 +2755,22 @@ function TaskArchive({ orders,orderError,retryOrders,bookings,bookingError,retry
   const paymentInOrder=(o:any)=>o.status==='completed'&&o.payment_method!=='cash';
   const paymentNote=(o:any)=>o.work_payment_pending===true?'Работа подтверждена · ожидает оплаты':'Статус оплаты в карточке';
   return (
-    <div className="stack">
+    <div className="stack" onClickCapture={e=>{
+      if(userId==='guest'||e.button!==0||e.ctrlKey||e.altKey||e.shiftKey||e.metaKey||e.defaultPrevented||!(e.target instanceof Element))return;
+      const link=e.target.closest('a[href]');
+      if(!link||!/^#\/(?:order|booking)\/[^/?#]+$/.test(link.getAttribute('href')??''))return;
+      try{
+        const marker=crypto.randomUUID();
+        archiveFiltersReturn={marker,account:userId,epoch:getSessionEpoch(),filters,opened:filterPanel.current?.open??false};
+        history.replaceState({...history.state,[archiveFiltersReturnKey]:marker},'');
+      }catch{/* Navigation remains available without history metadata. */}
+    }}>
       <span className="note">Одна поломка — одна задача: консультация, выезды, эвакуатор и сервис по ней собраны вместе.</span>
       {list.some(g=>g.orders.some(paymentInOrder))&&<span className="note">Сумма по заявке не означает, что оплата поступила.</span>}
       {orderError?<div className="card stack" role="alert"><b>Не удалось загрузить историю заявок.</b><button type="button" className="btn ghost small" onClick={retryOrders}>Повторить загрузку заявок</button></div>:!orders?<Loading/>:null}
       {(!orders||!bookings)&&<span className="note" role="status">История неполная: связи и суммы задач уточнятся после загрузки обеих частей.</span>}
       {bookingError?<div className="card stack" role="alert"><b>Не удалось загрузить историю записей на СТО.</b><button type="button" className="btn ghost small" onClick={retryBookings}>Повторить загрузку записей</button></div>:!bookings?<Loading/>:null}
-      {(grouped.list.length>0||grouped.loose.length>0||filtering)&&<details className="card flat">
+      {(grouped.list.length>0||grouped.loose.length>0||filtering)&&<details className="card flat" ref={filterPanel} open={returned?.opened||undefined}>
         <summary onFocus={e=>keepQueueControlVisible(e.currentTarget)}>Фильтры истории{filtering?' · применены':''}</summary>
         <div className="stack" style={{marginTop:12}} onFocus={e=>{if(e.target instanceof HTMLElement)keepQueueControlVisible(e.target);}}>
           <label className="stack"><span className="label">Номер, марка или модель</span>
