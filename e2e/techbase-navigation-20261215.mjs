@@ -97,6 +97,25 @@ try{
    const collapse=p.getByRole('button',{name:'Свернуть структуру техники',exact:true});
    const filter=p.getByRole('region',{name:'Поиск технических материалов'});
    const reset=filter.getByRole('button',{name:'Сбросить фильтры',exact:true});
+   // A recent link opens the same exact, already viewed card, but must save
+   // the current manual filters rather than reuse the preceding list marker.
+   const manualQuery=filter.getByRole('textbox',{name:'Название, модель или система'});
+   const materialType=filter.getByLabel('Тип материала');
+   await manualQuery.fill('Учебный контекст возврата');
+   await materialType.selectOption('diagnostics');
+   const recentLink=p.getByRole('region',{name:'Недавно открывали'}).getByRole('link',{name:'Повторно открыть: '+heading,exact:true});
+   await recentLink.press('Enter');
+   await p.waitForURL(u=>u.hash==='#/techbase/master/material/isuzu-n-4hk1-nox-v1403/r1');
+   await p.getByRole('heading',{name:heading,exact:true}).waitFor();
+   await p.goBack();
+   await p.waitForURL(u=>u.hash==='#/techbase/master');
+   await recentLink.waitFor();
+   assert.equal(await manualQuery.inputValue(),'Учебный контекст возврата');
+   assert.equal(await materialType.inputValue(),'diagnostics');
+   await p.waitForFunction(el=>document.activeElement===el,await recentLink.elementHandle());
+   await reset.click();
+   await tree.waitFor();
+   console.log(`PASS ${w}×${h}: recent card returns to current manual filters and link focus`);
    await structure.click();
    await collapse.waitFor();
    await filter.getByRole('textbox',{name:'Название, модель или система'}).fill(heading);
