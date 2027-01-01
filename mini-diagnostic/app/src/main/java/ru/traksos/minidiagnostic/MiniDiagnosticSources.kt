@@ -77,6 +77,14 @@ internal object MiniDiagnosticSources {
             "GT8J · EL02-170/171",
             "Для вариантов a7/a8 в схеме LB указаны 11 CAN+, 3 CAN− и 10 ISOK. Уточнить регион и нумерацию по виду колодки. Не выбирать обычный кабель 3H/11L. Скорость и диагностический протокол CAN не определены.",
             "https://www.5021.tips/ujanja/DOWNS/Hino%20Electrical%20Wiring%20Diagram.pdf#page=172"),
+        Ref("Renault Trucks",listOf("Magnum","Premium"),0..9999,Kind.WIRING,
+            "DXi Euro 4 · BB06052 / 745AN, с. 13–15",
+            "На показанной EOBD J1587-1 идёт через 12 (+, 0010) и 13 (−, 0011). J1939 двигателя на 6/14 только по совпадающей редакции. Для CDP+ не установлен выбор этой пары J1708 командой Volvo.",
+            "https://www.scribd.com/document/735915479/Multiplexing-Architexture-and-the-Vecu-Euro-4"),
+        Ref("Renault Trucks",listOf("Magnum","Premium"),0..9999,Kind.UNITS,
+            "DXi · Renault Trucks 70 627 B-3",
+            "Ориентиры J1587 по MID. 128 — двигатель, 130 — коробка, 136 — тормоза, 140 — приборы, 144 — управление машиной, 150 — подвеска. Состав зависит от исполнения.",
+            "https://www.scribd.com/document/614553001/70627-en-Fault-Code-Identification"),
         Ref("Renault Trucks",listOf("Premium"),0..9999,Kind.WIRING,
             "Premium DXi 450 · 70 7595/A · лист 805",
             "Диагностическая розетка X913 и разъём выгрузки X914 различаются. На листе отмечены J1939-ENG 0462/0463 и J1587-1 0010/0011. Установить исполнение и конечные контакты по листу машины.",
@@ -133,6 +141,10 @@ internal object MiniDiagnosticSources {
             "X6000 · раздел I.3",
             "Шлюз 6/14 и КПП 3/11 по 500 кбит/с. Cummins отдельно на 2/10 при 250 кбит/с. Резерв Weichai на 1/9 при 1 Мбит/с. Не объединять пары. По скорости нельзя определить наличие DM1.",
             "https://shacmanafrica.co.za/wp-content/uploads/2025/02/1.X6000-Basic-Electrical-Harness-positions.pdf#page=5"),
+        Ref("Volvo",listOf("FL"),0..9999,Kind.WIRING,
+            "FL · Group 37 88917352, редакция 04 · GF1 и XD",
+            "X43 6/14 — J1939-7 двигателя, провода 0462/0463 к EMS A14.B52/B56. Контакты 12/13 относятся к J1587-1. Только для совпадающего жгута, схема не гарантирует ответы DM1/DM2.",
+            "https://www.scribd.com/document/488370668/88917352-Wiring-Diagram-VOLVO-FL"),
         Ref("Volvo",listOf("VNL","VHD","VNR","VNX","VAH","VN"),2013..2026,Kind.WIRING,
             "Volvo NA · двигатель Volvo · модифицированная J1962",
             "Для показанной колодки 3/11 — J1939, 6/14 — ISO 15765, 12/13 — J1708. Проверить ревизию и наличие каждой сети. Не применять к FH/FM.",
@@ -336,7 +348,7 @@ internal object MiniDiagnosticSources {
 
     )
     private val byKey by lazy {
-        refs.flatMap { row -> row.models.map { model -> (row.make to model) to row } }
+        (refs + MiniEuropeanRoutes.sources + MiniSupplierRoutes.sources).flatMap { row -> row.models.map { model -> (row.make to model) to row } }
             .groupBy({it.first},{it.second})
     }
     val trailers by lazy {

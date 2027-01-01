@@ -77,12 +77,17 @@ internal class DriverPickerState(val byDiagram:Boolean=false,val byEngine:Boolea
     var year by mutableStateOf<Int?>(null)
 }
 
-internal data class DriverFamily(val group:MiniVehicleSeries,val plans:Map<Int,List<MiniDriverPlan>>)
+internal data class DriverFamily(val group:MiniVehicleSeries,val plans:Map<Int,List<MiniDriverPlan>>,
+                               val exact:Map<Int,List<MiniDriverPlan>> = plans) {
+    val ranges by lazy { MiniDriverRanges.rows(this) }
+    val badges by lazy { MiniDriverRanges.badges(this) }
+}
 
 internal fun driverFamilies(make:TruckCandidate):List<DriverFamily> =
     MiniVehicleSeriesCatalog.groups(make.maker,make.families).mapNotNull{group->
         val candidates=group.exactModels.filter{model->
-            MiniCumminsApplications.hasModel(make.maker,model) ||
+            MiniSupplierRoutes.hasModel(make.maker,model) ||
+                MiniCumminsApplications.hasModel(make.maker,model) ||
                 MiniChassisLinks.lookup(make.maker,model) != null ||
                 MiniObdApplications.hasModel(make.maker,model) ||
                 miniCatalogModelAvailable(MiniReadBranch.OEM,make.maker,model) ||
@@ -95,15 +100,16 @@ internal fun driverFamilies(make:TruckCandidate):List<DriverFamily> =
         val chosen=group.copy(exactModels=candidates)
         val years=candidates.flatMap{MiniCumminsApplications.years(make.maker,it)}
             .distinct().sortedDescending()
-        val plans=years.associateWith{MiniDriverPlan.candidates(make,chosen,it)}.filterValues{it.isNotEmpty()}
-        if(plans.isEmpty())null else DriverFamily(chosen,plans)
+        val exact=years.associateWith{MiniDriverPlan.exactCandidates(make,chosen,it)}.filterValues{it.isNotEmpty()}
+        val plans=exact.mapValues{(_,all)->all.distinctBy(MiniDriverRanges::path)}
+        if(plans.isEmpty())null else DriverFamily(chosen,plans,exact)
     }
 
 /** Filter by executable plans off the UI thread, not just by catalogue presence. */
 internal val miniDriverIndex by lazy {
     MiniTruckPicker.candidates.mapNotNull{original->
-        val item=MiniCumminsApplications.expand(MiniChassisLinks.expand(MiniObdApplications.driverChoice(original)))
-        if(item.maker=="КамАЗ" || MiniChassisLinks.profiles.any { it.make == item.maker } || MiniObdApplications.hasMake(item.maker) || item.maker in setOf("Mack","Volvo","Mercedes-Benz","FAW") ||
+        val item=MiniSupplierRoutes.expand(MiniCumminsApplications.expand(MiniChassisLinks.expand(MiniObdApplications.driverChoice(original))))
+        if(item.families.any{MiniSupplierRoutes.hasModel(item.maker,it)} || item.maker=="КамАЗ" || MiniChassisLinks.profiles.any { it.make == item.maker } || MiniObdApplications.hasMake(item.maker) || item.maker in setOf("Mack","Volvo","Mercedes-Benz","FAW") ||
             miniCatalogMakeAvailable(MiniReadBranch.OEM,item) || miniCatalogMakeAvailable(MiniReadBranch.NETWORK,item))
             driverFamilies(item).takeIf{it.isNotEmpty()}?.let{item to it}
         else null
@@ -132,7 +138,7 @@ private fun MiniDriverPicker(search:MiniDriverSearch,master:Boolean){
     val families=remember(make,index,garage){
         val source=make?.let{index?.get(it)}
         val y=garage?.vehicle?.year
-        if(y==null)source else source?.mapNotNull{row->row.plans[y]?.let{row.copy(plans=mapOf(y to it))}}
+        if(y==null)source else source?.mapNotNull{row->row.plans[y]?.let{row.copy(plans=mapOf(y to it),exact=mapOf(y to row.exact.getValue(y)))}}
     }
     fun back(){
         search.tap(MiniTap.BACK)
@@ -153,6 +159,7 @@ private fun MiniDriverPicker(search:MiniDriverSearch,master:Boolean){
         make==null->"Выберите марку"
         model!=null->model.model+" · исполнение"
         series==null->make.maker+" · модель"
+        !diagram->series.group.title+" · исполнение"
         year==null->series.group.title+" · год выпуска"
         diagram->"Выберите сеть по схеме"
         else->"Выберите исполнение"
@@ -194,6 +201,35 @@ private fun MiniDriverPicker(search:MiniDriverSearch,master:Boolean){
                             }
                         }
                     }
+                    !diagram && series==null->{
+                        val visible=families?.let{MiniDriverRanges.visible(it,query)}
+                        val legacy=if(master && make.maker=="Volvo")MiniVolvoBatch.plans.filter{plan->
+                            (garage==null || miniMatches(garage,plan)) &&
+                                (query.isBlank() || plan.title.contains(query.trim(),true))
+                        } else emptyList()
+                        if(visible==null)item{LinearProgressIndicator(Modifier.fillMaxWidth())}
+                        else if(visible.isEmpty() && legacy.isEmpty())item{Text("Для такого выбора пока нет автоматического чтения.")}
+                        else {
+                            item{Text("В одном диапазоне Mini проверяет машину одинаково. Точный год не нужен.",
+                                style=MaterialTheme.typography.bodySmall)}
+                            items(legacy){plan->
+                                MiniGuidedChoiceRow(plan.modelLabel+" · "+plan.truck?.yearLabel+" · J1708 · мастер"){
+                                    search.tap(MiniTap.MODEL)
+                                    search.select(plan)
+                                }
+                            }
+                            items(visible,key={it.series.id+"/"+it.years.first}){row->
+                                MiniGuidedChoiceRow(row.label){
+                                    search.tap(MiniTap.MODEL)
+                                    if(row.plans.size==1)search.select(row.plans.single())
+                                    else {
+                                        picker.family=DriverFamily(row.series,mapOf(row.years.last to row.plans))
+                                        picker.year=row.years.last
+                                    }
+                                }
+                            }
+                        }
+                    }
                     series==null->{
                         val visible=families?.filter{MiniVehicleSeriesCatalog.matches(it.group,query)}
                         if(visible==null)item{LinearProgressIndicator(Modifier.fillMaxWidth())}
@@ -211,7 +247,7 @@ private fun MiniDriverPicker(search:MiniDriverSearch,master:Boolean){
                         MiniGuidedChoiceRow(y.toString()){selectYear(series,y)}
                     }
                     else->items(series.plans[year].orEmpty()){plan->
-                        MiniGuidedChoiceRow(plan.modelLabel){search.select(plan)}
+                        MiniGuidedChoiceRow(if(diagram)plan.modelLabel else MiniDriverRanges.choiceLabel(plan)){search.select(plan)}
                     }
                 }
             }
@@ -332,7 +368,8 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
             TextButton(onClick={showCommands=!showCommands}){
                 Text(if(showCommands)"Скрыть команды" else "Команды чтения CDP+")
             }
-            if(showCommands){
+            if(showCommands && plan.isVolvo) Text(MiniRouteCatalog.explain(plan),style=MaterialTheme.typography.bodySmall)
+            else if(showCommands){
                 val route=if(plan.manualScania) {
                     val id=requireNotNull(plan.block?.scaniaAddress)
                     MiniReadCommands.Route("Scania · ЭБУ "+id+" · без идентификации",
@@ -371,13 +408,13 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
             OutlinedButton(onClick=cancel){Text("Остановить чтение")}
         }else{
             var expand by remember(plan){mutableStateOf(false)}
-            if(seven!=null){
+            if(expand && seven!=null){
                 OutlinedButton(onClick={if(seven.current()){search.tap(MiniTap.ALTERNATIVE);search.select(seven)}},
                     enabled=available,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
                     Text("Выбрать 7 блоков Scania")
                 }
             }
-            if(choices.isNotEmpty() || alternative!=null){
+            if(choices.isNotEmpty() || alternative!=null || seven!=null){
                 TextButton(onClick={expand=!expand},enabled=available,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
                     Text(if(expand)"Скрыть варианты" else "Изменить состав проверки")
                 }
@@ -455,6 +492,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                         verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
                         Checkbox(cableVerified,null,enabled=available && master)
                         Text(if(plan.manualScania)"Сверил адрес блока, питание и прямой кабель. Подтверждаю сеть Scania P/G/R на 6/14, 250 кбит/с."
+                            else if(plan.isVolvo)"Сверил разводку J1708, исполнение машины и кабель Volvo для CDP+."
                             else if(diagram==null)"Сверил ЭБУ и прямой кабель. Подтверждаю обычный OBD двигателя на 6/14, включая режимы 01, 03 и 07."
                             else if(diagram.vehicle.make=="Scania" && diagram.scope.startsWith("DOC_"))"Сверил поколение электросистемы, ЭБУ и переходник. Это не 9742B. На выбранной линии подтверждена диагностика J1939-73 · "+diagram.route.label
                             else "Сверил ЭБУ и кабель. Схема подтверждает сервисную J1939-73 с чтением ошибок на выбранной линии · "+diagram.route.label)
@@ -472,6 +510,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                     Checkbox(confirmed,null,enabled=available && cableReady)
                     Text(if(plan.manualScania)"Разрешаю один запрос списка ошибок без предварительного опознавания этого блока."
                         else if(plan.scaniaPass==ScaniaS6.Pass.EIGHT)"Проверил питание и сеть 6/14. Разрешаю чтение восьми блоков Scania."
+                        else if(plan.isVolvo)"Проверил питание и массы. Разрешаю последовательный опрос J1708 по списку ниже."
                         else if(plan.requiresMaster)"Проверил питание и массы. Разрешаю один опрос выбранной сети."
                         else if(plan.pgrSeven)"По схеме проверил прямой разъём 16 pin, питание и контакты 6/14. Разрешаю чтение семи блоков."
                         else if(plan.isTk4)"Сверил маркировку ABS TK4-24, разъём, питание и кабель. Разрешаю чтение ошибок."
@@ -485,7 +524,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                 }
                 Button(onClick={if(confirmed && cableReady && available){confirmed=false;cableVerified=false;search.tap(MiniTap.CONFIRM);if(extra)search.tap(MiniTap.EXTRA);begin(plan,extra)}},
                     enabled=confirmed && cableReady && available,modifier=Modifier.fillMaxWidth().heightIn(min=56.dp)){
-                    Text(if(plan.engineDiagram!=null)"Читать ошибки двигателя" else if(plan.pgrSeven)"Читать 7 блоков"
+                    Text(if(plan.isVolvo)"Читать блоки Volvo · "+plan.primary.size else if(plan.engineDiagram!=null)"Читать ошибки двигателя" else if(plan.pgrSeven)"Читать 7 блоков"
                         else if(plan.scaniaPass==ScaniaS6.Pass.EIGHT)"Читать 8 блоков"
                         else if(plan.manualScania)"Запросить ошибки без ID"
                         else if(plan.block!=null)"Читать выбранный блок" else if(plan.chassisOnly)"Читать сеть шасси" else if(plan.isTk4)"Читать ABS"

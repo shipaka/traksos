@@ -64,7 +64,10 @@ class MiniVerifiedNetworkChoiceTest {
 
     @Test fun factoryIndexesKeepTheEngineAndTheFullSuffix() {
         val maz = MiniVerifiedNetworkChoice.index.entries.single { it.key.maker=="МАЗ" }.value
-        assertEquals(16,maz.count { it.group.title.substringBefore('-') in setOf("5550С3","5550С5","6501С5") })
+        assertEquals(18,maz.count { it.group.title.substringBefore('-') in setOf("5550С3","5550С5","6501С5") })
+        assertEquals(16,maz.count { it.plans.values.flatten().any{p->p.diagram?.scope=="MAZ_DUMP_530"} })
+        for (m in listOf("5550С5-4580-021","5550С5-4520-021"))
+            assertEquals(2,choices("МАЗ",m,2021).count { it.scope=="MAZ_536_EDC7" })
         assertEquals(2,choices("МАЗ","5550С3-521-000",2021).count { "ЯМЗ-53623.10" in it.check })
         assertEquals(2,choices("МАЗ","6501С5-535-000",2021).count { "ЯМЗ-53603.10" in it.check })
         for (m in listOf("5550C3-520-000","5550С3-520-001","6501С5-535","6501С5-523-000","5550С5-520-000"))

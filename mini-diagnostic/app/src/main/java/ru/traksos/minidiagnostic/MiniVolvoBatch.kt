@@ -1,0 +1,34 @@
+package ru.traksos.minidiagnostic
+
+/** Only named Volvo legacy applications with a wiring note and a MID in
+ * BOTH the model-specific list and the R15 read driver. No direct or D4
+ * commands in a batch. Network adapters remain an explicit master check. */
+internal object MiniVolvoBatch {
+    private val targets=listOf(128,136,140,144,150,222,223,146,216,184,166,249)
+    private val vehicles=mapOf("FH12" to 2005..2005,"FM12" to 1998..1998,"FE" to 2006..2007)
+
+    fun steps(v:MiniSelectedRead):List<MiniDriverStep.Volvo> {
+        val years=vehicles[v.model] ?: return emptyList()
+        if(v.make!="Volvo" || v.year !in years || v.system!=null || v.span!=null ||
+            v!=MiniSelectedRead.truck(VehicleKind.TRUCK,TruckCandidate("Volvo",listOf(v.model)),v.model,v.year,null))
+            return emptyList()
+        val listed=MiniVolvoRead.listed(v)
+        val paths=MiniVolvoRead.routes(v)
+        return targets.filter{it in listed}.mapNotNull{mid->
+            paths.singleOrNull{it.legacy() && it.mid==mid}?.let{MiniDriverStep.Volvo(it.key)}
+        }
+    }
+
+    val plans by lazy {
+        val make=MiniTruckPicker.candidates.single{it.maker=="Volvo"}
+        vehicles.flatMap{(model,years)->years.mapNotNull{year->
+            MiniSelectedRead.truck(VehicleKind.TRUCK,make,model,year,null)?.let{MiniDriverPlan.volvo(it)}
+        }}
+    }
+    fun request(plan:MiniDriverPlan,step:MiniDriverStep.Volvo):MiniVolvoRead.Request {
+        require(plan.isVolvo && plan.current() && step in plan.primary)
+        return MiniVolvoRead.Request(requireNotNull(plan.truck),step.key)
+    }
+    fun note(v:MiniSelectedRead)=MiniVolvoRead.wiring(v)+
+        " Нужен совместимый кабель Volvo J1708 для CDP+ 3200/3201. Сначала опознаём блок, затем запрашиваем ошибки PID 194. На машине могут быть не все блоки."
+}

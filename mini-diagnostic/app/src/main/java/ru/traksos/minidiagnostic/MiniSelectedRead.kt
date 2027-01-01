@@ -2,9 +2,15 @@ package ru.traksos.minidiagnostic
 
 /** Selection is journal metadata, never a transport route or an ECU address. */
 internal data class MiniSelectedRead private constructor(
-    val make:String, val model:String, val year:Int, val system:TruckSystem?, private val fieldScan:Boolean=false
+    val make:String, val model:String, val year:Int, val system:TruckSystem?, private val fieldScan:Boolean=false,
+    // On a grouped choice year indexes the canonical driver only. Never persist it as the actual year.
+    val span:IntRange?=null
 ) {
-    val label:String get() = listOfNotNull(make,model,year.toString(),system?.title).joinToString(" · ")
+    val yearLabel get()=span?.let(MiniConnectionYears::label) ?: year.toString()
+    val exactYear get()=year.takeIf{span==null}
+    fun inSpan(range:IntRange)=copy(span=range)
+    private val yearEvent get()=span?.let{"RANGE_${it.first}_${it.last}"} ?: year.toString()
+    val label:String get() = listOfNotNull(make,model,yearLabel,system?.title).joinToString(" · ")
 
     val journalSystem:String get() = system?.name ?: "NETWORK"
 
@@ -35,12 +41,12 @@ internal data class MiniSelectedRead private constructor(
     fun scaniaJournalEvents(target:String?,pass:ScaniaS6.Pass=ScaniaS6.Pass.ARCHIVE):List<String> {
         if(pass==ScaniaS6.Pass.SEVEN){
             require(target==null && system==null && MiniScaniaRead.supported(this))
-            return journalTags("SCANIA_PGR7",null)+listOf("SCANIA_"+year+"_CAN250","SCANIA_ROUTES_7")
+            return journalTags("SCANIA_PGR7",null)+listOf("SCANIA_"+yearEvent+"_CAN250","SCANIA_ROUTES_7")
         }
         require(ScaniaS6.supports(make,model,year))
         require(target==null || ScaniaS6.acceptsAddress(target))
         return journalTags("SCANIA_OEM",target?.let{"S6_"+it})+
-            listOf("SCANIA_"+year+"_CAN250","SCANIA_ROUTES_"+ScaniaS6.targets(target,pass).size)
+            listOf("SCANIA_"+yearEvent+"_CAN250","SCANIA_ROUTES_"+ScaniaS6.targets(target,pass).size)
     }
 
     private fun journalTags(mode:String,ecu:String?):List<String> {
@@ -53,7 +59,7 @@ internal data class MiniSelectedRead private constructor(
                 }
             }
             field("MAKE",make);field("MODEL",model)
-            add("SEL_YEAR_$year")
+            add(if(span==null)"SEL_YEAR_$year" else "SEL_$yearEvent")
             add("SEL_SYSTEM_$journalSystem")
             add("SEL_MODE_$mode")
             if(ecu!=null)add("SEL_ECU_$ecu")

@@ -67,7 +67,7 @@ internal fun miniSavedReading(log:String):MiniLocalReview{
     val vehicle=context?.takeIf{c->
         (if(scania)c.make=="Scania" else c.make=="Mercedes-Benz" && c.model=="Actros MP3") &&
             (c.ecu==null || blocks.singleOrNull()?.id==c.ecu)
-    }?.let{it.make+" · "+it.model+" · "+it.year} ?: if(scania)"Scania" else "Mercedes-Benz · Actros MP3"
+    }?.let{it.make+" · "+it.model+" · "+it.yearLabel} ?: if(scania)"Scania" else "Mercedes-Benz · Actros MP3"
     return MiniLocalReview(report,MiniSavedReading(vehicle,blocks,partial))
 }
 
