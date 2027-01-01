@@ -28,6 +28,10 @@ internal enum class MiniReadBranch(val title:String,val detail:String) {
 
     fun resolve(vehicle:MiniSelectedRead,target:AddressedFaultProfile?,confirmed:List<CdpJ1939Route>,
                 preferred:CdpJ1939Route?,checkOnly:Boolean):MiniAutoRead{
+        // Screen history is not proof for the one-shot service dialog. The
+        // generic planner below accepts independently verified transports.
+        if(target==null && !checkOnly && MiniServiceEvidence.find(vehicle)!=null)
+            return MiniAutoRead.Blocked("NO_VERIFIED_ROUTE")
         // If both independent routes exist, an explicit network selection
         // wins over the automatic resolver\'s default addressed priority.
         if(this==NETWORK && target==null && !checkOnly && vehicle.system==null && confirmed.isNotEmpty()){
@@ -199,6 +203,7 @@ internal fun MiniReadCatalog(branch:MiniReadBranch,close:()->Unit,onGeneric:(()-
         }
     }else if(guided)MiniFullscreenDialog("Выберите марку",close,showConnection=false){
         Column(Modifier.weight(1f).fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+            MiniDiagnosticGapsButton()
             OutlinedTextField(query,{query=it.take(60)},singleLine=true,modifier=Modifier.fillMaxWidth(),label={Text("Поиск марки")})
             val rows=remember(query,branch){MiniTruckPicker.candidates.filter{miniMakeTerms(it.maker).contains(query.trim(),ignoreCase=true)}
                 .sortedByDescending{miniCatalogMakeAvailable(branch,it)}}
@@ -218,6 +223,7 @@ internal fun MiniReadCatalog(branch:MiniReadBranch,close:()->Unit,onGeneric:(()-
                 OutlinedButton(onClick=open,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text(MiniGenericJ1939.title)}
             }
             if(branch!=MiniReadBranch.OEM)OutlinedButton(onClick={showSpecialEquipment=true},modifier=Modifier.fillMaxWidth()){Text("Справка: спецтехника")}
+            MiniDiagnosticGapsButton()
             OutlinedTextField(query,{query=it.take(60)},singleLine=true,modifier=Modifier.fillMaxWidth(),label={Text("Поиск марки")})
             val rows=MiniTruckPicker.candidates.filter{miniMakeTerms(it.maker).contains(query.trim(),ignoreCase=true)}
             val eligible=remember(rows,branch){rows.associate{it.maker to miniCatalogMakeAvailable(branch,it)}}
@@ -337,6 +343,8 @@ internal object MiniNetworkCoverageIndex {
     fun status(make:String,model:String,year:Int):MiniNetworkCoverage{
         val vehicle=MiniSelectedRead.truck(VehicleKind.TRUCK,TruckCandidate(make,listOf(model)),model,year,null)
             ?: return MiniNetworkCoverage.UNBOUND
+        // A manual service check never establishes a vehicle-side route.
+        if(MiniServiceEvidence.find(vehicle)!=null)return MiniNetworkCoverage.UNBOUND
         if(vehicle.make=="Scania")return if(MiniSelectedSae.scania(vehicle))MiniNetworkCoverage.CONFIRM else MiniNetworkCoverage.UNBOUND
         if(MiniSelectedSae.requiresDocumentConfirmation(vehicle))return MiniNetworkCoverage.CONFIRM
         if(MiniReadModels.routes(vehicle).isNotEmpty())return MiniNetworkCoverage.BOUND
@@ -374,15 +382,17 @@ private fun miniFieldChoice(make:String,model:String,year:Int?=null)=
 internal fun miniCatalogMakeAvailable(branch:MiniReadBranch,make:TruckCandidate)=when(branch){
     MiniReadBranch.AUTO -> true
     MiniReadBranch.OEM -> MiniOemCoverageIndex.hasMake(make.maker) || make.families.any{miniFieldChoice(make.maker,it)}
-    MiniReadBranch.NETWORK -> MiniNetworkCoverageIndex.hasMake(make.maker)
+    MiniReadBranch.NETWORK -> MiniNetworkCoverageIndex.hasMake(make.maker) ||
+        make.families.any { MiniServiceEvidence.row(make.maker,it)!=null }
 }
 internal fun miniCatalogModelAvailable(branch:MiniReadBranch,make:String,model:String)=when(branch){
     MiniReadBranch.AUTO -> true
     MiniReadBranch.OEM -> MiniOemCoverageIndex.hasModel(make,model) || miniFieldChoice(make,model)
-    MiniReadBranch.NETWORK -> MiniNetworkCoverageIndex.hasModel(make,model)
+    MiniReadBranch.NETWORK -> MiniNetworkCoverageIndex.hasModel(make,model) || MiniServiceEvidence.row(make,model)!=null
 }
 internal fun miniCatalogYearAvailable(branch:MiniReadBranch,make:String,model:String,year:Int)=when(branch){
     MiniReadBranch.AUTO -> year in TruckReadChoice.years
     MiniReadBranch.OEM -> MiniOemCoverageIndex.status(make,model,year).usable || miniFieldChoice(make,model,year)
-    MiniReadBranch.NETWORK -> MiniNetworkCoverageIndex.status(make,model,year)!=MiniNetworkCoverage.UNBOUND
+    MiniReadBranch.NETWORK -> MiniNetworkCoverageIndex.status(make,model,year)!=MiniNetworkCoverage.UNBOUND ||
+        MiniServiceEvidence.row(make,model)?.years?.contains(year)==true
 }

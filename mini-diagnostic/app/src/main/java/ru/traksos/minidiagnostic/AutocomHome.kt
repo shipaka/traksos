@@ -1244,7 +1244,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }finally{journalExporting=false}
         }
     }
-    fun runProbe(mode: String, extra:ExtraSnapshot?=null, onlySelected:Boolean=false, mp:Mp3Operation?=null, pilotRoutes: Set<CdpJ1939Route> = setOf(CdpJ1939Route.CAN_6_14_250), includeStored: Boolean = false, includeParameters: Boolean = false, seriesRead: CdpJ1939ParameterRead? = null, selection: MiniSelectedRead? = null, selectionEvents: List<String> = emptyList(), batch: MiniAddressedBatch? = null, scaniaTarget:String?=null, genericRead:Boolean=false, btBench:CdpBtBenchProfile?=null) {
+    fun runProbe(mode: String, extra:ExtraSnapshot?=null, onlySelected:Boolean=false, mp:Mp3Operation?=null, pilotRoutes: Set<CdpJ1939Route> = setOf(CdpJ1939Route.CAN_6_14_250), includeStored: Boolean = false, includeParameters: Boolean = false, seriesRead: CdpJ1939ParameterRead? = null, selection: MiniSelectedRead? = null, selectionEvents: List<String> = emptyList(), batch: MiniAddressedBatch? = null, scaniaTarget:String?=null, genericRead:Boolean=false, btBench:CdpBtBenchProfile?=null,
+                 serviceProof:MiniServiceEvidence.Proof?=null) {
         if (busy || journalExporting || journalClearConfirm || manualPicker || adapterPicker || usbProbeOpen){
             if(scan.running && selection!=null && !journalExporting)logUnsent(selection,"WORKSPACE_BUSY",
                 "Чтение не началось. Завершите предыдущую операцию.",(mp as? Mp3Operation.Faults)?.profile,
@@ -1255,10 +1256,19 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         require(btBench==null || (selection==null && !genericRead && !scan.running &&
             CdpFieldRead.valid(btBench,selectionEvents)))
         require(genericRead==(MiniGenericJ1939.journalEvent in selectionEvents))
+        if(mode=="j1939pilot" && selection!=null && MiniServiceEvidence.find(selection)!=null){
+            // A previously selected generic cable cannot authorize a documented vehicle.
+            if(!foreground || genericRead || MiniSelectedSae.event !in selectionEvents ||
+                extra!=null || seriesRead!=null || includeParameters ||
+                serviceProof==null || serviceProof.vehicle!=selection || serviceProof.line!=pilotRoutes.singleOrNull()){
+                logUnsent(selection,"SERVICE_PROOF_REQUIRED","Подтвердите исполнение и сервисную сеть для этого сеанса.")
+                return
+            }
+        }
         if(MiniSelectedSae.event in selectionEvents){
             val offer=requireNotNull(selection?.let{MiniConnectionCatalog.plan(it).sae})
-            require(mode=="j1939pilot" && !genericRead && offer.allows(pilotRoutes,true,seriesRead!=null || extra!=null))
-            require(selectionEvents.filter{it.startsWith("SELECTED_SAE_")}==offer.events(pilotRoutes.toList(),true,seriesRead!=null || extra!=null))
+            require(mode=="j1939pilot" && !genericRead && offer.allows(pilotRoutes,true,seriesRead!=null || extra!=null,serviceProof))
+            require(selectionEvents.filter{it.startsWith("SELECTED_SAE_")}==offer.events(pilotRoutes.toList(),true,seriesRead!=null || extra!=null,serviceProof))
         }
         require(MiniGenericJ1939.permitsExtra(extra,selection,MiniGenericJ1939.scaniaExtraEvent in selectionEvents) && (!genericRead || extra!=ExtraSnapshot.SCANIA))
         require(!genericRead || (mode=="j1939pilot" && genericOpen && batch==null && mp==null &&
@@ -1475,6 +1485,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         j1939PilotConfirm=true
     }
     fun openSelectedNetwork(selection:MiniSelectedRead,choice:TruckReadChoice,profile:ExtraSnapshot?=null) {
+        val manual=MiniServiceEvidence.find(selection)
+        if(manual!=null && profile!=null){
+            logUnsent(selection,"SERVICE_DTC_ONLY","По этой схеме доступна только проверка ошибок DM1 и DM2.")
+            return
+        }
         scaniaExtraOptIn=profile==ExtraSnapshot.SCANIA && selection.make=="Scania"
         if(!MiniGenericJ1939.permitsExtra(profile,selection,scaniaExtraOptIn))return
         if(!advanced && tab==MiniMobileTab.DIAGNOSTICS && step==MiniMobileStep.VEHICLE && guidedPage==MiniGuidedPage.REVIEW)
@@ -1483,7 +1498,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         selectedRead=selection
         readChoice=choice
         confirmedRoutes=MiniConnectionCatalog.plan(selection).sae?.automaticRoutes().orEmpty()
-        includeStoredPilot=true
+        includeStoredPilot=manual==null
         seriesChoice=null
         includeParameterPilot=profile!=null
         extraMode=profile
@@ -1759,6 +1774,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         val plan=if(repeatRow!=null){
             if(vehicle!=truck || vehicle.system!=null || (readBranch!=MiniReadBranch.NETWORK && vehicle.addressedProfiles().isNotEmpty()) ||
                 target!=null || checkOnly || hd!=null || ninePin!=null || scan.running || repeatRow.id!=scan.focus)return
+            if(MiniServiceEvidence.find(vehicle)!=null){
+                if(foreground && readBranch!=MiniReadBranch.OEM && repeatRow.repeatLine(scan.routes)!=null)
+                    openSelectedNetwork(vehicle,TruckReadChoice.automatic)
+                return
+            }
             MiniAutoRead.Network(setOf(repeatRow.repeatLine(scan.routes) ?: return))
         }else if(ninePin!=null){
             if(target!=null || checkOnly || hd!=null || vehicle!=truck)return
@@ -1936,8 +1956,14 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         val sharedPin=genericConfirm && MiniGenericJ1939.sharedPin(confirmedRoutes)
         var switchingVerified by remember(confirmedRoutes,genericConfirm){mutableStateOf(false)}
         val cableReady=!sharedPin || switchingVerified
-        val automaticLine=selectedOffer?.routes?.singleOrNull()
-        var selectedVerified by remember(selectedRead,genericConfirm){mutableStateOf(false)}
+        val service=selectedOffer?.service
+        val automaticLine=selectedOffer?.automaticRoutes()?.singleOrNull()
+        var protocol by remember(service,selectedAddress,foreground){mutableStateOf(MiniServiceEvidence.Protocol.UNKNOWN)}
+        var scaniaGenerationChecked by remember(service,selectedAddress,foreground,confirmedRoutes,protocol){mutableStateOf(false)}
+        var hardwareVerified by remember(service,selectedAddress,foreground,confirmedRoutes,protocol){mutableStateOf(false)}
+        var selectedVerified by remember(selectedRead,genericConfirm,selectedAddress,foreground,confirmedRoutes,protocol){mutableStateOf(false)}
+        val proof=if(!foreground)null else MiniServiceEvidence.Proof.checked(
+            service,confirmedRoutes,protocol,hardwareVerified,selectedVerified,scaniaGenerationChecked)
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement=Arrangement.spacedBy(8.dp)){
                 Text(if(genericConfirm)MiniGenericJ1939.journalLabel else selectedRead?.label ?: readChoice.label,fontWeight=FontWeight.Bold)
@@ -1950,23 +1976,48 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 if(readChoice!==TruckReadChoice.automatic) {
                     cdpNetworkNote(maker?.maker,family,readYear)?.let { Text(it) }
                 }
-                if(automaticLine==null)Text("Порядок опроса задаётся порядком отметок. В SAE для конкретной машины разрешена одна подтверждённая скорость на пару. В общем чтении после полного ответа DM1 вторая скорость на той же паре будет пропущена. При неполном, но корректно оформленном ответе DM1 и подтверждённом закрытии Mini продолжит только на другой выбранной паре. При сбое связи или неподтверждённом закрытии поиск остановится.")
+                if(automaticLine==null && service==null)Text("Порядок опроса задаётся порядком отметок. В SAE для конкретной машины разрешена одна подтверждённая скорость на пару. В общем чтении после полного ответа DM1 вторая скорость на той же паре будет пропущена. При неполном, но корректно оформленном ответе DM1 и подтверждённом закрытии Mini продолжит только на другой выбранной паре. При сбое связи или неподтверждённом закрытии поиск остановится.")
                 if(!genericConfirm){
                     if(selectedOffer==null)Text("Для выбранной комплектации нет обоснованного маршрута SAE. Используйте отдельное общее чтение без марки только при наличии проверенной схемы.")
                     else {
                         Text(selectedOffer.note)
-                        WorkshopCheck("Подтверждаю схему именно этой машины, назначение сети, скорость и кабель",selectedVerified){selectedVerified=it}
+                        if(service!=null){
+                            Text("Какой протокол указан для диагностики по схеме этой машины?",fontWeight=FontWeight.Bold)
+                            for(option in MiniServiceEvidence.Protocol.entries){
+                                val title=when(option){
+                                    MiniServiceEvidence.Protocol.UNKNOWN -> "Нет подтверждения"
+                                    MiniServiceEvidence.Protocol.J1939_73 -> "Диагностический SAE J1939-73"
+                                    MiniServiceEvidence.Protocol.OTHER -> "ISO 27145, другая сеть или FMS"
+                                }
+                                WorkshopCheck(title,protocol==option){value->
+                                    protocol=if(value)option else MiniServiceEvidence.Protocol.UNKNOWN
+                                    confirmedRoutes=emptyList()
+                                }
+                            }
+                            if(protocol!=MiniServiceEvidence.Protocol.J1939_73)
+                                Text("Запуск недоступен. Проверьте протокол в документации шасси. Смена скорости не меняет протокол.")
+                            else Text("Далее выберите одну скорость по схеме. Контакты показаны со стороны CDP+.")
+                        }else WorkshopCheck("Подтверждаю схему именно этой машины, назначение сети, скорость и кабель",selectedVerified){selectedVerified=it}
                     }
                 }
                 if(automaticLine!=null && confirmedRoutes==listOf(automaticLine))
                     Text("Маршрут выбран по комплектации · "+automaticLine.label)
-                else for(route in (if(genericConfirm)CdpJ1939Route.entries else selectedOffer?.routes.orEmpty())) {
+                else if(service==null || protocol==MiniServiceEvidence.Protocol.J1939_73)
+                    for(route in (if(genericConfirm)CdpJ1939Route.entries else selectedOffer?.routes.orEmpty())) {
                     val label=(if(route in confirmedRoutes) "№"+(confirmedRoutes.indexOf(route)+1)+" · " else "") + route.label + if (route.routeCode == "BC") " · новый, только подтверждённый кабель" else ""
                     WorkshopCheck(label,route in confirmedRoutes){checked->
                         confirmedRoutes=if(genericConfirm) { if(checked)confirmedRoutes+route else confirmedRoutes-route }
                             else selectedOffer?.toggle(confirmedRoutes,route,checked).orEmpty()
                         selectedVerified=false
                     }
+                }
+                if(service!=null && confirmedRoutes.size==1 && protocol==MiniServiceEvidence.Protocol.J1939_73){
+                    if(service.make=="Scania")
+                        WorkshopCheck("Поколение электросистемы проверено по шасси. Защищённое исполнение 9742B исключено",scaniaGenerationChecked){
+                            scaniaGenerationChecked=it
+                        }
+                    WorkshopCheck("Модификация и маркировка двигателя совпали с выбранным исполнением",hardwareVerified){hardwareVerified=it}
+                    WorkshopCheck("По схеме проверены сервисная сеть, скорость, кабель, полярность и питание",selectedVerified){selectedVerified=it}
                 }
                 HorizontalDivider()
                 if(sharedPin){
@@ -1976,10 +2027,10 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 Text("2 · Что прочитать",style=MaterialTheme.typography.titleMedium,color=MaterialTheme.colorScheme.primary)
                 Text("Активные ошибки DM1 входят в каждый сеанс. Отсутствие ответа или сообщение только о состоянии ламп не означает ноль ошибок.")
                 WorkshopCheck("Ранее активные ошибки DM2",includeStoredPilot){includeStoredPilot=it}
-                WorkshopCheck("Параметры J1939",includeParameterPilot){
+                if(service==null)WorkshopCheck("Параметры J1939",includeParameterPilot){
                     includeParameterPilot=it;seriesChoice=null;extraMode=null;groupOnly=false
                 }
-                if(includeParameterPilot){
+                if(service==null && includeParameterPilot){
                     Text("Для выбранной группы нужен один подтверждённый маршрут. Совместимость с конкретной машиной требует проверки.")
                     OutlinedButton(onClick={chooseGroup=true},modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){
                         Text(extraMode?.title ?: "Выбрать группу параметров")
@@ -2034,7 +2085,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                         }
                     }
                 }
-                Text("Приложение само последовательно переключит выбранные маршруты, прочитает DM1, завершит каждый сеанс и сохранит журнал. Это активные запросы, не пассивное прослушивание. При точном отказе *! и подтверждённом закрытии сеанса будет проверен следующий выбранный маршрут. При непонятном ответе, тайм-ауте или неподтверждённом закрытии поиск остановится. Нет записи и очистки ошибок. Если маршруты неизвестны, отмените.")
+                if(service!=null)Text("Только одна выбранная сеть и один проход. Полученные данные останутся в журнале. Отсутствие ответа требует проверки подключения.")
+                else Text("Приложение само последовательно переключит выбранные маршруты, прочитает DM1, завершит каждый сеанс и сохранит журнал. Это активные запросы, не пассивное прослушивание. При точном отказе *! и подтверждённом закрытии сеанса будет проверен следующий выбранный маршрут. При непонятном ответе, тайм-ауте или неподтверждённом закрытии поиск остановится. Нет записи и очистки ошибок. Если маршруты неизвестны, отмените.")
                 HorizontalDivider()
                 Text("3 · Проверка перед запуском",style=MaterialTheme.typography.titleMedium,color=MaterialTheme.colorScheme.primary)
                 Text(when{
@@ -2049,7 +2101,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 val genericAction=miniGenericStartAction(genericRoutesAllowed,genericAdapterReady(),genericDraftContext())
                 Button(modifier=Modifier.fillMaxWidth().heightIn(min=54.dp),enabled=if(genericConfirm)genericAction!=MiniGenericStartAction.BLOCKED else
                     MiniGenericJ1939.permitsExtra(extraMode,selectedRead,scaniaExtraOptIn) &&
-                    selectedOffer?.allows(confirmedRoutes,selectedVerified,seriesChoice!=null || extraMode!=null)==true,onClick = {
+                    selectedOffer?.allows(confirmedRoutes,selectedVerified,seriesChoice!=null || extraMode!=null,proof)==true,onClick = {
             if(genericConfirm){
                 val action=miniGenericStartAction(
                     cableReady && MiniGenericJ1939.permitsExtra(extraMode,selectedRead,false) &&
@@ -2067,8 +2119,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             if(!MiniGenericJ1939.permitsExtra(extraMode,selectedRead,scaniaExtraOptIn && !genericConfirm))return@Button
             val single=seriesChoice!=null || extraMode!=null
             val selectedEvents=if(genericConfirm)emptyList() else {
-                if(selectedOffer?.allows(confirmedRoutes,selectedVerified,single)!=true)return@Button
-                selectedOffer.events(confirmedRoutes,selectedVerified,single)
+                if(selectedOffer?.allows(confirmedRoutes,selectedVerified,single,proof)!=true)return@Button
+                selectedOffer.events(confirmedRoutes,selectedVerified,single,proof)
             }
             val routes=confirmedRoutes.toSet()
             val generic=genericConfirm
@@ -2092,7 +2144,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 val selection=selectedRead
                 runProbe("j1939pilot",pilotRoutes=routes,includeStored=includeStoredPilot,includeParameters=includeParameterPilot,
                     seriesRead=seriesChoice,extra=extraMode,onlySelected=groupOnly && extraMode?.shortProfile==false,selection=selection,
-                    selectionEvents=if(generic)MiniGenericJ1939.events(routes) else selection?.journalEvents().orEmpty()+selectedEvents+listOfNotNull(MiniGenericJ1939.scaniaExtraEvent.takeIf{extraMode==ExtraSnapshot.SCANIA && scaniaExtraOptIn}),genericRead=generic)
+                    selectionEvents=if(generic)MiniGenericJ1939.events(routes) else selection?.journalEvents().orEmpty()+selectedEvents+listOfNotNull(MiniGenericJ1939.scaniaExtraEvent.takeIf{extraMode==ExtraSnapshot.SCANIA && scaniaExtraOptIn}),genericRead=generic,serviceProof=proof)
             }
             groupOnly=false;extraMode=null
         }) { Text(if(genericConfirm && genericAction==MiniGenericStartAction.CONNECT)"Подключить адаптер" else "Начать поиск") }
@@ -3198,6 +3250,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 val access=when {
                     readBranch==MiniReadBranch.OEM && MiniConnectionCatalog.fieldOnly(truck) -> "Доступна проверка отдельных блоков по выбранной машине."
                     readBranch==MiniReadBranch.OEM && !s6 && direct==0 -> "Фирменный профиль пока не привязан. Доступные данные сохраняются в каталоге; сетевой опрос автоматически не запускается."
+                    connectionPlan?.sae?.service!=null && readBranch!=MiniReadBranch.OEM -> "Для чтения выберите протокол и выход кабеля по схеме конкретного шасси."
                     readBranch==MiniReadBranch.NETWORK && MiniSelectedSae.scania(truck) -> "SAE J1939 · эксперимент. Подтвердите схему и кабель; ответы ЭБУ пока не проверены."
                     readBranch==MiniReadBranch.NETWORK && direct>0 && scan.routes.isEmpty() -> "Отдельный маршрут J1939 для этой комплектации не подтверждён."
                     card!=null && equipped -> "Автоматический опрос · сетей: "+card.lineCount

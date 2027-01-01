@@ -114,7 +114,12 @@ internal fun MiniSeriesSelectionDialog(maker:TruckCandidate,branch:MiniReadBranc
                             val note=if(!row.available)"Подключение не определено" else when(branch){
                                 MiniReadBranch.AUTO->"Выбор машины; связь требует отдельной проверки"
                                 MiniReadBranch.OEM->MiniOemCoverageIndex.status(maker.maker,row.model,selectedYear).label
-                                MiniReadBranch.NETWORK->if(maker.maker=="Scania")"Эксперимент · подтвердить схему и кабель" else MiniNetworkCoverageIndex.status(maker.maker,row.model,selectedYear).label
+                                MiniReadBranch.NETWORK->when {
+                                    MiniServiceEvidence.row(maker.maker,row.model)?.years?.contains(selectedYear)==true ->
+                                        "Ручная проверка по схеме шасси · подключение не определено"
+                                    maker.maker=="Scania" -> "Эксперимент · подтвердить схему и кабель"
+                                    else -> MiniNetworkCoverageIndex.status(maker.maker,row.model,selectedYear).label
+                                }
                             }
                             if(channels)MiniChannelDetails(maker,row.model,selectedYear)
                             if(guided)MiniGuidedChoiceRow(row.model,row.available,row.model==initialModel){commit(row.model,selectedYear)}

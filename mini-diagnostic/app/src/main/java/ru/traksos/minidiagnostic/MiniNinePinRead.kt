@@ -81,7 +81,7 @@ internal sealed class MiniNinePinRead(val vehicle:MiniSelectedRead) {
         fun once(v:MiniSelectedRead,configured:Boolean,line:CdpJ1939Route):MiniNinePinRead?{
             if(MiniShacmanRead.offer(v)!=null && (v.model!="X6000" ||
                 line !in listOf(CdpJ1939Route.CAN_6_14_500,CdpJ1939Route.CAN_3_11_500)))return null
-            if(MiniEngineNetwork.find(v)!=null)return null // one-use documented offer only
+            if(MiniEngineNetwork.find(v)!=null || MiniServiceEvidence.find(v)!=null)return null // one-use documented offer only
             if(MiniPilotJ1939.pilot(v.make,v.model) || MiniSelectedSae.documentCandidateAlias(v))return null
             if(MiniAdditionalJ1939.requiresConfirmedDirect(v) && line.pins!="6/14")return null
             if(configured || v.system!=null || v.addressedProfiles().isNotEmpty() ||

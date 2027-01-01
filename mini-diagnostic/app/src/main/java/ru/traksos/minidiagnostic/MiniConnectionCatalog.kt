@@ -76,5 +76,7 @@ internal object MiniConnectionCatalog {
     fun fieldOnly(v:MiniSelectedRead)=plan(v).fieldOnly
     fun reason(v:MiniSelectedRead)=selected(v).firstNotNullOfOrNull{it.restriction}
     fun oem(v:MiniSelectedRead)=MiniOemCoverageIndex.status(v.make,v.model,v.year).canReadAll || fieldOnly(v)
-    fun network(v:MiniSelectedRead)=MiniNetworkCoverageIndex.status(v.make,v.model,v.year)!=MiniNetworkCoverage.UNBOUND
+    // Admission to the selection screen only. A document check has no automatic route.
+    fun network(v:MiniSelectedRead)=MiniNetworkCoverageIndex.status(v.make,v.model,v.year)!=MiniNetworkCoverage.UNBOUND ||
+        MiniServiceEvidence.find(v)!=null
 }
