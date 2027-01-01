@@ -720,6 +720,26 @@ class NativePilotCatalogEditors(unittest.TestCase):
             ET.SubElement(tree,"node",dict(port.attrib))
         return tree
 
+    def test_scroll_fixture_finds_header_and_distant_link_with_only_one_tap(self):
+        heading="Варианты: 14. Проверьте протокол и ЭБУ."
+        anchor="Учебная ссылка на A16 r1"
+        misses=[(self.result_tree(),b"local")]*15
+        frames=misses[:1]+[(self.result_tree(label=heading),b"header")]+misses+[(self.result_tree(label=anchor),b"card")]
+        with patch.object(pilot,"hierarchy",side_effect=frames), patch.object(pilot.time,"sleep"), \
+             patch.object(pilot,"adb") as adb, patch.object(pilot,"tap") as tap:
+            self.assertEqual(pilot.open_scroll_fixture(),anchor)
+            tap.assert_called_once_with(anchor)
+            self.assertEqual(adb.call_count,16)
+            self.assertTrue(all(call.args[:3]==("shell","input","swipe") for call in adb.call_args_list))
+
+    def test_local_note_or_wrong_count_never_opens_card(self):
+        wrong=self.result_tree(label="Варианты: 13. Проверьте протокол и ЭБУ.")
+        with patch.object(pilot,"hierarchy",return_value=(wrong,b"wrong")), patch.object(pilot.time,"sleep"), \
+             patch.object(pilot,"adb"), patch.object(pilot,"tap") as tap:
+            with self.assertRaisesRegex(RuntimeError,"Exact synthetic catalog result not fully visible"):
+                pilot.open_scroll_fixture()
+            tap.assert_not_called()
+
     def test_exact_catalog_result_reveals_only_own_scroll_viewport(self):
         target="524286:17 · J1939 · TESTPAIR"
         absent=self.result_tree()

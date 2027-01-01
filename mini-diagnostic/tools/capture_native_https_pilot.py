@@ -984,6 +984,18 @@ def catalog_reselected_inputs(attempts=8):
     raise RuntimeError("The reselected catalog did not preserve both exact visible inputs")
 
 
+def open_scroll_fixture():
+    # The result count is below the local lookup and vehicle controls. A
+    # successful GET can leave both the header and the last card off screen.
+    # Scroll the owned form only, without re-submitting the code or relying
+    # on the offline text above it. The caller checks the return unassisted.
+    reveal_catalog_result("Варианты: 14. Проверьте протокол и ЭБУ.")
+    anchor="Учебная ссылка на A16 r1"
+    reveal_catalog_result(anchor,attempts=36)
+    tap(anchor)
+    return anchor
+
+
 def catalog_master(evidence, door_title):
     open_catalog_tree()
     for label in ("Грузовики","Scania","R420","Трансмиссия","GMS · управление КПП","Контроллеры","Коды ошибок"):
@@ -1032,9 +1044,7 @@ def catalog_master(evidence, door_title):
     tap("Точный код")
     catalog_digits("traksos_mini_dtc_query","QA-SCROLL-R1")
     tap(CATALOG_SUBMIT)
-    wait_for("Варианты: 14. Проверьте протокол и ЭБУ.")
-    scroll_anchor="Учебная ссылка на A16 r1"
-    tap(scroll_anchor)
+    scroll_anchor=open_scroll_fixture()
     save(evidence,"catalog-dtc-scrolled-detail","Карточка ТехБазы","Версия r1","Иллюстрация из ТехБазы")
     back()
     # Do not scroll or repeat the request: the A16 link must already be in view.
@@ -1042,8 +1052,9 @@ def catalog_master(evidence, door_title):
     try:
         adb("shell","cmd","connectivity","airplane-mode","enable")
         wait_default_network("offline")
-        save(evidence,"catalog-dtc-offline",DTC_SCREEN,CATALOG_OFFLINE_COPY,
-             forbidden=("524286:17 · J1939 · TESTPAIR",scroll_anchor,"Иллюстрация из ТехБазы"))
+        stale=("524286:17 · J1939 · TESTPAIR",scroll_anchor,"Иллюстрация из ТехБазы")
+        save(evidence,"catalog-dtc-offline",DTC_SCREEN,CATALOG_OFFLINE_COPY,forbidden=stale,
+             reveal_contract=lambda:reveal_catalog_result(CATALOG_OFFLINE_COPY,forbidden=stale))
     finally:
         adb("shell","cmd","connectivity","airplane-mode","disable")
     wait_default_network("online")
