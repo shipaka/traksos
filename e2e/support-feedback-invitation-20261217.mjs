@@ -69,6 +69,44 @@ try{
       await tick();
       assert.equal(await page.locator(box).count(),0,'late response never crosses accounts');
       console.log('PASS invitation: TechBase → shop → help, same-session recovery & account isolation',width,height);
+      // An already-dwelled quiet destination must receive a late grant via the
+      // invitation event; the destination may not spend a second server visit.
+      await jump('garage',4);
+      await tick();
+      assert.equal(await count(),4);
+      await jump('help',4);
+      await tick();
+      assert.equal(await count(),4,'quiet destination joins the in-flight visit');
+      assert.equal(await page.locator(box).count(),0,'no invitation until grant');
+      await page.evaluate(()=>window.__visits[3].resolve({show:true}));
+      await page.locator(box).waitFor();
+      assert.equal(await page.locator(box).count(),1);
+      await page.getByRole('button',{name:'Не сейчас'}).click();
+      await jump('profile',4);
+      await tick();
+      assert.equal(await count(),4);
+      assert.equal(await page.locator(box).count(),0,'dismissed grant not repeated');
+      // Delayed grant while an order screen is active: do not show it there,
+      // and require quiet-page dwell before the invitation can be displayed.
+      await jump('garage',5);
+      await tick();
+      assert.equal(await count(),5);
+      await jump('order',5);
+      await page.evaluate(()=>window.__visits[4].resolve({show:true}));
+      await tick();
+      assert.equal(await page.locator(box).count(),0,'no prompt on active order section');
+      assert.equal(await count(),5);
+      await jump('help',5);
+      assert.equal(await page.locator(box).count(),0,'quiet page has not dwelled');
+      await tick();
+      assert.equal(await page.locator(box).count(),1,'grant survives active order and waits for quiet dwell');
+      assert.equal(await count(),5);
+      await page.getByRole('button',{name:'Не сейчас'}).click();
+      await jump('profile',5);
+      await tick();
+      assert.equal(await count(),5);
+      assert.equal(await page.locator(box).count(),0);
+      console.log('PASS invitation: delayed Garage grant on dwelled Help and deferred active-order grant',width,height);
     }finally{await page.close();}
   }
 }finally{await browser.close();}
