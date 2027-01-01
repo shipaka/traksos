@@ -3,6 +3,10 @@ package ru.traksos.minidiagnostic
 /** One request chain per address. Publish codes as soon as received, but a
  * successful empty list needs the matching end-of-session reply as well. */
 internal object MiniScaniaRead {
+    // The R16 pass marker distinguishes the longer ECU window from old captures.
+    fun timeoutMs(pass:ScaniaS6.Pass,command:String):Long =
+        if(pass!=ScaniaS6.Pass.ARCHIVE && pass!=ScaniaS6.Pass.SEVEN && command.startsWith("*608_"))12000L else 5000L
+
     // One 10-byte manufacturer record per code. Do not infer activity from undocumented bytes.
     fun records(raw:String):List<String>? {
         val codes=ScaniaS6.decode(raw) ?: return null
@@ -18,8 +22,24 @@ internal object MiniScaniaRead {
 
     fun read(only:String?, link:ScaniaS6.Link, event:(String)->Unit,
              update:(MiniScanBlock,String)->Unit):MiniBenchResult {
-        require(only==null || ScaniaS6.acceptsAddress(only))
-        val targets=if(only==null)ScaniaS6.addresses() else listOf(only)
+        // Compatibility with old exported captures only. Live callers specify a pass.
+        return run(only,ScaniaS6.Pass.ARCHIVE,link,event,update)
+    }
+    fun readScope(only:String?,seven:Boolean,link:ScaniaS6.Link,event:(String)->Unit,
+                  update:(MiniScanBlock,String)->Unit):MiniBenchResult =
+        run(only,if(seven)ScaniaS6.Pass.SEVEN else ScaniaS6.Pass.ARCHIVE,link,event,update)
+
+    fun live(only:String?,pass:ScaniaS6.Pass,link:ScaniaS6.Link,event:(String)->Unit,
+             update:(MiniScanBlock,String)->Unit):MiniBenchResult {
+        require(pass!=ScaniaS6.Pass.ARCHIVE)
+        return run(only,pass,link,event,update)
+    }
+    private fun run(only:String?,pass:ScaniaS6.Pass,link:ScaniaS6.Link,event:(String)->Unit,
+             update:(MiniScanBlock,String)->Unit):MiniBenchResult {
+        val targets=ScaniaS6.targets(only,pass)
+        val direct=pass==ScaniaS6.Pass.DIRECT
+        val seven=pass==ScaniaS6.Pass.SEVEN
+        if(!seven && pass!=ScaniaS6.Pass.ARCHIVE)event("S6_PASS_"+pass.name)
         val expected=targets.size
         var stage="PREPARE"
         var stoppedAt=""
@@ -48,21 +68,37 @@ internal object MiniScaniaRead {
                 noData.add(address)
                 event("S6_"+address+"_ADAPTER_NO_DATA_255")
             }
+            override fun identified(address:String,profile:ScaniaS6.Profile?){
+                // Publish before a repeated ID, setup check or list can block.
+                // Each starting() inserted a fresh row with an empty signature.
+                val pending=rows.getValue(address)
+                val note="Блок ответил на идентификацию. Список ошибок ещё не получен."
+                publish(address,pending.copy(title=profile?.title ?: pending.title,responded=true,
+                    ecuIdentity=profile?.let{it.tag+" · адрес "+address},readNote=note),
+                    (profile?.title ?: ScaniaS6.candidateTitle(address))+" · "+note)
+                event("S6_"+address+"_IDENTITY_RECEIVED")
+                if(profile!=null)event("S6_"+address+"_PROFILE_MATCH")
+            }
             override fun closed(address:String){
                 closed.add(address)
                 val pending=rows.getValue(address)
                 // Publish scoped OEM text only after the matching close reply.
                 // Raw codes remain visible if the close is interrupted.
+                // ACC1 has the same provisional ACC dictionary. Its marker
+                // alone does not establish a firmware-specific definition.
+                val familyTitle=if(address=="19" && pending.title==ScaniaS6.ACC1_TITLE)
+                    "Климат ACC" else pending.title
                 val row=pending.copy(complete=listReceived,
-                    oemReference=if(pending.responded && listReceived)
-                        MiniScaniaFaultReference.scope(address,pending.title,firstIdentity) else null)
+                    oemReference=if(!direct && pending.responded && listReceived)
+                        MiniScaniaFaultReference.scope(address,familyTitle,firstIdentity) else null)
                 publish(address,row,row.title+" · "+row.summary)
                 event(ScaniaS6.outcome(address,if(listReceived)row.codes else null,row.responded))
             }
         }
+        if(seven)event("S6_GROUP_PGR7")
         if(only!=null)event("S6_TARGET_"+only)
         val finished=try {
-            ScaniaS6.scan(only,{cmd->
+            ScaniaS6.scanPass(only,pass,{cmd->
                 stage=when {
                     cmd.startsWith("*66A_") -> "OPEN"
                     cmd.startsWith("*608_1A_") -> "IDENTITY"
@@ -71,31 +107,26 @@ internal object MiniScaniaRead {
                     cmd=="*203" && stage!="PREPARE" -> "STATUS"
                     else -> stage
                 }
+                if(cmd.startsWith("*66A_"))MiniProfileIndex.event("Scania",cmd)?.let{event(it)}
                 link.ask(cmd).also{raw->
-                    if(cmd=="*608_17_FF_FF")extended=records(raw)
-                    if(cmd=="*608_1A_80" && firstIdentity==null){
-                        firstIdentity=raw
-                        if(ScaniaS6.hasIdentity(raw)){
-                            // Cancellation stops accepting callbacks. Publish the
-                            // observed reply before the next potentially blocking
-                            // request, while this read still owns the live screen.
-                            val id=rows.keys.last()
-                            val note="Блок ответил на идентификацию. Список ошибок ещё не получен."
-                            publish(id,rows.getValue(id).copy(responded=true,readNote=note),
-                                ScaniaS6.candidateTitle(id)+" · "+note)
-                            event("S6_"+id+"_IDENTITY_RECEIVED")
-                        }
+                    if(cmd=="*608_17_FF_FF"){
+                        extended=records(raw)
+                        if(extended==null && raw!="*255")event("S6_LIST_NOT_DECODED")
                     }
+                    if(cmd=="*608_1A_80" && firstIdentity==null)firstIdentity=raw
                 }
             },progress){id,title,codes,identified->
                 val details=extended?.takeIf{rows->rows.map{it.substringBefore('\n')}==codes}
                 extended=null
                 listReceived=codes!=null
-                val row=MiniScanBlock("S6_"+id,title,details ?: codes.orEmpty(),false,responded=identified,readNote=if(id in noData && codes==null)CdpReadObservation.NO_DATA.label else null)
+                val observed=rows.getValue(id)
+                val row=MiniScanBlock("S6_"+id,title,details ?: codes.orEmpty(),false,responded=identified,
+                    ecuIdentity=observed.ecuIdentity.takeIf{identified && title==observed.title},
+                    readNote=if(id in noData && codes==null)CdpReadObservation.NO_DATA.label else null)
                 val refused=title.endsWith("отказ открытия")
-                publish(id,row,if(refused)title else title+" · завершение связи")
+                publish(id,if(direct)row else MiniFaultOrigins.scania(row,id),if(refused)title else title+" · завершение связи")
                 if(refused)event("S6_"+id+"_OPEN_REFUSED")
-                if(identified && title.startsWith("ЭБУ "))event("S6_"+id+"_UNKNOWN_VARIANT")
+                if(!direct && identified && title.startsWith("ЭБУ "))event("S6_"+id+"_UNKNOWN_VARIANT")
                 codes.orEmpty().forEach{event("S6_"+id+"_DTC_"+it.substringAfterLast(' '))}
             }
             true
@@ -141,6 +172,13 @@ internal object MiniScaniaRead {
         })
         val note=buildList {
             add("Прочитано блоков · "+read+" из "+expected)
+            if(seven || pass==ScaniaS6.Pass.EIGHT){
+                val closedLists=blocks.filter{it.complete && it.responded}
+                add("С ошибками · "+closedLists.count{it.codes.isNotEmpty()}+
+                    ". Пустых списков · "+closedLists.count{it.codes.isEmpty()}+
+                    ". Без подтверждённого списка · "+(expected-closedLists.size)+".")
+            }
+            if(direct)add("Запрос без идентификации. Сверьте исполнение блока и код по машине.")
             if(!finished){
                 add("Опрос прерван. Завершение связи не подтверждено.")
                 if(stoppedAt.isNotEmpty())add(stoppedAt)

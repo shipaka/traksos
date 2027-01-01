@@ -122,7 +122,7 @@ class AutocomLocalJournalTest {
         }
         assertTrue(j.end(j.begin("link",1000){0L},"FAILED"))
         assertTrue(runCatching{j.begin("link",0){0L}}.isFailure)
-        assertEquals(1000,j.count())
+        assertEquals(AutocomLocalJournal.MAX_SESSIONS,j.count())
         assertTrue(j.clear())
         assertEquals(0,j.count())
     }

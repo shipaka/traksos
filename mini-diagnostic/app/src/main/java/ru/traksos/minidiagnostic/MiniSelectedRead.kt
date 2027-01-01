@@ -2,15 +2,18 @@ package ru.traksos.minidiagnostic
 
 /** Selection is journal metadata, never a transport route or an ECU address. */
 internal data class MiniSelectedRead private constructor(
-    val make:String, val model:String, val year:Int, val system:TruckSystem?
+    val make:String, val model:String, val year:Int, val system:TruckSystem?, private val fieldScan:Boolean=false
 ) {
     val label:String get() = listOfNotNull(make,model,year.toString(),system?.title).joinToString(" · ")
 
     val journalSystem:String get() = system?.name ?: "NETWORK"
 
+    fun withActrosScan()=if(AddressedVehicle.profiles(make,model,year).isEmpty())this else copy(fieldScan=true)
+
     /** Match the whole selected vehicle before looking at a system. */
     fun addressedProfiles():List<AddressedFaultProfile> =
-        AddressedVehicle.profiles(make,model,year).filter { system==null || it.catalogSystem==system }
+        (if(fieldScan)AddressedVehicle.fieldProfiles(make,model,year)
+        else AddressedVehicle.profiles(make,model,year)).filter {system==null || it.catalogSystem==system}
 
     fun forSystem(value:TruckSystem):MiniSelectedRead = copy(system=value)
 
@@ -26,11 +29,18 @@ internal data class MiniSelectedRead private constructor(
 
     /** Persist the chosen Scania vehicle and scope before opening Bluetooth.
      * This is operator metadata, not ECU identity or authorization to transmit. */
-    fun scaniaJournalEvents(target:String?):List<String> {
+    fun scaniaJournalEvents(target:String?,seven:Boolean):List<String> =
+        scaniaJournalEvents(target,if(seven)ScaniaS6.Pass.SEVEN else ScaniaS6.Pass.ARCHIVE)
+
+    fun scaniaJournalEvents(target:String?,pass:ScaniaS6.Pass=ScaniaS6.Pass.ARCHIVE):List<String> {
+        if(pass==ScaniaS6.Pass.SEVEN){
+            require(target==null && system==null && MiniScaniaRead.supported(this))
+            return journalTags("SCANIA_PGR7",null)+listOf("SCANIA_"+year+"_CAN250","SCANIA_ROUTES_7")
+        }
         require(ScaniaS6.supports(make,model,year))
         require(target==null || ScaniaS6.acceptsAddress(target))
         return journalTags("SCANIA_OEM",target?.let{"S6_"+it})+
-            listOf("SCANIA_"+year+"_CAN250","SCANIA_ROUTES_"+(if(target==null)ScaniaS6.routeCount() else 1))
+            listOf("SCANIA_"+year+"_CAN250","SCANIA_ROUTES_"+ScaniaS6.targets(target,pass).size)
     }
 
     private fun journalTags(mode:String,ecu:String?):List<String> {

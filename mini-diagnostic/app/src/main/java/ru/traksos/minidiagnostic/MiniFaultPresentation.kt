@@ -4,7 +4,7 @@ package ru.traksos.minidiagnostic
 // a vehicle operation, guesses a component or requires a commercial entitlement.
 internal data class MiniFaultHelp(
     val code:String,val title:String,val meaning:String,val plain:String,
-    val next:String,val source:String?=null,val status:String="Статус не установлен"
+    val next:String,val source:String?=null,val status:String="Статус не установлен",val legacyMid:Int?=null
 ){
     // Decoding provenance says nothing about a separate repair card or diagram.
     val decodingSourceLabel:String get()=source?.takeIf{it.isNotBlank()}?:"Источник расшифровки не указан."
@@ -67,14 +67,19 @@ internal object MiniFaultPresentation {
                 val dm=TruckJ1939.decode(if(protocol==TruckOfflineProtocol.DM1)65226 else 65227,sa,data)?:return emptyList()
                 dm.codes.map{j1939(it.spn,it.fmi,system,if(dm.kind==TruckDmKind.ACTIVE)"Активная в записи" else "Сохранённая в записи")}
             }
-            TruckOfflineProtocol.J1587 -> (TruckJ1587.decode(data) as? LegacyTruckCapture.Table)?.codes.orEmpty().map{
-                unknown(it.kind.name+" "+it.identifier+" / FMI "+(it.fmi?.toString()?:"не определён"),
+            TruckOfflineProtocol.J1587 -> (TruckJ1587.decode(data) as? LegacyTruckCapture.Table)?.let{table->table.codes.map{
+                val subject=MiniProtocolLabels.label(table.mid,it.kind,it.identifier)
+                val help=unknown(it.kind.name+" "+it.identifier+" / FMI "+(it.fmi?.toString()?:"не определён"),
                     if(it.active)"Активная в записи" else "Неактивная по записи",system,
-                    it.fmi?.let(TruckStandardReference::j1587Fmi)?:"Характер неисправности не расшифрован")
-            }
+                    it.fmi?.let(TruckStandardReference::j1587Fmi)?:"Характер неисправности не расшифрован").copy(legacyMid=table.mid)
+                if(subject==null) help else help.copy(title=subject,source=MiniProtocolLabels.source,
+                    plain="J1587 · MID "+table.mid+" · обозначение параметра или узла. Сверьте исполнение блока.")
+            }}.orEmpty()
             TruckOfflineProtocol.UDS -> (WwhTruckReport.decode(data)?.entries?.map{it.dtc}
                 ?: (UdsDtcDecoder.decode(data) as? UdsDtcResponse.Report)?.records.orEmpty()).map{
-                unknown(it.code,when(it.classification){DtcStatus.ACTIVE->"Активная в записи";DtcStatus.STORED->"Сохранённая в записи";DtcStatus.UNKNOWN->"Статус неизвестен"},system)
+                val flags=TruckStatusEvidence.uds(it).filterValues{v->v==UdsBitState.SET}.keys
+                val help=unknown(it.code,when(it.classification){DtcStatus.ACTIVE->"Активная в записи";DtcStatus.STORED->"Сохранённая в записи";DtcStatus.UNKNOWN->"Статус неизвестен"},system)
+                if(flags.isEmpty()) help else help.copy(plain="Признаки UDS · "+flags.joinToString(" · "){flag->flag.title}+"\n"+help.plain)
             }
             TruckOfflineProtocol.CAN_CAPTURE -> emptyList()
         }

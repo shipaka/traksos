@@ -15,7 +15,7 @@ object TruckCatalog {
         TruckCandidate("DAF", listOf("XF", "XG", "XG+", "CF", "LF", "XD", "XB", "XF 105")),
         TruckCandidate("IVECO", listOf("S-Way", "X-Way", "T-Way", "Stralis", "Trakker", "Eurocargo") + IvecoWorkshopR1.choices),
         TruckCandidate("КамАЗ", KamazModelReference.choices),
-        TruckCandidate("МАЗ", listOf("5440", "6430", "6312", "6501", "4370", "4371", "4380", "4570", "4571", "5316", "5336", "5337", "5340", "5432", "5516", "5550", "5551", "6301", "6303", "6310", "6317", "6422", "6425", "6431", "6516", "6517", "6560")),
+        TruckCandidate("МАЗ", listOf("5440", "6430", "6312", "6501", "4370", "4371", "4380", "4381С0", "4570", "4571", "5316", "5336", "5337", "5340", "5432", "5516", "5550", "5551", "6301", "6303", "6310", "6317", "6422", "6425", "6431", "6516", "6517", "6560")),
         TruckCandidate("Урал", listOf("Next", "4320", "5557", "6370", "9593", "43206", "44202")),
         TruckCandidate("SITRAK", listOf("C7H", "C9H")),
         TruckCandidate("HOWO", listOf("TX", "TH7", "T7H", "MAX", "TX7", "MATE", "NX")),

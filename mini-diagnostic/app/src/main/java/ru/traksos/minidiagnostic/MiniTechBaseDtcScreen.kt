@@ -95,6 +95,7 @@ internal fun MiniTechBaseDtcScreen(historySeed:MiniDtcHistorySeed?=null,onClose:
                     Text(historySeed.contextLine,style=MaterialTheme.typography.bodySmall)
                     Text("Ручное наблюдение. Контекст ЭБУ не подтверждён; ниже только варианты. Подробная карта по этому наблюдению не открывается.")
                 }else{
+                MiniIdentityPanel()
                 Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
                     FilterChip(query.bySpn,{change(query.selectFormat(bySpn=true))},{Text("SPN/FMI")})
                     FilterChip(!query.bySpn,{profile=null;change(query.selectFormat(bySpn=false))},{Text("Точный код")})
@@ -103,12 +104,12 @@ internal fun MiniTechBaseDtcScreen(historySeed:MiniDtcHistorySeed?=null,onClose:
                     var expanded by remember{mutableStateOf(false)}
                     Box {
                         OutlinedButton(onClick={expanded=true}){
-                            Text(profile?.let{"WABCO · "+it.title} ?: "J1939 · выбрать справочник")
+                            Text(profile?.title ?: "J1939 · выбрать справочник")
                         }
                         DropdownMenu(expanded=expanded,onDismissRequest={expanded=false}){
                             DropdownMenuItem(text={Text("Общий J1939 и ТехБаза")},onClick={expanded=false;profile=null})
                             MiniWabcoProfile.values().forEach { option ->
-                                DropdownMenuItem(text={Text("WABCO · "+option.title)},onClick={
+                                DropdownMenuItem(text={Text(option.title)},onClick={
                                     expanded=false
                                     profile=option
                                 })
@@ -126,15 +127,14 @@ internal fun MiniTechBaseDtcScreen(historySeed:MiniDtcHistorySeed?=null,onClose:
                     isError=!query.fmiInputValid(),
                     supportingText={if(!query.fmiInputValid())Text("FMI: от 0 до 31, до 2 цифр.")},
                     singleLine=true,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Number),modifier=Modifier.fillMaxWidth().testTag("traksos_mini_dtc_fmi"))
-                if(!query.bySpn)Text("Примеры ввода: COO 520, EMS 4106, HD 100, XD 949, Gen3 27, UltraShift PLUS 43 или Fuller Advantage 65.")
+                if(!query.bySpn)Text("Примеры ввода — MID 128 PID 100 FMI 1, MID 136 SID 1 FMI 5, GM 9714, MR 0204, COO 520, EMS 4106, 4HK1 P0087, 6HK1 P0087, 6HK1 FLASH 227, Cummins 143, Allison P0713, EC80 2-3, Шакман P0045, MF7 2179, B101 SE1379, HD 100, XD 949, UltraShift PLUS 43.")
                 }
                 val local=remember(query,profile){if(profile==null)MiniLocalCodes.lookup(query) else profile?.display(query)}
                 if(local!=null){
                     Text(profile?.title ?: "В телефоне · без фильтра по машине",style=MaterialTheme.typography.titleMedium)
                     Text(local)
-                }else if(!query.bySpn && query.codeInputValid()){
-                    Text("В телефоне нет совпадения. Проверьте обозначение блока и код.")
                 }
+                if(profile==null)MiniFleetMatches(query,showEmpty=local==null)
                 if(profile!=null)Text("Для поиска на сервере выберите «Общий J1939 и ТехБаза».")
                 else if(!online)Text("Нет сети. Подробные карточки ТехБазы доступны при подключении.")
                 else if(!active)Text("Для поиска по общей ТехБазе нужна действующая подписка мастера.")

@@ -12,6 +12,33 @@ final class ScaniaS6 {
     private static final String[] ADDR={"00","0B","17","2F","30","1E","27",
         "03","10","19","1D","21","28","2A","2C","2E","44","45","64","04","01",
         "DC","E6","E8","F0","F3","FB"};
+    // A separate operator-selected group. Exact destinations from the 250 kbit/s trace,
+    // never a prefix length, user-supplied list or a substitute for an individual address.
+    static final List<String> PGR_SEVEN = Collections.unmodifiableList(
+        Arrays.asList("00","0B","17","2F","30","1E","27"));
+    // Retain the original 27-address ordering for offline replay of existing journals.
+    // 21 belongs to the BCS bus menu. A truck must never send an opening for it.
+    enum Pass { TRUCK, SEVEN, EIGHT, DIRECT, ARCHIVE }
+    private static final List<String> EIGHT=Collections.unmodifiableList(Arrays.asList("00","0B","17","2F","30","1E","27","19"));
+    static List<String> trucks(){
+        List<String> result=new ArrayList<>(addresses());
+        result.remove("21");
+        return Collections.unmodifiableList(result);
+    }
+    static boolean directAllowed(String id){
+        return EIGHT.contains(id) || "03".equals(id) || "10".equals(id) || "DC".equals(id);
+    }
+    static List<String> targets(String only, Pass pass){
+        if(pass==null || (only!=null && !acceptsAddress(only)))
+            throw new IllegalArgumentException("UNKNOWN_ADDRESS");
+        if(pass==Pass.ARCHIVE)return only==null?addresses():Collections.singletonList(only);
+        if(pass==Pass.SEVEN && only==null)return PGR_SEVEN;
+        if(pass==Pass.EIGHT && only==null)return EIGHT;
+        if(pass==Pass.TRUCK && only==null)return trucks();
+        if(only!=null && ((pass==Pass.TRUCK && trucks().contains(only)) ||
+                        (pass==Pass.DIRECT && directAllowed(only))))return Collections.singletonList(only);
+        throw new IllegalArgumentException("INVALID_SCANIA_PASS");
+    }
     static int routeCount(){return ADDR.length;}
     // Exact overlap of the two names in the catalog. A short name does not
     // identify an engine, an emissions class or a later-generation vehicle.
@@ -30,6 +57,11 @@ final class ScaniaS6 {
         String base=model.endsWith(suffix)?model.substring(0,model.length()-suffix.length()):model;
         return EARLY_MODELS.contains(base);
     }
+    static String openingForAddress(String address){
+        int index=addresses().indexOf(address);
+        if(index<0)throw new IllegalArgumentException("UNKNOWN_ADDRESS");
+        return opening(index);
+    }
     private static String opening(int index){
         String address=ADDR[index];
         return "*66A_1_250_18DA"+address+"FA_18DAFA"+address+"_000_0";
@@ -38,7 +70,7 @@ final class ScaniaS6 {
     private static final String[] MARKER={"EMS S6","Knorr-Bremse","ICL ICL2","WABCO","APS","Hella","Scania CV AB"};
     private static final int[] OFFSET={121,34,66,18,153,24,52};
     static byte[] payload(String s,String prefix){
-        if(!s.startsWith(prefix)||s.length()>4096)return null;
+        if(s==null||!s.startsWith(prefix)||s.length()>4096)return null;
         String[] parts=s.substring(prefix.length()).split(" ",-1);
         byte[] bytes=new byte[parts.length];
         for(int i=0;i<parts.length;i++){
@@ -58,6 +90,7 @@ final class ScaniaS6 {
     static List<String> decode(String reply){
         byte[] b=payload(reply,"*87 ");
         if(b==null || b.length!=1+10*(b[0]&255))return null;
+        if(b[0]==0 && !"*87 0".equals(reply))return null;
         List<String> out=new ArrayList<>();
         for(int i=1;i<b.length;i+=10)out.add("Код "+((b[i]&255)*256+(b[i+1]&255)));
         return out;
@@ -71,6 +104,31 @@ final class ScaniaS6 {
         if(b==null || b.length<4)return false;
         for(byte v:b)if(v!=0 && v!=(byte)255 && v!=32)return true;
         return false;
+    }
+    // Display labels only. The command comes from this scan's allowlist and the
+    // reply from the current address. Never copy untrusted identity text to UI.
+    static final String ACC1_TITLE="Климат ACC · ACC1";
+    static final class Profile {
+        final String title;
+        final String tag;
+        private Profile(String title,String tag){this.title=title;this.tag=tag;}
+    }
+    static Profile recordedProfile(String address,String reply){
+        int i=addresses().indexOf(address);
+        if(i<0 || !hasIdentity(reply))return null;
+        MiniEcuIdentity.Result id=MiniEcuIdentity.check("SC",opening(i),"*608_1A_80",reply);
+        if(id.status!=MiniEcuIdentity.Status.SIGNATURE)return null;
+        if("ACC1".equals(id.tag)){
+            // V11: the final digit is immediately followed by a binary field.
+            // Do not mistake a longer identifier such as ACC10 for ACC1.
+            byte[] raw=payload(reply,"*90 128 ");
+            return ScaniaRecordedIdentity.acc(address,reply) && raw[101]==0x10 ?
+                    new Profile(ACC1_TITLE,id.tag) : null;
+        }
+        if(i>=TITLE.length || !match(i,reply))return null;
+        // Retain the additional part/model checks in the field fingerprints.
+        String title=ScaniaRecordedIdentity.label(address,reply,TITLE[i]);
+        return TITLE[i].equals(title) ? null : new Profile(title,id.tag);
     }
     private static void expect(String actual,String expected){
         if(!expected.equals(actual))throw new IllegalStateException("UNEXPECTED_REPLY");
@@ -128,16 +186,18 @@ final class ScaniaS6 {
     interface Progress {
         void starting(String address);
         void closed(String address);
+        default void identified(String address,Profile profile) {}
         // Forward only exact no-data marker, never an identity payload.
         default void noData(String address) {}
     }
     static void scan(String only,Link link,Sink sink){scan(only,link,null,sink);}
     static void scan(String only,Link link,Progress progress,Sink sink){
-        if(only!=null && !acceptsAddress(only))throw new IllegalArgumentException("UNKNOWN_ADDRESS");
+        scanPass(only,Pass.ARCHIVE,link,progress,sink);
+    }
+    static void scanPass(String only,Pass pass,Link link,Progress progress,Sink sink){
         AdapterIdentity adapter=new AdapterIdentity();
-        for(int i=0;i<ADDR.length;i++){
-            String addr=ADDR[i];
-            if(only!=null && !addr.equals(only))continue;
+        for(String addr:targets(only,pass)){
+            int i=addresses().indexOf(addr);
             if(progress!=null)progress.starting(addr);
             String ready=CdpPreparation.run(link::ask,adapter);
             if(!"READY".equals(ready))throw new IllegalStateException("BUSY".equals(ready)?"NOT_IDLE":"UNEXPECTED_REPLY");
@@ -149,10 +209,28 @@ final class ScaniaS6 {
                 continue;
             }
             expect(opened,"*256");
+            if(pass==Pass.DIRECT){
+                // Explicit single-address read. Never reached as an automatic fallback.
+                // No ECU identity is inferred, including when a valid list is returned.
+                List<String> raw=null;
+                boolean active=link.ask("*203").matches("\\*1 [0-9]{4}");
+                if(active){
+                    String reply=link.ask("*608_17_FF_FF");
+                    if("*255".equals(reply) && progress!=null)progress.noData(addr);
+                    raw=decode(reply);
+                }
+                sink.result(addr,"ЭБУ "+addr+" · без идентификации",raw,raw!=null);
+                expect(link.ask("*607"),"*1");
+                if(!active)throw new IllegalStateException("UNEXPECTED_REPLY");
+                if(progress!=null)progress.closed(addr);
+                continue;
+            }
             String first=link.ask("*608_1A_80");
             if("*255".equals(first) && progress!=null)progress.noData(addr);
             boolean identified=hasIdentity(first);
             boolean known=identified && match(i,first);
+            Profile profile=identified ? recordedProfile(addr,first) : null;
+            if(identified && progress!=null)progress.identified(addr,profile);
             boolean valid=identified;
             // Last identified session before DTC read; earlier probes not replayed.
             int repeat=i<TITLE.length ? new int[]{3,3,1,1,1,4,1}[i] : 1;
@@ -177,7 +255,8 @@ final class ScaniaS6 {
                 codes=decode(response);
             }
             String label=known ? TITLE[i] : "ЭБУ "+addr+(identified?" · другая версия":" · нет идентификации");
-            if(known && valid) label=ScaniaRecordedIdentity.label(addr,first,label);
+            if(profile!=null && valid) label=profile.title;
+            else if(known && valid) label=ScaniaRecordedIdentity.label(addr,first,label);
             else if(valid && ScaniaRecordedIdentity.acc(addr,first)) label="Климат ACC";
             sink.result(addr,label,codes,identified);
             expect(link.ask("*607"),"*1");

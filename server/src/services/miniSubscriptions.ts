@@ -14,6 +14,7 @@ import {miniSharedIllustrationKey} from '../domain/miniSharedTechBaseIllustratio
 import {resolveMiniSharedFault} from '../domain/miniSharedTechBase.ts';
 import {listMiniSharedOrientations} from '../domain/miniSharedTechBaseOrientations.ts';
 import {miniDiagnosticEvidence,validOfflineEvidence,buildMiniHistoryWindow,MINI_HISTORY_WINDOW,type MiniHistoryRow} from '../domain/miniDiagnosticEvidence.ts';
+import { registerMiniJourney } from './miniJourney.ts';
 import { registerTrailers,listTrailers,accessibleTrailer } from './garageTrailers.ts';
 
 const digest=(token:string)=>createHash('sha256').update(token).digest('hex');
@@ -39,13 +40,16 @@ export const privateReport=z.object({
   format:z.enum(['J1939_DM1','J1939_DM2','J1939_CAPTURE','CAN_ENVELOPE_J1939','CAN_ENVELOPE_UDS','CAN_WINDOW_J1939','CAN_WINDOW_UDS','J1939_INVENTORY','J1587','UDS','UDS_ISOTP','UDS_IDENTITY','KWP','KWP_TRACE','KWP_PASSIVE','UNKNOWN']),
   origin:z.enum(['UNKNOWN','TRAKSOS','AUTOCOM']),
   outcome:z.enum(['DECODED','PARTIAL','REJECTED','UNRECOGNIZED']),
-  kind:z.literal('OFFLINE_IMPORT'),
+  kind:z.enum(['OFFLINE_IMPORT','LIVE_READ']),
   diagnosticEvidence:miniDiagnosticEvidence.optional(),
   details:z.array(z.string().max(8192)).max(2048),
   apkVersion:z.number().int().min(1).max(2147483647),
   location:z.object({lat:z.number().min(-90).max(90),lon:z.number().min(-180).max(180),
     capturedAt:z.number().int().min(0).max(4102444800000),accuracyM:z.number().min(0).max(100000)}).strict().nullable()
 }).strict().superRefine((v,ctx)=>{
+  if(v.kind==='LIVE_READ'&&(v.diagnosticEvidence||v.location||v.diagnosticOrderId||v.part||v.origin!=='AUTOCOM'||
+      v.format!=='UNKNOWN'||!v.details.length||v.route!==(v.vehicle==='TRUCK'?'TRUCK_PORT':'TRAILER_FRONT')))
+    ctx.addIssue({code:z.ZodIssueCode.custom,message:'Invalid live summary'});
   if(v.diagnosticEvidence&&(v.outcome!=='DECODED'||!validOfflineEvidence(v.diagnosticEvidence,v.observedAt,v.format)))
     ctx.addIssue({code:z.ZodIssueCode.custom,message:'Invalid structured offline evidence'});
   const allowed=v.route==='TRUCK_PORT'||(v.route==='TRAILER_FRONT'&&['UDS','UDS_IDENTITY','UDS_ISOTP','CAN_ENVELOPE_UDS','CAN_WINDOW_UDS','UNKNOWN'].includes(v.format))||
@@ -76,9 +80,9 @@ async function credential(q:Queryable,c:Ctx):Promise<Subscription>{
   return s;
 }
 // Same scope as ProfilesService. Never grant a master broad access to customer fleets.
-type GarageVehicle={id:string,brand:string,model:string|null,plate:string|null};
+type GarageVehicle={id:string,brand:string,model:string|null,plate:string|null,year:number|null};
 async function miniGarage(q:Queryable,userId:string,offset=0,limit=100,vehicleId:string|null=null):Promise<GarageVehicle[]>{
-  return q.query<GarageVehicle>(`select v.id,v.brand,v.model,v.plate from vehicles v join users u on u.id::text=$1
+  return q.query<GarageVehicle>(`select v.id,v.brand,v.model,v.plate,v.year from vehicles v join users u on u.id::text=$1
     where u.status='active' and u.deleted_at is null and
       ((u.owner_id is null and v.owner_id=u.id) or (u.owner_id=v.owner_id and v.driver_id=u.id))
     and ($2::uuid is null or v.id=$2::uuid)
@@ -125,9 +129,18 @@ function historyScope(c:Ctx){
 export function registerMiniSubscriptions(r:Router,db:Db){
   registerMiniSharing(r,db,enabled);
   registerTrailers(r,db);
+  registerMiniJourney(r,db,async(q,c)=>{
+    requireEnabled();
+    const sub=await credential(q,c);
+    if(!active(sub))throw forbidden();
+    return sub;
+  },enabled);
+  const mobileOffset=(c:Ctx)=>parse(z.string().regex(/^(0|[1-9]\d{0,5})$/).transform(Number).pipe(z.number().max(100000)),c.query.get('offset')??'0');
   r.get('/api/mini/trailers',false,async(c:Ctx)=>{
     requireEnabled();
-    return db.tx(async(q)=>{const sub=await credential(q,c);if(!active(sub))throw forbidden('Нет действующей подписки');return {accountId:sub.account_id,items:(await listTrailers(q,sub.owner_id)).slice(0,100).map(t=>({id:t.id,brand:t.brand,model:t.model,plate:t.plate}))};});
+    return db.tx(async(q)=>{const sub=await credential(q,c);if(!active(sub))throw forbidden('Нет действующей подписки');const offset=mobileOffset(c);
+      const rows=await listTrailers(q,sub.owner_id);
+      return {accountId:sub.account_id,items:rows.slice(offset,offset+100).map(t=>({id:t.id,brand:t.brand,model:t.model,plate:t.plate,year:t.year})),nextOffset:rows.length>offset+100?offset+100:null};});
   });
   r.get('/api/mini/orders',false,async(c:Ctx)=>{
     requireEnabled();
@@ -156,7 +169,9 @@ export function registerMiniSubscriptions(r:Router,db:Db){
   });
   r.get('/api/mini/garage',false,async(c:Ctx)=>{
     requireEnabled();
-    return db.tx(async(q)=>{const sub=await credential(q,c);if(!active(sub))throw forbidden('Нет действующей подписки');return {accountId:sub.account_id,items:await miniGarage(q,sub.owner_id)};});
+    return db.tx(async(q)=>{const sub=await credential(q,c);if(!active(sub))throw forbidden('Нет действующей подписки');const offset=mobileOffset(c);
+      const rows=await miniGarage(q,sub.owner_id,offset,101);
+      return {accountId:sub.account_id,items:rows.slice(0,100),nextOffset:rows.length>100?offset+100:null};});
   });
   r.get('/api/admin/mini-subscriptions/:id',['admin'],async(c:AuthedCtx)=>metadata(await db.one<Subscription>('select * from mini_subscriptions where owner_id=$1',[c.params.id])));
   // Explicit expiry, not an additive operation: a retried grant cannot double the term.
@@ -291,7 +306,15 @@ export function registerMiniSubscriptions(r:Router,db:Db){
   }));
   r.get('/api/mini/subscription',false,async(c:Ctx)=>{
     requireEnabled();
-    return db.tx(async(q)=>metadata(await credential(q,c)));
+    return db.tx(async(q)=>{
+      const sub=await credential(q,c);
+      const info=metadata(sub);
+      if(c.query.get('capabilities')!=='diagnostics')return info;
+      // The subscription belongs to a verified, locked account. Do not send its role list.
+      const user=await q.one<{roles:string[]}>("select roles from users where id::text=$1 and status='active' and deleted_at is null",[sub.owner_id]);
+      const manualDiagnostics=active(sub) && Array.isArray(user?.roles) && user?.roles.includes('master')===true;
+      return {...info,manualDiagnostics,liveReports:true};
+    });
   });
   r.post('/api/mini/private-reports',false,async(c:Ctx)=>{
     requireEnabled();

@@ -35,9 +35,11 @@ internal class TruckClaimEvidence {
         if (ambiguous(sa)) return listOf("NAME: конфликт, смена адреса или некорректная заявка; принадлежность кодов конкретному ЭБУ не установлена.")
         val name = own.values.singleOrNull()
             ?: return listOf("NAME: заявка адреса не наблюдалась; назначение блока неизвестно.")
+        val hint=if(invalidCannotClaim) "" else MiniJ1939NameIndex.summary(name)
         return listOf(
             "NAME: одна наблюдаемая заявка; модель ЭБУ не подтверждена, принадлежность ошибок не установлена.",
-            "NAME: код производителя ${name.manufacturerCode}; функция ${name.function}; экземпляр функции ${name.functionInstance}; ECU instance ${name.ecuInstance}; система ${name.vehicleSystem}; группа ${name.industryGroup}."
+            "NAME: код производителя ${name.manufacturerCode}; функция ${name.function}; экземпляр функции ${name.functionInstance}; ECU instance ${name.ecuInstance}; система ${name.vehicleSystem}; группа ${name.industryGroup}." +
+                if(hint.isEmpty()) "" else " По NAME · $hint"
         )
     }
 

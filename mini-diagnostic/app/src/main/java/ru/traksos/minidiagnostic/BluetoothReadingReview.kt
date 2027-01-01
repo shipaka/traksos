@@ -92,6 +92,12 @@ internal object BluetoothReadingReview {
                 "EVENT"->when{
                     data=="TX_OK"->sent=true
                     data.startsWith("MP3_SNAPSHOT_")->block=Mp3Snapshot.values().find{it.name==data.removePrefix("MP3_SNAPSHOT_")}
+                    pilot && data=="J1939_EOBD_SEARCH_12S"->out.add("Способ 2 · поиск Autocom · до 12 секунд на этап")
+                    pilot && data=="J1939_ROUTE_"+CdpJ1939Eobd.RESULT_KEY->out.add(CdpJ1939Eobd.LABEL)
+                    pilot && data=="J1939_SYNC_BLOCKED"->out.add("Готовность Autocom не подтверждена. Опрос не начат.")
+                    pilot && data=="J1939_SPP_WAIT_SYNC"->out.add("Перед следующим запуском нужна проверка готовности Autocom.")
+                    pilot && data=="J1939_FAILURE_"+CdpJ1939Eobd.RESULT_KEY+"_EOBD_OTHER_PROTOCOL"->out.add("Выбран другой протокол. DM1 не запрашивался.")
+                    pilot && data=="J1939_FAILURE_"+CdpJ1939Eobd.RESULT_KEY+"_EOBD_NOT_FOUND"->out.add("Autocom не назвал протокол. DM1 не запрашивался.")
                     pilot && data==MiniGenericJ1939.journalEvent->out.add(MiniGenericJ1939.journalLabel)
                     pilot && data.startsWith("J1939_CANDIDATE_")->CdpJ1939Route.entries.find{it.name==data.removePrefix("J1939_CANDIDATE_")}?.let{out.add("Кандидат по DM1 · "+it.label)}
                     pilot && data.startsWith("J1939_SKIPPED_")->CdpJ1939Route.entries.find{it.name==data.removePrefix("J1939_SKIPPED_")}?.let{out.add("Пропущена вторая скорость · "+it.label)}

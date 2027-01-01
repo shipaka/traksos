@@ -1,0 +1,195 @@
+package ru.traksos.minidiagnostic
+
+import android.content.Context
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+internal data class MiniGarageCard(val owner:String,val trailer:Boolean,val vehicle:MiniGarageVehicle){
+    val label get()=listOfNotNull(if(trailer)"Прицеп" else null,vehicle.brand,vehicle.model,
+        vehicle.year?.toString(),vehicle.plate).filter{it.isNotBlank()}.joinToString(" · ")
+}
+
+internal fun miniMakeKey(make:String)=when(val key=make.lowercase().filter{it.isLetterOrDigit()}){
+    "мерседес","мерседесбенц","mercedes"->"mercedesbenz"
+    "вольво"->"volvo"
+    "скания"->"scania"
+    "даф"->"daf"
+    "ман"->"man"
+    "исузу"->"isuzu"
+    "kamaz"->"камаз"
+    else->key
+}
+internal fun miniMatches(card:MiniGarageCard,plan:MiniDriverPlan):Boolean {
+    val scope=MiniScope.from(plan)
+    if(card.trailer||scope.trailer)return card.trailer==scope.trailer
+    return miniMakeKey(card.vehicle.brand)==miniMakeKey(scope.make) &&
+        (card.vehicle.year==null||scope.year==null||card.vehicle.year==scope.year)
+}
+internal fun miniShortKey(plan:MiniDriverPlan):String{
+    val scope=MiniScope.from(plan)
+    return listOf(scope.profile,scope.year,plan.isTk4,plan.isFNetwork,plan.chassisOnly,
+        plan.fieldKind?.name,plan.block?.scaniaAddress,if(plan.pgrSeven)"PGR7" else plan.block?.title).joinToString("|")
+}
+private fun marks(c:Context)=c.getSharedPreferences("mini_favorites_v1",Context.MODE_PRIVATE)
+private fun slot(c:Context)="profiles-"+MiniPrivateHistory.account(c)
+private fun shortcuts(c:Context)=marks(c).getStringSet(slot(c),emptySet()).orEmpty().toSet()
+private fun allPlans():Sequence<MiniDriverPlan> = sequence {
+    yield(MiniDriverPlan.trailer(false));yield(MiniDriverPlan.trailer(true))
+    for(brand in MiniFieldKind.brands(miniDriverIndex.keys)){
+        val groups=miniDriverIndex[brand].orEmpty()
+        val models=MiniFieldKind.models(brand.maker)
+        if(models.isEmpty())for(group in groups)for(plans in group.plans.values)yieldAll(plans)
+        else for(model in models)for(choice in model.choices(groups))yield(choice.second)
+    }
+}
+private fun resolveMarks(keys:Set<String>):List<MiniDriverPlan>{
+    if(keys.isEmpty())return emptyList()
+    val prefixes=keys.map{it.substringBefore('|')}.toSet()
+    return allPlans().filter{MiniScope.from(it).profile in prefixes}.flatMap{p->
+        sequenceOf(p)+listOfNotNull(p.standaloneChassis(),p.scaniaSeven(),p.eight()?.let{p.onlyBlock(it)})+
+            p.blocks().mapNotNull{p.onlyBlock(it)}
+    }.filter{miniShortKey(it) in keys}.distinct().groupBy{miniShortKey(it)}
+        .values.mapNotNull{it.singleOrNull()?.takeIf{plan->plan.current()}}.sortedBy{it.title}
+}
+
+@Composable
+internal fun MiniMark(plan:MiniDriverPlan,available:Boolean,search:MiniDriverSearch){
+    val c=LocalContext.current
+    val owner=slot(c)
+    val key=remember(plan){miniShortKey(plan)}
+    var saved by remember(owner,key){mutableStateOf(key in shortcuts(c))}
+    TextButton(onClick={
+        if(slot(c)==owner){
+            val list=shortcuts(c)
+            marks(c).edit().putStringSet(owner,if(saved)list-key else list+key).apply()
+            saved=!saved
+            search.tap(MiniTap.FAVORITE)
+        }
+    },enabled=available,modifier=Modifier.heightIn(min=48.dp)){
+        Text(if(saved)"★ Убрать из избранного" else "☆ В избранное")
+    }
+}
+
+@Composable
+internal fun MiniGaragePicker(search:MiniDriverSearch,available:Boolean,master:Boolean,
+    openVolvo:(MiniSelectedRead)->Unit={}){
+    val browser=search.browser
+    if(browser!=null){
+        MiniRoutePicker(search,browser,available,master,openVolvo)
+        return
+    }
+    val c=LocalContext.current.applicationContext
+    val owner=MiniPrivateHistory.account(c)
+    val worker=rememberCoroutineScope()
+    var reload by remember{mutableIntStateOf(0)}
+    var loading by remember(owner){mutableStateOf(owner.isNotBlank())}
+    var cards by remember(owner){mutableStateOf(emptyList<MiniGarageCard>())}
+    var error by remember(owner){mutableStateOf(false)}
+    var choosing by remember{mutableStateOf(false)}
+    var note by remember{mutableStateOf("")}
+    var query by remember{mutableStateOf("")}
+    val favorites by produceState(emptyList<MiniDriverPlan>(),owner){
+        value=withContext(Dispatchers.Default){resolveMarks(shortcuts(c))}
+    }
+    LaunchedEffect(owner,reload){
+        if(search.trail==null && MiniJourneys.enabled(c,owner))search.trail=MiniTrace().apply{add(MiniTap.AUTO)}
+        if(owner.isBlank())return@LaunchedEffect
+        loading=true;error=false
+        val requests=listOf(VehicleKind.TRUCK,VehicleKind.TRAILER).map{kind->
+            async(Dispatchers.IO){runCatching{MiniPrivateHistory.garage(c,kind).map{MiniGarageCard(owner,kind==VehicleKind.TRAILER,it)}}}
+        }
+        val results=requests.map{it.await()}
+        if(owner==MiniPrivateHistory.account(c)){
+            cards=results.flatMap{it.getOrDefault(emptyList())}
+            error=results.any{it.isFailure}
+        }
+        loading=false
+    }
+    val ready=available&&!choosing
+    fun open(card:MiniGarageCard){
+        search.garage=card
+        search.tap(MiniTap.GARAGE)
+        if(card.trailer){search.page=MiniSearchPage.TRAILER;return}
+        choosing=true
+        worker.launch{
+            try{
+                val (make,exact)=withContext(Dispatchers.Default){
+                    val match=MiniFieldKind.brands(miniDriverIndex.keys).singleOrNull{
+                        miniMakeKey(it.maker)==miniMakeKey(card.vehicle.brand)
+                    }
+                    val v=card.vehicle
+                    val plan=if(match==null||v.year==null||v.model.isBlank())null else
+                        allPlans().filter{p->p.truck?.let{it.make==match.maker && it.year==v.year &&
+                            it.model.equals(v.model.trim(),true)}==true}.distinct().singleOrNull()
+                    match to plan?.takeIf{it.current()}
+                }
+                if(owner!=MiniPrivateHistory.account(c) || search.page!=MiniSearchPage.KIND)return@launch
+                when{
+                    make==null->{note="Для этой марки пока нет плана чтения. Карточка осталась в гараже.";search.garage=null}
+                    exact!=null->{search.direct=true;search.select(exact)}
+                    else->{search.picker=DriverPickerState().apply{maker=make};search.page=MiniSearchPage.TRUCK}
+                }
+            }finally{choosing=false}
+        }
+    }
+    MiniFullscreenDialog("Автоматический поиск",{search.home()},canClose=ready,showConnection=false){
+        LazyColumn(Modifier.weight(1f).fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+            if(owner.isNotEmpty()){
+                item{MiniSettingsHeading("Мои машины")}
+                if(loading||choosing)item{LinearProgressIndicator(Modifier.fillMaxWidth())}
+                if(error)item{
+                    Text("Гараж загружен не полностью. Избранное и каталог доступны без сети.")
+                    TextButton(onClick={reload++},enabled=!loading&&ready){Text("Обновить гараж")}
+                }
+                if(!loading&&!error&&cards.isEmpty())item{Text("Добавьте технику в гараж TrakSOS или выберите её ниже.")}
+                if(cards.size>4)item{OutlinedTextField(query,{query=it.take(60)},singleLine=true,
+                    label={Text("Модель или госномер")},modifier=Modifier.fillMaxWidth())}
+                val filtered=cards.filter{it.label.contains(query.trim(),true)}
+                if(cards.size>4&&filtered.isEmpty())item{Text("В гараже совпадений нет")}
+                items(filtered,key={it.vehicle.id+it.trailer}){card->
+                    MiniGuidedChoiceRow(card.label,ready){open(card)}
+                }
+                if(note.isNotEmpty())item{Text(note,color=MaterialTheme.colorScheme.error)}
+            }
+            if(favorites.isNotEmpty()){
+                item{MiniSettingsHeading("Избранное")}
+                items(favorites){plan->MiniGuidedChoiceRow(plan.title,ready){
+                    search.garage=null;search.direct=true;search.tap(MiniTap.FAVORITE);search.select(plan)
+                }}
+            }
+            item{MiniSettingsHeading("Вся техника")}
+            item{MiniGuidedChoiceRow("Все модели и маршруты",ready){
+                search.garage=null
+                search.browser=MiniRouteBrowser()
+            }}
+            item{MiniGuidedChoiceRow("Грузовик",ready){
+                search.garage=null;search.direct=false;search.tap(MiniTap.TRUCK)
+                search.picker=DriverPickerState();search.page=MiniSearchPage.TRUCK
+            }}
+            item{MiniGuidedChoiceRow("Прицеп / полуприцеп",ready){
+                search.garage=null;search.direct=false;search.tap(MiniTap.TRAILER);search.page=MiniSearchPage.TRAILER
+            }}
+            if(master){
+                item{MiniSettingsHeading("Для мастера")}
+                item{MiniGuidedChoiceRow("Грузовик по схеме шасси",ready){
+                    search.garage=null;search.direct=false;search.tap(MiniTap.TRUCK)
+                    search.picker=DriverPickerState(byDiagram=true);search.page=MiniSearchPage.TRUCK
+                }}
+                item{MiniGuidedChoiceRow("Поиск по двигателю и ЭБУ",ready){
+                    search.garage=null;search.direct=false;search.tap(MiniTap.TRUCK)
+                    search.picker=DriverPickerState(byDiagram=true,byEngine=true);search.page=MiniSearchPage.TRUCK
+                }}
+            }
+        }
+    }
+}

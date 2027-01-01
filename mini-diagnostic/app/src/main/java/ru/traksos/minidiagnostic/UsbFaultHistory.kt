@@ -102,7 +102,9 @@ internal class UsbFaultHistory {
             return
         }
         if(tx){
-            if(exchanges.size >= (if(selected?.profile==AddressedFaultProfile.GM) 17 else 15)){invalid=true;return}
+            val profile=selected?.profile
+            val limit=if(profile==AddressedFaultProfile.GM || profile?.fieldRequest!=null)17 else 15
+            if(exchanges.size >= limit){invalid=true;return}
             exchanges.add(Exchange(String(bytes,Charsets.US_ASCII).removeSuffix("\r"),line,us))
         }else if(exchanges.isEmpty())invalid=true
         else if(!invalid)exchanges.last().append(bytes,us)
@@ -123,17 +125,19 @@ internal class UsbFaultHistory {
         val profile=session.profile
         val q=exchanges.toMutableList()
         if(q.isEmpty())return
-        val plan=AddressedPrecheck.forProfile(profile)
         val checked=session.precheck
-        val prefix=if(checked)plan.commands else emptyList()
+        if(profile.archiveOnly || (profile.fieldRequest!=null && !checked))return
+        var ecuIdentity:String?=null
+        val plan=if(checked)AddressedPrecheck.forProfile(profile) else null
+        val prefix=if(plan!=null)plan.commands else emptyList()
         val commands=listOf("*20A","*201","*203")+prefix+listOf(profile.opening,"*203",profile.request,profile.closing)
         val stages=listOf("Модель адаптера","Версия прошивки","Статус до открытия")+
-            (if(checked)plan.labels else emptyList())+
+            (if(plan!=null)plan.labels else emptyList())+
             listOf("Открытие блока","Статус после открытия","Список ошибок","Закрытие")
         val listIndex=commands.lastIndex-1
         val checkEnd=2+prefix.size
         fun times():String {
-            if(!checked || q.size<5)return ""
+            if(plan==null || q.size<5)return ""
             return "\nПредварительное открытие"+q[3].timing()+
                 (0 until plan.copies).joinToString(""){n->
                     val query=q.getOrNull(4+n)
@@ -145,7 +149,7 @@ internal class UsbFaultHistory {
             count++
             val step=q[i]
             addressed.add("$source · TX "+step.frame+"\n"+profile.label+"\n"+stages[i]+" · "+why+
-                step.timing()+(if(checked && i in 4 until (4+plan.copies) && step.command==plan.query &&
+                step.timing()+(if(plan!=null && i in 4 until (4+plan.copies) && step.command==plan.query &&
                     step.reply()=="*!" && q.size==i+2 && q.last().command==plan.closing &&
                     q.last().reply()=="*1")"\nЗакрытие подтверждено" else "")+
                 (if(session.checkOnly)"\nПроверка связи не завершена" else "\nСписок ошибок не подтверждён"))
@@ -158,29 +162,39 @@ internal class UsbFaultHistory {
             return !state.busy && state.centivolts>0 && q[i+1].idleAfter(first)
         }
         if(invalid)return stop(0,"Нарушена последовательность обмена")
-        // Old sessions close immediately. A newer GM session may insert
+        // Old sessions close immediately. A newer session may insert
         // details from its own decoded list, in order, before that close.
         val details=mutableListOf<String>()
-        var gmMismatch=false
+        var detailMismatch=false
         val after=listIndex+1
-        if(profile==AddressedFaultProfile.GM && !session.checkOnly &&
-            q.getOrNull(after)?.command?.startsWith("*608_83_BA_F2_17_")==true){
+        val gm=profile==AddressedFaultProfile.GM
+        val target=if(gm)"GM" else profile.name.removePrefix("ECU_")
+        fun parseRecord(raw:String,code:String)=if(gm)AddressedFaultRead.gmRecord(raw,code)
+            else ActrosRecordedDetails.record(profile,code,raw)
+        if((gm || profile.fieldRequest!=null) && !session.checkOnly &&
+            q.getOrNull(after)?.command?.startsWith("*608_")==true){
             val list=q[listIndex]
-            if(list.command!=profile.request)return stop(listIndex,"Не подтверждён запрос списка GM")
-            val wanted=AddressedFaultRead.gmRequests(list.reply().orEmpty())
-            if(wanted.isEmpty())return stop(listIndex,"Нет соответствующих кодов GM")
+            if(list.command!=profile.request)return stop(listIndex,"Не подтверждён запрос списка $target")
+            val rawList=list.reply().orEmpty()
+            val wanted=if(gm){
+                // v12 did not request 9714. Only accept its entire sequence.
+                val old=AddressedFaultRead.gmRequests(rawList,include9714=false)
+                if(q.drop(after).map{it.command}==old.map{it.second}+profile.closing)old
+                else AddressedFaultRead.gmRequests(rawList)
+            }else ActrosRecordedDetails.requests(profile,rawList)
+            if(wanted.isEmpty())return stop(listIndex,"Нет соответствующих кодов $target")
             for((code,command) in wanted){
-                val step=q.getOrNull(after) ?: return stop(listIndex,"Неполная запись подробностей GM")
-                if(step.command!=command)return stop(listIndex,"Запрос подробностей не совпадает со списком GM")
+                val step=q.getOrNull(after) ?: return stop(listIndex,"Неполная запись подробностей $target")
+                if(step.command!=command)return stop(listIndex,"Запрос подробностей не совпадает со списком $target")
                 val raw=step.reply() ?: return stop(listIndex,step.reason())
                 q.removeAt(after)
                 if(raw=="*!"){
-                    details.add("GM · подробности недоступны для "+code)
+                    details.add("$target · подробности недоступны для "+code)
                     break
                 }
-                val record=AddressedFaultRead.gmRecord(raw,code)
+                val record=parseRecord(raw,code)
                 if(record==null){
-                    val why="Ответ GM не соответствует коду "+code
+                    val why="Ответ $target не соответствует коду "+code
                     // A matching, timely detail request returned a well-formed
                     // record for a DIFFERENT code in this validated list. The
                     // live reader stops here. Only the exact failed/cancelled
@@ -188,16 +202,16 @@ internal class UsbFaultHistory {
                     // A foreign command, malformed reply, extra exchange or
                     // claimed successful terminal never qualifies.
                     if(!session.failedOrCancelled || session.completed || q.size!=after ||
-                        wanted.none{(other,_)->other!=code && AddressedFaultRead.gmRecord(raw,other)!=null})
+                        wanted.none{(other,_)->other!=code && parseRecord(raw,other)!=null})
                         return stop(listIndex,why)
-                    gmMismatch=true
+                    detailMismatch=true
                     details.add(why+" · запись отброшена")
                     break
                 }
                 details.add(code+" · "+record)
             }
-            if(!gmMismatch && (q.size!=commands.size || q.last().command!=profile.closing))
-                return stop(listIndex,"Нарушена последовательность обмена GM")
+            if(!detailMismatch && (q.size!=commands.size || q.last().command!=profile.closing))
+                return stop(listIndex,"Нарушена последовательность обмена $target")
         }
         val skipTail=q.size>commands.size
         if(skipTail){
@@ -217,15 +231,18 @@ internal class UsbFaultHistory {
                     if(state.centivolts<=0)return stop(i,"Напряжение не подтверждено")
                     if(state.busy!=(i==listIndex-1))return stop(i,if(state.busy)"Адаптер занят" else "Адаптер свободен")
                 }
-                plan.query -> {
+                plan?.query -> {
+                    if(plan==null)return stop(i,step.reason())
                     if(!plan.accepts(raw))return stop(i,step.reason())
+                    ecuIdentity=plan.identity(raw)
+                    if(profile.fieldRequest!=null && ecuIdentity==null)return stop(i,"Исполнение блока не подтверждено")
                     if(i>4 && raw!=q[4].reply()){
                         val closed=idlePair(i+2) && q[i+1].command==plan.closing && q[i+1].reply()=="*1"
                         return stop(i,"Ответы блока различаются"+if(closed)". Сеанс закрыт, адаптер свободен" else "")
                     }
                 }
                 else -> {
-                    val expected=when(i){0->"*CDP+";1->"*3201";4+plan.copies->if(checked)"*1" else "*2";else->"*2"}
+                    val expected=when(i){0->"*CDP+";1->"*3201";4+(plan?.copies ?: 1)->if(checked)"*1" else "*2";else->"*2"}
                     if(raw!=expected)return stop(i,step.reason())
                 }
             }
@@ -237,7 +254,7 @@ internal class UsbFaultHistory {
                     "\nБлок ответил. Закрытие подтверждено. Адаптер свободен."+
                     "\nСписок ошибок не запрашивался.")
                 onBlock?.invoke(MiniScanBlock(profile.name,profile.screenName,emptyList(),
-                    complete=false,linkOnly=true,responded=true))
+                    complete=false,linkOnly=true,responded=true,ecuIdentity=ecuIdentity))
                 return
             }
             if(i==q.lastIndex)return stop(i,"Следующая отправка не подтверждена")
@@ -276,7 +293,7 @@ internal class UsbFaultHistory {
             profile.summary(observed,complete)!=null){
             val codes=profile.screenCodes(observed)
             if(complete || codes.isNotEmpty())
-                onBlock(MiniScanBlock(profile.name,profile.screenName,codes,complete))
+                onBlock(MiniFaultOrigins.actros(MiniScanBlock(profile.name,profile.screenName,codes,complete,ecuIdentity=ecuIdentity),profile))
         }
     }
 

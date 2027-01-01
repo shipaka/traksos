@@ -30,7 +30,7 @@ class ScopedOemFactsR8Test {
         assertEquals(2,LegacyTrailerReferenceExport.rows().count{it.family in setOf("trailer:"+h.name,"trailer:"+w.name)})
     }
     @Test fun corroboratedGenericLabelsAndExplicitHolds(){
-        assertEquals(810,(1..524286).count{TruckStandardReference.spn(it)!=null})
+        assertEquals(828,(1..524286).count{TruckStandardReference.spn(it)!=null})
         assertNull(TruckStandardReference.spn(3217))
         assertNull(TruckStandardReference.spn(3673))
         assertTrue(TruckStandardReference.spn(1049)!!.contains("оси 1"))

@@ -148,7 +148,7 @@ internal fun miniGuidedHeroLayout(height:Float,width:Float,fontScale:Float):Mini
 
 /** Static conceptual artwork. No model-specific vehicle, live values, or
  * connection/status inference are drawn. A decorative canvas adds no click target. */
-private enum class GuidedHeroArtKind { OEM, NETWORK, SCAN }
+internal enum class GuidedHeroArtKind { OEM, NETWORK, SCAN }
 
 @Composable
 private fun GuidedHeroArt(kind:GuidedHeroArtKind,height:Dp,enabled:Boolean=true){
@@ -249,7 +249,7 @@ private fun GuidedArrow(){
 }
 
 @Composable
-private fun GuidedModePanel(title:String,kind:GuidedHeroArtKind,layout:MiniGuidedHeroLayout,
+internal fun GuidedModePanel(title:String,kind:GuidedHeroArtKind,layout:MiniGuidedHeroLayout,
     enabled:Boolean,onClick:()->Unit){
     val scheme=MaterialTheme.colorScheme
     val shape=RoundedCornerShape(23.dp)
@@ -314,8 +314,19 @@ internal fun MiniGuidedChoiceRow(title:String,enabled:Boolean=true,selected:Bool
 }
 
 @Composable
-internal fun MiniGuidedModesDialog(enabled:Boolean,close:()->Unit,choose:(MiniReadBranch)->Unit){
-    MiniFullscreenDialog("Диагностика",close,canClose=enabled){
+internal fun MiniGuidedModesDialog(enabled:Boolean,close:()->Unit,choose:(MiniReadBranch)->Unit,obd:(()->Unit)?=null,command:((MiniDriverPlan)->Unit)?=null){
+    var tool by remember{mutableStateOf("")}
+    if(tool=="profiles"){MiniProfileBrowser(""){tool=""};return}
+    if(command!=null && tool.isNotEmpty()){
+        val index by produceState<Map<TruckCandidate,List<DriverFamily>>?>(null){
+            value=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default){miniDriverIndex}
+        }
+        ReadCommandPicker(null,index,{tool=""},trailer=tool=="trailer"){plan->
+            if(enabled && plan.current()){tool="";command(plan)}
+        }
+        return
+    }
+    MiniFullscreenDialog("Ручной поиск",close,canClose=enabled){
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().guidedAmbient(MaterialTheme.colorScheme.primary)){
             val layout=miniGuidedHeroLayout(maxHeight.value,maxWidth.value,LocalDensity.current.fontScale)
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=16.dp,vertical=12.dp),
@@ -326,6 +337,17 @@ internal fun MiniGuidedModesDialog(enabled:Boolean,close:()->Unit,choose:(MiniRe
                         if(branch==MiniReadBranch.OEM)GuidedHeroArtKind.OEM else GuidedHeroArtKind.NETWORK,
                         layout,enabled){choose(branch)}
                 }
+                if(obd!=null){
+                    Spacer(Modifier.height(layout.gap.dp))
+                    MiniGuidedChoiceRow("OBD · ISO 15765-4 · ошибки двигателя",enabled,onClick=obd)
+                }
+                if(command!=null){
+                    Spacer(Modifier.height(12.dp))
+                    MiniSettingsHeading("Инструменты мастера")
+                    MiniSettingsAction("Скорость, контакты и команды","CAN 250 / 500 кбит/с · поиск плана CDP+",enabled){tool="truck"}
+                    MiniSettingsAction("Команды прицепа","Knorr TEBS",enabled){tool="trailer"}
+                    MiniSettingsAction("Справочник блоков","Профили и разбор журнала",enabled){tool="profiles"}
+                }
             }
         }
     }
@@ -333,7 +355,30 @@ internal fun MiniGuidedModesDialog(enabled:Boolean,close:()->Unit,choose:(MiniRe
 
 @Composable
 internal fun MiniGuidedBranchDialog(branch:MiniReadBranch,enabled:Boolean,close:()->Unit,
-    truck:()->Unit,trailer:()->Unit,generic:()->Unit){
+    truck:()->Unit,trailer:()->Unit,generic:()->Unit,bench:((MiniSelectedRead)->Unit)?=null){
+    var showBench by remember(branch){mutableStateOf(false)}
+    if(branch==MiniReadBranch.OEM && showBench && bench!=null){
+        val choices=remember{MercedesCanCatalog.benchChoices.groupBy{it.model}}
+        var model by remember{mutableStateOf<String?>(null)}
+        MiniFullscreenDialog("Изолированный стенд Mercedes-Benz",{
+            if(model==null)showBench=false else model=null
+        },canClose=enabled){
+            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
+                verticalArrangement=Arrangement.spacedBy(10.dp)){
+                Text("Только для снятого блока на отдельном жгуте. Не подключайте к автомобилю.")
+                val name=model
+                if(name==null){
+                    choices.keys.forEach{item->GuidedStyledRow(item,enabled){model=item}}
+                }else{
+                    Text(name,style=MaterialTheme.typography.titleLarge)
+                    choices[name].orEmpty().sortedByDescending{it.year}.forEach{item->
+                        GuidedStyledRow(item.year.toString(),enabled){if(enabled)bench(item)}
+                    }
+                }
+            }
+        }
+        return
+    }
     MiniFullscreenDialog(miniGuidedModeTitle(branch),close,canClose=enabled){
         Column(Modifier.weight(1f).fillMaxWidth().guidedAmbient(MaterialTheme.colorScheme.primary)
             .verticalScroll(rememberScrollState()).padding(horizontal=16.dp,vertical=20.dp),
@@ -342,6 +387,10 @@ internal fun MiniGuidedBranchDialog(branch:MiniReadBranch,enabled:Boolean,close:
                 GuidedStyledRow("Грузовик",enabled,minimumHeight=76.dp,onClick=truck)
                 Spacer(Modifier.height(12.dp))
                 GuidedStyledRow("Прицеп / полуприцеп",enabled,minimumHeight=76.dp,onClick=trailer)
+                if(bench!=null){
+                    Spacer(Modifier.height(12.dp))
+                    GuidedStyledRow("Mercedes-Benz · изолированный стенд CAN",enabled){showBench=true}
+                }
             }else if(branch==MiniReadBranch.NETWORK){
                 GuidedStyledRow("По марке и модели",enabled,minimumHeight=76.dp,onClick=truck)
                 Spacer(Modifier.height(12.dp))
@@ -353,7 +402,8 @@ internal fun MiniGuidedBranchDialog(branch:MiniReadBranch,enabled:Boolean,close:
 
 @Composable
 internal fun MiniGuidedReviewDialog(vehicle:MiniSelectedRead,branch:MiniReadBranch,enabled:Boolean,
-    readAllowed:Boolean,linkReady:Boolean,message:String,close:()->Unit,read:()->Unit,more:()->Unit,blocks:()->Unit){
+    readAllowed:Boolean,linkReady:Boolean,message:String,close:()->Unit,read:()->Unit,more:()->Unit,blocks:()->Unit,obd:((MiniSelectedRead?)->Unit)?=null,
+    manualOem:@Composable ()->Unit={}){
     // One-use confirmation keyed to exact vehicle, mode and current admission.
     // The existing resolver rechecks its own guards again in the callback.
     var confirm by remember(vehicle,branch,enabled,readAllowed,linkReady){mutableStateOf(false)}
@@ -388,24 +438,32 @@ internal fun MiniGuidedReviewDialog(vehicle:MiniSelectedRead,branch:MiniReadBran
                     }
                 }
                 Spacer(Modifier.height(layout.gap.dp))
-                Button(onClick={if(branch==MiniReadBranch.OEM && MiniConnectionCatalog.fieldOnly(vehicle) && linkReady)read() else confirm=true},enabled=readEnabled,shape=buttonShape,
+                val volvoChoice=branch==MiniReadBranch.OEM && MiniVolvoRead.offered(vehicle.make,vehicle.model,vehicle.year)
+                if(volvoChoice || (branch==MiniReadBranch.OEM && ActrosGmRead.offered(vehicle)))manualOem()
+                if(!volvoChoice || readAllowed)Button(onClick={if(branch==MiniReadBranch.OEM && MiniConnectionCatalog.fieldOnly(vehicle) && linkReady)read() else confirm=true},enabled=readEnabled,shape=buttonShape,
                     colors=ButtonDefaults.buttonColors(containerColor=Color.Transparent,contentColor=scheme.onPrimary,
                         disabledContainerColor=Color.Transparent,disabledContentColor=scheme.onSurface.copy(alpha=.48f)),
                     modifier=Modifier.fillMaxWidth().heightIn(min=layout.readHeight.dp).clip(buttonShape)
                         .background(readBrush,buttonShape),contentPadding=PaddingValues(horizontal=18.dp,vertical=14.dp)){
-                    Text(if(branch==MiniReadBranch.OEM && MiniConnectionCatalog.fieldOnly(vehicle))"Выбрать блок"
+                    Text(if(volvoChoice && MiniConnectionCatalog.fieldOnly(vehicle))"Проверить связь с блоком"
+                        else if(branch==MiniReadBranch.OEM && MiniConnectionCatalog.fieldOnly(vehicle))"Выбрать блок"
                         else if(branch==MiniReadBranch.OEM)"Читать всю машину" else "Читать машину",
                         style=if(layout.compact)MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge,
                         fontWeight=FontWeight.SemiBold)
                 }
-                if(branch==MiniReadBranch.OEM){
+                if(branch==MiniReadBranch.OEM && !volvoChoice){
                     Spacer(Modifier.height(10.dp))
                     OutlinedButton(onClick=blocks,enabled=enabled,shape=buttonShape,
                         border=BorderStroke(1.dp,scheme.primary),modifier=Modifier.fillMaxWidth().heightIn(min=58.dp)){
                         Text("Выбрать блок",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
                     }
                 }
-                if(!readAllowed)Text((if(branch==MiniReadBranch.OEM)MiniConnectionCatalog.reason(vehicle) else null) ?: "Общее чтение пока недоступно.",style=MaterialTheme.typography.bodySmall)
+                if(obd!=null && MiniObdVehicle.offer(vehicle)!=null){
+                    OutlinedButton(onClick={obd(vehicle)},enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=50.dp)){
+                        Text("Прочитать общие ошибки OBD")
+                    }
+                }
+                if(!readAllowed && !volvoChoice)Text((if(branch==MiniReadBranch.OEM)MiniConnectionCatalog.reason(vehicle) else null) ?: "Общее чтение пока недоступно.",style=MaterialTheme.typography.bodySmall)
                 if(message.isNotBlank())Text(message,style=MaterialTheme.typography.bodySmall)
                 Spacer(Modifier.height(8.dp))
                 TextButton(onClick=more,enabled=enabled,modifier=Modifier.heightIn(min=48.dp)){
@@ -525,6 +583,12 @@ private fun GuidedUnavailableBlockActions(){
 @Composable
 internal fun MiniGuidedResultDialog(vehicle:MiniSelectedRead,branch:MiniReadBranch,busy:Boolean,status:String,report:String,
     close:()->Unit,cancel:()->Unit,results:MiniBlockSnapshot?,parameters:@Composable ()->Unit){
+    MiniGuidedResultDialog(vehicle.label,branch,busy,status,report,close,cancel,results,parameters)
+}
+
+@Composable
+internal fun MiniGuidedResultDialog(vehicle:String,branch:MiniReadBranch,busy:Boolean,status:String,report:String,
+    close:()->Unit,cancel:()->Unit,results:MiniBlockSnapshot?,parameters:@Composable ()->Unit){
     var focus by remember(vehicle,busy){mutableStateOf<String?>(null)}
     var showReport by remember(vehicle,report){mutableStateOf(false)}
     val filter=remember(vehicle){mutableStateOf(MiniBlockFilter.ALL)}
@@ -535,16 +599,16 @@ internal fun MiniGuidedResultDialog(vehicle:MiniSelectedRead,branch:MiniReadBran
             MiniBlockLink(LocalMiniConnectionUi.current)
             val item=miniBlockBoard(results.rows,results.plan,null,false,results.previous,oldIds=results.oldIds)
                 .items.first{it.id==block.id}
-            Text(vehicle.label,style=MaterialTheme.typography.titleMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(vehicle,style=MaterialTheme.typography.titleMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
             MiniBlockDetail(item)
             GuidedUnavailableBlockActions()
-            MiniBlockCodes(item,vehicle.label)
+            MiniBlockCodes(item,vehicle)
         }
         return
     }
     MiniScrollableDialog("Результат чтения",close,canClose=!busy,showConnection=false){
         MiniBlockLink(LocalMiniConnectionUi.current)
-        MiniBlockVehicle(vehicle.label,branch.title)
+        MiniBlockVehicle(vehicle,branch.title)
         if(busy){
             val target=results?.current?.let(::miniEquipment)
             if(target!=null && status.contains("Подключение к ЭБУ"))
@@ -580,14 +644,26 @@ internal fun MiniGuidedClientFlow(page:MiniGuidedPage,branch:MiniReadBranch,vehi
     generic:()->Unit,select:(MiniSelectedRead)->Unit,read:()->Unit,connect:()->Unit,more:()->Unit,blocks:()->Unit,details:()->Unit,result:()->Unit,
     onAddress:(AddressedFaultProfile)->Unit,onScania:(String)->Unit,connectTrailer:(MiniGuidedTrailerAction)->Unit,
     readTrailer:(MiniGuidedTrailerAction)->Unit,cancel:()->Unit,trailerReview:MiniGuidedTrailerAction?,clearTrailerReview:()->Unit,
-    resultBlocks:MiniBlockSnapshot?,parameters:@Composable ()->Unit){
+    resultBlocks:MiniBlockSnapshot?,obd:((MiniSelectedRead?)->Unit)?=null,command:((MiniDriverPlan)->Unit)?=null,
+    manualOem:@Composable ()->Unit={},parameters:@Composable ()->Unit){
     when(page){
-        MiniGuidedPage.MODE->MiniGuidedModesDialog(enabled,close,mode)
-        MiniGuidedPage.CHOICE->MiniGuidedBranchDialog(branch,enabled,back,truck,trailer,generic)
+        MiniGuidedPage.MODE->MiniGuidedModesDialog(enabled,close,mode,obd?.let{open->{open(null)}},command)
+        MiniGuidedPage.CHOICE->MiniGuidedBranchDialog(branch,enabled,back,truck,trailer,generic,select)
         MiniGuidedPage.CATALOG->MiniReadCatalog(branch,back,guided=true,initial=vehicle.takeIf{resume},select=select)
-        MiniGuidedPage.REVIEW->if(vehicle!=null)MiniGuidedReviewDialog(vehicle,branch,enabled,
-            miniGuidedReadAllowed(branch,vehicle),linkReady,readMessage,back,read,more,blocks)
-            else MiniGuidedModesDialog(enabled,close,mode)
+        MiniGuidedPage.REVIEW->if(vehicle!=null && branch==MiniReadBranch.OEM &&
+            MercedesCanCatalog.families(vehicle).isNotEmpty()){
+            // Keep the isolated fixture separate from the vehicle, OBD and automatic controls.
+            MiniFullscreenDialog("Стенд Mercedes-Benz",{mode(MiniReadBranch.OEM)},canClose=enabled){
+                Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
+                    verticalArrangement=Arrangement.spacedBy(12.dp)){
+                    Text(vehicle.label,style=MaterialTheme.typography.titleLarge)
+                    Text("Только изолированный стенд. Выбор машины служит фильтром вариантов блоков.")
+                    manualOem()
+                }
+            }
+        }else if(vehicle!=null)MiniGuidedReviewDialog(vehicle,branch,enabled,
+            miniGuidedReadAllowed(branch,vehicle),linkReady,readMessage,back,read,more,blocks,obd,manualOem)
+            else MiniGuidedModesDialog(enabled,close,mode,obd?.let{open->{open(null)}},command)
         MiniGuidedPage.MORE->MiniGuidedMoreDialog(branch,enabled,hasResult,back,blocks,details,result)
         MiniGuidedPage.BLOCKS->if(vehicle!=null&&branch==MiniReadBranch.OEM)
             MiniGuidedBlocksDialog(vehicle,blockReady,back,onAddress,onScania,resultBlocks,connect,enabled && !linkReady)

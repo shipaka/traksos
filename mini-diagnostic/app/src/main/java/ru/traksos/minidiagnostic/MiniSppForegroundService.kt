@@ -25,6 +25,11 @@ internal data class MiniSppSession(val generation:Long=0,val phase:MiniSppPhase=
     val device:BluetoothDevice?=null,val message:String="",val retryAttempt:Int=0,val openedAtMs:Long?=null,
     val retryDueMs:Long?=null,val journalIssue:Boolean=false,val transportIssue:Boolean=false)
     
+internal data class MiniSppBorrow(
+    val generation: Long, val socket: android.bluetooth.BluetoothSocket,
+    val parent: AutocomLocalJournal.Session, val input: MiniSppInbox.Turn
+)
+
 // Single process owner; all mutations occur on Android main thread. The screen
 // observes state rather than owning the connection. No ECU writes in this service.
 internal object MiniSppSessionOwner {
@@ -34,6 +39,20 @@ internal object MiniSppSessionOwner {
     private var localJournal:AutocomLocalJournal?=null
     fun journal(c:Context):AutocomLocalJournal {
         return localJournal ?: AutocomLocalJournal(java.io.File(c.applicationContext.noBackupFilesDir,"autocom-wire-journal-v1")).also{localJournal=it}
+    }
+    fun held(device:BluetoothDevice?):Long? {
+        val s=state.value
+        return s.generation.takeIf { device!=null && s.device==device && s.phase==MiniSppPhase.CONNECTED &&
+            !s.journalIssue && !s.transportIssue && probe!=null }
+    }
+    fun awaitingSync(device:BluetoothDevice?):Boolean = held(device)!=null && probe?.awaitingSync()==true
+    fun borrow(id:Long,device:BluetoothDevice,j1939:Boolean=false):MiniSppBorrow? =
+        if(held(device)==id)probe?.borrow(id,j1939) else null
+    fun abort(c:Context,borrow:MiniSppBorrow):MiniSppCloseResult {
+        val s=state.value
+        return if(s.generation==borrow.generation && s.phase==MiniSppPhase.CONNECTED)
+            stop(c,"OPERATION_INTERRUPTED")
+        else MiniSppCloseResult(!MiniSppTransportFence.process.closeUnconfirmed(),!s.journalIssue)
     }
     fun connect(c:Context,device:BluetoothDevice,retryAttempt:Int=0){
         if(state.value.phase in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED))return
@@ -200,7 +219,7 @@ class MiniSppForegroundService:Service(){
         val stop=PendingIntent.getService(this,(id and 0x7fffffffL).toInt(),Intent(this,MiniSppForegroundService::class.java).setAction("ru.traksos.minidiagnostic.STOP_SPP").putExtra("generation",id),PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val b=if(Build.VERSION.SDK_INT>=26)Notification.Builder(this,"mini_spp") else Notification.Builder(this)
         val notification=b.setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle("TrakSOS · Bluetooth")
-            .setContentText("Подключение и удержание связи. ЭБУ не опрашивается.").setOngoing(true)
+            .setContentText("Связь с адаптером. Опрос запускается из Mini.").setOngoing(true)
             .setContentIntent(open).addAction(Notification.Action.Builder(android.R.drawable.ic_menu_close_clear_cancel,"Отключить",stop).build()).build()
         if(Build.VERSION.SDK_INT>=29)startForeground(4102,notification,ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
         else startForeground(4102,notification)

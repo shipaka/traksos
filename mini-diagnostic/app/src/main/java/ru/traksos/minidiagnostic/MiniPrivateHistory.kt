@@ -10,13 +10,14 @@ import java.util.UUID
 import java.util.concurrent.TimeUnit
 
 data class MiniAssignedOrder(val id:String,val number:String,val brand:String,val model:String,val status:String)
-data class MiniGarageVehicle(val id:String,val brand:String,val model:String,val plate:String)
+data class MiniGarageVehicle(val id:String,val brand:String,val model:String,val plate:String,val year:Int?=null)
 data class MiniReportPoint(val lat:Double,val lon:Double,val capturedAt:Long,val accuracyM:Double)
 object MiniPrivateHistory {
     private val lock=Any()
     private const val WORK="mini-private-history-upload"
     private const val PERIODIC="mini-private-history-periodic"
     private fun prefs(c:Context)=c.applicationContext.getSharedPreferences("mini_private_history_v1",Context.MODE_PRIVATE)
+    internal fun acceptsLive(c:Context)=prefs(c).getBoolean("liveReports",false)
     fun expiry(c:Context)=prefs(c).getLong("expiry",0)
     fun linked(c:Context)=prefs(c).getString("account","").orEmpty().isNotEmpty()
     fun pending(c:Context)=synchronized(lock){outbox(c).length()}
@@ -43,20 +44,62 @@ object MiniPrivateHistory {
             }
         }finally{conn.disconnect()}
     }
-    // Fetch only on explicit action; do not retain other users' garage data on disk.
-    fun garage(c:Context,kind:VehicleKind=VehicleKind.TRUCK):List<MiniGarageVehicle>{
-        val credential=synchronized(lock){prefs(c).getString("key","").orEmpty() to prefs(c).getString("account","").orEmpty()}
-        if(credential.first.isEmpty())return emptyList()
-        val r=request(if(kind==VehicleKind.TRUCK)"/api/mini/garage" else "/api/mini/trailers",credential.first,maxResponse=100000)
-        val items=r.getJSONArray("items")
-        require(items.length()<=100 && r.optString("accountId")==credential.second)
-        synchronized(lock){
-            require(prefs(c).getString("key","")==credential.first&&prefs(c).getString("account","")==credential.second)
+    internal fun account(c:Context)=prefs(c).getString("account","").orEmpty()
+    internal fun journal(c:Context,owner:String,data:JSONObject?=null):JSONObject {
+        val key=synchronized(lock){
+            check(owner.isNotBlank() && owner==account(c))
+            prefs(c).getString("key","").orEmpty()
         }
-        return (0 until items.length()).map{i->
-            val o=items.getJSONObject(i);val id=o.getString("id");UUID.fromString(id)
-            fun value(k:String)=if(o.isNull(k))"" else o.getString(k).take(120)
-            MiniGarageVehicle(id,value("brand"),value("model"),value("plate"))
+        check(key.isNotBlank())
+        val result=request("/api/mini/subscription/journal",key,data,1_000_000)
+        synchronized(lock){check(account(c)==owner && prefs(c).getString("key","")==key)}
+        return result
+    }
+    // Garage cards are fetched into memory for the currently linked account.
+    // An in-memory grant bound to the current linked account. No offline unlock
+    // from a subscription, a debug flag or a previously selected UI branch.
+    internal class ManualWindow(private val account:String,private val until:Long){
+        fun valid(c:Context)=android.os.SystemClock.elapsedRealtime()<until &&
+            expiry(c)>System.currentTimeMillis() && prefs(c).getString("account","")==account
+    }
+    internal fun checkManual(c:Context):ManualWindow? {
+        val credential=synchronized(lock){prefs(c).getString("key","").orEmpty() to prefs(c).getString("account","").orEmpty()}
+        if(credential.first.isEmpty() || credential.second.isEmpty())return null
+        val reply=request("/api/mini/subscription?capabilities=diagnostics",credential.first)
+        return synchronized(lock){
+            val p=prefs(c)
+            val same=p.getString("key","")==credential.first && p.getString("account","")==credential.second &&
+                reply.opt("accountId")==credential.second
+            if(same)p.edit().putBoolean("liveReports",reply.optBoolean("liveReports")).apply()
+            val now=System.currentTimeMillis()
+            val end=minOf(expiry(c),reply.optLong("expiresAt",0))
+            if(MiniMasterAccess.permits(reply.opt("manualDiagnostics")==true,reply.opt("active")==true,same,now,end))
+                ManualWindow(credential.second,android.os.SystemClock.elapsedRealtime()+minOf(300_000L,end-now))
+            else null
+        }
+    }
+    fun garage(c:Context,kind:VehicleKind=VehicleKind.TRUCK):List<MiniGarageVehicle> {
+        val credential=synchronized(lock){prefs(c).getString("key","").orEmpty() to account(c)}
+        if(credential.first.isEmpty())return emptyList()
+        val path=if(kind==VehicleKind.TRUCK)"/api/mini/garage" else "/api/mini/trailers"
+        val rows=linkedMapOf<String,MiniGarageVehicle>()
+        var offset=0
+        while(true){
+            val r=request(path+if(offset==0)"" else "?offset=$offset",credential.first,maxResponse=128000)
+            val items=r.getJSONArray("items")
+            require(items.length()<=100 && r.optString("accountId")==credential.second)
+            synchronized(lock){
+                require(prefs(c).getString("key","")==credential.first && account(c)==credential.second)
+            }
+            for(i in 0 until items.length()){
+                val o=items.getJSONObject(i)
+                val id=UUID.fromString(o.getString("id")).toString()
+                fun value(k:String)=if(o.isNull(k))"" else o.getString(k).take(120)
+                rows[id]=MiniGarageVehicle(id,value("brand"),value("model"),value("plate"),o.optInt("year").takeIf{it in 1900..2100})
+            }
+            if(r.isNull("nextOffset"))return rows.values.toList()
+            require(items.length()==100 && r.getInt("nextOffset")==offset+100 && offset<100000)
+            offset+=100
         }
     }
     fun orders(c:Context):List<MiniAssignedOrder>{
@@ -272,14 +315,15 @@ object MiniPrivateHistory {
     }
     fun activate(c:Context,key:String):Boolean {
         if(!key.matches(Regex("[0-9a-f]{64}")))return false
-        val r=request("/api/mini/subscription",key)
+        val r=request("/api/mini/subscription?capabilities=diagnostics",key)
         if(r.opt("active")!=true)return false
         val account=r.getString("accountId");UUID.fromString(account)
         val expiry=r.getLong("expiresAt")
         synchronized(lock){
             val p=prefs(c);val previous=p.getString("account","").orEmpty()
             if(previous.isNotEmpty()&&previous!=account&&outbox(c).length()>0)return false
-            if(!p.edit().putString("account",account).putString("key",key).putLong("expiry",expiry).commit())return false
+            if(!p.edit().putString("account",account).putString("key",key).putLong("expiry",expiry).putBoolean("liveReports",r.optBoolean("liveReports")).commit())return false
+            if(previous.isNotEmpty() && previous!=account)MiniJourneys.forget(c,previous)
             MiniOfflineDtcStore.clear(c)
         }
         schedule(c);return true
@@ -287,14 +331,15 @@ object MiniPrivateHistory {
     // Never transfer unsent history to a different account.
     fun unlink(c:Context):Boolean=synchronized(lock){
         if(outbox(c).length()>0)return@synchronized false
-        prefs(c).edit().remove("account").remove("key").remove("expiry").commit().also{if(it)MiniOfflineDtcStore.clear(c)}
+        MiniJourneys.forget(c,account(c))
+        prefs(c).edit().remove("account").remove("key").remove("expiry").remove("liveReports").commit().also{if(it)MiniOfflineDtcStore.clear(c)}
     }
     enum class Saved { QUEUED, NOT_LINKED, EXPIRED, FULL_OR_INVALID }
     fun save(c:Context,id:String,observedAt:Long,kind:VehicleKind,route:AutocomRecordedRoute,format:AutocomRecordedFormat,
-        origin:MiniCaptureOrigin,maker:String,model:String,block:String,part:String,result:AutocomRecordedResult,point:MiniReportPoint?,garageVehicleId:String?=null,diagnosticOrderId:String?=null,garageTrailerId:String?=null,diagnosticEvidence:MiniImportedDmEvidence?=null):Saved {
+        origin:MiniCaptureOrigin,maker:String,model:String,block:String,part:String,result:AutocomRecordedResult,point:MiniReportPoint?,garageVehicleId:String?=null,diagnosticOrderId:String?=null,garageTrailerId:String?=null,diagnosticEvidence:MiniImportedDmEvidence?=null,liveAccount:String?=null):Saved {
         val saved=synchronized(lock){
             val p=prefs(c);val account=p.getString("account","").orEmpty()
-            if(account.isEmpty())return@synchronized Saved.NOT_LINKED
+            if(account.isEmpty() || (liveAccount!=null && liveAccount!=account))return@synchronized Saved.NOT_LINKED
             if(observedAt>expiry(c))return@synchronized Saved.EXPIRED
             fun clean(v:String)=v.trim().take(120).filterNot{it.isISOControl()}
             if(result.details.size>2048||result.details.any{it.length>8192}||route.kind!=kind||
@@ -304,7 +349,7 @@ object MiniPrivateHistory {
                 .put("observedAt",observedAt).put("vehicle",kind.name).put("maker",clean(maker)).put("model",clean(model))
                 .put("blockLabel",clean(block).ifBlank{"Неизвестный блок"}).put("part",clean(part))
                 .put("route",route.name).put("format",format.name).put("origin",origin.name)
-                .put("outcome",result.outcome.name).put("kind","OFFLINE_IMPORT").put("apkVersion",BuildConfig.VERSION_CODE)
+                .put("outcome",result.outcome.name).put("kind",if(liveAccount==null)"OFFLINE_IMPORT" else "LIVE_READ").put("apkVersion",BuildConfig.VERSION_CODE)
                 .put("details",JSONArray(result.details))
                 .put("location",point?.let{JSONObject().put("lat",it.lat).put("lon",it.lon)
                     .put("capturedAt",it.capturedAt).put("accuracyM",it.accuracyM)}?:JSONObject.NULL)
@@ -342,6 +387,7 @@ object MiniPrivateHistory {
     }
     fun schedule(c:Context){
         if(!linked(c)||BuildConfig.MINI_API_URL.isBlank())return
+        MiniJourneys.schedule(c)
         runCatching{
             val constraints=Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
             val manager=WorkManager.getInstance(c)
