@@ -469,7 +469,8 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             override fun send(bytes: ByteArray) {
                 session.bytes("TX_ATTEMPT",bytes)
                 check(current()) { "CANCELLED" }
-                turn?.beforeWrite(bytes.contentEquals("*203\r".toByteArray(Charsets.US_ASCII)))
+                turn?.beforeWrite(status=bytes.contentEquals("*203\r".toByteArray(Charsets.US_ASCII)),
+                    close=bytes.contentEquals("*607\r".toByteArray(Charsets.US_ASCII)))
                 output.write(bytes)
                 output.flush()
                 session.event("TX_OK")

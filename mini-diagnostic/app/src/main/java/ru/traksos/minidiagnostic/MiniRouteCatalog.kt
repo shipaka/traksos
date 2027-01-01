@@ -10,6 +10,7 @@ internal object MiniRouteCatalog {
     class Model(val pick:MiniTruckPick,val editions:List<Edition>) {
         val make get()=pick.make
         val model get()=pick.model
+        val gm=MiniGmReference.rows.filter{it.pick==pick}
         val motors=MiniEngineLookup.forModel(make,model)
         val active=editions.filter{it.available}
         val automatic=active.any{it.automatic}
@@ -29,6 +30,9 @@ internal object MiniRouteCatalog {
             val other=if(active.isEmpty())"" else "Для других лет есть отдельные варианты. "
             val row=MiniServiceEvidence.row(make,model)
             return other+when {
+                gm.any{it.year==year} -> "Есть адреса-кандидаты GM. Для CAN 12/13 не проверены выбор линии реле и обмен CDP+ по Bluetooth."
+                make=="Isuzu" && model in setOf("F series","Forward","FSR","FTR","FVR") && year in 1998..2001 ->
+                    "Для F с J1708 известен вариант 7+/15−. Нет подтверждённой распайки переходника CDP+ и привязки запроса MID 128, PID 194. У DLC20 другой интерфейс."
                 row!=null && year !in row.years -> "Документ относится к ${MiniConnectionYears.label(row.years)}. Нет подтверждённого варианта на этот год."
                 MiniVolvoRead.offered(make,model,null) -> "Для этого года нет привязки фирменных команд Volvo к исполнению блока и колодке."
                 make=="Scania" && model in setOf("94","114","124","144","164","4 series","R-94","R-114") ->
@@ -51,20 +55,24 @@ internal object MiniRouteCatalog {
         val published=(plans(miniDriverIndex)+plans(MiniEngineDiagram.index)+sequenceOf(MiniDriverPlan.tk4()))
             .distinct().groupBy{p->requireNotNull(p.truck).let{MiniTruckPick(it.make,it.model)}}
         val makers=MiniTruckPicker.candidates.associateBy{it.maker}
-        (MiniTruckPick.picker+published.keys).distinct().sortedWith(compareBy({it.make},{it.model})).map{pick->
+        val gm=MiniGmReference.rows.groupBy{it.pick}
+        (MiniTruckPick.picker+published.keys+gm.keys).distinct().sortedWith(compareBy({it.make},{it.model})).map{pick->
             val (make,model)=pick
             val direct=published[pick].orEmpty().groupBy{requireNotNull(it.truck).year}
             val truck=makers[make]
             val service=MiniServiceEvidence.row(make,model)!=null || MiniServiceNetwork.has(make,model)
             val manual=MiniVolvoRead.offered(make,model,null)
-            val years=MiniVehicleSeriesCatalog.validYears(make,model,MiniReadModels.years(make,model))
+            val pgr=make=="Scania" && model in setOf("P","G","R")
+            val years=if(pick in gm && model !in truck?.families.orEmpty())gm.getValue(pick).map{it.year}
+                else MiniVehicleSeriesCatalog.validYears(make,model,MiniReadModels.years(make,model))
             val editions=(years+direct.keys).distinct().sortedDescending().map { year ->
-                val v=if(service || manual)MiniSelectedRead.truck(VehicleKind.TRUCK,truck,model,year,null) else null
+                val v=if(service || manual || pgr)MiniSelectedRead.truck(VehicleKind.TRUCK,truck,model,year,null) else null
                 val old=direct[year].orEmpty()
                 val docs=if(v!=null && service && old.none{it.diagram!=null || !it.requiresMaster})
                     MiniVerifiedNetworkChoice.documented(v).map { MiniDriverPlan.byDiagram(it) } else emptyList()
                 val volvo=v?.takeIf{manual && MiniVolvoRead.routes(it).isNotEmpty()}
-                Edition(year,old+docs,volvo)
+                val sae=if(pgr && v!=null)MiniVerifiedNetworkChoice.separatePgr(v)?.let{MiniDriverPlan.byDiagram(it)} else null
+                Edition(year,old+docs+listOfNotNull(sae),volvo)
             }
             Model(pick,editions)
         }

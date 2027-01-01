@@ -57,10 +57,13 @@ internal class MiniSppInbox {
         size = 0
     }
 
+    private enum class Recovery { STATUS, WAIT_STATUS, CLOSE, WAIT_CLOSE, VERIFY, WAIT_VERIFY, COMPLETE, FAILED }
+
     inner class Turn internal constructor(val needsSync:Boolean) : InputStream() {
         var parked = false
             private set
         private var recovered = !needsSync
+        private var recovery = Recovery.STATUS
         var sent = false
             private set
         private var closed = false
@@ -91,8 +94,18 @@ internal class MiniSppInbox {
             read(one, 0, 1)
             return one[0].toInt() and 255
         }
-        fun beforeWrite(status: Boolean) = synchronized(lock) {
+        fun beforeWrite(status: Boolean, close: Boolean = false) = synchronized(lock) {
             check(current() && size == 0 && !parked)
+            // While a timed-out network is parked, *607 must not be confused
+            // with an arbitrary non-status write. Each reply unlocks one step.
+            if (!recovered) {
+                recovery = when {
+                    recovery == Recovery.STATUS && status && !close -> Recovery.WAIT_STATUS
+                    recovery == Recovery.CLOSE && !status && close -> Recovery.WAIT_CLOSE
+                    recovery == Recovery.VERIFY && status && !close -> Recovery.WAIT_VERIFY
+                    else -> error("SPP_RECOVERY_REQUIRED")
+                }
+            }
             sent = true
             if (!status || idle) closed = false
             idle = false
@@ -101,6 +114,15 @@ internal class MiniSppInbox {
         }
         fun response(command: String, reply: String) = synchronized(lock) {
             check(current())
+            if (!recovered) {
+                val statusOk = command == "*203" && reply.matches(Regex("""\*0 [0-9]{4}"""))
+                recovery = when {
+                    recovery == Recovery.WAIT_STATUS && statusOk -> Recovery.CLOSE
+                    recovery == Recovery.WAIT_CLOSE && command == "*607" && reply == "*1" -> Recovery.VERIFY
+                    recovery == Recovery.WAIT_VERIFY && statusOk -> Recovery.COMPLETE
+                    else -> Recovery.FAILED
+                }
+            }
             when (command) {
                 "*607" -> closed = reply == "*1"
                 "*203" -> {
@@ -120,7 +142,7 @@ internal class MiniSppInbox {
             pendingSync = true
         }
         fun synchronizedNetwork() = synchronized(lock) {
-            check(current() && needsSync && !parked && size == 0 && idle)
+            check(current() && needsSync && !parked && size == 0 && idle && recovery == Recovery.COMPLETE)
             pendingSync = false
             recovered = true
         }

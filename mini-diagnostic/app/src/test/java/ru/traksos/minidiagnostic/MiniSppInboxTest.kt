@@ -210,4 +210,46 @@ class MiniSppInboxTest {
         reader.stop()
         assertFalse(reader.awaitingSync())
     }
+
+    @Test fun guardedRetryRejectsDiagnosticsUntilAllThreeRepliesMatch() {
+        val turn=requireNotNull(reader.begin(j1939=true))
+        turn.beforeWrite(false)
+        turn.parkNetwork()
+        assertTrue(turn.finish(true))
+        val retry=requireNotNull(reader.begin(j1939=true))
+        fun blocked() {
+            assertThrows(IllegalStateException::class.java){retry.beforeWrite(false)}
+        }
+        blocked()
+        assertThrows(IllegalStateException::class.java){retry.beforeWrite(false,close=true)}
+        retry.beforeWrite(true)
+        blocked()
+        retry.response("*203","*0 2278")
+        blocked()
+        retry.beforeWrite(false,close=true)
+        retry.response("*607","*1")
+        blocked()
+        retry.beforeWrite(true)
+        retry.response("*203","*0 2278")
+        blocked()
+        retry.synchronizedNetwork()
+        retry.beforeWrite(false)
+        assertFalse(reader.awaitingSync())
+    }
+
+    @Test fun staleAckCannotUnlockCloseOrDiagnosticRequest(){
+        val turn=requireNotNull(reader.begin(j1939=true))
+        turn.beforeWrite(false)
+        turn.parkNetwork()
+        assertTrue(turn.finish(true))
+        val retry=requireNotNull(reader.begin(j1939=true))
+        retry.beforeWrite(true)
+        retry.response("*203","*1")
+        assertThrows(IllegalStateException::class.java){retry.beforeWrite(false,close=true)}
+        assertThrows(IllegalStateException::class.java){retry.beforeWrite(false)}
+        assertThrows(IllegalStateException::class.java){retry.synchronizedNetwork()}
+        retry.parkNetwork()
+        assertTrue(retry.finish(true))
+        assertTrue(reader.awaitingSync())
+    }
 }

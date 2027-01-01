@@ -75,6 +75,7 @@ internal fun MiniRoutePicker(search:MiniDriverSearch,state:MiniRouteBrowser,avai
                 LaunchedEffect(state.query,state.onlyReady){listState.scrollToItem(0)}
                 LazyColumn(Modifier.weight(1f).fillMaxWidth().padding(horizontal=16.dp),state=listState){
                     item{Text("Моделей и исполнений · "+rows.size+". Серые карточки открываются для просмотра. Годы указаны для подбора профиля.",style=MaterialTheme.typography.bodySmall)}
+                    if(rows.isEmpty() && state.query.isNotBlank())item{Text("Совпадений нет. Измените запрос или снимите фильтр маршрутов.")}
                     if(state.query.isBlank()){
                         item{MiniSettingsHeading("Прицеп · ISO 7638")}
                         items(listOf(false,true)){wabco->
@@ -139,6 +140,9 @@ internal fun MiniRoutePicker(search:MiniDriverSearch,state:MiniRouteBrowser,avai
                             MiniConnectionYears.describe(v)?.let{detail->item{RouteInfo("Сети по годам"){detail}}}
                             MiniServiceEvidence.find(v)?.let{source->item{RouteInfo("Условия и документы"){source.note+"\n"+source.sources.joinToString("\n")}}}
                         }
+                    }
+                    items(model.gm.filter{year==null || it.year==year}){gm->
+                        RouteInfo("GM · CAN 12/13 · "+gm.year+" · только справка"){MiniGmReference.detail(gm)}
                     }
                     items(model.motors){motor->RouteInfo("Двигатель · "+motor.engine){motor.check}}
                     items(MiniDiagnosticSources.entries(make,name).filter{year==null || year in it.years}){doc->

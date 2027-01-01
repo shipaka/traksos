@@ -40,7 +40,7 @@ class CdpJ1939EobdTest {
             check(command.endsWith("\r") && pending==null)
             val cmd=command.dropLast(1)
             tx.add(cmd)
-            turn.beforeWrite(cmd=="*203")
+            turn.beforeWrite(cmd=="*203",close=cmd=="*607")
             val reply = when(cmd) {
                 "*20A" -> "CDP+"
                 "*201" -> "3201"
@@ -145,7 +145,7 @@ class CdpJ1939EobdTest {
         val commands=mutableListOf<String>()
         check(CdpJ1939Recovery.synchronize { cmd ->
             commands.add(cmd)
-            fresh.beforeWrite(cmd=="*203")
+            fresh.beforeWrite(cmd=="*203",close=cmd=="*607")
             val reply=if(cmd=="*203")"*0 2278" else "*1"
             fresh.response(cmd,reply)
             reply

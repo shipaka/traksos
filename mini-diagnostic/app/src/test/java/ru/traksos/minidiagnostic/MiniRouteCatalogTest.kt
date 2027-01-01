@@ -68,6 +68,16 @@ class MiniRouteCatalogTest {
         val scania=edition("Scania","G",2011).plans.first{MiniDriverStep.Scania in it.primary}
         assertNotNull(scania.scaniaSeven())
         assertNotNull(scania.eight())
+        val sae=edition("Scania","G",2011).plans.single{it.diagram?.scope=="SCANIA_PGR"}
+        assertTrue(sae.requiresMaster && sae.current() && sae.extra.isEmpty())
+        assertFalse(sae.permitted(false))
+        assertTrue(MiniFieldNetwork.events(sae,sae.primary.single() as MiniDriverStep.Network)
+            .contains("SELECTED_SAE_SCANIA_PGR"))
+        assertEquals(57,MiniGmReference.rows.sumOf{it.keys.size})
+        MiniGmReference.rows.forEach{
+            assertTrue(MiniGmReference.detail(it).contains("Передача выключена"))
+            assertTrue(edition(it.pick.make,it.pick.model,it.year).plans.none{p->p.diagram?.route?.pins=="12/13"})
+        }
         assertTrue(MiniRouteCatalog.explain(scania).contains("*608_17_FF_FF"))
         assertTrue(MiniLegacySockets.forMake("Volvo").any{it.mapping.contains("2→1")})
         assertTrue(MiniLegacySockets.rows.all{it.source.startsWith("http")})

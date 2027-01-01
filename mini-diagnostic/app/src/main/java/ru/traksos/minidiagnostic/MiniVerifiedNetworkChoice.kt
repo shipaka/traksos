@@ -25,10 +25,23 @@ internal data class MiniVerifiedNetworkChoice private constructor(
             "J1939_DIAGRAM_CONFIRMED"
     }
 
-    fun valid() = this in choices(vehicle) || this in documented(vehicle)
+    fun valid() = this in choices(vehicle) || this in documented(vehicle) || this==separatePgr(vehicle)
 
     companion object {
         private val makers by lazy { MiniTruckPicker.candidates.associateBy { it.maker } }
+
+        // An existing SAE pilot, separate from the OEM 66A session. Even with
+        // the same adapter pins this requires a new cable/line confirmation.
+        fun separatePgr(v:MiniSelectedRead):MiniVerifiedNetworkChoice? {
+            if(v.system!=null || !MiniSelectedSae.scania(v) ||
+                MiniSelectedRead.truck(VehicleKind.TRUCK,makers[v.make],v.model,v.year,null)!=v)return null
+            val offer=MiniSelectedSae.offer(v) ?: return null
+            if(offer.scope!="SCANIA_PGR" || offer.routes!=listOf(low) ||
+                !offer.allows(listOf(low),true,true))return null
+            val resolved=MiniAutoRead.networkPlan(v,offer.routes,null) as? MiniAutoRead.Network ?: return null
+            if(resolved.routes!=setOf(low))return null
+            return MiniVerifiedNetworkChoice(v,low,offer.scope,"Отдельный опрос · 6/14 · 250 кбит/с",offer.note)
+        }
 
         // Separate from the normal automatic index. One explicitly checked
         // service lead per run. Do not copy a protocol from a sibling model.
