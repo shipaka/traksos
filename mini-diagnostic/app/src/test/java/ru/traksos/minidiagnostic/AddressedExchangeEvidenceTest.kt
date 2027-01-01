@@ -23,7 +23,7 @@ class AddressedExchangeEvidenceTest {
     }
 
     @Test fun failedOpenPreservesEvidenceWithoutAnotherSend(){
-        for(profile in AddressedFaultProfile.entries)for(pre in if(profile.canReadList)listOf(false,true) else listOf(true)){
+        for(profile in AddressedFaultProfile.entries)for(pre in if(profile.fieldRequest!=null)listOf(false) else if(profile.canReadList)listOf(false,true) else listOf(true)){
             for((raw,delay,expected) in listOf(
                 Triple("",0L,"тайм-аут 5000 мс без полученных байтов"),
                 Triple("*2",0L,"тайм-аут 5000 мс · получено байт 2"),

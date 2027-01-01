@@ -76,7 +76,7 @@ class AddressedArchiveIntegrationTest {
                 val review=BluetoothReadingReview.rows(dir.listFiles()!!.single().readText()).single()
                 check("Блок ответил" in review && "не запрашивался" in review)
             }else check(!ok)
-        }else if(gmReplies.isEmpty() && overrideReplies.isEmpty() && close=="*1" && reply==samples.getValue(profile).first) {
+        }else if(gmReplies.isEmpty() && overrideReplies.isEmpty() && close=="*1" && reply==samples[profile]?.first) {
             check(ok)
             check(BluetoothReadingReview.rows(dir.listFiles()!!.single().readText()).any{samples.getValue(profile).second in it})
         }
@@ -85,6 +85,44 @@ class AddressedArchiveIntegrationTest {
 
     private fun read(log:String)=UsbParameterArchive.parse(log.byteInputStream())
     private fun local(text:String)=BluetoothReadingReview.rows(text.substringAfter(".log ---\n")).joinToString("\n")
+
+    @Test fun directFieldListsRoundTripWithNoProbe(){
+        val samples=mapOf(
+            AddressedFaultProfile.ECU_07 to "*2 225",
+            AddressedFaultProfile.ECU_97 to "*88 1 35 23 99",
+            AddressedFaultProfile.ECU_98 to "*88 1 199 96 37",
+            AddressedFaultProfile.ECU_1A to "*88 0",
+            AddressedFaultProfile.ECU_9D to "*88 1 2 0 35",
+            AddressedFaultProfile.ECU_A1 to "*18 225 0 4 3 255 18 96 3 255 33 0 3 255 32 4 3 255",
+            AddressedFaultProfile.ECU_13 to "*88 0",
+            AddressedFaultProfile.ECU_20 to "*88 1 43 20 99",
+            AddressedFaultProfile.ECU_91 to "*88 8 104 30 101 105 30 101 107 30 101 41 200 35 42 200 35 108 30 229 101 30 37 102 34 37",
+            AddressedFaultProfile.ECU_3D to "*88 4 108 30 229 100 30 37 104 30 37 113 30 37",
+            AddressedFaultProfile.ECU_32 to "*88 4 228 20 99 228 8 99 227 11 99 227 9 99"
+        )
+        for((profile,reply) in samples){
+            val log=capture(profile,reply,batch=true)
+            check(log.lines().count{" TX_ATTEMPT " in it}==7)
+            val block=checkNotNull(BluetoothReadingReview.localResult(log.substringAfter(".log ---\n")).second){profile.name}
+            check(block.id==profile.name && block.complete && block.codes==profile.screenCodes(reply))
+            check("Закрытие подтверждено" in read(log).faults.single())
+        }
+    }
+
+    @Test fun decemberGmDetailsAndLegacyClose(){
+        val gm=AddressedFaultProfile.GM
+        val list="*88 3 64 68 101 65 68 229 151 20 37"
+        val log=capture(gm,list,batch=true,gmReplies=listOf("*87 1 64 68 101 0 1 12 72 8 43",
+            "*87 1 65 68 229 0 129 12 72 15 16","*87 1 151 20 37 1 3 12 112 12 18"))
+        val lines=log.lines()
+        val tx=lines.indices.filter{" TX_ATTEMPT " in lines[it]}
+        check(tx.size==10)
+        val old=(lines.take(tx[8])+lines.drop(tx[9])).joinToString("\n")
+        for(s in listOf(log,old))for(view in listOf(local(s),read(s).faults.single())){
+            check("4044, 4144, 9714" in view && "Закрытие подтверждено" in view)
+            check(("97 14 25 01 03 0C 70 0C 12" in view)==(s==log))
+        }
+    }
 
     @Test fun batchGmDetailsAreValidatedInBothReaders(){
         val gm=AddressedFaultProfile.GM

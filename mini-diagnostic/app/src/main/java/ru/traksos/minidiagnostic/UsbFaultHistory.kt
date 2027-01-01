@@ -123,17 +123,18 @@ internal class UsbFaultHistory {
         val profile=session.profile
         val q=exchanges.toMutableList()
         if(q.isEmpty())return
-        val plan=AddressedPrecheck.forProfile(profile)
         val checked=session.precheck
-        val prefix=if(checked)plan.commands else emptyList()
+        if(profile.fieldRequest!=null && (checked || session.checkOnly))return
+        val plan=if(checked)AddressedPrecheck.forProfile(profile) else null
+        val prefix=if(plan!=null)plan.commands else emptyList()
         val commands=listOf("*20A","*201","*203")+prefix+listOf(profile.opening,"*203",profile.request,profile.closing)
         val stages=listOf("Модель адаптера","Версия прошивки","Статус до открытия")+
-            (if(checked)plan.labels else emptyList())+
+            (if(plan!=null)plan.labels else emptyList())+
             listOf("Открытие блока","Статус после открытия","Список ошибок","Закрытие")
         val listIndex=commands.lastIndex-1
         val checkEnd=2+prefix.size
         fun times():String {
-            if(!checked || q.size<5)return ""
+            if(plan==null || q.size<5)return ""
             return "\nПредварительное открытие"+q[3].timing()+
                 (0 until plan.copies).joinToString(""){n->
                     val query=q.getOrNull(4+n)
@@ -145,7 +146,7 @@ internal class UsbFaultHistory {
             count++
             val step=q[i]
             addressed.add("$source · TX "+step.frame+"\n"+profile.label+"\n"+stages[i]+" · "+why+
-                step.timing()+(if(checked && i in 4 until (4+plan.copies) && step.command==plan.query &&
+                step.timing()+(if(plan!=null && i in 4 until (4+plan.copies) && step.command==plan.query &&
                     step.reply()=="*!" && q.size==i+2 && q.last().command==plan.closing &&
                     q.last().reply()=="*1")"\nЗакрытие подтверждено" else "")+
                 (if(session.checkOnly)"\nПроверка связи не завершена" else "\nСписок ошибок не подтверждён"))
@@ -167,7 +168,13 @@ internal class UsbFaultHistory {
             q.getOrNull(after)?.command?.startsWith("*608_83_BA_F2_17_")==true){
             val list=q[listIndex]
             if(list.command!=profile.request)return stop(listIndex,"Не подтверждён запрос списка GM")
-            val wanted=AddressedFaultRead.gmRequests(list.reply().orEmpty())
+            // v12 closed after its own allowlist. Accept only the entire old sequence,
+            // not a missing middle exchange, missing close or arbitrary prefix.
+            val rawList=list.reply().orEmpty()
+            val old=AddressedFaultRead.gmRequests(rawList,include9714=false)
+            val oldSequence=old.map{it.second}+profile.closing
+            val wanted=if(q.drop(after).map{it.command}==oldSequence)old
+                else AddressedFaultRead.gmRequests(rawList)
             if(wanted.isEmpty())return stop(listIndex,"Нет соответствующих кодов GM")
             for((code,command) in wanted){
                 val step=q.getOrNull(after) ?: return stop(listIndex,"Неполная запись подробностей GM")
@@ -217,7 +224,8 @@ internal class UsbFaultHistory {
                     if(state.centivolts<=0)return stop(i,"Напряжение не подтверждено")
                     if(state.busy!=(i==listIndex-1))return stop(i,if(state.busy)"Адаптер занят" else "Адаптер свободен")
                 }
-                plan.query -> {
+                plan?.query -> {
+                    if(plan==null)return stop(i,step.reason())
                     if(!plan.accepts(raw))return stop(i,step.reason())
                     if(i>4 && raw!=q[4].reply()){
                         val closed=idlePair(i+2) && q[i+1].command==plan.closing && q[i+1].reply()=="*1"
@@ -225,7 +233,7 @@ internal class UsbFaultHistory {
                     }
                 }
                 else -> {
-                    val expected=when(i){0->"*CDP+";1->"*3201";4+plan.copies->if(checked)"*1" else "*2";else->"*2"}
+                    val expected=when(i){0->"*CDP+";1->"*3201";4+(plan?.copies ?: 1)->if(checked)"*1" else "*2";else->"*2"}
                     if(raw!=expected)return stop(i,step.reason())
                 }
             }

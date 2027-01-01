@@ -25,6 +25,17 @@ internal class AddressedPrecheck private constructor(
     companion object {
         // EAPU B 168490 / 168780 / 173060. Separate F186 session, not a recorded prefix to 162370.
         fun forProfile(p:AddressedFaultProfile):AddressedPrecheck=when(p){
+            AddressedFaultProfile.ECU_07,
+            AddressedFaultProfile.ECU_97,
+            AddressedFaultProfile.ECU_98,
+            AddressedFaultProfile.ECU_1A,
+            AddressedFaultProfile.ECU_9D,
+            AddressedFaultProfile.ECU_A1,
+            AddressedFaultProfile.ECU_13,
+            AddressedFaultProfile.ECU_20,
+            AddressedFaultProfile.ECU_91,
+            AddressedFaultProfile.ECU_3D,
+            AddressedFaultProfile.ECU_32 -> error("Direct list only")
             AddressedFaultProfile.MR->AddressedPrecheck(Mp3Snapshot.MR.identificationInit,
                 "*608_87_A8_F2_21_03_FF_FF_FF_FF_FF",Mp3Snapshot.MR.identificationClose,2)
             AddressedFaultProfile.BS->AddressedPrecheck(Mp3Snapshot.BS.identificationInit,

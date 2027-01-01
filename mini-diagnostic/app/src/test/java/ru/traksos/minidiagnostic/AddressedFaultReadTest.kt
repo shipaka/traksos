@@ -276,7 +276,7 @@ class AddressedFaultReadTest {
         check(gm.summary(b)?.contains("7044, 7144, 1540")==true)
         check(ins.summary("*88 0")?.contains("пустой список")==true)
         for(p in AddressedFaultProfile.entries){
-            val hex=p in listOf(ins,gm,AddressedFaultProfile.EAPU)
+            val hex=p in listOf(ins,gm,AddressedFaultProfile.EAPU) || p.fieldRequest?.startsWith("*608_")==true
             check((p.summary("*88 0")!=null)==hex)
             check((p.summary(a)!=null)==hex)
             check((p.summary("*2 225")!=null)==(p.canReadList && !hex))
