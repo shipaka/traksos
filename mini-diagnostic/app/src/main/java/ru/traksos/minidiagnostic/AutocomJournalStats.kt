@@ -32,7 +32,7 @@ internal data class AutocomJournalStats(val rows:List<AutocomJournalRow>,val fil
         rows.forEach{r->append(listOf(r.startedAt,r.mode,r.openedMs?:"",r.durationMs?:"",r.outcome?:if(r.active)"ACTIVE" else "INCOMPLETE",r.active,r.closeUnconfirmed,r.capturedRxBytes,r.attemptedTxBytes,r.rxLimitReached,r.incomplete,r.journalLimitReached).joinToString(",")).append('\n')}
     }
     companion object{
-        private val start=Regex("START UTC_EPOCH_MS=([0-9]{1,19}) MODE=(link|identity|metadata|passive|j1939bench|j1939pilot|mp3snapshot|scaniaS6|knorrTebs|wabcoTebs|btBench|addressedblocked)")
+        private val start=Regex("START UTC_EPOCH_MS=([0-9]{1,19}) MODE=(link|identity|metadata|passive|j1939bench|j1939pilot|mp3snapshot|scaniaS6|knorrTebs|wabcoTebs|btBench|fieldRead|obdCan|addressedblocked)")
         private val timed=Regex("([0-9]{1,19}) (EVENT|TX_ATTEMPT|RX|END) (.+)")
         private val opened=Regex("([0-9]{1,19}) EVENT SPP_CONNECTED")
         private val end=Regex("([0-9]{1,19}) END ([A-Z0-9_]{1,64})(?: (.*))?")

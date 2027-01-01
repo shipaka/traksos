@@ -30,7 +30,7 @@ internal object MiniSelectedSae {
             MiniIncompleteProfiles.variants.any{!it.nine && it.make==v.make && it.label==v.model}
 
     fun requiresDocumentConfirmation(v:MiniSelectedRead)=
-        MiniShacmanRead.offer(v)!=null || MiniFirstRead.matches(v) || MiniIncompleteProfiles.exact(v)?.nine==false || MiniEngineNetwork.find(v)!=null
+        MiniCumminsApplications.reserved(v.model) || MiniShacmanRead.offer(v)!=null || MiniFirstRead.matches(v) || MiniIncompleteProfiles.exact(v)?.nine==false || MiniEngineNetwork.find(v)!=null
 
     fun requiresDocumentDialog(v:MiniSelectedRead,branch:MiniReadBranch)=
         requiresDocumentConfirmation(v) && branch!=MiniReadBranch.OEM &&
@@ -38,6 +38,7 @@ internal object MiniSelectedSae {
 
     fun offer(selection:MiniSelectedRead?):Offer?{
         if(selection==null)return null
+        if(MiniCumminsApplications.reserved(selection.model))return MiniCumminsApplications.find(selection)?.offer()
         // A system picker adds journal context only, never narrows a network to an ECU.
         val v=MiniSelectedRead.truck(VehicleKind.TRUCK,TruckCandidate(selection.make,listOf(selection.model)),selection.model,selection.year,null)
             ?: return null
@@ -56,10 +57,13 @@ internal object MiniSelectedSae {
         if(explicit!=null)return Offer(explicit.candidateLines,explicit.vehicleCheck+"\n"+explicit.cableCheck,"EXACT_OFFER")
         if(MiniFirstRead.matches(v))return Offer(listOf(CdpJ1939Route.CAN_6_14_250),
             "Пилот · только штатный диагностический SAE J1939 250 на H6/L14, прямой кабель CDP+. Источник телематики не подтверждает ответы DM1/DM2 или двигатель. Сверьте схему конкретного шасси и назначение сети; не использовать только FMS или неизвестную колодку.","FIRST_READ")
-        val variant=MiniIncompleteProfiles.exact(v) ?: MiniIncompleteProfiles.alternative(v)
+        // A bare TGX/TGS may have the 12-pin socket. Only the exact X200 option
+        // belongs in the confirmed network flow.
+        val variant=MiniIncompleteProfiles.exact(v) ?: MiniIncompleteProfiles.alternative(v)?.takeUnless{it.make=="MAN"}
         if(variant!=null)return Offer(listOf(CdpJ1939Route.CAN_6_14_250),
             variant.note+if(!requiresDocumentConfirmation(v))"" else " Пилот: не считать J1939 внутренней шины или EOBD формы подтверждением DM1/DM2. Сверьте точный двигатель, год и диагностическое назначение сети.",
-            "EOBD_VARIANT")
+            if(variant.make=="MAN")variant.event else "EOBD_VARIANT")
+        MiniProtocolSearch.mackFour(v)?.let{return it}
         val documented=MiniDocumentedRoute.offer(v)
         if(documented!=null)return Offer(listOf(documented.line),documented.variant+" · Только подтверждённый OBD13, прямой кабель CDP+.","DOCUMENTED_OFFER")
         val bound=MiniReadModels.routes(v)

@@ -4,6 +4,21 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class MiniReadBranchTest {
+    @Test fun everyTruckModelWithAnAvailableYearIsReachableInItsBranch(){
+        for(truck in TruckCatalog.candidates)for(branch in listOf(MiniReadBranch.NETWORK,MiniReadBranch.OEM)){
+            var anyModel=false
+            for(model in truck.families){
+                val available=MiniReadModels.years(truck.maker,model).any{year->
+                    miniCatalogYearAvailable(branch,truck.maker,model,year)
+                }
+                assertEquals("$branch ${truck.maker} $model",available,
+                    miniCatalogModelAvailable(branch,truck.maker,model))
+                if(available)anyModel=true
+            }
+            assertEquals("$branch ${truck.maker}",anyModel,miniCatalogMakeAvailable(branch,truck))
+        }
+    }
+
     @Test fun compactModeRowsRetainEveryIndependentBranchAndOrder(){
         val all=MiniReadBranch.entries.toList()
         assertEquals(all,miniReadBranchRows(1).flatten())
@@ -62,12 +77,18 @@ class MiniReadBranchTest {
 
     @Test fun modelYearsReuseExistingFamilyWithoutClaimingNewRoutes(){
         val old=MiniOemCoverageIndex.status("Scania","G",2011)
-        assertEquals(ScaniaS6.routeCount(),old.scaniaAddresses)
+        assertEquals(27,ScaniaS6.routeCount())
+        assertEquals(26,old.scaniaAddresses)
+        assertEquals(ScaniaS6.trucks().size,old.scaniaAddresses)
         assertEquals(old,MiniOemCoverageIndex.status("Scania","G",2015))
         assertEquals(old,MiniOemCoverageIndex.status("Scania","R",2011))
         assertFalse(MiniOemCoverageIndex.status("Scania","G",2006).usable)
         val mp3=MiniOemCoverageIndex.status("Mercedes-Benz","Actros MP3",2013)
-        assertEquals(7,mp3.listCount)
+        val enabled=AddressedVehicle.fieldProfiles("Mercedes-Benz","Actros MP3",2013)
+        assertEquals(14,mp3.listCount)
+        assertEquals(mp3.listCount,enabled.count{it.canReadList})
+        assertEquals(setOf("ECU_07","ECU_98"),enabled.filterNot{it.canReadList}.map{it.name}.toSet())
+        assertFalse(enabled.any{it.archiveOnly || it.closing.isEmpty()})
         assertEquals(2,mp3.linkCount)
         assertEquals(mp3,MiniOemCoverageIndex.status("Mercedes-Benz","Actros MP3",2009))
         assertTrue(MiniOemCoverageIndex.hasModel("Scania","G"))

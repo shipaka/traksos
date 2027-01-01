@@ -16,7 +16,7 @@ internal sealed interface CdpJ1939Reply {
     object AdapterError: CdpJ1939Reply
 }
 // Firmware-derived candidates; vehicle/cable applicability must be established separately.
-internal enum class CdpJ1939Route(val routeCode: String, val pins: String, val kbps: Int) {
+internal enum class CdpJ1939Route(val routeCode: String, val pins: String, val kbps: Int) : CdpJ1939Channel {
     CAN_6_14_250("6E","6/14",250),
     CAN_6_14_500("6E","6/14",500),
     CAN_3_11_250("3B","3/11",250),
@@ -25,7 +25,7 @@ internal enum class CdpJ1939Route(val routeCode: String, val pins: String, val k
     CAN_11_12_250("BC","11/12",250),
     CAN_11_12_500("BC","11/12",500);
     val label: String get() = "$pins · $kbps кбит/с"
-    val initCommand: String get() = "*65B_" + routeCode + "_" + kbps
+    override val initCommand: String get() = "*65B_" + routeCode + "_" + kbps
 }
 
 internal object CdpJ1939Envelope {
@@ -39,13 +39,17 @@ internal object CdpJ1939Envelope {
     fun request(read: CdpEmissionRead): String = "*608V" + listOf(
         read.pgn shr 16, (read.pgn shr 8) and 255, read.pgn and 255
     ).joinToString("_") { hexByte(it) }
-    fun wire(command: String, route: CdpJ1939Route = CdpJ1939Route.CAN_6_14_250,
+    fun wire(command: String, route: CdpJ1939Channel = CdpJ1939Route.CAN_6_14_250,
         includeStored: Boolean = false, includeParameters: Boolean = false,
         extra:ExtraSnapshot?=null, groupOnly:Boolean=false): ByteArray? {
+        if (route is CdpIsolatedDm1) {
+            if (includeStored || includeParameters || extra != null || groupOnly) return null
+            if (command != RESET_OR_CLOSE && command != route.initCommand && command != request(CdpEmissionRead.DM1)) return null
+        }
         // In a dedicated group read, reject even normally valid base reads
         // and emissions probes at both the planner and the port boundary.
         if (groupOnly && (!includeParameters || extra==null || extra.shortProfile)) return null
-        val selectedInformation=extra==ExtraSnapshot.CALIBRATION || extra==ExtraSnapshot.READINESS ||
+        val selectedInformation=extra==ExtraSnapshot.IDENTITY || extra==ExtraSnapshot.CALIBRATION || extra==ExtraSnapshot.READINESS ||
             extra==ExtraSnapshot.OBD_FAULTS
         val restrictBase=groupOnly || extra?.pairedSeries==true || selectedInformation
         val allowed = command == RESET_OR_CLOSE || command == route.initCommand ||
@@ -114,12 +118,14 @@ internal data class CdpJ1939ReferenceReport(val steps: List<CdpJ1939ReferenceSte
     val parameters: Map<CdpJ1939ParameterRead,CdpJ1939ParameterReply> = emptyMap(),
     val series: List<CdpJ1939ParameterReply> = emptyList(),
     val rejectedSources: Set<Int> = emptySet(), val additional:List<String> = emptyList(),
-    val fullSummary:List<String> = emptyList(), val pairedSamples:List<J1939PairedSample> = emptyList())
+    val fullSummary:List<String> = emptyList(), val pairedSamples:List<J1939PairedSample> = emptyList(),
+    val identityBySource:Map<Int,List<String>> = emptyMap(),
+    val otherIdentities:Map<Int,List<String>> = emptyMap())
 internal object CdpJ1939ReferenceSession {
     // 3200/3201 firmware dispatcher and reply literals establish ACKs 1/2.
     // This is static evidence, not a physical validation of a truck or cable.
     fun run(port: CdpJ1939ReferencePort, active: () -> Boolean = { true },
-        activeDm1Only: Boolean = false, route: CdpJ1939Route = CdpJ1939Route.CAN_6_14_250,
+        activeDm1Only: Boolean = false, route: CdpJ1939Channel = CdpJ1939Route.CAN_6_14_250,
         includeStored: Boolean = false, includeParameters: Boolean = false,
         seriesRead: CdpJ1939ParameterRead? = null, nextSample: () -> Boolean = { false },
         extra:ExtraSnapshot?=null, groupOnly:Boolean=false,
@@ -128,12 +134,16 @@ internal object CdpJ1939ReferenceSession {
         onExtraParameter: (Int, List<MiniJ1939Observation>) -> Unit = { _, _ -> },
         onPairedSample:(J1939PairedSample)->Boolean={false},
         onParameter: (CdpJ1939ParameterRead, CdpJ1939ParameterReply) -> Unit = { _, _ -> }): CdpJ1939ReferenceReport {
+        require(route !is CdpIsolatedDm1 || (activeDm1Only && !includeStored && !includeParameters &&
+            seriesRead == null && extra == null && !groupOnly))
         require(!(includeStored || includeParameters) || activeDm1Only)
         require(seriesRead == null || includeParameters)
         require(extra==null || (includeParameters && seriesRead==null))
         require(!groupOnly || extra?.shortProfile==false)
         var full:FullJ1939Snapshot?=null
         val additional=mutableListOf<String>()
+        val identityBySource=linkedMapOf<Int,MutableList<String>>()
+        val otherIdentities=linkedMapOf<Int,MutableList<String>>()
         val series = mutableListOf<CdpJ1939ParameterReply>()
         val paired = mutableListOf<J1939PairedSample>()
         var rejectedSources: Set<Int> = emptySet()
@@ -141,6 +151,8 @@ internal object CdpJ1939ReferenceSession {
         val results = linkedMapOf<CdpEmissionRead,CdpJ1939Reply>()
         val parameters = linkedMapOf<CdpJ1939ParameterRead,CdpJ1939ParameterReply>()
         var failure: String? = null
+        // Preserve the established timeouts for bench-only and optional operations.
+        val pilotWait=if(activeDm1Only && route is CdpJ1939Route) CdpJ1939Connection.WAIT_MS else 10000L
         var initAttempted = false
         var closed = false
         fun step(command: String, timeout: Long): String? {
@@ -156,13 +168,13 @@ internal object CdpJ1939ReferenceSession {
             else if(!active()) failure = "CANCELLED"
             else {
                 initAttempted = true
-                if(step(route.initCommand,10000) != "2") failure = "INIT_UNCONFIRMED"
+                if(step(route.initCommand,pilotWait) != "2") failure = "INIT_UNCONFIRMED"
                 else for(read in if(activeDm1Only) {
                     if(includeStored) listOf(CdpEmissionRead.DM1,CdpEmissionRead.DM2) else listOf(CdpEmissionRead.DM1)
                 } else listOf(CdpEmissionRead.DM12,CdpEmissionRead.DM42,CdpEmissionRead.DM45,CdpEmissionRead.DM48)) {
                     if(!active()) { failure = "CANCELLED"; break }
                     if(read==CdpEmissionRead.DM2 && results[CdpEmissionRead.DM1] !is CdpJ1939Reply.Data) break
-                    val raw = step(CdpJ1939Envelope.request(read),10000)
+                    val raw = step(CdpJ1939Envelope.request(read),if(read==CdpEmissionRead.DM1) pilotWait else 10000L)
                     if(raw == null) { failure = "READ_NO_RESPONSE"; break }
                     val decoded = CdpJ1939Envelope.parseLogical(raw)
                     results[read] = decoded
@@ -273,7 +285,17 @@ internal object CdpJ1939ReferenceSession {
                             val raw=step(extra.request(pgn),10000)
                             if(raw==null){additional.add("$label · ответ не получен, опрос остановлен");failure="EXTRA_NO_RESPONSE";break}
                             val group=full?.let { FullJ1939Snapshot.Group() }
-                            val values=extra.decode(pgn,raw,sources,group) { observations ->
+                            val values=if(extra==ExtraSnapshot.IDENTITY) {
+                                // Publish a PGN only after checking every segment, including
+                                // duplicates. Keep earlier observations if a later PGN fails.
+                                CdpJ1939Identity.group(pgn,raw,sources)?.also { identity ->
+                                    for((source,description) in identity.bySource)
+                                        identityBySource.getOrPut(source){mutableListOf()}.add(description)
+                                    // Other responders are observations, never a new DTC or parameter baseline.
+                                    for((source,description) in identity.outsideDm1)
+                                        otherIdentities.getOrPut(source){mutableListOf()}.add(description)
+                                }?.rows
+                            } else extra.decode(pgn,raw,sources,group) { observations ->
                                 // Presentation cannot influence the established request or close sequence.
                                 if(active()) try { onExtraParameter(pgn,observations) } catch (_: Exception) { }
                             }
@@ -288,6 +310,7 @@ internal object CdpJ1939ReferenceSession {
             if(initAttempted) closed = step(CdpJ1939Envelope.RESET_OR_CLOSE,2200) == "1"
         }
         if(initAttempted && !closed && failure == null) failure = "CLOSE_UNCONFIRMED"
-        return CdpJ1939ReferenceReport(steps.toList(),results.toMap(),failure,closed,parameters.toMap(),series.toList(),rejectedSources,additional.toList(),full?.summary().orEmpty(),paired.toList())
+        return CdpJ1939ReferenceReport(steps.toList(),results.toMap(),failure,closed,parameters.toMap(),series.toList(),rejectedSources,additional.toList(),full?.summary().orEmpty(),paired.toList(),
+            identityBySource.mapValues{it.value.toList()},otherIdentities.mapValues{it.value.toList()})
     }
 }

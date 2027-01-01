@@ -109,7 +109,7 @@ internal class Trailer66B {
         val read=TrailerSeverityRead.read { request -> if(request[1].toInt()==7)count else list }
         return when(read){
             is TrailerSeverityRead.Result.ListRead -> "ISO 11992-4 · DTC ${read.faults.size} "+
-                read.faults.take(32).joinToString { "%06X/%02X".format(java.util.Locale.ROOT,it.code,it.status) }+
+                read.faults.take(32).joinToString { "%06X/%02X".format(java.util.Locale.ROOT,it.code,it.status) + " · " + MiniOemEvidence.unitLabel(it.unit) }+
                 (if(read.faults.size>32)" …" else "")
             is TrailerSeverityRead.Result.Incomplete -> read.reason
             else -> "UNKNOWN"

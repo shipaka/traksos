@@ -5,7 +5,7 @@ package ru.traksos.minidiagnostic
 internal object MiniFamilyHistory {
     private val header=Regex("START UTC_EPOCH_MS=[0-9]{1,19} MODE=(scaniaS6|knorrTebs|wabcoTebs|btBench)")
     private val byteText=Regex("[0-9A-Fa-f]{2}")
-    // The existing live Scania/Knorr ask() uses a nominal 5 s window
+    // Legacy Scania/Knorr uses 5 s. New Scania passes share the live window
     // starting after port.send returns. TX_OK is the closest recorded
     // boundary (before its fsync). Use it conservatively for replay:
     // an archive at/after the recorded budget cannot prove a timely
@@ -29,6 +29,8 @@ internal object MiniFamilyHistory {
         private var position=0
         var info=false
         var target:String?=null
+        var pass=ScaniaS6.Pass.ARCHIVE
+        val seven get()=pass==ScaniaS6.Pass.SEVEN
         var btProfile:CdpBtBenchProfile?=null
         var isolatedConfirmed=false
         var terminal=""
@@ -78,7 +80,16 @@ internal object MiniFamilyHistory {
                                 require(mode=="btBench" && isolatedConfirmed && !connected && btProfile==null && request==null && frames.isEmpty())
                                 btProfile=CdpBtBenchProfile.entries.singleOrNull{data=="BT_BENCH_PROFILE_"+it.name} ?: error("unknown bench profile")
                             }
+                            if(data=="S6_GROUP_PGR7"){
+                                require(mode=="scaniaS6" && connected && pass==ScaniaS6.Pass.ARCHIVE && target==null && request==null && frames.isEmpty())
+                                pass=ScaniaS6.Pass.SEVEN
+                            }else if(data.startsWith("S6_PASS_")){
+                                require(mode=="scaniaS6" && connected && pass==ScaniaS6.Pass.ARCHIVE && target==null && request==null && frames.isEmpty())
+                                pass=ScaniaS6.Pass.valueOf(data.removePrefix("S6_PASS_"))
+                                require(pass!=ScaniaS6.Pass.ARCHIVE && !seven)
+                            }
                             if(data.startsWith("S6_TARGET_")){
+                                require(!seven)
                                 val address=data.removePrefix("S6_TARGET_")
                                 require(mode=="scaniaS6" && connected && target==null && request==null && frames.isEmpty() && ScaniaS6.acceptsAddress(address))
                                 target=address
@@ -101,7 +112,11 @@ internal object MiniFamilyHistory {
                     }
                     "RX" -> {
                         require(sent && request!=null && !response.endsWith("\r"))
-                        if(mode=="scaniaS6" || mode=="knorrTebs")
+                        if(mode=="wabcoTebs")
+                            require(time-sentAt < if(request=="*606T")35000L else VEHICLE_REPLY_WINDOW_MS)
+                        if(mode=="scaniaS6")
+                            require(time-sentAt<MiniScaniaRead.timeoutMs(pass,requireNotNull(request)))
+                        if(mode=="knorrTebs")
                             require(time-sentAt<VEHICLE_REPLY_WINDOW_MS)
                         response.append(ascii(data))
                         require(response.length<=4097 && response.indexOf("\r").let{it<0 || it==response.lastIndex})
@@ -159,9 +174,15 @@ internal object MiniFamilyHistory {
 
     private fun replayScania(record:Recording,log:String):ScaniaArchive{
         val events=mutableListOf<String>()
-        val reply=MiniScaniaRead.read(record.target,{record.next(it)},{events.add(it)}){_,_->}
+        if(runCatching{ScaniaS6.targets(record.target,record.pass)}.isFailure)
+            return ScaniaArchive(emptyList(),false,false,false,0,record.terminal,"",record.connected)
+        val reply=if(record.pass==ScaniaS6.Pass.ARCHIVE)
+            MiniScaniaRead.read(record.target,{record.next(it)},{events.add(it)}){_,_->}
+        else MiniScaniaRead.live(record.target,record.pass,{record.next(it)},{events.add(it)}){_,_->}
         val replayed="S6_INTERRUPTED" !in events && events.any{it=="S6_COMPLETE" || it=="S6_PARTIAL"}
-        val safe=record.connected && record.valid && log.endsWith("\n") &&
+        val selected=MiniSelectedJournalContext.selected(log.lineSequence().take(64).toList())
+        val validGroup=if(record.seven)selected?.mode=="SCANIA_PGR7" else selected?.mode!="SCANIA_PGR7"
+        val safe=validGroup && record.connected && record.valid && log.endsWith("\n") &&
             record.terminal in setOf("SPP_CONNECTED","SPP_NO_ECU_DATA","FAILED","CANCELLED")
         val clean=safe && record.terminal=="SPP_CONNECTED" && replayed && record.consumed
         val noData=events.count{it.endsWith("_ADAPTER_NO_DATA_255")}
@@ -213,7 +234,9 @@ internal object MiniFamilyHistory {
                 result=="CLOSE_UNCONFIRMED" -> review.interrupted()
                 else -> "Обмен не подтверждён полностью"
             }
-            return listOf("WABCO TEBS E · проверка связи",detail,"Ошибки не запрашивались")
+            val verified=if(full)listOfNotNull(review.channel(),review.measurements()) else emptyList()
+            return listOf("WABCO TEBS E · проверка связи",
+                (listOf(detail)+verified).joinToString("\n"),"Ошибки не запрашивались")
         }
         val clean=record.valid && log.endsWith("\n") && record.terminal=="SPP_CONNECTED"
         val output=mutableListOf<String>()

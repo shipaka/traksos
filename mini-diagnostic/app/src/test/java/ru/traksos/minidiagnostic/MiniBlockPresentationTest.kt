@@ -111,11 +111,13 @@ class MiniBlockPresentationTest {
         scan.filterState.value=MiniBlockFilter.MISSING
         scan.beginScania(null)
         assertEquals(MiniBlockFilter.ALL,scan.filterState.value)
-        assertEquals(miniScaniaPlan(),scan.blockPlan)
+        val truckPlan=miniScaniaPlan().filterNot{it.first=="S6_21"}
+        assertEquals(truckPlan,scan.blockPlan)
+        assertEquals(26,scan.blockPlan.size)
         assertEquals("S6_00",scan.currentId)
         assertTrue(scan.rows.isEmpty())
         assertTrue(scan.oldIds.isEmpty())
-        val rows=sampleRows()
+        val rows=sampleRows().filterNot{it.id=="S6_21"}
         scan.updateScania(rows.first(),"")
         assertEquals("S6_00",scan.currentId)
         scan.updateScania(rows[1].copy(codes=emptyList(),complete=false,responded=false),"")
@@ -135,7 +137,7 @@ class MiniBlockPresentationTest {
         scan.restorePreviousIfNoResponse()
         assertTrue(scan.showingPrevious)
         assertEquals(rows,scan.rows)
-        assertEquals(miniScaniaPlan(),scan.blockPlan)
+        assertEquals(truckPlan,scan.blockPlan)
         assertNull(scan.currentId)
     }
 

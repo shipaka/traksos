@@ -10,6 +10,12 @@ internal fun miniChannelSummary(maker:TruckCandidate,model:String,year:Int):Stri
     val secondary=MiniNinePinRead.secondary(v,false)
     return buildList<String>{
         add("Фирменное · "+oem.label)
+        if(make=="Scania" && model in setOf("4 series","94","114","124","144","164","D-94","R-94","R-114","R-124","R-164")){
+            add("Только круглый K1 · ориентир для проверки снятого переходника Scania 16 W074062662.")
+            add("CDP+ → K1 по таблице кабеля. 1 → 8 K, 11 → 10 L. Встречается исполнение без провода 1. Дополнительная пара 3 → 12 и 9 → 15.")
+            add("На шасси с отдельной диагностикой подвески ELC по TI 12-98 06 12 T контакты K1/12 K и K1/15 L идут к C5003/2 и C5003/1. Проверьте жгут 1 424 635. В ранней схеме ELC подключён к C56/DIA6.")
+            add("Сверьте схему шасси и прозвоните обесточенный кабель отдельно от машины и прибора. Не ставьте перемычки. Выбор линии по этой таблице отключён.")
+        }
         if(oem.scaniaAddresses>0){
             add("Scania S6 · 250 кбит/с · фирменная диагностика по зелёной CAN через C479")
             if(model=="G" && year==2011)

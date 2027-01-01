@@ -132,9 +132,9 @@ internal data class MiniOemCoverage(val listCount:Int,val linkCount:Int,val scan
 }
 internal object MiniOemCoverageIndex {
     fun status(make:String,model:String,year:Int):MiniOemCoverage{
-        val profiles=AddressedVehicle.profiles(make,model,year)
+        val profiles=AddressedVehicle.fieldProfiles(make,model,year)
         return MiniOemCoverage(profiles.count{it.canReadList},profiles.count{!it.canReadList},
-            if(ScaniaS6.supports(make,model,year))ScaniaS6.routeCount() else 0)
+            if(ScaniaS6.supports(make,model,year))ScaniaS6.trucks().size else 0)
     }
     private val known by lazy{
         TruckCatalog.candidates.filter{it.maker=="Scania" || AddressedVehicle.entries.any{v->v.make==it.maker}}
@@ -246,7 +246,7 @@ internal fun MiniOemBlockCards(vehicle:MiniSelectedRead,enabled:Boolean,onAddres
     val scania=MiniScaniaRead.supported(vehicle)
     var selected by remember(vehicle){mutableStateOf<String?>(null)}
     val choices=profiles.map{it.name to it.screenName}+
-        (if(scania)ScaniaS6.addresses().map{("S6_"+it) to ScaniaS6.candidateTitle(it)} else emptyList())
+        (if(scania)ScaniaS6.trucks().map{("S6_"+it) to ScaniaS6.candidateTitle(it)} else emptyList())
     var blocksOpen by remember(vehicle,inlineIndex){mutableStateOf(!inlineIndex)}
     if(choices.isEmpty()){
         Text("Отдельные блоки",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
@@ -337,14 +337,8 @@ internal object MiniNetworkCoverageIndex {
     fun status(make:String,model:String,year:Int):MiniNetworkCoverage{
         val vehicle=MiniSelectedRead.truck(VehicleKind.TRUCK,TruckCandidate(make,listOf(model)),model,year,null)
             ?: return MiniNetworkCoverage.UNBOUND
-        if(vehicle.make=="Scania")return if(MiniSelectedSae.scania(vehicle))MiniNetworkCoverage.CONFIRM else MiniNetworkCoverage.UNBOUND
-        if(MiniSelectedSae.requiresDocumentConfirmation(vehicle))return MiniNetworkCoverage.CONFIRM
         if(MiniReadModels.routes(vehicle).isNotEmpty())return MiniNetworkCoverage.BOUND
-        if(MiniAdditionalJ1939.requiresConfirmedDirect(vehicle) || MiniIncompleteProfiles.alternative(vehicle)!=null || MiniFirstRead.hasVariant(vehicle) ||
-            MiniDocumentedRoute.offer(vehicle)!=null || MiniNinePinRead.offer(vehicle,false)!=null ||
-            MiniNinePinRead.canSpecifyBus(vehicle,false) || MiniAutocomMatrix.dual(vehicle)!=null)
-            return MiniNetworkCoverage.CONFIRM
-        return MiniNetworkCoverage.UNBOUND
+        return if(MiniSelectedSae.offer(vehicle)!=null)MiniNetworkCoverage.CONFIRM else MiniNetworkCoverage.UNBOUND
     }
 
     // Only the makes represented by the existing documented route families
@@ -366,7 +360,7 @@ internal object MiniNetworkCoverageIndex {
 // A field connection can be selected even when the full-list reader is unavailable.
 // Keep the full-read coverage unchanged so link checks never count as DTC support.
 private fun miniFieldChoice(make:String,model:String,year:Int?=null)=
-    MiniConnectionCatalog.routes.any { r ->
+    MiniVolvoRead.offered(make,model,year) || MiniConnectionCatalog.routes.any { r ->
         val p=r.profile
         r.primary && p.make==make && model in p.models && (year==null || year==p.year)
     }

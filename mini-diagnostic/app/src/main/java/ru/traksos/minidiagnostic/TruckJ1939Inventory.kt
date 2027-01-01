@@ -60,10 +60,12 @@ object TruckJ1939Inventory {
                 else -> "Одна наблюдаемая заявка NAME; модель ЭБУ не определена"
             })
             if(!conflict)n.claims.values.singleOrNull()?.let {
+                val hint=MiniJ1939NameIndex.summary(it)
                 rows.add("Код производителя "+it.manufacturerCode+" · функция "+it.function+
                     " · экземпляр функции "+it.functionInstance+" · ECU instance "+it.ecuInstance+
                     " · система "+it.vehicleSystem+" / "+it.systemInstance+" · группа "+it.industryGroup+
-                    " · динамический адрес "+if(it.arbitraryAddressCapable)"да" else "нет")
+                    " · динамический адрес "+(if(it.arbitraryAddressCapable)"да" else "нет")+
+                    (if(hint.isEmpty() || cannotClaim>0) "" else " · По NAME · $hint"))
             }
             rows.add("DM1: "+n.activeReports+" · DM2: "+n.previousReports+" · неполных: "+n.incomplete)
         }

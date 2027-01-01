@@ -77,6 +77,7 @@ fun MiniAccountDialog(onClose:()->Unit){
                         color=if(linked&&expiry>System.currentTimeMillis())MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
                     if(linked&&expiry>0)Text("Срок действия: "+java.text.DateFormat.getDateTimeInstance().format(java.util.Date(expiry)),style=MaterialTheme.typography.bodyMedium)
                     if(!linked)Text("Получите ключ в личном кабинете TrakSOS.",style=MaterialTheme.typography.bodyMedium)
+                    Text("После входа в поиске появится ваша техника. Отчёты об опросах сохраняются в личной истории автоматически. Отправка технического журнала включается отдельно в настройках.",style=MaterialTheme.typography.bodySmall)
                     HorizontalDivider()
                     Text(if(count==0)"Нет отчётов в очереди отправки" else "Ожидают отправки: "+count,style=MaterialTheme.typography.bodyMedium)
                 }

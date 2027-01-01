@@ -181,7 +181,7 @@ internal class MiniScanState {
     fun beginScania(address:String?){
         require(address==null || ScaniaS6.acceptsAddress(address))
         begin(null,address==null)
-        blockPlan=miniScaniaPlan().filter{address==null || it.first=="S6_"+address}
+        blockPlan=miniScaniaPlan().filter{it.first!="S6_21" && (address==null || it.first=="S6_"+address)}
         currentId=blockPlan.firstOrNull()?.first
         if(address!=null){
             val target="S6_"+address

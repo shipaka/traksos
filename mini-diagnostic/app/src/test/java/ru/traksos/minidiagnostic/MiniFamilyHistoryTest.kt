@@ -213,6 +213,18 @@ class MiniFamilyHistoryTest {
         assertFalse("без записей" in text(shiftReply(empty,"*607_82",6000)))
     }
 
+    @Test fun r16WaitsLongerOnlyForScaniaEcuReplies(){
+        val fixture=scan("00").done().replace("1 EVENT S6_TARGET_00","1 EVENT S6_PASS_TRUCK\n1 EVENT S6_TARGET_00")
+        val valid=MiniFamilyHistory.scania(shiftReply(fixture,"*608_17_FF_FF",11999))!!
+        assertTrue(valid.fullyReplayed && valid.blocks.single().complete)
+        assertTrue(valid.blocks.single().codes.single().contains("4106"))
+        for(late in listOf(shiftReply(fixture,"*608_17_FF_FF",12000),
+            shiftReply(fixture,"*608_17_FF_FF",12000,fromFinalRx=true),
+            shiftReply(fixture,"*607",5000))){
+            assertFalse(MiniFamilyHistory.scania(late)!!.fullyReplayed)
+        }
+    }
+
     @Test fun scaniaReplayWindowUsesConfirmedSendAndNeverConfirmsLateEmptyOrClose(){
         val fixture=scan("00").done()
         val control=text(fixture)

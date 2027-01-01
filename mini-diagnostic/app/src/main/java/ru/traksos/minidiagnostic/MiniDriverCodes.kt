@@ -61,7 +61,7 @@ internal fun MiniDriverAccordion(item:MiniBlockItem,vehicle:String,entries:List<
                                     entry.referenceOnly -> "Возможно · "+entry.description
                                     else -> entry.description
                                 }
-                                Text(brief,maxLines=2,overflow=TextOverflow.Ellipsis,style=MaterialTheme.typography.bodyMedium)
+                                Text(MiniCardLookup.brief(miniDriverRows(entry,vehicle,demo),brief,vehicle),maxLines=2,overflow=TextOverflow.Ellipsis,style=MaterialTheme.typography.bodyMedium)
                             }
                             if(!demo && (active || row.activeResult!=null))
                                 Text(entry.status,style=MaterialTheme.typography.labelMedium,color=scheme.onSurfaceVariant)
@@ -78,12 +78,14 @@ internal fun MiniDriverAccordion(item:MiniBlockItem,vehicle:String,entries:List<
                         Column(Modifier.fillMaxWidth().padding(horizontal=14.dp,vertical=10.dp),
                             verticalArrangement=Arrangement.spacedBy(8.dp)){
                             if(item.earlier)Text("Предыдущее чтение",color=caution,fontWeight=FontWeight.Bold)
+                            if(!demo)MiniFaultMethod(entry)
                             if(!row.listRead)Text("Список получен не полностью",color=caution)
                             Text("Описание",style=MaterialTheme.typography.titleSmall,fontWeight=FontWeight.Bold)
                             if(entry.ambiguous)Text(MiniScaniaFaultReference.ambiguityTitle,color=caution,fontWeight=FontWeight.Bold)
                             else if(entry.referenceOnly)Text("Возможное значение. Версия блока не подтверждена.",
                                 style=MaterialTheme.typography.bodySmall,color=caution)
                             SelectionContainer{Text(entry.description,style=MaterialTheme.typography.bodyLarge)}
+                            MiniCardMatches(miniDriverRows(entry,vehicle,demo))
                             Text("Что делать",style=MaterialTheme.typography.titleSmall,fontWeight=FontWeight.Bold,color=scheme.primary)
                             Text(entry.action,style=MaterialTheme.typography.bodyLarge)
                             OutlinedButton(onClick={open(entry.index)},enabled=enabled,
@@ -95,4 +97,12 @@ internal fun MiniDriverAccordion(item:MiniBlockItem,vehicle:String,entries:List<
             }
         }
     }
+}
+
+
+/** Only reached from an open occurrence. No extra fields on the compact list. */
+@Composable
+internal fun MiniFaultMethod(entry:MiniDriverFault){
+    val label=entry.origin?.let{"Считано через "+it.method} ?: "Протокол чтения не зафиксирован"
+    Text(label,style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
 }

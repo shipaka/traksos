@@ -12,7 +12,7 @@ class TruckOemSpnPost704Test {
     }
     @Test fun allNewFactualReferencesResolveThroughActualDecoderWithoutOemDiagnosis(){
         assertEquals(61,added.size)
-        assertEquals(810,(1..524286).count{TruckStandardReference.spn(it)!=null})
+        assertEquals(828,(1..524286).count{TruckStandardReference.spn(it)!=null})
         val rows=TruckOemSpnReference.entries.filter{it.spn in added}
         assertEquals(61,rows.size)
         assertTrue(rows.all{it.unit==null && it.scope.contains("независимое сопоставление") && it.scope.contains("Не переносить фирменные сочетания SPN/FMI")})

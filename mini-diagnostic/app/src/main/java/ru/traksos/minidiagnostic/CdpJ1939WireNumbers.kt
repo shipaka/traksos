@@ -15,10 +15,12 @@ internal object CdpJ1939WireNumbers {
     // not a transport timeout. Never normalize the journal's original bytes.
     fun forCommand(command:String,logical:String):String {
         if(!command.startsWith("*608V"))return logical
-        // Preserve the exact framed negative response for continuation
-        // decisions. A padded or detailed refusal must never become "!".
-        if(logical.length in 1..16384 && logical.all{it.code in 32..126} && logical.trim().startsWith("!"))
-            return logical
+        // Keep the exact negative/no-data marker. Trimming a padded response
+        // here could spuriously permit a second attempt on the same pair.
+        if(logical.length in 1..16384 && logical.all{it.code in 32..126}) {
+            val text=logical.trim()
+            if(text.startsWith("!") || text=="#")return logical
+        }
         return canonical(logical) ?: ""
     }
 

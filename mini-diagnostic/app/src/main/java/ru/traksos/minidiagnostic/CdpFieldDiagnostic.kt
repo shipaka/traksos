@@ -41,13 +41,20 @@ internal object CdpFieldDiagnostic {
             CdpFieldOutcome(stage, ref?.closeConfirmed == true, r.transportFailure, count, codes, r.initReplyMs, r.dm1ReplyMs, detail)
         if (ref == null) return outcome(CdpFieldStage.IDENTITY_FAILED)
         if (ref.failure == "RESET_UNCONFIRMED") return outcome(CdpFieldStage.RESET_UNCONFIRMED)
-        val init = ref.steps.singleOrNull { it.command == route.initCommand }
-            ?: return outcome(CdpFieldStage.INIT_NOT_ATTEMPTED)
-        when(init.logicalReply) {
-            "!" -> return outcome(CdpFieldStage.INIT_REJECTED)
-            null -> return outcome(CdpFieldStage.INIT_NO_REPLY)
-            "2" -> Unit
-            else -> return outcome(CdpFieldStage.INIT_UNKNOWN_REPLY)
+        if (ref.steps.firstOrNull()?.command == CdpJ1939Eobd.VERSION) {
+            if (route != CdpJ1939Route.CAN_6_14_250 || !CdpJ1939Eobd.confirmed(ref.steps))
+                return outcome(if(ref.steps.any{it.command==CdpJ1939Eobd.SEARCH})
+                    CdpFieldStage.INIT_UNKNOWN_REPLY else CdpFieldStage.INIT_NOT_ATTEMPTED,
+                    detail=CdpJ1939Eobd.explanation(ref))
+        } else {
+            val init = ref.steps.singleOrNull { it.command == route.initCommand }
+                ?: return outcome(CdpFieldStage.INIT_NOT_ATTEMPTED)
+            when(init.logicalReply) {
+                "!" -> return outcome(CdpFieldStage.INIT_REJECTED)
+                null -> return outcome(CdpFieldStage.INIT_NO_REPLY)
+                "2" -> Unit
+                else -> return outcome(CdpFieldStage.INIT_UNKNOWN_REPLY)
+            }
         }
         return when(val reply = ref.results[CdpEmissionRead.DM1]) {
             is CdpJ1939Reply.Data -> {

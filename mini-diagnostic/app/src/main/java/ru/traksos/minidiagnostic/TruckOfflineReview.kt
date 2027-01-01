@@ -4,12 +4,13 @@ import java.util.Locale
 
 enum class TruckOfflineProtocol(val title:String) {
     DM1("J1939 DM1 — активные"), DM2("J1939 DM2 — сохранённые"),
-    J1587("J1708/J1587 PID 194 / 192"), UDS("UDS — готовый ответ"),
+    J1587("J1708/J1587 PID 194 / 243 / 192"), UDS("UDS — готовый ответ"),
     CAN_CAPTURE("J1939 — запись CAN (DM1/DM2)")
 }
 enum class TruckReviewOutcome { RECORDS, EMPTY_OBSERVATION, COUNT_ONLY, NEGATIVE, UNSUPPORTED, INVALID, PARTIAL, NO_OBSERVATION }
 data class TruckReview(val protocol:TruckOfflineProtocol, val outcome:TruckReviewOutcome,
-    val source:String?, val rawHex:String?, val details:List<String>, val unknownCount:Int=0, val rawCapture:String?=null,val researchHints:List<MiniGapHint> = emptyList())
+    val source:String?, val rawHex:String?, val details:List<String>, val unknownCount:Int=0, val rawCapture:String?=null,val researchHints:List<MiniGapHint> = emptyList(),
+    val identificationOnly:Boolean=false, val networkDetails:List<String> = emptyList())
 object TruckOfflineReview {
     const val MAX_INPUT = 16384
     private fun hex(bytes:List<Int>)=bytes.joinToString("") { String.format(Locale.ROOT,"%02X",it) }
@@ -65,7 +66,8 @@ object TruckOfflineReview {
                 result(if(dm.explicitNoCodes) TruckReviewOutcome.EMPTY_OBSERVATION else TruckReviewOutcome.RECORDS,
                     source,listOf("PGN "+pgn+"; лампы: "+hex(dm.lampBytes))+TruckStatusEvidence.lampLines(dm)+rows,dm.codes.size,MiniDiagnosticHints.j1939(dm))
             }
-            TruckOfflineProtocol.J1587 -> legacyResult(TruckJ1587.decode(data),raw,null)
+            TruckOfflineProtocol.J1587 -> legacyResult(TruckJ1587.decode(data),
+                raw.takeUnless{data.getOrNull(1)==243.toByte()},null)
             TruckOfflineProtocol.UDS -> when(val t=UdsDtcDecoder.decode(data)) {
                 is UdsDtcResponse.Invalid -> invalid(t.reason,raw)
                 is UdsDtcResponse.Negative -> result(TruckReviewOutcome.NEGATIVE,null,listOf("NRC "+hex(listOf(t.reason)))+TruckStatusEvidence.negativeLines(t.reason),hints=MiniDiagnosticHints.nrc(t.reason))
@@ -87,6 +89,11 @@ object TruckOfflineReview {
     private fun legacyResult(t:LegacyTruckCapture,raw:String?,capture:String?):TruckReview {
         val protocol=TruckOfflineProtocol.J1587
         return when(t) {
+            is LegacyTruckCapture.Component -> TruckReview(protocol,TruckReviewOutcome.RECORDS,
+                "MID "+t.mid,null,listOf("PID 243 · отправитель MID "+t.mid+" · компонент MID "+t.subject,
+                    "Марка "+t.make.ifBlank{"не указана"}+" · модель "+t.model.ifBlank{"не указана"},
+                    "Серийный номер скрыт. Список ошибок по этому ответу определить нельзя."),
+                identificationOnly=true)
             is LegacyTruckCapture.Invalid -> TruckReview(protocol,TruckReviewOutcome.INVALID,null,raw,
                 listOf(t.reason),rawCapture=capture)
             is LegacyTruckCapture.Unsupported -> TruckReview(protocol,TruckReviewOutcome.UNSUPPORTED,null,raw,
@@ -96,10 +103,12 @@ object TruckOfflineReview {
                     val id=if(it.kind==LegacyIdKind.EXPANDED_UNRESOLVED) "Неизвестный расширенный ID "+it.identifier
                         else it.kind.name+" "+it.identifier
                     val mode=it.fmi?.let(TruckStandardReference::j1587Fmi)
+                    val subject=MiniProtocolLabels.label(t.mid,it.kind,it.identifier)
                     id+" / FMI "+(it.fmi?.toString()?:"не определён")+
                         (mode?.let { label -> " ("+label+")" }?:"")+" / "+
                         (if(it.active) "активная" else "неактивная по записи PID 194")+" / повторов: "+
-                        (it.occurrence?.toString()?:"неизвестно")+" / "+hex(it.raw)
+                        (it.occurrence?.toString()?:"неизвестно")+" / "+hex(it.raw)+
+                        (subject?.let{label->"\nJ1587 · "+label+" · сверьте исполнение блока"}.orEmpty())
                 }
                 val header=if(capture!=null) listOf("PID 192: собран один список PID 194; модель ЭБУ не подтверждена") else emptyList()
                 TruckReview(protocol,if(t.codes.isEmpty()) TruckReviewOutcome.EMPTY_OBSERVATION else TruckReviewOutcome.RECORDS,
@@ -128,7 +137,8 @@ object TruckOfflineReview {
                 return invalid("Некорректный HEX кадра PID 192")
             frames.add(compact.chunked(2).map{it.toInt(16).toByte()}.toByteArray())
         }
-        return legacyResult(TruckJ1587.decodeSections(frames),null,input)
+        return legacyResult(TruckJ1587.decodeSections(frames),null,
+            input.takeUnless{frames.any{it[3]==243.toByte()}})
     }
 
     // One capture / physical bus. Strict normalized text, not an Autocom native export.
@@ -205,6 +215,7 @@ object TruckOfflineReview {
         return TruckReview(protocol,outcome,null,null,
             listOf("Кадров: "+frames.size+"; полных ответов: "+complete+"; неполных: "+incomplete+"; источников: "+bySource.size,
                 "Исторические наблюдения по адресам, не подтверждение моделей ЭБУ и не перечень всех неисправностей.")+details,
-            unknown,frames.joinToString("\n"){it.normalized},hints.toList())
+            unknown,frames.joinToString("\n"){it.normalized},hints.toList(),
+            networkDetails=MiniFreezeCapture.review(frames,events,claims.hasAmbiguity()))
     }
 }

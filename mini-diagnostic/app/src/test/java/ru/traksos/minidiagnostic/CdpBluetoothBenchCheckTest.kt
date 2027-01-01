@@ -66,7 +66,7 @@ class CdpBluetoothBenchCheckTest {
         val g=MiniSelectedRead.truck(VehicleKind.TRUCK,scan,"G",2013,null)!!
         val s=MiniSelectedRead.truck(VehicleKind.TRUCK,scan,"S",2018,null)!!
         assertTrue(MiniScaniaRead.supported(g));assertFalse(MiniScaniaRead.supported(s))
-        assertEquals(27,MiniOemCoverageIndex.status("Scania","G",2013).scaniaAddresses)
+        assertEquals(26,MiniOemCoverageIndex.status("Scania","G",2013).scaniaAddresses)
         assertFalse(MiniOemCoverageIndex.status("Scania","S",2018).usable)
         assertFalse(MiniGenericJ1939.permitsExtra(ExtraSnapshot.SCANIA,null,true))
         assertFalse(MiniGenericJ1939.permitsExtra(ExtraSnapshot.SCANIA,g,false))

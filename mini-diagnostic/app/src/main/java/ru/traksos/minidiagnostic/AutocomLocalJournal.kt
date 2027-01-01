@@ -12,14 +12,16 @@ import java.util.UUID
 // Files are never silently rotated; export and explicit deletion free capacity.
 internal class AutocomLocalJournal(private val directory:File) {
     companion object {
-        const val MAX_SESSIONS=1000
-        const val MAX_TOTAL_BYTES=64L*1024*1024
-        const val MAX_EXPORT_BYTES=66*1024*1024
+        const val MAX_SESSIONS=4000
+        const val MAX_TOTAL_BYTES=128L*1024*1024
+        const val MAX_EXPORT_BYTES=132*1024*1024
         const val MAX_BYTES=256*1024
         internal const val INCOMPLETE_EXPORT_ROW="INCOMPLETE_LOCAL_ROW"
         private val NAME=Regex("[0-9a-f-]{36}\\.log")
     }
     private var active:Session?=null
+    private var operation:Session?=null
+    private fun openNames() = listOfNotNull(active?.fileName, operation?.fileName)
     private fun files():List<File> {
         val entries=directory.listFiles()
         if(entries==null) {
@@ -35,8 +37,8 @@ internal class AutocomLocalJournal(private val directory:File) {
         return candidates.sortedWith(compareBy<File>{it.lastModified()}.thenBy{it.name})
     }
     internal fun readingFiles():List<File> {
-        val (list,current)=synchronized(this){files() to active?.fileName}
-        return list.asReversed().filter{it.name!=current}
+        val (list,current)=synchronized(this){files() to openNames()}
+        return list.asReversed().filter{it.name !in current}
     }
     @Synchronized fun count()=files().size
     // Read exact bytes, with a bound even if a damaged file grows after length().
@@ -60,7 +62,7 @@ internal class AutocomLocalJournal(private val directory:File) {
     // Cache only inactive, unchanged files. The active session is always reread.
     // The statistics lock is independent of the owner lock and never held by writes.
     fun statistics():AutocomJournalStats = synchronized(statisticsLock) {
-        val snapshot=synchronized(this){files() to active?.fileName}
+        val snapshot=synchronized(this){files() to openNames()}
         val names=snapshot.first.mapTo(mutableSetOf()){it.name}
         statisticsCache.keys.retainAll(names)
         var bytes=0L
@@ -68,7 +70,7 @@ internal class AutocomLocalJournal(private val directory:File) {
             val length=file.length()
             val modified=file.lastModified()
             bytes+=length
-            val isActive=file.name==snapshot.second
+            val isActive=file.name in snapshot.second
             val cached=statisticsCache[file.name]
             if(!isActive && cached!=null && cached.length==length && cached.modified==modified){
                 cached.row
@@ -98,17 +100,24 @@ internal class AutocomLocalJournal(private val directory:File) {
         AutocomJournalStats(rows.sortedBy{it.startedAt},snapshot.first.size,bytes,snapshot.first.size-rows.size)
     }
     @Synchronized fun begin(mode:String,wallTime:Long,monotonic:()->Long):Session {
-        require(mode in setOf("link","identity","metadata","passive","j1939bench","j1939pilot","mp3snapshot","scaniaS6","knorrTebs","wabcoTebs","btBench","fieldRead","addressedblocked"))
-        check(active==null){"SESSION_ACTIVE"}
+        require(mode in setOf("link","identity","metadata","passive","j1939bench","j1939pilot","mp3snapshot","scaniaS6","knorrTebs","wabcoTebs","btBench","fieldRead","obdCan","addressedblocked"))
+        check(active==null && operation==null){"SESSION_ACTIVE"}
         val session=createSession(mode,wallTime,monotonic)
         active=session
         return session
+    }
+    // One foreground link may have one diagnostic record alongside it.
+    // The parent's identity must match. A previous/foreign link is never accepted.
+    @Synchronized fun beginHeld(parent:Session,mode:String,wallTime:Long,monotonic:()->Long):Session {
+        require(mode in setOf("fieldRead","obdCan","j1939pilot"))
+        check(active===parent && parent.link && operation==null){"SESSION_ACTIVE"}
+        return createSession(mode,wallTime,monotonic).also{operation=it}
     }
     private fun createSession(mode:String,wallTime:Long,monotonic:()->Long):Session {
         check(directory.isDirectory || directory.mkdirs()){"JOURNAL_DIRECTORY"}
         val existing=files()
         check(existing.size<MAX_SESSIONS){"JOURNAL_FULL"}
-        check(existing.sumOf{it.length()}<=MAX_TOTAL_BYTES-MAX_BYTES*(if(active==null)1 else 2)){"JOURNAL_STORAGE_FULL"}
+        check(existing.sumOf{it.length()}<=MAX_TOTAL_BYTES-MAX_BYTES*(1+openNames().size)){"JOURNAL_STORAGE_FULL"}
         val file=File(directory,UUID.randomUUID().toString()+".log")
         check(file.createNewFile()){"JOURNAL_CREATE"}
         val session=Session(file,monotonic)
@@ -144,17 +153,21 @@ internal class AutocomLocalJournal(private val directory:File) {
     }
 
     @Synchronized fun end(session:Session,outcome:String,detail:String=""):Boolean {
+        if(operation===session){
+            return try { session.finish(outcome,detail) } catch(_:Exception){false}
+            finally { operation=null }
+        }
         if(active!==session)return false
         return try { session.finish(outcome,detail) } catch(_:Exception){false}
         finally { active=null }
     }
     @Synchronized fun exportTo(output:OutputStream) {
-        check(active==null){"SESSION_ACTIVE"}
+        check(active==null && operation==null){"SESSION_ACTIVE"}
         writeExport(output,files())
     }
     @Synchronized fun exportCompletedTo(output:OutputStream){
-        val activeName=active?.fileName
-        writeExport(output,files().filter{it.name!=activeName})
+        val activeNames=openNames()
+        writeExport(output,files().filter{it.name !in activeNames})
     }
     private fun writeExport(output:OutputStream,exportFiles:List<File>) {
         output.write("TRAKSOS AUTOCOM JOURNAL v1\nRaw adapter observations; not verified ECU diagnostics.\n".toByteArray(Charsets.UTF_8))
@@ -172,11 +185,12 @@ internal class AutocomLocalJournal(private val directory:File) {
         output.flush()
     }
     @Synchronized fun clear():Boolean {
-        check(active==null){"SESSION_ACTIVE"}
+        check(active==null && operation==null){"SESSION_ACTIVE"}
         return files().map{it.delete()}.all{it}
     }
     internal class Session(private val file:File,private val monotonic:()->Long) {
         val fileName:String get()=file.name
+        internal var trace:MiniTrace?=null
         private val start=monotonic()
         private var closed=false
         private var size=0
@@ -207,7 +221,10 @@ internal class AutocomLocalJournal(private val directory:File) {
                 throw e
             }
         }
+        internal var link=false
+            private set
         @Synchronized fun start(mode:String,wall:Long) {
+            link=mode=="link"
             append("START UTC_EPOCH_MS=$wall MODE=$mode")
         }
         @Synchronized fun bytes(direction:String,bytes:ByteArray) {
@@ -215,6 +232,7 @@ internal class AutocomLocalJournal(private val directory:File) {
             require(direction in setOf("TX_ATTEMPT","RX") && bytes.size in 1..4096)
             val hex=bytes.joinToString(" "){(it.toInt() and 255).toString(16).padStart(2,'0').uppercase()}
             append("${(monotonic()-start).coerceAtLeast(0)} $direction $hex")
+            trace?.wire(direction=="TX_ATTEMPT",bytes)
         }
         private var selection=""
         // Catalog values only. Never persist the local alias, adapter name or phone address.

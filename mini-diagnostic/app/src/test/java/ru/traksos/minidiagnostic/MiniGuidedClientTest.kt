@@ -39,6 +39,18 @@ class MiniGuidedClientTest {
         assertFalse(miniGuidedReadAllowed(MiniReadBranch.AUTO,g))
         assertFalse(miniGuidedReadAllowed(MiniReadBranch.OEM,v("Scania","G",2023)))
         assertFalse(miniGuidedReadAllowed(MiniReadBranch.NETWORK,v("MAN","TGX",2023)))
+        for(option in MiniIncompleteProfiles.variants.filter{it.make=="MAN"}){
+            for(year in option.years){
+                val base=requireNotNull(v("MAN",option.base,year))
+                assertNull(MiniSelectedSae.offer(base))
+                assertFalse(miniGuidedReadAllowed(MiniReadBranch.NETWORK,base))
+                val exact=requireNotNull(v("MAN",option.label,year))
+                assertTrue(miniGuidedReadAllowed(MiniReadBranch.NETWORK,exact))
+                assertTrue(MiniSelectedSae.requiresDocumentDialog(exact,MiniReadBranch.NETWORK))
+                assertTrue(MiniReadModels.routes(exact).isEmpty())
+                assertFalse(miniGuidedReadAllowed(MiniReadBranch.OEM,exact))
+            }
+        }
         assertFalse(miniGuidedReadAllowed(MiniReadBranch.OEM,null))
     }
     @Test fun trailerChoicesAreExistingReadOrLinkOperationsOnly(){
