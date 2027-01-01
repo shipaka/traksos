@@ -97,6 +97,7 @@ try{for(const who of ['driver','owner'])for(const [width,height] of [[320,568],[
  await target.waitFor();assert.equal(await target.count(),1);
  console.log('PASS closed service request fallback after reload',who,width,height);
  // A filtered archive is still the person's working list after an ordinary Back.
+ assert.deepEqual(await p.evaluate(()=>({secure:isSecureContext,uuid:typeof crypto.randomUUID,random:typeof crypto.getRandomValues})),{secure:false,uuid:'undefined',random:'function'});
  const filters=p.locator('details').filter({has:p.locator('summary').filter({hasText:/^Фильтры истории(?: · применены)?$/})});
  const archiveSelect=(panel,label)=>panel.locator('label').filter({has:p.getByText(label,{exact:true})}).locator('select');
  await filters.locator('summary').click();
@@ -109,6 +110,7 @@ try{for(const who of ['driver','owner'])for(const [width,height] of [[320,568],[
  await p.getByRole('heading',{name:/№9513.*Электрик/}).waitFor();
  await back();await target.waitFor();
  await p.getByText('Задач в загруженной истории: 1',{exact:true}).waitFor();
+ assert.match(await p.evaluate(()=>history.state?.traksosArchiveFiltersReturn20270101??''),/^[0-9a-f]{32}$/);
  const returnedFilters=p.locator('details').filter({has:p.locator('summary').filter({hasText:/^Фильтры истории · применены$/})});
  assert.equal(await returnedFilters.evaluate(el=>el.open),true);
  assert.equal(await returnedFilters.getByRole('searchbox').inputValue(),'9513');
