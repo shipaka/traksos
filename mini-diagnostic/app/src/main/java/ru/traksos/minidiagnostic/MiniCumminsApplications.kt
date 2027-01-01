@@ -21,7 +21,7 @@ internal object MiniCumminsApplications {
             "Только чёрная колодка Deutsch 9 Type I с подтверждённой диагностической J1939 двигателя " +
             "на C/D, 250 кбит/с. Сверьте питание, массу и отдельный переходник C → 6, D → 14 CDP+. " +
             "При неизвестной схеме, зелёной Type II, OBD, J1708 или K-line не запускать. " +
-            "Исполнение REPTO выбирайте отдельно. Наличие ЭБУ не гарантирует ответы DM1 и DM2."
+            "Наличие ЭБУ не гарантирует ответы DM1 и DM2."
         fun offer() = MiniSelectedSae.Offer(listOf(route),note,"KAMAZ_" + series.ecu + "_TYPE1")
     }
 
@@ -48,6 +48,25 @@ internal object MiniCumminsApplications {
     }
     private val byLabel = variants.associateBy { it.label }.also { require(it.size == variants.size) }
 
+    // A common Type I read is valid only for the complete, closed set of
+    // configurations of this model, year window and ECU family.
+    private val shared = variants.groupBy{it.model to it.series}.values.filter{it.size>1}
+        .associate { group ->
+            val joint=group.first().copy(engine=group.joinToString(" / "){it.engine})
+            joint.label to (joint to group)
+        }
+
+    fun common(choices:List<MiniDriverPlan>,v:MiniSelectedRead):MiniDriverPlan? {
+        val fit=byLabel[v.model] ?: return null
+        val (group,members)=shared.values.singleOrNull{fit in it.second} ?: return null
+        val covered=choices.filter{p->p.truck?.let{find(it)} in members}
+        if(covered.mapNotNull{it.truck?.let(::find)}.toSet()!=members.toSet() ||
+            covered.any{p->p.truck?.year!=v.year || p.extra.isNotEmpty() ||
+                p.primary!=listOf(MiniDriverStep.Network(route,group.offer().scope))})return null
+        val truck=TruckCandidate(MAKE,listOf(group.label))
+        return MiniSelectedRead.truck(VehicleKind.TRUCK,truck,group.label,v.year,null)?.let{MiniDriverPlan.forTruck(it)}
+    }
+
     fun expand(make: TruckCandidate): TruckCandidate {
         if (make.maker != MAKE) return make
         val labels = byLabel.keys.filter { MiniTruckPicker.exclusionReason(MAKE,it) == null }
@@ -58,7 +77,7 @@ internal object MiniCumminsApplications {
     // fall through to a generic network offer.
     fun reserved(model: String) = model in byLabel ||
         (model.substringBefore(TAG).all { it in '0'..'9' } && TAG in model && " · CM" in model)
-    fun find(v: MiniSelectedRead): Variant? = byLabel[v.model]?.takeIf {
+    fun find(v: MiniSelectedRead): Variant? = (byLabel[v.model] ?: shared[v.model]?.first)?.takeIf {
         v.make == MAKE && v.system == null && v.year in it.series.years
     }
     fun years(make: String, model: String) =

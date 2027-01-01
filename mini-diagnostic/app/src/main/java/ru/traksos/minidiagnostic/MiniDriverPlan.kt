@@ -93,7 +93,9 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
     val modelLabel get()=if(engineDiagram!=null)engineDiagram.vehicle.model+" · "+engineDiagram.label else if(diagram!=null)diagram.vehicle.model+" · "+diagram.label else if(isTk4)"ELF · ABS TK4-24" else when(truck?.let{MiniIsuzuField.fieldProfile(it)}){
         CdpBtBenchProfile.ISUZU_F_ENGINE -> "Forward · 4HK1"
         CdpBtBenchProfile.ISUZU_N_ENGINE -> "ELF · 4HK1TS"
-        else -> if(truck?.let{MiniAdditionalJ1939.isuzu(it)}==true && primary.singleOrNull() is MiniDriverStep.Network)
+        else -> if(truck?.let{MiniIncompleteProfiles.exact(it)}?.let{!it.nine && it.make!="MAN"}==true)
+            truck.model.substringBefore(" · ")
+        else if(truck?.let{MiniAdditionalJ1939.isuzu(it)}==true && primary.singleOrNull() is MiniDriverStep.Network)
             MiniFieldNetwork.ISUZU_PSI_2021.equipment else truck?.model.orEmpty().replace(" · J1939 CAN2","")
         .replace(" · штатный OBD J1939 напрямую"," · штатный разъём")
         .replace(" · OBD13 напрямую"," · штатный 16-контактный разъём")

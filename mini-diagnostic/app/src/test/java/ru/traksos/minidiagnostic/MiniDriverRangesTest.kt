@@ -6,6 +6,17 @@ import org.junit.Test
 class MiniDriverRangesTest {
     private fun groups(make:String)=miniDriverIndex.entries.single{it.key.maker==make}.value
 
+    @Test fun everyExecutableTruckYearCanBeFoundInTheFullCatalog(){
+        var checked=0
+        for(model in MiniRouteCatalog.models)for(edition in model.editions){
+            val v=model.selection(edition.year) ?: continue
+            checked++
+            val plan=MiniDriverPlan.forTruck(v) ?: continue
+            if(!plan.requiresMaster)assertTrue(v.label,plan in edition.plans)
+        }
+        println("DRIVER_RESOLVED checked=$checked")
+    }
+
     @Test fun onlyEquivalentConsecutiveYearsFoldAndEveryOriginalPlanSurvives(){
         var years=0
         var rows=0
@@ -19,7 +30,7 @@ class MiniDriverRangesTest {
             exact+=family.exact.values.sumOf{it.size}
             for(row in family.ranges){
                 val paths=row.plans.map(MiniDriverRanges::path).toSet()
-                for(y in row.years)assertEquals(row.label,paths,family.exact.getValue(y).map(MiniDriverRanges::path).toSet())
+                for(y in row.years)assertEquals(row.label,paths,MiniDriverRanges.options(family.plans.getValue(y)).map(MiniDriverRanges::path).toSet())
                 for(p in row.plans){
                     val v=requireNotNull(p.truck)
                     assertTrue(p.title,p.permitted(false))
@@ -74,6 +85,25 @@ class MiniDriverRangesTest {
         assertEquals(2011,MiniScope.from(old).year)
         assertNotEquals(miniShortKey(old),miniShortKey(p))
         assertTrue("SEL_YEAR_2011" in requireNotNull(old.truck).scaniaJournalEvents(null,old.scaniaPass))
+    }
+
+    @Test fun aliasesAndRatingsDoNotAskTheDriverToChooseAnIdenticalConnection(){
+        for((make,name) in listOf("Renault Trucks" to "Magnum","Renault Trucks" to "Premium","Volvo" to "FH12")){
+            val row=groups(make).single{it.group.title==name}.ranges.single{2011 in it.years}
+            val p=row.plans.single()
+            assertTrue(p.current())
+            assertEquals(name,p.modelLabel)
+            assertEquals("EOBD_VARIANT",(p.primary.single() as MiniDriverStep.Network).scope)
+            assertTrue(p.requirement.contains("6/14"))
+        }
+        val row=groups("КамАЗ").single{it.group.title=="65115"}.ranges.single{2010 in it.years}
+        val common=row.plans.single{it.truck?.model?.contains("Cummins")==true}
+        assertTrue(common.current())
+        assertTrue("6ISBe 285" in common.requirement && "6ISBe 300" in common.requirement)
+        assertTrue("285" !in MiniDriverRanges.choiceLabel(common))
+        assertTrue(MiniFieldNetwork.events(common,common.primary.single() as MiniDriverStep.Network)
+            .contains("SELECTED_SAE_KAMAZ_CM2150C_TYPE1"))
+        assertTrue(groups("MAN").single{it.group.title=="TGX"}.ranges.single{2012 in it.years}.plans.size>1)
     }
 
     @Test fun optionChangesAndGapsSplitEvenWhereTheBasicReaderIsIdentical(){

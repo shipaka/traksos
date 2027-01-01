@@ -14,6 +14,37 @@ internal object MiniDriverRanges {
                     val requirement:String,val additionalCheck:String)
     fun path(p:MiniDriverPlan)=Path(p.primary,p.extra,p.requirement,p.additionalCheck)
 
+    // Named and short keys share a single confirmed connection on these
+    // installations. Keep the stricter wiring note and all underlying keys.
+    fun options(plans:List<MiniDriverPlan>):List<MiniDriverPlan> {
+        if(plans.size<2)return plans
+        return plans.map{p->
+            val v=requireNotNull(p.truck)
+            val net=p.primary.singleOrNull() as? MiniDriverStep.Network
+            val qualified=when(net?.scope) {
+                "EOBD_VARIANT" -> MiniIncompleteProfiles.alternative(v)?.label
+                "FIRST_READ" -> if(MiniFirstRead.hasVariant(v))
+                    plans.singleOrNull{it.truck?.let(MiniFirstRead::matches)==true}?.truck?.model else null
+                else -> null
+            }
+            if(qualified!=null)plans.singleOrNull{it.truck?.model==qualified &&
+                it.primary==p.primary && it.extra==p.extra && it.additionalCheck==p.additionalCheck} ?: p
+            else MiniCumminsApplications.common(plans,v) ?: p
+        }.distinct()
+    }
+
+    fun choiceLabel(p:MiniDriverPlan):String {
+        val v=p.truck ?: return p.modelLabel
+        if(v.make=="Mercedes-Benz" && v.model.startsWith("Actros"))
+            return if(p.primary.first() is MiniDriverStep.Address)"Actros MP3 · все доступные блоки"
+                else if(v.model=="Actros")"Только ошибки двигателя" else p.modelLabel
+        MiniCumminsApplications.find(v)?.let{return "Cummins · Евро-"+it.series.euro+" · круглый разъём на 9 контактов"}
+        if(v.make=="КамАЗ" && MiniFirstRead.matches(v))return "Штатный разъём на 16 контактов"
+        if(v.make=="MAN" && v.model.contains("X200"))return if(p.primary.singleOrNull() is MiniDriverStep.Engine)
+            "Евро-4/5 · ошибки двигателя" else "Опрос блоков по J1939"
+        return p.modelLabel
+    }
+
     private fun signature(plans:List<MiniDriverPlan>)=plans.associate { p->
         require(!p.requiresMaster && p.truck!=null && p.truck.span==null &&
             p.block==null && !p.pgrSeven && !p.chassisOnly)
@@ -23,15 +54,16 @@ internal object MiniDriverRanges {
 
     fun rows(family:DriverFamily):List<Row> {
         val result=mutableListOf<Row>()
-        val years=family.plans.keys.sortedDescending()
+        val planByYear=family.plans.mapValues{options(it.value)}
+        val years=planByYear.keys.sortedDescending()
         var at=0
         while(at<years.size){
             val last=years[at]
-            val options=family.plans.getValue(last)
+            val options=planByYear.getValue(last)
             val key=signature(options)
             var first=last
             at++
-            while(at<years.size && years[at]==first-1 && signature(family.plans.getValue(years[at]))==key){
+            while(at<years.size && years[at]==first-1 && signature(planByYear.getValue(years[at]))==key){
                 first=years[at++]
             }
             val span=first..last

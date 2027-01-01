@@ -247,7 +247,7 @@ private fun MiniDriverPicker(search:MiniDriverSearch,master:Boolean){
                         MiniGuidedChoiceRow(y.toString()){selectYear(series,y)}
                     }
                     else->items(series.plans[year].orEmpty()){plan->
-                        MiniGuidedChoiceRow(plan.modelLabel){search.select(plan)}
+                        MiniGuidedChoiceRow(if(diagram)plan.modelLabel else MiniDriverRanges.choiceLabel(plan)){search.select(plan)}
                     }
                 }
             }
