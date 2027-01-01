@@ -7,6 +7,8 @@ const available='11111111-2222-4333-8444-000000000001', missing='11111111-2222-4
 const second='11111111-2222-4333-8444-000000000003';
 const product={id:'p1',category:'light',name:'Фонарь задний левый',brand:'Тест',article:'AB-123',price:312500,inStock:true,stock:1};
 const other={...product,id:'p2',name:'Фонарь задний правый',article:'LONG'.repeat(18),inStock:false,stock:0,leadDays:4,hasPhoto:true};
+const lampEasy={...product,id:'p3',name:'Учебный фонарь задний правый 24 В',article:'FIX-EASY-7'};
+const lampDin={...lampEasy,id:'p4',article:'FIX-DIN-7'};
 const vin='XTC549010N0123456';
 const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml'};
 const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,args:['--disable-dev-shm-usage']});
@@ -16,6 +18,7 @@ try {
   try{
    const writes=[],errors=[],queries=[],referenceQueries=[],availabilityReads=[],detailReads=[];
    let omitOther=false,failCataloguePage=false;
+   const connectorReads=[];
    const contextPages=[];
    const fits=async()=>assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'overflow '+w);
    const p=await ctx.newPage();p.on('pageerror',e=>errors.push(String(e)));
@@ -35,6 +38,9 @@ try {
       categories:{traksos:'Разработки TrakSOS',brakes:'Тормозная система',filtration:'Фильтры и расходники',electric:'Электрика',light:'Свет',air:'Пневматика',trailer_lights:'Фонари прицепов',trailer_axles:'Оси прицепов'}});
     if(/^\/api\/shop\/products\/p[12]\/gallery$/.test(path)){detailReads.push('gallery');return json({enabled:true,items:[]});}
     if(/^\/api\/shop\/products\/p[12]\/technical-specs$/.test(path)){detailReads.push('technical');return json({attributes:{voltages:[24]}});}
+    if(/^\/api\/shop\/products\/p[34]\/technical-specs$/.test(path)){
+      const id=path.split('/')[4];connectorReads.push(id);return json({attributes:{voltages:[24],contactCount:7,connection:'connector',side:'right',connectorType:id==='p3'?'EasyConn':'DIN bayonet'}});
+    }
     if(path==='/api/shop/availability'){availabilityReads.push(url.search);return json({offers:[]});}
     if(path==='/api/shop/selection')return json({fitmentVersion:1,products:[product,other].filter(x=>url.searchParams.get('ids').split(',').includes(x.id)&&(!omitOther||x.id!==other.id))
       .map(x=>({...x,fitConfirmed:url.searchParams.get('vehicleId')===available&&x.id===product.id}))});
@@ -57,6 +63,9 @@ try {
         }
         const items=url.searchParams.get('vehicleId')===available?[{...product,fitConfirmed:true}]:[];
         return json({fitmentVersion:1,items,total:items.length,limit:24});
+      }
+      if(url.searchParams.get('q')==='учебный фонарь'){
+        const items=[lampEasy,lampDin];return json({items,total:items.length,page:0,limit:24,technicalFilterVersion:1});
       }
       const inStockOnly=url.searchParams.get('inStock')==='1';
       const items=['traksos','brakes'].includes(url.searchParams.get('category'))?[]:inStockOnly?[product]:[product,other];
@@ -144,6 +153,36 @@ try {
     assert.equal(await spec.getAttribute('aria-expanded'),'false');
    }
    assert.deepEqual(detailReads,[]);
+   // A pin-count match does not establish a matching connector or kit.
+   const lampField=p.getByRole('searchbox',{name:'Поиск запчастей по названию или артикулу'});
+   await lampField.fill('учебный фонарь');
+   await p.getByText(lampEasy.article,{exact:false}).first().waitFor();
+   await p.getByRole('button',{name:'Фильтры',exact:true}).click();
+   const pinSelect=p.locator('label').filter({has:p.getByText('Количество контактов',{exact:true})}).locator('select');
+   await pinSelect.waitFor();
+   const pinResponse=p.waitForResponse(response=>{
+     const u=new URL(response.url());return u.pathname==='/api/shop/search'&&u.searchParams.get('q')==='учебный фонарь'&&u.searchParams.get('contactCount')==='7';
+   });
+   await Promise.all([pinResponse,pinSelect.selectOption('7')]);
+   await p.getByRole('button',{name:'Показать товары',exact:true}).click();
+   await p.getByText('Число контактов не определяет тип разъёма. Уточните подключение и комплектность в характеристиках каждой детали.',{exact:true}).waitFor();
+   assert.equal(await p.locator('.shop-result').count(),2);
+   assert.deepEqual(connectorReads,[]);
+   for(const [item,connector] of [[lampEasy,'EasyConn'],[lampDin,'DIN bayonet']]){
+     const card=p.locator('.shop-result').filter({hasText:item.article});
+     await card.getByRole('button',{name:'Характеристики и комплектность: '+detailName(item),exact:true}).click();
+     const attrs=card.locator('.journey-specs');
+     await attrs.getByText('Тип разъёма: '+connector,{exact:true}).waitFor();
+     assert.equal(await attrs.getByText('Контакты: 7',{exact:true}).count(),1);
+     assert.equal(await attrs.getByText('Ответный разъём: Не подтверждён',{exact:true}).count(),1);
+     assert.equal(await attrs.getByText('В комплекте: Не подтверждено',{exact:true}).count(),1);
+     assert.equal(await card.locator('.shop-fit-ok').count(),0);
+   }
+   assert.deepEqual(connectorReads,['p3','p4']);
+   await fits();
+   await p.getByRole('button',{name:'Сбросить поиск',exact:true}).click();
+   await findPart();await add.waitFor();
+   console.log('PASS',w,'same pin count different connector, unknown mating and contents');
    const stock=p.getByRole('button',{name:'В наличии',exact:true});
    await stock.click();
    await p.getByText('Товары · 1',{exact:true}).waitFor();
