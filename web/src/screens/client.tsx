@@ -2651,7 +2651,7 @@ export async function logout() {
   await logoutSession();
 }
 
-const PRIO: [string, string][] = [['recommended','Рекомендуем'],['near', 'Ближе'], ['cheap', 'Дешевле'], ['brand', 'Знает марку'], ['fast', 'Быстрее приедет']];
+const PRIO: [string, string][] = [['recommended','Рекомендуем'],['near', 'Ближе'], ['cheap', 'Дешевле'], ['brand', 'По оценке марки'], ['fast', 'Быстрее приедет']];
 /** До вызова: кто сейчас на линии рядом — без контактов; приоритет запоминается и сортирует отклики */
 function MastersNearby({ service, geo, brand, verifiedOnly }: { service: string; geo: { lat: number; lng: number } | null; brand?: string; verifiedOnly: boolean }) {
   const [prio, setPrio] = useState<string>(() => { try { return localStorage.getItem('traksos.prio') ?? 'recommended'; } catch { return 'recommended'; } });
@@ -2709,7 +2709,7 @@ function MastersNearby({ service, geo, brand, verifiedOnly }: { service: string;
           return <button key={k} type="button" className="chip" aria-pressed={effectivePrio === k}
             disabled={disabled} aria-describedby={disabled ? 'masters-nearby-geo-help' : undefined}
             title={disabled ? 'Укажите GPS-точку машины для сортировки по близости и времени' : undefined}
-            onClick={() => choose(k)}>{k === 'brand' && brand ? `Знает ${brand}` : n}</button>;
+            onClick={() => choose(k)}>{k === 'brand' && brand ? `По оценке: ${brand}` : n}</button>;
         })}
       </div>
       {!hasGeo && <span className="note" id="masters-nearby-geo-help">
@@ -2719,7 +2719,7 @@ function MastersNearby({ service, geo, brand, verifiedOnly }: { service: string;
         <div key={i} className="between">
           <span className="stack" style={{ gap: 0 }}>
             <b>{i + 1} · Мастер {m.name} · {TIERS[m.tier as keyof typeof TIERS]?.name ?? ''} {m.verification==='approved'&&<span aria-label="Проверен TrakSOS" title="Проверен TrakSOS" className="pill good">✓ Проверен</span>}</b>
-            <small className="note">{m.distanceKm != null ? `${String(m.distanceKm).replace('.', ',')} км · ~${m.etaMin} мин` : 'расстояние уточним'}{m.brandStars ? ` · ${brand} ${'★'.repeat(m.brandStars)}` : ''}{m.rating ? ` · ★ ${m.rating.toFixed(1)}` : ''}</small>
+            <small className="note">{m.distanceKm != null ? `${String(m.distanceKm).replace('.', ',')} км · ~${m.etaMin} мин` : 'расстояние уточним'}{m.brandStars===1 || m.brandStars===3 ? ` · ${brand} · самооценка ${'★'.repeat(m.brandStars)}` : m.brandStars===2 ? ` · ${brand} · ★★ (анкета или значение по умолчанию)` : ''}{m.rating ? ` · ★ ${m.rating.toFixed(1)}` : ''}</small>
           </span>
           {m.callOut != null && <span className="pill">{rub(m.callOut)}</span>}
         </div>
@@ -2731,7 +2731,7 @@ function MastersNearby({ service, geo, brand, verifiedOnly }: { service: string;
           ?'По всей сети сейчас нет свободных подходящих проверенных мастеров. Без координат нельзя определить местную доступность; укажите расположение автомобиля.'
           :'В общесетевой выдаче пока нет свободных подходящих мастеров. Это не подтверждает отсутствие исполнителей рядом с автомобилем — укажите его расположение.'}</span>}
       <span className="note">{d.scope==='nearby'?'Счётчики и список относятся к подтверждённому радиусу поиска. ':'Без координат нельзя утверждать, что исполнитель находится рядом. '}
-        Значок «Проверен» показывается только подтверждённым исполнителям. В режиме «Рекомендуем» они получают преимущество; в выбранной сортировке по цене, расстоянию или времени главный критерий — именно выбранный. Непроверенные остаются доступными, если фильтр выключен.</span>
+        Значок «Проверен» — статус профиля. Звёзды по марке не подтверждают опыт. В режиме «Рекомендуем» они получают преимущество; в выбранной сортировке по цене, расстоянию или времени главный критерий — именно выбранный. Непроверенные остаются доступными, если фильтр выключен.</span>
     </section>
   );
 }
