@@ -125,7 +125,9 @@ internal class MiniDriverSearch {
             val net=step as? MiniDriverStep.Network
             val trailer=step as? MiniDriverStep.Trailer
             val routes=if(net==null)emptyList() else listOf(net.route)
+            val volvo=(step as? MiniDriverStep.Volvo)?.let{MiniVolvoBatch.request(plan,it)}
             val events=when(step){
+                is MiniDriverStep.Volvo -> requireNotNull(volvo).events()
                 is MiniDriverStep.Address->requireNotNull(vehicle).journalEvents(step.profile,!step.profile.canReadList)
                 is MiniDriverStep.Engine->plan.engineDiagram?.events(plan,step) ?: step.profile.events()
                 is MiniDriverStep.Field->CdpFieldRead.events(step.profile)
@@ -141,7 +143,8 @@ internal class MiniDriverSearch {
                 tk4Plan=plan.takeIf{step==MiniDriverStep.IsuzuTk4},
                 btBench=field,obd=obd,j1939Pilot=net!=null,pilotRoutes=routes.toSet(),
                 includeStored=net!=null,includeParameters=net!=null,extra=net?.let{ExtraSnapshot.IDENTITY},
-                vehicleSelection=visit?.journalLabel(plan.title) ?: (if(plan.requiresMaster)plan.title else vehicle?.label ?: plan.title),
+                volvo=volvo,
+                vehicleSelection=volvo?.label ?: visit?.journalLabel(plan.title) ?: (if(plan.requiresMaster)plan.title else vehicle?.label ?: plan.title),
                 selectionEvents=events,
                 progress={text->if(token==epoch && running){
                     if(trailer?.wabco==true)notice=text

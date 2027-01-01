@@ -3,6 +3,7 @@ package ru.traksos.minidiagnostic
 /** A displayed series is never a transport key. Resolve only exact, existing profiles. */
 internal sealed class MiniDriverStep(val title:String){
     object IsuzuTk4:MiniDriverStep(MiniIsuzuTk4.title)
+    data class Volvo(val key:String):MiniDriverStep(Routes15.get(key).title())
     object Scania:MiniDriverStep("Электронные блоки")
     data class Address(val profile:AddressedFaultProfile):MiniDriverStep(
         profile.screenName) {
@@ -85,7 +86,8 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
         }
         return MiniDriverPlan(v,listOf(choice.step),emptyList(),check,"",block=choice)
     }
-    val requiresMaster get()=diagram!=null || engineDiagram!=null || manualScania
+    val isVolvo get()=primary.firstOrNull() is MiniDriverStep.Volvo
+    val requiresMaster get()=isVolvo || diagram!=null || engineDiagram!=null || manualScania
     fun permitted(master:Boolean):Boolean = (!requiresMaster || master) && current()
     val isTk4 get()=primary.singleOrNull()==MiniDriverStep.IsuzuTk4
     val modelLabel get()=if(engineDiagram!=null)engineDiagram.vehicle.model+" · "+engineDiagram.label else if(diagram!=null)diagram.vehicle.model+" · "+diagram.label else if(isTk4)"ELF · ABS TK4-24" else when(truck?.let{MiniIsuzuField.fieldProfile(it)}){
@@ -96,12 +98,18 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
         .replace(" · штатный OBD J1939 напрямую"," · штатный разъём")
         .replace(" · OBD13 напрямую"," · штатный 16-контактный разъём")
     }
-    val title get()=truck?.let { it.make+" · "+modelLabel+" · "+it.year+(if(pgrSeven)" · 7 блоков" else if(chassisOnly)" · только сеть шасси" else block?.let{" · "+it.title}.orEmpty()) }
+    val title get()=truck?.let { it.make+" · "+modelLabel+" · "+it.yearLabel+(if(pgrSeven)" · 7 блоков" else if(chassisOnly)" · только сеть шасси" else block?.let{" · "+it.title}.orEmpty()) }
         ?: if(isFNetwork) MiniFieldKind.FORWARD.title+" · "+MiniFieldNetwork.ISUZU_F_B67.equipment
             else fieldKind?.title ?: primary.first().title
     val isFNetwork get()=truck==null && fieldKind==MiniFieldKind.FORWARD && primary.singleOrNull()==MiniFieldNetwork.fStep
     fun steps(confirmed:Boolean)=if(confirmed)primary+extra else primary
+    fun forSpan(years:IntRange):MiniDriverPlan {
+        val v=requireNotNull(truck)
+        require(v.span==null && years.first<years.last && v.year==years.last && !requiresMaster)
+        return copy(truck=v.inSpan(years))
+    }
     fun current():Boolean = when {
+        isVolvo -> truck!=null && volvo(truck)==this
         pgrSeven -> truck!=null && forTruck(truck)?.scaniaSeven()==this
         block!=null -> truck!=null && forTruck(truck)?.onlyBlock(block)==this
         chassisOnly -> truck!=null && forTruck(truck)?.standaloneChassis()==this
@@ -147,8 +155,14 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
         fun trailer(wabco:Boolean)=MiniDriverPlan(null,listOf(MiniDriverStep.Trailer(wabco)),emptyList(),
             "Убедитесь, что установлен "+(if(wabco)"WABCO TEBS E. Проверяем только связь. Для этого режима нужен передний разъём, боковая розетка не подходит." else "Knorr TEBS.")+
                 " Нужен совместимый адаптер ISO 7638 для ISO 11992.","")
+        fun volvo(v:MiniSelectedRead):MiniDriverPlan? {
+            val steps=MiniVolvoBatch.steps(v)
+            if(steps.isEmpty())return null
+            return MiniDriverPlan(v,steps,emptyList(),MiniVolvoBatch.note(v),"")
+        }
         fun forTruck(selection:MiniSelectedRead):MiniDriverPlan? {
             if(selection.system!=null)return null
+            if(selection.span!=null)return MiniDriverRanges.resolve(selection)
             if(!MiniShacmanRead.inGeneration(selection))return null
             if (MiniCumminsApplications.reserved(selection.model)) {
                 val fit = MiniCumminsApplications.find(selection) ?: return null
@@ -236,14 +250,16 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
                 result.outcome==MiniBenchOutcome.SPP_NO_ECU_DATA ||
                 (result.outcome==MiniBenchOutcome.FAILED && result.addressedCleanRefusal))
 
-        fun candidates(make:TruckCandidate,series:MiniVehicleSeries,year:Int):List<MiniDriverPlan>{
-            val exact=series.exactModels.filter{it in make.families}.mapNotNull{m->
+        fun exactCandidates(make:TruckCandidate,series:MiniVehicleSeries,year:Int):List<MiniDriverPlan> =
+            series.exactModels.filter{it in make.families}.mapNotNull{m->
                 if(year !in MiniCumminsApplications.years(make.maker,m))null
                 else MiniSelectedRead.truck(VehicleKind.TRUCK,make,m,year,null)?.let{forTruck(it)}
             }
+
+        fun candidates(make:TruckCandidate,series:MiniVehicleSeries,year:Int):List<MiniDriverPlan>{
             // Do not infer a new model from horsepower. For a common route prefer
             // the supported series key, retaining different wiring requirements.
-            return exact.distinctBy{listOf(it.primary,it.extra,it.requirement,it.additionalCheck)}
+            return exactCandidates(make,series,year).distinctBy(MiniDriverRanges::path)
         }
     }
 }

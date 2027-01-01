@@ -21,6 +21,7 @@ internal object MiniChassisServiceLines {
         val label: String, val check: String, val routes: List<CdpJ1939Route>
     )
     private val entries = buildList {
+        addAll(MiniSupplierRoutes.entries)
         fun row(make:String, names:String, years:IntRange, scope:String, label:String,
                 note:String, routes:List<CdpJ1939Route>) {
             for(model in names.split('|')) add(Entry(make,model,years,scope,label,note,routes))

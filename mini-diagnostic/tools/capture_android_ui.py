@@ -1298,20 +1298,19 @@ def capture_driver(output,stem,*,check_back):
     tap(kinds[0],exact=True)
     screen("makes","Выберите марку","Поиск марки","Scania")
     tap("Scania",exact=True)
-    screen("series","Scania · модель","Поиск модели","G-серия",extra=("R 300","R 710"))
-    tap("G-серия",exact=True)
-    screen("year","G-серия · год выпуска","2016",extra=("2023","Годы выбора · профиль"))
-    tap("2011",exact=True)
-    # Identical reading paths do not add a horsepower/engine selection.
-    title="Scania · G · 2011"
+    series="G-серия · 2009–2016"
+    screen("series","Scania · модель","Поиск модели",series,actions=(series,),
+           extra=("R 300","R 710","G440","G450","Год выпуска · G-серия"))
+    tap(series,exact=True)
+    # No exact-year or horsepower page between a homogeneous range and the review.
+    title="Scania · G · 2009–2016"
     connect="Подключить адаптер"
     wait_for(SEARCH_MODES[0],title)
     reveal(connect,exact=True)
     screen("review",SEARCH_MODES[0],title,connect,actions=(connect,),
            extra=("Выберите исполнение","Поиск точного варианта","Читать машину","Разрешить Bluetooth"))
     if check_back:
-        back();wait_for("G-серия · год выпуска")
-        back();wait_for("Scania · модель")
+        back();wait_for("Scania · модель",series)
         back();wait_for("Выберите марку")
         back();wait_for(*kinds)
         tap(kinds[1],exact=True)

@@ -1,0 +1,107 @@
+package ru.traksos.minidiagnostic
+
+import org.junit.Assert.*
+import org.junit.Test
+
+class MiniEuropeanRoutesTest {
+    private val entries get()=MiniEuropeanRoutes.applications
+    private fun vehicle(make:String,model:String,year:Int) = requireNotNull(
+        MiniSelectedRead.truck(VehicleKind.TRUCK,TruckCandidate(make,listOf(model)),model,year,null))
+
+    @Test fun exactEquipmentHasOneOrdinaryReadAndKeepsItsOwnSources() {
+        assertEquals(93,entries.size)
+        assertEquals(17,entries.map { it.make to it.model }.distinct().size)
+        assertEquals(mapOf("DAF" to 30,"IVECO" to 21,"Mercedes-Benz" to 14,"MAN" to 28),
+            entries.groupingBy { it.make }.eachCount())
+        val menu=MiniRouteCatalog.models.associateBy { it.pick }
+        for(a in entries) {
+            val v=vehicle(a.make,a.model,a.year)
+            val row=menu.getValue(MiniTruckPick(a.make,a.model))
+            val p=row.editions.single { it.year==a.year }.plans.single { !it.requiresMaster }
+            assertEquals(v,p.truck)
+            assertTrue(p.title,p.permitted(false))
+            val profile=if(a.make=="MAN") MiniObdVehicle.EU_HD_AUTO else MiniObdVehicle.EU_HD_250
+            assertEquals(listOf(MiniDriverStep.Engine(profile)),p.steps(true))
+            assertTrue(p.extra.isEmpty())
+            assertTrue(p.requirement.contains("6/14"))
+            if(a.make=="MAN"){
+                assertTrue("HD-OBD X200 на 16 контактов" in p.requirement)
+                assertTrue("250 или 500 кбит/с" in p.requirement)
+            }else assertTrue("250 кбит/с" in p.requirement)
+            assertTrue(p.blocks().isEmpty())
+            assertFalse(p.copy(primary=listOf(MiniDriverStep.Engine(MiniObdVehicle.DIAGRAM_250))).current())
+            assertNull(MiniSelectedSae.offer(v))
+            val sources=MiniDiagnosticSources.forYear(v.make,v.model,v.year)
+            assertTrue(v.label,sources.any { it.fact.contains("6 H") && it.fact.contains("14 L") })
+            assertTrue(v.label,sources.any { it.url.contains("32005L0078") })
+        }
+    }
+
+    @Test fun aBareNameAnotherYearOrASystemCannotChooseTheseInstallations() {
+        for((key,window) in entries.groupBy { it.make to it.model }) {
+            val (make,model)=key
+            val start=window.minOf { it.year }
+            val end=window.maxOf { it.year }
+            for(year in listOf(start-1,end+1)) {
+                val v=vehicle(make,model,year)
+                assertNull(MiniObdVehicle.offer(v))
+                assertNull(MiniDriverPlan.forTruck(v))
+                assertTrue(MiniDiagnosticSources.forYear(make,model,year).isEmpty())
+            }
+            val v=vehicle(make,model,start)
+            assertNull(MiniObdVehicle.offer(v.forSystem(TruckSystem.BRAKES)))
+            assertNull(MiniObdVehicle.offer(vehicle("Scania",model,start)))
+            assertNull(MiniObdVehicle.offer(vehicle(make,model.substringBefore(" · "),start)))
+            assertNull(MiniObdVehicle.offer(vehicle(make,model+" ",start)))
+        }
+        // Existing diagram choices remain inaccessible in ordinary mode.
+        val bare=vehicle("IVECO","Eurocargo",2008)
+        val original=MiniEngineDiagram.choices(bare).single()
+        val manual=MiniDriverPlan.byEngineDiagram(original)
+        assertTrue(manual.permitted(true))
+        assertFalse(manual.permitted(false))
+        assertNull(MiniDriverPlan.forTruck(bare))
+    }
+
+    @Test fun detectionMustConfirmBothTheIsoChannelAndTheEcuBeforeReading() {
+        val sent=mutableListOf<String>()
+        fun simulate(channel:String,pid00:String="*01 41 00 D8 3A 00 11",
+                     profile:MiniObdVehicle=MiniObdVehicle.EU_HD_250):MiniBenchResult {
+            sent.clear()
+            return MiniObdCan.read(profile,{cmd,_->
+                sent.add(cmd)
+                when(cmd) {
+                    "*650","*607" -> "*1"
+                    "*652_9_8" -> channel
+                    "*608 02 01 00" -> pid00
+                    "*608 01 03" -> "*01 43 01 06 50"
+                    "*608 01 07" -> "*01 47 00"
+                    "*203" -> "*0 2447"
+                    else -> throw AssertionError(cmd)
+                }
+            })
+        }
+        for(width in listOf(11,29)) {
+            val r=simulate("*ISO 15765-4 (CAN $width-250)")
+            assertEquals(MiniBenchOutcome.SPP_CONNECTED,r.outcome)
+            assertTrue(r.blocks.single().complete)
+            assertTrue("P0650" in r.message)
+            assertEquals(listOf("*650","*652_9_8","*608 02 01 00","*608 01 03","*608 01 07","*607","*203"),sent)
+        }
+        for(channel in listOf("*ISO 15765-4 (CAN 11-500)","*ISO 15765-4 (CAN 29-500)","*J1939","*FF")) {
+            assertTrue(simulate(channel).blocks.isEmpty())
+            assertEquals(listOf("*650","*652_9_8","*607","*203"),sent)
+        }
+        assertTrue(simulate("*ISO 15765-4 (CAN 29-250)","*01 41 00 00 00 00 00").blocks.isEmpty())
+        assertEquals(listOf("*650","*652_9_8","*608 02 01 00","*607","*203"),sent)
+        val man=MiniObdVehicle.EU_HD_AUTO
+        for(width in listOf(11,29))for(rate in listOf(250,500)){
+            val r=simulate("*ISO 15765-4 (CAN $width-$rate)",profile=man)
+            assertTrue(r.blocks.single().complete)
+        }
+        for(channel in listOf("*ISO 15765-4 (CAN 29-125)","*J1939","*FF")){
+            assertTrue(simulate(channel,profile=man).blocks.isEmpty())
+            assertEquals(listOf("*650","*652_9_8","*607","*203"),sent)
+        }
+    }
+}

@@ -1505,7 +1505,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             driver.notice=MiniConnectionStatus.SYNC_NOTICE+" Запросы не отправлены."
             return
         }
-        val reusable=plan.steps(extra).all{it is MiniDriverStep.Network || it is MiniDriverStep.Field ||
+        val reusable=plan.steps(extra).all{it is MiniDriverStep.Volvo || it is MiniDriverStep.Network || it is MiniDriverStep.Field ||
             it is MiniDriverStep.Engine || it==MiniDriverStep.IsuzuTk4}
         val heldId=if(connected && reusable)MiniSppSessionOwner.held(device) else null
         if(connected && reusable && heldId==null){

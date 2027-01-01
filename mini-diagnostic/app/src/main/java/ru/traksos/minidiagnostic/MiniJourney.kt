@@ -23,7 +23,8 @@ internal data class MiniScope(val make:String,val model:String,val year:Int?,val
     val profile get()=listOf(make,model).filter{it.isNotBlank()}.joinToString(" · ")
         .replace(Regex("[^\\p{L}\\p{N} .·,\\-+_/():&–]")," ").take(160).trim()
     companion object {
-        fun truck(v:MiniSelectedRead)=MiniScope(v.make,v.model,v.year)
+        fun truck(v:MiniSelectedRead)=MiniScope(v.make,
+            if(v.span==null)v.model else v.model+" · "+v.yearLabel,v.exactYear)
         fun trailer(wabco:Boolean)=MiniScope("Прицеп",if(wabco)"WABCO TEBS E" else "Knorr TEBS",null,true)
         fun from(plan:MiniDriverPlan):MiniScope {
             plan.truck?.let{return truck(it)}
@@ -72,7 +73,7 @@ internal class MiniTrace(private val clock:()->Long={SystemClock.elapsedRealtime
         when(step){
             is MiniDriverStep.Network->add(MiniTap.J1939,route=step.route)
             is MiniDriverStep.Engine->add(MiniTap.OBD)
-            is MiniDriverStep.Field->add(MiniTap.FIELD)
+            is MiniDriverStep.Volvo, is MiniDriverStep.Field->add(MiniTap.FIELD)
             is MiniDriverStep.Trailer->add(if(step.wabco)MiniTap.WABCO else MiniTap.KNORR)
             is MiniDriverStep.Address->add(MiniTap.ACTROS)
             MiniDriverStep.IsuzuTk4->add(MiniTap.ISUZU)

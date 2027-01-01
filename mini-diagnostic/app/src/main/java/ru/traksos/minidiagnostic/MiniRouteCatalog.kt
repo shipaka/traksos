@@ -52,7 +52,7 @@ internal object MiniRouteCatalog {
     }
 
     private fun plans(index:Map<TruckCandidate,List<DriverFamily>>) =
-        index.values.asSequence().flatten().flatMap{it.plans.values.asSequence().flatten()}
+        index.values.asSequence().flatten().flatMap{it.exact.values.asSequence().flatten()}
             .filter{it.truck!=null}
 
     val models:List<Model> by lazy {
@@ -76,7 +76,7 @@ internal object MiniRouteCatalog {
                     MiniVerifiedNetworkChoice.documented(v).map { MiniDriverPlan.byDiagram(it) } else emptyList()
                 val volvo=v?.takeIf{manual && MiniVolvoRead.routes(it).isNotEmpty()}
                 val sae=if(pgr && v!=null)MiniVerifiedNetworkChoice.separatePgr(v)?.let{MiniDriverPlan.byDiagram(it)} else null
-                Edition(year,old+docs+listOfNotNull(sae),volvo)
+                Edition(year,old+docs+listOfNotNull(sae,volvo?.let{MiniDriverPlan.volvo(it)}),volvo)
             }
             Model(pick,editions)
         }
@@ -88,7 +88,7 @@ internal object MiniRouteCatalog {
             .sortedBy{if(it.pick.exact(query))0 else if(it.automatic)1 else if(it.active.isNotEmpty())2 else 3}
     }
 
-    fun caption(plan:MiniDriverPlan):String = plan.diagram?.let{"J1939 · "+it.label}
+    fun caption(plan:MiniDriverPlan):String = if(plan.isVolvo)"Volvo · опрос J1708 · блоков "+plan.primary.size else plan.diagram?.let{"J1939 · "+it.label}
         ?: plan.engineDiagram?.label ?: plan.primary.joinToString(" + "){step->when(step){
             MiniDriverStep.Scania -> "Scania · 26 адресов"
             is MiniDriverStep.Network -> "J1939 · "+step.route.label

@@ -29,6 +29,8 @@ internal object MiniReadCommands {
         MiniDriverStep.IsuzuTk4 -> listOf(Route("ABS TK4-24 · адрес 29",
             listOf(MiniIsuzuTk4.open,MiniIsuzuTk4.setup,MiniIsuzuTk4.command)))
         MiniDriverStep.Scania -> scania
+        is MiniDriverStep.Volvo -> listOf(Route(step.title,listOf(Routes15.get(step.key).open,
+            "*605T215","*605R03","*608_00_F3","*203","*608_00_C2","*607","*203")))
         is MiniDriverStep.Network -> listOf(Route("J1939 · DM1 / DM2 · "+step.scope,
             listOf(step.route.initCommand,CdpJ1939Envelope.request(CdpEmissionRead.DM1),
                 CdpJ1939Envelope.request(CdpEmissionRead.DM2))))

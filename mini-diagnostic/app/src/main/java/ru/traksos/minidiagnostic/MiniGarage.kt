@@ -33,7 +33,7 @@ internal fun miniMatches(card:MiniGarageCard,plan:MiniDriverPlan):Boolean {
     val scope=MiniScope.from(plan)
     if(card.trailer||scope.trailer)return card.trailer==scope.trailer
     return miniMakeKey(card.vehicle.brand)==miniMakeKey(scope.make) &&
-        (card.vehicle.year==null||scope.year==null||card.vehicle.year==scope.year)
+        (card.vehicle.year==null || (plan.truck?.span==null && (scope.year==null||card.vehicle.year==scope.year)))
 }
 internal fun miniShortKey(plan:MiniDriverPlan):String{
     val scope=MiniScope.from(plan)
@@ -48,7 +48,10 @@ private fun allPlans():Sequence<MiniDriverPlan> = sequence {
     for(brand in MiniFieldKind.brands(miniDriverIndex.keys)){
         val groups=miniDriverIndex[brand].orEmpty()
         val models=MiniFieldKind.models(brand.maker)
-        if(models.isEmpty())for(group in groups)for(plans in group.plans.values)yieldAll(plans)
+        if(models.isEmpty())for(group in groups){
+            for(plans in group.exact.values)yieldAll(plans)
+            for(row in group.ranges+group.badges.values.flatten())if(row.years.first!=row.years.last)yieldAll(row.plans)
+        }
         else for(model in models)for(choice in model.choices(groups))yield(choice.second)
     }
 }
@@ -129,7 +132,7 @@ internal fun MiniGaragePicker(search:MiniDriverSearch,available:Boolean,master:B
                     }
                     val v=card.vehicle
                     val plan=if(match==null||v.year==null||v.model.isBlank())null else
-                        allPlans().filter{p->p.truck?.let{it.make==match.maker && it.year==v.year &&
+                        allPlans().filter{p->p.truck?.let{it.make==match.maker && it.exactYear==v.year &&
                             it.model.equals(v.model.trim(),true)}==true}.distinct().singleOrNull()
                     match to plan?.takeIf{it.current()}
                 }
@@ -168,16 +171,16 @@ internal fun MiniGaragePicker(search:MiniDriverSearch,available:Boolean,master:B
                 }}
             }
             item{MiniSettingsHeading("Вся техника")}
-            item{MiniGuidedChoiceRow("Все модели и маршруты",ready){
-                search.garage=null
-                search.browser=MiniRouteBrowser()
-            }}
             item{MiniGuidedChoiceRow("Грузовик",ready){
                 search.garage=null;search.direct=false;search.tap(MiniTap.TRUCK)
                 search.picker=DriverPickerState();search.page=MiniSearchPage.TRUCK
             }}
             item{MiniGuidedChoiceRow("Прицеп / полуприцеп",ready){
                 search.garage=null;search.direct=false;search.tap(MiniTap.TRAILER);search.page=MiniSearchPage.TRAILER
+            }}
+            item{MiniGuidedChoiceRow(if(master)"Все модели и маршруты" else "Справка по другим моделям",ready){
+                search.garage=null
+                search.browser=MiniRouteBrowser()
             }}
             if(master){
                 item{MiniSettingsHeading("Для мастера")}
