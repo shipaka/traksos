@@ -405,12 +405,12 @@ function ProductTechnicalDetails({id,open}:{id:string;open:boolean}){
  if(!a)return <span className="note">Технические характеристики пока не подтверждены.</span>;
  const rows:[string,unknown][]=[
  ['Напряжение',a.voltages?.join(' / ')&&a.voltages.join(' / ')+' В'],['Контакты',a.contactCount],
- ['Подключение',technicalConnections[a.connection]],['Тип разъёма',a.connectorType],['Стандарт',a.standard],
+ ['Подключение',technicalConnections[a.connection]],['Тип разъёма',a.connectorType||(a.connection==='connector'?'Не подтверждён':null)],['Стандарт',a.standard],
  ['Сторона',technicalSides[a.side]],['Длина',a.lengthMm!==undefined?a.lengthMm+' мм':null],
  ['Ширина',a.widthMm!==undefined?a.widthMm+' мм':null],['Высота',a.heightMm!==undefined?a.heightMm+' мм':null],
  ['Крепление',a.mounting],['Межосевое расстояние',a.mountingPitchMm!==undefined?a.mountingPitchMm+' мм':null],
- ['В комплекте',a.includedItems?.join(', ')],['Не входит в комплект',a.excludedItems?.join(', ')],
- ['Ответный разъём',a.matingConnector],['Примечание',a.notes],
+ ['В комплекте',a.includedItems?.join(', ')||(a.connection==='connector'?'Не подтверждено':null)],['Не входит в комплект',a.excludedItems?.join(', ')],
+ ['Ответный разъём',a.matingConnector||(a.connection==='connector'?'Не подтверждён':null)],['Примечание',a.notes],
  ];
  return <div className="stack journey-specs">{rows.filter(([,v])=>v!==undefined&&v!==null&&v!=='').map(([label,v])=><span key={label} className="note"><b>{label}:</b> {String(v)}</span>)}<small className="note">Остальные параметры неизвестны. Применимость к конкретной машине проверяется отдельно.</small></div>;
 }
@@ -803,6 +803,7 @@ function ShopCatalog({renderPartsAssistant,lab}:ShopProps & {lab:boolean}) {
           (lab?'Устройства':cat==='all'?(catalogReference?'Результаты':'Товары'):d.categories[cat])+(checking?'':' · '+found):'Подбор деталей'}</strong>
         {(term||filtered)&&<button className="btn ghost small" onClick={()=>{clearFilters();chooseJargon('');}}>Сбросить поиск</button>}
       </div>
+      {technical.contactCount&&safeSearch&&search.data&&found>0&&<span className="note">Число контактов не определяет тип разъёма. Уточните подключение и комплектность в характеристиках каждой детали.</span>}
       {browsingResults&&safeSearch&&readyForSearch&&!search.data&&!search.error&&<div className="card" role="status">
         <strong>{scoped?'Ищем оригиналы и аналоги для вашей техники…':'Ищем детали…'}</strong>
         <progress style={{width:'100%',accentColor:'#ef6728'}} aria-label="Подбор предложений"/>
