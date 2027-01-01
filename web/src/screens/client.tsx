@@ -2760,7 +2760,8 @@ function TaskArchive({ userId,orders,orderError,retryOrders,bookings,bookingErro
       const link=e.target.closest('a[href]');
       if(!link||!/^#\/(?:order|booking)\/[^/?#]+$/.test(link.getAttribute('href')??''))return;
       try{
-        const marker=crypto.randomUUID();
+        // This is an opaque navigation marker, also usable on non-secure local/test HTTP.
+        const marker=Array.from(crypto.getRandomValues(new Uint32Array(4)),x=>x.toString(16).padStart(8,'0')).join('');
         archiveFiltersReturn={marker,account:userId,epoch:getSessionEpoch(),filters,opened:filterPanel.current?.open??false};
         history.replaceState({...history.state,[archiveFiltersReturnKey]:marker},'');
       }catch{/* Navigation remains available without history metadata. */}
