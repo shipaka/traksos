@@ -6,13 +6,20 @@ const revision=process.env.QA_BUILD_REV??process.env.TRAKSOS_BUILD_REV??'qa-arch
 const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'};
 const rows=Array.from({length:28},(_,i)=>({id:'79010000-0000-4000-8000-'+String(i+1).padStart(12,'0'),
  number:9500+i,service:'electric',description:'Учебный архив '+i,created_at:new Date(Date.UTC(2026,11,1,i)).toISOString(),status:'completed',payment_method:'cash'}));
+const linkedConsult={...rows[0],id:'79020000-0000-4000-8000-000000000001',number:96010,service:'consult',description:'Учебная связанная консультация'};
+const bookingRecord=(id,number,name)=>({id,number,status:'closed',statusName:'Закрыта',center:{name,address:'Учебный проезд'},
+ needName:'Электрика',vehicle:{id:'79020000-0000-4000-8000-000000000004',brand:'КамАЗ',model:'54901',plate:'Учебная машина'},
+ whenDay:'2026-12-01',whenTime:'14:20',arrival:'self',works:[],notes:[],reviewStars:null,paymentStatus:'awaiting_payment'});
+const looseBooking=bookingRecord('79020000-0000-4000-8000-000000000002',96011,'Учебная отдельная рембаза');
+const linkedBooking={...bookingRecord('79020000-0000-4000-8000-000000000003',96012,'Учебная связанная рембаза'),fromOrderId:linkedConsult.id};
 const targetId=rows[13].id;
 const targetHref='#/order/'+targetId;
 const b=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||undefined});
 try{for(const who of ['driver','owner'])for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
  const c=await b.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce'});
  const writes=[],errors=[],p=await c.newPage();p.setDefaultTimeout(7500);p.on('pageerror',e=>errors.push(e.message));
- let missing=false,allowClaims=null,arrived=null,pendingClaims=null;
+ let missing=false,bookingArchive=false,allowClaims=null,arrived=null,pendingClaims=null;
+ const bookingDetailReads=[];
  try{
  await c.addInitScript(()=>{localStorage.setItem('traksos.token','qa-archive');localStorage.setItem('traksos.mode','client');localStorage.setItem('traksos.cookie','1');});
  await c.routeWebSocket('**/ws?*',()=>{});
@@ -27,7 +34,13 @@ try{for(const who of ['driver','owner'])for(const [width,height] of [[320,568],[
   const ok=json=>r.fulfill({json});
   if(a==='/api/health')return ok({ok:true,sandbox:true,buildRevision:revision});
   if(a==='/api/me')return ok({id:'qa-'+who,name:'Учебный клиент',roles:who==='driver'?['client','driver']:['client'],owner_id:who==='driver'?'qa-owner':null});
-  if(a==='/api/orders')return ok(missing?rows.filter(row=>row.id!==targetId):rows);
+  if(a==='/api/orders')return ok(bookingArchive?[...rows,linkedConsult]:missing?rows.filter(row=>row.id!==targetId):rows);
+  if(a==='/api/bookings')return ok(bookingArchive?[looseBooking,linkedBooking]:[]);
+  if(a.startsWith('/api/bookings/')){
+   const record=bookingArchive?[looseBooking,linkedBooking].find(x=>a==='/api/bookings/'+x.id):null;
+   if(record){bookingDetailReads.push(record.id);return ok(record);}
+   return r.fulfill({status:404,json:{error:'fixture_wrong_booking'}});
+  }
   if(a==='/api/orders/'+targetId)return ok({...rows[13],you:'client',createdAt:rows[13].created_at,paymentMethod:'cash',isSos:false,events:[],estimate:{zoneName:'Учебная зона',hour:null},actions:[],money:{callOut:0,work:0,discount:0,clientFee:0,total:0}});
   if(a==='/api/warranty-claims'){
     if(pendingClaims){arrived();await pendingClaims;if(p.isClosed())return;}
@@ -121,6 +134,49 @@ try{for(const who of ['driver','owner'])for(const [width,height] of [[320,568],[
  await returnedFilters.getByRole('button',{name:'Сбросить фильтры',exact:true}).click();
  await p.locator('a[href^="#/order/"]').filter({hasText:'Учебный архив'}).nth(27).waitFor();
  console.log('PASS client archive filters and focus retained after Back',who,width,height);
+ // Separate fixture phase: two closed bookings, one attached to a visible consultation.
+ bookingArchive=true;await p.reload();await claims.waitFor();
+ const bookingLink=record=>p.locator('main a[href="#/booking/'+record.id+'"]');
+ await bookingLink(looseBooking).waitFor();await bookingLink(linkedBooking).waitFor();
+ const consultLink=p.locator('main a[href="#/order/'+linkedConsult.id+'"]');
+ for(const record of [looseBooking,linkedBooking]){
+   const own=bookingLink(record),other=bookingLink(record===looseBooking?linkedBooking:looseBooking);
+   const detailHref='#/booking/'+record.id;
+   const panel=p.locator('details').filter({has:p.locator('summary').filter({hasText:/^Фильтры истории(?: · применены)?$/})});
+   await panel.locator('summary').click();
+   await panel.getByRole('searchbox').fill(String(record.number));
+   await archiveSelect(panel,'Тип работы').selectOption('booking');
+   await archiveSelect(panel,'Результат работы').selectOption('finished');
+   await p.getByText('Задач в загруженной истории: 1',{exact:true}).waitFor();
+   assert.equal(await own.count(),1);assert.equal(await other.count(),0);
+   assert.equal(await consultLink.count(),record===linkedBooking?1:0);
+   await own.press('Enter');await p.waitForURL(u=>u.hash===detailHref);
+   await p.getByRole('heading',{name:'Ремонт на рембазе',exact:true}).waitFor();
+   await p.getByText('№'+record.number+' · Электрика',{exact:true}).waitFor();
+   assert.match(await p.locator('main').innerText(),new RegExp(record.center.name));
+   await back();await own.waitFor();
+   await p.getByText('Задач в загруженной истории: 1',{exact:true}).waitFor();
+   assert.equal(await panel.evaluate(el=>el.open),true);
+   assert.equal(await panel.getByRole('searchbox').inputValue(),String(record.number));
+   assert.equal(await archiveSelect(panel,'Тип работы').inputValue(),'booking');
+   assert.equal(await archiveSelect(panel,'Результат работы').inputValue(),'finished');
+   assert.equal(await own.count(),1);assert.equal(await other.count(),0);
+   assert.equal(await consultLink.count(),record===linkedBooking?1:0);
+   await p.waitForFunction(h=>document.activeElement?.getAttribute('href')===h,detailHref);
+   // A fresh history visit (not Back to the stored entry) may not inherit its filters.
+   await p.getByRole('tab',{name:/^Сейчас(?: · \d+)?$/}).click();
+   await p.waitForURL(u=>u.hash==='#/orders');
+   await tab.click();await route();
+   await bookingLink(looseBooking).waitFor();await bookingLink(linkedBooking).waitFor();
+   assert.equal(await p.getByText('Фильтры истории · применены',{exact:true}).count(),0);
+   await panel.locator('summary').click();
+   assert.equal(await panel.getByRole('searchbox').inputValue(),'');
+   assert.equal(await archiveSelect(panel,'Тип работы').inputValue(),'all');
+   assert.equal(await archiveSelect(panel,'Результат работы').inputValue(),'all');
+   await panel.locator('summary').click();
+   console.log('PASS filtered booking Back and fresh visit',record===linkedBooking?'linked consultation':'loose',who,width,height);
+ }
+ assert.deepEqual(bookingDetailReads,[looseBooking.id,linkedBooking.id]);
  assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
  console.log('PASS archive keyboard, pointer, delayed claims and deleted row',who,width,height);
  }catch(e){console.error(who,width,height,await p.evaluate(()=>({hash:location.hash,focused:document.activeElement?.outerHTML.slice(0,160),scrollY})));throw e;}
