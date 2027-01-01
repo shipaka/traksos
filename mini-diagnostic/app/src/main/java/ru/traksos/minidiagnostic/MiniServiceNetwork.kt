@@ -81,8 +81,48 @@ internal object MiniServiceNetwork {
             "При наличии Deutsch-9 Cummins пара C High и D Low. Для подтверждённого Type I только 250 кбит/с. Круглый ISO-16 относится к ABS."
         else -> ""
     }
+    // Conservative picker limits for an additional service lead only.
+    // These are not end-of-production dates or authorization by year.
+    // Daimler Truck, Actros F/L (2021), Arocs (2013). IVECO S-Way launch
+    // 2019 and T-Way 2021, see the named European entries in MiniServiceEvidence.
+    // Volvo Trucks, 10th anniversary of FMX (2020). Restrict China VI
+    // family names to the same window as the corresponding chassis cards.
+    fun generation(make:String,model:String):IntRange?=when(make){
+        "Mercedes-Benz" -> when(model){
+            "Actros 3" -> 2009..2013
+            "Actros 4" -> 2012..2019
+            "Actros 5" -> 2019..2026
+            "Actros L","Actros F" -> 2021..2026
+            "Arocs" -> 2013..2026
+            "Antos" -> 2012..2018
+            else -> null
+        }
+        "IVECO" -> when(model){
+            "S-Way","X-Way" -> 2019..2026
+            "T-Way" -> 2021..2026
+            else -> null
+        }
+        "Volvo" -> when(model){
+            "FH4" -> 2013..2026
+            "FM4" -> 2013..2026
+            "FMX" -> 2010..2026
+            "FH12","FM12","FM9" -> 2006..2013
+            else -> null
+        }
+        "FAW" -> when(model){
+            "J7" -> 2018..2026
+            "JH6" -> 2015..2026
+            else -> null
+        }
+        "Foton" -> if(model in setOf("Auman EST","Auman TX"))2017..2026 else null
+        "SITRAK" -> if(model=="C9H")2021..2026 else null
+        "HOWO" -> if(model in setOf("MAX","TX","TX7","TH7","MATE","NX"))2021..2026 else null
+        "Shacman" -> if(model in setOf("H3000S","M3000S","L5000"))2021..2026 else null
+        else -> null
+    }
+
     fun offer(v:MiniSelectedRead):MiniSelectedSae.Offer? {
-        if(v.system!=null)return null
+        if(v.system!=null || generation(v.make,v.model)?.contains(v.year)==false)return null
         val g=groups.singleOrNull{v.make==it.make && v.model in it.models && v.year in it.years} ?:return null
         return MiniSelectedSae.Offer(listOf(CdpJ1939Route.CAN_6_14_250,CdpJ1939Route.CAN_6_14_500),
             "Ручной режим по схеме шасси. "+g.note+" "+wiring(v)+" Контакты 6H/14L указаны только со стороны CDP+. "+

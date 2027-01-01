@@ -115,6 +115,12 @@ internal fun MiniRoutePicker(search:MiniDriverSearch,state:MiniRouteBrowser,avai
                             else "Точкой отмечены годы с доступным действием. Комплектацию и разъём нужно сверить отдельно.")
                     }else{
                         if(!edition.available)item{Text(model.reason(year),color=MaterialTheme.colorScheme.onSurfaceVariant)}
+                        if(make=="Mercedes-Benz" && name=="Actros 3" && year in 2009..2013) {
+                            val mp3=MiniRouteCatalog.models.singleOrNull{it.make==make && it.model=="Actros MP3"}
+                            if(mp3!=null && mp3.active.any{it.year==year})item{
+                                MiniGuidedChoiceRow("Проверить исполнение Actros MP3 · "+year,available){state.selected=mp3}
+                            }
+                        }
                         if(edition.available)item{Text("Можно пробовать после сверки исполнения. Это не гарантия ответа. Для другого протокола вернитесь к списку после окончания сеанса.")}
                         items(edition.plans){plan->
                             val label=MiniRouteCatalog.caption(plan)

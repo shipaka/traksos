@@ -84,6 +84,16 @@ class MiniRouteCatalogTest {
         assertTrue(MiniReadCommands.routes(MiniDriverStep.Trailer(true)).isEmpty())
     }
 
+    @Test fun lateGenerationsCannotUseOlderServiceLeadWindows(){
+        for((make,name,year) in listOf(Triple("IVECO","S-Way",2008),Triple("IVECO","T-Way",2019),
+            Triple("Mercedes-Benz","Actros L",2012),Triple("Volvo","FMX",2007),
+            Triple("Volvo","FM12",2025),Triple("SITRAK","C9H",2015))){
+            val v=requireNotNull(MiniSelectedRead.truck(VehicleKind.TRUCK,TruckCandidate(make,listOf(name)),name,year,null))
+            assertNull(MiniServiceNetwork.offer(v))
+            assertTrue(MiniVerifiedNetworkChoice.documented(v).isEmpty())
+        }
+    }
+
     @Test fun coverageBreakdown(){
         val active=rows.flatMap{it.active}
         val plans=active.flatMap{it.plans}

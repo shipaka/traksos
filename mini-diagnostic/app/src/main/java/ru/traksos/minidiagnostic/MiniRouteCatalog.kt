@@ -29,7 +29,11 @@ internal object MiniRouteCatalog {
             if(active.any{it.year==year})return ""
             val other=if(active.isEmpty())"" else "Для других лет есть отдельные варианты. "
             val row=MiniServiceEvidence.row(make,model)
+            val lead=MiniServiceNetwork.generation(make,model)
             return other+when {
+                make=="Mercedes-Benz" && model=="Actros 3" && year in 2009..2013 ->
+                    "Если подтверждено исполнение MP3, выберите «Actros MP3» и тот же год. Там доступен адресный опрос."
+                lead!=null && year !in lead -> "Для отдельной сервисной линии окно подбора ${MiniConnectionYears.label(lead)}. Этот год вне диапазона."
                 gm.any{it.year==year} -> "Есть адреса-кандидаты GM. Для CAN 12/13 не проверены выбор линии реле и обмен CDP+ по Bluetooth."
                 make=="Isuzu" && model in setOf("F series","Forward","FSR","FTR","FVR") && year in 1998..2001 ->
                     "Для F с J1708 известен вариант 7+/15−. Нет подтверждённой распайки переходника CDP+ и привязки запроса MID 128, PID 194. У DLC20 другой интерфейс."
