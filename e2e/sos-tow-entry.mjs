@@ -86,6 +86,9 @@ try {
       const task=page.locator('#f-what textarea');
       assert.equal(await task.inputValue(),'','opening the form does not claim an accident');
       assert.deepEqual(orders,[],'opening the form does not dispatch or charge');
+      await page.locator('#f-car').getByText('Марка — обязательно, модель и год — по желанию. Это сведения о машине для заявки.',{exact:true}).waitFor();
+      await page.locator('#f-tow').getByText('Тип и состояние груза — предварительные сведения. Массу, габариты и возможность перевозки уточните с исполнителем. Совместимость пока не подтверждена.',{exact:true}).waitFor();
+      assert.equal(await page.locator('#f-car').getByText(/так подберём мастера/).count(),0);
       const back=page.getByRole('link',{name:'Назад',exact:false}).filter({hasText:'Назад'}).first();
       assert.equal(await back.getAttribute('href'),'#/sos');
       await page.locator('#f-car').getByRole('combobox',{name:'Марка',exact:true}).selectOption('Scania');
@@ -95,6 +98,10 @@ try {
       await page.getByRole('button',{name:'Санкт-Петербург',exact:true}).click();
       await page.getByRole('button',{name:'СПб · учебная зона',exact:true}).click();
       await page.getByRole('textbox',{name:'Адрес назначения',exact:true}).fill('Санкт-Петербург, рембаза');
+      await page.locator('#f-agree').getByText(/Если исполнители откликнутся, вы сможете сравнить/).waitFor();
+      assert.equal(await page.locator('#f-agree').getByText(/Эвакуаторщики рядом предложат свою/).count(),0);
+      assert.deepEqual(orders,[]);
+      console.log('PASS tow compatibility remains preliminary',width+'×'+height);
       await page.locator('#f-agree input[type=checkbox]').check();
       const submit=page.getByRole('button',{name:'Вызвать эвакуатор',exact:true});
       await submit.click();

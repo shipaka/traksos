@@ -27,10 +27,10 @@ try{
     if(p==='/api/orders/'+id){
      requests.push(p);
      return r.fulfill({json:{id:canonicalId,number:54321,service:'electric',you,status,statusLabel:'Фикстура · '+status,events:[],actions:[],
-      paymentMethod:'cash',performer:{id:assignee,kind:'master',name:'Учебный мастер'},
-      createdAt:new Date().toISOString(),acceptedAt:new Date().toISOString(),address:'Учебная улица, дом '+ '7'.repeat(70),
+      paymentMethod:'cash',performer:status==='awaiting_owner'?null:{id:assignee,kind:'master',name:'Учебный мастер'},ownerNote:status==='awaiting_owner'?'Учебное согласование':null,
+      createdAt:new Date().toISOString(),acceptedAt:status==='awaiting_owner'?null:new Date().toISOString(),address:'Учебная улица, дом '+ '7'.repeat(70),
       description:'Не заводится WDB9634031L123456. '+ 'ТЕСТ'.repeat(90),vehicle:{brand:'КамАЗ',model:'5490',year:2020,vin:'WDB9634031L123456',plate:'ФИКСТУРА-НОМЕР'},
-      site:{when:'time',time:'19:45'},estimate:{zoneName:'Учебный район'},money:{callOut:0,work:0,fee:0,total:0}}});
+      site:{when:'time',time:'19:45'},estimate:{zoneName:'Учебный район',...(status==='awaiting_owner'?{callOut:1200000,hour:300000}:{})},money:{callOut:status==='awaiting_owner'?1200000:0,work:0,fee:0,total:status==='awaiting_owner'?1200000:0}}});
     }
     if(p.startsWith('/api/'))return r.fulfill({json:[]});
     for(const dir of [root,assets]){
@@ -55,6 +55,14 @@ try{
    status='accepted';assignee='another-user';await read();assert.equal(await card.count(),0);
    assignee=viewer;canonicalId='adjacent-order';await read();assert.equal(await card.count(),0);
    canonicalId=id;you='client';role='client';await read();assert.equal(await card.count(),0);
+   status='awaiting_owner';await read();
+   await p.getByText('Водитель просит подтвердить заказ',{exact:true}).waitFor();
+   const calc=p.locator('.card').filter({has:p.getByText('Предварительный расчёт',{exact:true})});
+   await calc.getByText('Предварительная стоимость выезда',{exact:true}).waitFor();
+   assert.match(await calc.innerText(),/12\s*000 ₽/);
+   await calc.getByText('Исполнитель ещё не выбран. Подтверждение заявки не означает оплату или согласование итоговой стоимости работ.',{exact:true}).waitFor();
+   assert.equal(await calc.getByText('Цена',{exact:true}).count(),0);
+   console.log('PASS awaiting owner estimate separate from confirmed payment',width,height);
    assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
    console.log(width,height,'assigned-only pre-departure summary, no writes');
   }finally{await c.close();}

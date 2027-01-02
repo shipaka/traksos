@@ -970,7 +970,7 @@ function NewOrderForAccount({service,formScope,canSwitchSpecialty}:{
           </select></label>
         <span className="note">Выбирайте только прицеп, к которому относится заявка. Это не меняет тариф и тип эвакуации.</span>
         {trailers.error&&<button type="button" className="btn ghost small" onClick={()=>void trailers.reload()}>Повторить загрузку прицепов</button>}
-        {!vehicleId && <span className="note">Марка — обязательно, модель и год — по желанию: так подберём мастера, который знает вашу машину.</span>}
+        {!vehicleId && <span className="note">{isTow?'Марка — обязательно, модель и год — по желанию. Это сведения о машине для заявки.':'Марка — обязательно, модель и год — по желанию: так подберём мастера, который знает вашу машину.'}</span>}
       </Step>
 
       <Step n={2} id="f-what" title="Задача для специалиста" req done={need.what} missing={tried && !need.what}>
@@ -1140,6 +1140,7 @@ function NewOrderForAccount({service,formScope,canSwitchSpecialty}:{
           <Chips value={cargo} onChange={setCargo} options={[{ id: 'tractor', name: 'Тягач' }, { id: 'semitrailer', name: 'Полуприцеп' }, { id: 'coupling', name: 'Сцепка целиком' }, { id: 'truck12', name: 'Грузовик до 12 т' }, { id: 'bus', name: 'Автобус' }, { id: 'special', name: 'Спецтехника' }]} />
           <span className="label">Груз в прицепе</span>
           <Chips value={loaded} onChange={setLoaded} options={[{ id: 'empty', name: 'Пустой' }, { id: 'loaded', name: 'Гружёный' }, { id: 'adr', name: 'Опасный ADR' }]} />
+          <span className="note">Тип и состояние груза — предварительные сведения. Массу, габариты и возможность перевозки уточните с исполнителем. Совместимость пока не подтверждена.</span>
           <div className="grid2">
             <button type="button" className="seg" aria-pressed={driverOnSite} onClick={() => setDriverOnSite(true)}>Водитель на месте</button>
             <button type="button" className="seg" aria-pressed={!driverOnSite} onClick={() => setDriverOnSite(false)}>Водителя нет</button>
@@ -1186,7 +1187,7 @@ function NewOrderForAccount({service,formScope,canSwitchSpecialty}:{
           {est.group && <span className="note">Совместный выезд: 70% от полной цены.</span>}
           <div className="hr" />
           <span className="note" style={{ color: 'var(--fg-2)' }}>{isTow
-            ? 'Это обычная цена. Эвакуаторщики рядом предложат свою — от −15% до +30%, вы выберете по цене, подаче и рейтингу. Перевозку оплачиваете по факту.'
+            ? 'Это обычная цена. Если исполнители откликнутся, вы сможете сравнить их предложения (от −15% до +30% от этой цены) по цене, подаче и рейтингу. Перевозку оплачиваете по факту.'
             : 'Мастера рядом откликнутся по этой цене или со своей — вы выберете. Работу мастер назовёт на месте, и без вашего «Да» ничего не начнётся.'}</span>
           <label className="agree">
             <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
