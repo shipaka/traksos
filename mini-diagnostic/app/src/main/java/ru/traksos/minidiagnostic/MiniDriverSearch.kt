@@ -73,11 +73,13 @@ internal class MiniDriverSearch {
     private var obdStarted=false
     var missingStepData by mutableStateOf(false)
         private set
+    var known:Set<String> = emptySet()
+        private set
     val snapshot:MiniBlockSnapshot? get(){
         val queue=progress?.visibleQueue(rows).orEmpty()
         if(rows.isEmpty() && queue.isEmpty())return null
         return MiniBlockSnapshot(rows,queue,currentId,notice=notice,
-            linkChecks=progress?.linkIds.orEmpty(),incomplete=missingStepData)
+            linkChecks=progress?.linkIds.orEmpty(),incomplete=missingStepData,known=known)
     }
     private fun resetProgress(value:MiniDriverProgress?=null){
         position=0
@@ -86,6 +88,7 @@ internal class MiniDriverSearch {
         currentId=null
         obdStarted=false
         missingStepData=false
+        known=emptySet()
     }
     private var epoch=0L
     val sessionEpoch get()=epoch
@@ -128,7 +131,12 @@ internal class MiniDriverSearch {
         running=false
         currentId=null
         val counts=progress?.summary(rows,obdStarted).orEmpty()
-        notice=listOf(note,counts).filter{it.isNotBlank()}.joinToString("\n")
+        // The compact summary is already shown by MiniBlockOverview.
+        // Keep counts of planned addresses only in the detailed report.
+        notice=note
+        if(counts.isNotBlank())reports=reports.mapIndexed{i,pair->
+            if(i==reports.lastIndex)pair.first to (pair.second+"\n"+counts) else pair
+        }
     }
     private fun merge(blocks:List<MiniScanBlock>){
         rows=MiniProtocolSearch.merge(rows,blocks)
@@ -137,7 +145,7 @@ internal class MiniDriverSearch {
      * Advance only after the operation is finalized. Pin any held link across all steps.
      */
     fun start(plan:MiniDriverPlan,extra:Boolean,probe:SppProbe,device:BluetoothDevice,
-              heldId:Long?=null,valid:()->Boolean,update:(String)->Unit,done:(MiniBenchResult)->Unit){
+              heldId:Long?=null,previousEquipment:Set<String> = emptySet(),valid:()->Boolean,update:(String)->Unit,done:(MiniBenchResult)->Unit){
         require(!running && page==MiniSearchPage.REVIEW && selected==plan && plan.current())
         require(!plan.discoversNetwork || (heldId!=null && !extra))
         val visit=if(plan.socket!=null)null else MiniFieldVisit.start(plan)
@@ -145,6 +153,7 @@ internal class MiniDriverSearch {
         val steps=plan.steps(extra)
         val meter=MiniDriverProgress(plan,steps)
         resetProgress(meter)
+        known=previousEquipment
         total=steps.size
         val token=++epoch
         running=true
@@ -229,8 +238,8 @@ internal class MiniDriverSearch {
             ){received->
                 if(token==epoch && running){
                     val reply=MiniFieldReadout.apply(plan,step,received)
-                    if(meter.missing(step,reply))missingStepData=true
-                    merge(reply.blocks.map{MiniProtocolGuide.tag(step,it)})
+                    if(meter.missing(step,reply,known))missingStepData=true
+                    merge(reply.blocks.map{MiniProtocolGuide.tag(step,meter.resultRow(step,reply,it))})
                     probe.record?.trace?.add(if(reply.blocks.any{it.responded})MiniTap.REPLY else MiniTap.NO_REPLY,reply.blocks.size)
                     val overview=MiniFieldNetwork.from(plan)?.summary(rows,detailed=true)
                     reports=reports+(stepTitle to (overview?.let{it+"\n\n"}.orEmpty()+reply.message))

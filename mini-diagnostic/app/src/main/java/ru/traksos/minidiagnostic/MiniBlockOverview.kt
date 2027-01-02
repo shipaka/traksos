@@ -78,6 +78,8 @@ internal fun MiniBlockDetail(item:MiniBlockItem){
             Text(item.driverTitle(),Modifier.semantics{heading()},style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
             item.driverHint()?.let{Text(it,style=MaterialTheme.typography.bodySmall,color=scheme.onSurfaceVariant)}
             if(row!=null && row.networkSystem!=null)Text(row.readSourceLabel(),style=MaterialTheme.typography.bodySmall,color=scheme.onSurfaceVariant)
+            if(item.option)Text("Возможное оборудование · наличие не подтверждено",style=MaterialTheme.typography.bodyMedium)
+            if(item.seenBefore)Text("При прошлой диагностике этой машины блок отвечал.",color=blockAmber)
             MiniBlockStatus(item)
             if(row!=null && row.codes.isNotEmpty()){
                 Text("Выберите ошибку, чтобы узнать, что делать.",style=MaterialTheme.typography.bodyMedium,color=scheme.onSurfaceVariant)
@@ -146,7 +148,8 @@ private fun BlockTotals(board:MiniBlockBoard,reading:Boolean){
     val accent=when{
         board.previous -> scheme.onSurfaceVariant
         reading -> scheme.primary
-        board.incomplete || board.read==0 || board.read<board.total-board.linkCheckCount -> blockAmber
+        board.incomplete || board.read==0 -> blockAmber
+        board.items.any{it.option} -> scheme.onSurface
         else -> blockGreen
     }
     Surface(shape=RoundedCornerShape(18.dp),color=scheme.surface,border=BorderStroke(1.dp,scheme.outlineVariant),
@@ -159,10 +162,12 @@ private fun BlockTotals(board:MiniBlockBoard,reading:Boolean){
                 LinearProgressIndicator(modifier=Modifier.fillMaxWidth())
                 board.current?.let{Text("Сейчас · "+it,style=MaterialTheme.typography.bodyMedium)}
             }
-            BlockReadStrip(board)
-            val total=if(board.plannedCount>board.linkCheckCount)" / "+(board.plannedCount-board.linkCheckCount) else ""
-            val values=listOf("Ответили" to board.answered.toString(),"Прочитано" to
-                (board.read.toString()+total),"Кодов" to (if(board.read==0 && board.codes==0)"—" else board.codes.toString()))
+            if(reading)BlockReadStrip(board)
+            val codeCount=if(board.read==0 && board.codes==0)"—" else board.codes.toString()
+            val withCodes=board.items.count{(board.previous || !it.earlier) && it.hasCodes}
+            val values=if(!reading && board.read>0 && board.read==board.answered)
+                listOf("Прочитано" to board.read.toString(),"С кодами" to withCodes.toString(),"Кодов" to codeCount)
+            else listOf("Ответили" to board.answered.toString(),"Прочитано" to board.read.toString(),"Кодов" to codeCount)
             BoxWithConstraints(Modifier.fillMaxWidth()){
                 if(maxWidth.value/LocalDensity.current.fontScale<226f){
                     Column(verticalArrangement=Arrangement.spacedBy(4.dp)){
@@ -181,7 +186,7 @@ private fun BlockTotals(board:MiniBlockBoard,reading:Boolean){
                             Text(value,style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold,
                                 color=when{
                                     i==2 && board.codes>0 -> scheme.primary
-                                    i==1 && board.read>0 -> blockGreen
+                                    label=="Прочитано" && board.read>0 -> blockGreen
                                     else -> scheme.onSurface
                                 })
                             Text(label,style=MaterialTheme.typography.labelMedium,color=scheme.onSurfaceVariant)
@@ -231,7 +236,7 @@ internal fun MiniBlockStatus(item:MiniBlockItem,showCount:Boolean=true,compact:B
 }
 
 @Composable
-private fun MiniBlockLine(item:MiniBlockItem,select:((String)->Unit)?){
+private fun MiniBlockLine(item:MiniBlockItem,select:((String)->Unit)?,optionCaption:String?=null){
     val scheme=MaterialTheme.colorScheme
     val block=item.block
     val access=if(select!=null && block!=null)Modifier.clickable(role=Role.Button,
@@ -255,7 +260,11 @@ private fun MiniBlockLine(item:MiniBlockItem,select:((String)->Unit)?){
                     else -> null
                 }
                 if(hint!=null)Text(hint,style=MaterialTheme.typography.labelSmall,color=scheme.onSurfaceVariant)
-                MiniBlockStatus(item,showCount=!badge,compact=true)
+                if(optionCaption!=null)Text(optionCaption,style=MaterialTheme.typography.bodySmall,color=scheme.onSurfaceVariant)
+                else {
+                    if(item.seenBefore)Text("Раньше отвечал",style=MaterialTheme.typography.labelMedium,color=blockAmber)
+                    MiniBlockStatus(item,showCount=!badge,compact=true)
+                }
             }
             if(badge && block!=null){
                 Box(Modifier.background(blockAmber.copy(alpha=.12f),RoundedCornerShape(10.dp))
@@ -291,7 +300,7 @@ private fun MiniGearboxQuestion(check:MiniReadAttention,gearbox:MutableState<Min
     val scheme=MaterialTheme.colorScheme
     var asking by remember(gearbox){mutableStateOf(false)}
     val caption=when(gearbox.value){
-        MiniGearbox.UNKNOWN -> if(check.gearboxAlternate)"Уточнить вариант КПП" else "Если у вас робот, проверьте связь с КПП"
+        MiniGearbox.UNKNOWN -> if(check.gearboxAlternate)"Уточнить вариант КПП" else "Уточнить тип коробки передач"
         MiniGearbox.ROBOT -> "КПП · робот"
         MiniGearbox.MANUAL -> "КПП · механика"
     }
@@ -320,22 +329,34 @@ internal fun MiniBlockOverview(rows:List<MiniScanBlock>,planned:List<Pair<String
     reading:Boolean,previous:Boolean,select:(String)->Unit,interest:TruckSystem?=null,oldIds:Set<String> = emptySet(),
     locked:Boolean=false,filterState:MutableState<MiniBlockFilter>?=null,
     gearboxState:MutableState<MiniGearbox>?=null,archiveTitle:String?=null,
-    linkChecks:Set<String> = emptySet(),incomplete:Boolean=false,pageState:MutableIntState?=null){
-    val board=remember(rows,planned,currentId,reading,previous,interest,oldIds,linkChecks,incomplete){
-        miniBlockBoard(rows,planned,currentId,reading,previous,interest,oldIds,linkChecks,incomplete)
+    linkChecks:Set<String> = emptySet(),incomplete:Boolean=false,pageState:MutableIntState?=null,
+    known:Set<String> = emptySet()){
+    val localGearbox=remember(rows,planned){mutableStateOf(MiniGearbox.UNKNOWN)}
+    val gearbox=gearboxState ?: localGearbox
+    val board=remember(rows,planned,currentId,reading,previous,interest,oldIds,linkChecks,incomplete,known,gearbox.value){
+        miniBlockBoard(rows,planned,currentId,reading,previous,interest,oldIds,linkChecks,incomplete,known,gearbox.value)
     }
+    val tabs=MiniBlockFilter.entries.filter{it==MiniBlockFilter.ALL || (!reading && board.items.any(it::includes))}
     val local=remember{mutableStateOf(MiniBlockFilter.ALL)}
-    var filter by (filterState ?: local)
+    var selectedFilter by (filterState ?: local)
+    val filter=selectedFilter.takeIf{it in tabs} ?: MiniBlockFilter.ALL
     val localPage=remember{mutableIntStateOf(0)}
     var page by (pageState ?: localPage)
     val groups=remember(board,filter,reading){miniResultGroups(board.items,filter,reading)}
     val activeIndex=if(reading)groups.indexOfFirst{it.second.phase==MiniBlockPhase.READING} else -1
     val slice=MiniResultSlice(groups.size,if(activeIndex>=0)activeIndex/MINI_RESULT_SIZE else page)
     val scheme=MaterialTheme.colorScheme
-    val localGearbox=remember(rows,planned){mutableStateOf(MiniGearbox.UNKNOWN)}
-    val gearbox=gearboxState ?: localGearbox
     val check=if(!reading && !previous)miniReadAttention(board.items,gearbox.value) else null
     if(check!=null && check.summary.isNotBlank())MiniPriorityNotice(check,archiveTitle!=null)
+    val lost=board.items.filter{it.seenBefore && !it.earlier}
+    if(lost.isNotEmpty()){
+        val names=lost.take(3).joinToString{it.driverTitle().substringBefore(" · ")}
+        val other=if(lost.size>3)" и ещё "+(lost.size-3) else ""
+        val notice=if(lost.size==1)"Блок «"+names+"» раньше отвечал. Сейчас ответа нет."
+            else "Раньше отвечали, сейчас нет · "+names+other+"."
+        Text(notice+" Повторите проверку.",
+            color=blockAmber,style=MaterialTheme.typography.bodyMedium)
+    }
     BlockTotals(if(archiveTitle!=null)board.copy(title=archiveTitle) else board,reading)
     if(previous)Text("Результаты не обновлены.",color=blockAmber,style=MaterialTheme.typography.bodyMedium)
     if(oldIds.isNotEmpty() && !previous)Text("Сводка относится к последнему опросу. Более ранние ответы отмечены отдельно.",
@@ -343,16 +364,11 @@ internal fun MiniBlockOverview(rows:List<MiniScanBlock>,planned:List<Pair<String
     if(rows.any{it.activeResult!=null})Text("Названия систем определены по адресу и могут отличаться.",
         style=MaterialTheme.typography.bodySmall,color=scheme.onSurfaceVariant)
     if(board.items.isEmpty())return
-    if(!reading && filter==MiniBlockFilter.MISSING && board.items.any{miniEquipment(it.id)!=null && it.noAnswer})
-        Text("Здесь показаны адреса опроса. Часть оборудования может отсутствовать в вашей комплектации.",
-            style=MaterialTheme.typography.bodySmall,color=scheme.onSurfaceVariant)
-    else if(!reading && rows.any{it.codes.isNotEmpty()} && check?.gearboxQuestion!=true)
-        Text("Выберите блок, чтобы увидеть его ошибки.",style=MaterialTheme.typography.bodyMedium,color=scheme.onSurfaceVariant)
     Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(8.dp)){
-        BoxWithConstraints(Modifier.fillMaxWidth()){
-            val perRow=if(maxWidth.value/LocalDensity.current.fontScale<318f)2 else 3
+        if(tabs.size>1)BoxWithConstraints(Modifier.fillMaxWidth()){
+            val perRow=if(tabs.size==4 || maxWidth.value/LocalDensity.current.fontScale<318f)2 else 3
             Column(verticalArrangement=Arrangement.spacedBy(6.dp)){
-                MiniBlockFilter.entries.chunked(perRow).forEach{group->
+                tabs.chunked(perRow).forEach{group->
                     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)){
                         group.forEach{option->
                             val active=option==filter
@@ -360,14 +376,15 @@ internal fun MiniBlockOverview(rows:List<MiniScanBlock>,planned:List<Pair<String
                             val size=when(option){
                                 MiniBlockFilter.ALL -> .70f
                                 MiniBlockFilter.CODES -> 1.27f
-                                MiniBlockFilter.MISSING -> 1.32f
+                                MiniBlockFilter.MISSING,MiniBlockFilter.OPTIONS -> 1.32f
                             }
-                            Surface(onClick={filter=option;page=0},shape=RoundedCornerShape(12.dp),
+                            Surface(onClick={selectedFilter=option;page=0},shape=RoundedCornerShape(12.dp),
                                 modifier=Modifier.weight(size).heightIn(min=48.dp).semantics{selected=active},
                                 color=if(active)scheme.primary else scheme.surfaceVariant,
                                 contentColor=if(active)scheme.onPrimary else scheme.onSurface){
                                 Box(Modifier.padding(horizontal=4.dp,vertical=8.dp),contentAlignment=Alignment.Center){
-                                    Text(option.label+" "+count,style=MaterialTheme.typography.labelLarge,fontWeight=FontWeight.SemiBold)
+                                    Text(if(option==MiniBlockFilter.OPTIONS)option.label else option.label+" "+count,
+                                        style=MaterialTheme.typography.labelLarge,fontWeight=FontWeight.SemiBold)
                                 }
                             }
                         }
@@ -375,9 +392,16 @@ internal fun MiniBlockOverview(rows:List<MiniScanBlock>,planned:List<Pair<String
                 }
             }
         }
-        if(groups.isEmpty())Text(if(reading)"Пока нет подходящих ответов" else "По этому фильтру блоков нет",
+        if(filter==MiniBlockFilter.OPTIONS){
+            Text("Возможная комплектация",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
+            Text("По этим адресам нет ответа. Часть оборудования может отсутствовать или отвечать по другому адресу.",
+                style=MaterialTheme.typography.bodySmall,color=scheme.onSurfaceVariant)
+        }
+        if(groups.isEmpty())Text(if(reading)"Пока нет подходящих ответов" else "Ответов нет. Проверьте подключение.",
             style=MaterialTheme.typography.bodyMedium,color=scheme.onSurfaceVariant)
-        if(archiveTitle==null && check?.gearboxQuestion==true && filter==MiniBlockFilter.ALL)MiniGearboxQuestion(check,gearbox)
+        if(archiveTitle==null && check?.gearboxQuestion==true &&
+            (filter==MiniBlockFilter.OPTIONS || filter==MiniBlockFilter.ALL &&
+                (MiniBlockFilter.OPTIONS !in tabs || gearbox.value!=MiniGearbox.UNKNOWN)))MiniGearboxQuestion(check,gearbox)
         val render:@Composable ()->Unit={
             for(i in slice.indices){
                 val (label,item)=groups[i]
@@ -385,14 +409,15 @@ internal fun MiniBlockOverview(rows:List<MiniScanBlock>,planned:List<Pair<String
                     Text(label,Modifier.semantics{heading()},style=MaterialTheme.typography.labelLarge,
                         color=scheme.onSurfaceVariant)
                 }
-                key(item.id){MiniBlockLine(item,select.takeUnless{reading || locked})}
+                key(item.id){MiniBlockLine(item,select.takeUnless{reading || locked},
+                    if(item.option)miniOptionCaption(item,gearbox.value,board.items) else null)}
             }
         }
         if(reading){
             render()
-            if(slice.last>0)Text("Блоки ${slice.start+1}–${slice.end} из ${slice.count}",
+            if(slice.last>0)Text("Проверки ${slice.start+1}–${slice.end} из ${slice.count}",
                 style=MaterialTheme.typography.labelMedium)
-        }else MiniResultList(slice,"Блоки",{page=it},render)
+        }else MiniResultList(slice,if(filter==MiniBlockFilter.OPTIONS)"Адреса" else "Блоки",{page=it},render)
     }
 }
 

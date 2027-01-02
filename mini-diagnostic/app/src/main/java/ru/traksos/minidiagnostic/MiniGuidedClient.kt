@@ -602,7 +602,7 @@ internal fun MiniGuidedResultDialog(vehicle:String,branch:MiniReadBranch,busy:Bo
     if(block!=null && results!=null){
         MiniScrollableDialog("Блок машины",{focus=null}){
             MiniBlockLink(LocalMiniConnectionUi.current)
-            val item=miniBlockBoard(results.rows,results.plan,null,false,results.previous,oldIds=results.oldIds)
+            val item=miniBlockBoard(results.rows,results.plan,null,false,results.previous,oldIds=results.oldIds,known=results.known,gearbox=gearbox.value)
                 .items.first{it.id==block.id}
             Text(vehicle,style=MaterialTheme.typography.titleMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
             MiniBlockDetail(item)
@@ -631,7 +631,7 @@ internal fun MiniGuidedResultDialog(vehicle:String,branch:MiniReadBranch,busy:Bo
                 color=if(results.incomplete==false)MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error)
             MiniBlockOverview(results.rows,results.plan,results.current,busy,results.previous,{focus=it},
                 oldIds=results.oldIds,filterState=filter,gearboxState=gearbox,
-                linkChecks=results.linkChecks,incomplete=results.incomplete==true,pageState=page)
+                linkChecks=results.linkChecks,incomplete=results.incomplete==true,pageState=page,known=results.known)
         }
         if(!busy && results==null)Text(status.ifBlank{"Ответов блоков нет. Ошибки не прочитаны."},
             style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.error)

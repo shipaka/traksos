@@ -255,15 +255,17 @@ internal object MiniFamilyHistory {
             // A complete replay can still contain *255 or an unread list.
             // Count only closed, identified lists, never journal event labels.
             if(archive.fullyReplayed){
-                val lists=archive.blocks.filter{it.responded && it.complete}
+                val lists=archive.blocks.filter{it.listRead}
                 if(lists.size<archive.blocks.size){
-                    val result=if(lists.isEmpty())"Списки DTC не получены" else "Частичное чтение"
+                    val result=if(lists.isEmpty())"Списки DTC не получены" else
+                        miniBlockBoard(archive.blocks,archive.blocks.map{it.id to it.title},null,false,false).title
                     coverage=buildString {
-                        append("$result · прочитано блоков ${lists.size} из ${archive.blocks.size}")
+                        append("$result · прочитано блоков ${lists.size}")
                         if(lists.isNotEmpty()){
                             append(" · записей DTC ${lists.sumOf{it.codes.size}}")
                             append(" · пустых списков ${lists.count{it.codes.isEmpty()}}")
                         }
+                        append("\nАдресов в опросе · ${archive.blocks.size}. Состав оборудования зависит от комплектации.")
                     }
                 }
             }

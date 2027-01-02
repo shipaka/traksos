@@ -87,12 +87,15 @@ internal class MiniTrace(private val clock:()->Long={SystemClock.elapsedRealtime
     }
 }
 
-internal fun miniLiveSummary(rows:List<MiniScanBlock>,failed:Boolean,finished:Boolean,missingStepData:Boolean=false):AutocomRecordedResult {
+internal fun miniLiveSummary(rows:List<MiniScanBlock>,failed:Boolean,finished:Boolean,missingStepData:Boolean=false,
+                             known:Set<String> = emptySet()):AutocomRecordedResult {
     val complete=rows.count{it.listRead}
     val linkChecks=rows.count{it.linkOnly}
     val confirmedLinks=rows.count{it.linkOnly && it.responded && it.complete && !it.refused}
+    val items=miniBlockBoard(rows,emptyList(),null,false,false,known=known).items
+    val options=items.filter{it.option}.map{it.id}.toSet()
     val state=when {
-        finished && !failed && !missingStepData && complete>0 && complete+confirmedLinks==rows.size->AutocomRecordedOutcome.DECODED
+        finished && !failed && !missingStepData && complete>0 && complete+confirmedLinks+options.size==rows.size->AutocomRecordedOutcome.DECODED
         rows.any{it.responded||it.codes.isNotEmpty()}->AutocomRecordedOutcome.PARTIAL
         else->AutocomRecordedOutcome.REJECTED
     }
@@ -103,13 +106,15 @@ internal fun miniLiveSummary(rows:List<MiniScanBlock>,failed:Boolean,finished:Bo
             rows.isEmpty()->"Нет подтверждённого списка ошибок."
             missingStepData->"Получено полных списков · $complete. Часть результатов не подтверждена."
             linkChecks==rows.size->"Выполнялась только проверка связи."
-            else->"Получены списки ошибок · $complete из ${rows.size-linkChecks} блоков"
+            else->"Прочитано блоков · $complete"
         })
-        if(linkChecks>0)add("Только связь · ответили $confirmedLinks из $linkChecks")
-        rows.take(128).forEach{row->
+        if(linkChecks>0)add("Только связь · ответили $confirmedLinks")
+        items.filter{it.seenBefore}.forEach{add(it.driverTitle()+" · раньше отвечал, сейчас ответа нет")}
+        if(options.isNotEmpty())add("Дополнительные адреса проверены. Установка оборудования не подтверждена.")
+        rows.filterNot{it.id in options}.take(128).forEach{row->
             add((row.title+" · "+row.summary+if(row.codes.isEmpty())"" else "\n"+row.codes.joinToString(", ")).take(900))
         }
-        if(rows.size>128)add("Показаны первые 128 блоков. Полная запись на телефоне.")
+        if(rows.size-options.size>128)add("Показаны первые 128 блоков. Полная запись на телефоне.")
     }
     return AutocomRecordedResult(state,lines)
 }
@@ -118,10 +123,11 @@ internal fun miniLiveSummary(rows:List<MiniScanBlock>,failed:Boolean,finished:Bo
 internal class MiniReadRecord(val account:String,val scope:MiniScope,val garageId:String?,val trace:MiniTrace?) {
     private val time=System.currentTimeMillis()
     private val id=UUID.randomUUID().toString()
-    fun save(c:Context,rows:List<MiniScanBlock>,reply:MiniBenchResult?,finished:Boolean,missingStepData:Boolean=false):String {
+    fun save(c:Context,rows:List<MiniScanBlock>,reply:MiniBenchResult?,finished:Boolean,missingStepData:Boolean=false,
+             known:Set<String> = emptySet()):String {
         val failed=reply==null || reply.outcome in setOf(MiniBenchOutcome.FAILED,MiniBenchOutcome.CANCELLED) ||
             reply.transportIssue || reply.journalIssue
-        val summary=miniLiveSummary(rows,failed,finished,missingStepData)
+        val summary=miniLiveSummary(rows,failed,finished,missingStepData,known)
         val acceptsLive=MiniPrivateHistory.acceptsLive(c)
         val result=if(!acceptsLive)null else runCatching {
             MiniPrivateHistory.save(c,id,time,if(scope.trailer)VehicleKind.TRAILER else VehicleKind.TRUCK,
@@ -142,7 +148,10 @@ internal class MiniReadRecord(val account:String,val scope:MiniScope,val garageI
             trace.add(when{
                 !finished->MiniTap.CANCELLED
                 failed->MiniTap.FAILED
-                summary.outcome==AutocomRecordedOutcome.DECODED->MiniTap.COMPLETE
+                // The technical trace keeps its original all-addresses criterion.
+                summary.outcome==AutocomRecordedOutcome.DECODED && rows.all{it.listRead ||
+                    it.linkOnly && it.complete && it.responded && !it.refused}->MiniTap.COMPLETE
+                summary.outcome==AutocomRecordedOutcome.DECODED->MiniTap.PARTIAL
                 summary.outcome==AutocomRecordedOutcome.PARTIAL->MiniTap.PARTIAL
                 else->MiniTap.NO_REPLY
             },rows.size)
@@ -176,6 +185,7 @@ internal object MiniJourneys {
     }
     @Synchronized fun forget(c:Context,owner:String){
         if(owner.isEmpty())return
+        runCatching{MiniVehicleEvidence.forget(c,owner)}
         prefs(c).edit().remove(owner).remove("paused-$owner").commit()
         runCatching{dir(c,owner).deleteRecursively()}
         runCatching{WorkManager.getInstance(c).cancelUniqueWork(WORK)}

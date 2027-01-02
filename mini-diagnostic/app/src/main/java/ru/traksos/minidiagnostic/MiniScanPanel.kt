@@ -17,7 +17,7 @@ internal fun MiniScanPanel(rows:List<MiniScanBlock>,available:List<AddressedFaul
     generalAllowed:Boolean=true,showingPrevious:Boolean=false,state:MiniScanState,vehicle:String){
     val reading=busy && state.running && !state.parametersOnly
     val target=available.firstOrNull{it.name==focus}
-    val item=if(focus!=null)miniBlockBoard(rows,state.blockPlan,state.currentId,reading,showingPrevious,interest,state.oldIds)
+    val item=if(focus!=null)miniBlockBoard(rows,state.blockPlan,state.currentId,reading,showingPrevious,interest,state.oldIds,gearbox=state.gearbox.value)
         .items.firstOrNull{it.id==focus} else null
     if(focus!=null){
         if(item!=null)MiniBlockDetail(item)

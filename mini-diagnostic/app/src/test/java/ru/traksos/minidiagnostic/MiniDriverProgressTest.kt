@@ -30,7 +30,7 @@ class MiniDriverProgressTest {
             val rows=ids.map(::row)
             assertFalse(progress.missing(MiniDriverStep.Scania,result(rows)))
             assertTrue(progress.missing(MiniDriverStep.Scania,result(rows.dropLast(1))))
-            assertTrue(progress.summary(rows,false).contains("$count из $count"))
+            assertTrue(progress.summary(rows,false).contains("Списки ошибок получены · $count\nАдресов в плане · $count"))
         }
     }
 
@@ -44,7 +44,7 @@ class MiniDriverProgressTest {
         assertEquals(1,board.read)
         assertEquals(1,board.codes)
         assertEquals(5,board.items.count{it.phase==MiniBlockPhase.SKIPPED})
-        assertTrue(progress.summary(rows+row("S6_21"),false).contains("1 из 8"))
+        assertTrue(progress.summary(rows+row("S6_21"),false).contains("Списки ошибок получены · 1\nАдресов в плане · 8"))
         assertTrue(progress.missing(MiniDriverStep.Scania,result(rows)))
     }
 
@@ -71,12 +71,12 @@ class MiniDriverProgressTest {
         assertEquals("Чтение завершено",board.title)
         assertFalse(base.summary(rows,false).contains("OBD"))
         val oneMissing=rows.dropLast(1)
-        assertTrue(extra.summary(oneMissing,false).contains("1 из 2"))
+        assertTrue(extra.summary(oneMissing,false).contains("Только связь · ответили 1 · проверок в плане 2"))
         assertTrue(extra.summary(oneMissing,false).contains("OBD · не проверен"))
         assertTrue(extra.summary(rows,true).contains("OBD · списки не получены"))
         val final=extra.summary(rows+row("OBD_ENGINE"),true)
-        assertTrue(final.contains("14 из 14"))
-        assertTrue(final.contains("2 из 2"))
+        assertTrue(final.contains("Фирменные списки ошибок · 14\nАдресов в плане · 14"))
+        assertTrue(final.contains("Только связь · ответили 2 · проверок в плане 2"))
         assertTrue(final.contains("OBD · оба списка получены"))
         assertTrue(extra.summary(rows+row("OBD_ENGINE").copy(complete=false),true).contains("не полностью"))
     }
@@ -106,7 +106,7 @@ class MiniDriverProgressTest {
         assertTrue(progress.linkIds.isEmpty())
         val partial=row(ids.first()).copy(complete=false,codes=listOf("DTC 112233"))
         val rows=listOf(partial,row(ids.last()))
-        assertTrue(progress.summary(rows,false).contains("1 из 2"))
+        assertTrue(progress.summary(rows,false).contains("Списки ошибок получены · 1\nАдресов в плане · 2"))
         val board=miniBlockBoard(rows,progress.queue,null,false,false,incomplete=true)
         assertEquals(1,board.read)
         assertEquals(1,board.codes)
@@ -126,7 +126,7 @@ class MiniDriverProgressTest {
                     assertTrue(meter.missing(step,result(listOf(bad))))
                 assertTrue(meter.missing(step,result(listOf(success,other))))
             }
-            val expected=if(id==partial.id)"0 из 1" else "1 из 1"
+            val expected=if(id==partial.id)"Списки ошибок получены · 0" else "Списки ошибок получены · 1"
             assertTrue(single.summary(rows,false).contains(expected))
         }
     }

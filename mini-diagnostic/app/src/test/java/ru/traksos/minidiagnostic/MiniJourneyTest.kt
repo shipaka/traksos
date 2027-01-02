@@ -35,7 +35,7 @@ class MiniJourneyTest {
         assertEquals(AutocomRecordedOutcome.PARTIAL,status(ok,link.copy(complete=false)))
         val mixed=miniLiveSummary(listOf(ok,link),false,true)
         assertEquals(AutocomRecordedOutcome.DECODED,mixed.outcome)
-        assertTrue(mixed.details.first().contains("1 из 1"))
+        assertEquals("Прочитано блоков · 1",mixed.details.first())
         assertTrue(mixed.details[1].contains("Только связь"))
         assertEquals(AutocomRecordedOutcome.PARTIAL,status(ok,silent))
         assertEquals(AutocomRecordedOutcome.PARTIAL,miniLiveSummary(listOf(ok),false,false).outcome)
