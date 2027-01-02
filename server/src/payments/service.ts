@@ -20,7 +20,6 @@ import { agentReceipt } from './agentReceipt.ts';
 import { config } from '../config.ts';
 import { legacyCashFixtureEnabled, mockCheckoutFixtureEnabled } from '../domain/paymentPolicy.ts';
 import { rub } from '../util.ts';
-import { roundTo } from '../domain/pricing.ts';
 
 const STATUS_MAP: Record<ProviderStatus, string> = {
   pending: 'pending', held: 'held', captured: 'captured', cancelled: 'cancelled', failed: 'failed',
@@ -60,10 +59,10 @@ export class PaymentsService implements PaymentHooks {
 
   async onCreated(order: any) {
     if (order.payment_method !== 'online') return { holdRequired: false };
-    // Цена выезда станет известна после выбора отклика (до 130% обычной) — замораживаем потолок,
-    // при списании берём фактическую сумму, остаток вернётся клиенту сам.
+    // У выезда резервируем потолок торга, у консультации — точный тариф заявки.
+    // Отклик мастера и резерв должны использовать один и тот же предел.
     const d = await this.settings.get('dispatch');
-    const ceil = roundTo((order.estimate.callOut as number) * d.offerCeil, 5_000);
+    const { ceil } = this.orders.auction.limits(order, d);
     await this.prepareCallOutPayment(order, ceil);
     await this.processCallOutPaymentForOrder(order.id);
     const pay = await this.db.one<{ confirmation_url: string | null }>(
@@ -351,14 +350,14 @@ export class PaymentsService implements PaymentHooks {
           'select u.name,p.inn from users u join performer_profiles p on p.user_id=u.id where u.id=$1',
           [order.performer_id]) : null;
         receipt=agentReceipt({customerPhone:client!.phone,items:[
-          {description:'Выезд мастера',amount,
+          {description:order.service==='consult'?'Консультация по телефону':'Выезд мастера',amount,
             supplier:worker?.inn?{name:worker.name,inn:worker.inn}:undefined},
           ...(fee?[{description:'Сервисный сбор TrakSOS',amount:fee}]:[]),
         ]});
       }
       const request:CreatePaymentInput={
         total,capture:false,method:cfg.defaultMethod,idempotencyKey:key,
-        description:`TrakSOS, заявка №${order.number}: выезд`,
+        description:`TrakSOS, заявка №${order.number}: ${order.service==='consult'?'консультация по телефону':'выезд'}`,
         returnUrl:`${config.publicUrl}/orders/${order.id}`,
         metadata:{orderId:order.id,paymentId:pay.id,kind:'call_out'},receipt,
       };

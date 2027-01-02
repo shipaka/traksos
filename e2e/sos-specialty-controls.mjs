@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { basename, extname } from 'node:path';
 import { chromium } from 'playwright';
+import { consultFollowupReadback } from './consult-followup-readback.mjs';
 
 const mime = { '.js':'text/javascript', '.css':'text/css', '.svg':'image/svg+xml', '.png':'image/png', '.webp':'image/webp' };
 const dist = new URL('../web/dist/', import.meta.url);
@@ -195,6 +196,7 @@ try {
       assert.ok(estimates.some(e=>e.service==='hydraulics'&&e.regionId==='spb'&&e.zoneId==='spb'),'fresh hydraulics estimate');
       assert.deepEqual(writes,[],'repeat selection and retry never create an order or payment');
       console.log('PASS known hydraulics repeat',width+'×'+height);
+      if([320,390,1440].includes(width))await consultFollowupReadback({browser,base,user,prices,width,height});
       console.log('PASS',width+'×'+height);
     } finally { await context.close(); await browser.close(); browser=undefined; }
   }

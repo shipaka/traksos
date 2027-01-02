@@ -43,8 +43,9 @@ export class AuctionService {
 
   limits(order: any, d: Settings['dispatch']) {
     // Консультация — фиксированная цена, торговаться не о чем
-    if (order.service === 'consult') return offerLimits(order.estimate.callOut as number, 1, 1);
-    return offerLimits(order.estimate.callOut as number, d.offerFloor, d.offerCeil);
+    const usual = order.estimate.callOut as number;
+    if (order.service === 'consult') return { usual, floor: usual, ceil: usual };
+    return offerLimits(usual, d.offerFloor, d.offerCeil);
   }
 
   /** Обычная цена часа для отклика исполнителя: из профиля или по уровню */

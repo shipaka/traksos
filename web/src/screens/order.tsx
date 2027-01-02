@@ -1225,7 +1225,9 @@ function EmergencyClientResponse({d,onDone,draft,setDraft,lock}:{d:any;onDone:()
 
 /** Клиент: мастер на связи, что дальше; выезды, вызванные после консультации */
 function ConsultClient({ d }: { d: any }) {
-  const back = d.consultBack;
+  const hours = d.consultBack?.backHours;
+  const inWindow = d.completedAt && Number.isFinite(hours) && hours>0 &&
+    Date.now() <= Date.parse(d.completedAt) + hours * 3600_000;
   const st = d.status;
   if (!['accepted', 'awaiting_confirmation', 'completed'].includes(st)) return null;
   return (
@@ -1234,7 +1236,7 @@ function ConsultClient({ d }: { d: any }) {
         <b>{st === 'completed' ? 'Консультация завершена' : st === 'awaiting_confirmation' ? 'Мастер закончил разговор' : 'Мастер на связи'}</b>
         <span className={`pill ${st === 'accepted' ? 'good' : ''}`}>{st === 'accepted' ? 'на связи' : st === 'completed' ? 'в архиве' : 'ждёт вас'}</span>
       </div>
-      {st === 'accepted' && <span className="note">Мастер позвонит через TrakSOS или напишет в чат ниже. Номера скрыты с обеих сторон. Опишите, что видите, пришлите фото, если попросит.</span>}
+      {st === 'accepted' && <span className="note">Опишите проблему мастеру в чате заявки. Если доступен звонок через TrakSOS, воспользуйтесь им.</span>}
       {d.consultHint && (
         <div className="card flat" style={{ gap: 4 }}>
           <span className="label">Мнение мастера по телефону</span>
@@ -1245,11 +1247,23 @@ function ConsultClient({ d }: { d: any }) {
       {d.followUps?.length > 0 && d.followUps.map((f: any) => (
         <a key={f.id} className="linkrow" href={`#/order/${f.id}`}><span><b>Выезд №{f.number} · {SERVICES[f.service]?.name}</b><small>{STATUS[f.status]?.name}</small></span><span aria-hidden="true">›</span></a>
       ))}
-      {st !== 'completed' || (d.completedAt && Date.now() - new Date(d.completedAt).getTime() < (back?.backHours ?? 48) * 3600_000) ? (
-        <button className="btn ghost" onClick={() => go(`new/electric?from=${d.id}`)}>Нужен выезд{back && !d.followUps?.length && st !== 'accepted' ? ` · скидка ${rub(back.backDiscount)}` : ''}</button>
-      ) : null}
+      {d.you==='client' && (st==='accepted' || (st==='completed' && inWindow)) &&
+        <ConsultVisit d={d} />}
     </div>
   );
+}
+
+function ConsultVisit({d, busy=false}: {d:any; busy?:boolean}) {
+  const discount = d.consultDiscountAvailable;
+  return <>
+    {d.status!=='accepted' && <span className="note">
+      {Number.isSafeInteger(discount) && discount>0
+        ? `По последней проверке возможна скидка ${rub(discount)}. При оформлении выезда условия проверяются ещё раз.`
+        : discount===0 ? 'Скидка по этой консультации сейчас недоступна.'
+        : 'Доступность скидки пока не подтверждена.'}
+    </span>}
+    <button className="btn ghost" disabled={busy} onClick={() => go(`new/electric?from=${d.id}`)}>Нужен выезд</button>
+  </>;
 }
 
 /** Клиент: «Вопрос решён» — или выезд */
@@ -1258,12 +1272,12 @@ function ConsultConfirm({ d, onDone }: { d: any; onDone: () => void }) {
   return (
     <div className="card hi">
       <b>Вопрос решён?</b>
-      <span className="note">Подтвердите консультацию — {rub(d.money.total)}. Если без выезда не обойтись, вызовите мастера: подсказка перейдёт к нему, а вам скидка {rub(d.consultBack?.backDiscount ?? 0)}.</span>
+      <span className="note">Подтвердите результат консультации на сумму {rub(d.money.total)}, если вопрос решён. Выезд по этой машине оформляется отдельно.</span>
       <button className="btn good" disabled={busy} onClick={() =>
         run(() => post(`/api/orders/${d.id}/confirm`, { total: d.money.total }), 'Спасибо! Консультация закрыта').then((r) => r && onDone())}>Вопрос решён · {rub(d.money.total)}</button>
-      <button className="btn ghost" onClick={() => go(`new/electric?from=${d.id}`)}>Нужен выезд</button>
+      <ConsultVisit d={d} busy={busy} />
       <a className="btn ghost" href={`#/support/new?order=${d.id}`}>Помощи не было — в поддержку</a>
-      <span className="note">Не нажмёте — консультация закроется сама через сутки.</span>
+      <span className="note">Без вашего подтверждения консультация останется открытой.</span>
     </div>
   );
 }
@@ -1294,7 +1308,7 @@ function ConsultFinish({ d, onDone }: { d: any; onDone: () => void }) {
         ))}</div>
         <input className="field" placeholder="Одной строкой, если есть что добавить" value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} />
         <button className="btn" disabled={busy || !hints.length} onClick={() =>
-          run(() => post(`/api/orders/${d.id}/consult-finish`, { hints, confidence: conf, note: note || undefined }), 'Консультация завершена — вы снова свободны').then((r) => r && onDone())}>
+          run(() => post(`/api/orders/${d.id}/consult-finish`, { hints, confidence: conf, note: note || undefined }), 'Подсказка отправлена. Ждём ответа клиента.').then((r) => r && onDone())}>
           {d.status === 'awaiting_confirmation' ? 'Исправить подсказку' : 'Завершить консультацию'}</button>
         {!hints.length && <span className="note">Нужна хотя бы одна галочка — без неё консультацию не закрыть. Ошибка в подсказке не штрафуется.</span>}
       </div>

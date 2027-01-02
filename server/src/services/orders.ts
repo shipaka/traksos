@@ -101,6 +101,18 @@ export class OrdersService {
 
   constructor(private db: Db, private settings: SettingsService, private notifier: Notifier, private now: () => Date = () => new Date()) {}
 
+  /** Same eligibility for a client preview and for the final locked checkout. */
+  private async consultationDiscount(q: Queryable, c: any, pricing: { backHours: number; backDiscount: number }) {
+    const ref = c.completed_at ?? c.accepted_at;
+    if (!ref || !['completed', 'awaiting_confirmation'].includes(c.status)) return 0;
+    const age = this.now().getTime() - new Date(ref).getTime();
+    if (!Number.isFinite(age) || age > pricing.backHours * 3600_000) return 0;
+    const used = await q.one(
+      "select 1 from orders where consult_of=$1 and discount_reason=$2 and status<>'cancelled' limit 1",
+      [c.id, CONSULT_DISCOUNT]);
+    return used ? 0 : pricing.backDiscount;
+  }
+
   // Создание ---------------------------------------------------------------
 
   async create(user: AuthUser, i: CreateOrderInput, idempotencyKey?: string) {
@@ -204,6 +216,25 @@ export class OrdersService {
         description: i.description || previous.description || 'Эвакуация после выездного ремонта',
         site: i.site ?? previous.site ?? undefined };
     }
+    if (i.fromConsult && i.service === 'consult')
+      throw bad('bad_consult', 'Для продолжения консультации выберите выездную услугу');
+    const sourceConsult = i.fromConsult ? await this.mustSee(user, i.fromConsult) : null;
+    if (sourceConsult) {
+      const c = sourceConsult;
+      if (c.service !== 'consult' || c.client_id !== clientId || this.actorOf(user, c) !== 'client')
+        throw bad('bad_consult', 'Консультация не найдена');
+      const differs = (given: unknown, original: unknown) => given != null && original != null &&
+        String(given).trim().toLowerCase() !== String(original).trim().toLowerCase();
+      // A manual snapshot has no garage identity. Never attach the first
+      // vehicle from the current garage to it, even if the labels match.
+      if ((i.vehicleId && i.vehicleId.toLowerCase() !== c.vehicle_id) ||
+          differs(i.brand, c.brand) || differs(i.model, c.model) || differs(i.year, c.year))
+        throw bad('different_vehicle', 'Заключение относится к исходной машине. Для другой машины создайте отдельную заявку.');
+      if (i.garageTrailerId && i.garageTrailerId.toLowerCase() !== c.garage_trailer_id)
+        throw bad('different_trailer', 'Продолжение относится к прицепу исходной консультации');
+      i = { ...i, vehicleId: c.vehicle_id ?? undefined, garageTrailerId: c.garage_trailer_id ?? undefined,
+        brand: c.brand ?? i.brand, model: c.model ?? i.model, year: c.year ?? i.year };
+    }
     let brand = i.brand ?? null;
     let model = i.model ?? null;
     let year = i.year ?? null;
@@ -242,30 +273,9 @@ export class OrdersService {
     const personal = await this.db.one<{ fee_pct_override: string | null }>('select fee_pct_override from users where id=$1', [clientId]);
     const feePct = isConsult ? 0 : personal?.fee_pct_override != null ? Number(personal.fee_pct_override) : defaultFee;
 
-    // Выезд после консультации: та же машина, подсказка мастера, скидка — если уложились в срок и скидку ещё не брали
-    let consultOf: string | null = null;
-    let consultRootId: string | null = null;
-    let discount = 0;
-    if (i.fromConsult && !isConsult) {
-      const c = await this.mustSee(user, i.fromConsult);
-      if (c.service !== 'consult' || c.client_id !== clientId ||
-          this.actorOf(user, c) !== 'client')
-        throw bad('bad_consult', 'Консультация не найдена');
-      if (i.garageTrailerId && i.garageTrailerId !== c.garage_trailer_id)
-        throw bad('different_trailer','Продолжение относится к прицепу исходной консультации');
-      i = {...i,garageTrailerId:c.garage_trailer_id??undefined};
-      consultOf = c.id;
-      // A phone consultation and the following visit are the same incident,
-      // not two unrelated case timelines. Financial contracts stay separate.
-      consultRootId = c.case_root_id ?? c.id;
-      const used = await this.db.one('select 1 from orders where consult_of=$1 and discount_reason=$2 and status<>$3', [c.id, CONSULT_DISCOUNT, 'cancelled']);
-      const ref = c.completed_at ?? c.accepted_at;
-      const fresh = ref && this.now().getTime() - new Date(ref).getTime() <= all.pricing.consult.backHours * 3600_000;
-      if (fresh && !used && ['completed', 'awaiting_confirmation'].includes(c.status)) discount = all.pricing.consult.backDiscount;
-      brand = brand ?? c.brand;
-      model = model ?? c.model;
-      year = year ?? c.year;
-    }
+    // The visit and consultation share a case root, but remain separate contracts.
+    const consultOf = sourceConsult?.id ?? null;
+    const consultRootId = sourceConsult?.case_root_id ?? consultOf;
 
     // Freeze the effective *lower* promotional rate when an order is created.
     // A general free-until period is not a reason to charge the same order
@@ -282,7 +292,7 @@ export class OrdersService {
     // Водитель парка: что ему можно и до какой суммы. SOS — всегда, без подтверждения.
     const gate = user.owner_id && !i.isSos ? await this.fleetGate(user, i.service, est.callOut) : null;
     let reused = false;
-    const order = await this.db.one(
+    const insertOrder = (q: Queryable, discount: number) => q.one(
       `with trailer_choice as (
          select t.id,t.brand,t.model,t.year,t.plate from garage_trailers t
          join users u on u.id=$2::uuid and u.status='active' and u.deleted_at is null
@@ -317,7 +327,38 @@ export class OrdersService {
         i.parallelWith ? {sourceOrderId:previous.id,sourceNumber:previous.number,
           actorId:user.id,approvedAt:this.now().toISOString(),secondCallOut:est.callOut,
           paymentMethod:method,independentCharge:true} : null, i.recommendationId ?? null, !!i.verifiedOnly,i.garageTrailerId??null],
-    ).catch(async (e: any) => {
+    );
+    const createOrder = sourceConsult ? this.db.tx(async q => {
+      // Wait for other creations on this consultation before checking use.
+      // Under READ COMMITTED the next statement sees the winner's new order.
+      const c = await q.one(`select * from orders where id=$1 and client_id=$2 and service='consult' for update`,
+        [consultOf, clientId]);
+      if (!c) throw forbidden('Нет доступа к консультации');
+      if (requestKey) {
+        const prior = await q.one('select id,create_request_hash from orders where created_by=$1 and create_request_key=$2',
+          [user.id, requestKey]);
+        if (prior) { reused = true; return prior; }
+      }
+      if (!['accepted', 'awaiting_confirmation', 'completed'].includes(c.status))
+        throw conflict('stage_not_ready', 'По этой консультации сейчас нельзя оформить выезд. Откройте её заново.');
+      if (c.vehicle_id !== sourceConsult.vehicle_id || c.garage_trailer_id !== sourceConsult.garage_trailer_id ||
+          c.brand !== sourceConsult.brand || c.model !== sourceConsult.model || c.year !== sourceConsult.year ||
+          c.case_root_id !== sourceConsult.case_root_id)
+        throw conflict('consult_changed', 'Данные консультации изменились. Откройте её заново.');
+      const current = await q.one(`select id from users where id=$1 and status='active' and deleted_at is null
+        and ((id=$2 and owner_id is null and 'client'=any(roles) and not ('driver'=any(roles)))
+          or (id=$3 and owner_id=$2 and 'driver'=any(roles))) for share`, [user.id, clientId, c.created_by]);
+      if (!current) throw forbidden('Нет доступа к консультации');
+      // Coupling changes lock the trailer first. Wait here so that the INSERT
+      // checks the current driver, coupling and trailer in a fresh snapshot.
+      if (c.garage_trailer_id && !await q.one(`select 1 from garage_trailers
+        where id=$1 and owner_id=$2 and archived_at is null for share`, [c.garage_trailer_id, clientId]))
+        throw forbidden('Прицеп недоступен или сцепка изменилась');
+      if (c.vehicle_id && !await q.one('select 1 from vehicles where id=$1 and owner_id=$2 for share',
+          [c.vehicle_id, clientId])) throw bad('bad_vehicle', 'Машина не найдена в гараже');
+      return insertOrder(q, await this.consultationDiscount(q, c, all.pricing.consult));
+    }) : insertOrder(this.db, 0);
+    const order = await createOrder.catch(async (e: any) => {
       if (e?.code === '23505' && e?.constraint === 'orders_create_key_unique') {
         const prior = await this.db.one<any>(
           'select * from orders where created_by=$1 and create_request_key=$2',
@@ -1502,6 +1543,7 @@ export class OrdersService {
     const caseConfirmedTotal = caseRows.filter((step: any) => step.status === 'completed')
       .reduce((sum: number, step: any) => sum + this.money(step).total, 0)
       + caseServiceStages.reduce((sum: number, stage: any) => sum + (stage.confirmedTotal ?? 0), 0);
+    const consultBack = o.service === 'consult' ? (await this.settings.get('pricing')).consult : null;
     const dispatchSettings = o.status === 'searching' ? await this.settings.get('dispatch') : null;
     const searchStages = dispatchSettings ? this.auction.stages(o,dispatchSettings) : null;
     const searchStage = searchStages ? {
@@ -1558,7 +1600,9 @@ export class OrdersService {
           left join users u on u.id=o.performer_id where o.id=$1`, [o.consult_of]) : null,
       recommendedCenter: o.recommended_center_id ? await this.db.one(`select id, name, address from service_centers where id=$1`, [o.recommended_center_id]) : null,
       followUps: o.service === 'consult' ? await this.db.query(`select id, number, service, status from orders where consult_of=$1 order by created_at`, [o.id]) : [],
-      consultBack: o.service === 'consult' ? (await this.settings.get('pricing')).consult : null,
+      consultBack,
+      consultDiscountAvailable: consultBack && actor === 'client'
+        ? await this.consultationDiscount(this.db, o, consultBack) : null,
       cancelReason: o.cancel_reason, cancelStage: o.cancel_stage,
       cancelBreakdown: actor === 'client' || actor === 'admin' ? cancelBreakdown : null,
       cancellationPayment: cancellationPayment ? {
