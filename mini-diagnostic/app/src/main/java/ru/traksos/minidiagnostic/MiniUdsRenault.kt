@@ -14,11 +14,26 @@ internal object MiniUdsRenault {
     // https://jaxengineer.com/wp-content/download/SAE-J1962-2016.pdf
     private fun target(address: String, label: String) = MiniUdsTarget(address, label, "F2")
 
+    // One separate record, 9hdrenault_acm_dseries_1 SIM 1 (18DAF211, 68_1_500_*).
+    // X43 / A174, D Narrow 337004/09 and /15, D Wide 337003/13. The HB1
+    // connector index is not a pinout. Require the ISO 15765-4 installation
+    // per J1962 6.3.5/8. D has no evidence here for the other T addresses.
+    // https://www.scribd.com/document/522496732/D-Narrow
+    // https://www.scribd.com/document/889475091/RENAULT-TRUCKS-D-2019
+    // https://fr.scribd.com/document/1032921158/C-D-WIDE-337003-V13-renault-trucks
+    // https://jaxengineer.com/wp-content/download/SAE-J1962-2016.pdf#page=14
+    const val D_ACM="RENAULT_D_ACM"
     val groups: List<MiniUdsGroup> = listOf(
+        MiniUdsGroup(D_ACM,"Renault Trucks D / D Wide · блок очистки выхлопа",
+            "Только дизель Евро VI и блок A174. D со стандартной кабиной и DTi 5/8 по схемам 337004/09 (2017) или 337004/15 (2019). "+
+            "D Wide с DTi 8 по схеме 337003/13 (2018). Нужна подтверждённая по схеме шасси X43 с ISO 15765-4 на 6/14, 500 кбит/с. "+
+            "Только прямой кабель. Колодки X26, X53 и X943 не подходят. Прочие блоки не опрашиваем.",
+            listOf(target("11","ACM A174 · нейтрализация выхлопа"))),
         MiniUdsGroup(
             key = "RENAULT_T_EURO_VI",
             title = "Renault Trucks T · Euro VI · 18DA",
-            connection = "Проверьте по схеме шасси прямой кабель к розетке X43 (OBD-16) и диагностическую CAN " +
+            connection = "Только T или T High Евро VI с двигателем DTi. Для T430 нужен DTi 11, для T440 и T520 — DTi 13. "+
+                "Проверьте по схеме шасси прямой кабель к розетке X43 (OBD-16) и диагностическую CAN " +
                 "на 6/14. Сверьте провода 7018 (+) и 7019 (−). Разъём X26 для FMS не подходит. " +
                 "Ответы блоков на машине не проверены.",
             targets = listOf(

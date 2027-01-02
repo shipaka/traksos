@@ -18,10 +18,18 @@ class MiniRouteCatalogTest {
         for(row in rows){
             assertEquals(row.editions.size,row.editions.distinctBy{it.year}.size)
             for(e in row.active)for(p in e.plans){
-                val v=requireNotNull(p.truck)
-                assertEquals(row.make,v.make)
-                assertEquals(row.model,v.model)
-                assertEquals(e.year,v.year)
+                if(p.udsGroup!=null || p.isManK3){
+                    val v=MiniGarageVehicle("catalog",row.make,row.model,"",e.year)
+                    assertTrue(MiniProtocolGuide.matches(v,p))
+                    assertTrue(MiniProtocolGuide.additional(row.make,"").any{it===p})
+                    assertTrue(p.permitted(false))
+                    assertTrue(p.primary.all{MiniReadCommands.routes(it).isNotEmpty()})
+                }else{
+                    val v=requireNotNull(p.truck)
+                    assertEquals(row.make,v.make)
+                    assertEquals(row.model,v.model)
+                    assertEquals(e.year,v.year)
+                }
                 assertTrue(p.title,p.current())
                 if(p.requiresMaster) assertFalse(p.permitted(false))
                 assertTrue(p.title,MiniRouteCatalog.explain(p).isNotBlank())

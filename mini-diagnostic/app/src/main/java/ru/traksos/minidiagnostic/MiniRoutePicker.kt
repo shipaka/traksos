@@ -181,7 +181,11 @@ internal fun MiniRoutePicker(search:MiniDriverSearch,state:MiniRouteBrowser,avai
                         }
                         if(master && edition.available)item{Text("Сверьте исполнение машины перед пробным чтением.")}
                         items(edition.visiblePlans(master)){plan->
-                            val label=if(!master)MiniProtocolGuide.plain(MiniDriverRanges.choiceLabel(plan)) else (if(plan.socket!=null)"Авто · " else "")+MiniRouteCatalog.caption(plan)
+                            val label=when{
+                                master -> (if(plan.socket!=null)"Авто · " else "")+MiniRouteCatalog.caption(plan)
+                                plan.udsGroup!=null || plan.isManK3 -> MiniAddressApplications.choice(plan,name)
+                                else -> MiniProtocolGuide.plain(MiniDriverRanges.choiceLabel(plan))
+                            }
                             MiniGuidedChoiceRow(label,available){review(plan)}
                             if(master)RouteInfo("Блоки, подключение и команды · "+label){MiniRouteCatalog.explain(plan)}
                         }

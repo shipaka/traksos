@@ -62,6 +62,7 @@ internal object MiniRouteCatalog {
         val gm=MiniGmReference.rows.groupBy{it.pick}
         (MiniTruckPick.picker+published.keys+gm.keys).distinct().sortedWith(compareBy({it.make},{it.model})).map{pick->
             val (make,model)=pick
+            val addressPlans=MiniAddressApplications.candidates(make,model)
             val direct=published[pick].orEmpty().groupBy{requireNotNull(it.truck).year}
             val truck=makers[make]
             val service=MiniServiceEvidence.row(make,model)!=null || MiniServiceNetwork.has(make,model)
@@ -77,7 +78,10 @@ internal object MiniRouteCatalog {
                 val volvo=v?.takeIf{manual && MiniVolvoRead.routes(it).isNotEmpty()}
                 val sae=if(pgr && v!=null)MiniVerifiedNetworkChoice.separatePgr(v)?.let{MiniDriverPlan.byDiagram(it)} else null
                 val choices=old+docs+listOfNotNull(sae,volvo?.let{MiniDriverPlan.volvo(it)})
-                Edition(year,MiniDriverSockets.project(choices)+choices,volvo)
+                val addressed=addressPlans.filter{plan->
+                    MiniAddressApplications.matches(requireNotNull(MiniAddressApplications.key(plan)),model,year)
+                }
+                Edition(year,addressed+MiniDriverSockets.project(choices)+choices,volvo)
             }
             Model(pick,editions)
         }
@@ -89,7 +93,8 @@ internal object MiniRouteCatalog {
             .sortedBy{if(it.pick.exact(query))0 else if(it.automatic)1 else if(it.active.isNotEmpty())2 else 3}
     }
 
-    fun caption(plan:MiniDriverPlan):String = if(plan.discoversNetwork)
+    fun caption(plan:MiniDriverPlan):String = if(plan.udsGroup!=null || plan.isManK3)plan.title
+        else if(plan.discoversNetwork)
         "Поиск Autocom · активные ошибки · "+requireNotNull(plan.socket).title
         else if(plan.isVolvo)"Volvo · опрос J1708 · блоков "+plan.primary.size else plan.diagram?.let{"J1939 · "+it.label}
         ?: plan.engineDiagram?.label ?: plan.primary.joinToString(" + "){step->when(step){

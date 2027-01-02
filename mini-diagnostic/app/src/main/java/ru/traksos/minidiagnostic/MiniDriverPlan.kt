@@ -322,7 +322,7 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
             }
             if(v.make=="Mercedes-Benz" && primary.any{it is MiniDriverStep.Address})
                 checks.add("Только Actros MP3 со штатным диагностическим разъёмом. После опознавания запросим ошибки на 14 адресах. Ещё два адреса проверим только на связь. Некоторые блоки могут отсутствовать.")
-            if(scania)checks.add("Проверьте штатный диагностический разъём и подходящий кабель Scania.")
+            if(scania)checks.add("Сверьте сервисную сеть Scania P/G/R 250 кбит/с, контакты 6/14 и прямой кабель. Не использовать переходник 5/9.")
             return MiniDriverPlan(v,primary,extra,checks.joinToString("\n"),additional)
         }
         fun canContinue(result:MiniBenchResult)=!result.transportIssue && !result.journalIssue &&

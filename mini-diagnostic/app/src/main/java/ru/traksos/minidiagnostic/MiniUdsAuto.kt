@@ -59,15 +59,20 @@ internal object MiniUdsAuto {
     val plans by lazy {groups.associate{it.key to MiniDriverPlan.uds(it)}}
     fun forBrand(make:String,query:String=""):List<MiniDriverPlan> {
         val manufacturer=if(make=="Renault")"Renault Trucks" else make
-        return plans.values.filter{plan->
-            plan.udsGroup?.make?.equals(manufacturer,true)==true && plan.title.contains(query.trim(),true)
-        }
+        val options=plans.values.filter{it.udsGroup?.make?.equals(manufacturer,true)==true}
+        val text=query.trim()
+        if(text.isEmpty())return options
+        val exact=options.filter{MiniAddressApplications.matches(requireNotNull(it.udsGroup).key,text,null)}
+        if(exact.isNotEmpty())return exact
+        return options.filter{it.title.contains(text,true)}
     }
     fun find(term:String):List<MiniDriverPlan> {
         val words=term.trim().split(Regex("\\s+")).filter{it.isNotBlank()}
         return plans.values.flatMap{plan->
             val group=requireNotNull(plan.udsGroup)
-            val pending=words.filterNot{group.title.contains(it,true) || group.make.contains(it,true)}
+            val byName=words.filterNot{group.title.contains(it,true) || group.make.contains(it,true)}
+            val pending=if(MiniAddressApplications.matches(group.key,byName.joinToString(" "),null))emptyList()
+                else byName.filterNot{MiniAddressApplications.matches(group.key,it,null)}
             if(pending.isEmpty())listOf(plan)
             else plan.blocks().mapNotNull{choice->
                 val target=(choice.step as MiniDriverStep.Uds).target

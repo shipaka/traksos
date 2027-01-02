@@ -347,8 +347,44 @@ internal object MiniDiagnosticSources {
             "https://www.datocms-assets.com/134622/1772179688-autocom-produktkatalog-2026.pdf#page=17"),
 
     )
+    // References explain application limits. The reader never parses these strings.
+    private val addressed:List<Ref> by lazy { buildList {
+        val registry=MiniTruckRegistry.observed.associateBy{it.maker}
+        for(model in registry.getValue("Mercedes-Benz").families){
+            val keys=MiniAddressMercedes.keys(model,null)
+            val years=(2012..2024).filter{MiniAddressMercedes.keys(model,it).isNotEmpty()}
+            if(years.isEmpty())continue
+            val range=years.first()..years.last()
+            add(Ref("Mercedes-Benz",listOf(model),range,Kind.UNITS,
+                "Mercedes-Benz · индекс "+model,
+                "Сначала сверьте семейство и поколение. Один индекс может обозначать разные машины. "+
+                    keys.map{MiniAddressMercedes.condition(it)}.distinct().joinToString(" "),
+                "https://asproddb.mercedes-benz-trucks.com/asproddb-static/catalog/catalogs/0000CB0C912.pdf#page=4"))
+        }
+        for(model in registry.getValue("Scania").families){
+            val years=(2009..2016).filter{ScaniaS6.documentedModel(model,it)}
+            if(years.isEmpty())continue
+            add(Ref("Scania",listOf(model),years.first()..years.last(),Kind.UNITS,
+                "Scania · "+model+" · EMS S6",
+                ScaniaS6.equipment(model,years.first())+" Пробный опрос по схеме P/G/R на 6/14, 250 кбит/с. Сверьте поколение и штатную колодку.",
+                if(years.size==1)"https://www.technosouz.ru/upload/iblock/f25/f252e4263599539a58e201dce4ae941a.pdf#page=127"
+                else "https://www.napro.com.br/down/scan/lista_pc_truck.pdf#page=94"))
+        }
+        add(Ref("Renault Trucks",listOf("T","T High","T-Range","T430","T440","T520"),2013..2020,Kind.UNITS,
+            "T · DTi 11 и DTi 13","T430 — DTi 11, T440 и T520 — DTi 13. Только Евро VI. Состав блоков зависит от комплектации.",
+            "https://www.europe-camions.com/dbvi/ressource/16137/1/brochure_renault_gamme_t_francais.pdf#page=20"))
+        for((year,url) in listOf(2017 to "https://www.scribd.com/document/522496732/D-Narrow",
+            2018 to "https://fr.scribd.com/document/1032921158/C-D-WIDE-337003-V13-renault-trucks",
+            2019 to "https://www.scribd.com/document/889475091/RENAULT-TRUCKS-D-2019")){
+            val names=if(year==2018)listOf("D Wide") else listOf("D","D210","D250","D280")
+            add(Ref("Renault Trucks",names,year..year,Kind.WIRING,
+                "D · X43 и A174 · "+year,
+                "Схема указывает колодку X43 и блок A174. Проверьте по схеме машины именно пару 6/14. "+
+                "В каталоге D series ответ 18DAF211. Адрес запроса 18DA11F2 расчётный. Другие адреса серии T не подставляются.",url))
+        }
+    } }
     private val byKey by lazy {
-        (refs + MiniEuropeanRoutes.sources + MiniSupplierRoutes.sources).flatMap { row -> row.models.map { model -> (row.make to model) to row } }
+        (refs + MiniEuropeanRoutes.sources + MiniSupplierRoutes.sources + addressed).flatMap { row -> row.models.map { model -> (row.make to model) to row } }
             .groupBy({it.first},{it.second})
     }
     val trailers by lazy {

@@ -11,8 +11,26 @@ class MiniVolvoBatchTest {
             ("FM9" to 2002) to 8,("FM12" to 2002) to 8,("FH12" to 2002) to 8,
             ("FH" to 2007) to 23,("FM" to 2007) to 23,("FH" to 2008) to 23,("FM" to 2008) to 23,
             ("FH" to 2009) to 23,("FM" to 2009) to 23,("FH" to 2010) to 22,("FM" to 2010) to 22,
-            ("FH" to 2013) to 22,("FM" to 2013) to 22)
+            ("FH" to 2013) to 22,("FM" to 2013) to 22).toMutableMap()
+        for(model in listOf("FM9","FM12","FH16","NH12"))expected[model to 2005]=11
+        for(model in listOf("FH13","FH16","FM13","FM11","FM9")){
+            for(year in listOf(2007,2008,2009,2010,2013)){
+                if(model=="FM11" && year==2007 || model=="FM9" && year>=2010)continue
+                expected[model to year]=if(year<2010)23 else 22
+            }
+        }
         assertEquals(expected.size,plans.size)
+        val picker=MiniTruckPicker.candidates.single{it.maker=="Volvo"}
+        val groups=MiniDriverSockets.index.entries.single{it.key.maker=="Volvo"}.value
+        for((key,count) in expected){
+            val (model,year)=key
+            assertTrue(model in picker.families)
+            val visible=MiniDriverRanges.visible(groups,"$model $year")
+            assertTrue("$model $year",visible.any{row->year in row.years && row.plans.any{p->
+                p.truck?.model==model && p.socket?.mode==MiniDriverSockets.Mode.LEGACY &&
+                    p.primary.size==count && p.permitted(false)
+            }})
+        }
         assertEquals(expected,plans.associate{p->
             val v=requireNotNull(p.truck)
             (v.model to v.year) to p.primary.size
@@ -64,6 +82,43 @@ class MiniVolvoBatchTest {
                 MiniVolvoBatch.request(gear,MiniDriverStep.Volvo("J80"))
             }
         }
+    }
+
+    @Test fun september2005UsesOnlyXaAndKeepsTheOldFh12Plan(){
+        for((model,engine) in mapOf("FM9" to "D9A","FM12" to "D12D","FH16" to "D16C","NH12" to "D12D")){
+            val edition=MiniRouteCatalog.models.single{it.make=="Volvo" && it.model==model}
+                .active.single{it.year==2005}
+            val truck=requireNotNull(edition.volvo)
+            val driver=edition.plans.single{it.socket?.mode==MiniDriverSockets.Mode.LEGACY}
+            assertTrue(driver.permitted(false))
+            for(marker in listOf("20 037631","X01","2/3",engine))assertTrue(marker in driver.requirement)
+            assertEquals(model!="NH12","A610059" in driver.requirement)
+            assertEquals(setOf(128,130,136,140,144,146,150,214,216,232,249),MiniVolvoRead.listed(truck))
+            for(key in listOf("J8E","JDE","A10","B10"))assertThrows(IllegalArgumentException::class.java){
+                MiniVolvoRead.Request(truck,key)
+            }
+            for(other in listOf(truck.copy(year=2004),truck.copy(year=2006),truck.copy(model="Nh"),
+                truck.copy(model="FM10"),truck.copy(model="FH4")))assertTrue(MiniVolvoBatch.steps(other).isEmpty())
+        }
+    }
+
+    @Test fun engineLabelsRequireTheMatchingChassisEdition(){
+        val cases=listOf(Triple("FM9",2008,"D9B"),Triple("FM11",2008,"D11B"),Triple("FH16",2010,"D16G"),
+            Triple("FM13",2013,"D13C"),Triple("FH13",2007,"D13A"))
+        for((model,year,engine) in cases){
+            val edition=MiniRouteCatalog.models.single{it.make=="Volvo" && it.model==model}
+                .active.single{it.year==year}
+            val truck=requireNotNull(edition.volvo)
+            val driver=edition.plans.single{it.socket?.mode==MiniDriverSockets.Mode.LEGACY}
+            assertTrue(driver.permitted(false))
+            assertTrue(engine in driver.requirement && "X01" in driver.requirement)
+            assertTrue(MiniVolvoBatch.steps(truck.copy(year=2011)).isEmpty())
+            assertTrue(MiniVolvoBatch.steps(truck.copy(year=2019)).isEmpty())
+            assertTrue(MiniVolvoBatch.steps(truck.copy(model="FH16 Aero")).isEmpty())
+            assertFalse(MiniFh4Read.offered(truck))
+        }
+        assertFalse(MiniVolvoRead.offered("Volvo","FM11",2007))
+        assertFalse(MiniVolvoRead.offered("Volvo","FM9",2010))
     }
 
     @Test fun version2UsesOnlyProfiledMidsOnTheMatchingDriverCable(){

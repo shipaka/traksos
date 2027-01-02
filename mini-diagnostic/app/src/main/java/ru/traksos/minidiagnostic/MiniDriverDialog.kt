@@ -201,7 +201,7 @@ private fun MiniDriverPicker(search:MiniDriverSearch,master:Boolean){
             LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)){
                 if(garage!=null || diagram)item{selectionHints()}
                 items(uds,key={it.udsGroup?.key ?: "MAN_X200"}){plan->
-                    MiniGuidedChoiceRow(MiniProtocolGuide.title(plan)){
+                    MiniGuidedChoiceRow(MiniAddressApplications.choice(plan,garage?.vehicle?.model ?: query)){
                         search.tap(MiniTap.MODEL)
                         search.select(plan)
                     }

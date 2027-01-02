@@ -4,7 +4,22 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class MiniUdsRenaultTest {
-    private val group = MiniUdsRenault.groups.single()
+    private val group = MiniUdsRenault.groups.single{it.key=="RENAULT_T_EURO_VI"}
+
+    @Test fun dSeriesUsesOnlyTheDedicatedAcmProfile(){
+        val entry=MiniProfileIndex.rows.single{it.name=="9hdrenault_acm_dseries_1"}
+        assertEquals("D series",entry.model)
+        assertEquals("68_1_500_*",entry.pattern)
+        val d=MiniUdsAuto.plans.getValue(MiniUdsRenault.D_ACM)
+        val step=d.primary.single() as MiniDriverStep.Uds
+        assertEquals(entry.key,step.target.rx)
+        assertEquals("18DA11F2",step.target.tx)
+        assertEquals("*608_19_02_FF",step.target.commands[1])
+        assertTrue("A174" in d.requirement && "X43" in d.requirement && "7018" !in d.requirement)
+        val t=MiniUdsAuto.plans.getValue(group.key)
+        assertFalse(d.copy(primary=t.primary).current())
+        assertNull(d.onlyBlock(t.blocks().first()))
+    }
 
     @Test fun onlyFullRenaultTruckKeysAndOneRequestPerAddress() {
         val rows = MiniProfileIndex.rows.filter {
