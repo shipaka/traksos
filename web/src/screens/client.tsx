@@ -11,7 +11,7 @@ import { DiagnosticTimelineContent,type DiagnosticTimelineItem } from './miniTim
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type MouseEvent } from 'react';
 import { ApiError, get, getToken, getSessionEpoch, post, postOrder, put, patch, del, rub, fmtTime, fmtPhone } from '../api.ts';
 import {profileFields,profilePatch,profileConflicts,readProfileFields,remainingProfileDraft} from '../profileRecovery.ts';
-import { SERVICES, SYMPTOMS, TIERS, STATUS, CONSULT_CONF, ON_SITE } from '../dict.ts';
+import { SERVICES, SYMPTOMS, TIERS, STATUS, CONSULT_CONF, ON_SITE, RESULTS } from '../dict.ts';
 import { useLoad, useAction, useMe, go, Loading, Field, Chips, Back, VehicleFields, LiveStrip, type VehicleValue } from '../ui.tsx';
 import { BookingList, isOpenBooking } from './base.tsx';
 import { groupClosedCases, closedCaseTimeline } from './fleetArchiveQa20261210.ts';
@@ -2894,7 +2894,7 @@ function TaskArchive({ userId,orders,orderError,retryOrders,bookings,bookingErro
   );
 }
 
-/** Архив мастера по машинам: прошлые работы по каждой машине — что и когда делали */
+/** Сводка заявок мастера по машинам, включая активные и отменённые. */
 function JobsByCar({ orders }: { orders: any[] }) {
   const [open, setOpen] = useState<string | null>(null);
   const groups = new Map<string, any[]>();
@@ -2903,7 +2903,7 @@ function JobsByCar({ orders }: { orders: any[] }) {
     if (!groups.has(k)) groups.set(k, []);
     groups.get(k)!.push(o);
   }
-  if (!groups.size) return <div className="empty">Здесь появятся машины, на которых вы работали.</div>;
+  if (!groups.size) return <div className="empty">Здесь появятся машины из ваших заявок.</div>;
   return (
     <div className="stack">
       {[...groups.entries()].map(([k, list]) => {
@@ -2913,17 +2913,23 @@ function JobsByCar({ orders }: { orders: any[] }) {
           <div key={k} className="card">
             <button className="between" style={{ background: 'none', border: 0, color: 'inherit', padding: 0, font: 'inherit', textAlign: 'left' }} onClick={() => setOpen(open === k ? null : k)} aria-expanded={open === k}>
               <span className="stack" style={{ gap: 0 }}><b>{name}{o.v_plate ? ` · ${o.v_plate}` : ''}</b><small className="note">{o.client_name ?? 'Клиент'} · последняя: {fmtTime(o.created_at)}</small></span>
-              <span className="pill">{list.length} {list.length === 1 ? 'работа' : list.length < 5 ? 'работы' : 'работ'}</span>
+              <span className="pill">Заявок: {list.length}</span>
             </button>
             {open === k && (
               <ol className="tl">
-                {list.map((x) => <li key={x.id}><i className={x.status === 'completed' ? 'ok' : 'off'} /><a href={`#/order/${x.id}`}><b>{SERVICES[x.service]?.name ?? x.service} · №{x.number}</b></a><small>{fmtTime(x.created_at)}{x.description ? ` · ${x.description}` : ''} · {STATUS[x.status]?.name}</small></li>)}
+                {list.map((x) => {
+                  const roadsideOutcome = x.status === 'completed' && ['electric','diag','air','hydraulics','autonomy','tyre'].includes(x.service);
+                  const recorded = ['solved','cause_found','not_found'].includes(x.result) ? RESULTS[x.result] : null;
+                  return <li key={x.id}><i className={x.status === 'completed' ? 'ok' : 'off'} /><a href={`#/order/${x.id}`}><b>{SERVICES[x.service]?.name ?? x.service} · №{x.number}</b></a><small>{fmtTime(x.created_at)}{x.description ? ` · ${x.description}` : ''} · {x.status==='completed'?'Заявка завершена':STATUS[x.status]?.name}</small>
+                    {roadsideOutcome && <small>Исход со слов исполнителя: {recorded ?? 'не указан или не распознан'}</small>}
+                  </li>;
+                })}
               </ol>
             )}
           </div>
         );
       })}
-      <span className="note">Нажмите машину — откроются работы по ней из этой сводки.</span>
+      <span className="note">Нажмите машину — откроются заявки из этой сводки. Количество заявок не равно числу успешных ремонтов; записанный исход не подтверждает полное или временное устранение неисправности.</span>
     </div>
   );
 }

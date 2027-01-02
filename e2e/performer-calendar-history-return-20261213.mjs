@@ -11,6 +11,12 @@ const orderPath='/api/performer/orders/page';
 const url=(suffix)=>'90000000-0000-4000-8000-0000000000'+suffix;
 const IDs={active:url('01'),history:url('02'),page2:url('03'),query:url('04')};
 const day='2026-12-13';
+const carRows=[
+ ['11','working','electric','solved'],['12','cancelled','electric','solved'],
+ ['13','completed','electric','solved'],['14','completed','diag','cause_found'],['15','completed','air','not_found'],
+ ['16','completed','electric',null],['17','completed','consult','consult'],['18','completed','tow','solved'],
+ ['19','completed','electric','unknown'],
+].map(([key,status,service,result])=>({id:url(key),number:81000+Number(key),status,service,result,vehicle_id:url('31'),v_brand:'DAF',v_model:'XF',v_year:2020,client_name:'Учебный клиент',created_at:day+'T04:30:01Z'}));
 async function run(role,[width,height]){
  const performer=role!=='client';const mobile=width<900;
  const c=await browser.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',...(mobile?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
@@ -39,6 +45,7 @@ async function run(role,[width,height]){
     return ok({items:[{id,number:search?Number(search):view==='active'?80100+revision:80100+n,status:view==='active'?'accepted':'completed',
        service:'electric',created_at:'2026-12-13T04:30:01Z',address:'Учебный адрес'}],page:n,pageSize:30,hasNext:view==='history'&&n===1&&!search});
    }
+   if(path==='/api/orders'&&u.searchParams.get('as')==='performer')return ok(carRows);
    if(path.startsWith('/api/'))return ok([]);
    const f=resolve(root,path==='/'?'index.html':'.'+path);
    if(!f.startsWith(root+'/'))return r.abort();
@@ -112,6 +119,25 @@ async function run(role,[width,height]){
    await applied.getByText('Применённый поиск: все номера',{exact:true}).waitFor();
    assert.equal(await applied.getByText(/Поиск изменён/).count(),0);
    assert.deepEqual(reads.at(-1),{view:'history',n:1,search:''});
+   await p.getByRole('button',{name:'По машинам',exact:true}).click();
+   const summary=p.getByRole('button',{name:/DAF XF 2020/});
+   await summary.getByText('Заявок: 9',{exact:true}).waitFor();
+   await summary.click();
+   const car=p.locator('.card').filter({has:summary});
+   const carRow=(key)=>car.locator('li').filter({has:p.locator('a[href="#/order/'+url(key)+'"]')});
+   for(const [key,outcome] of [['13','Решено'],['14','Причина найдена, на месте не исправить'],['15','Причина не найдена'],['16','не указан или не распознан'],['19','не указан или не распознан']]){
+     await carRow(key).getByText('Исход со слов исполнителя: '+outcome,{exact:true}).waitFor();
+     await carRow(key).getByText(/Заявка завершена/).waitFor();
+   }
+   for(const key of ['11','12','17','18']){
+     await carRow(key).waitFor();assert.equal(await carRow(key).getByText(/Исход со слов исполнителя/).count(),0);
+   }
+   await carRow('11').getByText(/Работает/).waitFor();
+   await carRow('12').getByText(/Отменена/).waitFor();
+   await carRow('17').getByText(/Заявка завершена/).waitFor();
+   await carRow('18').getByText(/Заявка завершена/).waitFor();
+   await p.getByText(/Количество заявок не равно числу успешных ремонтов/).waitFor();
+   console.log('PASS car summary counts requests and separates reported roadside outcomes',role,width,height);
   }
   assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
   console.log('PASS calendar roving, performer Back and actual reconnect',role,width,height);
