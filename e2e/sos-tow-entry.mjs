@@ -38,13 +38,21 @@ try {
         localStorage.setItem('traksos.cookie','1');
       });
       const page=await context.newPage();
-      const orders=[];
+      const orders=[],partCalls=[];
+      const partId='11111111-2222-4333-8444-000000000022',partAddress='Учебная стоянка, улица Подачи, 7';
+      const workingOrder={id:partId,number:721,status:'working',you:'client',service:'electric',createdAt:'2026-12-30T10:00:00Z',address:partAddress,actions:[],events:[],paymentMethod:'cash',money:{callOut:410000,work:0,fee:0,total:410000}};
+      let partFailed=true;
       let pricesAvailable=true;
       await page.route('**/*',async r=>{
         const url=new URL(r.request().url()), request=r.request();
         if(url.origin!==base)return r.abort();
         if(!url.pathname.startsWith('/api/'))return r.continue();
         const json=(data,status=200)=>r.fulfill({status,json:data});
+        if(url.pathname==='/api/orders/'+partId&&request.method()==='GET')return json(workingOrder);
+        if(url.pathname==='/api/orders/'+partId+'/part'&&request.method()==='POST'){
+          partCalls.push(request.postDataJSON());
+          return partFailed?json({message:'Учебный план не сохранён'},503):json({...workingOrder,partMode:'tow'});
+        }
         switch(url.pathname) {
           case '/api/me':return json(user);
           case '/api/auth/realtime-ticket':return json({},503);
@@ -178,6 +186,25 @@ try {
       assert.equal(orders[3].service,'consult');
       assert.equal(Object.hasOwn(orders[3],'description'),false);
       console.log('PASS consultation optional trimmed limit, preserved draft and 1000 boundary',width+'×'+height);
+      await page.goto(base+'/#/order/'+partId);
+      await page.getByRole('heading',{name:'№721 · Электрик',exact:true}).waitFor();
+      const options=page.locator('details').filter({hasText:'Нужна запчасть, которой нет у мастера?'});
+      await options.locator('summary').click();
+      const tow=options.getByRole('button',{name:/^Эвакуатор/});
+      await tow.getByText('Сохранить план вызова эвакуатора и открыть отдельную заявку с адресом подачи. Вызов оформите отдельно. Эта кнопка не передаёт диагноз в СТО.',{exact:false}).waitFor();
+      assert.equal(await options.getByText(/его увидит сервис/).count(),0);
+      await options.getByRole('button',{name:/^Мастер ждёт/}).waitFor();
+      await options.getByRole('button',{name:/^Уедет и вернётся/}).waitFor();
+      await tow.click();
+      await page.getByText('Учебный план не сохранён',{exact:true}).waitFor();
+      assert.equal(page.url(),base+'/#/order/'+partId);
+      assert.deepEqual(partCalls,[{mode:'tow'}]);assert.equal(orders.length,4);
+      partFailed=false;await tow.click();
+      await page.waitForURL(base+'/#/new/tow');
+      await page.getByRole('textbox',{name:'Адрес подачи эвакуатора',exact:true}).waitFor();
+      assert.equal(await page.getByRole('textbox',{name:'Адрес подачи эвакуатора',exact:true}).inputValue(),partAddress);
+      assert.deepEqual(partCalls,[{mode:'tow'},{mode:'tow'}]);assert.equal(orders.length,4);
+      console.log('PASS part tow plan opens draft only',width+'×'+height);
       console.log('PASS',width+'×'+height);
     } finally { await context.close(); await browser.close(); browser=undefined; }
   }

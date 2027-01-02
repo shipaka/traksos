@@ -850,7 +850,7 @@ function PartPicker({ d, onDone, performer }: { d: any; onDone: () => void; perf
       <div className="stack" style={{ marginTop: 8 }}>
         <button className="opt" disabled={busy} onClick={() => set('wait', 'Таймер переключён на ожидание')}><b>Мастер ждёт</b><small>Таймер переключится на ожидание. {rate!=null?`Ставка: ${rub(rate)}/ч.`:'Ставка ожидания не задана — уточните условия перед подтверждением.'} Дорогу за запчастью оплачивает тот, кто уехал.</small></button>
         <button className="opt" aria-pressed={d.partMode === 'return'} disabled={busy} onClick={() => set('return', 'План возвращения сохранён')}><b>Уедет и вернётся</b><small>Сохранить план возврата. Эта кнопка не закрывает текущую работу и не создаёт новый выезд: завершите работу и согласуйте следующий выезд отдельно.</small></button>
-        <button className="opt" aria-pressed={d.partMode === 'tow'} disabled={busy} onClick={async () => { if (await set('tow', 'Мастер закроет работу с диагнозом') && !performer) { saveOrderPrefill(me?.id, { address: d.address ?? '' }); go('new/tow'); } }}><b>Эвакуатор</b><small>Мастер закроет работу с диагнозом — его увидит сервис. Эвакуатор — с этого же места.</small></button>
+        <button className="opt" aria-pressed={d.partMode === 'tow'} disabled={busy} onClick={async () => { if (await set('tow', 'План вызова эвакуатора сохранён') && !performer) { saveOrderPrefill(me?.id, { address: d.address ?? '' }); go('new/tow'); } }}><b>Эвакуатор</b><small>{performer?'Сохранить план вызова эвакуатора. Текущая работа остаётся открытой. Эвакуатор не вызван.':'Сохранить план вызова эвакуатора и открыть отдельную заявку с адресом подачи. Вызов оформите отдельно.'} Эта кнопка не передаёт диагноз в СТО.</small></button>
       </div>
     </details>
   );
