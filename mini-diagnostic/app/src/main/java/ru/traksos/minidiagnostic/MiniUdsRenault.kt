@@ -23,12 +23,27 @@ internal object MiniUdsRenault {
     // https://fr.scribd.com/document/1032921158/C-D-WIDE-337003-V13-renault-trucks
     // https://jaxengineer.com/wp-content/download/SAE-J1962-2016.pdf#page=14
     const val D_ACM="RENAULT_D_ACM"
+    // 8hdrenault_dti8_1, 18DAF210, 68_1_500_*. 337004/09 pp.227–230,
+    // 337004/15 and 337003/13 pp.223–226 show A14 on the 8-litre variant.
+    // The reverse address is derived. Do not transfer the T inventory or the
+    // D-series-only aftertreatment profile to a C with the same engine.
+    const val DTI8="RENAULT_DTI8_A14"
     val groups: List<MiniUdsGroup> = listOf(
         MiniUdsGroup(D_ACM,"Renault Trucks D / D Wide · блок очистки выхлопа",
             "Только дизель Евро VI и блок A174. D со стандартной кабиной и DTi 5/8 по схемам 337004/09 (2017) или 337004/15 (2019). "+
-            "D Wide с DTi 8 по схеме 337003/13 (2018). Нужна подтверждённая по схеме шасси X43 с ISO 15765-4 на 6/14, 500 кбит/с. "+
+            "D Wide с DTi 8 по схеме 337003/13 (2018). Для D18 только 18 т с DTi 8, для 320 только D Wide DTi 8. "+
+            "Нужна подтверждённая по схеме шасси X43 с ISO 15765-4 на 6/14, 500 кбит/с. "+
             "Только прямой кабель. Колодки X26, X53 и X943 не подходят. Прочие блоки не опрашиваем.",
             listOf(target("11","ACM A174 · нейтрализация выхлопа"))),
+        MiniUdsGroup(
+            key=DTI8,
+            title="Renault Trucks D / D Wide / C · DTi 8 · двигатель A14",
+            connection="Только дизель DTi 8 Евро VI с A14. D Narrow 250/280 по 337004/09 (2017) или 337004/15 (2019). "+
+                "D Wide или C с кабиной 2,3 м по 337003/13 (2018). Для D18 сверить 18 т, для индекса 320 только D Wide. "+
+                "Нужны подтверждённые X43 и диагностическая CAN на 6/14, 500 кбит/с, прямой кабель. "+
+                "Исключены DTi 5/11/13, газ, Premium, Midlum, FMS и DoIP. Опрос только двигателя.",
+            targets=listOf(target("10","EECU A14 · DTi 8"))
+        ),
         MiniUdsGroup(
             key = "RENAULT_T_EURO_VI",
             title = "Renault Trucks T · Euro VI · 18DA",

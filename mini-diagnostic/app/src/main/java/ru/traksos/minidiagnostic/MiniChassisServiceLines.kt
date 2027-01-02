@@ -22,6 +22,14 @@ internal object MiniChassisServiceLines {
     )
     private val entries = buildList {
         addAll(MiniSupplierRoutes.entries)
+        for(fit in MiniDiagnosticPorts.typeOne)
+            add(Entry(fit.make,fit.model,fit.years,"TYPE1_"+fit.code,fit.title,
+                fit.note+" Только основная чёрная Deutsch 9 Type I с подтверждённой J1939-73 на C/D, 250 кбит/с. "+
+                "Исключить J1708, Type II, 6 контактов, телематику, F/G и H/J."+round,slow))
+        for(fit in MiniDiagnosticPorts.japan)
+            add(Entry(fit.make,fit.model,fit.years,fit.code,fit.title,fit.note,onBoard))
+        add(Entry("Mack","Titan",2014..2016,"MACK_TD_OBD13","TD Titan · MP10 · OBD13",
+            MiniDiagnosticPorts.TITAN,listOf(CdpJ1939Route.CAN_3_11_250)))
         // The short index retains the same 740.65-240 and ECU check as the long one.
         val ms61=MiniSupplierRoutes.entries.single { it.make=="КамАЗ" && it.model=="53205 · Bosch MS6.1" }
         add(ms61.copy(model="53205"))

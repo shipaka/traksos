@@ -32,6 +32,7 @@ internal enum class MiniObdVehicle(val title:String,val check:String,val expecte
     // 13 CCR 1968.2(g)(4.4.1). Use after the California PDTC phase-in, only
     // on the listed light trucks, and only after both prior lists are valid.
     CA_PERMANENT("США · постоянные ошибки","Только указанные грузовые исполнения с сертификацией California OBD II с 2012 года.",requiredKbps=500),
+    DIAGRAM_11_500("Двигатель · 11 бит","Только указанное исполнение с ISO 15765-4, 11 бит, 500 кбит/с.","11-500"),
     DIAGRAM_500("Двигатель · OBD II 500","Только подтверждённая схема OBD II, SAE J1979 при 500 кбит/с.",requiredKbps=500),
     DIAGRAM_250("Двигатель · OBD 250","Только подтверждённая схема EOBD 250 кбит/с.",requiredKbps=250),
     YMZ_AUTO("ЯМЗ-530 · Bosch EDC7 / EDC17CV44","ЯМЗ-530 Евро-5 с прямой колодкой диагностики двигателя CAN 6/14."),

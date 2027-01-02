@@ -10,11 +10,11 @@ class MiniEngineDiagramTest {
             ?.singleOrNull { it.group.title==model }?.plans?.get(year).orEmpty()
 
     @Test fun mergedMenuKeepsExactSingleStepsAndRechecksPermissions() {
-        assertEquals(38,index.size)
+        assertEquals(40,index.size)
         val all=index.values.flatten()
-        assertEquals(561,all.size)
-        assertEquals(3636,all.sumOf { it.plans.size })
-        assertEquals(6738,all.sumOf { it.plans.values.sumOf { list->list.size } })
+        assertEquals(637,all.size)
+        assertEquals(3792,all.sumOf { it.plans.size })
+        assertEquals(6936,all.sumOf { it.plans.values.sumOf { list->list.size } })
         for ((make,groups) in index) {
             assertEquals(groups.size,groups.distinctBy { it.group.id }.size)
             for (g in groups) for ((year,options) in g.plans) {
@@ -149,11 +149,14 @@ class MiniEngineDiagramTest {
     @Test fun californiaObdRequiresTheRightMarketYearAnd500Kbps() {
         val selected=index.values.flatten().flatMap{it.plans.values.flatten()}
             .filter{it.engineDiagram?.profile==MiniObdVehicle.DIAGRAM_500}
-        val (hino,light)=selected.partition{it.truck?.make=="Hino"}
+        val (sprinter,other)=selected.partition{it.truck?.make=="Mercedes-Benz"}
+        assertEquals(9,sprinter.size)
+        assertTrue(sprinter.all{it.truck?.year==2012 && "W906" in it.requirement && "D-CAN" in it.requirement})
+        val (hino,light)=other.partition{it.truck?.make=="Hino"}
         assertEquals(listOf(2014,2015,2018),hino.map{it.truck!!.year}.sorted())
         assertTrue(hino.all { "§1971.1(h)" in it.requirement && "500 кбит/с" in it.requirement &&
             "J05E-TP" in it.requirement && it.requiresMaster && it.extra.isEmpty() })
-        assertEquals(25,light.size)
+        assertEquals(34,light.size)
         for(p in light){
             assertTrue("§1968.2" in p.requirement && "500 кбит/с" in p.requirement)
             assertFalse(p.permitted(false))

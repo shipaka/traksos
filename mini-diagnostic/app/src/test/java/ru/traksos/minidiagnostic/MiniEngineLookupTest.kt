@@ -34,7 +34,10 @@ class MiniEngineLookupTest {
         assertTrue(plans("КамАЗ","65806",2022).isEmpty())
         assertTrue(plans("КамАЗ","65805",2019).isEmpty())
         assertTrue(plans("Sterling","AT9500",2006).single().requirement.contains("160-012"))
-        assertTrue(plans("Sterling","LT9500",2006).isEmpty())
+        assertTrue(plans("Sterling","LT9500",2002).isEmpty())
+        val lt=plans("Sterling","LT9500",2006).single()
+        assertEquals("TYPE1_LT9500",lt.diagram?.scope)
+        assertFalse("160-012" in lt.requirement)
         assertTrue(plans("Kenworth","W900B",2013).isEmpty())
         assertEquals(CdpJ1939Route.CAN_6_14_250,plans("Kenworth","W900L",2005).single().diagram?.route)
     }

@@ -32,6 +32,8 @@ internal object MiniDriverSockets {
     private const val scania="Только Scania Евро-6 с электросистемой 9742A и специальным переходником Scania 16 для диагностики J1939 "+
         "(5→6 и 9→14). Прямой кабель, C137, BWS, FMS и поколение 9742B не подходят. "+
         "Нужна поддержка диагностики J1939 на этой колодке. Одной маркировки 9742A недостаточно."
+    // These badges require a specific engine check, even in the grouped menu.
+    private val separateScania=setOf("450","500","580","460","590","NTG","P320B","L")
     private fun network(p:MiniDriverPlan,all:List<MiniDriverPlan>):MiniDriverPlan? {
         val d=p.diagram ?: return null
         val v=d.vehicle
@@ -58,7 +60,9 @@ internal object MiniDriverSockets {
             return p.copy(socket=Socket(Mode.ENGINE,MiniYamzApplications.driverLabel(d)),diagram=null,requirement=check,
                 primary=listOf(MiniDriverStep.Engine(MiniObdVehicle.YMZ_AUTO)))
         }
-        val equipment=if(special)scania else {
+        val equipment=if(special){
+            if(v.model in separateScania)requireNotNull(MiniServiceEvidence.find(v)).equipment+" "+scania else scania
+        }else {
             // Keep the original restrictions. Only the manual speed selection
             // instruction belongs to a different operation.
             d.check.replace("При другой проводке, неизвестной скорости или только K-линии отмените опрос.",
@@ -89,7 +93,8 @@ internal object MiniDriverSockets {
     private val additions by lazy {
         exact.values.flatten().groupBy{requireNotNull(it.truck).make}.mapValues{(make,cache)->
             val models=cache.groupBy{requireNotNull(it.truck).model}
-            val keys=if(make=="Scania")MiniVehicleSeriesCatalog.groups(make,models.keys.toList())
+            val keys=if(make=="Scania")MiniVehicleSeriesCatalog.groups(make,models.keys.filterNot{it in separateScania})+
+                models.keys.filter{it in separateScania}.map{MiniVehicleSeries("exact_"+it,it,listOf(it))}
                 else models.keys.map{MiniVehicleSeries(it,it,listOf(it))}
             keys.map{key->
                 val items=key.exactModels.flatMap{models.getValue(it)}.groupBy{requireNotNull(it.truck).year}

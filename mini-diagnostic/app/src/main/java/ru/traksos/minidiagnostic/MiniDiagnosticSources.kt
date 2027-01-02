@@ -416,7 +416,12 @@ internal object MiniDiagnosticSources {
         for((year,url) in listOf(2017 to "https://www.scribd.com/document/522496732/D-Narrow",
             2018 to "https://fr.scribd.com/document/1032921158/C-D-WIDE-337003-V13-renault-trucks",
             2019 to "https://www.scribd.com/document/889475091/RENAULT-TRUCKS-D-2019")){
-            val names=if(year==2018)listOf("D Wide") else listOf("D","D210","D250","D280")
+            val names=if(year==2018)listOf("D Wide","D18","320") else listOf("D","D210","D250","D280","D18")
+            val diesel=if(year==2018)names+"C" else names-listOf("D","D210")
+            add(Ref("Renault Trucks",diesel,year..year,Kind.UNITS,
+                "DTi 8 · A14 · "+year,
+                "У двигателя 8 л отдельная запись 8hdrenault_dti8_1. Ожидается 18DAF210, запрос 18DA10F2 рассчитан. "+
+                "Проверить X43, 6/14, 500 кбит/с. На DTi 5 этот план не применяется.",url))
             add(Ref("Renault Trucks",names,year..year,Kind.WIRING,
                 "D · X43 и A174 · "+year,
                 "Схема указывает колодку X43 и блок A174. Проверьте по схеме машины именно пару 6/14. "+
@@ -424,7 +429,7 @@ internal object MiniDiagnosticSources {
         }
     } }
     private val byKey by lazy {
-        (refs + MiniEuropeanRoutes.sources + MiniSupplierRoutes.sources + MiniChassisApplications.sources + addressed).flatMap { row -> row.models.map { model -> (row.make to model) to row } }
+        (refs + MiniEuropeanRoutes.sources + MiniSupplierRoutes.sources + MiniChassisApplications.sources + MiniDiagnosticPorts.sources + addressed).flatMap { row -> row.models.map { model -> (row.make to model) to row } }
             .groupBy({it.first},{it.second})
     }
     val trailers by lazy {
