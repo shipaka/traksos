@@ -24,10 +24,86 @@ internal object MiniDiagnosticPorts {
     private const val VAN="https://www.gmupfitter.com/wp-content/uploads/2021/05/2015_express_cargo_specification_guide_4_10.pdf#page=12"
     private const val RAM="https://www.auto-brochures.com/makes/ram/Ram_US%20HD_2009.pdf#page=14"
 
+    private const val HI="https://jdmfsm.info/Auto/Japan/Toyota/Hiace/H200%20Hiace%20%282004-%29/2014-2019%20Hiace%20TRH20%20TRH21%20TRH22%20KDH20%20KDH21%20KDH22%20Service%20Manual%20General%20%28RM26T6E%29/rm26t6e/site/d/"
+    private const val LU="https://jdmfsm.info/Auto/Japan/Toyota/Hilux/AN10%20Hilux%20%282004-2015%29/2014%20Hilux%20TGN10%20TGN11%20TGN15%20TGN16%20TGN26%20TGN36%20Service%20Manual%20General%20%28PZ471-Z1810-CA%29/site/d/"
+    private const val MANUAL="https://www.continental-engineparts.com/eu/getmedia/46ef6717-250d-4c96-998a-b715b6bda35b/TN23-4_Buyers_Guide.pdf"
+    private const val MAN37="https://diagnostika124.com/media/uploads/%D1%81%D0%BF%D0%B8%D1%81%D0%BE%D0%BA_%D0%B3%D1%80%D1%83%D0%B7%D0%BE%D0%B2%D1%8B%D1%85_%D0%B0%D0%B2%D1%82%D0%BE_delphi-autocom.pdf"
+
     val engines=buildList {
         fun fit(make:String,keys:String,years:IntRange,title:String,check:String,profile:MiniObdVehicle,
                 modelUrl:String,lineUrl:String){
             for(key in keys.split('|'))add(Engine(make,key,years,title,"Только "+title+". "+check,profile,modelUrl,lineUrl))
+        }
+        // Toyota service manual editions split at the month of production.
+        // Both widths are admissible. Only a channel at 500 kbit/s is allowed.
+        fun toyota(name:String,y:IntRange,tag:String,detail:String,ecu:String,line:String){
+            fit("Toyota",name,y,tag,detail+" Только грузовое исполнение Euro-OBD, DLC3 6H/14L. "+
+                "Исключить линию SIL на 7 и исполнение без штатной диагностики выбросов.",
+                MiniObdVehicle.DIAGRAM_500,ecu,line)
+        }
+        fun hilux(year:Int,edition:String,issue:String){
+            toyota("Hilux",year..year,"Hilux AN10 · 1KD-FTV или 2KD-FTV с DPF",
+                "Пикап с VSC, "+year+" г. "+issue,LU+"RM000000TIH"+edition+"X.html",LU+"RM000000UZ209WX.html")
+        }
+        hilux(2011,"04E","Выпуск с июня.")
+        hilux(2012,"078","Смена редакции в августе. Сверьте месяц выпуска.")
+        hilux(2013,"08Z","Смена редакции в августе. Сверьте месяц выпуска.")
+        hilux(2014,"0A9","Смена редакции в августе. Сверьте месяц выпуска.")
+        fun hiace(years:IntRange,edition:String,pins:String,detail:String){
+            toyota("Hiace",years,"Hiace H200 · 1KD-FTV с DPF"+(if(years.first==2016)" или 2TR-FE" else ""),
+                "Колодка H23. "+detail,HI+"RM000000TIH"+edition+"X.html",HI+"RM000000"+pins+"X.html")
+        }
+        hiace(2014..2014,"0AD","VYK02A","Выпуск с октября.")
+        hiace(2015..2015,"0AR","VYK02B","В декабре сверить новую редакцию схемы.")
+        hiace(2016..2016,"0BL","VYK02C","Для 2TR-FE только Dual VVT-i с апреля по декабрь. Для дизеля сверить месяц выпуска.")
+        hiace(2017..2019,"0BV","VYI008","Только дизель KDH по RM26T6E с января 2017.")
+        for(key in listOf("311","411","511")){
+            fit("Mercedes-Benz",key,2007..2007,"Sprinter W906 "+key+" CDI · MC2 OM646 80 кВт",
+                "ЕС, грузовой NCV3. Нужна штатная диагностика двигателя на D-CAN 500 кбит/с. Исключить старую колодку на 14 контактов, W903, W909 и OM651.",
+                MiniObdVehicle.DIAGRAM_500,"https://www.npr-europe.com/wp-content/uploads/2024/08/P7-Katalog.pdf#page=201",
+                "https://diysprinter.co.uk/reference/2007-sprinter-wiring-information.pdf#page=470")
+        }
+        val light="ЕС, грузовой фургон N1, Euro 6 Light Duty. Сверьте одобрение по 715/2007. Исключить Heavy Duty Euro VI и доступ только по WWH-OBD."
+        for((brand,key) in listOf("MAN" to "Tge","Volkswagen" to "Crafter")){
+            val man=brand=="MAN"
+            fit(brand,key,2020..2020,(if(man)"TGE 3.140" else "Crafter II 35")+" · DAUA 2.0 TDI 103 кВт",
+                light+" Передний привод. Исключить BiTurbo, полный и задний привод.",
+                MiniObdVehicle.OTHER,MANUAL+(if(man)"#page=4" else "#page=3"),
+                "https://www.a-a.de/images/anleitungen/eco_und_pto/1705115_Rev._2.5.pdf#page=3")
+        }
+        fit("IVECO","Daily (2016–2019)",2018..2018,"Daily 35S14 · F1A 2,3 л 100 кВт",
+            light+" Великобритания, дизель 3,5 т. Исключить CNG и шасси 35C14.",
+            MiniObdVehicle.OTHER,"https://www.iveco.com/uk/discover-iveco/press-room/Press-Releases/2018/Choosing-IVECOs-Daily-range-was-a-no-brainer-for-1st-Choice-Tool--Plant-Hire",
+            "https://hst.hortasignal.com/pdf/pdf_www/SchematyCAN_Samochody/Transmitter_01142_PodlaczenieCAN_Iveco_Daily_4gen_BL_2014_2019_PL_1.00.pdf#page=1")
+        // X84 emissions only. No address or transport from network 2.
+        fun gm(make:String,key:String,unit:String,path:String){
+            val small=key=="Colorado" || key=="Canyon"
+            for(y in listOf(2015,2016,2018)){
+                val manual=when{
+                    y==2015 -> "https://www.gmupfitter.com/wp-content/uploads/2021/"+path
+                    small && y==2016 -> "https://www.gmupfitter.com/wp-content/uploads/2021/05/Canyon_Colorado_Electrical_Body_Builders_Manual_Service_Manual_2016_en_US.pdf#page=94"
+                    small -> "https://www.gmupfitter.com/wp-content/uploads/2021/05/18_CanyonColorado_SM_U_ElectricalBodyBuilder_2018FEB01.pdf#page=597"
+                    y==2016 -> "https://www.scribd.com/document/682067945/Sierra-Silverado-Electrical-Body-Builders-Manual-Service-Manual-2016-en-US"
+                    else -> "https://www.scribd.com/document/867195726/Chevrolet-Silverado-GMC-Sierra-ALL-Pick-Up-ELECTRICAL-Section-PDFDrive"
+                }
+                fit(make,key,y..y,key+" · "+unit,
+                    "США, модельный год "+y+", заводской грузовой пикап, бензин, АКПП 6, California OBD II §1968.2, до 8 500 lb включительно. "+
+                    "Только X84, цепи 2500/2501 с SAE J1979 на 500 кбит/с. Исключить 12/13, дизель, ZW9, E29, гибрид и смену ЭБУ.",
+                    MiniObdVehicle.DIAGRAM_500,"https://www.fueleconomy.gov/feg/pdfs/guides/FEG"+y+".pdf#page="+(if(y==2018)25 else 21),manual)
+            }
+        }
+        for(size in listOf("4500HD","5500HD","6500HD")){
+            fit("Chevrolet","Silverado "+size,2023..2023,"Silverado "+size+" · Chassis Cab 2WD 6.6 Duramax L5D",
+                "США, 2023, дизель. Проверить California HD OBD §1971.1(h), основной J1962 Type A, X84 2500/2501, SAE J1979 на 500 кбит/с. "+
+                "Исключить J1979-2, J1939, колодку на 9 контактов, 12/13 и другой двигатель.",
+                MiniObdVehicle.DIAGRAM_500,"https://service-info.gm.com/gsi/mode6/L5D.html",
+                "https://www.gmupfitter.com/wp-content/uploads/2023/02/23Silverado_HD_Electrical_Body_Builder_Manual_esid_020923.pdf#page=578")
+        }
+        for(brand in listOf("Chevrolet","GMC")){
+            gm(brand,if(brand=="GMC")"Canyon" else "Colorado","Extended Cab 2WD 2.5 I4",
+                "05/Canyon_Colorado_Electrical_Body_Builders_Manual_Service_Manual_2015_en_US.pdf#page=607")
+            gm(brand,if(brand=="GMC")"Sierra 1500" else "Silverado 1500","K15 4WD 5.3 V8",
+                "06/Sierra_Silverado_Electrical_Body_Builders_Manual_Service_Manual_2015_en_US.pdf#page=761")
         }
         // A 34 and a 90 use different engine diagrams. No fallback to the
         // inter-ECU bus, the 7-pin line or a model-specific IDSS session.
@@ -173,6 +249,47 @@ internal object MiniDiagnosticPorts {
         buildList {
             val units=MiniDiagnosticSources.Kind.UNITS
             val wiring=MiniDiagnosticSources.Kind.WIRING
+            add(MiniDiagnosticSources.Ref("Hyundai",listOf("HD78"),0..9999,wiring,"D4GA · M72 · SUDFLDTC9098L",
+                "На D4GA для CAN1 контакт 8 H связан с CFD-ECM/36, контакт 16 L с CFD-ECM/16. На схеме EA9D0332 контакт 16 обозначен как масса. "+
+                "Не подключать прямой кабель с питанием на 16. Исполнение уточняется по схеме автомобиля.",
+                "https://www.scribd.com/doc/282610319/Hyundai-HD78-D4GA-Fuel-System"))
+            add(MiniDiagnosticSources.Ref("Scania",listOf("124","P124","R124","T124","4 series"),0..9999,units,
+                "4-я серия · EMS S6 HPI · отдельный CAN",
+                "Только для подтверждённого S6 PRESAMM. У XCOM через VCI2 и 1349719 используется адрес тестера F9, цель 00. "+
+                "Это другая линия, отдельно от K1 и опроса P/G/R с FA. Профиль CDP+ не подтверждён.",
+                "https://www.scribd.com/document/458974992/Instruction-XCOM-on-4-series"))
+            add(MiniDiagnosticSources.Ref("Scania",listOf("94","114","124","4 series"),0..9999,units,
+                "4-я серия · проверка типа ЭБУ",
+                "Для 114 PDE 340/380 проверить MS6.2. Для 124 HPI 420/440/470 Евро-3 проверить EMS S6. У 124 PDE и PEH 420 другие блоки. "+
+                "На 94 не использовать идентификаторы S6 от 124.",
+                "https://www.etpsolutions.com/models/740/"))
+            add(MiniDiagnosticSources.Ref("MAN",listOf("F2000"),1999..2000,units,
+                "MAN 37 · F2000","Для разъёма MAN 37 в списке Delphi указаны EDC MS5, ABS Ci12, Intarder EST 42 и ECAS. "+
+                "Проверить комплектацию. Не переносить распайку X200 от TGX.",MAN37+"#page=383"))
+            add(MiniDiagnosticSources.Ref("MAN",listOf("M2000"),2000..2000,units,
+                "MAN 37 · M2000","По перечню Delphi двигатель Bosch EDC MS5 через MAN 37. Команда инициализации не указана.",MAN37+"#page=385"))
+            add(MiniDiagnosticSources.Ref("Mercedes-Benz",listOf("311","411","511"),2007..2007,units,
+                "Sprinter NCV3 · 80 кВт","Пример успешного сеанса OBD у NCV3 80 кВт. Весовая версия не указана. "+
+                "Для 311, 411 и 511 по отдельности нужна проверка на машине.","https://www.blafusel.de/obd/obd2_scanned.php"))
+            for((model,base,issues) in listOf(
+                Triple("Hilux",LU,listOf(2011..2012 to "VT800J",2012..2013 to "VT800S",2013..2014 to "VT800W")),
+                Triple("Hiace",HI,listOf(2014..2014 to "VXU005",2015..2016 to "VXU006",2016..2016 to "VXU007",2017..2019 to "VXU008")))){
+                for((years,code) in issues)add(MiniDiagnosticSources.Ref("Toyota",listOf(model),years,wiring,
+                    "DLC3 · "+code,"Диагностическая CAN, 500 кбит/с. Сверить месяц выпуска с заголовком редакции.",
+                    base+(if(model=="Hilux")"RM000002" else "RM000000")+code+"X.html"))
+            }
+            add(MiniDiagnosticSources.Ref("Toyota",listOf("Hiace"),2016..2016,units,"Hiace · 2TR-FE",
+                "Dual VVT-i, Euro-OBD, ISO 15765-4. Для этой привязки только с апреля по декабрь.",HI+"RM000000VNF008X.html"))
+            for((year,code) in listOf(2012 to "04E",2013 to "078",2014 to "08Z"))
+                add(MiniDiagnosticSources.Ref("Toyota",listOf("Hilux"),year..year,units,"Hilux · 1KD-FTV · "+code,
+                    "Выпуск до конца июля. С DPF и VSC.",LU+"RM000000TIH"+code+"X.html"))
+            add(MiniDiagnosticSources.Ref("Toyota",listOf("Hiace"),2016..2016,wiring,"Hiace · H23",
+                "Выпуск до конца марта. Проверка диагностической пары 6/14.",HI+"RM000000VYK02BX.html"))
+            for((years,code) in listOf(2011..2012 to "04F",2012..2013 to "07A",2013..2014 to "090",2014..2014 to "0AA"))
+                add(MiniDiagnosticSources.Ref("Toyota",listOf("Hilux"),years,units,"Hilux · 2KD-FTV · "+code,
+                    "С DPF и VSC. Сверить месяц выпуска по заголовку редакции.",LU+"RM000000TIH"+code+"X.html"))
+            add(MiniDiagnosticSources.Ref("Toyota",listOf("Hiace"),2015..2016,units,"Hiace · 1KD-FTV",
+                "С декабря 2015 по март 2016, только с DPF и Euro-OBD.",HI+"RM000000TIH0BIX.html"))
             for(e in engines){
                 add(MiniDiagnosticSources.Ref(e.make,listOf(e.model),e.years,units,e.title,e.note,e.modelUrl))
                 val rates=listOf("11-250","29-250","11-500","29-500").filter(e.profile::acceptsChannel)

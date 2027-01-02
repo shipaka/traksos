@@ -139,7 +139,17 @@ internal data class MiniEngineDiagram private constructor(
                 "Только Atego второго поколения Евро-4/5. Сверьте X13, CAN10 диагностики 250 кбит/с. Исключить Atego 967, внутренние шины и старую круглую колодку.",true)
         }
         private val byKey = rules.groupBy { it.make to it.model }
-        private val makes = MiniTruckPicker.candidates.associateBy { it.maker }
+        // Some US trucks have bare names in the reference catalog only.
+        // Extend this selector with exact engine applications, never with
+        // reference addresses or the full set of US-market aliases.
+        private val makes = MiniTruckPicker.candidates.associateBy { it.maker }.mapValues { (brand,make) ->
+            if(brand!="GMC" && brand!="Chevrolet")make else {
+                val extra=MiniDiagnosticPorts.engines.filter{it.make==brand && it.model !in make.families}
+                    .filter{e->MiniGmReference.rows.any{it.pick==MiniTruckPick(brand,e.model) && it.year in e.years}}
+                    .map{it.model}.distinct()
+                if(extra.isEmpty())make else make.copy(families=make.families+extra)
+            }
+        }
         fun choices(v:MiniSelectedRead):List<MiniEngineDiagram> {
             val candidates=byKey[v.make to v.model] ?: return emptyList()
             if(v.system!=null || MiniSelectedRead.truck(VehicleKind.TRUCK,makes[v.make],v.model,v.year,null)!=v ||
@@ -160,7 +170,7 @@ internal data class MiniEngineDiagram private constructor(
                     val pos=families.indexOfFirst { it.group.exactModels==listOf(model) }
                     val old=families.getOrNull(pos)
                     val plans=MiniReadModels.years(brand,model).associateWith { year ->
-                        val v=MiniSelectedRead.truck(VehicleKind.TRUCK,make,model,year,null)
+                        val v=MiniSelectedRead.truck(VehicleKind.TRUCK,makes[brand],model,year,null)
                         val direct=v?.let { choices(it) }.orEmpty().map { MiniDriverPlan.byEngineDiagram(it) }
                         old?.plans?.get(year).orEmpty()+direct
                     }.filterValues { it.isNotEmpty() }

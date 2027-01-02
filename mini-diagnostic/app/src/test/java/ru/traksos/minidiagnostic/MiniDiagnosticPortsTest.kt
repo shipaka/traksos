@@ -38,6 +38,28 @@ class MiniDiagnosticPortsTest {
         assertTrue(plans("MAN","H21",2008).isEmpty())
     }
 
+    @Test fun emissionsAreSeparateFromGmChassisAndUnverifiedSockets(){
+        for(g in MiniGmReference.rows){
+            val rows=plans(g.pick.make,g.pick.model,g.year)
+            val p=rows.single{it.socket!=null}
+            assertTrue(p.permitted(false) && p.socket?.mode==MiniDriverSockets.Mode.ENGINE)
+            assertTrue("2500/2501" in p.requirement && "12/13" in p.requirement)
+            assertTrue(rows.all{it.primary==listOf(MiniDriverStep.Engine(MiniObdVehicle.DIAGRAM_500)) && it.extra.isEmpty()})
+            assertTrue(MiniGmReference.detail(g).contains("Передача выключена"))
+        }
+        assertTrue(plans("GMC","Canyon",2017).isEmpty())
+        assertTrue(plans("Chevrolet","Silverado 6500HD",2022).isEmpty())
+        assertTrue(plans("Toyota","Hilux",2010).isEmpty())
+        assertTrue(plans("Toyota","Hiace",2013).isEmpty())
+        assertTrue(plans("Toyota","Hiace",2016).all{"2TR-FE" in it.requirement})
+        assertTrue(plans("Toyota","Hiace",2017).none{"2TR-FE" in it.requirement})
+        assertTrue(plans("Hyundai","HD78",2013).isEmpty())
+        val hd=MiniDiagnosticSources.forYear("Hyundai","HD78",2013)
+        assertTrue(hd.any{"CFD-ECM/36" in it.fact} && hd.any{"EA9D0332" in it.scope})
+        assertTrue(plans("MAN","F2000",1999).isEmpty())
+        assertTrue(plans("Scania","124",2002).isEmpty())
+    }
+
     @Test fun lineAndMarketDoNotFollowTheModelName(){
         for(p in MiniDiagnosticPorts.typeOne)for(y in p.years){
             val route=plans(p.make,p.model,y).single{it.socket!=null}
