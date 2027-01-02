@@ -8,14 +8,14 @@ const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css'
 const b=await chromium.launch({executablePath:process.env.QA_CHROMIUM||undefined,args:['--disable-dev-shm-usage']});
 const caseId='11111111-2222-4333-8444-111111111119', deniedId='11111111-2222-4333-8444-111111111129';
 const st=(id,name,distanceKm,load)=>({id,name,distanceKm,load,lat:distanceKm?59.81:null,lng:distanceKm?30.38:null,address:'Учебный адрес',hours:'08:00–21:00',brands:['DAF'],staff:{air:'own'},conditions:[],accepts:[],rating:distanceKm?3:4.9,reviews:1,verification:distanceKm?'approved':undefined,popularity:'new',closedToday:false,openNow:true,knowsBrand:null});
-const busy=st('busy','СТО · пять активных',4,5),free=st('free','СТО · нет активных',null,0);
+const busy={...st('busy','СТО · пять активных',4,5),conditions:['parking']},free=st('free','СТО · нет активных',null,0);
 const unknown=st('unknown','СТО · число записей неизвестно',6,null);
 const rows=[busy,free,unknown];
 
 try{for(const [w,h] of [[320,568],[390,844],[568,320],[1440,900]]){
  const c=await b.newContext({viewport:{width:w,height:h},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',
  ...(w<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
- const reads=[],external=[],writes=[],errors=[];let caseReads=0;
+ const reads=[],external=[],writes=[],errors=[];let caseReads=0,detailReviews=[];
  let release;const pending=new Promise(done=>{release=done;});
  try{
  await c.addInitScript(()=>{localStorage.setItem('traksos.token','qa-sto');localStorage.setItem('traksos.mode','client');localStorage.setItem('traksos.cookie','1');localStorage.setItem('traksos.svcsearch.v2:qa-owner',JSON.stringify({place:'center',radius:0,sort:'near'}));});
@@ -36,7 +36,8 @@ try{for(const [w,h] of [[320,568],[390,844],[568,320],[1440,900]]){
   if(a==='/api/orders/'+deniedId){reads.push(['denied',403]);return j({error:'forbidden',message:'Не показывать чужой адрес'},403);}
   if(a==='/api/vehicles')return j([{id:'qa-vehicle',brand:'DAF',model:'XF'}]);
   if(a==='/api/services'){reads.push(['list',u.searchParams.get('lat'),u.searchParams.get('lng'),u.searchParams.get('need'),u.searchParams.get('brand')]);return j(rows.map(x=>({...x,distanceKm:u.searchParams.has('lat')?x.distanceKm:null,knowsBrand:u.searchParams.has('brand')?x.id==='busy':null})));}
-  if(a==='/api/services/busy')return j({...busy,reviews:[]});
+  if(a==='/api/services/busy')return j({...busy,reviews:detailReviews});
+  if(a==='/api/services/free')return j({...free,reviews:[]});
   return j([]);
  });
  const p=await c.newPage();p.on('pageerror',e=>errors.push(String(e)));p.setDefaultTimeout(7500);
@@ -115,6 +116,40 @@ try{for(const [w,h] of [[320,568],[390,844],[568,320],[1440,900]]){
  await p.getByRole('button',{name:'Шушары',exact:true}).press('Enter');
  await p.locator('b').filter({hasText:/^Шушары$/}).waitFor();await a.waitFor();
  assert.ok(reads.some(x=>x[0]==='list'&&x[1]==='59.8'&&x[2]==='30.38'&&x[3]==='air'));
+ await p.goto(base+'/#/services');
+ await a.waitFor();
+ const filters=p.locator('details').filter({hasText:'Фильтры'});
+ if(await filters.getAttribute('open')===null)await filters.locator('summary').click();
+ // Returning from an incident to the ordinary directory reactivates the saved
+ // brand preference now that the garage brand is known. Reset via the real control.
+ const brandFilter=filters.getByRole('checkbox',{name:'Знают DAF',exact:true});
+ await brandFilter.waitFor();assert.equal(await brandFilter.isChecked(),true);
+ await z.waitFor({state:'hidden'});await u.waitFor({state:'hidden'});
+ await brandFilter.uncheck();await z.waitFor();await u.waitFor();
+ await filters.getByText('Условия по анкете СТО',{exact:true}).waitFor();
+ const parkingFilter=filters.getByRole('button',{name:'Стоянка для фуры',exact:true});
+ await parkingFilter.click();await a.waitFor();await z.waitFor({state:'hidden'});await u.waitFor({state:'hidden'});
+ await parkingFilter.click();await z.waitFor();await u.waitFor();
+ await p.goto(base+'/#/services/busy');
+ await p.getByRole('heading',{name:busy.name,exact:true}).waitFor();
+ await p.getByText('Условия по анкете СТО',{exact:true}).waitFor();
+ await p.getByText('Стоянка для фуры',{exact:true}).waitFor();
+ await p.getByText('Сведения о стоянке не подтверждают её охрану или наличие свободного места.',{exact:true}).waitFor();
+ await p.getByText('★ 3.0',{exact:true}).waitFor();
+ await p.getByText('Показано отзывов: 0',{exact:true}).waitFor();
+ await p.getByText('В карточке пока нет отзывов для показа.',{exact:true}).waitFor();
+ detailReviews=[{stars:5,text:'Учебный отзыв',who:'Учебный клиент',at:'2026-12-13T04:30:01Z'}];
+ await p.reload();await p.getByText('Показано отзывов: 1',{exact:true}).waitFor();
+ await p.getByText('Учебный отзыв',{exact:true}).waitFor();
+ await p.getByText('★ 3.0',{exact:true}).waitFor();
+ assert.equal(await p.getByText(/\[object Object\]/).count(),0);
+ await p.goto(base+'/#/services/free');
+ await p.getByRole('heading',{name:free.name,exact:true}).waitFor();
+ await p.getByText('Условия по анкете СТО',{exact:true}).waitFor();
+ await p.getByText('Не указано',{exact:true}).waitFor();
+ assert.equal(await p.getByText('Стоянка для фуры',{exact:true}).count(),0);
+ await p.getByText('Показано отзывов: 0',{exact:true}).waitFor();
+ console.log('PASS station declared parking and displayed review count',w,h);
  assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0);
  console.log('PASS load count is not capacity',w,h);

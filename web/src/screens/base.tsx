@@ -874,7 +874,7 @@ function BaseSetupPanel() {
   const [saving,setSaving]=useState(false);
   const [pending,setPending]=useState<Record<string,any>|null>(null);
   const [saveNotice,setSaveNotice]=useState('');
-  const snapshot=(c:any)=>c?{name:c.name,address:c.address,hours:c.hours,inn:c.inn??'',lat:c.lat,lng:c.lng,brands:c.brands,staff:c.staff,conditions:c.conditions,accepts:c.accepts,closedDays:(c.closed_days??[]).map((x:string)=>x.slice(0,10)).filter((x:string)=>x>=mskDay()),paused:c.paused}:{name:'',address:'',hours:'08:00–20:00',inn:'',lat:null,lng:null,brands:[],staff:{electric:'own'},conditions:['parking'],accepts:['quick','day'],closedDays:[],paused:false};
+  const snapshot=(c:any)=>c?{name:c.name,address:c.address,hours:c.hours,inn:c.inn??'',lat:c.lat,lng:c.lng,brands:c.brands,staff:c.staff,conditions:c.conditions,accepts:c.accepts,closedDays:(c.closed_days??[]).map((x:string)=>x.slice(0,10)).filter((x:string)=>x>=mskDay()),paused:c.paused}:{name:'',address:'',hours:'08:00–20:00',inn:'',lat:null,lng:null,brands:[],staff:{electric:'own'},conditions:[],accepts:['quick','day'],closedDays:[],paused:false};
   const same=(x:any,y:any)=>JSON.stringify(x!==null&&typeof x==='object'&&!Array.isArray(x)?Object.entries(x).sort(([a],[b])=>a.localeCompare(b)):Array.isArray(x)?[...x].sort():x)===JSON.stringify(y!==null&&typeof y==='object'&&!Array.isArray(y)?Object.entries(y).sort(([a],[b])=>a.localeCompare(b)):Array.isArray(y)?[...y].sort():y);
   const [day, setDay] = useState('');
   const [gpsStatus, setGpsStatus] = useState<'idle'|'loading'|'ok'|'error'>('idle');
@@ -1009,6 +1009,7 @@ function BaseSetupPanel() {
       </div>
       <div className="card">
         <b>Условия</b>
+        <span className="note">Отметьте только то, что есть на вашей СТО. Отметка о стоянке не подтверждает охрану или наличие свободного места.</span>
         <div className="row">{Object.entries(CONDITIONS).map(([k, n]) => <button key={k} type="button" className="chip" aria-pressed={f.conditions.includes(k)} onClick={() => set('conditions', toggle(f.conditions, k))}>{n}</button>)}</div>
         <details className="profile-accordion">
           <summary>Марки транспорта, которые принимаем · выбрано: {f.brands.length} <span aria-hidden="true">⌄</span></summary>
@@ -1314,7 +1315,8 @@ function ServicesListPanel() {
         <div className="stack" style={{ marginTop: 10 }}>
           <label className="row" style={{ gap: 8 }}><input type="checkbox" checked={s.open} onChange={(e) => setS({ open: e.target.checked })} /> Открыто сейчас</label>
           {brand && <label className="row" style={{ gap: 8 }}><input type="checkbox" checked={s.myBrand} onChange={(e) => setS({ myBrand: e.target.checked })} /> Знают {brand}</label>}
-          <span className="label">На месте</span>
+          <span className="label">Условия по анкете СТО</span>
+          <span className="note">Стоянка в анкете не гарантирует охрану или свободное место.</span>
           <div className="row" style={{ gap: 6 }}>{Object.entries(CONDITIONS).map(([k, n]) => <button key={k} type="button" className="chip" aria-pressed={s.cond.includes(k)} onClick={() => toggle('cond', k)}>{n}</button>)}</div>
           <span className="label">Как быстро</span>
           <div className="row" style={{ gap: 6 }}>{Object.entries(ACCEPTS).map(([k, [n]]) => <button key={k} type="button" className="chip" aria-pressed={s.accepts.includes(k)} onClick={() => toggle('accepts', k)}>{n}</button>)}</div>
@@ -1419,6 +1421,8 @@ function CenterPagePanel({ id }: { id: string }) {
   if (!d) return <main><Back to="services" label="Сервисы" /><StationLoading error={c.error} reload={c.reload} /></main>;
   const staffOwn = Object.entries(d.staff ?? {}).filter(([, v]) => v === 'own').map(([k]) => NEEDS[k]).filter(Boolean);
   const staffInv = Object.entries(d.staff ?? {}).filter(([, v]) => v === 'invite').map(([k]) => NEEDS[k]).filter(Boolean);
+  const conditions = Array.isArray(d.conditions) ? d.conditions.filter((x: string) => Object.hasOwn(CONDITIONS,x)).map((x: string) => CONDITIONS[x]) : [];
+  const reviews = Array.isArray(d.reviews) ? d.reviews : null;
   return (
     <main>
       <Back to="services" label="Сервисы" />
@@ -1428,14 +1432,16 @@ function CenterPagePanel({ id }: { id: string }) {
       </div>
       <div className="card">
         <dl className="kv">
-          <dt>Рейтинг</dt><dd>{d.rating ? `★ ${d.rating.toFixed(1)} · ${d.reviews} отзывов` : 'отзывов пока нет'}</dd>
+          <dt>Рейтинг</dt><dd>{typeof d.rating==='number' && Number.isFinite(d.rating) ? `★ ${d.rating.toFixed(1)}` : 'Рейтинг не указан'}</dd>
+          <dt>Отзывы</dt><dd>{reviews!==null ? `Показано отзывов: ${reviews.length}` : 'Отзывы не переданы'}</dd>
           {d.verification === 'approved' && <><dt>Проверка</dt><dd><VerifiedBadge verified kind="service" /></dd></>}
           <dt>Принимают</dt><dd>{d.accepts.map((a: string) => ACCEPTS[a]?.[0]).join(' · ') || '—'}</dd>
           {d.brands?.length > 0 && <><dt>Марки</dt><dd>{d.brands.join(', ')}</dd></>}
           {staffOwn.length > 0 && <><dt>Есть у них</dt><dd>{staffOwn.join(', ')}</dd></>}
           {staffInv.length > 0 && <><dt>Приглашают</dt><dd>{staffInv.join(', ')}</dd></>}
-          {d.conditions?.length > 0 && <><dt>Условия</dt><dd>{d.conditions.map((x: string) => CONDITIONS[x]).join(', ')}</dd></>}
+          <dt>Условия по анкете СТО</dt><dd>{conditions.join(', ') || 'Не указано'}</dd>
         </dl>
+        <span className="note">Сведения о стоянке не подтверждают её охрану или наличие свободного места.</span>
         <span className="note">Цену сервис скажет после осмотра. Смежные работы — закисшие болты, сварка, мелочи — нередко добавляют к счёту: сверьте перечень перед оплатой.</span>
       </div>
       {d.paused ? <div className="banner warn col"><b>Приём временно закрыт</b></div> : (
@@ -1448,13 +1454,13 @@ function CenterPagePanel({ id }: { id: string }) {
       <DestinationCard key={id} point={{ lat: d.lat, lng: d.lng, name: d.name, address: d.address }} title="Как добраться до СТО" />
       <div className="stack">
         <span className="label">Отзывы · сначала подробные</span>
-        {d.reviews.length ? d.reviews.map((r: any, i: number) => (
+        {reviews?.length ? reviews.map((r: any, i: number) => (
           <div key={i} className="card">
             <div className="between"><b>{'★'.repeat(r.stars)}</b><span className="note">{fmtTime(r.at)}</span></div>
             {r.text && <span>{r.text}</span>}
             <span className="note">{r.who ?? 'Клиент'} · ✓ подтверждённый заказ</span>
           </div>
-        )) : <div className="empty">Отзывов пока нет — их оставляют только после подтверждённого ремонта.</div>}
+        )) : <div className="empty">{reviews===null?'Отзывы не переданы.':'В карточке пока нет отзывов для показа.'}</div>}
       </div>
     </main>
   );
