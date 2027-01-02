@@ -30,7 +30,7 @@ try {
       ...(process.env.CHROMIUM_EXECUTABLE ? {executablePath:process.env.CHROMIUM_EXECUTABLE} : {}),
       ...(process.env.CHROMIUM_ARGS_JSON ? {args:JSON.parse(process.env.CHROMIUM_ARGS_JSON)} : {}),
     });
-    const context=await browser.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block'});
+    const context=await browser.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',geolocation:{latitude:59.9,longitude:30.3,accuracy:25},permissions:['geolocation']});
     try {
       await context.addInitScript(()=>{
         if(location.protocol!=='http:')return;
@@ -72,7 +72,8 @@ try {
             nearbyReads.push(url.search);
             if(nearbyReads.length===1){await firstNearby;return json({message:'Учебный сбой'},503);}
             if(nearbyReads.length===2){await retryNearby;return json({scope:'network',items:[{name:'Учебный мастер А',tier:'pro'},{name:'Учебный мастер Б',tier:'eco'}],online:6,free:4,match:2});}
-            if(url.searchParams.get('brand')==='Scania')return json({scope:'network',items:[{name:'Учебный мастер В',tier:'pro',brandStars:2,verification:'approved'},{name:'Учебный мастер Г',tier:'eco',brandStars:3},{name:'Учебный мастер Д',tier:'eco',brandStars:1}],online:6,free:4,match:3});
+            if(url.searchParams.has('lat')&&url.searchParams.has('lng'))return json({scope:'nearby',radiusKm:50,items:[{name:'Учебный мастер Е',tier:'pro',distanceKm:4.5,etaMin:17},{name:'Учебный мастер Ж',tier:'eco',distanceKm:0,etaMin:null},{name:'Учебный мастер З',tier:'eco',distanceKm:null,etaMin:22}],online:6,free:4,match:3});
+            if(url.searchParams.get('brand')==='Scania')return json({scope:'network',items:[{name:'Учебный мастер В',tier:'pro',brandStars:2,verification:'approved',distanceKm:99,etaMin:88},{name:'Учебный мастер Г',tier:'eco',brandStars:3},{name:'Учебный мастер Д',tier:'eco',brandStars:1}],online:6,free:4,match:3});
             return json({scope:'network',items:[],online:0,free:0,match:0});
           }
         }
@@ -112,6 +113,22 @@ try {
       await nearby.getByText('Scania · ★★ (анкета или значение по умолчанию)',{exact:false}).waitFor();
       assert.equal(new URLSearchParams(nearbyReads.at(-1)).get('sort'),'brand');
       console.log('PASS master brand score origin',width+'×'+height);
+      assert.equal(await nearby.getByText(/99 км|88 мин/).count(),0,'network does not claim geography');
+      await page.getByRole('button',{name:'Использовать мою GPS-точку',exact:true}).click();
+      await nearby.getByText('до 50 км по прямой от указанной точки',{exact:true}).waitFor();
+      const row=name=>nearby.locator('.between').filter({hasText:name});
+      await row('Учебный мастер Е').getByText('4,5 км по прямой · расчётно 17 мин',{exact:true}).waitFor();
+      await row('Учебный мастер Ж').getByText('0 км по прямой · время не рассчитано',{exact:true}).waitFor();
+      await row('Учебный мастер З').getByText('расстояние уточним',{exact:true}).waitFor();
+      await nearby.getByText('Время рассчитано приблизительно, без дорожного маршрута и пробок; прибытие не подтверждено.',{exact:true}).waitFor();
+      assert.equal(await nearby.getByText(/~null|22 мин/).count(),0);
+      assert.equal(new URLSearchParams(nearbyReads.at(-1)).get('lat'),'59.9');
+      await page.getByRole('button',{name:'Использовать только адрес',exact:true}).click();
+      await nearby.getByText('Исполнители в сети TrakSOS',{exact:true}).waitFor();
+      assert.equal(await nearby.getByText(/км по прямой|расчётно \d+ мин|прибытие не подтверждено|99 км|88 мин/).count(),0);
+      assert.equal(new URLSearchParams(nearbyReads.at(-1)).has('lat'),false);
+      assert.deepEqual(writes,[]);
+      console.log('PASS customer nearby straight-line and estimated time',width+'×'+height);
       await page.getByRole('combobox',{name:'Марка',exact:true}).selectOption('');
       assert.deepEqual(writes,[]);
       await task.fill('Прицеп не растормаживается, иногда гаснет панель');

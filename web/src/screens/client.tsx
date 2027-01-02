@@ -2691,6 +2691,7 @@ function MastersNearby({ service, geo, brand, verifiedOnly }: { service: string;
         <button type="button" className="btn ghost small" onClick={()=>void l.reload()}>Повторить поиск мастеров</button></>}
   </section>;
   const d = l.data;
+  const nearbyScope=hasGeo&&d.scope==='nearby';
   const choose = (k: string) => {
     if (!PRIO.some(([key]) => key === k) || (!hasGeo && (k === 'near' || k === 'fast'))) return;
     setPrio(k);
@@ -2701,11 +2702,11 @@ function MastersNearby({ service, geo, brand, verifiedOnly }: { service: string;
   return (
     <section className="card" aria-label="Подбор мастеров">
       <div className="between">
-        <b>{d.scope==='nearby'?'Поиск по указанной точке':'Исполнители в сети TrakSOS'}</b>
-        {d.scope==='nearby'?<span className="note">до {d.radiusKm} км от указанной точки</span>:
+        <b>{nearbyScope?'Поиск по указанной точке':'Исполнители в сети TrakSOS'}</b>
+        {nearbyScope?<span className="note">до {d.radiusKm} км по прямой от указанной точки</span>:
           <span className="note">География не определена</span>}
       </div>
-      {d.scope!=='nearby'&&<p className="note">
+      {!nearbyScope&&<p className="note">
         Координаты машины не указаны. Показатели ниже относятся ко всей сети TrakSOS, а не к ближайшему городу.
         Для поиска мастеров рядом укажите точку машины или воспользуйтесь добровольной геолокацией.
       </p>}
@@ -2727,22 +2728,26 @@ function MastersNearby({ service, geo, brand, verifiedOnly }: { service: string;
       {!hasGeo && <span className="note" id="masters-nearby-geo-help">
         Для сортировки по близости и времени укажите GPS-точку машины. «Рекомендуем» и «Дешевле» работают без неё.
       </span>}
-      {items.length ? items.slice(0, 3).map((m: any, i: number) => (
+      {items.length ? items.slice(0, 3).map((m: any, i: number) => {
+        const distanceKnown=nearbyScope&&Number.isFinite(m.distanceKm)&&m.distanceKm>=0;
+        const etaKnown=distanceKnown&&Number.isFinite(m.etaMin)&&m.etaMin>=0;
+        return (
         <div key={i} className="between">
           <span className="stack" style={{ gap: 0 }}>
             <b>{i + 1} · Мастер {m.name} · {TIERS[m.tier as keyof typeof TIERS]?.name ?? ''} {m.verification==='approved'&&<span aria-label="Проверен TrakSOS" title="Проверен TrakSOS" className="pill good">✓ Проверен</span>}</b>
-            <small className="note">{m.distanceKm != null ? `${String(m.distanceKm).replace('.', ',')} км · ~${m.etaMin} мин` : 'расстояние уточним'}{m.brandStars===1 || m.brandStars===3 ? ` · ${brand} · самооценка ${'★'.repeat(m.brandStars)}` : m.brandStars===2 ? ` · ${brand} · ★★ (анкета или значение по умолчанию)` : ''}{m.rating ? ` · ★ ${m.rating.toFixed(1)}` : ''}</small>
+            <small className="note">{distanceKnown ? `${String(m.distanceKm).replace('.', ',')} км по прямой · ${etaKnown ? `расчётно ${m.etaMin} мин` : 'время не рассчитано'}` : 'расстояние уточним'}{m.brandStars===1 || m.brandStars===3 ? ` · ${brand} · самооценка ${'★'.repeat(m.brandStars)}` : m.brandStars===2 ? ` · ${brand} · ★★ (анкета или значение по умолчанию)` : ''}{m.rating ? ` · ★ ${m.rating.toFixed(1)}` : ''}</small>
           </span>
           {m.callOut != null && <span className="pill">{rub(m.callOut)}</span>}
         </div>
-      )) : <span className="note">{d.scope==='nearby'
+      );}) : <span className="note">{nearbyScope
         ?verifiedOnly
           ?'В указанном радиусе сейчас нет свободных проверенных мастеров. Можно снять галочку «Только проверенные», чтобы расширить поиск, либо сохранить ограничение.'
           :'В указанном радиусе пока нет свободных подходящих мастеров. Новые кандидаты могут появиться позже.'
         :verifiedOnly
           ?'По всей сети сейчас нет свободных подходящих проверенных мастеров. Без координат нельзя определить местную доступность; укажите расположение автомобиля.'
           :'В общесетевой выдаче пока нет свободных подходящих мастеров. Это не подтверждает отсутствие исполнителей рядом с автомобилем — укажите его расположение.'}</span>}
-      <span className="note">{d.scope==='nearby'?'Счётчики и список относятся к подтверждённому радиусу поиска. ':'Без координат нельзя утверждать, что исполнитель находится рядом. '}
+      {nearbyScope&&<p className="note">Время рассчитано приблизительно, без дорожного маршрута и пробок; прибытие не подтверждено.</p>}
+      <span className="note">{nearbyScope?'Счётчики и список относятся к указанному радиусу по прямой. ':'Без координат нельзя утверждать, что исполнитель находится рядом. '}
         Значок «Проверен» — статус профиля. Звёзды по марке не подтверждают опыт. В режиме «Рекомендуем» проверенные исполнители получают преимущество; в выбранной сортировке по цене, расстоянию или времени главный критерий — именно выбранный. Непроверенные остаются доступными, если фильтр выключен.</span>
     </section>
   );
