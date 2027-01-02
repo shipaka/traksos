@@ -411,7 +411,7 @@ function OwnerApproval({ d, onDone }: { d: any; onDone: () => void }) {
   return (
     <div className="card hi">
       <b>Водитель просит подтвердить заказ</b>
-      <span className="note">{d.ownerNote} · выезд {rub(d.money?.callOut ?? d.estimate?.callOut)}</span>
+      <span className="note">{d.ownerNote} · {d.service==='consult'?'выезд':'Предварительная стоимость выезда'} {rub(d.money?.callOut ?? d.estimate?.callOut)}</span>
       <div className="grid2">
         <button className="btn" disabled={busy} onClick={async () => { if (await run(() => post(`/api/orders/${d.id}/owner-decision`, { approve: true }), 'Подтверждено — ищем исполнителя')) onDone(); }}>Подтвердить</button>
         <button className="btn ghost" disabled={busy} onClick={async () => { if (await run(() => post(`/api/orders/${d.id}/owner-decision`, { approve: false, reason: why || undefined }), 'Отклонено — водитель увидит в чате')) onDone(); }}>Отклонить</button>
@@ -648,14 +648,15 @@ function Money({ d }: { d: any }) {
   );
   return (
     <div className="card">
-      <b>{proposed ? (confirmed?'Согласованная сумма':resolved?'Сумма по решению площадки':'Предложенная сумма') : 'Цена'}</b>
-      <div className="sum"><span>Выезд{d.groupTrip ? ' (совместный)' : ''}{d.night ? ' · ночь' : ''}</span><span>{rub(m.callOut)}</span></div>
+      <b>{proposed ? (confirmed?'Согласованная сумма':resolved?'Сумма по решению площадки':'Предложенная сумма') : d.status==='awaiting_owner'?'Предварительный расчёт':'Цена'}</b>
+      <div className="sum"><span>{d.status==='awaiting_owner'?'Предварительная стоимость выезда':'Выезд'}{d.groupTrip ? ' (совместный)' : ''}{d.night ? ' · ночь' : ''}</span><span>{rub(m.callOut)}</span></div>
       {proposed ? (d.bill ? <BillRows b={d.bill} /> : <div className="sum"><span>Работа</span><span>{rub(m.work)}</span></div>)
         : d.estimate?.hour != null && <div className="sum"><span>Час работы</span><span>{rub(d.estimate.hour)}</span></div>}
       {proposed && m.clientFee > 0 && <div className="sum"><span>Сервисный сбор<small className="note" style={{ display: 'block' }}>{d.you === 'performer' ? '' : 'на рекламу, поддержку и развитие платформы'}</small></span><span>{rub(m.clientFee)}</span></div>}
       {m.discount > 0 && d.you !== 'performer' && <div className="sum" style={{ color: 'var(--good-fg)' }}><span>Скидка{d.discountReason ? ` · ${d.discountReason}` : ''}</span><span>−{rub(m.discount)}</span></div>}
       {proposed && <><div className="hr" /><div className="sum total"><span>{confirmed?'Итого согласовано':resolved?'Итого по решению площадки':'Итого предложено'}</span><span>{rub(m.total)}</span></div></>}
       {d.service !== 'tow' && d.estimate?.hour != null && !proposed && <span className="note">{billingRule(d.billingStep)}</span>}
+      {d.status==='awaiting_owner'&&<span className="note">Исполнитель ещё не выбран. Подтверждение заявки не означает оплату или согласование итоговой стоимости работ.</span>}
       <span className="note">
         {d.paymentMethod === 'cash' ? (d.service === 'tow' ? 'Оплата эвакуаторщику на месте. Сумму подтверждаете в приложении.' : 'Оплата мастеру на месте. Сумму подтверждаете в приложении.') : d.paymentMethod === 'online' ? (d.service === 'tow' ? 'Оплата через TrakSOS, исполнителю — после подтверждения.' : 'Оплата через TrakSOS, мастеру — после подтверждения.') : 'Оплата по счёту на компанию.'}
       </span>
