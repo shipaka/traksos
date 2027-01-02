@@ -29,7 +29,7 @@ internal data class MiniEngineDiagram private constructor(
                 for (model in models.split('|')) add(Rule(make,model,years,title,note,
                     if(ecb)MiniObdVehicle.DIAGRAM_250 else MiniObdVehicle.OTHER))
             }
-            for(fit in MiniDiagnosticPorts.engines)
+            for(fit in MiniDiagnosticPorts.engines + MiniChassisExpansion.engines)
                 add(Rule(fit.make,fit.model,fit.years,fit.title,fit.note,fit.profile))
             for(fit in MiniChassisApplications.engines)
                 add(Rule(fit.make,fit.model,fit.years,fit.version,fit.check,fit.profile))

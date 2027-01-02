@@ -429,7 +429,7 @@ internal object MiniDiagnosticSources {
         }
     } }
     private val byKey by lazy {
-        (refs + MiniEuropeanRoutes.sources + MiniSupplierRoutes.sources + MiniChassisApplications.sources + MiniDiagnosticPorts.sources + MiniFleetPorts.sources + addressed).flatMap { row -> row.models.map { model -> (row.make to model) to row } }
+        (refs + MiniEuropeanRoutes.sources + MiniSupplierRoutes.sources + MiniChassisApplications.sources + MiniDiagnosticPorts.sources + MiniFleetPorts.sources + MiniChassisExpansion.sources + addressed).flatMap { row -> row.models.map { model -> (row.make to model) to row } }
             .groupBy({it.first},{it.second})
     }
     val trailers by lazy {

@@ -99,7 +99,11 @@ class MiniFleetPortsTest {
             assertFalse(MiniAddressApplications.matches(profile,key,y-1))
             assertFalse(MiniAddressApplications.matches(profile,key,y+1))
         }
-        assertTrue(plans("Mercedes-Benz","1317",2023).isEmpty())
+        val accelo=plans("Mercedes-Benz","1317",2023)
+        assertEquals(2,accelo.size)
+        assertTrue(accelo.all{it.requiresMaster && it.diagram!=null && "Accelo" in it.requirement &&
+            "P8" in it.requirement && MiniAddressApplications.key(it)==null})
+        assertTrue(plans("Mercedes-Benz","1317",2022).isEmpty())
         assertTrue(plans("MAN","F2000",1999).isEmpty())
     }
 }

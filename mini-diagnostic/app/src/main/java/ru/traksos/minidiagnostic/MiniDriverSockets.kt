@@ -82,6 +82,7 @@ internal object MiniDriverSockets {
         if(p.socket!=null || p.extra.isNotEmpty() || !p.requiresMaster || p.truck?.system!=null)return@mapNotNull null
         val v=p.truck ?: return@mapNotNull null
         when {
+            p.engineDiagram!=null && MiniChassisExpansion.workshop(p.engineDiagram) -> null
             p.isVolvo -> p.copy(socket=Socket(Mode.LEGACY,"Кабель Volvo J1708"))
             p.engineDiagram!=null && ((v.make=="Ford" && v.model=="350") ||
                 (v.make=="Hyundai" && v.model=="H350") || (v.make=="Chevrolet" && v.model=="Chevy Van")) -> null

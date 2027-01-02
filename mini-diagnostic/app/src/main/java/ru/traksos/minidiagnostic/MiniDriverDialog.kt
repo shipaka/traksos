@@ -86,6 +86,7 @@ internal data class DriverFamily(val group:MiniVehicleSeries,val plans:Map<Int,L
 internal fun driverFamilies(make:TruckCandidate):List<DriverFamily> =
     MiniVehicleSeriesCatalog.groups(make.maker,make.families).mapNotNull{group->
         val candidates=group.exactModels.filter{model->
+            make.maker=="Scania" && model==MiniChassisExpansion.s620 ||
             MiniSupplierRoutes.hasModel(make.maker,model) ||
                 MiniCumminsApplications.hasModel(make.maker,model) ||
                 MiniChassisLinks.lookup(make.maker,model) != null ||

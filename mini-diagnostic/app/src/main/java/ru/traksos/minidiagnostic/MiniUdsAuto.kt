@@ -58,10 +58,17 @@ internal object MiniUdsAuto {
     }
     val plans by lazy {groups.associate{it.key to MiniDriverPlan.uds(it)}}
     fun forBrand(make:String,query:String=""):List<MiniDriverPlan> {
+        if(make.equals("SITRAK",true)){
+            val text=query.trim()
+            val plan=plans.getValue("SINOTRUK_TRAXON")
+            return if(text.isEmpty() || MiniChassisExpansion.traxon(text,null) ||
+                plan.title.contains(text,true)) listOf(plan) else emptyList()
+        }
         val manufacturer=if(make=="Renault")"Renault Trucks" else make
         val options=plans.values.filter{it.udsGroup?.make?.equals(manufacturer,true)==true}
         val text=query.trim()
         if(text.isEmpty())return options
+        if(manufacturer.equals("Sinotruk",true) && MiniChassisExpansion.traxon(text,null))return emptyList()
         val exact=options.filter{MiniAddressApplications.matches(requireNotNull(it.udsGroup).key,text,null)}
         if(exact.isNotEmpty())return exact
         return options.filter{it.title.contains(text,true)}

@@ -139,6 +139,9 @@ internal object MiniProtocolGuide {
     /** Explicit families only. A free-form suffix is never a diagnostic address. */
     fun matches(v:MiniGarageVehicle,p:MiniDriverPlan):Boolean{
         val key=MiniAddressApplications.key(p) ?: return false
+        if(key=="SINOTRUK_TRAXON" && miniMakeKey(v.brand)=="sitrak")
+            return MiniChassisExpansion.traxon(v.model,v.year)
+        if(key=="SINOTRUK_TRAXON" && MiniChassisExpansion.traxon(v.model,null))return false
         if(miniMakeKey(v.brand)!=miniMakeKey(p.udsGroup?.make ?: "MAN"))return false
         return MiniAddressApplications.matches(key,v.model,v.year)
     }
@@ -167,7 +170,7 @@ internal object MiniProtocolGuide {
             t is MiniDriverStep.Engine && v?.make=="Isuzu" && "Только индекс "+v.model+"34" in p.requirement && "FU23" in p.requirement ->
                 "Только "+v.model+"34 с двигателем 6HK1 Евро-4. Нужны обычная диагностика двигателя и прямой кабель к FU23 на 16 контактов (6 и 14). Вариант с индексом 90 и отдельная колодка двигателя не подходят."
             p.isManK3 -> "Только X200 на 16 контактов. Сверьте контакт 3, провод 16202 и распределитель X2544. Старый 12-контактный разъём не подходит."
-            t is MiniDriverStep.Uds && t.target.traxon -> "Только отдельный разъём коробки AMT с поддержкой 29-битной диагностики. На HTEA2 он у предохранителей, на HTEA1 у селектора или за решёткой. Нужен сервисный переходник с выводов 17 и 19 на 6 и 14. Штатная колодка автомобиля не подходит."
+            t is MiniDriverStep.Uds && t.target.traxon -> "Сверьте ZF TraXon и HTEA1 или HTEA2. Для C7H только MC13.48-50 с этой коробкой. Только отдельный разъём коробки AMT с поддержкой 29-битной диагностики. На HTEA2 он у предохранителей, на HTEA1 у селектора или за решёткой. Нужен сервисный переходник с выводов 17 и 19 на 6 и 14. Штатная колодка автомобиля не подходит."
             t is MiniDriverStep.Trailer -> "Нужен совместимый 7-контактный адаптер для переднего разъёма ISO 7638. Боковая розетка не подходит."
             p.isVolvo && v!=null -> plain(MiniVolvoRead.wiring(v))+" Нужен кабель Volvo для CDP+ 3200/3201."
             v!=null && MiniFh4Read.offered(v) -> "Только FH четвёртого поколения с D13K или D16K. Прямой кабель на X43, контакты 6/14 по схеме XA."

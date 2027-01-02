@@ -52,7 +52,7 @@ internal object MiniAddressApplications {
                 else -> false
             }
             "FAW_CA6SM4" -> n in setOf("J7","J6V","JH6","J7 LNG","J6V LNG","JH6 LNG")
-            "SINOTRUK_TRAXON" -> n=="HTEA1" || n=="HTEA2"
+            "SINOTRUK_TRAXON" -> n=="HTEA1" || n=="HTEA2" || MiniChassisExpansion.traxon(model,year)
             "YUEJIN_D1","YUEJIN_Y26B" -> n=="D20"
             else -> false
         }
@@ -62,6 +62,8 @@ internal object MiniAddressApplications {
     // Some special profiles are selected by physical connector or ECU alone.
     // Keep them out of generic model-year lists unless an interval is known.
     fun candidates(make:String,model:String):List<MiniDriverPlan>{
+        if(make=="SITRAK" && MiniChassisExpansion.traxon(model,null))
+            return listOf(MiniUdsAuto.plans.getValue("SINOTRUK_TRAXON"))
         if(make !in setOf("Mercedes-Benz","Renault Trucks","IVECO","FAW","MAN"))return emptyList()
         return MiniProtocolGuide.additional(make,"").filter { p->
             val k=key(p)
@@ -73,6 +75,8 @@ internal object MiniAddressApplications {
     fun choice(p:MiniDriverPlan,badge:String):String{
         val key=key(p) ?: return MiniProtocolGuide.title(p)
         val label=MiniProtocolGuide.title(p)
+        if(key=="SINOTRUK_TRAXON" && MiniChassisExpansion.traxon(badge,null))
+            return "C7H · MC13.48-50 · только ZF TraXon · разъём AMT · CAN2 · 2023–2025"
         val window=years[key] ?: return label
         if(!matches(key,badge,null))return label
         val valid=window.filter{matches(key,badge,it)}

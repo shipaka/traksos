@@ -10,11 +10,11 @@ class MiniEngineDiagramTest {
             ?.singleOrNull { it.group.title==model }?.plans?.get(year).orEmpty()
 
     @Test fun mergedMenuKeepsExactSingleStepsAndRechecksPermissions() {
-        assertEquals(48,index.size)
+        assertEquals(63,index.size)
         val all=index.values.flatten()
-        assertEquals(747,all.size)
-        assertEquals(3920,all.sumOf { it.plans.size })
-        assertEquals(7136,all.sumOf { it.plans.values.sumOf { list->list.size } })
+        assertEquals(933,all.size)
+        assertEquals(4227,all.sumOf { it.plans.size })
+        assertEquals(7606,all.sumOf { it.plans.values.sumOf { list->list.size } })
         for ((make,groups) in index) {
             assertEquals(groups.size,groups.distinctBy { it.group.id }.size)
             for (g in groups) for ((year,options) in g.plans) {
@@ -150,7 +150,7 @@ class MiniEngineDiagramTest {
         val selected=index.values.flatten().flatMap{it.plans.values.flatten()}
             .filter{it.engineDiagram?.profile==MiniObdVehicle.DIAGRAM_500}
         val (sprinter,other)=selected.partition{it.truck?.make=="Mercedes-Benz"}
-        assertEquals(mapOf(2007 to 3,2012 to 9),sprinter.groupingBy{it.truck!!.year}.eachCount())
+        assertEquals(mapOf(2007 to 3,2012 to 9,2017 to 1),sprinter.groupingBy{it.truck!!.year}.eachCount())
         assertTrue(sprinter.all{"W906" in it.requirement && "D-CAN" in it.requirement})
         val (toyota,rest)=other.partition{it.truck?.make=="Toyota" && it.truck?.model in setOf("Hilux","Hiace")}
         assertEquals(10,toyota.size)
