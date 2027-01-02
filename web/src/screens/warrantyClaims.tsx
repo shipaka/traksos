@@ -31,7 +31,8 @@ function WarrantyOrderSession({orderId,repair}:{orderId:string;repair:boolean}){
   const url='/api/orders/'+encodeURIComponent(orderId)+'/warranty-claims';
   const knownClaim=useRef<string|null>(null);
   const info=usePrivateRead<Summary>(()=>get(url),'warranty-order:'+me?.id+':'+orderId,
-    e=>warrantyEventFor(e,orderId,knownClaim.current));
+    e=>warrantyEventFor(e,orderId,knownClaim.current),false,
+    e=>e instanceof ApiError&&(e.status===0&&e.code==='network'||e.status===408||e.status===429||e.status>=500&&e.status<=599));
   useEffect(()=>{if(info.data)knownClaim.current=info.data.claim?.id??null;},[info.data]);
   const [open,setOpen]=useState(false),[defect,setDefect]=useState(''),[remedy,setRemedy]=useState('assessment'),[evidence,setEvidence]=useState('');
   const openButton=useRef<HTMLButtonElement>(null),description=useRef<HTMLTextAreaElement>(null),evidenceField=useRef<HTMLTextAreaElement>(null),remedyField=useRef<HTMLSelectElement>(null),focusIntent=useRef(false);
@@ -39,20 +40,26 @@ function WarrantyOrderSession({orderId,repair}:{orderId:string;repair:boolean}){
   const dirty=!!(defect.trim()||evidence.trim()||remedy!=='assessment');
   useDraftWarning(dirty);
   useLayoutEffect(()=>{
-    if(info.error){focused.current=null;setDefect('');setEvidence('');setRemedy('assessment');setOpen(false);return;}
+    if(info.error){
+      if(!info.retryableError){focused.current=null;setDefect('');setEvidence('');setRemedy('assessment');setOpen(false);}
+      return;
+    }
     if(!info.data)return;
     if(info.data.claim||!info.data.canFile){focused.current=null;setDefect('');setEvidence('');setRemedy('assessment');setOpen(false);return;}
     if(focusIntent.current){focusIntent.current=false;if(open)description.current?.focus();else openButton.current?.focus();return;}
     if(open&&document.activeElement===document.body){const target=focused.current==='description'?description.current:focused.current==='evidence'?evidenceField.current:focused.current==='remedy'?remedyField.current:null;target?.focus({preventScroll:true});}
-  },[open,info.data,info.error]);
+  },[open,info.data,info.error,info.retryableError]);
   const {busy,run}=useAction();
   const submit=async()=>{
+    if(info.loading||info.error||!info.data?.canFile||info.data.claim)return;
     const result=await run(()=>post<{id:string}>(url,{defect:defect.trim(),requestedRemedy:remedy,...(evidence.trim()?{evidence:evidence.trim()}: {})}),'Претензия зарегистрирована');
     if(result?.id){setDefect('');setEvidence('');setRemedy('assessment');go('warranty/'+encodeURIComponent(result.id));}
     else await info.reload();
   };
   if(!info.data)return <section className="card stack"><b>Качество выполненной услуги</b>
-    <Loading error={info.error}/>{info.error&&<button className="btn ghost small" onClick={()=>void info.reload()}>Повторить проверку претензии</button>}</section>;
+    <Loading error={info.error}/>
+    {info.error&&info.retryableError&&dirty&&<p role="status">Черновик не отправлен. Вернём текст после проверки права подать претензию; не закрывайте страницу.</p>}
+    {info.error&&<button className="btn ghost small" onClick={()=>void info.reload()}>Повторить проверку претензии</button>}</section>;
   if(info.data.claim)return <section className="card stack"><b>Претензия №{info.data.claim.number}</b>
     <span>{statusText[info.data.claim.status]??'Уточняется'}</span>
     <a className="btn ghost" href={'#/warranty/'+encodeURIComponent(info.data.claim.id)}>Открыть претензию</a></section>;
