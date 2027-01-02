@@ -54,6 +54,7 @@ async function open(width,height,role='owner',fault=null){
   if(a.startsWith('/api/orders/'))return ok(orders.find(o=>o.id===a.split('/').at(-1))??{});
   if(a==='/api/fleet'){
    fleetReads.push(a);
+   if(fault==='driver-month-amount')return ok({cars:[{...cars[0],driver:{id:id(2),name:'Учебный водитель',phone:null,since:null,monthSpent:1234500}},cars[1]],pending:[],settings:{mode:'approve',allow:{},perOrder:null,perMonth:5000000},company:{}});
    if(fault==='fleet-repeat'&&fleetReads.length===2)return r.fulfill({status:503,json:{error:'fixture_only',message:'Учебный сбой'}});
    if(fault==='fleet-repeat'&&fleetReads.length>=3)return ok({cars:cars.slice(0,2),pending:[],settings:{mode:'approve',allow:{},perOrder:null,perMonth:null},company:{}});
    return fault==='fleet-retry'&&fleetReads.length===1?r.fulfill({status:503,json:{error:'fixture_only',message:'Учебный сбой'}}):ok({cars,pending:[],settings:{mode:'approve',allow:{},perOrder:null,perMonth:null},company:{}});
@@ -172,6 +173,25 @@ try{for(const [w,h] of [[900,700],[1440,900],[1536,864]]){
    assert.deepEqual(fixture.writes,[]);assert.deepEqual(fixture.errors,[]);
    console.log('PASS moderator desktop queue failed read and retry',w,h);
   }finally{await fixture.ctx.close();}
+ }
+ // Month-spent belongs to the driver's limit, not paid sums of a vehicle.
+ for(const [w,h] of [[390,844],[1440,900]]){
+  const owner=await open(w,h,'owner','driver-month-amount');
+  try{
+   const p=owner.page;
+   await p.goto(base+'/#/fleet');
+   const row=car=>p.locator('article.fleet-mobile-car').filter({has:p.locator('a[href="#/garage/'+car.id+'"]')});
+   const assigned=row(cars[0]), unassigned=row(cars[1]);
+   await assigned.getByText(/По заявкам водителя за месяц: 12\s*345/).waitFor();
+   await assigned.getByText('Учитываются заявки в работе и предварительные суммы; это не сумма оплат машины.',{exact:true}).waitFor();
+   await unassigned.getByText('Водитель не назначен',{exact:true}).waitFor();
+   assert.equal(await unassigned.getByText(/По заявкам водителя/).count(),0);
+   assert.equal(await unassigned.getByText(/это не сумма оплат машины/).count(),0);
+   assert.equal(await assigned.getByText(/^За месяц /).count(),0);
+   assert.deepEqual(owner.writes,[]);assert.deepEqual(owner.errors,[]);
+   await owner.shot('fleet-driver-month-limit');
+   console.log('PASS fleet driver month limit is not vehicle payments',w,h);
+  }finally{await owner.ctx.close();}
  }
  // Real compiled account shell: fixed instant lies on the Moscow calendar date
  // 31 December regardless of the browser host timezone.

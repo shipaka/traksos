@@ -315,7 +315,8 @@ function ScopedFleet({scope}:{scope:string}) {
           href="/vehicle-photo-credits.html" target="_blank" rel="noopener noreferrer">Источник фото модели</a>}
         <div className="fleet-mobile-driver">
           <strong>{c.driver?'Водитель: '+fleetDriverLabel(c.driver):'Водитель не назначен'}</strong>
-          <small>{c.driver?'За месяц '+rub(c.driver.monthSpent):'Выдайте доступ по QR-наклейке'}</small>
+          <small>{c.driver?'По заявкам водителя за месяц: '+rub(c.driver.monthSpent):'Выдайте доступ по QR-наклейке'}</small>
+          {c.driver&&<small>Учитываются заявки в работе и предварительные суммы; это не сумма оплат машины.</small>}
         </div>
         <button className="fleet-mobile-expand" type="button" aria-expanded={expandedCar===c.id}
           onClick={()=>setExpandedCar(expandedCar===c.id?null:c.id)}>
