@@ -1,3 +1,4 @@
+import { consultationStage } from './consultationStage.ts';
 import {TrakBotGuideMascot} from '../trakbotGuideMascot.tsx';
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { ApiError, api, getToken, get, post, put, rub, onEvent } from '../api.ts';
@@ -15,7 +16,7 @@ import { VerifiedBadge } from '../verifiedBadge.tsx';
 import { EcuStationWorkspace } from './ecuHandoffs.tsx';
 import './performerMobileWork.css';
 import { VehiclePhotoLink } from '../vehicleVisual.tsx';
-import { AndroidPerformerWorkspace, consultationStage, useMobileWorkspace } from './androidWorkspaces.tsx';
+import { AndroidPerformerWorkspace, useMobileWorkspace } from './androidWorkspaces.tsx';
 import { PerformerHub } from './performerCabinet.tsx';
 import { PerformerQueueFilters } from './performerQueueFilters.tsx';
 import { PcPerformerAvailability } from './pcPerformerAvailability.tsx';
