@@ -43,6 +43,7 @@ public final class VolvoJ1708 {
     }
     private final String addr;
     public final int mid;
+    private final boolean standard;
     private Phase phase=Phase.OPEN;
     private String basic="NOT_READ", extended="NOT_READ", last="WAIT";
     private final List<Fault> codes=new ArrayList<>();
@@ -50,13 +51,19 @@ public final class VolvoJ1708 {
     /** A separate user-selected read of PID 194 without a positive identity.
      * The MID refers to the request only. No extended requests in this mode. */
     void basicWithoutIdentity() {
-        if(phase!=Phase.ID)throw new IllegalStateException("Unexpected phase");
+        if(standard||phase!=Phase.ID)throw new IllegalStateException("Unexpected phase");
         phase=Phase.BASIC;
     }
     private static String hex(int x) { return String.format(Locale.ROOT,"%02X",x); }
-    public VolvoJ1708(int target) {
+    public VolvoJ1708(int target) { this(target,false); }
+    VolvoJ1708(int target,boolean standard) {
+        this.standard=standard;
         boolean allowed=false;
-        for(int i:MIDS) if(target==i) allowed=true;
+        if(standard) {
+            for(Routes15.Path p:Routes15.SAE) if(target==p.mid) allowed=true;
+        } else {
+            for(int i:MIDS) if(target==i) allowed=true;
+        }
         if(!allowed)throw new IllegalArgumentException("Unknown MID");
         mid=target; addr=hex(target);
     }
@@ -163,6 +170,16 @@ public final class VolvoJ1708 {
                 if(rx.equals("255"))return stop("ID_TIMEOUT");
                 int[] id=values(rx);
                 need(id.length>=4&&id[0]==243&&id[1]==id.length-2&&id[2]==mid);
+                if(standard){
+                    // J1587 A.243: a matching MID and a non-blank component,
+                    // not just the requested address or an all-padding reply.
+                    boolean hasComponent=false;
+                    for(int i=3;i<id.length;i++) {
+                        need(id[i]>=32&&id[i]<127);
+                        if(id[i]!=32&&id[i]!=42)hasComponent=true;
+                    }
+                    need(hasComponent);
+                }
                 phase=Phase.STATUS;return "ID_MATCH";
             case STATUS:need(rx.matches("1([ \\t]+[0-9]{1,5})?"));phase=Phase.BASIC;return "READY";
             case BASIC:
@@ -170,6 +187,7 @@ public final class VolvoJ1708 {
                 basic=table(values(rx),false)==0?"EMPTY_194":"CODES";
                 phase=Phase.DETAILS;return basic;
             case DETAILS:
+                need(!standard);
                 if(tx.equals("*608C00_04_D4_80_C2_"+addr+"_$AC_04_C2")){
                     need(!triedD4);triedD4=true;
                     extended=rx.equals("255")?"TIMEOUT":(table(values(rx),true)==0?"EMPTY_D4":"CODES_D4");

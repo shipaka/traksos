@@ -5,10 +5,24 @@ package ru.traksos.minidiagnostic
 internal class MiniDriverProgress(plan:MiniDriverPlan, steps:List<MiniDriverStep>) {
     private val scania=MiniDriverStep.Scania in steps
     private val addresses=steps.filterIsInstance<MiniDriverStep.Address>()
+    // The same MID can be read under either a standard or a Volvo profile.
+    // Keep the result keys distinct even when their adapter openings coincide.
+    private fun listId(step:MiniDriverStep):String?=when(step){
+        is MiniDriverStep.Volvo -> (if(step.key.startsWith("S"))"SAE1587_" else "VOLVO_")+step.key.uppercase()
+        is MiniDriverStep.Catalog500 -> step.profile.id
+        is MiniDriverStep.Field -> when(step.profile){
+            CdpBtBenchProfile.SCANIA_S_ENGINE_18,CdpBtBenchProfile.SCANIA_S_COORDINATOR -> step.profile.name
+            else -> MiniFh4Read.key(step.profile)?.let{"VOLVO_"+it}
+        }
+        else -> null
+    }
     private val lists=when {
         scania -> ScaniaS6.targets(plan.block?.scaniaAddress,plan.scaniaPass)
             .map{"S6_"+it to ScaniaS6.candidateTitle(it)}
-        else -> addresses.filter{it.profile.canReadList}.map{it.profile.name to it.title}
+        else -> steps.mapNotNull{step->
+            if(step is MiniDriverStep.Address && step.profile.canReadList)step.profile.name to step.title
+            else listId(step)?.let{it to step.title}
+        }
     }
     private val links=addresses.filterNot{it.profile.canReadList}.map{it.profile.name to it.title}
     val linkIds=links.map{it.first}.toSet()
@@ -23,7 +37,7 @@ internal class MiniDriverProgress(plan:MiniDriverPlan, steps:List<MiniDriverStep
         MiniDriverStep.Scania -> lists.firstOrNull()?.first
         is MiniDriverStep.Address -> step.profile.name
         is MiniDriverStep.Engine -> if(obd)"OBD_ENGINE" else null
-        else -> null
+        else -> listId(step)
     }
 
     fun label(step:MiniDriverStep,index:Int,count:Int,title:String):String=when{
@@ -38,6 +52,10 @@ internal class MiniDriverProgress(plan:MiniDriverPlan, steps:List<MiniDriverStep
     fun missing(step:MiniDriverStep,reply:MiniBenchResult):Boolean {
         if(reply.outcome!=MiniBenchOutcome.SPP_CONNECTED || reply.transportIssue ||
             reply.journalIssue || reply.blocks.isEmpty())return true
+        listId(step)?.let{id->
+            val row=reply.blocks.singleOrNull() ?: return true
+            return row.id!=rowId(id,reply.blocks) || !row.listRead
+        }
         val rows=reply.blocks.associateBy{it.id}
         return when(step){
             MiniDriverStep.Scania -> lists.any{rows[it.first]?.listRead!=true}
@@ -53,10 +71,20 @@ internal class MiniDriverProgress(plan:MiniDriverPlan, steps:List<MiniDriverStep
         }
     }
 
+    // An engine answered on either 18DA or its fallback 1CDA. Keep actual
+    // result IDs intact, projecting the expected slot onto the replying route.
+    private fun rowId(id:String,blocks:List<MiniScanBlock>):String {
+        if(id==CdpBtBenchProfile.SCANIA_S_ENGINE_18.name &&
+            blocks.any{it.id==CdpBtBenchProfile.SCANIA_S_ENGINE_1C.name} &&
+            blocks.none{it.id==id})return CdpBtBenchProfile.SCANIA_S_ENGINE_1C.name
+        return id
+    }
+    fun visibleQueue(blocks:List<MiniScanBlock>)=queue.map{rowId(it.first,blocks) to it.second}
+
     fun summary(blocks:List<MiniScanBlock>,obdStarted:Boolean):String {
         if(lists.isEmpty())return ""
         val rows=blocks.associateBy{it.id}
-        val read=lists.count{rows[it.first]?.listRead==true}
+        val read=lists.count{rows[rowId(it.first,blocks)]?.listRead==true}
         return buildList {
             val heading=if(obd)"Фирменные списки ошибок" else "Списки ошибок получены"
             add(heading+" · "+read+" из "+lists.size)

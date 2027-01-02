@@ -4,7 +4,7 @@ import java.io.IOException
 import java.io.InputStream
 import java.util.Locale
 
-/** Manual candidates only. A model/year is a menu filter, never proof of a pinout. */
+/** A model/year is a menu filter, never proof of a pinout. Standard requests have no Volvo vehicle. */
 internal object MiniVolvoRead {
     // Never inherit a diagnostic route from a nearby catalogue year.
     private val early=mapOf("FM12" to setOf(1998,1999),"FH12" to setOf(2005),
@@ -40,19 +40,21 @@ internal object MiniVolvoRead {
         return Routes15.ALL.filter { it.legacy()==legacy }
     }
 
-    class Request(val truck:MiniSelectedRead,val key:String,val direct:Boolean=false,
+    class Request(val truck:MiniSelectedRead?,val key:String,val direct:Boolean=false,
                   val d4:Boolean=false,val detail:Boolean=false) {
         val route=Routes15.get(key)
         init {
-            require(route in routes(truck))
+            if(truck==null)require(route in Routes15.SAE && !direct && !d4 && !detail)
+            else require(route in routes(truck))
             require(!d4 || (key=="J88" && !direct && route.tableD4!=null))
             require(!detail || (route.legacy() && !direct))
         }
         val mode=if(direct)"Без идентификации" else "С идентификацией"
         val title=route.title()+" · "+route.channel().substringBefore(" · ")+
             (if(d4)" · D4" else "")+(if(detail)" · PID 195" else "")
-        val label=truck.label+" · "+title+" · "+mode
-        fun events()=buildList {
+        val standard get()=truck==null
+        val label=(truck?.label ?: "SAE J1587")+" · "+title+" · "+mode
+        fun events()=if(standard)listOf("SAE1587_CABLE_POWER_CONFIRMED","SAE1587_ROUTE_"+key,"SAE1587_WITH_ID") else buildList {
             add("VOLVO_CABLE_POWER_CONFIRMED")
             add("VOLVO_ROUTE_"+key.uppercase(Locale.ROOT))
             add(if(direct)"VOLVO_DIRECT" else "VOLVO_WITH_ID")
@@ -60,7 +62,8 @@ internal object MiniVolvoRead {
             if(detail)add("VOLVO_PID195")
         }
         fun matches(events:List<String>,selection:String)=
-            events==this.events() && selection==label && route in routes(truck)
+            events==this.events() && selection==label &&
+                (if(truck==null)route in Routes15.SAE else route in routes(truck))
     }
 
     fun labels(input:InputStream):Map<String,String> = input.bufferedReader(Charsets.UTF_8).useLines { rows ->
@@ -122,11 +125,12 @@ internal object MiniVolvoRead {
             addAll(r.faults)
         }.distinct().joinToString("\n")
         val codes=r.faults.map { it.lineSequence().take(2).joinToString(" · ") }
-        val block=MiniScanBlock("VOLVO_"+req.key.uppercase(Locale.ROOT),req.title+" · "+req.mode,codes,complete,
-            responded=responded,linkOnly=!r.table,readNote=if(complete)null else message.take(240))
-        event("VOLVO_"+r.state)
-        if(r.table)event(if(codes.isEmpty())"VOLVO_TABLE_EMPTY" else "VOLVO_TABLE_CODES")
-        if(r.closed)event("VOLVO_CLOSED")
+        val prefix=if(req.standard)"SAE1587_" else "VOLVO_"
+        val block=MiniScanBlock(prefix+req.key.uppercase(Locale.ROOT),req.title+" · "+req.mode,codes,complete,
+            responded=responded,linkOnly=false,readNote=if(complete)null else message.take(240))
+        event(prefix+r.state)
+        if(r.table)event(prefix+if(codes.isEmpty())"TABLE_EMPTY" else "TABLE_CODES")
+        if(r.closed)event(prefix+"CLOSED")
         return MiniBenchResult(outcome,message,transportIssue=r.fatal,blocks=listOf(block))
     }
 }

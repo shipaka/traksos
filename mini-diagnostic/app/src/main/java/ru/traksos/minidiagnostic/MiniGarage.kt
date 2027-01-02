@@ -38,6 +38,7 @@ private fun isuzuFamily(model:String):MiniFieldKind? = when(model.trim().lowerca
 }
 
 internal fun miniMatches(card:MiniGarageCard,plan:MiniDriverPlan):Boolean {
+    if(plan.standard!=null)return false
     val scope=MiniScope.from(plan)
     if(card.trailer||scope.trailer)return card.trailer==scope.trailer
     if(miniMakeKey(card.vehicle.brand)!=miniMakeKey(scope.make))return false
@@ -74,6 +75,8 @@ private fun marks(c:Context)=c.getSharedPreferences("mini_favorites_v1",Context.
 private fun slot(c:Context)="profiles-"+MiniPrivateHistory.account(c)
 private fun shortcuts(c:Context)=marks(c).getStringSet(slot(c),emptySet()).orEmpty().toSet()
 private fun allPlans():Sequence<MiniDriverPlan> = sequence {
+    yield(MiniJ1587Auto.full)
+    yieldAll(MiniJ1587Auto.plans)
     yield(MiniDriverPlan.trailer(false));yield(MiniDriverPlan.trailer(true))
     for(brand in MiniFieldKind.brands(miniDriverIndex.keys)){
         val groups=miniDriverIndex[brand].orEmpty()
@@ -116,6 +119,37 @@ internal fun MiniMark(plan:MiniDriverPlan,available:Boolean,search:MiniDriverSea
 @Composable
 internal fun MiniGaragePicker(search:MiniDriverSearch,available:Boolean,master:Boolean,
     openVolvo:(MiniSelectedRead)->Unit={}){
+    var byJ1587 by remember{mutableStateOf(false)}
+    if(byJ1587){
+        var query by remember{mutableStateOf("")}
+        val groups=MiniJ1587Auto.plans
+        val choices=remember(query){
+            val term=query.trim()
+            if(term.isBlank())listOf(MiniJ1587Auto.full)+groups else groups.flatMap{group->
+                group.blocks().filter{it.title.contains(term,true)}.mapNotNull{group.onlyBlock(it)}
+            }
+        }
+        MiniFullscreenDialog("Блоки по J1708 / J1587",{byJ1587=false},showConnection=false){
+            Column(Modifier.weight(1f).fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+                Text("Выберите группу для автоматического опроса или найдите один блок по названию или номеру MID.")
+                OutlinedTextField(query,{query=it.take(60)},singleLine=true,modifier=Modifier.fillMaxWidth(),
+                    label={Text("Например, 137 или тормоза")})
+                if(choices.isEmpty())Text("Совпадений нет. Попробуйте другой номер или часть названия.")
+                LazyColumn(Modifier.weight(1f).fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(6.dp)){
+                    items(choices){plan->
+                        val name=plan.block?.title ?: (requireNotNull(plan.standard).title+" · "+plan.primary.size)
+                        MiniGuidedChoiceRow(name,available){
+                            search.garage=null
+                            search.direct=true
+                            search.tap(if(plan.block==null)MiniTap.PROFILE else MiniTap.BLOCK)
+                            search.select(plan)
+                        }
+                    }
+                }
+            }
+        }
+        return
+    }
     val browser=search.browser
     if(browser!=null){
         MiniRoutePicker(search,browser,available,master,openVolvo)
@@ -210,6 +244,7 @@ internal fun MiniGaragePicker(search:MiniDriverSearch,available:Boolean,master:B
             item{MiniGuidedChoiceRow("Прицеп / полуприцеп",ready){
                 search.garage=null;search.direct=false;search.tap(MiniTap.TRAILER);search.page=MiniSearchPage.TRAILER
             }}
+            item{MiniGuidedChoiceRow("Блоки по J1708 / J1587",ready){byJ1587=true}}
             item{MiniGuidedChoiceRow(if(master)"Все модели и маршруты" else "Справка по другим моделям",ready){
                 search.garage=null
                 search.browser=MiniRouteBrowser()

@@ -97,4 +97,50 @@ class MiniDriverProgressTest {
         assertTrue(dynamic.missing(network.primary.single(),result(emptyList())))
         assertEquals("Частичное чтение",miniBlockBoard(good.blocks,emptyList(),null,false,false,incomplete=true).title)
     }
+
+    @Test fun fh4CountsTheSelectedUdsListsAndKeepsIncompleteCodesVisible(){
+        val plan=truck("Volvo","FH4",2019)
+        val progress=MiniDriverProgress(plan,plan.steps(false))
+        val ids=listOf("VOLVO_A10","VOLVO_A28")
+        assertEquals(ids,progress.queue.map{it.first})
+        assertTrue(progress.linkIds.isEmpty())
+        val partial=row(ids.first()).copy(complete=false,codes=listOf("DTC 112233"))
+        val rows=listOf(partial,row(ids.last()))
+        assertTrue(progress.summary(rows,false).contains("1 из 2"))
+        val board=miniBlockBoard(rows,progress.queue,null,false,false,incomplete=true)
+        assertEquals(1,board.read)
+        assertEquals(1,board.codes)
+        assertEquals(2,board.answered)
+        for((index,step) in plan.primary.withIndex()){
+            val id=ids[index]
+            assertEquals(id,progress.current(step))
+            val selected=requireNotNull(plan.onlyBlock(plan.blocks().single{it.step==step}))
+            val single=MiniDriverProgress(selected,selected.steps(false))
+            assertEquals(id,single.queue.single().first)
+            for(meter in listOf(progress,single)){
+                val success=row(id)
+                val other=row(ids[1-index])
+                assertFalse(meter.missing(step,result(listOf(success))))
+                for(bad in listOf(other,success.copy(linkOnly=true),success.copy(complete=false),
+                    success.copy(refused=true),success.copy(responded=false)))
+                    assertTrue(meter.missing(step,result(listOf(bad))))
+                assertTrue(meter.missing(step,result(listOf(success,other))))
+            }
+            val expected=if(id==partial.id)"0 из 1" else "1 из 1"
+            assertTrue(single.summary(rows,false).contains(expected))
+        }
+    }
+
+    @Test fun theSameMidInTheVolvoAndStandardReadersHasSeparateResults(){
+        val plan=MiniVolvoBatch.plans.first()
+        val progress=MiniDriverProgress(plan,plan.primary)
+        val step=MiniDriverStep.Volvo("J80")
+        assertTrue(step in plan.primary)
+        assertEquals("VOLVO_J80",progress.current(step))
+        assertEquals(plan.primary.map{"VOLVO_"+(it as MiniDriverStep.Volvo).key},progress.queue.map{it.first})
+        assertTrue(progress.missing(step,result(listOf(row("SAE1587_S80")))))
+        assertFalse(progress.missing(step,result(listOf(row("VOLVO_J80")))))
+        val other=MiniDriverStep.Field(CdpBtBenchProfile.ISUZU_F_ENGINE)
+        assertNull(progress.current(other))
+    }
 }

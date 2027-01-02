@@ -152,6 +152,25 @@ class MiniDriverSocketsTest {
         assertFalse(legacy.copy(primary=legacy.primary.drop(1)).permitted(true))
     }
 
+    @Test fun fm12DisplayDoesNotInheritThePreviousYearsEngineOrBrakes(){
+        val rows=MiniDriverRanges.visible(sockets("Volvo"),"FM12").filter{it.series.title=="FM12 · J1708"}
+        assertEquals(listOf(1999..1999,1998..1998),rows.map{it.years})
+        val display=rows.first().plans.single()
+        val earlier=rows.last().plans.single()
+        assertTrue(display.permitted(false) && earlier.permitted(false))
+        assertTrue("TSP135717" in display.requirement)
+        val step=MiniDriverStep.Volvo("JAB")
+        assertEquals(listOf(step),display.steps(true))
+        assertEquals("*66F_AB",MiniVolvoBatch.request(display,step).route.open)
+        assertTrue(step in earlier.primary && earlier.primary.size==9)
+        assertFalse(display.copy(primary=earlier.primary).current())
+        assertFalse(display.forSpan(1998..1999).current())
+        for(other in listOf("J80","J88","SAB"))
+            assertThrows(IllegalArgumentException::class.java){
+                MiniVolvoBatch.request(display,MiniDriverStep.Volvo(other))
+            }
+    }
+
     @Test fun everyPublishedSocketIsReachableAndEveryVisibleWindowIsUsableByADriver(){
         val expected=MiniRouteCatalog.models.flatMap{it.active}.flatMap{it.plans}.filter{it.socket!=null}.toSet()
         val indexed=mutableSetOf<MiniDriverPlan>()

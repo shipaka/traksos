@@ -4,6 +4,7 @@ package ru.traksos.minidiagnostic
 internal sealed class MiniDriverStep(val title:String){
     object IsuzuTk4:MiniDriverStep(MiniIsuzuTk4.title)
     data class Volvo(val key:String):MiniDriverStep(Routes15.get(key).title())
+    data class Catalog500(val profile:MiniScania500):MiniDriverStep(profile.title)
     object Scania:MiniDriverStep("Электронные блоки")
     data class Address(val profile:AddressedFaultProfile):MiniDriverStep(
         profile.screenName) {
@@ -19,7 +20,8 @@ internal sealed class MiniDriverStep(val title:String){
     data class Field(val profile:CdpBtBenchProfile):MiniDriverStep(
         if(profile==CdpBtBenchProfile.SCANIA_S_ENGINE_18)"Двигатель"
         else if(profile==CdpBtBenchProfile.SCANIA_S_COORDINATOR)"Координатор"
-        else if(profile==CdpBtBenchProfile.VOLVO_FH4_EBS)"Тормоза · проверка связи"
+        else if(profile==CdpBtBenchProfile.VOLVO_FH4_EBS)"Тормоза EBS · UDS"
+        else if(profile==CdpBtBenchProfile.VOLVO_FH4_ENGINE)"Двигатель EMS · UDS"
         else "Двигатель · проверка связи")
     data class Trailer(val wabco:Boolean):MiniDriverStep(if(wabco)"WABCO TEBS E · проверка связи" else "Knorr TEBS · чтение ошибок")
 }
@@ -29,7 +31,7 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
     val requirement:String,val additionalCheck:String,val fieldKind:MiniFieldKind?=null,val chassisOnly:Boolean=false,
     val block:Block?=null,val pgrSeven:Boolean=false,
     val diagram:MiniVerifiedNetworkChoice?=null,val engineDiagram:MiniEngineDiagram?=null,
-    val socket:MiniDriverSockets.Socket?=null){
+    val socket:MiniDriverSockets.Socket?=null,val standard:MiniJ1587Auto?=null){
     data class Block(val step:MiniDriverStep,val title:String,val scaniaAddress:String?=null,
         val pass:ScaniaS6.Pass=ScaniaS6.Pass.TRUCK)
     fun eight():Block?=if(scaniaSeven()!=null)
@@ -43,16 +45,18 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
     val scaniaPass get()=if(pgrSeven)ScaniaS6.Pass.SEVEN else block?.pass ?: ScaniaS6.Pass.TRUCK
     val manualScania get()=scaniaPass==ScaniaS6.Pass.DIRECT
     fun blocks():List<Block> {
+        if(standard!=null)return if(block==null)primary.map{Block(it,it.title)} else emptyList()
         if(requiresMaster || socket!=null || block!=null || truck==null || chassisOnly || pgrSeven)return emptyList()
-        return primary.flatMap { step ->
+        return (primary+extra.filterIsInstance<MiniDriverStep.Catalog500>()).flatMap { step ->
             when(step){
+                is MiniDriverStep.Catalog500 -> listOf(Block(step,step.title))
                 MiniDriverStep.Scania -> ScaniaS6.trucks().map { id ->
                     Block(step,ScaniaS6.candidateTitle(id),id)
                 }
                 is MiniDriverStep.Address -> if(step.profile.canReadList)
                     listOf(Block(step,step.title)) else emptyList()
                 is MiniDriverStep.Field -> if(step.profile==CdpBtBenchProfile.SCANIA_S_ENGINE_18 ||
-                    step.profile==CdpBtBenchProfile.SCANIA_S_COORDINATOR)
+                    step.profile==CdpBtBenchProfile.SCANIA_S_COORDINATOR || MiniFh4Read.key(step.profile)!=null)
                     listOf(Block(step,step.title)) else emptyList()
                 else -> emptyList()
             }
@@ -71,23 +75,28 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
     }
 
     fun onlyBlock(choice:Block):MiniDriverPlan? {
+        if(standard!=null){
+            if(this!=MiniDriverPlan.standard(standard) || choice !in blocks())return null
+            return copy(primary=listOf(choice.step),block=choice)
+        }
         val v=truck ?: return null
         if(choice !in blocks() && choice!=eight() && choice!=directChoice(choice.scaniaAddress))return null
         val check=when(choice.step){
+            is MiniDriverStep.Catalog500 -> MiniScania500Route.note
             MiniDriverStep.Scania -> when(choice.pass){
                 ScaniaS6.Pass.EIGHT -> "Подтвердите Scania P/G/R и сервисную сеть 250 кбит/с на 6/14. Только двигатель, тормоза, приборы, подвеска, воздух, свет, координатор и климат."
                 ScaniaS6.Pass.DIRECT -> "Отдельная проба только на подтверждённой сети Scania P/G/R 250 кбит/с, 6/14. Запросим список без проверки ID. Исполнение блока и расшифровка не подтверждены."
                 else -> "Scania P/G/R · проверьте штатный разъём и подходящий кабель. Название блока предварительное."
             }
             is MiniDriverStep.Address -> "Только Actros MP3 со штатным диагностическим разъёмом. После опознавания запросим список ошибок выбранного блока."
-            is MiniDriverStep.Field -> "Только Scania S 2018 с DC16. Пробное чтение."+
+            is MiniDriverStep.Field -> if(MiniFh4Read.key(choice.step.profile)!=null) MiniFh4Read.note else "Только Scania S 2018 с DC16. Пробное чтение."+
                 if(choice.step.profile==CdpBtBenchProfile.SCANIA_S_ENGINE_18)
                     " Если двигатель не ответит, возможна проверка его резервного адреса." else ""
             else -> return null
         }
         return MiniDriverPlan(v,listOf(choice.step),emptyList(),check,"",block=choice)
     }
-    val isVolvo get()=primary.firstOrNull() is MiniDriverStep.Volvo
+    val isVolvo get()=standard==null && primary.firstOrNull() is MiniDriverStep.Volvo
     val requiresMaster get()=(isVolvo && socket==null) || diagram!=null || engineDiagram!=null || manualScania
     val discoversNetwork get()=socket?.mode==MiniDriverSockets.Mode.DISCOVERY
     fun permitted(master:Boolean):Boolean = (!requiresMaster || master) && current()
@@ -107,14 +116,14 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
         .replace(" · штатный OBD J1939 напрямую"," · штатный разъём")
         .replace(" · OBD13 напрямую"," · штатный 16-контактный разъём")
     }
-    val title get()=truck?.let { it.make+" · "+modelLabel+" · "+it.yearLabel+(if(pgrSeven)" · 7 блоков" else if(chassisOnly)" · только сеть шасси" else block?.let{" · "+it.title}.orEmpty()) }
+    val title get()=standard?.let{"J1708 · "+(block?.title ?: it.title)} ?: truck?.let { it.make+" · "+modelLabel+" · "+it.yearLabel+(if(pgrSeven)" · 7 блоков" else if(chassisOnly)" · только сеть шасси" else block?.let{" · "+it.title}.orEmpty()) }
         ?: if(isFNetwork) MiniFieldKind.FORWARD.title+" · "+MiniFieldNetwork.ISUZU_F_B67.equipment
             else fieldKind?.title ?: primary.first().title
     val isFNetwork get()=truck==null && fieldKind==MiniFieldKind.FORWARD && primary.singleOrNull()==MiniFieldNetwork.fStep
     fun steps(confirmed:Boolean)=if(confirmed)primary+extra else primary
     fun acceptsHeld(extra:Boolean)=steps(extra).all{ step ->
         when(step){
-            is MiniDriverStep.Volvo, is MiniDriverStep.Network, is MiniDriverStep.Field,
+            is MiniDriverStep.Catalog500, is MiniDriverStep.Volvo, is MiniDriverStep.Network, is MiniDriverStep.Field,
             is MiniDriverStep.Engine, MiniDriverStep.IsuzuTk4 -> true
             is MiniDriverStep.Address -> step.operation().canReuseLink
             MiniDriverStep.Scania, is MiniDriverStep.Trailer -> false
@@ -135,6 +144,9 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
         return copy(truck=v.inSpan(years))
     }
     fun current():Boolean = when {
+        standard!=null -> MiniDriverPlan.standard(standard).let{full->
+            if(block==null)full==this else full.onlyBlock(block)==this
+        }
         socket!=null -> MiniDriverSockets.valid(this)
         isVolvo -> truck!=null && volvo(truck)==this
         pgrSeven -> truck!=null && forTruck(truck)?.scaniaSeven()==this
@@ -165,6 +177,9 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
         return MiniDriverPlan(v,listOf(step),emptyList(),note,"",chassisOnly=true)
     }
     companion object {
+        fun standard(group:MiniJ1587Auto)=MiniDriverPlan(null,group.steps,emptyList(),
+            group.note+if(group==MiniJ1587Auto.ALL)" Полный опрос может занять несколько минут. Его можно остановить." else "",
+            "",standard=group)
         fun byEngineDiagram(choice:MiniEngineDiagram) = MiniDriverPlan(choice.vehicle,
             listOf(choice.step),emptyList(),choice.requirement,"",engineDiagram=choice)
         fun byDiagram(choice:MiniVerifiedNetworkChoice) = MiniDriverPlan(choice.vehicle,
@@ -222,7 +237,7 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
                 if(fields.isNotEmpty()){
                     checks.add(when(v.make){
                         "Scania"->"Только S 2018 с двигателем DC16. Чтение пробное."
-                        "Volvo"->"Только FH4 2019 с D13K или D16K. Проверяем связь, список ошибок пока недоступен."
+                        "Volvo"->MiniFh4Read.note
                         "Isuzu"->"Проверьте двигатель "+(if(v.year==2016)"4HK1" else "4HK1TS")+". После чтения общих ошибок отдельно проверим фирменную связь с двигателем."
                         else->"Проверьте исполнение по заводской документации."
                     })
@@ -267,6 +282,12 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
                 }
             }
             if(primary.isEmpty())return null
+            if(MiniScania500Route.offered(v) && extra.isEmpty() && primary==listOf(
+                    MiniDriverStep.Field(CdpBtBenchProfile.SCANIA_S_ENGINE_18),
+                    MiniDriverStep.Field(CdpBtBenchProfile.SCANIA_S_COORDINATOR))){
+                extra.addAll(MiniScania500.entries.map{MiniDriverStep.Catalog500(it)})
+                additional=MiniScania500Route.note
+            }
             if(v.make=="Mercedes-Benz" && primary.any{it is MiniDriverStep.Address})
                 checks.add("Только Actros MP3 со штатным диагностическим разъёмом. После опознавания запросим ошибки на 14 адресах. Ещё два адреса проверим только на связь. Некоторые блоки могут отсутствовать.")
             if(scania)checks.add("Проверьте штатный диагностический разъём и подходящий кабель Scania.")
