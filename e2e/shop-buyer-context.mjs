@@ -515,7 +515,11 @@ try {
    total:product.price,delivery:'pickup',createdAt:'2026-12-20T09:00:00Z',orderId:'obsolete-repair-job',bookingId:'obsolete-booking'};
  const vehicleOrder={...orderBase,vehicleId:repeatVehicle,vehicle:{brand:'КамАЗ',model:'54901'},garageTrailerId:null,trailer:null};
  const trailerOrder={...orderBase,vehicleId:null,vehicle:null,garageTrailerId:repeatTrailer,trailer:{brand:'Тонар',model:'9746'}};
+ const cancelledOrder={...vehicleOrder,status:'cancelled',statusName:'Отменён',cancelReason:'Учебная причина отмены',
+   courierStatus:null,courierReceivedAt:null,canConfirmCourierReceipt:false};
  const cases=[
+  {name:'cancelled history refund truth 390',path:'',order:cancelledOrder,closedShop:true},
+  {name:'cancelled history refund truth 1440',path:'',order:cancelledOrder,closedShop:true,width:1440},
   {name:'history failed page returns to prior page 390',path:'',order:vehicleOrder,historyRecovery:true},
   {name:'history failed page returns to prior page 1440',path:'',order:vehicleOrder,historyRecovery:true,width:1440},
   {name:'vehicle history repeat',path:'/'+repeatVehicle,order:vehicleOrder,suffix:'?vehicleId='+repeatVehicle,confirmed:true},
@@ -547,7 +551,8 @@ try {
     if(path==='/api/health')return json({ok:true,sandbox:true});
     if(path==='/api/vehicles')return json([{id:repeatVehicle,brand:'КамАЗ',model:'54901',year:2022}]);
     if(path==='/api/me/mini-trailers')return json({items:[{id:repeatTrailer,brand:'Тонар',model:'9746'},{id:archivedTrailer,archived_at:'2026-12-20',brand:'Архивный'}]});
-    if(path==='/api/shop')return json({enabled:true,checkoutIdempotencyVersion:1,delivery:{pickup:true},categories:{light:'Свет'},products:[]});
+    if(path==='/api/shop')return json({enabled:!c.closedShop,checkoutIdempotencyVersion:1,delivery:{pickup:true},categories:{light:'Свет'},products:[]});
+    if(c.closedShop&&path==='/api/support/page')return json({status:'open',page:1,pageSize:30,total:0,serverNow:'2026-12-20T09:00:00Z',items:[]});
     if(path==='/api/shop/history'){
       const page=Number(url.searchParams.get('page'));historyReads.push(page);
       if(c.historyRecovery&&page===1)return r.fulfill({status:503,json:{error:'Учебный 503'}});
@@ -566,6 +571,21 @@ try {
    });
    await p.goto(origin+'/#/shop/history'+c.path);
    await p.getByText('Заказ №91', {exact:false}).waitFor();
+   if(c.closedShop){
+    const row=p.locator('.journey-order');
+    await row.getByText('Отменён',{exact:true}).waitFor();
+    await row.getByText('Отменён: Учебная причина отмены',{exact:true}).waitFor();
+    await row.getByText('Отмена заказа не подтверждает возврат денег. Если заказ был оплачен, уточните возврат в поддержке.',{exact:true}).waitFor();
+    assert.equal(await row.getByRole('button',{name:/Повторить|Найти аналоги|В корзину|Отменить заказ|Возврат|Вернуть|Оформить заказ|Оплатить/i}).count(),0);
+    const support=row.getByRole('link',{name:'Открыть поддержку',exact:true});
+    assert.equal(await support.getAttribute('href'),'#/support');
+    await support.click();await p.waitForURL(u=>u.hash==='#/support');
+    await p.getByRole('heading',{name:'Поддержка',exact:true}).waitFor();
+    await p.getByText('Обращений по выбранным условиям нет',{exact:true}).waitFor();
+    assert.deepEqual(historyReads,[0]);assert.deepEqual(reads,[]);assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
+    console.log('PASS cancelled history does not confirm refund and opens ordinary support',c.name);
+    continue;
+   }
    if(c.historyRecovery){
     await p.getByRole('button',{name:'Дальше',exact:true}).click();
     await p.getByRole('button',{name:'Повторить загрузку истории',exact:true}).waitFor();

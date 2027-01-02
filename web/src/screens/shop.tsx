@@ -1153,7 +1153,10 @@ function MyShopOrders({ orders, reload, canOrder, historyAsset }: { orders: any[
             <p className="note">Статус вручения не подтверждает оплату и не заменяет платёжный документ.</p>
           </details>}
           {o.cancelReason && <span className="note">Отменён: {o.cancelReason}</span>}
-          <ShopCancellationControl key={o.id} orderId={o.id} capability={o.cancelAction} reload={reload} />
+          {o.status==='cancelled'?<div className="stack">
+            <p className="note" role="status">Отмена заказа не подтверждает возврат денег. Если заказ был оплачен, уточните возврат в поддержке.</p>
+            <a className="btn ghost small" href="#/support">Открыть поддержку</a>
+          </div>:<ShopCancellationControl key={o.id} orderId={o.id} capability={o.cancelAction} reload={reload} />}
         </div>
       );})}
     </div>
