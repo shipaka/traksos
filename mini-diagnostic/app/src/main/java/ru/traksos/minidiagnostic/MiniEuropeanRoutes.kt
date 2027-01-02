@@ -15,16 +15,22 @@ internal object MiniEuropeanRoutes {
     private const val directive = "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32005L0078"
     private const val daf = "https://www.dafbbi.com/-/media/files/bbi/euro-3-5/bodybuilder-guidelines/en/bbg201222en.pdf?rev=348d30f2908749c09994bc95f8e00ff1"
     private const val mercedes = "https://www.scribd.com/document/591987902/1511-8410-02-01-F-102-TR"
+    private const val man = "https://www.man.eu/ntg_media/media/content_medien/doc/bw_france/pressemeldungen_2/CP_40_ans_de_MAN_TB_France_-_Longue_distance.pdf#page=5"
+
+    private data class ApplicationSource(val title:String,val detail:String,val url:String)
 
     private data class Edition(
         val make:String, val base:String, val years:IntRange, val connector:String,
         val check:String, val document:String, val circuit:String,
         val wiringUrl:String, val speedUrl:String = wiringUrl,
-        val profile:MiniObdVehicle=MiniObdVehicle.EU_HD_250
+        val profile:MiniObdVehicle=MiniObdVehicle.EU_HD_250,
+        val emission:String="Евро-4/5", val displayConnector:String=connector,
+        val applications:List<ApplicationSource> = emptyList()
     ) {
-        val label = "$base · Евро-4/5 · $connector"
+        val label = "$base · $emission · $connector"
+        val display = "$base · $emission · $displayConnector"
         val autoRate get() = profile==MiniObdVehicle.EU_HD_AUTO
-        val equipment = "Только дизель для ЕС, Евро-4/5. $check " +
+        val equipment = "Только дизель для ЕС, $emission. $check " +
             (if(autoRate)"Адаптер проверит ISO 15765-4 и определит скорость (250 или 500 кбит/с)."
              else "Проверим связь с двигателем по ISO 15765-4 на 250 кбит/с.") +
             " При другом протоколе опрос остановится."
@@ -43,6 +49,19 @@ internal object MiniEuropeanRoutes {
         }
         for(model in listOf("LF45","LF55","CF65"))a100(model,"D358L",403)
         for(model in listOf("CF75","CF85","XF105"))a100(model,"D358",404)
+
+        // Phoenix has its own A100 diagram. The shared name with DAF is not
+        // used for matching. Keep Euro VI PCI/EAS-3 and the FMS port separate.
+        add(Edition("Tatra","Phoenix",2012..2014,"PACCAR MX · A100",
+            "Только гражданский Phoenix с PACCAR MX 12,9 л, DMCI, VIC-3 и штатной колодкой HD-OBD A100 на 16 контактов. Исключить Евро-6 и разъём FMS.",
+            "Tatra Phoenix · руководство для кузовостроителей, §§11, 13.23",
+            "На A100 диагностическая D-CAN. Контакт 6 H, провод 3783 к D358 B12. Контакт 14 L, провод 3782 к D358 B06. " +
+                "Архитектура CAN 2.0B на 250 кбит/с. Контакт 3 относится к K-линии EBS и не используется.",
+            "https://manualzz.com/doc/4525107/tatra-phoenix-lkw-handbuch",
+            emission="Евро-5",applications=listOf(ApplicationSource(
+                "Tatra Phoenix · двигатели, март 2012, с. 4",
+                "PACCAR MX265, MX300, MX340 и MX375. Для этого опроса выбрано только исполнение Евро-5 с DMCI.",
+                "https://www.tatratrucks.com/underwood/download/files/tatra-phoenix-product-data_en.pdf#page=4"))))
 
         fun ecb(model:String,engine:String,document:String,detail:String,wiring:String,speed:String = wiring) {
             add(Edition("IVECO",model,2007..2013,"$engine · ECB",
@@ -75,22 +94,36 @@ internal object MiniEuropeanRoutes {
 
         // MAN used X200 for two incompatible connectors. Only the newer regulated
         // HD-OBD socket qualifies. Do not copy the M-CAN or T-CAN bitrate.
-        // Generation / engines, pp.4–6:
-        // https://www.man.eu/ntg_media/media/content_medien/doc/bw_france/pressemeldungen_2/CP_40_ans_de_MAN_TB_France_-_Longue_distance.pdf#page=5
-        fun x200(model:String,years:IntRange,engine:String) {
-            add(Edition("MAN",model,years,"$engine · HD-OBD X200",
-                "Нужен двигатель $engine и штатный HD-OBD X200 на 16 контактов. Старый X200 на 12 контактов не подходит.",
+        // Keep the original label as the storage key. New engine applications
+        // use the same physical connector, channel detection and OBD services.
+        fun x200(model:String,years:IntRange,key:String,engine:String=key,proof:ApplicationSource?=null) {
+            add(Edition("MAN",model,years,"$key · HD-OBD X200",
+                "Двигатель $engine. Нужен штатный HD-OBD X200 на 16 контактов. Старый X200 на 12 контактов не подходит.",
                 "MAN T62 · HD-OBD X200, с. 137–141",
                 "Только HD-OBD X200 на 16 контактов. Контакт 6 H, 14 L. " +
                     "Скорость этой пары заранее не задана. Контакт 3 с K-линией и внутренние шины не используются.",
                 "https://www.scribd.com/document/584059768/MAN-Instrumentation",
                 "https://cdn.standards.iteh.ai/samples/67245/caab5ce7ee9b41f8a2f59d60c812c0f7/ISO-15765-4-2016.pdf#page=11",
-                MiniObdVehicle.EU_HD_AUTO))
+                MiniObdVehicle.EU_HD_AUTO,displayConnector="$engine · HD-OBD X200",
+                applications=if(proof==null)emptyList() else listOf(
+                    ApplicationSource("MAN · тяжёлые грузовики, с. 5–6",
+                        "Исполнение $model с двигателем $engine. Поколение и экологический класс сверяют отдельно.",man),
+                    proof)))
         }
-        x200("TGA",2006..2007,"D20")
+        x200("TGA",2006..2007,"D20","D20 или D2676 (с мая 2006 г.)",
+            ApplicationSource("MANN-FILTER · TGA, с. 326",
+                "D2676 Евро-4/5, 353 кВт, 18.480, 18.483 и 18.484 с мая 2006 по декабрь 2007 г.",
+                "https://www.mann-filter.com/content/dam/website/mann-filter/mann-filter-com/de/dokumente/MANN-FILTER_LKW_Katalog_2020_21.pdf#page=326"))
         for(model in listOf("TGL","TGM"))x200(model,2007..2013,"D08")
-        for(model in listOf("TGS","TGX"))x200(model,2008..2013,"D20 или D26")
+        x200("TGS",2008..2013,"D20 или D26")
+        x200("TGX",2008..2013,"D20 или D26","D20, D26 или D2868 V8 Евро-5",
+            ApplicationSource("MANN-FILTER · TGX, D2868",
+                "V8 D2868, 500 кВт, Евро-5 с октября 2007 по июнь 2014 г. В Mini оставлено окно 2008–2013.",
+                "https://www.mann-filter.com/en/catalog/search-results/product.html/hu13125/3x_mann-filter.html"))
     }
+
+    fun displayLabel(v:MiniSelectedRead):String? = if(v.make!="MAN" || v.system!=null)null else
+        editions.singleOrNull { it.make==v.make && it.label==v.model && v.year in it.years }?.display
 
     val applications = editions.flatMap { e ->
         e.years.map { year -> MiniObdApplications.Application(
@@ -104,6 +137,8 @@ internal object MiniEuropeanRoutes {
                 e.make,listOf(e.label),e.years,MiniDiagnosticSources.Kind.WIRING,title,text,url)
             buildList {
                 add(ref(e.document,e.circuit,e.wiringUrl))
+                for(proof in e.applications) add(MiniDiagnosticSources.Ref(
+                    e.make,listOf(e.label),e.years,MiniDiagnosticSources.Kind.UNITS,proof.title,proof.detail,proof.url))
                 if(e.autoRate) add(ref("ISO 15765-4 · поиск скорости",
                     "Адаптер определяет 250 или 500 кбит/с на диагностической паре. " +
                         "Без подтверждённого канала и ответа на 01 00 списки не запрашиваются.",e.speedUrl))

@@ -17,7 +17,7 @@ internal object MiniDriverRanges {
     // Named and short keys share a single confirmed connection on these
     // installations. Keep the stricter wiring note and all underlying keys.
     fun options(plans:List<MiniDriverPlan>):List<MiniDriverPlan> {
-        if(plans.size<2)return plans
+        if(plans.size<2 || plans.any{it.socket!=null})return plans
         return plans.map{p->
             val v=requireNotNull(p.truck)
             val net=p.primary.singleOrNull() as? MiniDriverStep.Network
@@ -34,6 +34,7 @@ internal object MiniDriverRanges {
     }
 
     fun choiceLabel(p:MiniDriverPlan):String {
+        p.socket?.let{return it.title}
         val v=p.truck ?: return p.modelLabel
         if(v.make=="Mercedes-Benz" && v.model.startsWith("Actros"))
             return if(p.primary.first() is MiniDriverStep.Address)"Actros MP3 · все доступные блоки"
@@ -96,6 +97,19 @@ internal object MiniDriverRanges {
         if(text.isEmpty())return groups.flatMap{it.ranges}
         val tokens=text.split(Regex("\\s+"))
         return groups.flatMap{family->
+            // "R450" is a badge even when its only catalogue key includes
+            // emissions and production years. Never borrow a sibling's years.
+            val badge=if(family.group.id.startsWith("socket/SC"))
+                tokens.firstOrNull{it.matches(Regex("[GPRSLTgprslt][0-9]{3}"))} else null
+            if(badge!=null){
+                val matches=family.badges.filterKeys{it.substringBefore(" ").equals(badge,true)}
+                val rest=tokens.filterNot{it.equals(badge,true)}
+                val rows=matches.entries.sortedBy{it.key.length}.flatMap{(key,options)->
+                    options.filter{row->rest.all{part->key.contains(part,true) && part.toIntOrNull()==null ||
+                        part.toIntOrNull()?.let{it in row.years}==true || part.length<4 && key.contains(part,true)}}
+                }
+                return@flatMap rows.distinctBy{it.years to it.plans.map(::path)}
+            }
             val exact=family.badges.entries.singleOrNull{it.key.equals(text,true)}
             if(exact!=null && !family.group.title.startsWith(text,true))exact.value
             else family.ranges.filter{row->

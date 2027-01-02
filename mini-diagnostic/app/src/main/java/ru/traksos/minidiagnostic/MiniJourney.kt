@@ -71,7 +71,7 @@ internal class MiniTrace(private val clock:()->Long={SystemClock.elapsedRealtime
     }
     fun step(step:MiniDriverStep){
         when(step){
-            is MiniDriverStep.Network->add(MiniTap.J1939,route=step.route)
+            is MiniDriverStep.Network->add(MiniTap.J1939,route=step.route.takeUnless{step.scope.startsWith(MiniDriverSockets.SEARCH_SCOPE)})
             is MiniDriverStep.Engine->add(MiniTap.OBD)
             is MiniDriverStep.Volvo, is MiniDriverStep.Field->add(MiniTap.FIELD)
             is MiniDriverStep.Trailer->add(if(step.wabco)MiniTap.WABCO else MiniTap.KNORR)

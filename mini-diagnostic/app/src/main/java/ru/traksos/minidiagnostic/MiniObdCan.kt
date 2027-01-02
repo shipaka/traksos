@@ -31,6 +31,7 @@ internal enum class MiniObdVehicle(val title:String,val check:String,val expecte
     US_DIESEL("Пикап США · OBD II","Только американское грузовое исполнение с подтверждённым OBD II на 6/14.","11-500"),
     DIAGRAM_500("Двигатель · OBD II 500","Только подтверждённая схема OBD II, SAE J1979 при 500 кбит/с.",requiredKbps=500),
     DIAGRAM_250("Двигатель · OBD 250","Только подтверждённая схема EOBD 250 кбит/с.",requiredKbps=250),
+    YMZ_AUTO("МАЗ · ЯМЗ-530","ЯМЗ-53603/53623 или 53445 с прямой колодкой диагностики двигателя CAN 6/14."),
     FIELD_AUTO("Двигатель · автоматический поиск",MiniIsuzuField.check),
     ISUZU("Isuzu 4HK1 · B31","Мексика, 4HK1 Euro V по схеме 2020, B31. Схема подтверждает CAN. Отдельно сверьте поддержку OBD по ISO 15765-4."),
     OTHER("Другой грузовик с OBD CAN","Только при явном подтверждении OBD по ISO 15765-4 на этой колодке. Одной пары CAN недостаточно.");
@@ -157,6 +158,8 @@ internal object MiniObdCan {
         var stored:List<String>?=null
         var pending:List<String>?=null
         var standard:String?=null
+        var readingDm1=false
+        var active:CdpJ1939Reply?=null
         val identityNotes=mutableListOf<String>()
         fun remember(line:String){
             identityNotes.add(line)
@@ -176,10 +179,30 @@ internal object MiniObdCan {
             return reply
         }
         fun collect(){
-            progress("Проверяем OBD по CAN…")
+            val yamz=vehicle==MiniObdVehicle.YMZ_AUTO
+            progress(if(yamz)"Определяем протокол двигателя ЯМЗ…" else "Проверяем OBD по CAN…")
             if(query("*650")!="*1"){routeMismatch=true;lines.add("Адаптер не подтвердил запуск OBD.");return}
             stage="поиск протокола"
             val response=query("*652_9_8",20000L)
+            // Only the listed dual-protocol editions may use this result. A negative,
+            // partial or different protocol response cannot start either fault read.
+            if(yamz && response=="*SAE J1939-21"){
+                readingDm1=true
+                stage="активные ошибки J1939"
+                event("OBD614_YMZ_J1939")
+                progress("Найден J1939. Читаем активные ошибки…")
+                val cmd=CdpJ1939Envelope.request(CdpEmissionRead.DM1)
+                val raw=query(cmd,CdpJ1939Eobd.WAIT_MS)
+                active=if(raw.startsWith("*"))CdpJ1939Envelope.parseLogical(
+                    CdpJ1939WireNumbers.forCommand(cmd,raw.drop(1))) else CdpJ1939Reply.Invalid
+                return
+            }
+            if(yamz && protocol(response)==null){
+                routeMismatch=response!="*FF"
+                event("OBD614_YMZ_UNKNOWN")
+                lines.add("Autocom не определил J1939 или OBD двигателя. Запросы ошибок не отправлялись.")
+                return
+            }
             val channel=protocol(response)
             if(channel==null){
                 routeMismatch=response!="*FF"
@@ -280,6 +303,27 @@ internal object MiniObdCan {
             }catch(e:Exception){if(e is InterruptedException)Thread.currentThread().interrupt()}
         }
         if(!closed)lines.add("Завершение сеанса не подтверждено. Проверьте адаптер перед повтором.")
+        if(readingDm1){
+            val reply=active as? CdpJ1939Reply.Data
+            val issue=reply?.let(CdpFieldDiagnostic::dm1Issue)
+            val rows=CdpJ1939Eobd.observations(miniScanRows(CdpJ1939Route.CAN_6_14_250,
+                reply,null,false,closed && !lost && issue==null))
+            val outcome=when{
+                lost || !closed -> MiniBenchOutcome.FAILED
+                active==CdpJ1939Reply.NoData -> MiniBenchOutcome.SPP_NO_ECU_DATA
+                issue!=null || rows.isEmpty() -> MiniBenchOutcome.FAILED
+                else -> MiniBenchOutcome.SPP_CONNECTED
+            }
+            lines.add(when{
+                active==CdpJ1939Reply.AdapterError -> "Autocom отклонил запрос активных ошибок."
+                active==CdpJ1939Reply.Invalid -> "Ответ на запрос J1939 не распознан."
+                rows.isEmpty() -> "J1939 · список активных ошибок не получен."
+                issue!=null -> "J1939 · неполный ответ. "+issue
+                else -> "J1939 · ответили блоки — "+rows.size+". Запрошены только активные ошибки."
+            })
+            event("OBD614_YMZ_DM1_"+if(rows.isEmpty() || issue!=null || !closed)"INCOMPLETE" else "OK")
+            return MiniBenchResult(outcome,lines.joinToString("\n"),transportIssue=!closed,blocks=rows)
+        }
         if(stored==null)lines.add("Ошибки не прочитаны.")
         else if(pending==null || !closed)lines.add("Результат неполный.")
         val outcome=when{

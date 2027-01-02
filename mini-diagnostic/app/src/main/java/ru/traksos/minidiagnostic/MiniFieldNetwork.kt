@@ -63,6 +63,7 @@ internal enum class MiniFieldNetwork(val equipment:String,val note:String) {
         fun from(plan:MiniDriverPlan):MiniFieldNetwork? {
             val step=plan.primary.singleOrNull() as? MiniDriverStep.Network ?:return null
             if(step.route!=route || !plan.current())return null
+            if(plan.socket!=null)return null
             if(plan.truck==null && step==fStep)return ISUZU_F_B67
             if(plan.truck?.let{MiniAdditionalJ1939.isuzu(it)}==true)return ISUZU_PSI_2021
             return null
@@ -78,6 +79,7 @@ internal enum class MiniFieldNetwork(val equipment:String,val note:String) {
                 require(from(plan)==ISUZU_F_B67 && step==fStep)
                 return fOffer.events(routes,true,true)+listOf("ISUZU_B67_HDOBD_TYPE_II_CONFIRMED")
             }
+            if(plan.socket!=null)return MiniDriverSockets.events(plan,step)
             plan.diagram?.let { return it.events(step) }
             MiniChassisLinks.find(vehicle)?.let { profile ->
                 // Recheck the selected step on the original truck immediately before use.

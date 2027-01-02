@@ -46,7 +46,9 @@ internal class MiniDriverProgress(plan:MiniDriverPlan, steps:List<MiniDriverStep
                 if(step.profile.canReadList)!row.listRead
                 else !(row.linkOnly && row.responded && row.complete && !row.refused)
             }
-            is MiniDriverStep.Engine -> rows["OBD_ENGINE"]?.listRead!=true
+            is MiniDriverStep.Engine -> if(step.profile==MiniObdVehicle.YMZ_AUTO &&
+                rows.keys.all{it.startsWith(CdpJ1939Eobd.RESULT_KEY+"/")})rows.values.any{!it.listRead}
+                else rows["OBD_ENGINE"]?.listRead!=true
             else -> rows.values.any{!it.responded || it.refused || (!it.linkOnly && !it.complete)}
         }
     }

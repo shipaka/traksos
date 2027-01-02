@@ -76,7 +76,8 @@ internal object MiniRouteCatalog {
                     MiniVerifiedNetworkChoice.documented(v).map { MiniDriverPlan.byDiagram(it) } else emptyList()
                 val volvo=v?.takeIf{manual && MiniVolvoRead.routes(it).isNotEmpty()}
                 val sae=if(pgr && v!=null)MiniVerifiedNetworkChoice.separatePgr(v)?.let{MiniDriverPlan.byDiagram(it)} else null
-                Edition(year,old+docs+listOfNotNull(sae,volvo?.let{MiniDriverPlan.volvo(it)}),volvo)
+                val choices=old+docs+listOfNotNull(sae,volvo?.let{MiniDriverPlan.volvo(it)})
+                Edition(year,MiniDriverSockets.project(choices)+choices,volvo)
             }
             Model(pick,editions)
         }
@@ -88,11 +89,14 @@ internal object MiniRouteCatalog {
             .sortedBy{if(it.pick.exact(query))0 else if(it.automatic)1 else if(it.active.isNotEmpty())2 else 3}
     }
 
-    fun caption(plan:MiniDriverPlan):String = if(plan.isVolvo)"Volvo · опрос J1708 · блоков "+plan.primary.size else plan.diagram?.let{"J1939 · "+it.label}
+    fun caption(plan:MiniDriverPlan):String = if(plan.discoversNetwork)
+        "Поиск Autocom · активные ошибки · "+requireNotNull(plan.socket).title
+        else if(plan.isVolvo)"Volvo · опрос J1708 · блоков "+plan.primary.size else plan.diagram?.let{"J1939 · "+it.label}
         ?: plan.engineDiagram?.label ?: plan.primary.joinToString(" + "){step->when(step){
             MiniDriverStep.Scania -> "Scania · 26 адресов"
-            is MiniDriverStep.Network -> "J1939 · "+step.route.label
-            is MiniDriverStep.Engine -> "OBD · двигатель"
+            is MiniDriverStep.Network -> "J1939 · "+plan.socket?.let{it.title+" · "}.orEmpty()+step.route.label
+            is MiniDriverStep.Engine -> if(step.profile==MiniObdVehicle.YMZ_AUTO)"ЯМЗ · поиск OBD или J1939"
+                else plan.socket?.let{"OBD · "+it.title} ?: "OBD · двигатель"
             else -> step.title
         }}
 
@@ -101,7 +105,9 @@ internal object MiniRouteCatalog {
         for(step in plan.steps(true)) {
             if(step in plan.extra)add("Дополнительно по выбору · "+plan.additionalCheck)
             when(step){
-                is MiniDriverStep.Network -> {
+                is MiniDriverStep.Network -> if(plan.discoversNetwork){
+                    add("CDP+ · поиск на 6/14. Скорость не указана в ответе J1939. Запрашиваем только DM1.")
+                }else{
                     add("CDP+ · селектор "+step.route.routeCode+" · "+step.route.label+
                     ". Сетевой запрос. Источник определяется по ответу каждого ЭБУ.")
                     MiniRelayGuide.forPair(step.route.pins,true)?.let{add(it)}

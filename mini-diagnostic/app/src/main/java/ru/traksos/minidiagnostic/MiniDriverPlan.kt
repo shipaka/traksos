@@ -28,7 +28,8 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
     val primary:List<MiniDriverStep>,val extra:List<MiniDriverStep>,
     val requirement:String,val additionalCheck:String,val fieldKind:MiniFieldKind?=null,val chassisOnly:Boolean=false,
     val block:Block?=null,val pgrSeven:Boolean=false,
-    val diagram:MiniVerifiedNetworkChoice?=null,val engineDiagram:MiniEngineDiagram?=null){
+    val diagram:MiniVerifiedNetworkChoice?=null,val engineDiagram:MiniEngineDiagram?=null,
+    val socket:MiniDriverSockets.Socket?=null){
     data class Block(val step:MiniDriverStep,val title:String,val scaniaAddress:String?=null,
         val pass:ScaniaS6.Pass=ScaniaS6.Pass.TRUCK)
     fun eight():Block?=if(scaniaSeven()!=null)
@@ -42,7 +43,7 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
     val scaniaPass get()=if(pgrSeven)ScaniaS6.Pass.SEVEN else block?.pass ?: ScaniaS6.Pass.TRUCK
     val manualScania get()=scaniaPass==ScaniaS6.Pass.DIRECT
     fun blocks():List<Block> {
-        if(requiresMaster || block!=null || truck==null || chassisOnly || pgrSeven)return emptyList()
+        if(requiresMaster || socket!=null || block!=null || truck==null || chassisOnly || pgrSeven)return emptyList()
         return primary.flatMap { step ->
             when(step){
                 MiniDriverStep.Scania -> ScaniaS6.trucks().map { id ->
@@ -87,16 +88,22 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
         return MiniDriverPlan(v,listOf(choice.step),emptyList(),check,"",block=choice)
     }
     val isVolvo get()=primary.firstOrNull() is MiniDriverStep.Volvo
-    val requiresMaster get()=isVolvo || diagram!=null || engineDiagram!=null || manualScania
+    val requiresMaster get()=(isVolvo && socket==null) || diagram!=null || engineDiagram!=null || manualScania
+    val discoversNetwork get()=socket?.mode==MiniDriverSockets.Mode.DISCOVERY
     fun permitted(master:Boolean):Boolean = (!requiresMaster || master) && current()
     val isTk4 get()=primary.singleOrNull()==MiniDriverStep.IsuzuTk4
-    val modelLabel get()=if(engineDiagram!=null)engineDiagram.vehicle.model+" · "+engineDiagram.label else if(diagram!=null)diagram.vehicle.model+" · "+diagram.label else if(isTk4)"ELF · ABS TK4-24" else when(truck?.let{MiniIsuzuField.fieldProfile(it)}){
+    val modelLabel get()=if(socket!=null)requireNotNull(truck).model.let{model->
+        if(socket.title.startsWith(model+" · ") || socket.title==model)socket.title else model+" · "+socket.title
+    }
+        else if((primary.singleOrNull() as? MiniDriverStep.Network)?.scope=="RENAULT_PREMIUM_DXI_E4")
+            "Premium · Lander / Distribution DXi · Евро-4"
+        else if(engineDiagram!=null)engineDiagram.vehicle.model+" · "+engineDiagram.label else if(diagram!=null)diagram.vehicle.model+" · "+diagram.label else if(isTk4)"ELF · ABS TK4-24" else when(truck?.let{MiniIsuzuField.fieldProfile(it)}){
         CdpBtBenchProfile.ISUZU_F_ENGINE -> "Forward · 4HK1"
         CdpBtBenchProfile.ISUZU_N_ENGINE -> "ELF · 4HK1TS"
         else -> if(truck?.let{MiniIncompleteProfiles.exact(it)}?.let{!it.nine && it.make!="MAN"}==true)
             truck.model.substringBefore(" · ")
         else if(truck?.let{MiniAdditionalJ1939.isuzu(it)}==true && primary.singleOrNull() is MiniDriverStep.Network)
-            MiniFieldNetwork.ISUZU_PSI_2021.equipment else truck?.model.orEmpty().replace(" · J1939 CAN2","")
+            MiniFieldNetwork.ISUZU_PSI_2021.equipment else (truck?.let{MiniEuropeanRoutes.displayLabel(it) ?: it.model}).orEmpty().replace(" · J1939 CAN2","")
         .replace(" · штатный OBD J1939 напрямую"," · штатный разъём")
         .replace(" · OBD13 напрямую"," · штатный 16-контактный разъём")
     }
@@ -128,6 +135,7 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
         return copy(truck=v.inSpan(years))
     }
     fun current():Boolean = when {
+        socket!=null -> MiniDriverSockets.valid(this)
         isVolvo -> truck!=null && volvo(truck)==this
         pgrSeven -> truck!=null && forTruck(truck)?.scaniaSeven()==this
         block!=null -> truck!=null && forTruck(truck)?.onlyBlock(block)==this
@@ -143,7 +151,7 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
     // A separate operator choice. Never proceed to a second bus after an interrupted read.
     fun standaloneChassis():MiniDriverPlan? {
         val v=truck ?: return null
-        if(requiresMaster || chassisOnly || v.system!=null || v.make !in setOf("Volvo","Mack","Kenworth","Peterbilt"))return null
+        if(socket!=null || requiresMaster || chassisOnly || v.system!=null || v.make !in setOf("Volvo","Mack","Kenworth","Peterbilt"))return null
         val step=extra.singleOrNull() as? MiniDriverStep.Network ?: return null
         if(step.route!=CdpJ1939Route.CAN_3_11_250 || additionalCheck.isBlank())return null
         val profile=MiniChassisLinks.find(v)

@@ -8,6 +8,13 @@ package ru.traksos.minidiagnostic
 internal object MiniSupplierRoutes {
     private const val KAMAZ = "КамАЗ"
     private const val GAZ = "ГАЗ"
+    private const val RENAULT = "Renault Trucks"
+    private const val LANDER = "Premium · Lander DXi · Евро-4"
+    private const val DISTRIBUTION = "Premium · Distribution DXi · Евро-4"
+    private val premiumYears = 2007..2008
+    private const val PREMIUM_CHECK = "Только Premium Lander или Distribution DXi Евро-4. " +
+        "Сверьте штатную колодку EOBD по BB06021 и сеть J1939-ENG на проводах 0462/0463. " +
+        "Исключить Premium Route, Евро-3, Евро-5 и FMS."
     private const val K65111 = "65111 · 740.62-280 · Bosch MS6.1"
     private const val NEXT = "ГАЗон NEXT · ЯМЗ-53443 / 53445 · Bosch EDC17"
     private const val EDC17 = "Bosch EDC17CV44 (0 281 020 446)"
@@ -25,14 +32,21 @@ internal object MiniSupplierRoutes {
     // J1939 support comes separately from Автодизель §1.3 and АВТОАС fig. 4.
     private data class Direct(val make:String, val label:String, val years:IntRange,
         val scope:String, val check:String, val wiring:String)
-    private val direct = listOf(
+    private val vegaRoutes = listOf(
         Direct(KAMAZ,K65111,2008..2011,"KAMAZ_65111_MS61",
             "Только самосвал 65111 с 740.62-280 Евро-3 и $MS61 с J1939. Исключить KWP, Cummins, круглые разъёмы и CAN2.",
             VEGA+"KAMAZ/KAMAZ_6511_2007-/KAMAZ_6511_2007-_CAN-manual_v1.0.pdf"),
         Direct(GAZ,NEXT,2021..2022,"GAZ_NEXT_EDC17",
             "Только грузовой ГАЗон NEXT 4×2, 12 В, ЯМЗ-53443-20 или 53445-20 и $EDC17. Исключить М240, МД22, ГАЗель и Садко.",
             VEGA+"Газон/Газон_Next_2021-/ГАЗон_Next_2021-_CAN-manual_v1.0.pdf")
-    ).associateBy { it.label }
+    )
+    // Both badges share a single driver choice. Retain the two exact search
+    // keys. The service socket is J1939-ENG, not the cab or bodybuilder bus.
+    private val premiumRoutes = listOf(LANDER,DISTRIBUTION).map { label ->
+        Direct(RENAULT,label,premiumYears,"RENAULT_PREMIUM_DXI_E4",PREMIUM_CHECK,
+            "https://www.scribd.com/document/895880299/03-TEA-VECU")
+    }
+    private val direct = (vegaRoutes + premiumRoutes).associateBy { it.label }
 
     fun expand(original:TruckCandidate):TruckCandidate {
         val added = direct.values.filter {
@@ -43,13 +57,15 @@ internal object MiniSupplierRoutes {
     }
     fun hasModel(make:String,model:String) = direct[model]?.make==make
     fun reserved(model:String) = model in direct ||
+        model.startsWith("Premium · Lander DXi") || model.startsWith("Premium · Distribution DXi") ||
         (model.startsWith("65111 · 740.") || model.startsWith("ГАЗон NEXT · ЯМЗ-")) && " · Bosch" in model
 
     fun offer(v:MiniSelectedRead):MiniSelectedSae.Offer? {
         val row=direct[v.model] ?: return null
         if(v.system!=null || row.make!=v.make || v.year !in row.years)return null
+        val bus=if(row.make==RENAULT)"J1939-ENG" else "CAN1"
         return MiniSelectedSae.Offer(listOf(low),row.check + DIRECT +
-            " Только CAN1 250 кбит/с. Пробный опрос DM1 и DM2 общей сети. Ответ двигателя не гарантирован.",row.scope)
+            " Только $bus 250 кбит/с. Пробный опрос DM1 и DM2 общей сети. Ответ двигателя не гарантирован.",row.scope)
     }
 
     fun networkPlan(vehicle:MiniSelectedRead,confirmed:List<CdpJ1939Route>):MiniAutoRead =
@@ -129,7 +145,7 @@ internal object MiniSupplierRoutes {
     }
     private fun Maz.ecu() = if(engine=="53445") EDC17 else EDC7
 
-    // Manual index only. Windows limit the picker, not production dates.
+    // Socket evidence for driver discovery and manual rates. Windows limit the picker, not production dates.
     // Both speeds are choices, never an ordered list of probes.
     val entries:List<MiniChassisServiceLines.Entry> by lazy {
         val routes=listOf(low,CdpJ1939Route.CAN_6_14_500)
@@ -161,10 +177,24 @@ internal object MiniSupplierRoutes {
                        title:String,fact:String,url:String){
                 add(MiniDiagnosticSources.Ref(make,models.distinct(),years,kind,title,fact,url))
             }
-            for(row in direct.values) source(row.make,listOf(row.label,row.label.substringBefore(" · ")),
+            for(row in vegaRoutes) source(row.make,listOf(row.label,row.label.substringBefore(" · ")),
                 row.years,wiring,"Вега · CAN1",
                 "На OBD-16 указаны 6H/14L и 250 кбит/с. Карта телематики не проверяет ответы на диагностические запросы.",
                 row.wiring)
+            val premium=listOf("Premium")+premiumRoutes.map { it.label }
+            source(RENAULT,premium,premiumYears,wiring,"Renault Trucks · BB06021/745AN, с. 7, 10, 13–14",
+                "Евро-4, J1939-ENG 250 кбит/с. На EOBD 6H (0462), 14L (0463), масса 4/5, питание 16 (+APIG, 452). " +
+                "Ошибки дозирования AdBlue передаются из ADS в блок двигателя EMS. " +
+                "Линии J1587 на 12/13 и KWP на 7 не используются. Ответы DM1/DM2 требуют испытания.",
+                premiumRoutes.map { it.wiring }.distinct().single())
+            source(RENAULT,premium,premiumYears,units,"Renault Trucks · 70 627, 09.2008, B-3",
+                "Premium DXi 7 и DXi 11. MID 128 обозначает управление двигателем в справочнике. " +
+                "Для сетевого опроса J1939 этот номер адресом не служит.",
+                "https://www.scribd.com/document/614553001/70627-en-Fault-Code-Identification")
+            source(RENAULT,premium,premiumYears,units,"Volvo Group · поставки Renault Trucks, январь 2008",
+                "В сравнении с январём 2007 отдельно указаны Lander, Distribution и Route. " +
+                "Окно выбора ограничено 2007–2008 гг. Исполнение Евро-4 сверяется отдельно.",
+                "https://www.volvogroup.com/content/dam/volvo-group/markets/global/classic/news/2008/080304_VolvoGroup_Leveranser_Januari_2008_e.doc.pdf#page=2")
             val gaz=listOf(NEXT,"ГАЗон NEXT","ГАЗон NEXT 8.7","ГАЗон NEXT 10")
             source(GAZ,gaz,2021..2022,units,"Автодизель · табл. 1",
                 "ЯМЗ-53443-20 и 53445-20 применяются на ГАЗон NEXT 4×2, 12 В. На 53445-20 ЭБУ вынесен на шасси.",YAMZ_GAZ+"#page=3")
@@ -184,7 +214,7 @@ internal object MiniSupplierRoutes {
                 "https://sillan.kz/upload/iblock/27b/ay6cbfhcnwt0e4t12v906vazfzkg30h8.pdf#page=11")
             source(KAMAZ,motors,2007..2012,wiring,"Сканматик · §6.6.1",
                 "OBD-16 CAN1 6H/14L, двигатель K7, ABS K9. На круглой ISO-16 контакт 8 предназначен для K-линии ABS. Deutsch 9 Cummins исключён.",
-                SCANMATIK+"#page=75")
+                SCANMATIK+"#page=79")
             for(m in maz)source("МАЗ",listOf(m.index),2021..2026,units,"Каталог МАЗ · "+m.index,
                 "Для этого индекса указан ЯМЗ-${m.engine}. ЭБУ проверяется отдельно по табл. 13 Автодизеля.",m.url)
             val indexes=maz.map { it.index }
@@ -192,11 +222,11 @@ internal object MiniSupplierRoutes {
                 "ЯМЗ-53603 и 53623 с SCR — $EDC7. ЯМЗ-53445 — $EDC17. Применяется только при совпадении шильдика.",
                 YAMZ+"#page=56")
             source("МАЗ",indexes,2021..2026,wiring,"Автодизель · §1.3, рис. 3",
-                "Диагностика J1939 на CAN двигателя. Сверить H6/L14, массу 4/5 и питание 16. Скорость по схеме шасси.",
+                "CAN двигателя · J1939 и ISO 15765-4. Сверить H6/L14, массу 4/5 и питание 16. Протокол определяет CDP+.",
                 YAMZ+"#page=10")
             source("МАЗ",indexes,2021..2026,wiring,"Сканматик · §6.7.1",
                 "На 16-контактной колодке МАЗ K-линия WABCO ABS на 3 отделена от двигателя на 7 и от CAN1 на 6/14.",
-                SCANMATIK+"#page=79")
+                SCANMATIK+"#page=83")
             source("МАЗ",indexes,2021..2026,units,"WABCO · 815 080 037 3, §4.2.4",
                 "Для ABS/ASR D/E описано отдельное подключение ISO 9141. Опрос J1939 двигателя не подтверждает чтение ABS.",
                 "https://www.wabco-customercentre.com/catalog/docs/8150800373.pdf#page=38")
