@@ -24,6 +24,60 @@ const prices={nightNow:false,zones:[{id:'spb',name:'СПб · учебная з�
   tiers:{eco:{callOut:750000},comfort:{callOut:850000},pro:{callOut:950000}},consult:{price:150000}};
 const user={id:'synthetic-customer',roles:['client'],name:'Учебный клиент',owner_id:null,phoneVerified:true};
 
+async function verifyDriverOrderLimits(browser,width,height){
+  const context=await browser.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block'});
+  const writes=[],errors=[],reads=[];
+  const driver={...user,id:'synthetic-driver',name:'Учебный водитель',roles:['driver'],owner_id:'synthetic-owner'};
+  let rules={owner:'Учебный парк',mode:'limit',perOrder:1000000,perMonth:5000000,monthSpent:1800000,
+    allow:{repair:true,tow:true,consult:true,service:true,shop:true}};
+  try{
+    await context.addInitScript(()=>{localStorage.setItem('traksos.token','synthetic-driver-limits');localStorage.setItem('traksos.cookie','1');localStorage.setItem('traksos.mode','client');});
+    const p=await context.newPage();p.on('pageerror',e=>errors.push(String(e)));
+    await p.route('**/*',async r=>{
+      const req=r.request(),url=new URL(req.url());
+      if(url.origin!==base)return r.abort();
+      if(!url.pathname.startsWith('/api/'))return r.continue();
+      const json=(data,status=200)=>r.fulfill({status,json:data});
+      if(url.pathname==='/api/auth/realtime-ticket')return json({},503);
+      if(url.pathname==='/api/pricing/estimate'&&req.method()==='POST')return json({callOut:750000,hour:200000,zoneName:'Учебная зона'});
+      if(req.method()!=='GET'){writes.push(req.method()+' '+url.pathname);return r.abort();}
+      if(url.pathname==='/api/me')return json(driver);
+      if(url.pathname==='/api/fleet/rules'){reads.push({...rules});return json(rules);}
+      if(url.pathname==='/api/pricing')return json(prices);
+      if(url.pathname==='/api/me/mini-trailers')return json({items:[]});
+      if(url.pathname==='/api/masters-nearby')return json({scope:'network',items:[],online:0,free:0,match:0});
+      return json([]);
+    });
+    const check=async route=>{
+      const n=reads.length;
+      await Promise.all([p.waitForResponse(r=>new URL(r.url()).pathname==='/api/fleet/rules'&&r.request().method()==='GET'),p.goto(base+'/#/'+route)]);
+      const card=p.locator('.banner.col').filter({hasText:'Вы водитель парка «Учебный парк»'});
+      await card.waitFor();assert.ok(reads.length>n);
+      await card.getByText('При оформлении выезда учитывается предварительная стоимость выезда, при консультации — её фиксированная стоимость. Лимит не гарантирует итоговую стоимость выезда: расчёт работ подтверждается отдельно.',{exact:true}).waitFor();
+      await card.getByText('При SOS предварительное подтверждение по правилам парка не требуется.',{exact:true}).waitFor();
+      assert.equal(await card.getByText(/потрачено|Без лимита — заказы идут сразу/).count(),0);
+      return card;
+    };
+    let card=await check('new/electric');
+    await card.getByText(/Лимит самостоятельного оформления: 10\s*000 ₽ за заказ и 50\s*000 ₽ в месяц/).waitFor();
+    await card.getByText(/В месячном лимите учтено 18\s*000 ₽.*Это не сумма оплат/).waitFor();
+    card=await check('new/consult');
+    await p.getByRole('heading',{name:'Консультация по телефону',exact:true}).waitFor();
+    await p.getByText('Стоимость консультации',{exact:true}).waitFor();
+    await card.getByText(/Лимит самостоятельного оформления/).waitFor();
+    rules={...rules,mode:'approve'};
+    card=await check('new/electric?sos=light');
+    await card.getByText('Обычные заявки оформляются после подтверждения владельцем.',{exact:true}).waitFor();
+    assert.equal(await card.getByText(/В месячном лимите/).count(),0);
+    rules={...rules,mode:'limit',perOrder:null,perMonth:null};
+    card=await check('new/electric');
+    await card.getByText('Для разрешённых услуг лимит суммы при оформлении не задан.',{exact:true}).waitFor();
+    assert.equal(await card.getByText(/В месячном лимите/).count(),0);
+    assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
+    console.log('PASS driver order limits are not final price or payments',width+'×'+height);
+  }finally{await context.close();}
+}
+
 let browser;
 try {
   for (const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]) {
@@ -196,7 +250,10 @@ try {
       assert.ok(estimates.some(e=>e.service==='hydraulics'&&e.regionId==='spb'&&e.zoneId==='spb'),'fresh hydraulics estimate');
       assert.deepEqual(writes,[],'repeat selection and retry never create an order or payment');
       console.log('PASS known hydraulics repeat',width+'×'+height);
-      if([320,390,1440].includes(width))await consultFollowupReadback({browser,base,user,prices,width,height});
+      if([320,390,1440].includes(width)){
+        await consultFollowupReadback({browser,base,user,prices,width,height});
+        await verifyDriverOrderLimits(browser,width,height);
+      }
       console.log('PASS',width+'×'+height);
     } finally { await context.close(); await browser.close(); browser=undefined; }
   }

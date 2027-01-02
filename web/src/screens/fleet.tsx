@@ -603,9 +603,12 @@ export function DriverRules() {
   return (
     <div className="banner col">
       <b>Вы водитель парка «{d.owner}»</b>
-      <span className="note">{d.mode === 'approve' ? 'Каждый заказ подтверждает владелец — ему придёт уведомление.'
-        : d.perOrder != null || d.perMonth != null ? `Сами — до ${d.perOrder != null ? rub(d.perOrder) + ' за заказ' : ''}${d.perOrder != null && d.perMonth != null ? ' и ' : ''}${d.perMonth != null ? rub(d.perMonth) + ` в месяц (потрачено ${rub(d.monthSpent)})` : ''}. Дороже — подтвердит владелец.`
-        : 'Без лимита — заказы идут сразу.'} SOS — всегда.</span>
+      <span className="note">{d.mode === 'approve' ? 'Обычные заявки оформляются после подтверждения владельцем.'
+        : d.perOrder != null || d.perMonth != null ? `Лимит самостоятельного оформления: ${d.perOrder != null ? rub(d.perOrder) + ' за заказ' : ''}${d.perOrder != null && d.perMonth != null ? ' и ' : ''}${d.perMonth != null ? rub(d.perMonth) + ' в месяц' : ''}. При превышении требуется подтверждение владельца.`
+        : 'Для разрешённых услуг лимит суммы при оформлении не задан.'}</span>
+      {d.mode!=='approve'&&d.perMonth!=null&&<span className="note">В месячном лимите учтено {rub(d.monthSpent)} по вашим заявкам в этом парке, включая заявки в работе и предварительные суммы. Это не сумма оплат.</span>}
+      <span className="note">При оформлении выезда учитывается предварительная стоимость выезда, при консультации — её фиксированная стоимость. Лимит не гарантирует итоговую стоимость выезда: расчёт работ подтверждается отдельно.</span>
+      <span className="note">При SOS предварительное подтверждение по правилам парка не требуется.</span>
     </div>
   );
 }
