@@ -4,17 +4,32 @@ import java.io.IOException
 import java.util.Collections
 import java.util.Locale
 
-/** TGX K3 catalogue openings only. F0 requests are inferred from the
- * MiniFamilyRoutes importer. No complete exchange with these ECUs is recorded. */
+/** The eight TGX-labelled K3 entries and six individually matched equipment
+ * variants in MiniProfileData. F0 requests follow the MiniFamilyRoutes importer.
+ * The wiring manuals establish equipment and lines, not a recorded CDP+ session. */
 internal enum class MiniManKwp(val address:String,label:String,explicitLength:Boolean=false){
     EDC7("10","Двигатель EDC7, 6 цилиндров"),
     FFR("20","FFR Step 11",true),
     ZBR2("21","ZBR2"),
-    ECAS2("38","Пневмоподвеска ECAS2 WABCO"),
+    ECAS2("38","Пневмоподвеска ECAS2 WABCO через шлюз KWP-on-CAN"),
     BHTC("98","Климат BHTC",true),
     D5W("9A","Отопитель D5W SC"),
     AIRTRONIC("9C","Отопитель Airtronic D2/D4"),
-    TRW("A8","Дверь TRW");
+    TRW("A8","Дверь TRW"),
+    // MAN T58, 1st ed., pp. 47–49, TGS/TGX system structure of K-lines.
+    // X200 pin 3, 16202 via X2544. A144, A312, A626 and A384 respectively.
+    // https://www.scribd.com/document/930443308/MAN-Electrical-System-Electronically-Controlled-Rear-Axle-Steering-RAS-EC1
+    INTARDER("2D","Intarder"),
+    KSM("D0","Модуль надстройки KSM"),
+    HYDRODRIVE("1B","Гидропривод передней оси HydroDrive",true),
+    RAS("31","Подруливание задней оси RASEC (RAS-EC1)",true),
+    // MAN TI 251200bpl, pp. 1, 10–12. TGX D20/D26 with PriTarder A144 and X2544.
+    // https://www.scribd.com/document/932952165/251200pl-Pri-Tarder
+    PRITARDER("2C","Pritarder · D20/D26",true),
+    // MAN T18 6th ed., pp. 31–35. D2868 Euro 5 has ISO K-line on both C32
+    // connectors B. The catalogue address alone does not establish master/slave.
+    // https://pdfcoffee.com/man-t18-edc7-comon-rail-81992986842-eng-pdf-pdf-free.html
+    EDC7_V8("14","Двигатель EDC7 C32 V35 V8 · D2868 Евро-5");
 
     val title=label+" · "+address
     val id get()="MAN_K3_"+address

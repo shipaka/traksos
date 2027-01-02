@@ -153,6 +153,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         require((mbCan!=null)==(MercedesCanOem.confirmed in selectionEvents))
         require(mbCan==null || (!wabco && mbCan.matches(selectionEvents,vehicleSelection)))
         require((catalogSession is MiniScania500Route)==(MiniScania500Route.CONFIRMED in selectionEvents))
+        require((catalogSession is MiniUdsSession)==(MiniUdsSession.CONFIRMED in selectionEvents))
         require((catalogSession is MiniManSelection)==(MiniManSelection.CONFIRMED in selectionEvents))
         require(catalogSession==null || !wabco && catalogSession.matches(selectionEvents,vehicleSelection))
         require((volvo!=null && !volvo.standard)==("VOLVO_CABLE_POWER_CONFIRMED" in selectionEvents))
@@ -475,6 +476,11 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             override fun connected() = socket.isConnected
             override fun available() = input.available()
             override fun send(bytes: ByteArray) {
+                if(extra==ExtraSnapshot.IDENTITY && bytes.contentEquals((CdpJ1939Identity.NAME_COMMAND+"\r").toByteArray(Charsets.US_ASCII))){
+                    // NAME carries a unique number. Keep the final close private as well in case of a late reply.
+                    omitVehicleIdentifier=true
+                    session.event("J1939_NAME_RX_OMITTED")
+                }
                 session.bytes("TX_ATTEMPT",bytes)
                 check(current()) { "CANCELLED" }
                 turn?.beforeWrite(status=bytes.contentEquals("*203\r".toByteArray(Charsets.US_ASCII)),
@@ -549,7 +555,8 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             if(catalogSession!=null){
                 report(catalogSession.title+" · идентификация")
                 return catalogSession.run({cmd,ms->
-                    omitVehicleIdentifier=cmd=="*200" || cmd.endsWith("_1A_80")
+                    omitVehicleIdentifier=cmd=="*200" || cmd.endsWith("_1A_80") ||
+                        (catalogSession is MiniUdsSession && (cmd.startsWith("*668_") || cmd==MiniUdsSession.ALTERNATE))
                     if(omitVehicleIdentifier)session.event(catalogSession.prefix+"_ID_RX_OMITTED")
                     ask(cmd,ms)
                 },{session.event(it)})
@@ -2535,7 +2542,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                         Text(entry.purpose)
                         Text(MiniIdentityReadEntry.scopeNote,style=MaterialTheme.typography.bodySmall)
                     }
-                    if(extraMode==ExtraSnapshot.OBD_FAULTS)Text("После DM1 читаются отдельные списки: ожидающие, связанные с MIL, ранее связанные с MIL, все ожидающие и постоянные ошибки. Категории и адреса сохраняются отдельно. Неполный ответ не означает ноль ошибок; ожидающие и постоянные коды не помечаются как активные DM1.")
+                    if(extraMode==ExtraSnapshot.OBD_FAULTS)Text("После DM1 запросим пять списков ошибок OBD и стоп-кадр DM4. Стоп-кадр показывает условия при регистрации ошибки. Активность определяем по DM1. Неполный ответ не означает отсутствие ошибок.")
                     if(extraMode?.pairedSeries==true)Text("До 5 циклов: расход топлива и впуск последовательно, всего до 10 запросов, пауза между циклами 1 с. Только одинаковые устойчивые адреса из DM1. При отказе, изменении источников, обрыве или нехватке журнала цикл остановится. Не одновременно.")
                     Text("Разовый снимок выбранного профиля или серия до 5 чтений одной группы с паузой 1 с. Для серии выберите один подтверждённый маршрут.")
                     Row(verticalAlignment=Alignment.CenterVertically) {

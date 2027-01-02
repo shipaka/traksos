@@ -9,6 +9,7 @@ internal class MiniDriverProgress(plan:MiniDriverPlan, steps:List<MiniDriverStep
     // Keep the result keys distinct even when their adapter openings coincide.
     private fun listId(step:MiniDriverStep):String?=when(step){
         is MiniDriverStep.Volvo -> (if(step.key.startsWith("S"))"SAE1587_" else "VOLVO_")+step.key.uppercase()
+        is MiniDriverStep.Uds -> step.id
         is MiniDriverStep.Man -> step.profile.id
         is MiniDriverStep.Catalog500 -> step.profile.id
         is MiniDriverStep.Field -> when(step.profile){

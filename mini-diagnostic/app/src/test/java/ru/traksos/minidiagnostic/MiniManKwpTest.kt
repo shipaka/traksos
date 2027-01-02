@@ -11,19 +11,22 @@ class MiniManKwpTest {
     private val sent=mutableListOf<String>()
     private val replies=mutableListOf<String>()
 
-    @Test fun onlyEightExplicitTgxK3PairsAndMatchingF0Headers(){
+    @Test fun tgxK3PairsAndIndividuallyDocumentedOptionsUseMatchingF0Headers(){
+        val equipment=mapOf("2D" to "9hdmanintarder","D0" to "9hdmanksm_1","1B" to "9hdmanhydrodrive_1",
+            "31" to "8hdmanrasec_1","2C" to "9hdmanpritarder_1","14" to "9hdmanedc7c32v35v8_1")
         val rows=miniProfileData.flatMap{it.lines()}.map{it.split('|')}.filter{
-            it[0]=="MAN" && it[2]=="1" && it[5]=="TGX" && it[7]=="k3" &&
+            it[0]=="MAN" && it[2]=="1" && (it[5]=="TGX" || equipment[it[3]]==it[1]) && it[7]=="k3" &&
                 (it[4].startsWith("4B_03_81_") || it[4].startsWith("4B_03_80_"))
         }
-        assertEquals(8,rows.size)
-        assertEquals(listOf("10","20","21","38","98","9A","9C","A8"),MiniManKwp.entries.map{it.address})
+        assertEquals(8,rows.count{it[5]=="TGX"})
+        assertEquals(14,rows.size)
+        assertEquals(listOf("10","20","21","38","98","9A","9C","A8")+equipment.keys,MiniManKwp.entries.map{it.address})
         for(p in MiniManKwp.entries){
             val a=p.address
             val row=rows.single{it[3]==a}
             assertTrue(a in p.title && row[6] in p.title)
             assertEquals("MAN_K3_"+a,p.id)
-            val expected=if(a=="20" || a=="98")listOf("*64B_03_80_${a}_F0_01_3E","*608_80_${a}_F0_02_1A_80",
+            val expected=if(a in setOf("20","98","1B","31","2C"))listOf("*64B_03_80_${a}_F0_01_3E","*608_80_${a}_F0_02_1A_80",
                 "*203","*608_80_${a}_F0_04_18_02_FF_FF","*607_80_${a}_F0_01_82","*203")
             else listOf("*64B_03_81_${a}_F0_3E","*608_82_${a}_F0_1A_80",
                 "*203","*608_84_${a}_F0_18_02_FF_FF","*607_81_${a}_F0_82","*203")

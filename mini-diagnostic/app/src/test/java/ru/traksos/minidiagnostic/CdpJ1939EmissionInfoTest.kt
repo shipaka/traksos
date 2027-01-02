@@ -10,6 +10,7 @@ class CdpJ1939EmissionInfoTest {
     private val legacy=listOf(0x6E,0,3,0x80)
     private val unavailable=listOf(0xFF,0xFF,0xE1,0x7F)
     private val filler=List(4){255}
+    private val freeze="03 0C 6E 00 03 02 F2 32 40 1F 4B 82 00 50"
     private fun wire(payload:List<Int>,sa:Int=3)=(listOf(sa)+payload).joinToString(" "){
         it.toString(16).uppercase().padStart(2,'0')
     }
@@ -20,7 +21,7 @@ class CdpJ1939EmissionInfoTest {
     @Test fun categoriesRetainTheirOwnSourceSpnFmiAndOccurrence(){
         val expected=listOf(65231 to "DM6 · ожидающие",65236 to "DM12 · ошибки",
             64949 to "DM23 · ошибки, ранее",64898 to "DM27 · все ожидающие",64896 to "DM28 · постоянные")
-        assertEquals(expected.map{it.first},group.keys)
+        assertEquals(expected.map{it.first}+65229,group.keys)
         for((pgn,label) in expected){
             val result=rows(listOf(0x40,0xFF)+modern+listOf(255,255),pgn)
             assertTrue(result.all{it.startsWith(label) && "PGN $pgn · SA 03" in it})
@@ -31,7 +32,7 @@ class CdpJ1939EmissionInfoTest {
     }
 
     @Test fun onlyOneExplicitZeroRecordConfirmsAnEmptyCategoryRegardlessOfLamps(){
-        for(pgn in group.keys){
+        for(pgn in group.keys.filterNot{it==MiniJ1939Freeze.DM4}){
             for(padding in listOf(emptyList(),listOf(255,255)))
                 assertTrue(hasZero(rows(listOf(0x40,0xFF)+zero+padding,pgn)))
             val lampOnly=rows(listOf(0x40,0xFF),pgn)
@@ -89,9 +90,22 @@ class CdpJ1939EmissionInfoTest {
         assertNull(read(wire(listOf(0,0xFF)+modern)+"&"+wire(tooLong,4)))
     }
 
-    @Test fun referenceSessionRequestsExactlyFiveCategoriesAfterCompleteDm1(){
+    @Test fun onlyConfirmedSourcesHaveSnapshotsAndTheWholeReplyMustBeValid(){
+        val other=freeze.replaceFirst("03","04").replaceFirst("6E","6F")
+        val result=requireNotNull(read("$freeze&$other&#",65229))
+        assertTrue("SA 03 · стоп-кадр 1 · SPN 110 · FMI 3" in result.first())
+        assertTrue("1000 об/мин" in result.first() && "90 °C" in result.first())
+        assertTrue(result.any{"вне DM1: 04" in it} && result.any{"ответ не получен" in it})
+        assertFalse(result.any{"SPN 111" in it})
+        assertTrue(requireNotNull(read("03 00 00 00 00 00 FF FF FF",65229)).single().contains("стоп-кадров нет"))
+        for(bad in listOf("$freeze&$freeze",freeze.dropLast(3),"$freeze&04 00 FF 00",
+            freeze.replaceFirst("03","FE"),"03 00 FF 00 00 00 00","!","FF",""))
+            assertNull(read(bad,65229))
+    }
+
+    @Test fun referenceSessionRequestsFiveCategoriesThenDm4AfterCompleteDm1(){
         val sent=mutableListOf<String>()
-        val requests=listOf("*608V00_FE_CF","*608V00_FE_D4","*608V00_FD_B5","*608V00_FD_82","*608V00_FD_80")
+        val requests=listOf("*608V00_FE_CF","*608V00_FE_D4","*608V00_FD_B5","*608V00_FD_82","*608V00_FD_80","*608V00_FE_CD")
         assertTrue(group.shortProfile)
         assertEquals(requests,group.keys.map(group::request))
         val report=CdpJ1939ReferenceSession.run({frame,_->
@@ -100,6 +114,7 @@ class CdpJ1939EmissionInfoTest {
                 "*607" -> "1"
                 "*65B_6E_250" -> "2"
                 "*608V00_FE_CA" -> wire(listOf(0,0xFF)+zero+listOf(255,255))
+                "*608V00_FE_CD" -> freeze
                 in requests -> wire(listOf(0,0xFF)+modern)
                 else -> error(command)
             }
@@ -108,7 +123,25 @@ class CdpJ1939EmissionInfoTest {
         assertNull(report.failure)
         assertTrue(report.closeConfirmed && report.parameters.isEmpty())
         assertEquals(5,report.additional.count{"SA 03 · SPN 110" in it})
+        assertTrue("DM4" in report.additional.last() && "80 км/ч" in report.additional.last())
         assertEquals(setOf(CdpEmissionRead.DM1),report.results.keys)
+    }
+
+    @Test fun rejectedDm4DoesNotInvalidateEarlierLists(){
+        val report=CdpJ1939ReferenceSession.run({frame,_->
+            when(val cmd=frame.decodeToString().trim()){
+                "*607"->"1"
+                "*65B_6E_250"->"2"
+                "*608V00_FE_CA"->wire(listOf(0,0xFF)+modern)
+                "*608V00_FE_CD"->freeze.dropLast(3)
+                else->if(group.permits(cmd))wire(listOf(0,0xFF)+modern) else error(cmd)
+            }
+        },activeDm1Only=true,includeParameters=true,extra=group)
+        assertTrue(report.closeConfirmed && report.failure==null)
+        assertEquals(5,report.additional.count{"SA 03 · SPN 110" in it})
+        assertTrue("DM4 не подтверждены" in report.additional.last())
+        val row=identifiedNetworkRows(CdpJ1939Route.CAN_6_14_250,report,false,true).single()
+        assertTrue(row.listRead && row.codes.size==1)
     }
 
     @Test fun malformedCategoryStopsLaterRequestsAndKeepsEarlierDecodedCodes(){

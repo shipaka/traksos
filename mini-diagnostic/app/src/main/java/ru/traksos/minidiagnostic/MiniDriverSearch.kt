@@ -163,12 +163,13 @@ internal class MiniDriverSearch {
             val routes=if(net==null)emptyList() else listOf(net.route)
             val volvo=fh4 ?: (step as? MiniDriverStep.Volvo)?.let{MiniVolvoBatch.request(plan,it,extra)}
             val catalog=when(step){
+                is MiniDriverStep.Uds -> MiniUdsSession.request(plan,step)
                 is MiniDriverStep.Man -> MiniManSelection.request(plan,step)
                 is MiniDriverStep.Catalog500 -> MiniScania500Route.request(plan,step,extra)
                 else -> null
             }
             val events=when(step){
-                is MiniDriverStep.Man,is MiniDriverStep.Catalog500 -> requireNotNull(catalog).events
+                is MiniDriverStep.Uds,is MiniDriverStep.Man,is MiniDriverStep.Catalog500 -> requireNotNull(catalog).events
                 is MiniDriverStep.Volvo -> requireNotNull(volvo).events()
                 is MiniDriverStep.Address->requireNotNull(vehicle).journalEvents(step.profile,!step.profile.canReadList)
                 is MiniDriverStep.Engine->plan.engineDiagram?.events(plan,step) ?: step.profile.events()

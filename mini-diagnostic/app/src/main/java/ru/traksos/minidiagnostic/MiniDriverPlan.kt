@@ -4,6 +4,9 @@ package ru.traksos.minidiagnostic
 internal sealed class MiniDriverStep(val title:String){
     object IsuzuTk4:MiniDriverStep(MiniIsuzuTk4.title)
     data class Volvo(val key:String):MiniDriverStep(Routes15.get(key).title())
+    data class Uds(val groupKey:String,val target:MiniUdsTarget):MiniDriverStep(target.title){
+        val id="UDS500_"+groupKey+"_"+target.address
+    }
     data class Man(val profile:MiniManKwp):MiniDriverStep(profile.title)
     data class Catalog500(val profile:MiniScania500):MiniDriverStep(profile.title)
     object Scania:MiniDriverStep("Электронные блоки")
@@ -32,7 +35,7 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
     val requirement:String,val additionalCheck:String,val fieldKind:MiniFieldKind?=null,val chassisOnly:Boolean=false,
     val block:Block?=null,val pgrSeven:Boolean=false,
     val diagram:MiniVerifiedNetworkChoice?=null,val engineDiagram:MiniEngineDiagram?=null,
-    val socket:MiniDriverSockets.Socket?=null,val standard:MiniJ1587Auto?=null){
+    val socket:MiniDriverSockets.Socket?=null,val standard:MiniJ1587Auto?=null,val udsGroup:MiniUdsGroup?=null){
     data class Block(val step:MiniDriverStep,val title:String,val scaniaAddress:String?=null,
         val pass:ScaniaS6.Pass=ScaniaS6.Pass.TRUCK)
     fun eight():Block?=if(scaniaSeven()!=null)
@@ -46,7 +49,7 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
     val scaniaPass get()=if(pgrSeven)ScaniaS6.Pass.SEVEN else block?.pass ?: ScaniaS6.Pass.TRUCK
     val manualScania get()=scaniaPass==ScaniaS6.Pass.DIRECT
     fun blocks():List<Block> {
-        if(standard!=null || isManK3)return if(block==null)primary.map{Block(it,it.title)} else emptyList()
+        if(udsGroup!=null || standard!=null || isManK3)return if(block==null)primary.map{Block(it,it.title)} else emptyList()
         if(requiresMaster || socket!=null || block!=null || truck==null || chassisOnly || pgrSeven)return emptyList()
         return (primary+selectableExtra()).flatMap { step ->
             when(step){
@@ -78,8 +81,8 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
     }
 
     fun onlyBlock(choice:Block):MiniDriverPlan? {
-        if(standard!=null || isManK3){
-            val group=if(standard!=null)MiniDriverPlan.standard(standard) else manK3
+        if(udsGroup!=null || standard!=null || isManK3){
+            val group=if(udsGroup!=null)MiniUdsAuto.plans[udsGroup.key] ?: return null else if(standard!=null)MiniDriverPlan.standard(standard) else manK3
             if(this!=group || choice !in blocks())return null
             return copy(primary=listOf(choice.step),block=choice)
         }
@@ -122,14 +125,15 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
         .replace(" · штатный OBD J1939 напрямую"," · штатный разъём")
         .replace(" · OBD13 напрямую"," · штатный 16-контактный разъём")
     }
-    val title get()=if(isManK3)"MAN TGX · K-line X200 · "+(block?.title ?: "8 блоков") else standard?.let{"J1708 · "+(block?.title ?: it.title)} ?: truck?.let { it.make+" · "+modelLabel+" · "+it.yearLabel+(if(pgrSeven)" · 7 блоков" else if(chassisOnly)" · только сеть шасси" else block?.let{" · "+it.title}.orEmpty()) }
+    val title get()=if(udsGroup!=null)udsGroup.title+" · "+(block?.title ?: (if(udsGroup.wwh)"WWH-OBD" else "UDS · "+primary.size))
+        else if(isManK3)"MAN TGX · K-line X200 · "+(block?.title ?: ("Блоков "+primary.size)) else standard?.let{"J1708 · "+(block?.title ?: it.title)} ?: truck?.let { it.make+" · "+modelLabel+" · "+it.yearLabel+(if(pgrSeven)" · 7 блоков" else if(chassisOnly)" · только сеть шасси" else block?.let{" · "+it.title}.orEmpty()) }
         ?: if(isFNetwork) MiniFieldKind.FORWARD.title+" · "+MiniFieldNetwork.ISUZU_F_B67.equipment
             else fieldKind?.title ?: primary.first().title
     val isFNetwork get()=truck==null && fieldKind==MiniFieldKind.FORWARD && primary.singleOrNull()==MiniFieldNetwork.fStep
     fun steps(confirmed:Boolean)=if(confirmed)primary+extra else primary
     fun acceptsHeld(extra:Boolean)=steps(extra).all{ step ->
         when(step){
-            is MiniDriverStep.Man, is MiniDriverStep.Catalog500, is MiniDriverStep.Volvo, is MiniDriverStep.Network, is MiniDriverStep.Field,
+            is MiniDriverStep.Uds, is MiniDriverStep.Man, is MiniDriverStep.Catalog500, is MiniDriverStep.Volvo, is MiniDriverStep.Network, is MiniDriverStep.Field,
             is MiniDriverStep.Engine, MiniDriverStep.IsuzuTk4 -> true
             is MiniDriverStep.Address -> step.operation().canReuseLink
             MiniDriverStep.Scania, is MiniDriverStep.Trailer -> false
@@ -150,6 +154,9 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
         return copy(truck=v.inSpan(years))
     }
     fun current():Boolean = when {
+        udsGroup!=null -> MiniUdsAuto.plans[udsGroup.key]?.let{full->
+            if(block==null)this==full else full.onlyBlock(block)==this
+        }==true
         isManK3 -> if(block==null)this==manK3 else manK3.onlyBlock(block)==this
         standard!=null -> MiniDriverPlan.standard(standard).let{full->
             if(block==null)full==this else full.onlyBlock(block)==this
@@ -184,6 +191,11 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
         return MiniDriverPlan(v,listOf(step),emptyList(),note,"",chassisOnly=true)
     }
     companion object {
+        fun uds(group:MiniUdsGroup):MiniDriverPlan {
+            require(group in MiniUdsAuto.groups)
+            return MiniDriverPlan(null,group.targets.map{MiniDriverStep.Uds(group.key,it)},
+                emptyList(),group.note,"",udsGroup=group)
+        }
         val manK3:MiniDriverPlan by lazy {
             MiniDriverPlan(null,MiniManKwp.entries.map{MiniDriverStep.Man(it)},emptyList(),MiniManSelection.note,"")
         }

@@ -38,7 +38,7 @@ private fun isuzuFamily(model:String):MiniFieldKind? = when(model.trim().lowerca
 }
 
 internal fun miniMatches(card:MiniGarageCard,plan:MiniDriverPlan):Boolean {
-    if(plan.standard!=null || plan.isManK3)return false
+    if(plan.udsGroup!=null || plan.standard!=null || plan.isManK3)return false
     val scope=MiniScope.from(plan)
     if(card.trailer||scope.trailer)return card.trailer==scope.trailer
     if(miniMakeKey(card.vehicle.brand)!=miniMakeKey(scope.make))return false
@@ -75,6 +75,7 @@ private fun marks(c:Context)=c.getSharedPreferences("mini_favorites_v1",Context.
 private fun slot(c:Context)="profiles-"+MiniPrivateHistory.account(c)
 private fun shortcuts(c:Context)=marks(c).getStringSet(slot(c),emptySet()).orEmpty().toSet()
 private fun allPlans():Sequence<MiniDriverPlan> = sequence {
+    yieldAll(MiniUdsAuto.plans.values)
     yield(MiniDriverPlan.manK3)
     yield(MiniJ1587Auto.full)
     yieldAll(MiniJ1587Auto.plans)
@@ -120,6 +121,11 @@ internal fun MiniMark(plan:MiniDriverPlan,available:Boolean,search:MiniDriverSea
 @Composable
 internal fun MiniGaragePicker(search:MiniDriverSearch,available:Boolean,master:Boolean,
     openVolvo:(MiniSelectedRead)->Unit={}){
+    var byUds by remember{mutableStateOf(false)}
+    if(byUds){
+        MiniUdsPicker(search,available){byUds=false}
+        return
+    }
     var byJ1587 by remember{mutableStateOf(false)}
     if(byJ1587){
         var query by remember{mutableStateOf("")}
@@ -245,6 +251,7 @@ internal fun MiniGaragePicker(search:MiniDriverSearch,available:Boolean,master:B
             item{MiniGuidedChoiceRow("Прицеп / полуприцеп",ready){
                 search.garage=null;search.direct=false;search.tap(MiniTap.TRAILER);search.page=MiniSearchPage.TRAILER
             }}
+            item{MiniGuidedChoiceRow("Блоки по UDS и WWH-OBD · Mercedes, Renault, Volvo, FAW, Yuejin",ready){byUds=true}}
             item{MiniGuidedChoiceRow("Блоки по J1708 / J1587",ready){byJ1587=true}}
             item{MiniGuidedChoiceRow("MAN TGX · K-line X200",ready){
                 search.garage=null;search.direct=true;search.select(MiniDriverPlan.manK3)

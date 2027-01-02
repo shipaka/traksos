@@ -6,10 +6,10 @@ import org.junit.Test
 
 class MiniJ1587AutoTest {
     private val mids=setOf(128,129,130,131,132,133,136,137,138,139,140,141,142,143,144,145,146,
-        147,150,151,158,159,160,161,162,164,165,166,167,168,169,170,171,173,174,175,176,177,178,
-        179,181,183,184,185,186,187,188,190,191,195,200,201,202,203,204,205,206,207,209,212,213,
-        216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,234,235,238,241,245,246,
-        247,248,249,250)
+        147,150,151,154,155,158,159,160,161,162,163,164,165,166,167,168,169,170,171,173,174,175,
+        176,177,178,179,181,183,184,185,186,187,188,190,191,195,200,201,202,203,204,205,206,207,
+        208,209,211,212,213,214,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,
+        232,233,234,235,238,241,245,246,247,248,249,250,253,254)
     private val plans get()=MiniJ1587Auto.plans
     private val first get()=plans.first()
     private val step get()=first.primary.first() as MiniDriverStep.Volvo
@@ -55,9 +55,10 @@ class MiniJ1587AutoTest {
         return Trace(result,sent,events)
     }
 
-    @Test fun fullScanHasEachOfThe87TargetsOnceAndMasterSearchFindsTheSameCommands(){
+    @Test fun fullScanHasEachTruckTargetOnceAndMasterSearchFindsTheSameCommands(){
         val all=MiniJ1587Auto.full
         assertTrue(all.permitted(false))
+        assertEquals(97,mids.size)
         assertEquals(plans.flatMap{it.primary},all.steps(false))
         assertEquals(mids.size,all.primary.distinct().size)
         assertEquals(mids.size,all.blocks().size)
@@ -141,9 +142,31 @@ class MiniJ1587AutoTest {
         assertThrows(IllegalArgumentException::class.java){MiniVolvoRead.Request(null,"S88",detail=true)}
         val original=Routes15.ALL.filter{it.legacy()}.map{it.mid}.toSet()
         assertEquals(32,original.size)
-        assertEquals(59,(mids-original).size)
+        assertEquals(65,(mids-original).size)
         assertEquals(mids,Routes15.SAE.map{it.mid}.toSet())
         assertTrue(Routes15.SAE.all{it.direct==null && it.tableD4==null})
+    }
+
+    @Test fun highTruckMidsRequireTheirOwnIdentityAndExcludeOffBoardAndTransitAddresses(){
+        // Synthetic PID 194. MGM e-STROKE bulletin 06-004 rev. 2 lists MID 253, SID 1, FMI 4.
+        val full=MiniJ1587Auto.full
+        val brake=MiniVolvoBatch.request(full,MiniDriverStep.Volvo("SFD"))
+        val restraint=MiniVolvoBatch.request(full,MiniDriverStep.Volvo("SFE"))
+        assertEquals(253,brake.route.mid)
+        assertEquals(254,restraint.route.mid)
+        val trace=replay(brake,table="*194 2 1 52")
+        val code=trace.row.codes.single()
+        assertTrue(trace.row.listRead && "SID 1" in code && "FMI 4" in code)
+        for((req,other) in listOf(brake to restraint,restraint to brake)){
+            val mismatched=replay(req,id=identity(other.route.mid))
+            assertFalse("*608_00_C2" in mismatched.sent)
+            assertFalse(mismatched.row.listRead)
+            assertEquals(close,mismatched.sent.takeLast(2))
+        }
+        for(mid in listOf(157,172,180,182,189,192,210,242,243,244,251,252,255)){
+            val key="S"+mid.toString(16).uppercase()
+            assertThrows(IllegalArgumentException::class.java){MiniVolvoRead.Request(null,key)}
+        }
     }
 
     @Test fun oneBlockKeepsOnlyTheChosenMidInTheQueueAndOnTheWire(){

@@ -18,9 +18,48 @@ internal object CdpJ1939EmissionInfo {
     )
     private fun hex(value:Int)=value.toString(16).uppercase().padStart(2,'0')
 
+    // AUTOSAR J1939Dcm R24-11 §§7.6.2.1, 7.7.4. DM4 carries length-delimited
+    // snapshots, not a lamp header and a DTC list. Validate all sources first.
+    private fun freeze(raw:String,sources:Set<Int>):List<String>? {
+        if(raw.length !in 1..16384 || raw.any{it.code !in 32..126})return null
+        val parts=raw.split('&',limit=65)
+        if(parts.size>64)return null
+        val byte=Regex("[0-9A-Fa-f]{2}")
+        val seen=mutableSetOf<Int>()
+        val rows=mutableListOf<String>()
+        val title="DM4 · PGN 65229"
+        var missing=0
+        for(segment in parts){
+            val part=segment.trim()
+            if(part=="#"){missing++;continue}
+            val tokens=part.removeSuffix("#").trimEnd().split(Regex(" +"),limit=MAX_PAYLOAD+2)
+            if(tokens.size !in 6..MAX_PAYLOAD+1 || tokens.any{!byte.matches(it)})return null
+            val sa=tokens.first().toInt(16)
+            if(sa !in 0..253 || !seen.add(sa))return null
+            val payload=ByteArray(tokens.size-1){tokens[it+1].toInt(16).toByte()}
+            val frames=MiniJ1939Freeze.decode(MiniJ1939Freeze.DM4,payload) ?: return null
+            if(sa !in sources)continue
+            val prefix="$title · SA "+hex(sa)
+            if(frames.isEmpty())rows.add("$prefix · сохранённых стоп-кадров нет")
+            for((index,frame) in frames.withIndex()){
+                val code=frame.code
+                val spn=code.spn?.let{"SPN $it"} ?: "SPN не определён"
+                rows.add("$prefix · стоп-кадр ${index+1} · $spn · FMI ${code.fmi}"+
+                    " · счётчик повторений · "+(code.occurrence?.toString() ?: "недоступен")+
+                    "\n"+frame.values.joinToString("\n"){MiniJ1939Freeze.describe(it)}+
+                    frame.note?.let{"\n"+it}.orEmpty())
+            }
+        }
+        val other=seen-sources
+        if(other.isNotEmpty())rows.add("$title · источники вне DM1: "+other.joinToString{hex(it)})
+        if(missing>0)rows.add("$title · ответ не получен × $missing")
+        return rows
+    }
+
     fun decode(pgn:Int,raw:String,sources:Set<Int>):List<String>? {
-        val category=categories[pgn] ?: return null
         if(sources.isEmpty() || sources.any{it !in 0..253})return null
+        if(pgn==MiniJ1939Freeze.DM4)return freeze(raw,sources)
+        val category=categories[pgn] ?: return null
         val title="$category · PGN $pgn"
         val reply=when(val parsed=CdpJ1939Envelope.parseLogical(raw)){
             CdpJ1939Reply.Invalid,CdpJ1939Reply.AdapterError -> return null

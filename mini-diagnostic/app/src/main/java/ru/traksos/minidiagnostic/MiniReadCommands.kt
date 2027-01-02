@@ -30,6 +30,11 @@ internal object MiniReadCommands {
     fun routes(step:MiniDriverStep):List<Route> = when(step){
         MiniDriverStep.IsuzuTk4 -> listOf(Route("ABS TK4-24 · адрес 29",
             listOf(MiniIsuzuTk4.open,MiniIsuzuTk4.setup,MiniIsuzuTk4.command)))
+        is MiniDriverStep.Uds -> if(step.target.wwh)
+            listOf(Route(step.title,step.target.commands.take(3),listOf("После 62 F8 10 01 · "+
+                step.target.commands.drop(3).joinToString(" → "))))
+            else listOf(Route(step.title,step.target.commands,
+            listOf("После 7F 22 31 · "+MiniUdsSession.ALTERNATE)))
         is MiniDriverStep.Man -> listOf(Route(step.title,step.profile.commands))
         MiniDriverStep.Scania -> scania
         is MiniDriverStep.Catalog500 -> {
@@ -97,7 +102,8 @@ internal object MiniReadCommands {
             "MAN" -> listOf(MiniDriverPlan.manK3)
             else -> emptyList()
         }
-        return (vehicles+special).mapNotNull{plan->
+        val uds=if(make==null)MiniUdsAuto.plans.values else MiniUdsAuto.forBrand(make)
+        return (vehicles+special+uds).mapNotNull{plan->
             val options=(plan.primary+plan.selectableExtra()).flatMap{step->
                 cache.getOrPut(step){routes(step)}
             }

@@ -89,7 +89,7 @@ class MiniJ1939FreezeTest {
         assertEquals(0,single.unknownCount)
     }
 
-    @Test fun onlyObservedRequestsAndNoExtraCdpAccess() {
+    @Test fun onlyObservedRequestsAndExplicitDm4Access() {
         val r=read("""
             0 18EAFFF9 CD FE 00
             1 18EA03F9 B6 FD 00
@@ -107,7 +107,8 @@ class MiniJ1939FreezeTest {
         for(cmd in listOf("*608V00_FE_CD","*608V00_FD_B6","*608V00_FD_B7")) {
             assertNull(CdpJ1939Envelope.wire(cmd))
             for(profile in ExtraSnapshot.entries)
-                assertNull(CdpJ1939Envelope.wire(cmd,includeStored=true,includeParameters=true,extra=profile))
+                assertEquals(cmd=="*608V00_FE_CD" && profile==ExtraSnapshot.OBD_FAULTS,
+                    CdpJ1939Envelope.wire(cmd,includeStored=true,includeParameters=true,extra=profile)!=null)
         }
     }
 
