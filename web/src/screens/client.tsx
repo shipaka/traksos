@@ -441,8 +441,9 @@ function ConsultForAccount() {
   const sym = SYMPTOMS.find((p) => p.id === params.get('p'));
   const { busy, run } = useAction();
   const { me } = useMe();
+  const refreshAfterConflict=useRef(false);
   const pricingRead=usePrivateRead<any>(async()=>{
-    const data=await get<any>('/api/pricing');
+    const data=await get<any>(refreshAfterConflict.current?'/api/pricing?refresh=consult':'/api/pricing');
     if(!Number.isSafeInteger(data?.consult?.price)||data.consult.price<=0)
       throw new Error('Не удалось подтвердить стоимость консультации.');
     return data;
@@ -454,6 +455,7 @@ function ConsultForAccount() {
   const fromTrakbot = params.get('from') === 'trakbot';
   const [description, setDescription] = useState(() => fromTrakbot ? readTrakbotConsultation(me?.id) : sym ? sym.name + '. ' : '');
   const [agree, setAgree] = useState(false);
+  const [priceChanged, setPriceChanged] = useState(false);
   useEffect(() => { if (fromTrakbot) clearTrakbotConsultation(); }, [fromTrakbot]);
   useEffect(() => { if (!fromTrakbot && vehicles.data?.length && !vehicleId) setVehicleId(vehicles.data[0].id); }, [vehicles.data]); // eslint-disable-line
   const [tried, setTried] = useState(false);
@@ -465,7 +467,8 @@ function ConsultForAccount() {
     !agree && { id: 'f-agree', name: 'согласие' },
     !consultMethod && { id: 'f-pay', name: 'безналичный способ оплаты' },
   ].filter(Boolean) as { id: string; name: string }[];
-  if (!pricing) return <main className="stack"><Loading error={pricingRead.error}/>
+  const priceNotice = priceChanged && <div className="banner warn" role="status">Стоимость консультации изменилась. Заявка не создана. Проверьте новую цену и подтвердите её заново.</div>;
+  if (!pricing) return <main className="stack">{priceNotice}<Loading error={pricingRead.error}/>
     {pricingRead.error&&<button type="button" className="btn ghost small"
       onClick={()=>{void pricingRead.reload();}}>Повторить проверку тарифа</button>}
   </main>;
@@ -473,10 +476,22 @@ function ConsultForAccount() {
 
   async function submit() {
     if(!consultMethod||missingC.length)return;
-    const r = await run(() => postOrder( {
-      service: 'consult', problem: sym?.id, description: description.trim() || undefined,
-      vehicleId: vehicleId || undefined, ...carBody(vehicleId, car), paymentMethod: consultMethod,
-    }));
+    const r = await run(async () => {
+      try {
+        return await postOrder({
+          service: 'consult', expectedConsultPrice: c.price, problem: sym?.id, description: description.trim() || undefined,
+          vehicleId: vehicleId || undefined, ...carBody(vehicleId, car), paymentMethod: consultMethod,
+        });
+      } catch (error) {
+        if (!(error instanceof ApiError) || error.status !== 409 || error.code !== 'consult_price_changed') throw error;
+        setAgree(false);
+        setTried(false);
+        setPriceChanged(true);
+        refreshAfterConflict.current=true;
+        await pricingRead.reload();
+        return null;
+      }
+    }, null);
     if (r) go(`order/${r.order.id}`);
   }
 
@@ -486,6 +501,7 @@ function ConsultForAccount() {
       <div><h1>Консультация по телефону</h1><div className="sub">Мастер ответит голосом и в чате, откуда бы вы ни звонили. Выезда нет — только разговор.</div></div>
       <SelfOrderWarning me={me} />
       <DriverRules />
+      {priceNotice}
       <div className="card flat">
         <div className="sum total"><span>Стоимость консультации</span><span>{rub(c.price)}</span></div>
         {consultMethod&&<div className="sum"><span>Способ оплаты</span><b>{consultMethod==='invoice'?'Счёт на компанию':'СБП / карта'}</b></div>}
@@ -522,7 +538,7 @@ function ConsultForAccount() {
       </div>
 
       <label className={`agree card ${tried && !agree ? 'missing' : ''}`} id="f-agree">
-        <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
+        <input type="checkbox" checked={agree} onChange={(e) => { setAgree(e.target.checked); if (e.target.checked) setPriceChanged(false); }} />
         <span>Согласен со стоимостью {rub(c.price)} и <a href="#/offer/client">офертой TrakSOS</a></span>
       </label>
       {!consultMethod && <div id="f-pay" className="banner warn">Консультация будет доступна после подключения безналичной оплаты. Наличные не принимаются.</div>}

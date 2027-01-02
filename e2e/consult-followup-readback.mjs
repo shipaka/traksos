@@ -13,7 +13,7 @@ export async function consultFollowupReadback({browser, base, user, prices, widt
   const tariff={...prices,consult:policy};
   const source={
     id,number:54321,service:'consult',you:'client',status:'awaiting_confirmation',events:[],actions:['confirm_amount'],
-    createdAt:new Date().toISOString(),acceptedAt:new Date().toISOString(),paymentMethod:'invoice',
+    createdAt:new Date().toISOString(),acceptedAt:new Date().toISOString(),paymentMethod:'online',
     performer:{id:'b1407a73-703b-4881-a70c-663dea727c45',kind:'master',name:'Учебный мастер'},
     vehicleId:garage[1].id,vehicle:garage[1],brand:'Volvo',model:'FH',year:2021,garageTrailerId:trailer.id,
     description:'Нет зарядки на учебной машине',consultHint:{hints:['Проводка'],confidence:'likely'},
@@ -21,7 +21,10 @@ export async function consultFollowupReadback({browser, base, user, prices, widt
     money:{callOut:150000,total:150000,work:0,fee:0},estimate:{callOut:150000,zoneName:'По телефону'},
   };
   let pricing={payments:prices.payments,consult:{}},order=source,reads=0;
-  const attempts=[],unexpected=[],errors=[];
+  const hold={id:'97ba0e5a-6c8c-4950-94c9-b2d3ff8a0a82',kind:'call_out',status:'held',method:'sbp',
+    total:150000,amount:150000,client_fee:0,refunded_amount:0,created_at:source.createdAt};
+  let tariffReads=0,paymentReads=0;
+  const consultAttempts=[],attempts=[],unexpected=[],errors=[];
   try {
     await context.addInitScript(()=>{
       localStorage.setItem('traksos.token','synthetic-consult-only');
@@ -35,14 +38,26 @@ export async function consultFollowupReadback({browser, base, user, prices, widt
         if(path==='/api/auth/realtime-ticket')return json({},503);
         if(path==='/api/pricing/estimate')return json({callOut:750000,hour:200000,zoneName:'Учебная зона'});
         if(path==='/api/orders'){
-          attempts.push(req.postDataJSON());
+          const body=req.postDataJSON();
+          if(body.service==='consult'){
+            consultAttempts.push(body);
+            pricing={...tariff,consult:{...policy,price:175000}};
+            return json({error:'consult_price_changed',message:'Цена консультации изменилась. Обновите заявку и подтвердите новую сумму.'},409);
+          }
+          attempts.push(body);
           return json({message:'Учебная заявка не отправлена'},409);
         }
       }
       if(req.method()!=='GET'){unexpected.push(req.method()+' '+path);return route.abort();}
       if(!path.startsWith('/api/'))return route.continue();
       if(path==='/api/me')return json(user);
-      if(path==='/api/pricing')return json(pricing);
+      if(path==='/api/pricing'){
+        if(consultAttempts.length && url.searchParams.get('refresh')==='consult')tariffReads++;
+        return json(pricing);
+      }
+      if(path==='/api/orders/'+id+'/payments'){paymentReads++;return json([hold]);}
+      if(path==='/api/orders/'+id+'/ecu-handoff')return route.fulfill({status:200,contentType:'application/json',body:'null'});
+      if(path==='/api/orders/'+id+'/messages')return json({messages:[],page:{mode:'latest',hasMore:false,nextCursor:null}});
       if(path==='/api/vehicles')return json(garage);
       if(path==='/api/me/mini-trailers')return json({items:[trailer]});
       if(path==='/api/masters-nearby')return json({scope:'network',items:[],online:0,free:0,match:0});
@@ -84,12 +99,42 @@ export async function consultFollowupReadback({browser, base, user, prices, widt
     assert.equal(await consent.isChecked(),false);
     assert.ok(await submit.isEnabled());
     await screenshot('consult');
+    const vehicle=car.locator('select').filter({has:page.locator('option[value="'+garage[1].id+'"]')});
+    await vehicle.selectOption(garage[1].id);
+    await task.fill(source.description);
+    await consent.check();
+    const beforeChange=tariffReads;
+    const rejected=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/orders'&&r.request().method()==='POST'&&r.status()===409);
+    await submit.click();
+    await rejected;
+    await main.getByRole('status').filter({hasText:'Стоимость консультации изменилась. Заявка не создана.'}).waitFor();
+    await page.locator('#f-agree').getByText(/1\s*750\s*₽/).waitFor();
+    assert.ok(tariffReads>beforeChange,'reload the actual tariff after a rejected price');
+    assert.equal(consultAttempts.length,1);
+    assert.equal(consultAttempts[0].expectedConsultPrice,150000);
+    assert.equal(consultAttempts[0].vehicleId,garage[1].id);
+    assert.equal(consultAttempts[0].description,source.description);
+    assert.equal(await vehicle.inputValue(),garage[1].id);
+    assert.equal(await task.inputValue(),source.description);
+    assert.equal(await consent.isChecked(),false);
+    await submit.click();
+    await page.locator('#f-agree.missing').waitFor();
+    assert.equal(consultAttempts.length,1,'a second tap without consent must not retry the old quote');
+    await screenshot('changed-price');
+    console.log('PASS consultation price conflict resets consent and preserves the draft',width+'×'+height);
+    pricing=tariff;
     for(const [discount,notice] of [[undefined,unknown],[0,noDiscount],[23500,/По последней проверке возможна скидка 235\s*₽/]]){
       order={...source,consultDiscountAvailable:discount};
-      const before=reads;
+      const before=reads,beforePayments=paymentReads;
       await page.goto(base+'/?card='+String(discount)+'#/order/'+id);
       await page.getByText('Без вашего подтверждения консультация останется открытой.',{exact:true}).waitFor();
       assert.ok(reads>before);
+      const payment=main.locator('.sum').filter({hasText:'Консультация · заморожен'});
+      await payment.waitFor();
+      assert.ok(paymentReads>beforePayments);
+      assert.match(await payment.innerText(),/1\s*500\s*₽/);
+      assert.doesNotMatch(await main.innerText(),/Выезд · заморожен|сбор уже внутри/i);
+      assert.match(await main.innerText(),/Сервисный сбор с клиента не взимается/);
       await page.getByText(notice).waitFor();
       assert.doesNotMatch(await main.innerText(),promises);
       assert.doesNotMatch(await main.innerText(),/777\s*₽/,'tariff ceiling is not a granted discount');
@@ -97,6 +142,7 @@ export async function consultFollowupReadback({browser, base, user, prices, widt
       assert.ok(await visit.isEnabled());
     }
     await screenshot('decision');
+    console.log('PASS consultation call_out hold without a client fee',width+'×'+height);
     order=null;
     await visit.click();
     const linked='#/new/electric?from='+id;
@@ -181,7 +227,8 @@ export async function consultFollowupReadback({browser, base, user, prices, widt
     order={...source,consultDiscountAvailable:undefined};
     await page.goto(base+'/?legacy=1'+linked);
     await prepare(/Volvo.*FH.*2021/s,new RegExp(unknown));
-    assert.equal(attempts.length,2,'only two explicit simulated order attempts');
+    assert.equal(consultAttempts.length,1,'no automatic consultation retry after a price conflict');
+    assert.equal(attempts.length,2,'only two explicit simulated visit attempts');
     assert.deepEqual(unexpected,[],'no confirmation, payment or other write');
     assert.deepEqual(errors,[]);
     console.log('PASS consultation follow-up: fresh source, conditional discount, exact vehicle, no automatic confirmation',width+'×'+height);

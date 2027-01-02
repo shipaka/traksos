@@ -250,8 +250,8 @@ function OrderForSession({id,initialTab,userId}:{
       {cancelDraftNotice&&<p role="status" className="note">{cancelDraftNotice}</p>}
       {completedClientPayment&&<section aria-labelledby="closed-work-payment" className="stack">
         <h2 id="closed-work-payment">Оплата завершённой заявки</h2>
-        <p className="note">Работа завершена. Поступление денег проверяется отдельно по операциям ниже.</p>
-        <PaymentsList id={id} admin={false}/>
+        <p className="note">{isConsult?'Консультация завершена.':'Работа завершена.'} Поступление денег проверяется отдельно по операциям ниже.</p>
+        <PaymentsList id={id} admin={false} consult={isConsult}/>
       </section>}
       {d.status === 'cancelled' && <section className="card stack" aria-label="Расчёт отменённой заявки">
         <b>Заявка отменена</b>
@@ -367,7 +367,7 @@ function OrderForSession({id,initialTab,userId}:{
         events={d.events} createdAt={d.createdAt} acceptedAt={d.acceptedAt}
         arrivedAt={d.arrivedAt} completedAt={d.completedAt} isAdmin={d.you === 'admin'} />}
       {(d.you === 'client' || d.you === 'admin') && d.paymentMethod !== 'cash' && !completedClientPayment &&
-        <PaymentsList id={id} admin={d.you === 'admin'} noPerformer={d.status==='no_performer'} />}
+        <PaymentsList id={id} admin={d.you === 'admin'} consult={isConsult} noPerformer={d.status==='no_performer'} />}
 
       {!isPerformer && ['arrived', 'working'].includes(d.status) && d.service !== 'consult' && <WorkInProgress d={d} />}
       {d.you !== 'candidate' && d.you !== 'admin' && d.service !== 'tow' && d.service !== 'consult' && ['arrived', 'working'].includes(d.status) && <PartPicker d={d} onDone={o.reload} performer={isPerformer} />}
@@ -652,7 +652,7 @@ function Money({ d }: { d: any }) {
     <div className="card">
       <div className="sum total"><span>Консультация</span><span>{rub(m.callOut)}</span></div>
       {m.discount > 0 && d.you !== 'performer' && <div className="sum" style={{ color: 'var(--good-fg)' }}><span>Скидка{d.discountReason ? ` · ${d.discountReason}` : ''}</span><span>−{rub(m.discount)}</span></div>}
-      <span className="note">{d.you === 'performer' ? 'Фиксированная цена. Вам — за вычетом комиссии площадки.' : 'Фиксированная цена, сбор уже внутри. Выезд и работа сюда не входят.'}</span>
+      <span className="note">Фиксированная цена. Сервисный сбор с клиента не взимается. Выезд оформляется отдельно.</span>
     </div>
   );
   return (
@@ -1935,7 +1935,7 @@ function AccountOrderChat({id,status,open,setOpen,resume,authorizationSnapshot}:
 }
 
 // Деньги по заявке: клиенту — что списано и что вернули; админу — ещё и кнопка возврата
-function PaymentsList({ id, admin, noPerformer = false }: { id: string; admin: boolean; noPerformer?: boolean }) {
+function PaymentsList({ id, admin, consult, noPerformer = false }: { id: string; admin: boolean; consult: boolean; noPerformer?: boolean }) {
   const {me}=useMe();
   const list=usePrivateRead<any[]>(()=>get(`/api/orders/${id}/payments`),
     'order-payments:'+(me?.id??'guest')+':'+id,
@@ -1959,7 +1959,7 @@ function PaymentsList({ id, admin, noPerformer = false }: { id: string; admin: b
       </span>}
       {list.data.map((p: any) => (
         <div key={p.id} className="stack" style={{ gap: 4 }}>
-          <div className="sum"><span>{p.kind === 'call_out' ? 'Выезд' : p.kind === 'consult' ? 'Консультация' : 'Работа'} · {payStatus(p.status)}</span><span>{rub(p.total)}</span></div>
+          <div className="sum"><span>{consult || p.kind === 'consult' ? 'Консультация' : p.kind === 'call_out' ? 'Выезд' : 'Работа'} · {payStatus(p.status)}</span><span>{rub(p.total)}</span></div>
           <span className="note">{paymentDate(p.created_at)?'Операция от '+paymentDate(p.created_at):'Дата операции не указана'}</span>
           {p.refund_under_review===true && <span className="note" role="status">Запрос на возврат проверяется; это ещё не подтверждённый возврат.</span>}
           {p.refunded_amount > 0 && <div className="sum" style={{ color: 'var(--good-fg)' }}><span>Возвращено по данным платежа</span><span>{rub(p.refunded_amount)}</span></div>}

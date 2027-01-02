@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { setup, ok } from './helpers.ts';
+import { SettingsService } from '../src/services/settings.ts';
 
 test('резерв консультации совпадает с тарифом, откликом и чеком, включая повтор после смены цены', async () => {
   const t = await setup();
@@ -9,33 +10,53 @@ test('резерв консультации совпадает с тарифом
     const worker = await t.login('+79998884442', 'master');
     const admin = await t.login('+79990000001');
     await t.app.settings.set('payments', { online: true, sendReceipts: true }, null);
+    // Администратор меняет тариф в другом экземпляре приложения, с отдельным кэшем.
+    const editor = new SettingsService(t.db);
     const setPrice = async (price:number) => {
-      const consult = (await t.app.settings.get('pricing')).consult;
-      await t.app.settings.set('pricing', { consult: { ...consult, price } }, null);
+      const consult = (await editor.get('pricing')).consult;
+      await editor.set('pricing', { consult: { ...consult, price } }, null);
     };
     ok(await t.api('PUT','/api/performer/profile',{
       kind:'master',name:'Мастер',specialties:['electric'],brands:{},taxStatus:'self_employed',inn:'780000000001',
     },worker.token));
     ok(await t.api('POST','/api/admin/performers/'+worker.id+'/verify',{decision:'approved'},admin.token));
     ok(await t.api('POST','/api/performer/line',{lineStatus:'online'},worker.token));
-    const create = async () => {
+    const create = async (expectedConsultPrice:number, key='fixed-consult-replay-1') => {
       const response = await fetch(t.base+'/api/orders',{
         method:'POST', headers:{ 'content-type':'application/json', authorization:'Bearer '+customer.token,
-          'idempotency-key':'fixed-consult-replay-1' },
-        body:JSON.stringify({service:'consult',paymentMethod:'online',description:'Стартер щёлкает'}),
+          'idempotency-key':key },
+        body:JSON.stringify({service:'consult',paymentMethod:'online',description:'Стартер щёлкает',expectedConsultPrice}),
       });
-      assert.equal(response.status,200);
-      return (await response.json()).order;
+      return { status:response.status, body:await response.json() };
     };
+    const shown = (await t.app.settings.get('pricing')).consult.price;
+    for (const invalid of [0, -1, 70_000.5, Number.MAX_SAFE_INTEGER+1])
+      assert.equal((await create(invalid)).status,400);
     // 810 ₽ не кратны шагу торга 50 ₽.
     await setPrice(81_000);
-    const first = await create();
+    const stale = await create(shown);
+    assert.equal(stale.status,409);
+    assert.equal(stale.body.error,'consult_price_changed');
+    const updated=ok(await t.api('GET','/api/pricing?refresh=consult',undefined,customer.token));
+    assert.equal(updated.consult.price,81_000);
+    assert.equal((await t.db.query('select id from orders where client_id=$1',[customer.id])).length,0);
+    assert.equal((await t.db.query('select id from payments')).length,0);
+    assert.equal(t.payments.payments.size,0);
+    const first = ok(await create(81_000)).order;
     assert.deepEqual(first.limits,{usual:81_000,floor:81_000,ceil:81_000});
     await setPrice(70_000);
-    const replay = await create();
+    const replay = ok(await create(81_000)).order;
     assert.equal(replay.id,first.id);
     assert.deepEqual(replay.limits,first.limits);
+    assert.equal((await create(70_000)).body.error,'idempotency_conflict');
+    assert.equal((await create(81_000,'fixed-consult-new-key')).body.error,'consult_price_changed');
+    assert.equal((await t.db.query('select id from orders where client_id=$1',[customer.id])).length,1);
     assert.equal(t.payments.payments.size,1);
+    const card = ok(await t.api('GET','/api/admin/users/'+customer.id,undefined,admin.token));
+    assert.equal(card.payments.length,1);
+    assert.equal(card.payments[0].order_id,first.id);
+    assert.equal(card.payments[0].service,'consult');
+    assert.equal(card.payments[0].total,81_000);
     const intents = await t.db.query<any>(
       "select p.amount,p.client_fee,p.total,p.provider_payment_id,i.request from payments p join payment_create_intents i on i.payment_id=p.id where p.order_id=$1",
       [first.id]);

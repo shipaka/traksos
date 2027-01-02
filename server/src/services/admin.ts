@@ -71,7 +71,7 @@ export class AdminService {
                        from reviews r join users a on a.id=r.author_id where r.target_id=$1 order by r.created_at desc`, [id]),
       this.db.query(`select r.id, r.order_id, r.stars, r.text, r.created_at, t.name as target_name
                        from reviews r join users t on t.id=r.target_id where r.author_id=$1 order by r.created_at desc`, [id]),
-      this.db.query(`select p.id, p.order_id, o.number, p.kind, p.method, p.amount, p.client_fee, p.total, p.status, p.refunded_amount, p.created_at
+      this.db.query(`select p.id, p.order_id, o.number, o.service, p.kind, p.method, p.amount, p.client_fee, p.total, p.status, p.refunded_amount, p.created_at
                        from payments p join orders o on o.id=p.order_id where o.client_id=$1 or o.performer_id=$1 order by p.created_at desc`, [id]),
       this.db.query(`select l.id::int as id, l.order_id, o.number, l.account, l.amount, l.kind, l.note, l.created_at
                        from ledger_entries l left join orders o on o.id=l.order_id where l.performer_id=$1 order by l.id desc limit 200`, [id]),

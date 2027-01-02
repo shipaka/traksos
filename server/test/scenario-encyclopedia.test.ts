@@ -679,7 +679,8 @@ test('consultation acceptance, same vehicle and one-time discount are separate d
   for (const role of ['owner','driver'] as const) {
     const course=allowedScenario(role,'consult-follow-up');
     assert.ok(course);
-    assert.deepEqual(course.steps.map(s=>s.choices.filter(c=>c.recommended).length),[1,1,1]);
+    assert.deepEqual(course.steps.map(s=>s.choices.filter(c=>c.recommended).length),[1,1,1,1]);
+    assert.match(course.steps[3]!.why,/смены цены требуется повторное согласие/);
     assert.match(course.steps[0]!.why,/Без вашего подтверждения.*открытой/);
     assert.match(course.steps[1]!.why,/исходной машине/);
     assert.match(course.steps[2]!.why,/разовой скидки.*при оформлении/);

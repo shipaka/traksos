@@ -36,6 +36,8 @@ export interface CreateOrderInput {
   groupTrip?: boolean;
   night?: boolean;
   paymentMethod?: 'cash' | 'online' | 'invoice';
+  /** Цена консультации в копейках, которую клиент видел перед отправкой. */
+  expectedConsultPrice?: number;
   destination?: string;
   cargo?: 'tractor' | 'semitrailer' | 'coupling' | 'truck12' | 'bus' | 'special';
   loaded?: 'empty' | 'loaded' | 'adr';
@@ -151,7 +153,10 @@ export class OrdersService {
         [user.id,requestKey]);
       if (previous) return reuse(previous);
     }
-    const all = await this.settings.all();
+    const isConsult = i.service === 'consult';
+    // Another server may have changed the tariff within the local cache window.
+    // Exact replays already returned the original order above.
+    const all = await this.settings.all(isConsult && i.expectedConsultPrice !== undefined ? this.db : undefined);
     const method = i.paymentMethod ?? (legacyCashFixtureEnabled() ? 'cash' : 'online');
     await this.payments.assertMethodAllowed(method);
 
@@ -262,10 +267,11 @@ export class OrdersService {
     // before INSERT, bank hold, owner approval or dispatch. Never guess by IP.
     try { assertRegionalTariff(i, true); }
     catch (e) { if (e instanceof CoverageError) throw bad(e.code, e.message); throw e; }
-    const isConsult = i.service === 'consult';
     const night = isConsult ? false : i.night ?? isNight(all.pricing, this.now());
     const tier = i.tier ?? 'eco';
     const est = estimate(all.pricing, { service: i.service, tier, zoneId: i.zoneId, night, group: !isConsult && !!i.groupTrip });
+    if (isConsult && i.expectedConsultPrice !== undefined && i.expectedConsultPrice !== est.callOut)
+      throw conflict('consult_price_changed', 'Цена консультации изменилась. Обновите заявку и подтвердите новую сумму.');
     if (i.parallelWith && i.parallelCallOut !== est.callOut)
       throw conflict('parallel_price_changed', 'Цена эвакуации изменилась. Проверьте и подтвердите новую сумму');
     const defaultFee = method === 'cash' ? (all.fees.cashChargesClientFee ? all.fees.clientFeePct : 0) : all.fees.clientFeePct;
