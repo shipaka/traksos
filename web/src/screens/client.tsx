@@ -2285,6 +2285,12 @@ function decodeVehicleHistory(value:unknown,expectedId:string,expectedPage:numbe
     throw new Error('Получен неполный ответ истории машины');
   return read;
 }
+const vehicleBookingHistoryStatus = new Map([
+  ['new','Новый запрос'],['clarify','Сервис уточняет'],['expected','Ожидаем'],
+  ['arrived','Машина приехала'],['diagnostics','Диагностика'],['in_work','В работе'],
+  ['waiting_part','Ждём запчасть'],['agreeing','Согласуем с клиентом'],['ready','Готова'],
+  ['invoiced','Счёт выставлен'],['disputed','Спор по работам'],
+]);
 function VehicleHistoryForScope({id,initialOpen,readScope}:{id:string;initialOpen:boolean;readScope:string}){
   const [open, setOpen] = useState(initialOpen);
   const [page,setPage]=useState(1);
@@ -2354,8 +2360,8 @@ function VehicleHistoryForScope({id,initialOpen,readScope}:{id:string;initialOpe
               <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, flex: 1 }}>
               <a href={o.kind === 'service' ? `#/booking/${o.id}` : `#/order/${o.id}`} style={{ textDecoration: 'none', color: 'inherit', display: 'flex', flexDirection: 'column' }}>
                 <b>{o.kind === 'service' ? `Ремонт на рембазе` : o.service === 'consult' ? 'Консультация по телефону' : o.service === 'tow' ? 'Эвакуатор' : `Выезд · ${SERVICES[o.service]?.name ?? o.service}`}{o.is_sos ? ' · SOS' : ''}</b>
-                <small>{fmtTime(o.created_at)}{o.performer_name ? ` · ${o.performer_name}` : ''} · {STATUS[o.status]?.name ?? (o.kind === 'service' ? 'в сервисе' : o.status)}{o.amount && !o.lines?.length ? ` · ${rub(o.amount)}` : ''}</small>
-                {o.description && <small>{o.kind === 'service' ? 'Сделано' : 'Было'}: {o.description}</small>}
+                <small>{fmtTime(o.created_at)}{o.performer_name ? ` · ${o.performer_name}` : ''} · {o.kind==='service'?(o.status==='completed'?STATUS.completed.name:vehicleBookingHistoryStatus.get(o.status)??'Статус записи уточняется'):(STATUS[o.status]?.name??o.status)}{o.amount && !o.lines?.length ? ` · ${rub(o.amount)}` : ''}</small>
+                {o.description && <small>{o.kind === 'service' ? (o.status==='completed'?'Сделано':'Работы по записи') : 'Было'}: {o.description}</small>}
                 {o.consult_hint && <small>Подсказка по телефону: {o.consult_hint.hints.join(', ').toLowerCase()}{o.consult_hint.note ? ` — ${o.consult_hint.note}` : ''}</small>}
                 {o.result_note && <small style={{ color: 'var(--fg)' }}>Мастер: {o.result_note}</small>}
               </a>
