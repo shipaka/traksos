@@ -14,7 +14,7 @@ const done=[],shots=process.env.QA_SHOTS;if(shots)await fs.mkdir(shots,{recursiv
 for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
  const c=await browser.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',...(width<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
  const p=await c.newPage();p.setDefaultTimeout(7500);const sockets=[],reads=[],simulated=[],unexpected=[],errors=[];
- const metrics={width,height,reads,simulated,unexpected,errors};let mode='failure',ticket=hold(),held=null,entered=null,status=false,putMode='success',baseMode='stock',baseHeld=null,baseEntered=null;const baseReads=[],towReads=[];let towStatus='searching',towHeld=null;
+ const metrics={width,height,reads,simulated,unexpected,errors};let mode='failure',ticket=hold(),held=null,entered=null,status=false,putMode='success',baseMode='stock',baseHeld=null,baseEntered=null;const baseReads=[],towReads=[],profileWrites=[];let towStatus='searching',towHeld=null,profileCenter=null;
  p.on('pageerror',e=>errors.push(String(e)));
  try{
   await c.addInitScript(()=>{localStorage.setItem('traksos.cookie','1');localStorage.setItem('traksos.mode','performer');localStorage.setItem('traksos.token','fixture-sto');});
@@ -24,13 +24,19 @@ for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
    const fail=()=>r.fulfill({status:503,json:{error:'Временная учебная ошибка'}});
    if(q.method()==='POST'&&a==='/api/auth/realtime-ticket'){if(ticket)await ticket.p;return ok({ticket:'fixture-only'});}
    if(q.method()==='PUT'&&a===path){status=q.postDataJSON().paused;simulated.push({status,putMode});return putMode==='lost'?fail():ok({paused:status});}
+   if(q.method()==='PUT'&&a==='/api/base'&&['profile-new','profile-existing'].includes(baseMode)){
+    const body=q.postDataJSON();profileWrites.push(body);
+    profileCenter={...stock.center,inn:null,lat:null,lng:null,brands:[],staff:{},conditions:[],accepts:[],closed_days:[],paused:false,public_map_opt_in:false,...profileCenter,...body};
+    baseMode='profile-existing';return ok({...stock,center:profileCenter});
+   }
    if(q.method()!=='GET'){unexpected.push(a);return r.abort();}
    if(a==='/api/health')return ok({ok:true,sandbox:true,buildRevision:rev});
    if(a==='/api/me')return ok({id:'qa-sto',name:'Учебный участник',roles:['service'],performer:{id:'qa-sto',active:true,kind:'service',verification:'approved'}});
    if(a==='/api/base'){
     const current=baseMode;baseReads.push(current);
     if(current==='hold-onboarding'){const gate=baseHeld;baseEntered.go();await gate.p;return fail();}
-    if(current==='onboarding')return ok({center:null});
+    if(current==='onboarding'||current==='profile-new')return ok({center:null});
+    if(current==='profile-existing')return ok({...stock,center:profileCenter});
     if(current==='tow-stock')return ok({...stock,groups:{...stock.groups,expected:[towBooking]}});
     return ok(stock);
    }
@@ -189,6 +195,29 @@ for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
   assert.deepEqual(towReads,['searching','accepted','en_route','awaiting_confirmation']);
   assert.deepEqual(simulated.map(x=>x.status),[true,false]);assert.deepEqual(unexpected,[]);assert.deepEqual(errors,[]);
   console.log('PASS linked tow delivery report distinct from physical arrival',width,height);
+  // Ordinary station profile route; writes are intercepted and never forwarded.
+  baseMode='profile-new';profileCenter=null;await p.goto(base+'/#/base/me');
+  const parking=p.getByRole('button',{name:'Стоянка для фуры',exact:true});
+  await parking.waitFor();assert.equal(await parking.getAttribute('aria-pressed'),'false');
+  await p.getByText('Отметьте только то, что есть на вашей СТО. Отметка о стоянке не подтверждает охрану или наличие свободного места.',{exact:true}).waitFor();
+  await parking.click();assert.equal(await parking.getAttribute('aria-pressed'),'true');
+  await parking.click();assert.equal(await parking.getAttribute('aria-pressed'),'false');
+  await p.getByRole('textbox',{name:'Название',exact:true}).fill('Учебная новая СТО');
+  await p.getByRole('textbox',{name:'Фактический адрес въезда на СТО',exact:true}).fill('Учебный адрес въезда');
+  await p.getByRole('button',{name:'Сохранить и пройти проверку',exact:true}).click();
+  await p.waitForURL(u=>u.hash==='#/base');
+  assert.equal(profileWrites.length,1);assert.deepEqual(profileWrites[0].conditions,[]);
+  // Existing declared parking stays selected; unrelated edits omit conditions.
+  profileCenter={...profileCenter,conditions:['parking'],name:'Учебная существующая СТО'};
+  await p.goto(base+'/#/base/me');await parking.waitFor();
+  assert.equal(await parking.getAttribute('aria-pressed'),'true');
+  await p.getByRole('textbox',{name:'Название',exact:true}).fill('Учебная СТО · другое название');
+  await p.getByRole('button',{name:'Сохранить',exact:true}).click();
+  await p.waitForURL(u=>u.hash==='#/base');
+  assert.equal(profileWrites.length,2);assert.equal(Object.hasOwn(profileWrites[1],'conditions'),false);
+  assert.deepEqual(profileCenter.conditions,['parking']);
+  assert.deepEqual(simulated.map(x=>x.status),[true,false]);assert.deepEqual(unexpected,[]);assert.deepEqual(errors,[]);
+  console.log('PASS station parking starts unselected, existing claim preserved',width,height);
   metrics.finished=true;
  }catch(e){metrics.error=String(e);metrics.body=(await p.locator('body').innerText()).slice(0,1900);}
  finally{ticket?.go();held?.go();baseHeld?.go();towHeld?.go();await c.close();}
