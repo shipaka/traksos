@@ -100,7 +100,8 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
                 ScaniaS6.Pass.DIRECT -> "Отдельная проба только на подтверждённой сети Scania P/G/R 250 кбит/с, 6/14. Запросим список без проверки ID. Исполнение блока и расшифровка не подтверждены."
                 else -> "Scania P/G/R · проверьте штатный разъём и подходящий кабель. Название блока предварительное."
             }
-            is MiniDriverStep.Address -> "Только Actros MP3 со штатным диагностическим разъёмом. После опознавания запросим список ошибок выбранного блока."
+            is MiniDriverStep.Address -> MiniChassisApplications.mp3Check(v).ifBlank {
+                "Только Actros MP3 со штатным диагностическим разъёмом." }+" После опознавания запросим список ошибок выбранного блока."
             is MiniDriverStep.Field -> if(MiniFh4Read.key(choice.step.profile)!=null) MiniFh4Read.note else "Только Scania S 2018 с DC16. Пробное чтение."+
                 if(choice.step.profile==CdpBtBenchProfile.SCANIA_S_ENGINE_18)
                     " Если двигатель не ответит, возможна проверка его резервного адреса." else ""
@@ -321,7 +322,8 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
                 additional=MiniScania500Route.note
             }
             if(v.make=="Mercedes-Benz" && primary.any{it is MiniDriverStep.Address})
-                checks.add("Только Actros MP3 со штатным диагностическим разъёмом. После опознавания запросим ошибки на 14 адресах. Ещё два адреса проверим только на связь. Некоторые блоки могут отсутствовать.")
+                checks.add(MiniChassisApplications.mp3Check(v).ifBlank {
+                    "Только Actros MP3 со штатным диагностическим разъёмом." }+" После опознавания запросим ошибки на 14 адресах. Ещё два адреса проверим только на связь. Некоторые блоки могут отсутствовать.")
             if(scania)checks.add("Сверьте сервисную сеть Scania P/G/R 250 кбит/с, контакты 6/14 и прямой кабель. Не использовать переходник 5/9.")
             return MiniDriverPlan(v,primary,extra,checks.joinToString("\n"),additional)
         }

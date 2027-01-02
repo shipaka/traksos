@@ -11,6 +11,7 @@ internal object MiniObdApplications {
         val profile:MiniObdVehicle,val equipment:String)
 
     val applications=buildList {
+        addAll(MiniChassisApplications.mp3Obd)
         addAll(MiniEuropeanRoutes.applications)
         addAll(MiniSupplierRoutes.obd)
         fun addYears(make:String,models:List<String>,years:IntRange,profile:MiniObdVehicle,detail:String){

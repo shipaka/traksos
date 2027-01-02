@@ -45,7 +45,7 @@ internal object MiniProtocolGuide {
             MiniConnectionCatalog.route(s.profile).diagnostic.list!=null -> scania
             else -> Link("CAN · CDP+ 667","500 кбит/с",loom,"Проверяем связь по записанному профилю Isuzu. Список ошибок этим шагом не читается.")
         }
-        is MiniDriverStep.Address -> Link("K-line · Actros",preset,loom,
+        is MiniDriverStep.Address -> Link("K-line · Actros",preset,"X13 · 7 · штатный кабель",
             "Для MP3 Mini сначала проверяет отклик выбранного адреса. Для части блоков есть только проверка связи.")
         MiniDriverStep.IsuzuTk4 -> Link("CDP+ 655",preset,"штатный кабель ABS TK4-24",
             "Прямой запрос к адресу 29. Отдельная скорость и номер контакта по записи адаптера не установлены.")
@@ -152,6 +152,10 @@ internal object MiniProtocolGuide {
         val t=p.primary.first()
         val v=p.truck
         return when{
+            v!=null && t is MiniDriverStep.Address && MiniChassisApplications.isMp3(v) ->
+                MiniChassisApplications.mp3Check(v)+" Нужен прямой кабель на 16 контактов."
+            v!=null && t is MiniDriverStep.Engine && MiniChassisApplications.find(v)!=null ->
+                plain(MiniChassisApplications.find(v)!!.check)+" Используйте прямой кабель на 16 контактов, выводы 6 и 14."
             t is MiniDriverStep.Network && t.scope.startsWith("TYPE1_AU_") ->
                 p.requirement.substringBefore(" Штатная чёрная")+
                     " Нужна чёрная круглая колодка грузовика на 9 контактов, тип I. Переходник соединяет C с 6, D с 14. Зелёная колодка и разъём двигателя не подходят."

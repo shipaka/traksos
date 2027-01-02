@@ -19,7 +19,7 @@ class MiniYamzApplicationsTest {
             Triple("МАЗ","4371",2022),Triple("МАЗ","4381С0",2019),
             Triple("ГАЗ","3308",2017),Triple("ГАЗ","3309",2019),
             Triple("ГАЗ","ГАЗон NEXT City",2020),Triple("ГАЗ","ГАЗон NEXT 10",2021),
-            Triple("ГАЗ","Садко NEXT",2021),Triple("Урал","5557 Next",2021)
+            Triple("Урал","5557 Next",2021)
         )
         for((make,model,year) in cases) {
             val lines=choices(make,model,year)
@@ -35,6 +35,13 @@ class MiniYamzApplicationsTest {
                 it.url==MiniYamzApplications.MANUAL+"#page=10" && it.kind==MiniDiagnosticSources.Kind.WIRING
             })
         }
+    }
+
+    @Test fun sadkoA42DoesNotSelectBoschFromAnEngineFamily(){
+        val p=project(choices("ГАЗ","Садко NEXT",2021)).single()
+        assertTrue(p.permitted(false) && p.discoversNetwork)
+        assertTrue("МД22" in p.requirement && "EDC17" !in p.requirement)
+        assertTrue(MiniDiagnosticSources.forYear("ГАЗ","Садко NEXT",2021).any{"МД22" in it.fact})
     }
 
     @Test fun nextTractorsShareOneReadButKeepTheSixManualChoices() {

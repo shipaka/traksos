@@ -22,6 +22,9 @@ internal object MiniChassisServiceLines {
     )
     private val entries = buildList {
         addAll(MiniSupplierRoutes.entries)
+        // The short index retains the same 740.65-240 and ECU check as the long one.
+        val ms61=MiniSupplierRoutes.entries.single { it.make=="КамАЗ" && it.model=="53205 · Bosch MS6.1" }
+        add(ms61.copy(model="53205"))
         fun row(make:String, names:String, years:IntRange, scope:String, label:String,
                 note:String, routes:List<CdpJ1939Route>) {
             for(model in names.split('|')) add(Entry(make,model,years,scope,label,note,routes))
@@ -44,6 +47,9 @@ internal object MiniChassisServiceLines {
         daf("CF","CF75 или CF85","D358")
         row("Tatra","Phoenix",2012..2014,"PHOENIX_A100","DAF MX · VIC-3 · A100",
             "Только гражданский Phoenix по руководству 02.2012, MX DMCI, VIC-3 D358 B12/B06. Исключены Euro VI и другие платформы."+a100,slow)
+
+        for(fit in MiniChassisApplications.maz)
+            row("МАЗ",fit.model,fit.years,fit.scope,fit.label,fit.check+direct,onBoard)
 
         // 5440В9-3902002 РЭ, tables 1.1–1.10, fig. 3.2.1, and 6501В9 supplement.
         // Keep Cyrillic В separate from Latin B. Exact engine labels matter.

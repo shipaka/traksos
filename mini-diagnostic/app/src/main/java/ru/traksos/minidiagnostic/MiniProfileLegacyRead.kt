@@ -3,12 +3,13 @@ package ru.traksos.minidiagnostic
 import ru.traksos.minidiagnostic.MiniProfileIndex.Variant
 
 internal object MiniProfileLegacyRead {
-    // Renault Trucks 70 627, September 2008. G018 has two distinct logical MIDs.
+    // Renault Trucks 70 627, September 2008. B-3. Datamax and FMS are separate gateways.
+    // https://www.scribd.com/document/614553001/70627-en-Fault-Code-Identification
     private val dxi = mapOf(
-        128 to "G002", 130 to "G020", 136 to "G005", 140 to "D001", 141 to "G018",
+        128 to "G002", 130 to "G020", 136 to "G005", 140 to "D001", 141 to "G100", 142 to "G101",
         144 to "G001", 150 to "G004", 163 to "G025", 166 to "G104", 179 to "G018",
         184 to "G027", 185 to "G051", 214 to "G026", 216 to "G012", 220 to "D004",
-        223 to "G019", 249 to "G003"
+        222 to "G021", 223 to "G019", 249 to "G003"
     )
     private val fmi = listOf("выше рабочего диапазона", "ниже рабочего диапазона",
         "нестабильные или неверные данные", "высокое напряжение", "низкое напряжение",
@@ -22,9 +23,16 @@ internal object MiniProfileLegacyRead {
     fun origin(v: Variant): String {
         val mid = v.connection.mid ?: return ""
         if (v.make == "Renault Trucks") {
+            // Renault Trucks, Méthode de dépannage des bus J1939/J1587, section F.
+            // https://fr.scribd.com/document/939624430/BUS-J1939-J1587
+            if(mid==233)return "Renault DXi · G030 · дозирование реагента. Только исполнение SCR по схеме J1587-1, раздел F."
             val part = dxi[mid] ?: return ""
             return "Renault DXi · $part · справочник 70 627, 09.2008. Kerax DXi 11, Magnum DXi, Midlum DXi, Premium DXi 7/11. Сверить исполнение." +
-                if (part == "G018") " Одна позиция для MID 141 и 179. Проверить отправителя." else ""
+                when(mid){
+                    141 -> " Шлюз Datamax."
+                    179 -> " Шлюз FMS."
+                    else -> ""
+                }
         }
         if (v.make != "Volvo") return ""
         return when {

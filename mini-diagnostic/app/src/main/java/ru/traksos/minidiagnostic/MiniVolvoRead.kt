@@ -10,13 +10,15 @@ internal object MiniVolvoRead {
     private data class Edition(val year:Int,val models:Set<String>,val mids:Set<Int>,val wiring:String)
     // TSP175664 (08.2002), XA p. 74 (X01/2-3) and component list p. 154. Use only roles on XA
     // with corresponding SAE J1587 FEB2002 Table 1 assignments and R15 profiles.
-    // A14, A13B, A12/A21, A03, A34B, A16, A15, A36. No retarder inferred from A13C.
+    // A14, A13B, A12/A21, A03, A34B, A16, A15, A36 and the XA branches A17,
+    // A20, A22, A31 and A27 (VECU, IMMO, FMS, alarm and lighting). No retarder inferred from A13C.
+    // https://www.scribd.com/document/333840946/Fh12-Veri-Hatti-Ariza-Tespi-di
     // https://manuals-free.com/uploads/files/2023-02/1675763437_tsp175664-wiring-diagram-fm9-fm12-fh12-version2-en.pdf#page=76
     // https://cdn.hackaday.io/files/18651797964384/SAE%20J1587%20%282002%20Standard%29.pdf#page=3
-    private val tsp175664=Edition(2002,setOf("FM9","FM12","FH12"),setOf(128,130,136,140,146,150,232,249),
+    private val tsp175664=Edition(2002,setOf("FM9","FM12","FH12"),setOf(128,130,136,140,144,146,150,163,203,214,216,232,249),
         "Version 2, схема TSP175664 (XA, с. 74)")
     // Volvo Group 37, 20 037631 (09.2005), XA T3018732 p. 88, X01 at 0 C.
-    // A14, A13, A12/A21, A03, A17, A34, A16, A31, A27, A15, A36.
+    // A14, A13, A12/A21, A03, A17, A34, A16, A20, A22, A31, A27, A15, A36.
     // Cross-check the Volvo-8 MID list. Keep the existing FH12 plan separate.
     // https://trucksservice.narod.ru/truck/volvo/FH12.pdf#page=90
     // https://fuseandrelay.com/wp-content/uploads/2023/03/FH-FM-12.pdf#page=178
@@ -24,7 +26,7 @@ internal object MiniVolvoRead {
     // https://pt.scribd.com/document/338249694/Datalink-Poster-Later-V2
     // NH12 appears separately on the cover. CHID limits are for FM/FH only.
     private val version2005=Edition(2005,setOf("FM9","FM12","FH16","NH12"),
-        setOf(128,130,136,140,144,146,150,214,216,232,249),
+        setOf(128,130,136,140,144,146,150,163,203,214,216,232,249),
         "Version 2, схема 20 037631 (XA, с. 88, T3018732)")
     // Volvo Group 37, XA and component/MID cross-index, printed pages.
     // 09.2007, 20177893 pp. 107/119 and 09.2008, 20160445 pp. 114/127.
@@ -89,10 +91,15 @@ internal object MiniVolvoRead {
         return " Для "+v.model+" с двигателем "+engine+"."+chassis
     }
     private fun x01Edition(v:MiniSelectedRead)=x01.singleOrNull{v.make=="Volvo" && v.year==it.year && v.model in it.models}
+    // Brazil TSP135717 (01.2000), group 281 p.6, and TSP134367, group 200 p.7.
+    // Separate DC harness, never inherit the later X01 allowlist.
+    private val d12c=setOf("FM12","FH12","NH12")
+    private fun isD12c(v:MiniSelectedRead)=v.make=="Volvo" && v.year==2000 && v.model in d12c
     val batches=buildMap<String,Set<Int>> {
         put("FH12",setOf(2005))
         put("FM12",setOf(1998,1999))
         put("FE",setOf(2006,2007))
+        for(model in d12c)put(model,get(model).orEmpty()+2000)
         for(edition in x01)for(model in edition.models)put(model,get(model).orEmpty()+edition.year)
     }
     private val manual=mapOf("FM" to setOf(2012))
@@ -107,24 +114,30 @@ internal object MiniVolvoRead {
     fun listed(v:MiniSelectedRead):Set<Int> = when(v.make+" "+v.model+" "+v.year){
         "Volvo FM12 1999" -> setOf(171)
         "Volvo FM12 1998" -> setOf(128,136,171,222,223,163,203,144,150)
-        "Volvo FH12 2005" -> setOf(128,136,222,140,146,223,163,232,219,249,214,203,184,179,216,142,250,231,166,144,150)
+        // A13 TECU on XA T3018732. Retain the existing FH12-only list for the other roles.
+        "Volvo FH12 2005" -> setOf(128,130,136,222,140,146,223,163,232,219,249,214,203,184,179,216,142,250,231,166,144,150)
         "Volvo FM 2012" -> setOf(128,233,136,222,140,146,223,163,232,219,249,214,203,141,184,179,216,220,231,166,144,150)
         "Volvo FE 2006","Volvo FE 2007" -> setOf(128,233,136,140,163,249,214,184,179,216,220,144,150)
-        else -> x01Edition(v)?.mids.orEmpty()
+        else -> if(isD12c(v))setOf(128) else x01Edition(v)?.mids.orEmpty()
     }
 
-    fun wiring(v:MiniSelectedRead)=x01Edition(v)?.let{
+    fun wiring(v:MiniSelectedRead)=if(isD12c(v))
+        "Только D12C, бразильская схема TSP135717 от 01.2000. Сверьте кабель Volvo на 8 контактов для DC, "+
+        "линии EB25 → DC2 (A) и EB26 → DC3 (B). Только двигатель MID 128. Не для X01 или OBD-16."
+    else x01Edition(v)?.let{
         "Только ${it.wiring}.${engineCheck(v)} Сверьте исполнение и кабель для разъёма X01 на 8 контактов, пара 2/3. "+
             "Год выпуска сам по себе не определяет схему. Для 16-контактного разъёма этот вариант не подходит."
     } ?: when(v.model){
         "FE" -> "Для X43 по схеме FE 89046088 выводы 12 (A) и 13 (B) относятся к J1587. Проверьте редакцию и кабель. Это не выбор CAN."
         "FM12" -> "Для D12C по TSP135717 — DC 2 (A) и 3 (B). Сверьте исполнение и переходник Volvo 8 pin."
-        "FH12" -> "На X01 Version 2 по TSP175664 используются 2 (A) и 3 (B). На D12C по TSP135717 — DC 2 (A) и 3 (B). Сверьте исполнение."
+        "FH12" -> if(v.year==2005)"FH12 D12D с X01, 2 (A) и 3 (B). Для коробки A13 нужна схема 20 037631, XA, CHID от A610059 или B411901. Сверьте шасси."
+            else "На X01 Version 2 по TSP175664 используются 2 (A) и 3 (B). На D12C по TSP135717 — DC 2 (A) и 3 (B). Сверьте исполнение."
         else -> "Проверьте назначение A и B и переходник по схеме именно этого шасси."
     }
 
     fun routes(v:MiniSelectedRead):List<Routes15.Path> {
         if(!offered(v.make,v.model,v.year) || v.system!=null)return emptyList()
+        if(isD12c(v))return Routes15.ALL.filter{it.legacy() && it.mid==128 && it.key=="J80" && it.profiles.isNotBlank()}
         val edition=x01Edition(v)
         if(edition!=null)return Routes15.ALL.filter{it.legacy() && it.mid in edition.mids && it.profiles.isNotBlank()}
         val legacy=v.year !in late[v.model].orEmpty()

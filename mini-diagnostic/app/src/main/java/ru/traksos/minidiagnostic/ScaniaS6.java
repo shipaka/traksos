@@ -86,6 +86,16 @@ final class ScaniaS6 {
         entries.put("R230",new Application(2010,2010,"DC9 13 или 16"));
         entries.put("R270",new Application(2010,2010,"DC9 12 или 17"));
         entries.put("R310",new Application(2010,2010,"DC9 11 или 18"));
+        // Exact P/G/R applications only. See MiniChassisApplications.sources.
+        entries.put("G400B",new Application(2012,2016,"DC13 113 PDE, Бразилия P7"));
+        entries.put("P360B",new Application(2012,2016,"DC13 114 PDE, Бразилия P7"));
+        entries.put("P400",new Application(2013,2014,"DC13 113 PDE. Не для DC13 05 XPI"));
+        entries.put("P440",new Application(2012,2016,"DC13 112 PDE Евро-5/P7 с 02.2012"));
+        entries.put("P480",new Application(2013,2013,"DC13 111 PDE. Не для DC13 07"));
+        entries.put("R380LB",new Application(2009,2009,"DC12 13 L01, LB6x2*4 MNB"));
+        entries.put("R500L",new Application(2011,2012,"DC16 19 L01, LB6x2*4 MNB или LB6x2HNB"));
+        entries.put("G400LB6X2",new Application(2013,2013,"DC13 120 L01 PDE EEV, LB6x2*4 MNB. Исключить XPI"));
+        entries.put("R620A",new Application(2010,2010,"A4x2, DC16 17, Евро-5"));
         entries.put("R620",new Application(2010,2010,"DC16 08 или 17"));
         return Collections.unmodifiableMap(entries);
     }

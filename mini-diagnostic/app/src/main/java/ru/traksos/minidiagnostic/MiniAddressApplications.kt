@@ -35,7 +35,8 @@ internal object MiniAddressApplications {
         return when(key){
             in mbFamilies -> n in mbFamilies.getValue(key) || key in MiniAddressMercedes.keys(model,year)
             "TGX_X200" -> n=="TGX" || n=="TGX X200"
-            "IVECO_DAILY_70C21" -> n=="DAILY" || n=="DAILY 70C21"
+            "IVECO_DAILY_70C21" -> n in setOf("DAILY","DAILY 70C21","DAILY 70C",
+                "DAILY (2019–2021)","DAILY (2021–2024)")
             "RENAULT_T_EURO_VI" -> n in rangeT
             // https://motorlib.carsireland.ie/brand-dealers/renault/trucks/brochure/D-range.pdf#page=19
             MiniUdsRenault.D_ACM -> when(n){

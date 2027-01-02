@@ -102,7 +102,7 @@ internal object MiniYamzApplications {
             "GAZ_CITY_53443" -> "Грузовой ГАЗон NEXT City C41R33-000010 7DA с ЯМЗ-53443 Евро-5 и $EDC17."
             "YMZ530_DLC" -> when(v.make to v.model) {
                 "МАЗ" to "4371", "МАЗ" to "4381С0",
-                "ГАЗ" to "ГАЗон NEXT 10", "ГАЗ" to "Садко NEXT" -> {
+                "ГАЗ" to "ГАЗон NEXT 10" -> {
                     val fit=MiniEngineNetwork.find(v) ?: return null
                     "Только ${v.make} ${v.model}, ${fit.equipment}. Евро-5, $EDC17."
                 }
@@ -166,7 +166,11 @@ internal object MiniYamzApplications {
                 }
                 cite(fit.make,listOf(fit.model),fit.years,"Комплектация · ${fit.model}",
                     "Сверить исполнение по таблице комплектации. ${fit.equipment}.",url)
-                bosch(fit.make,listOf(fit.model),fit.years,EDC17)
+                if(fit.make=="ГАЗ" && fit.model=="Садко NEXT")
+                    cite(fit.make,listOf(fit.model),fit.years,"53445.3902150-А РЭ · таблица 1",
+                        "ЯМЗ-53443-А42 с ИТЭЛМА МД22 на шасси, 12 В. На розетке отдельно подтвердите диагностику J1939.",
+                        "https://ru.scribd.com/document/656602762/53445-3902150-A-RE-08-09-2022")
+                else bosch(fit.make,listOf(fit.model),fit.years,EDC17)
             }
         }
     }

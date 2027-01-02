@@ -7,8 +7,12 @@ class MiniScaniaApplicationsTest {
     private val windows=mapOf(
         2009..2012 to listOf("P230","P270","R380","R470","G420","P420","R420","R500"),
         2009..2016 to listOf("P310"),
-        2012..2016 to listOf("G400","R400"),
-        2010..2010 to listOf("P380","R230","R270","R310","R620")
+        2012..2016 to listOf("G400","R400","G400B","P360B","P440"),
+        2013..2014 to listOf("P400"),
+        2013..2013 to listOf("P480","G400LB6X2"),
+        2009..2009 to listOf("R380LB"),
+        2011..2012 to listOf("R500L"),
+        2010..2010 to listOf("P380","R230","R270","R310","R620","R620A")
     )
 
     @Test fun onlyExactS6ApplicationsUseTheDocumentedYears(){
@@ -20,7 +24,7 @@ class MiniScaniaApplicationsTest {
             assertFalse(ScaniaS6.supports("Volvo",model,year))
             assertFalse(ScaniaS6.documentedModel("$model Euro 6 до 2017",year))
         }
-        for(model in listOf("P400","G400B","R400E","R620A","R380LB","R500L","G420 Super 2022–2024")){
+        for(model in listOf("P400","G400B-2","R400E","R620A","R380LB","R500LB","G420 Super 2022–2024")){
             assertFalse(model,ScaniaS6.supports("Scania",model,2012))
             assertEquals("",ScaniaS6.equipment(model,2012))
         }

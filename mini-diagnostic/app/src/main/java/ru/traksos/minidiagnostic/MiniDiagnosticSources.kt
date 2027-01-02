@@ -407,7 +407,7 @@ internal object MiniDiagnosticSources {
             add(Ref("Scania",listOf(model),years.first()..years.last(),Kind.UNITS,
                 "Scania · "+model+" · EMS S6",
                 ScaniaS6.equipment(model,years.first())+" Пробный опрос по схеме P/G/R на 6/14, 250 кбит/с. Сверьте поколение и штатную колодку.",
-                if(years.size==1)"https://www.technosouz.ru/upload/iblock/f25/f252e4263599539a58e201dce4ae941a.pdf#page=127"
+                MiniChassisApplications.scaniaSource(model) ?: if(years.size==1)"https://www.technosouz.ru/upload/iblock/f25/f252e4263599539a58e201dce4ae941a.pdf#page=127"
                 else "https://www.napro.com.br/down/scan/lista_pc_truck.pdf#page=94"))
         }
         add(Ref("Renault Trucks",listOf("T","T High","T-Range","T430","T440","T520"),2013..2020,Kind.UNITS,
@@ -424,7 +424,7 @@ internal object MiniDiagnosticSources {
         }
     } }
     private val byKey by lazy {
-        (refs + MiniEuropeanRoutes.sources + MiniSupplierRoutes.sources + addressed).flatMap { row -> row.models.map { model -> (row.make to model) to row } }
+        (refs + MiniEuropeanRoutes.sources + MiniSupplierRoutes.sources + MiniChassisApplications.sources + addressed).flatMap { row -> row.models.map { model -> (row.make to model) to row } }
             .groupBy({it.first},{it.second})
     }
     val trailers by lazy {
