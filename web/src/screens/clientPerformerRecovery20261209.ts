@@ -6,7 +6,7 @@ export function decodeCollaborators(value:unknown):CollaborationRow[]{
     throw new Error('Не удалось проверить список знакомых исполнителей');
   return value;
 }
-const callServices=['electric','air','autonomy','tyre','diag','tow'];
+const callServices=['electric','air','autonomy','tyre','diag','hydraulics','tow'];
 export function previousCallService(row:CollaborationRow):string|null{
   if(row.last_service==='consult')return null;
   if(row.kind==='tow')return 'tow';

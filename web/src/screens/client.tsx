@@ -1574,7 +1574,7 @@ function MyPerformers({ black }: { black: boolean }) {
               {!p.jobs?<button className="btn small" disabled>Нет завершённых выездов</button>:previousCallService(p)?<button type="button" className="btn small known-performer-invite" disabled={checking} onClick={()=>go(`new/${previousCallService(p)}?preferred=${encodeURIComponent(p.id)}`)}>Пригласить снова · {SERVICES[previousCallService(p)!]?.name??previousCallService(p)}</button>:<details>
                 <summary>Выбрать услугу для повторного вызова</summary>
                 <p className="note">{p.last_service==='consult'?'Последняя услуга — консультация. Выбор конкретного консультанта в телефонной заявке недоступен.':'Предыдущая услуга не определена.'} Выберите нужное направление.</p>
-                <div className="row">{['electric','air','autonomy','tyre','diag'].map(service=><a key={service} className="chip" href={`#/new/${service}?preferred=${encodeURIComponent(p.id)}`}>{SERVICES[service]?.name??service}</a>)}</div>
+                <div className="row">{['electric','air','autonomy','tyre','diag','hydraulics'].map(service=><a key={service} className="chip" href={`#/new/${service}?preferred=${encodeURIComponent(p.id)}`}>{SERVICES[service]?.name??service}</a>)}</div>
                 <a className="btn ghost small" href="#/new/consult">Консультация без выбора мастера</a>
               </details>}
             </>

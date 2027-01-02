@@ -39,6 +39,8 @@ try {
       });
       const page=await context.newPage();
       const writes=[],estimates=[],nearbyReads=[];
+      let knownReads=0;
+      const known=[{id:'fixture-hydraulic',name:'Учебный гидравлик',kind:'master',jobs:1,last_service:'hydraulics'},{id:'fixture-unknown',name:'Учебный мастер без направления',kind:'master',jobs:1,last_service:null}];
       let releaseFirstNearby,releaseRetryNearby;
       const firstNearby=new Promise(resolve=>{releaseFirstNearby=resolve;});
       const retryNearby=new Promise(resolve=>{releaseRetryNearby=resolve;});
@@ -51,6 +53,11 @@ try {
         const json=(data,status=200)=>r.fulfill({status,json:data});
         switch(url.pathname) {
           case '/api/me':return json(user);
+          case '/api/my-performers':{
+            assert.equal(request.method(),'GET');
+            knownReads++;
+            return knownReads===1||knownReads===3?json({message:'Учебный сбой списка'},503):json(known);
+          }
           case '/api/auth/realtime-ticket':return json({},503);
           case '/api/pricing':return json(prices);
           case '/api/pricing/estimate':{
@@ -140,6 +147,37 @@ try {
       assert.equal(await specialty.count(),0);
       assert.notEqual(await task.inputValue(),'Черновик обычной заявки');
       assert.deepEqual(writes,[],'switching category never creates an order or payment');
+      // The repeat entry must retain the actual last specialty and confirm a fresh read/quote.
+      await page.goto(base+'/#/orders');
+      await page.getByRole('tab',{name:'Мои мастера',exact:true}).click();
+      await page.waitForURL(/#\/orders\/masters$/);
+      await page.getByRole('heading',{name:'Знакомые исполнители',exact:true}).waitFor();
+      await page.getByRole('button',{name:'Повторить загрузку мастеров',exact:true}).click();
+      const invite=page.getByRole('button',{name:'Пригласить снова · Гидравлик',exact:true});
+      await invite.waitFor();
+      assert.equal(knownReads,2);
+      const unknown=page.locator('.card').filter({has:page.getByText('Учебный мастер без направления',{exact:true})});
+      await unknown.getByText('Выбрать услугу для повторного вызова',{exact:true}).click();
+      assert.equal(await unknown.getByRole('link',{name:'Гидравлик',exact:true}).getAttribute('href'),'#/new/hydraulics?preferred=fixture-unknown');
+      await invite.click();
+      await page.waitForURL(/#\/new\/hydraulics\?preferred=fixture-hydraulic$/);
+      await page.getByRole('heading',{name:'Гидравлик',exact:true}).waitFor();
+      await page.getByText('Не удалось проверить историю сотрудничества. Вызов с предпочтением пока недоступен.',{exact:true}).waitFor();
+      assert.equal(knownReads,3);
+      assert.equal(await page.getByText(/Первым пригласим Учебный гидравлик/).count(),0);
+      await page.getByRole('button',{name:'Повторить проверку мастера',exact:true}).click();
+      await page.getByText('Первым пригласим Учебный гидравлик. Если он занят, не подходит или откажется — общий поиск продолжится автоматически.',{exact:true}).waitFor();
+      assert.equal(knownReads,4);
+      await page.getByRole('combobox',{name:'Марка',exact:true}).selectOption('Scania');
+      await task.fill('Учебная заявка на гидравлику');
+      await address.fill('Санкт-Петербург, учебная стоянка');
+      await region.click();
+      await zone.click();
+      await consent.waitFor();
+      assert.equal(await consent.isChecked(),false,'repeat invitation never accepts a new quote automatically');
+      assert.ok(estimates.some(e=>e.service==='hydraulics'&&e.regionId==='spb'&&e.zoneId==='spb'),'fresh hydraulics estimate');
+      assert.deepEqual(writes,[],'repeat selection and retry never create an order or payment');
+      console.log('PASS known hydraulics repeat',width+'×'+height);
       console.log('PASS',width+'×'+height);
     } finally { await context.close(); await browser.close(); browser=undefined; }
   }
