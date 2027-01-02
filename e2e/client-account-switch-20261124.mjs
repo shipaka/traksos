@@ -53,6 +53,12 @@ const dict=`
  export const SYMPTOMS=[];
  export const CONSULT_CONF={};
  export const ON_SITE={};
+ export const RESULTS = {
+   solved: 'Решено',
+   cause_found: 'Причина найдена, на месте не исправить',
+   not_found: 'Причина не найдена',
+   consult: 'Консультация',
+ };
  export function seriesHint(){return '';}
 `;
 const stubs={
