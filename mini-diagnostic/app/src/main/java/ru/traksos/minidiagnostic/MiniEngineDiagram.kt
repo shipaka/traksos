@@ -29,6 +29,10 @@ internal data class MiniEngineDiagram private constructor(
                 for (model in models.split('|')) add(Rule(make,model,years,title,note,
                     if(ecb)MiniObdVehicle.DIAGRAM_250 else MiniObdVehicle.OTHER))
             }
+            for(fit in MiniDiagnosticPorts.engines + MiniChassisExpansion.engines)
+                add(Rule(fit.make,fit.model,fit.years,fit.title,fit.note,fit.profile))
+            for(fit in MiniChassisApplications.engines)
+                add(Rule(fit.make,fit.model,fit.years,fit.version,fit.check,fit.profile))
             // California 13 CCR §1968.2(g)(3.4). This covers the regulated OBD II
             // interface only. Do not select HD OBD or guess an arbitration ID width.
             fun california(make:String,models:String,unit:String,year:Int=2014) {
@@ -60,6 +64,22 @@ internal data class MiniEngineDiagram private constructor(
             }
             california("Ford","F-250","F-250 Super Duty SRW · пикап 6.2 V8")
             california("Ford","F-350","F-350 Super Duty SRW · пикап 6.2 V8")
+            add(Rule("Chevrolet","Chevy Van",2009..2009,"G2500 · 4.8 · Baytech CNG",
+                "Только США, G2500 Chevy Van 2WD Cargo 4.8, 2009, заводская сертификация Baytech Dedicated CNG "+
+                "A-330-0204, группа 9BYTD06.0816, Full OBD II §1968.2, J1979 на 500 кбит/с. "+
+                "Подтвердить неизменённый DLC 12110250, цепи 2500/2501. Не для бензина, дизеля, иных ГБО или старых фургонов.",
+                MiniObdVehicle.DIAGRAM_500))
+            add(Rule("Hyundai","H350",2018..2018,"H350 · EU N1 · D4CB 110 кВт",
+                "Только фургон W1/E6D1S2R1N 3500 кг, база 3435, D4CB 2.5, Евро-6b. "+
+                "Проверить CoC, одобрение e9*2007/46-2015/45*6265, EOBD по 715/2007 и прямой DLC 6/14. "+
+                "Профиль выведен из требований омологации. Сверить схему машины. Исключить HD, экспорт и WWH-OBD.",
+                MiniObdVehicle.OTHER))
+            // The bare 350 badge can also mean E-Series or Transit. No driver projection.
+            add(Rule("Ford","350",2014..2014,"F-350 XLT · W3B6 · C251",
+                "Только пикап США F-350 Super Duty XLT Crew Cab 4×4 SRW 6.2 V8 бензин, 2014. "+
+                "Проверьте W3B6 в позициях 5–8 VIN, California OBD II §1968.2, GVWR до 14 000 lb и J1979 на 500 кбит/с. "+
+                "C251 6H VDB04 и 14L VDB05. Исключить 3/11, Transit, E-350, дизель и незавершённые шасси.",
+                MiniObdVehicle.DIAGRAM_500))
             california("Ford","F350XLT","F-350 Super Duty XLT SRW · пикап 6.2 V8")
 
             // KAMAZ training, External diagnostics, EOBD. Connector 12/13 is a separate bus.
@@ -135,7 +155,17 @@ internal data class MiniEngineDiagram private constructor(
                 "Только Atego второго поколения Евро-4/5. Сверьте X13, CAN10 диагностики 250 кбит/с. Исключить Atego 967, внутренние шины и старую круглую колодку.",true)
         }
         private val byKey = rules.groupBy { it.make to it.model }
-        private val makes = MiniTruckPicker.candidates.associateBy { it.maker }
+        // Some US trucks have bare names in the reference catalog only.
+        // Extend this selector with exact engine applications, never with
+        // reference addresses or the full set of US-market aliases.
+        private val makes = MiniTruckPicker.candidates.associateBy { it.maker }.mapValues { (brand,make) ->
+            if(brand!="GMC" && brand!="Chevrolet")make else {
+                val extra=MiniDiagnosticPorts.engines.filter{it.make==brand && it.model !in make.families}
+                    .filter{e->MiniGmReference.rows.any{it.pick==MiniTruckPick(brand,e.model) && it.year in e.years}}
+                    .map{it.model}.distinct()
+                if(extra.isEmpty())make else make.copy(families=make.families+extra)
+            }
+        }
         fun choices(v:MiniSelectedRead):List<MiniEngineDiagram> {
             val candidates=byKey[v.make to v.model] ?: return emptyList()
             if(v.system!=null || MiniSelectedRead.truck(VehicleKind.TRUCK,makes[v.make],v.model,v.year,null)!=v ||
@@ -156,7 +186,7 @@ internal data class MiniEngineDiagram private constructor(
                     val pos=families.indexOfFirst { it.group.exactModels==listOf(model) }
                     val old=families.getOrNull(pos)
                     val plans=MiniReadModels.years(brand,model).associateWith { year ->
-                        val v=MiniSelectedRead.truck(VehicleKind.TRUCK,make,model,year,null)
+                        val v=MiniSelectedRead.truck(VehicleKind.TRUCK,makes[brand],model,year,null)
                         val direct=v?.let { choices(it) }.orEmpty().map { MiniDriverPlan.byEngineDiagram(it) }
                         old?.plans?.get(year).orEmpty()+direct
                     }.filterValues { it.isNotEmpty() }

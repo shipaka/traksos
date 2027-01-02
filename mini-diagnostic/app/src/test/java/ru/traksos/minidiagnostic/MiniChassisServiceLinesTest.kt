@@ -66,8 +66,12 @@ class MiniChassisServiceLinesTest {
         assertTrue(choices("МАЗ","5440С9",2021).isEmpty())
         assertTrue(choices("МАЗ","5440B7",2014).isEmpty())
         assertEquals(2,choices("МАЗ","5516Х5-481-000",2017).count { "65853" in it.check && "М240" in it.label })
-        for (m in listOf("К5","54901","54902"))
-            assertTrue(choices("КамАЗ",m,2024).isEmpty())
+        for (m in listOf("К5","54901","54902")){
+            val variant=choices("КамАЗ",m,2024)
+            assertEquals(listOf(low,high),variant.map{it.route})
+            assertTrue(variant.all{"М240" in it.check && "X210" in it.check && "Р6 UDS" in it.check})
+            assertTrue(choices("КамАЗ",m,2023).isEmpty())
+        }
         assertEquals(listOf(power),choices("SITRAK","C7H",2020).map { it.route })
         assertTrue(choices("SITRAK","C7H",2022).isEmpty())
         assertTrue(choices("SITRAK","C7H MAX",2020).isEmpty())

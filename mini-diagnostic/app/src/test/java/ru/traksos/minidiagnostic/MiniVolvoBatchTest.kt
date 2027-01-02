@@ -6,13 +6,21 @@ import org.junit.Test
 class MiniVolvoBatchTest {
     @Test fun batchIsLimitedToListedLegacyTargetsAndOneMatchingCable(){
         val plans=MiniVolvoBatch.plans
-        val expected=mapOf(("FH12" to 2005) to 21,("FM12" to 1998) to 9,("FM12" to 1999) to 1,
+        val expected=mapOf(("FH12" to 2005) to 22,("FM12" to 1998) to 9,("FM12" to 1999) to 1,
             ("FE" to 2006) to 13,("FE" to 2007) to 13,
-            ("FM9" to 2002) to 8,("FM12" to 2002) to 8,("FH12" to 2002) to 8,
+            ("FM9" to 2002) to 13,("FM12" to 2002) to 13,("FH12" to 2002) to 13,
             ("FH" to 2007) to 23,("FM" to 2007) to 23,("FH" to 2008) to 23,("FM" to 2008) to 23,
             ("FH" to 2009) to 23,("FM" to 2009) to 23,("FH" to 2010) to 22,("FM" to 2010) to 22,
             ("FH" to 2013) to 22,("FM" to 2013) to 22).toMutableMap()
-        for(model in listOf("FM9","FM12","FH16","NH12"))expected[model to 2005]=11
+        for(model in listOf("FM12","FH12","NH12"))expected[model to 2000]=1
+        for(model in listOf("FM9","FM12","FH16","NH12"))expected[model to 2005]=13
+        expected["330" to 2010]=22
+        expected["NH" to 2000]=1
+        expected["NH" to 2005]=13
+        for(model in listOf("FL6","FL608","FL611","FL612","FL614","FL616"))expected[model to 2000]=1
+        for(model in listOf("FM7","FM10"))for(year in 1998..2001)expected[model to year]=1
+        for(model in listOf("FM62R","FM64R","FM64","8X4"))for(year in listOf(2007,2009))expected[model to year]=23
+        expected["FM104" to 2009]=23
         for(model in listOf("FH13","FH16","FM13","FM11","FM9")){
             for(year in listOf(2007,2008,2009,2010,2013)){
                 if(model=="FM11" && year==2007 || model=="FM9" && year>=2010)continue
@@ -61,7 +69,21 @@ class MiniVolvoBatchTest {
         }
     }
 
-    @Test fun tsp175664SupportsTheEightXaRolesOnTheExactVersionOnly(){
+    @Test fun brazilD12cUsesOnlyEngineOnTheEarlierDcHarness(){
+        for(model in listOf("FM12","FH12","NH12")){
+            val edition=MiniRouteCatalog.models.single{it.make=="Volvo" && it.model==model}
+                .active.single{it.year==2000}
+            val plan=edition.plans.single{it.socket?.mode==MiniDriverSockets.Mode.LEGACY}
+            val v=requireNotNull(plan.truck)
+            assertTrue("TSP135717" in plan.requirement && "DC2" in plan.requirement && "DC3" in plan.requirement)
+            assertEquals(listOf(MiniDriverStep.Volvo("J80")),plan.primary)
+            assertEquals(listOf(128),MiniVolvoRead.routes(v).map{it.mid})
+            assertThrows(IllegalArgumentException::class.java){MiniVolvoRead.Request(v,"J82")}
+            assertTrue(MiniVolvoBatch.steps(v.copy(year=2001)).isEmpty())
+        }
+    }
+
+    @Test fun tsp175664SupportsTheThirteenXaRolesOnTheExactVersionOnly(){
         for(model in listOf("FM9","FM12","FH12")){
             val edition=MiniRouteCatalog.models.single{it.make=="Volvo" && it.model==model}
                 .active.single{it.year==2002}
@@ -69,7 +91,7 @@ class MiniVolvoBatchTest {
             assertTrue(driver.permitted(false))
             assertTrue("TSP175664" in driver.requirement && "X01" in driver.requirement)
             val truck=requireNotNull(edition.volvo)
-            val keys=setOf("J80","J82","J88","J8C","J92","J96","JE8","JF9")
+            val keys=setOf("J80","J82","J88","J8C","J90","J92","J96","JA3","JCB","JD6","JD8","JE8","JF9")
             assertEquals(keys,MiniVolvoRead.routes(truck).map{it.key}.toSet())
             assertEquals(keys,driver.primary.map{(it as MiniDriverStep.Volvo).key}.toSet())
             for(y in listOf(2001,2003))assertTrue(MiniVolvoRead.routes(truck.copy(year=y)).isEmpty())
@@ -84,7 +106,10 @@ class MiniVolvoBatchTest {
         }
     }
 
-    @Test fun september2005UsesOnlyXaAndKeepsTheOldFh12Plan(){
+    @Test fun september2005UsesOnlyXaAndSeparatesFh12(){
+        val fh=MiniVolvoBatch.plans.single{it.truck?.model=="FH12" && it.truck?.year==2005}
+        assertTrue("A13" in fh.requirement)
+        assertEquals("*66F_82",MiniVolvoBatch.request(fh,MiniDriverStep.Volvo("J82")).route.open)
         for((model,engine) in mapOf("FM9" to "D9A","FM12" to "D12D","FH16" to "D16C","NH12" to "D12D")){
             val edition=MiniRouteCatalog.models.single{it.make=="Volvo" && it.model==model}
                 .active.single{it.year==2005}
@@ -93,7 +118,7 @@ class MiniVolvoBatchTest {
             assertTrue(driver.permitted(false))
             for(marker in listOf("20 037631","X01","2/3",engine))assertTrue(marker in driver.requirement)
             assertEquals(model!="NH12","A610059" in driver.requirement)
-            assertEquals(setOf(128,130,136,140,144,146,150,214,216,232,249),MiniVolvoRead.listed(truck))
+            assertEquals(setOf(128,130,136,140,144,146,150,163,203,214,216,232,249),MiniVolvoRead.listed(truck))
             for(key in listOf("J8E","JDE","A10","B10"))assertThrows(IllegalArgumentException::class.java){
                 MiniVolvoRead.Request(truck,key)
             }

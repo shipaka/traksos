@@ -59,7 +59,11 @@ internal object MiniConnectionCatalog {
         p.models.map{Vehicle(normalize(requireNotNull(p.make)),normalize(it),requireNotNull(p.year)) to r}
     }.groupBy({it.first},{it.second})
     fun route(p:CdpBtBenchProfile)=byProfile.getValue(p)
-    fun lookup(make:String,model:String,year:Int)=byVehicle[Vehicle(normalize(make),normalize(model),year)].orEmpty()
+    // A documented application of the existing S reader, not another bench capture.
+    fun lookup(make:String,model:String,year:Int):List<Route>{
+        val exact=if(make=="Scania" && model==MiniChassisExpansion.s620 && year==2018)"S" else model
+        return byVehicle[Vehicle(normalize(make),normalize(exact),year)].orEmpty()
+    }
     fun selected(v:MiniSelectedRead)=lookup(v.make,v.model,v.year).filter{v.system==null || v.system==it.system}
     fun choices(v:MiniSelectedRead)=selected(v).filter{it.primary}.map{it.profile}
     val trailers=routes.filter{it.primary && it.socket==Socket.ISO_7638}.map{it.profile}

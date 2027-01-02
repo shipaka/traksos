@@ -1440,9 +1440,10 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         val app=context.applicationContext
         val snapshot=rows.toList()
         val missingStepData=isDriver && driver.missingStepData
+        val known=if(isDriver)driver.known else emptySet()
         val attempt=driver.sessionEpoch
         MiniJourneys.storage.launch{
-            val message=record.save(app,snapshot,reply,finished,missingStepData)
+            val message=record.save(app,snapshot,reply,finished,missingStepData,known)
             journalScope.launch{
                 if(isDriver && driver.sessionEpoch==attempt && !driver.running)driver.syncMessage=message
                 else if(!isDriver)journalMessage=message
@@ -1564,7 +1565,9 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         reconnect=MiniReconnectPolicy();benchState=benchState.begin()
         batchPrefix="";lastReport="";lastSelectedLiveSession=null
         val token=benchState.epoch
-        driver.start(plan,extra,probe,device,heldId=heldId,valid={
+        val previousEquipment=if(card==null)emptySet() else
+            runCatching{MiniVehicleEvidence.prior(context,card)}.getOrDefault(emptySet())
+        driver.start(plan,extra,probe,device,heldId=heldId,previousEquipment=previousEquipment,valid={
             foreground && busy && lastMode=="driver" && selected==device && benchState.epoch==token &&
                 (!plan.requiresMaster || manualAllowed()) &&
                 adapterKind==MiniAdapterKind.AUTOCOM && selectedAdapterReady() &&
@@ -1574,6 +1577,10 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             if(benchState.epoch==token){
                 benchState=benchState.complete(token,MiniAdapterKind.AUTOCOM,reply)
                 sppOpened=MiniSppSessionOwner.held(device)!=null
+                if(card!=null && reply.outcome==MiniBenchOutcome.SPP_CONNECTED && !reply.transportIssue &&
+                    !reply.journalIssue && driver.reports.size==plan.steps(extra).size){
+                    runCatching{MiniVehicleEvidence.record(context,card,driver.rows)}
+                }
                 finishRecord(driver.rows,reply,driver.reports.size==plan.steps(extra).size)
                 busy=false;status=driver.notice;journalRevision++
                 lastReport=plan.title+"\n"+driver.notice+"\n"+driver.reports.joinToString("\n"){it.second}

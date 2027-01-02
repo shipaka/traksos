@@ -14,11 +14,16 @@ internal data class MiniSelectedRead private constructor(
 
     val journalSystem:String get() = system?.name ?: "NETWORK"
 
-    fun withActrosScan()=if(AddressedVehicle.profiles(make,model,year).isEmpty())this else copy(fieldScan=true)
+    fun withActrosScan()=if((system!=null || !MiniChassisApplications.isMp3(this)) &&
+        AddressedVehicle.profiles(make,model,year).isEmpty())this else copy(fieldScan=true)
+
+    // The recorded profiles belong to MP3 only. Numeric badges are admitted in the
+    // scoped driver scan and retain the original badge in history, never in a command.
+    private fun scanModel()=if(MiniChassisApplications.isMp3(this))"Actros MP3" else model
 
     /** Match the whole selected vehicle before looking at a system. */
     fun addressedProfiles():List<AddressedFaultProfile> =
-        (if(fieldScan)AddressedVehicle.fieldProfiles(make,model,year)
+        (if(fieldScan)AddressedVehicle.fieldProfiles(make,scanModel(),year)
         else AddressedVehicle.profiles(make,model,year)).filter {system==null || it.catalogSystem==system}
 
     fun forSystem(value:TruckSystem):MiniSelectedRead = copy(system=value)

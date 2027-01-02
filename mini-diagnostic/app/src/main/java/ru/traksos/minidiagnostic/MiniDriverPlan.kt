@@ -100,8 +100,10 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
                 ScaniaS6.Pass.DIRECT -> "Отдельная проба только на подтверждённой сети Scania P/G/R 250 кбит/с, 6/14. Запросим список без проверки ID. Исполнение блока и расшифровка не подтверждены."
                 else -> "Scania P/G/R · проверьте штатный разъём и подходящий кабель. Название блока предварительное."
             }
-            is MiniDriverStep.Address -> "Только Actros MP3 со штатным диагностическим разъёмом. После опознавания запросим список ошибок выбранного блока."
-            is MiniDriverStep.Field -> if(MiniFh4Read.key(choice.step.profile)!=null) MiniFh4Read.note else "Только Scania S 2018 с DC16. Пробное чтение."+
+            is MiniDriverStep.Address -> MiniChassisApplications.mp3Check(v).ifBlank {
+                "Только Actros MP3 со штатным диагностическим разъёмом." }+" После опознавания запросим список ошибок выбранного блока."
+            is MiniDriverStep.Field -> if(MiniFh4Read.key(choice.step.profile)!=null) MiniFh4Read.note else
+                (if(v.model==MiniChassisExpansion.s620)MiniChassisExpansion.s620Note else "Только Scania S 2018 с DC16. Пробное чтение.")+
                 if(choice.step.profile==CdpBtBenchProfile.SCANIA_S_ENGINE_18)
                     " Если двигатель не ответит, возможна проверка его резервного адреса." else ""
             else -> return null
@@ -262,7 +264,8 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
                 for(p in fields)primary.add(MiniDriverStep.Field(p))
                 if(fields.isNotEmpty()){
                     checks.add(when(v.make){
-                        "Scania"->"Только S 2018 с двигателем DC16. Чтение пробное."
+                        "Scania"->if(v.model==MiniChassisExpansion.s620)MiniChassisExpansion.s620Note
+                            else "Только S 2018 с двигателем DC16. Чтение пробное."
                         "Volvo"->MiniFh4Read.note
                         "Isuzu"->"Проверьте двигатель "+(if(v.year==2016)"4HK1" else "4HK1TS")+". После чтения общих ошибок отдельно проверим фирменную связь с двигателем."
                         else->"Проверьте исполнение по заводской документации."
@@ -321,7 +324,9 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
                 additional=MiniScania500Route.note
             }
             if(v.make=="Mercedes-Benz" && primary.any{it is MiniDriverStep.Address})
-                checks.add("Только Actros MP3 со штатным диагностическим разъёмом. После опознавания запросим ошибки на 14 адресах. Ещё два адреса проверим только на связь. Некоторые блоки могут отсутствовать.")
+                checks.add(MiniChassisApplications.mp3Check(v).ifBlank {
+                    "Только Actros MP3 со штатным диагностическим разъёмом." }+" После опознавания запросим ошибки на 14 адресах. Ещё два адреса проверим только на связь. Некоторые блоки могут отсутствовать.")
+            if(scania && !ScaniaS6.documentedModel(v.model,v.year))ScaniaS6.equipment(v.model,v.year).takeIf{it.isNotBlank()}?.let{checks.add(it)}
             if(scania)checks.add("Сверьте сервисную сеть Scania P/G/R 250 кбит/с, контакты 6/14 и прямой кабель. Не использовать переходник 5/9.")
             return MiniDriverPlan(v,primary,extra,checks.joinToString("\n"),additional)
         }

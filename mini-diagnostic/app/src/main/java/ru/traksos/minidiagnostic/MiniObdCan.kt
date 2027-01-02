@@ -24,7 +24,7 @@ internal enum class MiniObdVehicle(val title:String,val check:String,val expecte
     DAILY_12("IVECO Daily · 2012","Европа, дизель 110 л.с., 2012. Подтвердите EOBD CAN по документам машины. FMS не подтверждает чтение ошибок.","29-250"),
     MASTER_M9T("Renault Master III · 2012","Дизель M9T 150 л.с., 2012. Не выбирать для Master II.","11-500"),
     JUMPER_13("Citroën Jumper · 2013","2.2 HDi 115 л.с., Euro 5, 2013. Схема без сажевого фильтра. При наличии фильтра сверьте распиновку по отдельной документации.","29-500"),
-    SPRINTER_906("Mercedes-Benz Sprinter · W906","Только 318 CDI 3.0 184 л.с. (2006, 2008), 515 CDI 150 л.с. (2007) или 316 CDI 2.1 160 л.с. по таблице (2010). Исключена старая колодка на 14 контактов.","11-500"),
+    SPRINTER_906("Mercedes-Benz Sprinter · W906","Только 318 CDI 3.0 184 л.с. (2006, 2008), 515 CDI 150 л.с. (2007) 316 CDI 2.1 160 л.с. по таблице (2010) или 518 CDI OM 642 135 кВт (2009). Исключена старая колодка на 14 контактов.","11-500"),
     TRANSIT("Ford Transit · TDCi","Дизель 2.2 TDCi 85 л.с. (2007–2008), 130 (2007), 115 (2008), 140 (2009, 2012) или 2.4 TDCi 140 (2007–2008). Исключён Transit Connect.","11-500"),
     EU_HD_AUTO("Двигатель · HD-OBD","Только HD-OBD X200 на 16 контактов. Автоматическое определение OBD CAN."),
     EU_HD_250("Евро-4/5 · диагностика двигателя","Только штатная 16-контактная колодка из профиля машины. Проверка OBD CAN на 250 кбит/с.",requiredKbps=250),
@@ -32,6 +32,7 @@ internal enum class MiniObdVehicle(val title:String,val check:String,val expecte
     // 13 CCR 1968.2(g)(4.4.1). Use after the California PDTC phase-in, only
     // on the listed light trucks, and only after both prior lists are valid.
     CA_PERMANENT("США · постоянные ошибки","Только указанные грузовые исполнения с сертификацией California OBD II с 2012 года.",requiredKbps=500),
+    DIAGRAM_11_500("Двигатель · 11 бит","Только указанное исполнение с ISO 15765-4, 11 бит, 500 кбит/с.","11-500"),
     DIAGRAM_500("Двигатель · OBD II 500","Только подтверждённая схема OBD II, SAE J1979 при 500 кбит/с.",requiredKbps=500),
     DIAGRAM_250("Двигатель · OBD 250","Только подтверждённая схема EOBD 250 кбит/с.",requiredKbps=250),
     YMZ_AUTO("ЯМЗ-530 · Bosch EDC7 / EDC17CV44","ЯМЗ-530 Евро-5 с прямой колодкой диагностики двигателя CAN 6/14."),

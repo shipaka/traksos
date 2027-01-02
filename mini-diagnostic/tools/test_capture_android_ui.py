@@ -812,12 +812,12 @@ class ScanPreviewContractTests(unittest.TestCase):
         return root, ET.tostring(root)
 
     def fixture(self, *rows, detail=False, marker=ui.SCAN_PREVIEW_MARKER):
-        labels = () if detail else ("Scania · G · 2011", "Не подключён", "Частичное чтение",
-                                   "Ответили", "8", "Прочитано", "8 / 27", "Кодов", "39",
-                                   "Все 27", "С ошибками 7", "Без ответа 19")
+        labels = () if detail else ("Scania · G · 2011", "Не подключён", "Результаты опроса",
+                                   "Прочитано", "8", "С кодами", "7", "Кодов", "39",
+                                   "Все 8", "С ошибками 7", "Оснащение")
         root, _ = self.frame(*labels, *rows, marker=marker)
         for node in root.iter("node"):
-            if node.get("text") in ("Без ответа 19", "С ошибками 7", "Двигатель EMS S6", "К списку блоков",
+            if node.get("text") in ("Оснащение", "С ошибками 7", "Двигатель EMS S6", "К списку блоков",
                                     "Демо-код 1001", "Предыдущая", "Следующая"):
                 node.attrib.update(clickable="true", enabled="true")
         return root, ET.tostring(root)
@@ -898,7 +898,7 @@ class ScanPreviewContractTests(unittest.TestCase):
 
     def test_normal_preview_filters_missing_then_codes_and_opens_local_detail(self):
         overview = self.fixture("Двигатель EMS S6", "Ответил · есть коды")
-        missing = self.fixture("Нет данных ЭБУ", "По каталогу · 03")
+        missing = self.fixture("Возможная комплектация", "По каталогу · 03")
         detail = self.fixture("К списку блоков", "Двигатель EMS S6", "Демо-код 1000", "Демо-код 1001", detail=True)
         fault = self.fault(2)
         frames = [overview, overview, missing, missing, overview, detail, detail, fault, fault, self.fault(3), detail]
@@ -954,19 +954,19 @@ class ScanPreviewContractTests(unittest.TestCase):
     def test_preview_never_taps_a_stale_ambiguous_disabled_or_foreign_target(self):
         engine = "Двигатель EMS S6"
         disabled = self.fixture(engine)
-        disabled[0].find(".//node[@text='Без ответа 19']").set("enabled", "false")
+        disabled[0].find(".//node[@text='Оснащение']").set("enabled", "false")
         overlay = self.fixture(engine)
         ET.SubElement(overlay[0], "node", package="foreign")
-        for frame in (disabled, overlay, self.fixture(engine, marker=""), self.fixture(engine, "Без ответа 19"),
-                      self.fixture("Нет данных ЭБУ"), self.fixture(engine, "Начать чтение")):
+        for frame in (disabled, overlay, self.fixture(engine, marker=""), self.fixture(engine, "Оснащение"),
+                      self.fixture("Возможная комплектация"), self.fixture(engine, "Начать чтение")):
             with patch.object(ui, "wait_for", return_value=frame), patch.object(ui, "adb") as adb:
                 with self.assertRaises(RuntimeError):
-                    ui.tap_scan_preview("Без ответа 19", engine)
+                    ui.tap_scan_preview("Оснащение", engine)
                 adb.assert_not_called()
 
     def test_preview_no_second_tap_after_lost_demo_marker(self):
-        frames = [self.fixture("Двигатель EMS S6"), self.fixture("Нет данных ЭБУ"),
-                  self.fixture("Нет данных ЭБУ", marker="")]
+        frames = [self.fixture("Двигатель EMS S6"), self.fixture("Возможная комплектация"),
+                  self.fixture("Возможная комплектация", marker="")]
         with patch.object(ui, "wait_for", side_effect=frames), patch.object(ui, "save"), \
                 patch.object(ui, "adb") as adb:
             with self.assertRaisesRegex(RuntimeError, "demo marker"):
@@ -974,9 +974,9 @@ class ScanPreviewContractTests(unittest.TestCase):
         self.assertEqual(adb.call_count, 1)
 
     def test_preview_uses_debug_flag_and_saves_both_frames_across_fold(self):
-        header = self.frame("Scania · G · 2011", "Не подключён", "Частичное чтение", "Ответили", "8",
-                            "Прочитано", "8 / 27", "Кодов", "39")
-        body = self.frame("Все 27", "С ошибками 7", "Без ответа 19", "Двигатель EMS S6")
+        header = self.frame("Scania · G · 2011", "Не подключён", "Результаты опроса", "Прочитано", "8",
+                            "С кодами", "7", "Кодов", "39")
+        body = self.frame("Все 8", "С ошибками 7", "Оснащение", "Двигатель EMS S6")
         png = b"\x89PNG\r\n\x1a\n"
         with patch.object(ui, "wait_for", return_value=header), patch.object(ui, "hierarchy", return_value=body), \
                 TemporaryDirectory() as work, patch.object(ui.time, "sleep"), \
@@ -1000,9 +1000,15 @@ class ScanPreviewContractTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 ui.scan_preview_labels(root)
 
+    def test_address_totals_must_not_look_like_missing_equipment(self):
+        for caption in ("8 / 27", "8 из 26", "Без ответа 19", "Все 27", "Частичное чтение"):
+            frame = self.fixture("Двигатель EMS S6", caption)
+            with patch.object(ui, "wait_for", return_value=frame), patch.object(ui, "save"), patch.object(ui, "adb"), self.assertRaisesRegex(RuntimeError, "inventory"):
+                ui.capture_scan_preview(None, "demo")
+
     def test_unrelated_numbers_do_not_confirm_demo_counts(self):
-        current = self.frame("Scania · G · 2011", "Не подключён", "Частичное чтение", "Ответили 18",
-                             "Прочитано 18 / 27", "Кодов 390", "Все 27", "С ошибками 7", "Без ответа 19", "Тормоза")
+        current = self.frame("Scania · G · 2011", "Не подключён", "Результаты опроса", "Прочитано 18",
+                             "С кодами 17", "Кодов 390", "Все 8", "С ошибками 7", "Оснащение", "Тормоза")
         with patch.object(ui, "wait_for", return_value=current), patch.object(ui, "hierarchy", return_value=current), \
                 patch.object(ui, "save"), patch.object(ui.time, "sleep"), patch.object(ui, "adb") as adb:
             with self.assertRaisesRegex(RuntimeError, "Missing Mini scan"):

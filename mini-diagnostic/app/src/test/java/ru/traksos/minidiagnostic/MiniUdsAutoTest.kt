@@ -6,7 +6,7 @@ import org.junit.Assert.*
 class MiniUdsAutoTest {
     @Test fun everyGroupAndIndividualStepAvailableWithoutMasterAndWithHeldLink(){
         val groups=MiniUdsAuto.plans.values
-        assertEquals(18,groups.size)
+        assertEquals(19,groups.size)
         val targets=groups.flatMap{requireNotNull(it.udsGroup).targets}
         assertEquals(88,targets.map{it.tx to it.rx}.toSet().size)
         val keys=mutableSetOf<String>()
@@ -57,15 +57,18 @@ class MiniUdsAutoTest {
 
     @Test fun searchByBrandAndExactPairAndCommand(){
         assertEquals(10,MiniUdsAuto.forBrand("Mercedes-Benz").size)
-        assertEquals(2,MiniUdsAuto.forBrand("Renault").size)
-        assertEquals(2,MiniUdsAuto.forBrand("Renault Trucks").size)
+        assertEquals(3,MiniUdsAuto.forBrand("Renault").size)
+        assertEquals(3,MiniUdsAuto.forBrand("Renault Trucks").size)
         assertEquals(2,MiniUdsAuto.forBrand("Mercedes-Benz","actros").size)
         assertEquals(2,MiniUdsAuto.find("actros ebs").size)
         assertEquals("MB_405",MiniUdsAuto.find("18daf1d0").single().udsGroup?.key)
         assertEquals("VOLVO_1F40",MiniUdsAuto.find("1F40F211").single().udsGroup?.key)
-        assertEquals("RENAULT_T_EURO_VI",MiniUdsAuto.find("18DA10F2").single().udsGroup?.key)
+        val families=setOf("RENAULT_T_EURO_VI",MiniUdsRenault.DTI8)
+        assertEquals(families,MiniUdsAuto.find("18DA10F2").map{it.udsGroup?.key}.toSet())
         val entries=MiniReadCommands.entries("Renault Trucks",emptyMap())
-        val hit=MiniReadCommands.find(entries,"18DAF210").single()
+        val hits=MiniReadCommands.find(entries,"18DAF210")
+        assertEquals(families,hits.map{it.plan.udsGroup?.key}.toSet())
+        val hit=hits.single{it.plan.udsGroup?.key=="RENAULT_T_EURO_VI"}
         val one=requireNotNull(MiniReadCommands.singleBlock(hit))
         val route=MiniReadCommands.routes(one.primary.single()).single()
         assertTrue(route.conditional.single().contains(MiniUdsSession.ALTERNATE))

@@ -52,7 +52,7 @@ class MiniScania500RouteTest {
             MiniScanBlock(it,it,emptyList(),true,responded=true)
         }
         assertEquals(rows.map{it.id},progress.visibleQueue(rows).map{it.first})
-        assertTrue(progress.summary(rows,false).contains("28 из 28"))
+        assertTrue(progress.summary(rows,false).contains("Списки ошибок получены · 28\nАдресов в плане · 28"))
         for((step,row) in p.steps(true).zip(rows)){
             val result=MiniBenchResult(MiniBenchOutcome.SPP_CONNECTED,"",blocks=listOf(row))
             assertFalse(progress.missing(step,result))

@@ -23,13 +23,18 @@ internal object MiniServiceEvidence {
               val equipment:String,private val citations:String) {
         val models=labels.split('|')
         val note get()=equipment+"\n"+family.socket+
-            (if(make=="Scania")"\nСверьте поколение электросистемы. Для защищённой Scania 9742B (поколение 7) изготовитель указывает SWS и VCI4. Этот режим Mini для неё исключён. 9742A (поколение 6) сам по себе не подтверждает J1939-73.\nТолько при совпадении с кабелем AutoPi Scania 16: 5H/9L → 6H/14L. Не использовать прямой кабель для этой колодки, C137 или BWS." else "")+
+            (if(make=="Scania")"\nСверьте поколение электросистемы. Для защищённой Scania 9742B (поколение 7) изготовитель указывает SWS и VCI4. Этот режим Mini для неё исключён. 9742A (поколение 6) сам по себе не подтверждает J1939-73.\nТолько при совпадении с кабелем AutoPi Scania 16: 5H/9L → 6H/14L. Не использовать прямой кабель для этой колодки, C137 или BWS. "+MiniDriverSockets.SCANIA_ADAPTER_CHECK else "")+
             "\nИсключить FMS, внутреннюю CAN и неизвестные линии. Сверить питание, массу и полярность. Опрос J1939 с запросами DM1 и DM2."
         val sources get()=(citations.split(' ')+
             (if(family==Family.R49)"rules49" else "iso29")+
             (if(make=="Scania")listOf("special","scElectrical") else emptyList())+"sc1").distinct().map { links.getValue(it) }
     }
     private val links=mapOf(
+        "scB" to "https://www.scanvo.dk/en/sale/truck/scania-p320_b_6x2x4_nb-6x2x4-refuse_collection-2018-8068-85668",
+        "cf230" to "https://www.daf.global/api/feature/specsheet/open?container=e702153e-6f24-4b7c-aaa5-f75578e14f17&filename=TSNOEN003F6606AAAA202137.pdf#page=1",
+        "cf310" to "https://www.daf.com.tw/pdf/pdf_2017_new/2015DAFIA.pdf#page=12",
+        "xg480" to "https://www.daf.co.uk/en-gb/news-and-media/news-articles/gb/2022/daf-trucks-charged-up-for-itt-hub",
+        "xg530" to "https://www.daf.global/-/media/files/countries/sv/daf-brochures/new-generation-daf-xf-xg--xg-plus.pdf?h=1918&hash=E70154DFFF6B39E15108B2A12193ED52&rev=f01fe117f9ac4a019bd238b5e17504dc&w=1356#page=44",
         "scElectrical" to "https://bodybuilder.scania.com/trucks/en/tools-and-services/electric-configuration.html",
         "aer" to "https://www.volvotrucks.de/de-de/trucks/models/volvo-fh-aero/specifications.html",
         "bmc" to "https://www.bmctugra.com/upload/files/tractor-br-tgr-1846-br-4x2-br-standard-roof_2019-02-20_16-00-59.pdf#page=2",
@@ -74,6 +79,21 @@ internal object MiniServiceEvidence {
         "wes" to "https://static.nhtsa.gov/odi/tsbs/2015/MC-10140787-9999.pdf#page=1"
     )
     val rows=listOf(
+        Row("DAF","230|CF230",2021..2021,Family.R49,
+            "Только CF 230 FA 4×2 Евро VI, PX-7 172 кВт. Исключить LF и A100 Евро-5.","cf230 daf3"),
+        Row("DAF","CF310",2015..2015,Family.R49,
+            "Только CF 310 FA 18 т Евро VI, PX-7 231 кВт. Исключить CF85 и A100 Евро-5.","cf310 daf3"),
+        Row("DAF","XG480F|Ngd",2022..2022,Family.R49,
+            "Только XG 480 FTG 6×2 MX-13 Евро VI. Проверить полное обозначение. Не для XF или XG+.","xg480 newDaf"),
+        Row("DAF","530|XG+530",2023..2023,Family.R49,
+            "Только XG+ 530 FT 4×2 MX-13 390 кВт Евро VI. Исключить XF и XG без плюса.","xg530 newDaf"),
+        Row("Scania","450|NTG",2018..2019,Family.R49,"Сверьте R450 NTG с DC13 148.","sca0 specF v8"),
+        Row("Scania","500",2018..2019,Family.R49,"Сверьте R500 NTG с DC13 155.","sca0 specF v8"),
+        Row("Scania","580",2018..2019,Family.R49,"Сверьте R580 NTG с DC16 117.","sca0 specF v8"),
+        Row("Scania","460",2022..2023,Family.R49,"Сверьте R460 Super с DC13 175.","sca0 scasuper"),
+        Row("Scania","590",2022..2023,Family.R49,"Сверьте R590 V8 с DC16 121.","sca0 specF scProof"),
+        Row("Scania","P320B",2018..2018,Family.R49,"Сверьте P320 B 6×2*4 NB с DC09 126.","scB specF"),
+        Row("Scania","L",2019..2019,Family.R49,"Сверьте L220 NTG с DC07 111.","sca0 specF v8"),
         Row("Scania","G Euro 6 2024+",2024..2026,Family.R49,
             "Серия G с 2024 г. · уточнить двигатель и поколение электрической системы. При ограничении шлюза завершить проверку.","sca0 scProof"),
         Row("Scania","G Super Euro 6 2024+",2024..2026,Family.R49,

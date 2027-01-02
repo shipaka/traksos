@@ -22,6 +22,19 @@ internal object MiniChassisServiceLines {
     )
     private val entries = buildList {
         addAll(MiniSupplierRoutes.entries)
+        addAll(MiniFleetPorts.service)
+        addAll(MiniChassisExpansion.service)
+        for(fit in MiniDiagnosticPorts.typeOne)
+            add(Entry(fit.make,fit.model,fit.years,"TYPE1_"+fit.code,fit.title,
+                fit.note+" Только основная чёрная Deutsch 9 Type I с подтверждённой J1939-73 на C/D, 250 кбит/с. "+
+                "Исключить J1708, Type II, 6 контактов, телематику, F/G и H/J."+round,slow))
+        for(fit in MiniDiagnosticPorts.japan)
+            add(Entry(fit.make,fit.model,fit.years,fit.code,fit.title,fit.note,onBoard))
+        add(Entry("Mack","Titan",2014..2016,"MACK_TD_OBD13","TD Titan · MP10 · OBD13",
+            MiniDiagnosticPorts.TITAN,listOf(CdpJ1939Route.CAN_3_11_250)))
+        // The short index retains the same 740.65-240 and ECU check as the long one.
+        val ms61=MiniSupplierRoutes.entries.single { it.make=="КамАЗ" && it.model=="53205 · Bosch MS6.1" }
+        add(ms61.copy(model="53205"))
         fun row(make:String, names:String, years:IntRange, scope:String, label:String,
                 note:String, routes:List<CdpJ1939Route>) {
             for(model in names.split('|')) add(Entry(make,model,years,scope,label,note,routes))
@@ -44,6 +57,9 @@ internal object MiniChassisServiceLines {
         daf("CF","CF75 или CF85","D358")
         row("Tatra","Phoenix",2012..2014,"PHOENIX_A100","DAF MX · VIC-3 · A100",
             "Только гражданский Phoenix по руководству 02.2012, MX DMCI, VIC-3 D358 B12/B06. Исключены Euro VI и другие платформы."+a100,slow)
+
+        for(fit in MiniChassisApplications.maz)
+            row("МАЗ",fit.model,fit.years,fit.scope,fit.label,fit.check+direct,onBoard)
 
         // 5440В9-3902002 РЭ, tables 1.1–1.10, fig. 3.2.1, and 6501В9 supplement.
         // Keep Cyrillic В separate from Latin B. Exact engine labels matter.

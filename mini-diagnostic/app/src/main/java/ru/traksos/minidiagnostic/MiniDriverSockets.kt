@@ -14,7 +14,7 @@ internal object MiniDriverSockets {
     const val SEARCH_SCOPE="DRIVER_DISCOVERY_"
     private val low=CdpJ1939Route.CAN_6_14_250
     private val high=CdpJ1939Route.CAN_6_14_500
-    private val qualified=setOf("YMZ530_DLC","MAZ_DUMP_530","MAZ_536_EDC7","MAZ_EDC7_651","MAZ_EDC7_6511",
+    private val qualified=setOf("MAZ_BDI_651","MAZ_BDI_6511","MAZ_XS636_653","YMZ530_DLC","MAZ_DUMP_530","MAZ_536_EDC7","MAZ_EDC7_651","MAZ_EDC7_6511",
         "MAZ_6317X5_M240","MAZ_TRACTOR_53603","MAZ_RIGID_53603","MAZ_65853_M240","MAZ_6585_M240",
         "MAZ_SHORT_6312","MAZ_SHORT_5340","MAZ_53445_EDC17","URAL_53622","URAL_65654_M240",
         "URAL_NEXT_5557","URAL_536_EDC7","URAL_NEXT_72","URAL_NEXT_74","URAL_NEXT_76","GAZ_BUSINESS_ISF","GAZ_53443","GAZ_CITY_53443",
@@ -29,9 +29,15 @@ internal object MiniDriverSockets {
         "Для круглой колодки, отдельного разъёма тормозов, телематики или K-линии этот вариант не подходит."
     private const val discovery="Autocom сам определит протокол. Только при подтверждении J1939 запросим активные ошибки. "+
         "Скорость вручную выбирать не нужно."
+    const val SCANIA_ADAPTER_CHECK="Только специально проверенная круглая колодка Scania 16. Исключить K1 и трапециевидный OBD. На стороне машины по схеме должны быть 1 питание, 2 масса, 5 CAN-H и 9 CAN-L. "+
+        "На стандартной OBD контакт 5 — сигнальная масса. Если контакт 5 — масса, питание на 16 или распиновка неизвестна, этот переходник подключать нельзя."
+    fun specialScania(p:MiniDriverPlan)=p.truck?.make=="Scania" &&
+        (p.socket?.title=="Переходник Scania 16" || p.diagram?.scope=="DOC_R49")
     private const val scania="Только Scania Евро-6 с электросистемой 9742A и специальным переходником Scania 16 для диагностики J1939 "+
         "(5→6 и 9→14). Прямой кабель, C137, BWS, FMS и поколение 9742B не подходят. "+
-        "Нужна поддержка диагностики J1939 на этой колодке. Одной маркировки 9742A недостаточно."
+        "Нужна поддержка диагностики J1939 на этой колодке. Одной маркировки 9742A недостаточно. "+SCANIA_ADAPTER_CHECK
+    // These badges require a specific engine check, even in the grouped menu.
+    private val separateScania=setOf("450","500","580","460","590","NTG","P320B","L")
     private fun network(p:MiniDriverPlan,all:List<MiniDriverPlan>):MiniDriverPlan? {
         val d=p.diagram ?: return null
         val v=d.vehicle
@@ -58,7 +64,9 @@ internal object MiniDriverSockets {
             return p.copy(socket=Socket(Mode.ENGINE,MiniYamzApplications.driverLabel(d)),diagram=null,requirement=check,
                 primary=listOf(MiniDriverStep.Engine(MiniObdVehicle.YMZ_AUTO)))
         }
-        val equipment=if(special)scania else {
+        val equipment=if(special){
+            if(v.model in separateScania)requireNotNull(MiniServiceEvidence.find(v)).equipment+" "+scania else scania
+        }else {
             // Keep the original restrictions. Only the manual speed selection
             // instruction belongs to a different operation.
             d.check.replace("При другой проводке, неизвестной скорости или только K-линии отмените опрос.",
@@ -74,7 +82,10 @@ internal object MiniDriverSockets {
         if(p.socket!=null || p.extra.isNotEmpty() || !p.requiresMaster || p.truck?.system!=null)return@mapNotNull null
         val v=p.truck ?: return@mapNotNull null
         when {
+            p.engineDiagram!=null && MiniChassisExpansion.workshop(p.engineDiagram) -> null
             p.isVolvo -> p.copy(socket=Socket(Mode.LEGACY,"Кабель Volvo J1708"))
+            p.engineDiagram!=null && ((v.make=="Ford" && v.model=="350") ||
+                (v.make=="Hyundai" && v.model=="H350") || (v.make=="Chevrolet" && v.model=="Chevy Van")) -> null
             p.engineDiagram!=null -> p.copy(socket=Socket(Mode.ENGINE,p.engineDiagram.label.removePrefix("OBD · ")),
                 engineDiagram=null,requirement=p.engineDiagram.equipment+" "+direct+
                 " Mini проверит стандартный OBD двигателя до запроса ошибок.")
@@ -89,7 +100,8 @@ internal object MiniDriverSockets {
     private val additions by lazy {
         exact.values.flatten().groupBy{requireNotNull(it.truck).make}.mapValues{(make,cache)->
             val models=cache.groupBy{requireNotNull(it.truck).model}
-            val keys=if(make=="Scania")MiniVehicleSeriesCatalog.groups(make,models.keys.toList())
+            val keys=if(make=="Scania")MiniVehicleSeriesCatalog.groups(make,models.keys.filterNot{it in separateScania})+
+                models.keys.filter{it in separateScania}.map{MiniVehicleSeries("exact_"+it,it,listOf(it))}
                 else models.keys.map{MiniVehicleSeries(it,it,listOf(it))}
             keys.map{key->
                 val items=key.exactModels.flatMap{models.getValue(it)}.groupBy{requireNotNull(it.truck).year}

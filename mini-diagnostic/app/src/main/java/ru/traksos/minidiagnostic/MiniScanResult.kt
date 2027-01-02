@@ -9,7 +9,9 @@ data class MiniScanBlock(
     val ecuIdentity:String?=null,
     val obdDescriptions:Map<String,String> = emptyMap(),
     val origins:List<MiniFaultOrigin> = emptyList(),
-    val protocolLabel:String?=null
+    val protocolLabel:String?=null,
+    // Qualified no-data observation for display only. Never used to skip a probe.
+    val catalogSilence:Boolean=false
 ) {
     val summary get()=when {
         refused -> "Отказ в чтении"

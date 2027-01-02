@@ -64,8 +64,10 @@ internal object MiniProfileConnections {
         val socket = when {
             v.make == "Renault Trucks" ->
                 "Только для DXi с EOBD по схеме Renault Trucks (с 2006) · J1587-1 на 12 (+, провод 0010) и 13 (−, 0011). "
-            v.model in setOf("FM7", "FM", "FH") ->
-                "Только для соответствующей 8-контактной розетки Volvo FH/FM · по справочнику J1708 на 4 (+) и 7 (−). Не переносить на OBD-16. "
+            v.model in setOf("FM7","FM10","FL6") ->
+                "Для 8-контактной DC по Volvo 20 024405 только EB25 → 2 и EB26 → 3. Ранний вариант опроса двигателя MID 128 выбирайте в каталоге по году. Не использовать 4/7 или OBD-16. "
+            v.model in setOf("FM", "FH") ->
+                "По схеме X01 Version 2 для Volvo FH/FM J1708 идёт на 2/3. Встречается другая колодка с 4 (+) и 7 (−). Не переносить её распиновку на X01 или OBD-16. "
             else -> ""
         }
         return MiniConnection("J1587 · источник 0x${v.key}", source,

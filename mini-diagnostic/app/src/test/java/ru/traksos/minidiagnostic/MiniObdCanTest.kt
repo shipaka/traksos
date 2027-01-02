@@ -115,6 +115,19 @@ class MiniObdCanTest {
         assertTrue(MiniObdVehicle.entries.all{it.events().all{e->e.matches(Regex("[A-Z0-9_]{1,64}"))}})
     }
 
+    @Test fun exact11BitProfileRejectsDifferentWidthsAndSpeedsBeforeProbing(){
+        val v=MiniObdVehicle.DIAGRAM_11_500
+        for(rate in listOf("29-500","11-250","29-250","11-500")){
+            val result=replay(mapOf("*652_9_8" to "*ISO 15765-4 (CAN "+rate+")"),v)
+            val valid=rate=="11-500"
+            assertEquals(valid,result.blocks.any{it.complete})
+            assertEquals(if(valid)listOf("*608 02 01 00","*608 01 03","*608 01 07") else emptyList<String>(),
+                sent.filter{it.startsWith("*608")})
+        }
+        replay(mapOf("*652_9_8" to "*ISO 15765-4 (CAN 11-500)","*608 02 01 00" to "*FF"),v)
+        assertEquals(listOf("*608 02 01 00"),sent.filter{it.startsWith("*608")})
+    }
+
     @Test fun applicationsReuseOnlyTheConfirmedReadCommands(){
         val rates=mapOf(
             MiniObdVehicle.EU_HD_250 to setOf("11-250","29-250"),

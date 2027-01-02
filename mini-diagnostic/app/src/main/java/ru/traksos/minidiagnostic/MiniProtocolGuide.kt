@@ -45,7 +45,7 @@ internal object MiniProtocolGuide {
             MiniConnectionCatalog.route(s.profile).diagnostic.list!=null -> scania
             else -> Link("CAN · CDP+ 667","500 кбит/с",loom,"Проверяем связь по записанному профилю Isuzu. Список ошибок этим шагом не читается.")
         }
-        is MiniDriverStep.Address -> Link("K-line · Actros",preset,loom,
+        is MiniDriverStep.Address -> Link("K-line · Actros",preset,"X13 · 7 · штатный кабель",
             "Для MP3 Mini сначала проверяет отклик выбранного адреса. Для части блоков есть только проверка связи.")
         MiniDriverStep.IsuzuTk4 -> Link("CDP+ 655",preset,"штатный кабель ABS TK4-24",
             "Прямой запрос к адресу 29. Отдельная скорость и номер контакта по записи адаптера не установлены.")
@@ -139,6 +139,9 @@ internal object MiniProtocolGuide {
     /** Explicit families only. A free-form suffix is never a diagnostic address. */
     fun matches(v:MiniGarageVehicle,p:MiniDriverPlan):Boolean{
         val key=MiniAddressApplications.key(p) ?: return false
+        if(key=="SINOTRUK_TRAXON" && miniMakeKey(v.brand)=="sitrak")
+            return MiniChassisExpansion.traxon(v.model,v.year)
+        if(key=="SINOTRUK_TRAXON" && MiniChassisExpansion.traxon(v.model,null))return false
         if(miniMakeKey(v.brand)!=miniMakeKey(p.udsGroup?.make ?: "MAN"))return false
         return MiniAddressApplications.matches(key,v.model,v.year)
     }
@@ -152,16 +155,22 @@ internal object MiniProtocolGuide {
         val t=p.primary.first()
         val v=p.truck
         return when{
+            v!=null && t is MiniDriverStep.Address && MiniChassisApplications.isMp3(v) ->
+                MiniChassisApplications.mp3Check(v)+" Нужен прямой кабель на 16 контактов."
+            v!=null && t is MiniDriverStep.Engine && MiniChassisApplications.find(v)!=null ->
+                plain(MiniChassisApplications.find(v)!!.check)+" Используйте прямой кабель на 16 контактов, выводы 6 и 14."
             t is MiniDriverStep.Network && t.scope.startsWith("TYPE1_AU_") ->
                 p.requirement.substringBefore(" Штатная чёрная")+
                     " Нужна чёрная круглая колодка грузовика на 9 контактов, тип I. Переходник соединяет C с 6, D с 14. Зелёная колодка и разъём двигателя не подходят."
             t is MiniDriverStep.Engine && v?.make=="Hino" && v.model=="300" ->
                 p.requirement.substringBefore(" Сверьте основной")+
                     " Нужны штатная диагностика двигателя и прямой кабель на 16 контактов (6 и 14). Гибриды 155h и 195h не подходят."
-            t is MiniDriverStep.Engine && v?.make=="Isuzu" && "Только индекс " in p.requirement && "FU23" in p.requirement ->
+            t is MiniDriverStep.Engine && v!=null && MiniDiagnosticPorts.engine(v)!=null ->
+                plain(requireNotNull(MiniDiagnosticPorts.engine(v)).note)+" Прямой кабель на 16 контактов, выводы 6 и 14. Сверьте поддержку обычной диагностики двигателя."
+            t is MiniDriverStep.Engine && v?.make=="Isuzu" && "Только индекс "+v.model+"34" in p.requirement && "FU23" in p.requirement ->
                 "Только "+v.model+"34 с двигателем 6HK1 Евро-4. Нужны обычная диагностика двигателя и прямой кабель к FU23 на 16 контактов (6 и 14). Вариант с индексом 90 и отдельная колодка двигателя не подходят."
             p.isManK3 -> "Только X200 на 16 контактов. Сверьте контакт 3, провод 16202 и распределитель X2544. Старый 12-контактный разъём не подходит."
-            t is MiniDriverStep.Uds && t.target.traxon -> "Только отдельный разъём коробки AMT с поддержкой 29-битной диагностики. На HTEA2 он у предохранителей, на HTEA1 у селектора или за решёткой. Нужен сервисный переходник с выводов 17 и 19 на 6 и 14. Штатная колодка автомобиля не подходит."
+            t is MiniDriverStep.Uds && t.target.traxon -> "Сверьте ZF TraXon и HTEA1 или HTEA2. Для C7H только MC13.48-50 с этой коробкой. Только отдельный разъём коробки AMT с поддержкой 29-битной диагностики. На HTEA2 он у предохранителей, на HTEA1 у селектора или за решёткой. Нужен сервисный переходник с выводов 17 и 19 на 6 и 14. Штатная колодка автомобиля не подходит."
             t is MiniDriverStep.Trailer -> "Нужен совместимый 7-контактный адаптер для переднего разъёма ISO 7638. Боковая розетка не подходит."
             p.isVolvo && v!=null -> plain(MiniVolvoRead.wiring(v))+" Нужен кабель Volvo для CDP+ 3200/3201."
             v!=null && MiniFh4Read.offered(v) -> "Только FH четвёртого поколения с D13K или D16K. Прямой кабель на X43, контакты 6/14 по схеме XA."
@@ -170,8 +179,10 @@ internal object MiniProtocolGuide {
                 "Только P/G/R старого поколения с прямым кабелем на контактах 6/14 штатного разъёма. Переходник 5/9 и круглая колодка не подходят."
             ).filter{it.isNotBlank()}.joinToString(" ")
             v!=null && MiniScania500Route.offered(v) -> "Только Scania S 2018 с DC16. Сверьте штатный диагностический разъём и кабель по схеме шасси."
+            p.udsGroup?.key==MiniUdsRenault.DTI8 -> plain(p.udsGroup.connection)
             p.udsGroup?.key==MiniUdsRenault.D_ACM ->
                 "Дизель Евро VI. D с обычной кабиной и DTi 5/8 (2017 или 2019) либо D Wide с DTi 8 (2018). "+
+                "D18 только 18 т с DTi 8. Индекс 320 только D Wide, не Premium или Midlum. "+
                 "Нужен прямой кабель к диагностической колодке X43 с подтверждённой парой 6/14. Не подключайтесь к X26, X53 или X943."
             p.udsGroup?.key=="IVECO_DAILY_70C21" -> "Только Daily 70C21 2021 года с 3.0 F1C. Нужен прямой кабель на 16 контактов, пара 6/14. Проверьте зажигание."
             p.udsGroup?.key=="VOLVO_1F40" -> "Только для исполнения, для которого в документации указана адресация 1F41 / 1F40. Сверьте прямой кабель и контакты 6/14. Если схема неизвестна, выберите свою модель."
@@ -189,7 +200,8 @@ internal object MiniProtocolGuide {
             p.discoversNetwork && p.requirement.contains(" Сверьте по схеме моторную диагностику") ->
                 plain(p.requirement.substringBefore(" Сверьте по схеме моторную диагностику"))+
                     " Сверьте штатную колодку двигателя на 16 контактов и прямой кабель. Нужны выводы 6 и 14. Не подключайтесь к тормозам или телематике."
-            p.socket?.title=="Переходник Scania 16" -> "Только Евро-6 с электросистемой 9742A и поддержкой диагностики через переходник Scania 16 (5→6 и 9→14). Прямой кабель, C137, BWS, FMS и 9742B не подходят."
+            p.socket?.title=="Переходник Scania 16" -> plain(p.requirement.substringBefore("Только Scania Евро-6"))+
+                " Только Евро-6 с электросистемой 9742A и поддержкой диагностики через переходник Scania 16 (5→6 и 9→14). Прямой кабель, C137, BWS, FMS и 9742B не подходят. "+MiniDriverSockets.SCANIA_ADAPTER_CHECK
             else -> plain(p.requirement.substringBefore(" Mini определит протокол").substringBefore(" Autocom сам определит")
                 .substringBefore(" Mini проверит стандартный").substringBefore(" После ответа опросим").substringBefore(" Подключение · ").substringBefore(" Пилот:"))
         }

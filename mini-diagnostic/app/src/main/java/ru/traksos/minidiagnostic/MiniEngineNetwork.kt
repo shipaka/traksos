@@ -42,7 +42,7 @@ internal object MiniEngineNetwork {
         for(m in listOf("ГАЗон NEXT","ГАЗон NEXT 8.7"))
             add(Variant("ГАЗ",m,2014..2026,"дизель ЯМЗ-53441 или ЯМЗ-53443"))
         add(Variant("ГАЗ","ГАЗон NEXT 10",2018..2026,"дизель ЯМЗ-53445"))
-        add(Variant("ГАЗ","Садко NEXT",2019..2026,"ЯМЗ-53443-А42"))
+        add(Variant("ГАЗ","Садко NEXT",2019..2026,"ЯМЗ-53443-А42 · ИТЭЛМА МД22 · 12 В"))
     }
     private val index=entries.associateBy{it.make to it.model}
     fun find(v:MiniSelectedRead)=index[v.make to v.model]?.takeIf{v.system==null && v.year in it.years}

@@ -169,7 +169,7 @@ internal fun MiniRoutePicker(search:MiniDriverSearch,state:MiniRouteBrowser,avai
                         }
                     }
                     if(edition==null || year==null)item{
-                        Text(if(!model.canChooseRoute(master))"Для этой модели чтение пока недоступно."
+                        Text(if(!model.canChooseRoute(master))"Для этой модели чтение через адаптер пока недоступно."
                             else "Точкой отмечены годы, для которых доступно чтение. Сверьте комплектацию и разъём.")
                     }else{
                         if(!edition.canChooseRoute(master))item{Text(if(master)model.reason(year) else "Для этого года пока нет автоматического чтения.",color=MaterialTheme.colorScheme.onSurfaceVariant)}
@@ -205,6 +205,12 @@ internal fun MiniRoutePicker(search:MiniDriverSearch,state:MiniRouteBrowser,avai
                             if(notes.isNotBlank())item{RouteInfo("Контакты и проводка шасси"){notes}}
                             MiniConnectionYears.describe(v)?.let{detail->item{RouteInfo("Сети по годам"){detail}}}
                             MiniServiceEvidence.find(v)?.let{source->item{RouteInfo("Условия и документы"){source.note+"\n"+source.sources.joinToString("\n")}}}
+                        }
+                    }
+                    items(MiniPanelRead.entries(make,name,year)){card->
+                        RouteInfo(card.scope+" · "+MiniConnectionYears.label(card.years)){
+                            "Без адаптера. Сначала сверьте исполнение по заводской документации.\n"+
+                                card.fact+if(master)"\n"+card.url else ""
                         }
                     }
                     if(!master)return@LazyColumn

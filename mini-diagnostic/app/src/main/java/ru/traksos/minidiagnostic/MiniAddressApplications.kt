@@ -25,7 +25,7 @@ internal object MiniAddressApplications {
         "MB_64" to 2013..2019, "MB_65" to 2019..2024, "MB_67" to 2013..2021,
         "MB_68" to 2021..2024, "MB_92" to 2014..2020, "MB_93" to 2020..2024,
         "IVECO_DAILY_70C21" to 2021..2021, "RENAULT_T_EURO_VI" to 2013..2020,
-        MiniUdsRenault.D_ACM to 2017..2019,
+        MiniUdsRenault.D_ACM to 2017..2019, MiniUdsRenault.DTI8 to 2017..2019,
         "TGX_X200" to 2008..2019, "FAW_CA6SM4" to 2020..2026
     )
 
@@ -35,16 +35,24 @@ internal object MiniAddressApplications {
         return when(key){
             in mbFamilies -> n in mbFamilies.getValue(key) || key in MiniAddressMercedes.keys(model,year)
             "TGX_X200" -> n=="TGX" || n=="TGX X200"
-            "IVECO_DAILY_70C21" -> n=="DAILY" || n=="DAILY 70C21"
+            "IVECO_DAILY_70C21" -> n in setOf("70","DAILY","DAILY 70C21","DAILY 70C",
+                "DAILY (2019–2021)","DAILY (2021–2024)")
             "RENAULT_T_EURO_VI" -> n in rangeT
             // https://motorlib.carsireland.ie/brand-dealers/renault/trucks/brochure/D-range.pdf#page=19
             MiniUdsRenault.D_ACM -> when(n){
                 "D","D NARROW","D210","D250","D280" -> year==null || year==2017 || year==2019
-                "D WIDE" -> year==null || year==2018
+                "D18" -> true // bounded by the D_ACM window above
+                "D WIDE","320" -> year==null || year==2018
+                else -> false
+            }
+            MiniUdsRenault.DTI8 -> when(n){
+                "D250","D280" -> year==null || year==2017 || year==2019
+                "D18" -> true
+                "D WIDE","320","C" -> year==null || year==2018
                 else -> false
             }
             "FAW_CA6SM4" -> n in setOf("J7","J6V","JH6","J7 LNG","J6V LNG","JH6 LNG")
-            "SINOTRUK_TRAXON" -> n=="HTEA1" || n=="HTEA2"
+            "SINOTRUK_TRAXON" -> n=="HTEA1" || n=="HTEA2" || MiniChassisExpansion.traxon(model,year)
             "YUEJIN_D1","YUEJIN_Y26B" -> n=="D20"
             else -> false
         }
@@ -54,6 +62,8 @@ internal object MiniAddressApplications {
     // Some special profiles are selected by physical connector or ECU alone.
     // Keep them out of generic model-year lists unless an interval is known.
     fun candidates(make:String,model:String):List<MiniDriverPlan>{
+        if(make=="SITRAK" && MiniChassisExpansion.traxon(model,null))
+            return listOf(MiniUdsAuto.plans.getValue("SINOTRUK_TRAXON"))
         if(make !in setOf("Mercedes-Benz","Renault Trucks","IVECO","FAW","MAN"))return emptyList()
         return MiniProtocolGuide.additional(make,"").filter { p->
             val k=key(p)
@@ -65,6 +75,8 @@ internal object MiniAddressApplications {
     fun choice(p:MiniDriverPlan,badge:String):String{
         val key=key(p) ?: return MiniProtocolGuide.title(p)
         val label=MiniProtocolGuide.title(p)
+        if(key=="SINOTRUK_TRAXON" && MiniChassisExpansion.traxon(badge,null))
+            return "C7H · MC13.48-50 · только ZF TraXon · разъём AMT · CAN2 · 2023–2025"
         val window=years[key] ?: return label
         if(!matches(key,badge,null))return label
         val valid=window.filter{matches(key,badge,it)}
@@ -75,6 +87,11 @@ internal object MiniAddressApplications {
         val limit=when(name(badge)){
             "1846","1846LS","2546" -> " · OM 470 Евро VI"
             "1848LS","2551 L" -> " · OM 471"
+            "3553" -> " · только 3553 K"
+            "70" -> " · только 70C21"
+            "320" -> " · только D Wide"
+            "D18" -> " · 18 т, DTi 8"
+            "C" -> " · кабина 2,3 м"
             else -> ""
         }
         return base+limit+" · "+span

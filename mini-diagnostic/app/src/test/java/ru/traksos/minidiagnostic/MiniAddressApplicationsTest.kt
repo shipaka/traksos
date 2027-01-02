@@ -35,7 +35,7 @@ class MiniAddressApplicationsTest {
         val labels=MiniTruckRegistry.observed.single{it.maker==mb}.families.filter{
             MiniAddressMercedes.keys(it,null).isNotEmpty()
         }
-        assertEquals(44,labels.size)
+        assertEquals(45,labels.size)
         for(model in labels){
             val families=MiniProtocolGuide.additional(mb,model)
             assertEquals(model,MiniAddressMercedes.keys(model,null),families.map{it.udsGroup!!.key}.toSet())
@@ -58,13 +58,14 @@ class MiniAddressApplicationsTest {
         val d=MiniUdsAuto.plans.getValue(MiniUdsRenault.D_ACM)
         val t=MiniUdsAuto.plans.getValue("RENAULT_T_EURO_VI")
         for(model in listOf("D","D210","D250","D280")){
-            assertEquals(listOf(d),MiniProtocolGuide.additional(rt,model))
+            val variants=if(model=="D250" || model=="D280")listOf(d,MiniUdsAuto.plans.getValue(MiniUdsRenault.DTI8)) else listOf(d)
+            assertEquals(variants,MiniProtocolGuide.additional(rt,model))
             for(year in 2017..2019){
                 val options=addressed(rt,model,year)
-                if(year==2018)assertTrue(options.isEmpty()) else assertEquals(listOf(d),options)
+                if(year==2018)assertTrue(options.isEmpty()) else assertEquals(variants,options)
             }
         }
-        assertEquals(listOf(d),addressed(rt,"D Wide",2018))
+        assertEquals(listOf(d,MiniUdsAuto.plans.getValue(MiniUdsRenault.DTI8)),addressed(rt,"D Wide",2018))
         assertTrue(addressed(rt,"D Wide",2019).isEmpty())
         for(model in listOf("T","T-Range","T430","T440","T520")){
             assertEquals(listOf(t),MiniProtocolGuide.additional(rt,model))

@@ -115,7 +115,7 @@ internal object MiniDiagnosticSources {
             "https://www.truckspares365.co.uk/hub/wp-content/uploads/2022/08/Scania-trucks-Fault-Codes-PDF-CAN-interface-for-bodywork.pdf#page=129"),
         Ref("Scania",listOf("G","P","R","S","L","PGR"),0..9999,Kind.WIRING,
             "Только при совпадении со схемой переходника AutoPi",
-            "У этого кабеля 5H/9L со стороны машины переходят на 6H/14L прибора. Это пример различия сторон кабеля. Для CDP+ нужны отдельная проверка распайки, скорости и доступа к диагностике.",
+            "У этого кабеля 5H/9L на круглой колодке со стороны машины (не K1 и не OBD) переходят на 6H/14L прибора. Это пример различия сторон кабеля. Для CDP+ нужны отдельная проверка распайки, скорости и доступа к диагностике.",
             "https://docs.autopi.io/hardware/accessories/scania-16pin-j1939-obd2/"),
         Ref("МАЗ",listOf("5340В2","5340В3","5340В5","5440В3","5440В5","6312В3","6312В5","5550","6501","5440С5"),0..9999,Kind.WIRING,
             "Только ЯМЗ-5340/536 · инструкция ЯМЗ-530 §1.3",
@@ -407,7 +407,7 @@ internal object MiniDiagnosticSources {
             add(Ref("Scania",listOf(model),years.first()..years.last(),Kind.UNITS,
                 "Scania · "+model+" · EMS S6",
                 ScaniaS6.equipment(model,years.first())+" Пробный опрос по схеме P/G/R на 6/14, 250 кбит/с. Сверьте поколение и штатную колодку.",
-                if(years.size==1)"https://www.technosouz.ru/upload/iblock/f25/f252e4263599539a58e201dce4ae941a.pdf#page=127"
+                MiniChassisApplications.scaniaSource(model) ?: if(years.size==1)"https://www.technosouz.ru/upload/iblock/f25/f252e4263599539a58e201dce4ae941a.pdf#page=127"
                 else "https://www.napro.com.br/down/scan/lista_pc_truck.pdf#page=94"))
         }
         add(Ref("Renault Trucks",listOf("T","T High","T-Range","T430","T440","T520"),2013..2020,Kind.UNITS,
@@ -416,7 +416,12 @@ internal object MiniDiagnosticSources {
         for((year,url) in listOf(2017 to "https://www.scribd.com/document/522496732/D-Narrow",
             2018 to "https://fr.scribd.com/document/1032921158/C-D-WIDE-337003-V13-renault-trucks",
             2019 to "https://www.scribd.com/document/889475091/RENAULT-TRUCKS-D-2019")){
-            val names=if(year==2018)listOf("D Wide") else listOf("D","D210","D250","D280")
+            val names=if(year==2018)listOf("D Wide","D18","320") else listOf("D","D210","D250","D280","D18")
+            val diesel=if(year==2018)names+"C" else names-listOf("D","D210")
+            add(Ref("Renault Trucks",diesel,year..year,Kind.UNITS,
+                "DTi 8 · A14 · "+year,
+                "У двигателя 8 л отдельная запись 8hdrenault_dti8_1. Ожидается 18DAF210, запрос 18DA10F2 рассчитан. "+
+                "Проверить X43, 6/14, 500 кбит/с. На DTi 5 этот план не применяется.",url))
             add(Ref("Renault Trucks",names,year..year,Kind.WIRING,
                 "D · X43 и A174 · "+year,
                 "Схема указывает колодку X43 и блок A174. Проверьте по схеме машины именно пару 6/14. "+
@@ -424,7 +429,7 @@ internal object MiniDiagnosticSources {
         }
     } }
     private val byKey by lazy {
-        (refs + MiniEuropeanRoutes.sources + MiniSupplierRoutes.sources + addressed).flatMap { row -> row.models.map { model -> (row.make to model) to row } }
+        (refs + MiniEuropeanRoutes.sources + MiniSupplierRoutes.sources + MiniChassisApplications.sources + MiniDiagnosticPorts.sources + MiniFleetPorts.sources + MiniChassisExpansion.sources + addressed).flatMap { row -> row.models.map { model -> (row.make to model) to row } }
             .groupBy({it.first},{it.second})
     }
     val trailers by lazy {

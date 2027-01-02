@@ -29,6 +29,7 @@ internal fun MiniAutoReview(plan:MiniDriverPlan,search:MiniDriverSearch,availabl
     val linkOnly=first==MiniDriverStep.Trailer(true) ||
         first is MiniDriverStep.Field && MiniFh4Read.key(first.profile)==null && MiniConnectionCatalog.route(first.profile).diagnostic.list==null
     val caption=when{
+        plan.udsGroup?.key==MiniUdsRenault.DTI8 -> "Проверим только двигатель DTi 8. Для чтения ошибок нужен ответ блока A14."
         plan.udsGroup?.key==MiniUdsRenault.D_ACM -> "Проверим только блок очистки выхлопа A174. Сначала проверим ответ блока."
         linkOnly -> "Проверим связь с блоком. Чтение ошибок для этого варианта пока недоступно."
         first is MiniDriverStep.Engine && first.profile==MiniObdVehicle.YMZ_AUTO -> "Mini проверит, какие ошибки двигателя доступны. Список зависит от ответа машины."
@@ -61,7 +62,9 @@ internal fun MiniAutoReview(plan:MiniDriverPlan,search:MiniDriverSearch,availabl
         }
     }else{
         Text(miniReadSafety,style=MaterialTheme.typography.bodyMedium)
-        val approval=if(plan.udsGroup?.key==MiniUdsRenault.D_ACM)
+        val approval=if(plan.udsGroup?.key==MiniUdsRenault.DTI8)
+            "Сверил двигатель DTi 8, схему X43, контакты 6/14, прямой кабель, питание и массу. Разрешаю чтение A14."
+        else if(plan.udsGroup?.key==MiniUdsRenault.D_ACM)
             "По схеме машины проверил X43, контакты 6/14, прямой кабель, питание и массу. Разрешаю чтение A174."
         else "Сверил исполнение, разъём, кабель, питание и массу. Разрешаю чтение."
         MiniCableCheck(approval,checked,available){checked=it}

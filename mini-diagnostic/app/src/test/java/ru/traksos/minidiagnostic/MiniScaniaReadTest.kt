@@ -357,7 +357,7 @@ class MiniScaniaReadTest {
         val port=Port().apply{disconnect="0B"}
         val notes=mutableListOf<String>()
         val result=MiniScaniaRead.read(null,port,{}){_,note->notes.add(note)}
-        assertTrue(notes.any{it.startsWith("Блок 2/27 · Подключение · Тормоза EBS · 0B")})
+        assertTrue(notes.any{it.startsWith("Адрес 2/27 · Подключение · Тормоза EBS · 0B")})
         assertTrue("Тормоза EBS · 0B · идентификация" in result.message)
         assertTrue("Не опрашивались · 25" in result.message)
         assertTrue(ScaniaS6.candidateTitle("03") in result.message)

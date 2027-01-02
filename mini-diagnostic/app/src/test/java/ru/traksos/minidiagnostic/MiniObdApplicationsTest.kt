@@ -10,13 +10,22 @@ class MiniObdApplicationsTest {
     @Test fun everyBindingAppearsInTheDriverFlowWithItsExactEngineAndYear(){
         val apps=MiniObdApplications.applications
         val index=miniDriverIndex.entries.associate{it.key.maker to it.value}
-        assertEquals(485,apps.size)
-        assertEquals(71,apps.map{it.make to it.model}.distinct().size)
+        assertEquals(515,apps.size)
+        assertEquals(81,apps.map{it.make to it.model}.distinct().size)
         for(a in apps){
             val v=truck(a.make,a.model,a.year)
             assertEquals(a,MiniObdApplications.find(v))
             assertEquals(a.profile,MiniObdVehicle.offer(v))
             assertNull(MiniObdVehicle.offer(v.forSystem(TruckSystem.BRAKES)))
+            if(MiniChassisApplications.isMp3(v)){
+                val plan=index.getValue(a.make).flatMap{it.plans[a.year].orEmpty()}
+                    .single{it.truck==v.withActrosScan()}
+                assertTrue(plan.current())
+                assertTrue(plan.primary.all{it is MiniDriverStep.Address})
+                assertEquals(listOf(MiniDriverStep.Engine(a.profile)),plan.extra)
+                assertTrue(a.equipment in plan.additionalCheck)
+                continue
+            }
             val plans=index.getValue(a.make).filter{a.model in it.group.exactModels}
                 .flatMap{it.plans[a.year].orEmpty()}.filter{it.truck==v}
             assertEquals(v.label,1,plans.size)

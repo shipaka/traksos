@@ -86,6 +86,7 @@ internal data class DriverFamily(val group:MiniVehicleSeries,val plans:Map<Int,L
 internal fun driverFamilies(make:TruckCandidate):List<DriverFamily> =
     MiniVehicleSeriesCatalog.groups(make.maker,make.families).mapNotNull{group->
         val candidates=group.exactModels.filter{model->
+            make.maker=="Scania" && model==MiniChassisExpansion.s620 ||
             MiniSupplierRoutes.hasModel(make.maker,model) ||
                 MiniCumminsApplications.hasModel(make.maker,model) ||
                 MiniChassisLinks.lookup(make.maker,model) != null ||
@@ -313,9 +314,10 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
     val fh4Option=plan.extra.firstOrNull() is MiniDriverStep.Volvo
     val fh4Extra=(plan.block?.step as? MiniDriverStep.Volvo)?.key?.startsWith("A")==true || (fh4Option && extra)
     val diagram=plan.diagram
+    val scaniaAdapter=MiniDriverSockets.specialScania(plan)
     val cableReady=when {
         plan.requiresMaster -> master && cableVerified
-        novus || plan.udsGroup!=null || plan.standard!=null || plan.isManK3 || catalog500 || fh4Extra -> cableVerified
+        scaniaAdapter || novus || plan.udsGroup!=null || plan.standard!=null || plan.isManK3 || catalog500 || fh4Extra -> cableVerified
         else -> true
     }
     var showSetup by remember(plan){mutableStateOf(false)}
@@ -541,17 +543,19 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                         Checkbox(cableVerified,null,enabled=available && master)
                         Text(if(plan.manualScania)"Сверил адрес блока, питание и прямой кабель. Подтверждаю сеть Scania P/G/R на 6/14, 250 кбит/с."
                             else if(plan.isVolvo)"Сверил разводку J1708, исполнение машины и кабель Volvo для CDP+."
+                            else if(scaniaAdapter)"Сверил круглую розетку Scania 16 (не K1) и J1939-73. Питание на 1, масса на 2, пара 5H/9L. Сверил скорость по схеме."
                             else if(plan.socket?.manual!=null)"Сверил кабель и скорость по схеме шасси · "+plan.socket.manual.label
                             else if(diagram==null)"Сверил ЭБУ и прямой кабель. Подтверждаю обычный OBD двигателя на 6/14, включая режимы 01, 03 и 07."
                             else if(diagram.vehicle.make=="Scania" && diagram.scope.startsWith("DOC_"))"Сверил поколение электросистемы, ЭБУ и переходник. Это не 9742B. На выбранной линии подтверждена диагностика J1939-73 · "+diagram.route.label
                             else "Сверил ЭБУ и кабель. Схема подтверждает сервисную J1939-73 с чтением ошибок на выбранной линии · "+diagram.route.label)
                     }
                 }
-                if(novus || plan.udsGroup!=null || plan.standard!=null || plan.isManK3 || catalog500 || fh4Extra)Row(Modifier.fillMaxWidth().heightIn(min=52.dp)
+                if((scaniaAdapter && !plan.requiresMaster) || novus || plan.udsGroup!=null || plan.standard!=null || plan.isManK3 || catalog500 || fh4Extra)Row(Modifier.fillMaxWidth().heightIn(min=52.dp)
                     .toggleable(value=cableVerified,enabled=available,role=Role.Checkbox,onValueChange={cableVerified=it;confirmed=false}),
                     verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
                     Checkbox(cableVerified,null,enabled=available)
-                    Text(if(plan.udsGroup!=null)"Сверил по схеме шасси диагностическую CAN 500 кбит/с и кабель CDP+."
+                    Text(if(scaniaAdapter)"По схеме подтвердил круглую розетку Scania 16 (не K1 и не OBD). Питание на 1, масса на 2, диагностическая пара 5H/9L. Переходник подходит."
+                        else if(plan.udsGroup!=null)"Сверил по схеме шасси диагностическую CAN 500 кбит/с и кабель CDP+."
                         else if(plan.isManK3)"Сверил разъём X200 на 16 контактов, K-линию на контакте 3 и кабель для MAN." else if(fh4Extra)"Сверил схему XA и диагностическую сеть Volvo на 6/14, 500 кбит/с." else if(catalog500)"Сверил оборудование, кабель и диагностическую сеть Scania S на 500 кбит/с."
                         else if(plan.standard!=null)"Сверил по схеме линию J1708 и подключил совместимый кабель CDP+."
                         else "По схеме проверил совместимость прямого кабеля. Это стандартный OBD с массой на 4/5 и питанием на 16.")

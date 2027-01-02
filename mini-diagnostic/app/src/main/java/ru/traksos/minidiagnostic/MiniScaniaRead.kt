@@ -57,7 +57,7 @@ internal object MiniScaniaRead {
         val closed=mutableSetOf<String>()
         fun publish(id:String,block:MiniScanBlock,message:String){
             rows[id]=block
-            update(block,"Блок "+rows.size+"/"+expected+" · "+message)
+            update(block,"Адрес "+rows.size+"/"+expected+" · "+message)
         }
         val progress=object:ScaniaS6.Progress{
             override fun starting(address:String){
@@ -185,12 +185,13 @@ internal object MiniScaniaRead {
             else -> "S6_PARTIAL"
         })
         val note=buildList {
-            add("Прочитано блоков · "+read+" из "+expected)
+            add("Прочитано блоков · "+read)
+            add("Адресов в плане · "+expected)
             if(seven || pass==ScaniaS6.Pass.EIGHT){
                 val closedLists=blocks.filter{it.complete && it.responded}
                 add("С ошибками · "+closedLists.count{it.codes.isNotEmpty()}+
                     ". Пустых списков · "+closedLists.count{it.codes.isEmpty()}+
-                    ". Без подтверждённого списка · "+(expected-closedLists.size)+".")
+                    ". Ответили без полного списка · "+blocks.count{it.responded && !it.listRead}+".")
             }
             if(direct)add("Запрос без идентификации. Сверьте исполнение блока и код по машине.")
             if(!finished){

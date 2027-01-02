@@ -50,7 +50,9 @@ class MiniAddressMercedesTest {
     @Test fun everyBadgeResolvesOnlyToCanonicalMercedesGroups() {
         val registry = MiniTruckRegistry.observed.single { it.maker == "Mercedes-Benz" }.families
         val supported = registry.filter { keys(it, null).isNotEmpty() }
-        assertEquals(44, supported.size)
+        assertEquals(45, supported.size)
+        assertEquals(setOf("MB_64"), keys("3553", 2019))
+        assertTrue(keys("3553", 2018).isEmpty() && keys("3553", 2020).isEmpty())
         val groups = MiniUdsMercedes.groups.associateBy { it.key }
         for (model in supported) {
             val candidates = keys(model, null)

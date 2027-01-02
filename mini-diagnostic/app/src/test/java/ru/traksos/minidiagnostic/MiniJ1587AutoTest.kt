@@ -127,7 +127,7 @@ class MiniJ1587AutoTest {
             val board=miniBlockBoard(rows,progress.queue,null,false,false)
             assertEquals(rows.size,board.read)
             assertEquals(rows.size,board.codes)
-            assertTrue(progress.summary(rows,false).contains("${rows.size} из ${rows.size}"))
+            assertTrue(progress.summary(rows,false).contains("Списки ошибок получены · ${rows.size}\nАдресов в плане · ${rows.size}"))
         }
         assertEquals(mids,seen)
     }
@@ -260,7 +260,7 @@ class MiniJ1587AutoTest {
         assertEquals(2,board.answered)
         assertEquals(1,board.read)
         assertEquals(first.primary.size-2,board.items.count{it.phase==MiniBlockPhase.SKIPPED})
-        assertTrue(progress.summary(rows,false).contains("1 из ${first.primary.size}"))
+        assertTrue(progress.summary(rows,false).contains("Списки ошибок получены · 1\nАдресов в плане · ${first.primary.size}"))
     }
 
     @Test fun malformedOrUnrelatedRepliesAndLostLinkStopTheBatch(){
