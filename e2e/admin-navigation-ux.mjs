@@ -125,6 +125,26 @@ try {
     await page.screenshot({path:'e2e/shots/admin-ux/insurance-'+width+'.png',fullPage:true});
     // Every control must navigate to its own deep-linkable section, not a single text strip.
     for(const [id,name] of sections) {
+      const statsReads=[],statsWrites=[];
+      const statsEndpoint=url=>url.pathname==='/api/admin/stats'&&['?days=30','?days=7'].includes(url.search);
+      const statsWatch=request=>{if(request.method()!=='GET'&&new URL(request.url()).pathname.startsWith('/api/admin/'))statsWrites.push(request.url());};
+      if(id==='stats'){
+        page.on('request',statsWatch);
+        await page.route(statsEndpoint,route=>{
+          const request=route.request(),days=Number(new URL(request.url()).searchParams.get('days'));
+          if(request.method()!=='GET')return route.abort();
+          statsReads.push(days);
+          const asOf='2026-12-30T12:00:00Z',since=new Date(Date.parse(asOf)-days*86400000).toISOString();
+          return route.fulfill({status:200,json:{days,since,asOf,
+            totals:{created:3,completed:2,cancelled:1,no_performer:0,active:0,sos:0,night:0},
+            rates:{completion:2/3,noPerformer:0,accepted5min:1,repeat:0},
+            speed:{acceptMedianMin:2,arriveMedianMin:10},
+            money:{platform_income:days===30?123400:432100,platform_costs:-5000,online_turnover:654300,refunds:days===30?25000:0},
+            people:{performers_approved:1,performers_online:1,verification_queue:0,companies:1,new_users:1,support_open:0},
+            incidents:{total:3,multistage:0,stages:3,multistageShare:0},
+            byDay:[],byService:[],zones:[],brands:[],cancels:[],
+            top:[{id:'00000000-0000-4000-8000-000000000001',name:'Учебный исполнитель',rating:null,completed:2,turnover:987600}]}});});
+      }
       await openNav();
       await navigation.getByRole('button',{name,exact:true}).click();
       await page.waitForURL(new RegExp('#/admin/section/'+id+'$'));
@@ -139,6 +159,27 @@ try {
       }
       if (await page.locator('.admin-command-hero').count() !== 0)
         throw Error(id + ': obsolete admin landing hero repeated above the actual section');
+      if(id==='stats'){
+        const stage=page.locator('.admin-stage-content');
+        const ledger=stage.locator('.tile').filter({has:page.getByText('Итог по реестру платформы',{exact:true})});
+        const performers=stage.locator('.card').filter({has:page.getByText('Исполнители по завершённым заявкам',{exact:true})});
+        await ledger.getByText(/^1\s+234\s+₽$/).waitFor();
+        await ledger.getByText('Не банковские поступления. Возвраты клиентам: 250 ₽',{exact:true}).waitFor();
+        await performers.getByRole('columnheader',{name:'Завершённых заявок',exact:true}).waitFor();
+        await performers.getByRole('columnheader',{name:'Выезд + работы',exact:true}).waitFor();
+        const row=performers.getByRole('row').filter({hasText:'Учебный исполнитель'});
+        await row.getByRole('cell',{name:'2',exact:true}).waitFor();
+        await row.getByRole('cell',{name:/^9\s+876\s+₽$/}).waitFor();
+        await stage.getByRole('button',{name:'7 дней',exact:true}).click();
+        await ledger.getByText(/^4\s+321\s+₽$/).waitFor();
+        await ledger.getByText('Не банковские поступления. Возвраты клиентам: 0 ₽',{exact:true}).waitFor();
+        if(await stage.getByText('Доход площадки',{exact:true}).count()||await stage.getByText('возвратов нет',{exact:true}).count()||
+          await performers.getByRole('columnheader',{name:'Оборот',exact:true}).count()||await performers.getByRole('columnheader',{name:'Выездов',exact:true}).count())
+          throw Error('Old ambiguous stats labels remain');
+        if(!statsReads.includes(30)||!statsReads.includes(7)||statsWrites.length)throw Error('Missing read or unexpected write in stats: '+JSON.stringify({statsReads,statsWrites}));
+        page.off('request',statsWatch);await page.unroute(statsEndpoint);
+        console.log('PASS admin stats ledger and performer amounts are distinct',width);
+      }
       if(id==='shop') {
         const tabs=page.locator('.admin-stage-content .shop-team [role=tab]');
         await tabs.first().waitFor();
