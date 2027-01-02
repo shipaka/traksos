@@ -138,29 +138,9 @@ internal object MiniProtocolGuide {
     }
     /** Explicit families only. A free-form suffix is never a diagnostic address. */
     fun matches(v:MiniGarageVehicle,p:MiniDriverPlan):Boolean{
-        val key=p.udsGroup?.key ?: if(p.isManK3)"TGX_X200" else return false
+        val key=MiniAddressApplications.key(p) ?: return false
         if(miniMakeKey(v.brand)!=miniMakeKey(p.udsGroup?.make ?: "MAN"))return false
-        val model=v.model.trim().uppercase().replace(gap," ")
-        fun fits(from:Int,to:Int,vararg names:String)=(v.year==null || v.year in from..to) && model in names
-        return when(key){
-            "TGX_X200" -> model in setOf("TGX","TGX X200")
-            "MB_60" -> fits(2012,2019,"ACTROS","ACTROS 4","ACTROS MP4")
-            "MB_61" -> fits(2019,2023,"ACTROS","ACTROS 5","ACTROS MP5")
-            "MB_63" -> fits(2014,2026,"ANTOS")
-            "MB_64" -> fits(2013,2019,"AROCS")
-            "MB_65" -> fits(2019,2024,"AROCS")
-            "MB_67" -> fits(2013,2021,"ATEGO","ATEGO 3")
-            "MB_68" -> fits(2021,2024,"ATEGO","ATEGO 3")
-            "MB_92" -> fits(2014,2020,"ECONIC")
-            "MB_93" -> fits(2020,2024,"ECONIC")
-            "MB_405" -> model in setOf("UNIMOG 405","UNIMOG 405 UGE")
-            "IVECO_DAILY_70C21" -> fits(2021,2021,"DAILY","DAILY 70C21","70C21")
-            "RENAULT_T_EURO_VI" -> model in setOf("T","T HIGH","T EURO VI")
-            "FAW_CA6SM4" -> model in setOf("J7","J6V","JH6","J7 LNG","J6V LNG","JH6 LNG")
-            "SINOTRUK_TRAXON" -> model in setOf("HTEA1","HTEA2")
-            "YUEJIN_D1","YUEJIN_Y26B" -> model=="D20"
-            else -> false
-        }
+        return MiniAddressApplications.matches(key,v.model,v.year)
     }
     fun additional(make:String,query:String):List<MiniDriverPlan>{
         val list=MiniUdsAuto.forBrand(make,query)
@@ -172,12 +152,27 @@ internal object MiniProtocolGuide {
         val t=p.primary.first()
         val v=p.truck
         return when{
+            t is MiniDriverStep.Network && t.scope.startsWith("TYPE1_AU_") ->
+                p.requirement.substringBefore(" Штатная чёрная")+
+                    " Нужна чёрная круглая колодка грузовика на 9 контактов, тип I. Переходник соединяет C с 6, D с 14. Зелёная колодка и разъём двигателя не подходят."
+            t is MiniDriverStep.Engine && v?.make=="Hino" && v.model=="300" ->
+                p.requirement.substringBefore(" Сверьте основной")+
+                    " Нужны штатная диагностика двигателя и прямой кабель на 16 контактов (6 и 14). Гибриды 155h и 195h не подходят."
+            t is MiniDriverStep.Engine && v?.make=="Isuzu" && "Только индекс " in p.requirement && "FU23" in p.requirement ->
+                "Только "+v.model+"34 с двигателем 6HK1 Евро-4. Нужны обычная диагностика двигателя и прямой кабель к FU23 на 16 контактов (6 и 14). Вариант с индексом 90 и отдельная колодка двигателя не подходят."
             p.isManK3 -> "Только X200 на 16 контактов. Сверьте контакт 3, провод 16202 и распределитель X2544. Старый 12-контактный разъём не подходит."
             t is MiniDriverStep.Uds && t.target.traxon -> "Только отдельный разъём коробки AMT с поддержкой 29-битной диагностики. На HTEA2 он у предохранителей, на HTEA1 у селектора или за решёткой. Нужен сервисный переходник с выводов 17 и 19 на 6 и 14. Штатная колодка автомобиля не подходит."
             t is MiniDriverStep.Trailer -> "Нужен совместимый 7-контактный адаптер для переднего разъёма ISO 7638. Боковая розетка не подходит."
             p.isVolvo && v!=null -> plain(MiniVolvoRead.wiring(v))+" Нужен кабель Volvo для CDP+ 3200/3201."
             v!=null && MiniFh4Read.offered(v) -> "Только FH четвёртого поколения с D13K или D16K. Прямой кабель на X43, контакты 6/14 по схеме XA."
+            t==MiniDriverStep.Scania && v!=null -> listOf(
+                ScaniaS6.equipment(v.model,v.year),
+                "Только P/G/R старого поколения с прямым кабелем на контактах 6/14 штатного разъёма. Переходник 5/9 и круглая колодка не подходят."
+            ).filter{it.isNotBlank()}.joinToString(" ")
             v!=null && MiniScania500Route.offered(v) -> "Только Scania S 2018 с DC16. Сверьте штатный диагностический разъём и кабель по схеме шасси."
+            p.udsGroup?.key==MiniUdsRenault.D_ACM ->
+                "Дизель Евро VI. D с обычной кабиной и DTi 5/8 (2017 или 2019) либо D Wide с DTi 8 (2018). "+
+                "Нужен прямой кабель к диагностической колодке X43 с подтверждённой парой 6/14. Не подключайтесь к X26, X53 или X943."
             p.udsGroup?.key=="IVECO_DAILY_70C21" -> "Только Daily 70C21 2021 года с 3.0 F1C. Нужен прямой кабель на 16 контактов, пара 6/14. Проверьте зажигание."
             p.udsGroup?.key=="VOLVO_1F40" -> "Только для исполнения, для которого в документации указана адресация 1F41 / 1F40. Сверьте прямой кабель и контакты 6/14. Если схема неизвестна, выберите свою модель."
             p.udsGroup?.wwh==true -> "Только газовый CA6SM4 с диагностикой выбросов на контактах 6/14 первой линии. Для JH6 требуется Econtrols. Исключены дизель, Weichai и вторая линия."

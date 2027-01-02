@@ -23,7 +23,9 @@ internal object MiniUdsMercedes {
         val paths=MercedesCanCatalog.paths.filter{
             id in it.profiles || (it.address=="11" && id in setOf(60,61,63,65))
         }.sortedBy{priority.indexOf(it.address).takeIf{n->n>=0} ?: priority.size}
-        return MiniUdsGroup("MB_"+id,"Mercedes-Benz · "+name,cable,paths.map{p->
+        val condition=MiniAddressMercedes.condition("MB_"+id)+
+            if(id in setOf(60,61,63,64,65))" Для 1846 и 2546 только OM 470 Евро VI." else ""
+        return MiniUdsGroup("MB_"+id,"Mercedes-Benz · "+name,listOf(condition,cable).filter{it.isNotBlank()}.joinToString(" "),paths.map{p->
             val label=labels[p.address]?.let{it+" · "+p.role} ?: p.role
             MiniUdsTarget(p.address,label,"F1")
         })
@@ -46,9 +48,9 @@ internal object MiniUdsMercedes {
         listOf(
             family(60,"Actros MP4 · 2012–2019"),
             family(61,"Actros MP5 · 2019–2023"),
-            family(63,"Antos · 2014–2026"),
-            family(64,"Arocs · 2013–2019"),
-            family(65,"Arocs · 2019–2024"),
+            family(63,"Antos · 2014–2019"),
+            family(64,"Arocs 4 · 2013–2019"),
+            family(65,"Arocs 5 · 2019–2024"),
             family(67,"Atego 3 · 2013–2021"),
             family(68,"Atego 3 · 2021–2024"),
             family(92,"Econic · 2014–2020"),

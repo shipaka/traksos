@@ -49,9 +49,56 @@ final class ScaniaS6 {
         "G250","G280","G320","G340","G360","G370","G410","G440","G450","G480","G490",
         "P250","P280","P320","P340","P360","P370","P410","P450",
         "R370","R410","R440","R450","R480","R490","R520","R580","R730"));
+
+    // Napro PC Truck, Scania EMS S6 and ELC3, intersected with the P/G/R 2009–2016 reader.
+    // https://www.napro.com.br/down/scan/lista_pc_truck.pdf#page=94
+    // JALTEST INFO C10-T3 (11 Nov 2010), pp. 119–139, gives engine tags and S6 diagrams.
+    // Where only this edition lists the application, use 2010 as a single picker year.
+    // https://www.technosouz.ru/upload/iblock/f25/f252e4263599539a58e201dce4ae941a.pdf#page=127
+    // These are engine/application filters. The CDP+ openings and 250 kbit/s service
+    // network come from the existing PGR trace. Neither source supplies extra CAN IDs.
+    private static final class Application {
+        final int from,to;
+        final String engine;
+        Application(int from,int to,String engine){
+            this.from=from;
+            this.to=to;
+            this.engine=engine;
+        }
+    }
+    private static final Map<String,Application> DOCUMENTED=applications();
+    private static Map<String,Application> applications(){
+        Map<String,Application> entries=new HashMap<>();
+        entries.put("P230",new Application(2009,2012,"DC9 13, 16, 30 или 35"));
+        entries.put("P270",new Application(2009,2012,"DC9 12 или 17"));
+        entries.put("P310",new Application(2009,2016,"DC9 11 или 18"));
+        entries.put("R380",new Application(2009,2012,"DC11 09 или DC12 13, 17 или 18"));
+        entries.put("R470",new Application(2009,2012,"DT12 06"));
+        for(String model:Arrays.asList("G420","P420","R420"))
+            entries.put(model,new Application(2009,2012,"DC12 14, DC12 15 или DT12 12"));
+        entries.put("R500",new Application(2009,2012,"DC16 04, 06, 09 или 19"));
+        // Scania Brasil, G400/R400 P7. Exclude XPI/S7 vehicles of the same rating.
+        // https://www.scania.com/content/dam/scanianoe/market/br/pdfs/especifica%C3%A7%C3%B5es/g/131_G400_LA6X2_R885_tcm253-428773.pdf
+        // https://www.scania.com/content/dam/scanianoe/market/br/pdfs/especifica%C3%A7%C3%B5es/r/131_R400_LA4X2_com_3eixo_RP835_tcm253-433682.pdf
+        for(String model:Arrays.asList("G400","R400"))
+            entries.put(model,new Application(2012,2016,"DC13 113 PDE. Для XPI этот вариант не подходит"));
+        entries.put("P380",new Application(2010,2010,"DC11 09 или DC12 13, 17 или 18"));
+        entries.put("R230",new Application(2010,2010,"DC9 13 или 16"));
+        entries.put("R270",new Application(2010,2010,"DC9 12 или 17"));
+        entries.put("R310",new Application(2010,2010,"DC9 11 или 18"));
+        entries.put("R620",new Application(2010,2010,"DC16 08 или 17"));
+        return Collections.unmodifiableMap(entries);
+    }
+    static boolean documentedModel(String model,int year){
+        Application app=DOCUMENTED.get(model);
+        return app!=null && year>=app.from && year<=app.to;
+    }
+    static String equipment(String model,int year){
+        return documentedModel(model,year) ? "Только EMS S6 с "+DOCUMENTED.get(model).engine+"." : "";
+    }
     static boolean supports(String make,String model,int year){
         if(!"Scania".equals(make) || model==null || year<2009 || year>2016)return false;
-        if(SERIES.contains(model))return true;
+        if(SERIES.contains(model) || documentedModel(model,year))return true;
         if(year<2012)return false;
         String suffix=" Euro 6 до 2017";
         String base=model.endsWith(suffix)?model.substring(0,model.length()-suffix.length()):model;

@@ -6,7 +6,7 @@ import org.junit.Assert.*
 class MiniUdsAutoTest {
     @Test fun everyGroupAndIndividualStepAvailableWithoutMasterAndWithHeldLink(){
         val groups=MiniUdsAuto.plans.values
-        assertEquals(17,groups.size)
+        assertEquals(18,groups.size)
         val targets=groups.flatMap{requireNotNull(it.udsGroup).targets}
         assertEquals(88,targets.map{it.tx to it.rx}.toSet().size)
         val keys=mutableSetOf<String>()
@@ -57,8 +57,8 @@ class MiniUdsAutoTest {
 
     @Test fun searchByBrandAndExactPairAndCommand(){
         assertEquals(10,MiniUdsAuto.forBrand("Mercedes-Benz").size)
-        assertEquals(1,MiniUdsAuto.forBrand("Renault").size)
-        assertEquals(1,MiniUdsAuto.forBrand("Renault Trucks").size)
+        assertEquals(2,MiniUdsAuto.forBrand("Renault").size)
+        assertEquals(2,MiniUdsAuto.forBrand("Renault Trucks").size)
         assertEquals(2,MiniUdsAuto.forBrand("Mercedes-Benz","actros").size)
         assertEquals(2,MiniUdsAuto.find("actros ebs").size)
         assertEquals("MB_405",MiniUdsAuto.find("18daf1d0").single().udsGroup?.key)

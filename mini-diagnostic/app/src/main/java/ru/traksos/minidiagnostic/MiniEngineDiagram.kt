@@ -83,6 +83,23 @@ internal data class MiniEngineDiagram private constructor(
             }
             isuzu("Forward",2008..2013,"4HK1","FU23","Проверить пару до FB24 58H/78L.")
             isuzu("Forward|FSR",2008..2009,"6HK1","FU23","Сверить руководство F/G MY2008–2009, для FSR проверить индекс шасси.")
+            // F/G 0A-12/13, engine code 34. The badge alone also covers
+            // other engines. FU23 is the scan tool network, not the vehicle bus.
+            for(code in listOf("FRR","FTR","FTS","FVR","FVM","FVZ")){
+                isuzu(code,2008..2009,"6HK1","FU23",
+                    "Только индекс "+code+"34, MY2008–2009 по руководству F/G. На ЭБУ FB24 проверьте 58H/78L. "+
+                    "Исключить индекс 90, отдельную межблочную сеть и колодку только для IDSS.")
+            }
+            // USA 300 COE: 13 CCR §1971.1(h), S7-LXJE03C/05A/12A.
+            // Keep discrete manual years. No OBD-II guess from an Hino DX label.
+            for(year in listOf(2014,2015,2018)){
+                val chassis=if(year==2014)"XJC700/710/720/740" else "XJC700/710/720/730/740"
+                add(Rule("Hino","300",year..year,"США · 155 / 195 · J05E-TP",
+                    "Только американская 300 COE 155 или 195, "+chassis+", дизель J05E-TP. "+
+                    "Сверьте основной разъём OBD для диагностики двигателя по §1971.1(h), SAE J1979 при 500 кбит/с, "+
+                    "на ЭБУ V36H/V16L. Не подходит для 155h/195h, N04C, разъёма только DX или J1939.",
+                    MiniObdVehicle.DIAGRAM_500))
+            }
             isuzu("Elf|Npr|NPS",2008..2011,"4HK1","B-31","Проверить ЭБУ с J-14 и парой 58/78. Не использовать исполнение с J105.")
             isuzu("Elf|NLR|NMR",2008..2011,"4JJ1","B-31","Сверить схему 4JJ1 §1A и диагностическую пару 6/14. Не переносить подключение ЭБУ 4HK1.")
             kamaz("5490|65206|65207",2015..2022,"OM 457 LA · MR2",
