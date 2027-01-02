@@ -23,12 +23,13 @@ const last=uid(31), open=uid(47),time='2026-12-11T14:00:00Z';
 const makeRow=(n,status)=>({id:uid(n),number:7000+n,topic:'Учебный вопрос '+n,status,created_at:time,updated_at:time,
   first_pending:false,overdue:false,name:'Учебный участник'});
 const detail=(id,status)=>({id,status,number:id===last?7031:7047,topic:'Учебная переписка',createdAt:time,messages:[{id:'m1',body:'Учебное сообщение'}]});
-async function run([width,height],role,linked=false){
+async function run([width,height],role,linked=false,ideas=false){
  const ctx=await b.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',
    reducedMotion:width===568?'reduce':'no-preference',...(width<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
  const page=await ctx.newPage();page.setDefaultTimeout(7500);
  const writes=[],errors=[],queries=[],checks=[];
  const id=width+'x'+height+'-'+role;
+ const ideaOpen=uid(91),ideaClosed=uid(92),ideaTopic='Предложение по TrakSOS',ideaNote='Это обсуждение предложения. Закрытие обращения не означает, что идея принята или реализована.';
  const linkedId=uid(88), linkedText='Учебный вопрос о работе приложения.', reply='Учебный ответ специалиста о проверке обращения.', heading='№7088 · Другое';
  let created=false,linkedReads=0; const linkedWrites=[];
  page.on('pageerror',e=>errors.push(String(e)));
@@ -47,6 +48,7 @@ async function run([width,height],role,linked=false){
    // Realtime recovery is covered separately. Keep manual close/read counts deterministic here.
    if(req.method()==='POST'&&p==='/api/auth/realtime-ticket')
      return r.fulfill({status:503,json:{error:'fixture-realtime-offline'}});
+   if(ideas&&req.method()!=='GET'){writes.push(p);return r.abort();}
    if(linked&&p==='/api/support'&&req.method()==='POST'){
      linkedWrites.push(req.postDataJSON());created=true;return r.fulfill({json:{id:linkedId}});
    }
@@ -72,6 +74,10 @@ async function run([width,height],role,linked=false){
    if(p==='/api/support/page'||p==='/api/admin/support/page'){
      const status=u.searchParams.get('status'), pn=Number(u.searchParams.get('page')), q=u.searchParams.get('q');
      const assignment=u.searchParams.get('assignment'),assigneeName=u.searchParams.get('assigneeName');queries.push([p,status,pn,q,assignment,assigneeName]);
+     if(ideas){
+       const rows=status==='open'?[makeRow(47,status),{...makeRow(91,status),topic:ideaTopic}]:[{...makeRow(92,status),topic:ideaTopic}];
+       return r.fulfill({json:{status,page:pn,pageSize:30,total:rows.length,serverNow:time,items:rows}});
+     }
      if(linked){
        const rows=created&&status==='open'?[{...makeRow(88,status),topic:'Другое',last:linkedText}]:[];
        return r.fulfill({json:{status,page:pn,pageSize:30,total:rows.length,serverNow:time,items:rows}});
@@ -79,6 +85,11 @@ async function run([width,height],role,linked=false){
      const items=assignment==='mine'?[47]:assignment==='unassigned'?[31]:assigneeName?[47]:[31,47];
      return r.fulfill({json:{status,page:pn,pageSize:30,total:items.length,serverNow:time,items:items.map(i=>makeRow(i,status)),
        ...(assignment&&!oldContract?{staffFilters:{assignment,assigneeName}}:{})}});
+   }
+   if(ideas&&(p==='/api/support/'+ideaOpen||p==='/api/support/'+ideaClosed)){
+     const isOpen=p==='/api/support/'+ideaOpen;
+     return r.fulfill({json:{...detail(isOpen?ideaOpen:ideaClosed,isOpen?'open':'closed'),number:isOpen?7091:7092,
+       topic:ideaTopic,order:null,delivery:null,entry:null,messages:[{id:'idea-message',sender_id:'qa-client',body:'Учебное предложение',created_at:time}]}});
    }
    if(p==='/api/support/'+last)return r.fulfill({json:detail(last,'closed')});
    if(p==='/api/support/'+open){
@@ -102,6 +113,49 @@ async function run([width,height],role,linked=false){
   });
   const button=n=>page.getByRole('button',{name:n,exact:true});
   await page.goto(base+'/'+routes[role]);
+  if(ideas){
+   const list=page.locator('main.support-list-page'),thread=page.locator('main.support-thread');
+   const row=id=>list.locator('a[href="#/support/'+id+'"]');
+   await list.getByRole('link',{name:'Предложить улучшение',exact:true}).click();
+   await page.waitForURL(u=>u.hash==='#/support/new?idea=1');
+   await page.getByRole('heading',{name:'Предложить улучшение',exact:true}).waitFor();
+   await page.getByText('Отправка предложения не означает, что оно будет реализовано.',{exact:false}).waitFor();
+   assert.equal(await page.getByRole('textbox',{name:'Ваше предложение',exact:true}).inputValue(),'');
+   assert.equal(await button('Отправить предложение').isDisabled(),true);
+   await page.locator('main a[href="#/support"]').click();
+   await page.waitForURL(u=>u.hash==='#/support');
+   await row(open).click();
+   await page.waitForURL(u=>u.hash==='#/support/'+open);
+   await thread.getByRole('heading',{name:'№7047 · Учебная переписка',exact:true}).waitFor();
+   await thread.getByText('Открыто',{exact:true}).waitFor();
+   await thread.getByRole('button',{name:'Вопрос решён — закрыть',exact:true}).waitFor();
+   assert.equal(await thread.getByText(ideaNote,{exact:true}).count(),0);
+   assert.equal(await thread.getByRole('button',{name:'Закрыть обсуждение',exact:true}).count(),0);
+   await thread.locator('a[href="#/support"]').click();
+   await page.waitForURL(u=>u.hash==='#/support');
+   await row(ideaOpen).click();
+   await page.waitForURL(u=>u.hash==='#/support/'+ideaOpen);
+   await thread.getByRole('heading',{name:'№7091 · '+ideaTopic,exact:true}).waitFor();
+   await thread.getByText('Открыто',{exact:true}).waitFor();
+   await thread.getByText('Учебное предложение',{exact:true}).waitFor();
+   await thread.getByText(ideaNote,{exact:true}).waitFor();
+   await thread.getByRole('button',{name:'Закрыть обсуждение',exact:true}).waitFor();
+   assert.equal(await thread.getByRole('button',{name:'Вопрос решён — закрыть',exact:true}).count(),0);
+   await thread.locator('a[href="#/support"]').click();
+   await page.waitForURL(u=>u.hash==='#/support');
+   await button('Закрытые').click();
+   await row(ideaClosed).click();
+   await page.waitForURL(u=>u.hash==='#/support/'+ideaClosed);
+   await thread.getByRole('heading',{name:'№7092 · '+ideaTopic,exact:true}).waitFor();
+   await thread.getByText('Закрыто',{exact:true}).waitFor();
+   await thread.getByText('Учебное предложение',{exact:true}).waitFor();
+   await thread.getByText(ideaNote,{exact:true}).waitFor();
+   assert.equal(await thread.getByRole('button',{name:'Закрыть обсуждение',exact:true}).count(),0);
+   assert.equal(await thread.getByRole('button',{name:'Вопрос решён — закрыть',exact:true}).count(),0);
+   assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
+   console.log('PASS proposal discussion truth, ordinary support unchanged and no writes',width,height);
+   return;
+  }
   if(linked){
    // One synthetic identity, actual navigation. No real network or ticket sends.
    await button('Написать').click();await button('Другое').click();
@@ -178,4 +232,5 @@ try{
    if(role==='client')await run([w,w<900?844:900],role,true);
   }
  }
+ if(!process.env.ROLE||process.env.ROLE==='client')for(const size of viewports.filter(([w])=>!process.env.WIDTH||w===Number(process.env.WIDTH)))await run(size,'client',false,true);
 }finally{await b.close();await fs.rm(root,{recursive:true,force:true});}
