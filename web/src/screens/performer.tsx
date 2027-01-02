@@ -708,7 +708,7 @@ function IncomingCallForAccount({token}:{token:string}) {
         setCalls(c=>c.some(x=>x.orderId===e.orderId)?c:[...c,e]);
         void load();
       }
-      if(e.type==='order'&&e.status==='lost')toast('Клиент выбрал другого исполнителя');
+      if(e.type==='order'&&e.status==='lost')toast('По заявке выбран другой исполнитель');
       if(e.type==='order'&&e.status==='accepted'&&!location.hash.includes(e.orderId)){
         toast('Клиент выбрал вас');if(!pinnedRef.current)go(`order/${e.orderId}`);
       }
