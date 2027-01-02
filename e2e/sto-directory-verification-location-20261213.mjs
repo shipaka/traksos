@@ -9,7 +9,8 @@ const b=await chromium.launch({executablePath:process.env.QA_CHROMIUM||undefined
 const caseId='11111111-2222-4333-8444-111111111119', deniedId='11111111-2222-4333-8444-111111111129';
 const st=(id,name,distanceKm,load)=>({id,name,distanceKm,load,lat:distanceKm?59.81:null,lng:distanceKm?30.38:null,address:'Учебный адрес',hours:'08:00–21:00',brands:['DAF'],staff:{air:'own'},conditions:[],accepts:[],rating:distanceKm?3:4.9,reviews:1,verification:distanceKm?'approved':undefined,popularity:'new',closedToday:false,openNow:true,knowsBrand:null});
 const busy=st('busy','СТО · пять активных',4,5),free=st('free','СТО · нет активных',null,0);
-const rows=[busy,free];
+const unknown=st('unknown','СТО · число записей неизвестно',6,null);
+const rows=[busy,free,unknown];
 
 try{for(const [w,h] of [[320,568],[390,844],[568,320],[1440,900]]){
  const c=await b.newContext({viewport:{width:w,height:h},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',
@@ -41,16 +42,21 @@ try{for(const [w,h] of [[320,568],[390,844],[568,320],[1440,900]]){
  const p=await c.newPage();p.on('pageerror',e=>errors.push(String(e)));p.setDefaultTimeout(7500);
  await p.goto(base+'/#/services');
  const heading=p.getByRole('heading',{name:'Найти рембазу',exact:true});await heading.waitFor();
- const a=p.getByRole('link',{name:/СТО · пять активных/}),z=p.getByRole('link',{name:/СТО · нет активных/});
- await a.waitFor();await z.waitFor();
- const freeButton=p.getByRole('button',{name:'Свободнее',exact:true});
+ const a=p.getByRole('link',{name:/СТО · пять активных/}),z=p.getByRole('link',{name:/СТО · нет активных/}),u=p.getByRole('link',{name:/СТО · число записей неизвестно/});
+ await a.waitFor();await z.waitFor();await u.waitFor();
+ await a.getByText('Учтено записей TrakSOS: 5',{exact:true}).waitFor();
+ await z.getByText('Учтено записей TrakSOS: 0',{exact:true}).waitFor();
+ await u.getByText('Число записей неизвестно',{exact:true}).waitFor();
+ await p.getByText('Записи TrakSOS не показывают свободные посты. Время подтверждает СТО.',{exact:true}).waitFor();
+ assert.equal(await p.getByText('свободно',{exact:true}).count(),0);
+ const freeButton=p.getByRole('button',{name:'Меньше записей',exact:true});
  await freeButton.press('Enter');assert.equal(await freeButton.getAttribute('aria-pressed'),'true');
  const order=()=>a.evaluate(e=>[...e.parentElement.querySelectorAll('a')].map(x=>x.querySelector('b')?.textContent));
- assert.deepEqual(await order(),[free.name,busy.name]);
+ assert.deepEqual(await order(),[free.name,busy.name,unknown.name]);
  await p.getByRole('button',{name:'Рейтинг',exact:true}).press('Enter');
- assert.deepEqual(await order(),[free.name,busy.name]);
+ assert.deepEqual(await order(),[free.name,busy.name,unknown.name]);
  await p.getByRole('button',{name:'Ближе',exact:true}).press('Enter');
- assert.deepEqual(await order(),[busy.name,free.name]);
+ assert.deepEqual(await order(),[busy.name,unknown.name,free.name]);
  assert.match(await a.innerText(),/Проверен/i);
  assert.doesNotMatch(await z.innerText(),/Проверен|Партнёр/i);
  // A linked service-category hint is an entry default, not a forced filter on Back.
@@ -111,6 +117,7 @@ try{for(const [w,h] of [[320,568],[390,844],[568,320],[1440,900]]){
  assert.ok(reads.some(x=>x[0]==='list'&&x[1]==='59.8'&&x[2]==='30.38'&&x[3]==='air'));
  assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0);
+ console.log('PASS load count is not capacity',w,h);
  console.log('PASS order rating/free/near, verified list/detail, denied case, exact retry, no GPS fallback, dormant brand filter',w,h);
  }finally{await c.close();}
 }}finally{await b.close();}

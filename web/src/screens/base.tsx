@@ -1247,6 +1247,7 @@ function ServicesListPanel() {
       <div>
         <h1>Найти рембазу</h1>
         <div className="sub">Каталог грузовых СТО. Отметка подтверждает проверку СТО, а не партнёрство.</div>
+        <p className="note">Записи TrakSOS не показывают свободные посты. Время подтверждает СТО.</p>
       </div>
       {from && <div className="banner col"><b>По совету мастера — скидка в сервисе</b><span className="note">Запишитесь отсюда — скидка применится в счёте сама.</span></div>}
 
@@ -1298,7 +1299,7 @@ function ServicesListPanel() {
       {/* 3. Порядок и радиус */}
       <span className="label">Сначала</span>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6, marginTop: -6 }}>
-        {([['near', 'Ближе'], ['rating', 'Рейтинг'], ['free', 'Свободнее']] as const).map(([k, n]) => <button key={k} type="button" className="seg" aria-pressed={s.sort === k} onClick={() => setS({ sort: k })}>{n}</button>)}
+        {([['near', 'Ближе'], ['rating', 'Рейтинг'], ['free', 'Меньше записей']] as const).map(([k, n]) => <button key={k} type="button" className="seg" aria-pressed={s.sort === k} onClick={() => setS({ sort: k })}>{n}</button>)}
       </div>
       <div className="stack" style={{ gap: 6 }}>
         <span className="label">Радиус поиска</span>
@@ -1354,7 +1355,7 @@ function ServicesListPanel() {
                   {c.verification === 'approved' && <VerifiedBadge verified kind="service" compact />}
                   {c.rating ? <span className="pill good">★ {c.rating.toFixed(1)} · {c.reviews}</span> : <span className="pill">новый</span>}
                   {c.paused ? <span className="pill warn">приём закрыт</span> : c.openNow === true ? <span className="pill good">открыто · {c.hours}</span> : c.openNow === false ? <span className="pill">закрыто · {c.hours}</span> : <span className="pill">{c.hours}</span>}
-                  {c.load ? <span className="pill">машин: {c.load}</span> : <span className="pill good">свободно</span>}
+                  {c.load == null ? <span className="pill">Число записей неизвестно</span> : <span className="pill">Учтено записей TrakSOS: {c.load}</span>}
                   {s.need&&<span className="pill">{c.staff?.[s.need]==='own'?'Делаем сами':'Приглашаем специалиста'}</span>}
                   {c.knowsBrand && <span className="pill accent">знают {brand}</span>}
                 </div>

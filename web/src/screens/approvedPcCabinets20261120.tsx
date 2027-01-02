@@ -555,6 +555,7 @@ function PerformDesk({tow}:{tow:boolean}){
             <Photo v={a}/><div><h3 tabIndex={-1} data-performer-offer-result>Заявка №{text(a.number||a.order_id)}</h3>
               <p>{vehicleLabel(a)} · {text(a.description||a.needName,'Описание в заявке')}</p>
               <p>{performerOfferPlace(a)}</p>
+              {Number.isFinite(a.distance_km) && a.distance_km>=0 && <p className="note">{a.distance_km.toFixed(1)} км по прямой</p>}
               {a.my_price!=null&&<b>Отклик отправлен. Ожидаем выбора клиента.</b>}
               {a.limits?<OfferForm orderId={a.order_id} service={a.service} limits={a.limits} myPrice={a.my_price} compact onDone={auctions.reload}/>
                 :<a className="approved-pc-small-link" href={'#/order/'+a.order_id}>Подробнее →</a>}

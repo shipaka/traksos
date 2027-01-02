@@ -149,7 +149,7 @@ function WorkForAccount({background=false}:{background?:boolean}={}) {
             <div key={a.order_id} className="card">
               <div className="between">
                 <b>{a.is_sos ? 'SOS · ' : ''}{SERVICES[a.service]?.name} · {a.brand ?? 'грузовик'}</b>
-                {a.distance_km != null && <span className="pill">{a.distance_km.toFixed(1)} км</span>}
+                {Number.isFinite(a.distance_km) && a.distance_km>=0 && <span className="pill">{a.distance_km.toFixed(1)} км по прямой</span>}
               </div>
               <span className="note">{a.address ?? a.estimate?.zoneName}{a.destination ? ` → ${a.destination}` : ''}{a.description ? ` · ${a.description}` : ''}</span>
               <OfferForm orderId={a.order_id} service={a.service} limits={a.limits} myPrice={a.my_price} onDone={auctions.reload} />
@@ -444,7 +444,7 @@ function MobilePerformerWork({p, personName, ratingLabel, active, awaiting, jobs
       <h2 data-performer-offer-result tabIndex={-1}>Новые предложения</h2>
       <PerformerQueueFilters items={incoming} error={!!offersError} loading={offersLoading}>{items=>items.map((a:any)=><div className="card stack" key={a.order_id} id={mobileOfferId(String(a.order_id))} data-performer-offer-focus="offer" tabIndex={-1}>
         <div className="between"><b>{offerLabel(a)}</b>
-          {Number.isFinite(a.distance_km) && <span className="pill">{a.distance_km.toFixed(1)} км</span>}</div>
+          {Number.isFinite(a.distance_km) && a.distance_km>=0 && <span className="pill">{a.distance_km.toFixed(1)} км по прямой</span>}</div>
         <span className="note">{performerOfferPlace(a)}{a.destination?' → '+a.destination:''}</span>
         <MobileOfferBrief description={a.description}/>
         <OfferForm orderId={a.order_id} service={a.service} limits={a.limits} myPrice={a.my_price}
