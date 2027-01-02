@@ -7,6 +7,7 @@ const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROM
 const origin='http://warranty-qa.invalid';
 const actor='11111111-2222-4333-8444-000000000001',id='11111111-2222-4333-8444-000000000002',performer='11111111-2222-4333-8444-000000000003';
 const url='/api/warranty-claims/'+id;
+const orderUrl='/api/orders/'+actor,summaryUrl=orderUrl+'/warranty-claims';
 const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml'};
 const date='2026-12-13T10:00:00Z';
 const events=[
@@ -23,6 +24,7 @@ try{for(const [width,height] of [[1440,900],[390,844],[320,568],[568,320]]){
   await ctx.addInitScript(()=>{localStorage.setItem('traksos.cookie','1');localStorage.setItem('traksos.mode','client');localStorage.setItem('traksos.token','fixture-face');});
   let socket;await ctx.routeWebSocket("**/ws?*",ws=>{socket=ws;});
   const mutations=[],errors=[],unexpected=[];let reads=0,readStatus=200,wrongCase=false,readGate=null,readStarted=null;
+  let summaryStatus=200,summary={canFile:true,claim:null};
   await ctx.route('**/*',async r=>{
     const q=r.request(),u=new URL(q.url()),a=u.pathname;if(u.origin!==origin)return r.abort();
     const ok=json=>r.fulfill({json});
@@ -36,6 +38,9 @@ try{for(const [width,height] of [[1440,900],[390,844],[320,568],[568,320]]){
     if(a==='/api/me')return ok({id:actor,name:'Учебный владелец',roles:['client']});
     if(a==='/api/notifications/unread-count')return ok({count:0});
     if(a===url){reads++;if(readGate){readStarted();await readGate;}if(readStatus!==200)return r.fulfill({status:readStatus,json:{error:"unavailable",message:"Учебный временный отказ"}});return ok({id:wrongCase?performer:id,number:8,orderId:actor,orderNumber:17,clientId:actor,performerId:performer,defect:wrongCase?'Чужая карточка — скрыть':'Учебное описание',requestedRemedy:'assessment',status:'decision_recorded',appealCount:1,events});}
+    if(a===orderUrl)return ok({id:actor,number:17,status:'completed',you:'client',service:'electric',createdAt:date,actions:[],events:[],paymentMethod:'cash',money:{callOut:10000,work:20000,discount:0,clientFee:0,total:30000}});
+    if(a===summaryUrl)return summaryStatus===200?ok(summary):r.fulfill({status:summaryStatus,json:{error:'fixture_only',message:'Учебный временный отказ'}});
+    if(a===orderUrl+'/reviews')return ok({mine:null,theirs:null});
     if(a.startsWith('/api/'))return ok([]);
     const p=resolve(root,a==='/'?'index.html':'.'+a);if(!p.startsWith(root+'/'))return r.abort();
     return r.fulfill({path:p,contentType:mime[extname(p)]}).catch(()=>r.fulfill({status:404}));
@@ -95,6 +100,47 @@ try{for(const [width,height] of [[1440,900],[390,844],[320,568],[568,320]]){
   await field.waitFor();
   assert.equal(await field.inputValue(),'Учебный текст до смены фокуса.');
   assert.equal(await page.evaluate(()=>document.activeElement?.id),'fixture-external-focus');
+  // Same real application's completed customer order route; warranty event only
+  // refreshes the child summary without bypassing the parent authorization.
+  await page.evaluate(orderId=>{location.hash='#/order/'+orderId;},actor);
+  const start=page.getByRole('button',{name:'Проблема вернулась',exact:true});
+  const defect=page.getByRole('textbox',{name:'Опишите проблему',exact:true});
+  const proof=page.getByRole('textbox',{name:'Пояснение к доказательствам (необязательно)',exact:true});
+  const remedy=page.getByRole('combobox',{name:'Желаемое решение',exact:true});
+  const file=page.getByRole('button',{name:'Подать претензию',exact:true});
+  const summaryRetry=page.getByRole('button',{name:'Повторить проверку претензии',exact:true});
+  const saved=page.getByText('Черновик не отправлен. Вернём текст после проверки права подать претензию; не закрывайте страницу.',{exact:true});
+  const refreshSummary=async()=>{
+    const response=page.waitForResponse(r=>r.url().endsWith(summaryUrl)&&r.status()===summaryStatus);
+    socket.send(JSON.stringify({type:'warranty',orderId:actor}));await response;
+  };
+  const fillDraft=async()=>{
+    if(await start.count())await start.click();
+    await defect.fill('Учебная неисправность после ремонта');await proof.fill('Учебное пояснение к фото');await remedy.selectOption('rework');
+  };
+  await start.waitFor();
+  for(const status of [503,408,429,403,404]){
+    await fillDraft();summaryStatus=status;await refreshSummary();await summaryRetry.waitFor();
+    assert.equal(await defect.count(),0);assert.equal(await file.count(),0);
+    const transient=[503,408,429].includes(status);
+    if(transient)await saved.waitFor();else assert.equal(await saved.count(),0);
+    summaryStatus=200;await summaryRetry.click();
+    if(!transient){await start.waitFor();await start.click();}
+    await defect.waitFor();assert.equal(await defect.inputValue(),transient?'Учебная неисправность после ремонта':'');
+    assert.equal(await proof.inputValue(),transient?'Учебное пояснение к фото':'');
+    assert.equal(await remedy.inputValue(),transient?'rework':'assessment');
+  }
+  for(const newSummary of [{canFile:false,claim:null},{canFile:false,claim:{id,number:8,status:'submitted'}}]){
+    await fillDraft();summaryStatus=503;await refreshSummary();await saved.waitFor();
+    summaryStatus=200;summary=newSummary;await summaryRetry.click();
+    if(newSummary.claim)await page.getByRole('link',{name:'Открыть претензию',exact:true}).waitFor();
+    else await page.getByText('Подача новой претензии по этой заявке сейчас недоступна.',{exact:true}).waitFor();
+    assert.equal(await defect.count(),0);assert.equal(await file.count(),0);assert.equal(await saved.count(),0);
+    summary={canFile:true,claim:null};await refreshSummary();await start.waitFor();await start.click();
+    await defect.waitFor();assert.equal(await defect.inputValue(),'');assert.equal(await proof.inputValue(),'');assert.equal(await remedy.inputValue(),'assessment');
+  }
+  assert.equal(await page.evaluate(()=>[localStorage,sessionStorage].some(s=>Object.keys(s).some(k=>String(s.getItem(k)).includes('Учебная неисправность после ремонта')))),false);
+  console.log('PASS warranty order draft recovery',width,height);
   assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);assert.deepEqual(mutations,[]);
   console.log(width,height,'503, 408 and 429 restore current-session draft; 403, 404 and 200 wrong-case do not restore; no writes or storage');
  }finally{await ctx.close();}
