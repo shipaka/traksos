@@ -268,6 +268,141 @@ async function linkedJourney(role,width,height){
  }finally{await ctx.close();}
 }
 
+// A direct referral and an approved continuation use different source fields.
+// The original truck is deliberately never the first option in the garage.
+async function orderJourney(width,height,{direct=false,manual=false}={}){
+ const ctx=await browser.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',
+   ...(width<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
+ const page=await ctx.newPage();page.setDefaultTimeout(7500);
+ const stationId='11111111-2222-4333-8444-000000000071',orderId='11111111-2222-4333-8444-000000000072',
+   recId='11111111-2222-4333-8444-000000000073',bookingId='11111111-2222-4333-8444-000000000074';
+ const station={id:stationId,name:'Учебный техцентр',address:'Учебный проезд',hours:'08:00–21:00',staff:{electric:'own'},
+   accepts:[],brands:['MAN'],conditions:[],verification:'approved',closedToday:false,openNow:true,reviews:[],bookingAttemptVersion:1};
+ const truck={id:'11111111-2222-4333-8444-000000000075',brand:'MAN',model:'TGX',year:2017,plate:'УЧ-75'};
+ const trailer={id:'11111111-2222-4333-8444-000000000076',brand:'Krone',model:'SD',plate:'УЧ-76',truck_id:truck.id};
+ const handoff={sourceNumber:5049,suggestedBy:'Учебный мастер',summary:'Проверить разъём генератора на стенде.'};
+ const source={id:orderId,number:handoff.sourceNumber,you:'client',service:'electric',status:'working',
+   events:[],actions:[],createdAt:new Date().toISOString(),paymentMethod:'cash',description:'Нет зарядки',
+   performer:{id:'qa-master',kind:'master',name:handoff.suggestedBy},estimate:{zoneName:'Учебный район'},money:{callOut:0,work:0,fee:0,total:0},
+   vehicleId:manual?null:truck.id,vehicle:manual?null:truck,brand:truck.brand,model:truck.model,year:truck.year,
+   garageTrailerId:manual?null:trailer.id,trailer:manual?null:trailer,recommendedCenter:direct?station:null};
+ const recommendation={id:recId,source_order_id:orderId,target_kind:'sto',status:'approved',summary:handoff.summary,
+   created_at:source.createdAt,next_booking_id:null};
+ const other={...recommendation,id:'11111111-2222-4333-8444-000000000077',target_kind:'tow',summary:'Другое техническое заключение'};
+ const centerPath='/api/services/'+stationId,orderPath='/api/orders/'+orderId;
+ const writes=[],receipts=[],unexpected=[],errors=[];
+ const record=()=>({id:bookingId,number:5050,status:'new',statusName:'Запрос отправлен',fromOrderId:direct?orderId:null,
+   needName:'Электрика',whenDay:writes[0].payload.day,arrival:'self',center:station,notes:[],works:[],
+   vehicle:manual?{brand:truck.brand,model:truck.model,year:truck.year}:truck,handoff:direct?null:handoff});
+ let supported=true,invalid=false;
+ try{
+  page.on('pageerror',e=>errors.push(String(e)));
+  await ctx.addInitScript(()=>{
+   localStorage.setItem('traksos.cookie','1');localStorage.setItem('traksos.mode','client');
+   localStorage.setItem('traksos.token','fixture-order-journey');
+  });
+  await ctx.routeWebSocket('**/*',()=>{});
+  await ctx.route('**/*',async r=>{
+   const q=r.request(),u=new URL(q.url()),a=u.pathname,j=(json,status=200)=>r.fulfill({status,json});
+   if(u.origin!==base)return r.abort();
+   if(q.method()==='POST'&&a==='/api/auth/realtime-ticket')return j({ticket:'fixture-only'});
+   if(q.method()==='POST'&&a===centerPath+'/book-attempt'){
+    writes.push({key:q.headers()['idempotency-key'],payload:q.postDataJSON()});
+    return j({error:'fixture-lost-response',message:'Учебный ответ потерян'},503);
+   }
+   if(q.method()!=='GET'){unexpected.push(q.method()+' '+a);return r.abort();}
+   if(a==='/api/health')return j({ok:true,sandbox:true,buildRevision:rev});
+   if(a==='/api/me')return j({id:'qa-order-client',name:'Учебный владелец',roles:['client']});
+   if(a==='/api/notifications/unread-count')return j({count:0});
+   if(a===orderPath)return j(source);
+   if(a===orderPath+'/continuations')return j(direct?[]:[other,invalid?{...recommendation,status:'pending'}:recommendation]);
+   if(a==='/api/services')return j([station]);
+   if(a===centerPath)return j({...station,...(supported?{linkedBookingAttemptVersion:1}:{})});
+   if(a==='/api/vehicles')return j([{id:'other-truck',brand:'Volvo',model:'FH',plate:'Другая машина'},truck]);
+   if(a==='/api/me/mini-trailers')return j({items:[{id:'other-trailer',plate:'Другой прицеп'},trailer]});
+   if(a===centerPath+'/book-receipt'){
+    const key=q.headers()['idempotency-key'];receipts.push(key);
+    return j({version:1,booking:key&&key===writes[0]?.key?record():null});
+   }
+   if(a==='/api/bookings/'+bookingId&&receipts.length)return j(record());
+   if(a.startsWith('/api/'))return j([]);
+   const f=resolve(root,a==='/'?'index.html':'.'+a);if(!f.startsWith(root+'/'))return r.abort();
+   return r.fulfill({path:f,contentType:mime[extname(f)]}).catch(()=>r.fulfill({status:404}));
+  });
+  const btn=name=>page.getByRole('button',{name,exact:true});
+  const link=name=>page.getByRole('link',{name,exact:true});
+  const submit=btn('Отправить запрос'),retry=btn('Повторить отправку'),check=btn('Проверить отправку');
+  const heading=page.getByText('Техническое заключение предыдущего исполнителя',{exact:true});
+  const summary=page.getByText(handoff.summary,{exact:true});
+  await page.goto(base+'/#/order/'+orderId);
+  if(!direct){
+   await link('Выбрать СТО и оформить запись').click();
+   await btn('Электрика').click();
+   await page.locator('a[href^="#/services/'+stationId+'?"]').click();
+   await page.getByRole('heading',{name:station.name,exact:true}).waitFor();
+   // The recommendation can be withdrawn between the order and the form.
+   invalid=manual;
+  }
+  await link('Записаться').click();
+  await page.getByRole('heading',{name:'Запись в сервис',exact:true}).waitFor();
+  const formUrl=page.url();
+  if(direct)await btn('Электрика').click();
+  await btn('Электрика').and(page.locator('[aria-pressed="true"]')).waitFor();
+  if(invalid){
+   await page.getByText('Не удалось подтвердить рекомендацию СТО',{exact:true}).waitFor();
+   assert(await submit.isDisabled());assert.equal(await summary.count(),0);
+   invalid=false;await btn('Повторить загрузку заявки').click();
+  }
+  if(direct)await page.getByText(/Запись по совету мастера/).waitFor();
+  else{await heading.waitFor();await summary.waitFor();}
+  assert.equal(await page.getByText(other.summary,{exact:true}).count(),0);
+  const main=page.locator('main');
+  await main.getByText(/MAN TGX 2017/).waitFor();
+  assert.doesNotMatch(await main.innerText(),/Другая машина|Другой прицеп/);
+  assert.equal(await main.locator('a[href^="#/garage"],select:enabled').count(),0);
+  if(manual)assert.doesNotMatch(await main.innerText(),/УЧ-75|УЧ-76/);
+  else await page.getByText('Krone SD · УЧ-76',{exact:true}).waitFor();
+  await btn('Завтра').click();
+  const day=await page.locator('input[type=date]').inputValue();
+  const comment='Запись по результатам диагностики';
+  await page.getByPlaceholder('Что беспокоит').fill(comment);
+  if(shots)await page.screenshot({path:shots+'/order-to-sto-'+width+'.png',fullPage:true});
+  await submit.click();
+  await page.getByText('Учебный ответ потерян',{exact:true}).waitFor();
+  assert.equal(writes.length,1);assert.match(writes[0].key,/^[0-9a-f-]{36}$/i);
+  assert.deepEqual(writes[0].payload,{vehicleId:source.vehicleId,garageTrailerId:source.garageTrailerId,need:'electric',
+    arrival:'self',day,time:null,comment,fromOrderId:direct?orderId:null,caseOrderId:direct?null:orderId,recommendationId:direct?null:recId});
+  assert(await retry.isDisabled());
+  if(direct){
+   // The generic flag is still present on rollback and cannot unlock a linked retry.
+   supported=false;await page.reload();await retry.waitFor();
+   assert(await retry.isDisabled());assert.equal(await check.count(),0);supported=true;
+  }
+  if(direct||manual)await page.reload();
+  await check.waitFor();assert(await retry.isDisabled());
+  await check.click();
+  await page.waitForURL(u=>u.hash==='#/booking/'+bookingId);
+  await page.getByText('№5050 · Электрика',{exact:true}).waitFor();
+  if(direct)assert.equal(await heading.count(),0);
+  else{
+   await heading.waitFor();await summary.waitFor();
+   await page.getByText('Из заявки №5049 · Учебный мастер',{exact:true}).waitFor();
+   // An old link may be opened again after the receipt cleared the attempt.
+   recommendation.next_booking_id=bookingId;
+   await page.goto(formUrl);
+   const existing=link('Открыть запись на СТО');await existing.waitFor();
+   await main.getByText(/MAN TGX 2017/).waitFor();
+   if(!manual)await page.getByText('Krone SD · УЧ-76',{exact:true}).waitFor();
+   assert.equal(await existing.getAttribute('href'),'#/booking/'+bookingId);
+   assert(await submit.isDisabled());assert.equal(await check.count(),0);
+  }
+  assert.deepEqual(receipts,[writes[0].key]);assert.equal(writes.length,1);
+  assert.deepEqual(unexpected,[]);assert.deepEqual(errors,[]);
+  console.log('PASS order to STO, fixed vehicle and read-only recovery',width,{direct,manual});
+ }catch(e){console.error('Failed order to STO',width,{writes,receipts,unexpected,errors},(await page.locator('body').innerText()).slice(0,2000));throw e;}
+ finally{await ctx.close();}
+}
+
 try{
  if(process.env.ROLE){
   for(const [w,h] of JSON.parse(process.env.VIEWS))await run(process.env.ROLE,w,h,{reopen:process.env.REOPEN==='1',legacy:process.env.LEGACY==='1',stale:process.env.STALE==='1'});
@@ -282,5 +417,8 @@ try{
    await linkedJourney(role,390,844);
    await linkedJourney(role,1440,900);
   }
+  await orderJourney(320,568,{direct:true});
+  await orderJourney(390,844,{manual:true});
+  await orderJourney(1440,900);
  }
 }finally{await browser.close();}

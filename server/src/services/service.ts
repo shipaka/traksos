@@ -1,7 +1,7 @@
 // Рембаза (сервис-партнёр): карточка сервиса, входящие запросы, машины в ремонте, «Машина готова → счёт».
 // Клиент: сервисы на карте, запись, статус ремонта, сверка работ и отзыв. Записи попадают в историю машины.
 
-import type { Db } from '../db/index.ts';
+import type { Db, Queryable } from '../db/index.ts';
 import { resolveStoInvoiceEvidence } from './stoInvoiceEvidence.ts';
 import { assertRoleExtension } from '../domain/roles.ts';
 import type { Notifier } from './notify.ts';
@@ -30,6 +30,36 @@ const publicHandoff = (text:string) => maskPhones(text
  .replace(/\b[A-HJ-NPR-Z0-9]{17}\b/gi,'[VIN скрыт]')
  .replace(/[АВЕКМНОРСТУХABEKMHOPCTYX]\s?\d{3}\s?[АВЕКМНОРСТУХABEKMHOPCTYX]{2}\s?\d{2,3}/gi,'[госномер скрыт]')
 ).text.trim();
+// The queue and the detail must resolve the same signed recommendation.
+// A stale or inconsistent link cannot expose another customer's diagnosis.
+const bookingHandoff = `left join lateral (
+  select r.summary as continuation_summary, src.number as continuation_source_number,
+         author.name as continuation_author_name
+    from order_continuation_recommendations r
+    join orders src on src.id=r.source_order_id and src.client_id=r.client_id
+    join users author on author.id=r.suggested_by
+   where r.id=b.continuation_recommendation_id and r.target_kind='sto' and r.status='approved'
+     and r.client_id=b.client_id and r.decided_by=b.client_id and b.created_by=b.client_id
+     and b.from_order_id is null and coalesce(src.case_root_id,src.id)=b.case_root_id
+     and src.vehicle_id is not distinct from b.vehicle_id
+     and src.garage_trailer_id is not distinct from b.garage_trailer_id
+     and (src.status in ('arrived','working','awaiting_confirmation','completed')
+       or (src.service='tow' and b.arrival='tow' and src.status in ('accepted','en_route')))
+) handoff on true`;
+
+interface BookingInput {
+  vehicleId?: string | null;
+  garageTrailerId?: string | null;
+  need: string;
+  day: string;
+  time?: string | null;
+  arrival: 'self' | 'tow';
+  comment?: string | null;
+  fromOrderId?: string | null;
+  caseOrderId?: string | null;
+  recommendationId?: string | null;
+}
+
 export const WORKS = ['Диагностика', 'Электрика', 'Пневматика', 'Двигатель', 'КПП', 'Тормоза', 'Ходовая', 'Шины', 'Гидравлика', 'Сварка', 'Замена масла и фильтров', 'Рефрижераторы и холодильные установки', 'Грузовая автомойка'];
 export const DECLINE = ['Нет такого специалиста', 'Нет мест', 'Не работаем с этой маркой'];
 
@@ -162,8 +192,9 @@ export class ServiceCenters {
     if (!c) return { center: null, groups: null };
     const { accepts_current, ...center } = c;
     const rows = await this.db.query(
-      `select b.*, to_char(b.when_day, 'YYYY-MM-DD') as booking_day, u.name as client_name, u.company_name, u.rating::float as client_rating
+      `select b.*, to_char(b.when_day, 'YYYY-MM-DD') as booking_day, u.name as client_name, u.company_name, u.rating::float as client_rating, handoff.*
          from service_bookings b join users u on u.id=b.client_id
+         ${bookingHandoff}
         where b.center_id=$1 and (b.status not in ('closed','declined','cancelled') or b.updated_at > now() - interval '30 days')
         order by b.created_at desc`, [c.id]);
     const today = msk(this.now());
@@ -227,6 +258,15 @@ export class ServiceCenters {
       paymentStatus: this.settlement(b).paymentStatus,
       paymentConfirmed: this.settlement(b).paymentStatus === 'received',
       fromOrder: !!b.from_order_id, fromOrderId: as === 'client' ? b.from_order_id : undefined,
+      handoff: b.continuation_summary ? {
+        // The station only needs the approved technical note. Attribution
+        // and the source order number belong to the customer view.
+        ...(as === 'client' ? {
+          sourceNumber: b.continuation_source_number,
+          suggestedBy: publicHandoff(b.continuation_author_name || 'Предыдущий исполнитель'),
+        } : {}),
+        summary: publicHandoff(b.continuation_summary),
+      } : null,
       caseRootId: as === 'client' ? b.case_root_id ?? null : undefined, arrivedAt: b.arrived_at, readyAt: b.ready_at, createdAt: b.created_at,
       daysInRepair: b.arrived_at ? Math.max(1, Math.ceil((this.now().getTime() - new Date(b.arrived_at).getTime()) / 86400_000)) : null,
       stillHereDue: as === 'service' && repair && !!b.from_order_id && new Date(b.still_here_at ?? b.arrived_at ?? b.created_at).getTime() < weekAgo,
@@ -284,13 +324,10 @@ export class ServiceCenters {
     const b = await this.db.one(
       `select b.*, to_char(b.when_day, 'YYYY-MM-DD') as booking_day, u.name as client_name, u.company_name, u.rating::float as client_rating,
               c.owner_id, c.name as center_name, c.address as center_address, c.lat as center_lat, c.lng as center_lng,
-              r.summary as continuation_summary, src.number as continuation_source_number,
-              author.name as continuation_author_name
+              handoff.*
          from service_bookings b
          join users u on u.id=b.client_id join service_centers c on c.id=b.center_id
-         left join order_continuation_recommendations r on r.id=b.continuation_recommendation_id
-         left join orders src on src.id=r.source_order_id
-         left join users author on author.id=r.suggested_by
+         ${bookingHandoff}
         where b.id=$1`, [id]);
     if (!b) throw notFound('Запись не найдена');
     const asService = b.owner_id === user.id && user.roles.includes('service');
@@ -301,15 +338,10 @@ export class ServiceCenters {
     const linkedTow = b.arrival === 'tow' && b.case_root_id
       ? await this.db.one<{number:number;status:string}>(
         "select number,status from orders where (id=$1 or case_root_id=$1)" +
-        " and service='tow' and status not in ('cancelled','no_performer')" +
-        ' order by created_at desc limit 1',[b.case_root_id])
+        " and client_id=$2 and service='tow' and status not in ('cancelled','no_performer')" +
+        ' order by created_at desc limit 1',[b.case_root_id,b.client_id])
       : null;
     return { ...v,
-      handoff: b.continuation_summary ? {
-        sourceNumber: b.continuation_source_number,
-        suggestedBy: b.continuation_author_name || 'Предыдущий исполнитель',
-        summary: publicHandoff(String(b.continuation_summary)),
-      } : null,
       transport: linkedTow ? {
         orderNumber:linkedTow.number, status:linkedTow.status,
         deliveryReported:['awaiting_confirmation','completed'].includes(linkedTow.status),
@@ -660,11 +692,12 @@ export class ServiceCenters {
         where c.id=$1 and c.verification='approved' and not c.paused
           and d.day between $2::date and $2::date + 30
         order by 1`, [id, msk(this.now())]);
-    return { ...c, reviews, bookingAttemptVersion:1 as const, bookingClosedDays: closed.map((d) => d.day) };
+    return { ...c, reviews, bookingAttemptVersion:1 as const, linkedBookingAttemptVersion:1 as const,
+      bookingClosedDays: closed.map((d) => d.day) };
   }
 
-  private async bookingAttemptRow(user:AuthUser,centerId:string,key:string) {
-    return this.db.one<{id:string;booking_attempt_hash:string}>(
+  private async bookingAttemptRow(user:AuthUser,centerId:string,key:string,q:Queryable=this.db) {
+    return q.one<{id:string;booking_attempt_hash:string}>(
       'select id,booking_attempt_hash from service_bookings where created_by=$1 and center_id=$2 and booking_attempt_key=$3',
       [user.id,centerId,key]);
   }
@@ -676,30 +709,64 @@ export class ServiceCenters {
     return {version:1 as const,booking:existing ? await this.booking(user,existing.id) : null};
   }
 
-  async book(user: AuthUser, centerId: string, p: { vehicleId?: string | null; garageTrailerId?:string|null; need: string; day: string; time?: string | null; arrival: 'self' | 'tow'; comment?: string | null; fromOrderId?: string | null; caseOrderId?: string | null; recommendationId?: string | null }, attempt?:string) {
+  async book(user: AuthUser, centerId: string, p: BookingInput, attempt?: string) {
     if (!user.roles.some(role => role === 'client' || role === 'driver'))
       throw forbidden('Для записи в СТО нужен клиентский аккаунт');
-    // Only the ordinary booking protocol opts in. Related cases continue to use their existing uniqueness constraints.
-    if(attempt&&(p.fromOrderId||p.caseOrderId||p.recommendationId))
-      throw bad('booking_attempt_not_supported','Связанная запись использует отдельный порядок подтверждения');
-    const hash=attempt ? sha256(JSON.stringify([p.vehicleId??null,p.garageTrailerId??null,p.need,p.day,
-      p.time?.trim()||null,p.arrival,p.comment?.trim()||null])) : null;
-    const replay=async()=>{
-      if(!attempt)return null;
-      const previous=await this.bookingAttemptRow(user,centerId,attempt);
-      if(!previous)return null;
-      const allowed=await this.booking(user,previous.id); // Recheck the existing booking ACL before returning any result.
-      if(previous.booking_attempt_hash!==hash)
+    // Keep existing ordinary receipts valid. A linked attempt also identifies
+    // the precise source and consent, before inheriting any garage fields.
+    const fields = [p.vehicleId ?? null, p.garageTrailerId ?? null, p.need, p.day,
+      p.time?.trim() || null, p.arrival, p.comment?.trim() || null];
+    if (p.fromOrderId || p.caseOrderId || p.recommendationId)
+      fields.push(p.fromOrderId ?? null, p.caseOrderId ?? null, p.recommendationId ?? null);
+    const hash = attempt ? sha256(JSON.stringify(fields)) : null;
+    const saved = await this.db.tx(async q => {
+      if (attempt) {
+        // Wait for the winner before checking mutable state such as station
+        // availability and source status. Match the scope of the unique key.
+        await q.query('select pg_advisory_xact_lock(hashtext($1))',
+          [`sto-book:${user.id}:${centerId}:${attempt}`.toLowerCase()]);
+        const prior = await this.bookingAttemptRow(user, centerId, attempt, q);
+        if (prior) return { prior };
+      }
+      return { created: await this.insertBooking(q, user, centerId, p, attempt, hash) };
+    }).catch(async (e: any) => {
+      if (e?.code === '23505') {
+        // A server running the older ordinary protocol can still win the key.
+        if (attempt && e.constraint === 'service_bookings_created_center_attempt_once') {
+          const prior = await this.bookingAttemptRow(user, centerId, attempt);
+          if (prior) return { prior };
+        }
+        if (e.constraint === 'service_booking_recommendation_once')
+          throw conflict('continuation_exists','Эта рекомендация уже оформлена как запись на СТО');
+        if (e.constraint === 'service_bookings_one_open_case_idx')
+          throw conflict('continuation_exists', 'В этом обращении уже есть незакрытая запись на СТО');
+      }
+      throw e;
+    });
+    if (saved.prior) {
+      // Read through the current ACL even for a matching key and body.
+      const allowed = await this.booking(user, saved.prior.id);
+      if (saved.prior.booking_attempt_hash !== hash)
         throw conflict('booking_attempt_changed','Сначала проверьте результат предыдущей отправки');
       return allowed;
-    };
-    const previous=await replay();
-    if(previous)return previous;
-    // A driver can book only their CURRENT assigned truck; a stale fleet
-    // session must never submit a phantom or previous-owner booking.
+    }
+    const { id, ownerId, message } = saved.created;
+    await this.notifier.deliverStored([ownerId], { type: 'booking', bookingId: id, status: 'new' }, message)
+      .catch(() => console.warn('[booking] Не удалось доставить оповещение СТО'));
+    return this.booking(user, id);
+  }
+
+  private async insertBooking(q: Queryable, user: AuthUser, centerId: string, p: BookingInput,
+      attempt: string | undefined, hash: string | null) {
+    if (p.caseOrderId && p.fromOrderId) throw bad('bad_link', 'Выберите одно продолжение обращения');
+    if (p.recommendationId && (!p.caseOrderId || user.owner_id))
+      throw forbidden('Запись по рекомендации подтверждает владелец автопарка');
     if (user.owner_id && !p.vehicleId && !p.caseOrderId)
       throw forbidden('Выберите назначенную вам машину для записи');
-    const c = await this.db.one(`select * from service_centers where id=$1 and verification='approved' and not paused`, [centerId]);
+    const c = await q.one(`select c.* from service_centers c join users station on station.id=c.owner_id
+      where c.id=$1 and c.verification='approved' and not c.paused
+        and station.status='active' and station.deleted_at is null and 'service'=any(station.roles)
+      for share of c,station`, [centerId]);
     if (!c) throw notFound('Сервис не найден');
     if (c.owner_id === user.id) throw bad('self', 'Это ваш сервис');
     if (!Object.hasOwn(NEEDS, p.need)) throw bad('bad_need', 'Выберите существующую работу');
@@ -719,139 +786,94 @@ export class ServiceCenters {
     const requestedTime=p.time?.trim()||null;
     if(requestedTime!==null&&!validBookingClock(requestedTime))throw bad('bad_time','Укажите время в формате ЧЧ:ММ (00:00–23:59) или оставьте поле пустым');
     const clientId = user.owner_id ?? user.id;
-    if (user.owner_id) {
-      const f = (await this.db.one<any>('select fleet from users where id=$1', [user.owner_id]))?.fleet;
-      if (f?.allow?.service === false) throw forbidden('Владелец не разрешил записываться в сервис');
-    }
-    let vehicle: any = {};
-    if (p.vehicleId) {
-      const v = await this.db.one(
-        `select v.* from vehicles v
-          left join users current_driver on current_driver.id=$3
-         where v.id=$1 and v.owner_id=$2
-           and ($3::uuid=v.owner_id or
-             (v.driver_id=$3 and current_driver.owner_id=v.owner_id
-              and 'driver'=any(current_driver.roles)))`,
-        [p.vehicleId, clientId, user.id]);
-      if (!v) throw notFound('Машина не найдена');
-      vehicle = { brand: v.brand, model: v.model, year: v.year, plate: v.plate, trailerPlate: v.trailer_plate };
-    }
-    // A case link is NOT a referral. Do not use from_order_id for tow->STO
-    // or the old workshop referral discount would be applied incorrectly.
-    if (p.caseOrderId && p.fromOrderId) throw bad('bad_link', 'Выберите одно продолжение обращения');
-    // Owner-approved STO recommendation may link an in-progress consultation,
-    // master visit or tow to a future workshop booking. The booking is still
-    // an independent service contract and produces no immediate payment.
-    let approvedRecommendation=false;
-    if (p.recommendationId) {
-      if (!p.caseOrderId || p.fromOrderId || user.owner_id)
-        throw forbidden('Запись по рекомендации подтверждает владелец автопарка');
-      const rec=await this.db.one<{id:string}>(
-        "select id from order_continuation_recommendations where id=$1 and source_order_id=$2 and client_id=$3 and target_kind='sto' and status='approved'",
-        [p.recommendationId,p.caseOrderId,user.id]);
-      if(!rec)throw forbidden('Сначала согласуйте рекомендацию СТО');
-      approvedRecommendation=true;
-    }
+    const owner = await q.one(`select fleet.fleet from users actor join users fleet on fleet.id=$2
+      where actor.id=$1 and actor.status='active' and actor.deleted_at is null
+        and fleet.status='active' and fleet.deleted_at is null and fleet.owner_id is null
+        and 'client'=any(fleet.roles) and not ('driver'=any(fleet.roles))
+        and (actor.id=fleet.id or (actor.owner_id=fleet.id and 'driver'=any(actor.roles)))
+      for share of actor,fleet`, [user.id, clientId]);
+    if (!owner) throw forbidden('Права на запись в сервис изменились');
+    if (user.owner_id && owner.fleet?.allow?.service === false)
+      throw forbidden('Владелец не разрешил записываться в сервис');
+
+    let vehicleId = p.vehicleId ?? null;
+    let trailerId = p.garageTrailerId ?? null;
+    let vehicle: Record<string,unknown> = {};
     let caseRootId: string | null = null;
-    if (p.caseOrderId) {
-      const previous = await this.db.one<any>('select id, case_root_id, client_id, created_by, vehicle_id, garage_trailer_id, brand, model, year, status, result, service from orders where id=$1', [p.caseOrderId]);
-      if (!previous || previous.client_id !== clientId || (user.owner_id && previous.created_by !== user.id))
+    const sourceId = p.caseOrderId ?? p.fromOrderId;
+    if (sourceId) {
+      const source = await q.one(`select id,case_root_id,created_by,vehicle_id,garage_trailer_id,
+          brand,model,year,status,result,service,recommended_center_id
+        from orders where id=$1 and client_id=$2 for share`, [sourceId, clientId]);
+      if (!source || (user.owner_id && (source.created_by !== user.id || !source.vehicle_id)))
         throw forbidden('Продолжить можно только собственное обращение');
-      const canPreBookTow=approvedRecommendation && previous.service==='tow' &&
-        p.arrival==='tow' && ['accepted','en_route'].includes(previous.status);
-      if ((approvedRecommendation
-            ? !canPreBookTow && !['arrived','working','awaiting_confirmation','completed'].includes(previous.status)
-            : previous.status !== 'completed' ||
-              !(previous.service === 'tow' || ['cause_found','not_found'].includes(previous.result))))
-        throw conflict('stage_not_ready', 'Сначала завершите текущий этап помощи');
-      if (previous.vehicle_id && p.vehicleId && previous.vehicle_id !== p.vehicleId)
-        throw bad('different_vehicle', 'Запись должна относиться к тому же грузовику');
-      if (!previous.vehicle_id && p.vehicleId)
-        throw bad('different_vehicle', 'Для продолжения используйте грузовик из исходного обращения');
-      if (previous.vehicle_id && !p.vehicleId) {
-        // Link the exact same garage vehicle, even if the user never reopened the picker.
-        const v = await this.db.one<any>(
-          `select v.* from vehicles v left join users current_driver on current_driver.id=$3
-            where v.id=$1 and v.owner_id=$2
-              and ($3::uuid=v.owner_id or
-                (v.driver_id=$3 and current_driver.owner_id=v.owner_id
-                 and 'driver'=any(current_driver.roles)))`,
-          [previous.vehicle_id, clientId, user.id]);
-        if (!v) throw forbidden('Машина этого обращения недоступна для записи');
-        p = { ...p, vehicleId: previous.vehicle_id };
-        vehicle = { brand: v.brand, model: v.model, year: v.year, plate: v.plate, trailerPlate: v.trailer_plate };
-      }
-      if (!previous.vehicle_id) {
-        if (user.owner_id)
-          throw forbidden('Водителю нужна действующая привязка к автомобилю исходного обращения');
-        // Incidents created before the truck was added to a garage still retain
-        // the brand/model/year snapshot in the following workshop booking.
-        vehicle = { brand: previous.brand ?? null, model: previous.model ?? null, year: previous.year ?? null };
-      }
-      if(p.garageTrailerId&&p.garageTrailerId!==previous.garage_trailer_id)throw bad('different_trailer','Продолжение относится к прицепу исходной заявки');
-      p={...p,garageTrailerId:previous.garage_trailer_id??null};
-      caseRootId = previous.case_root_id ?? previous.id;
-    }
-    let fromOrderId: string | null = null;
-    if (p.fromOrderId) {
-      const o = await this.db.one<any>(
-        `select id,vehicle_id,garage_trailer_id,created_by,recommended_center_id
-          from orders where id=$1 and client_id=$2`, [p.fromOrderId, clientId]);
-      if (!o || o.recommended_center_id !== centerId)
+      if (p.fromOrderId && source.recommended_center_id !== c.id)
         throw forbidden('Скидка действует только для рекомендованного мастером сервиса');
-      if (user.owner_id && (o.created_by !== user.id || !o.vehicle_id ||
-          o.vehicle_id !== p.vehicleId))
-        throw forbidden('Доступ к рекомендации есть только у действующего водителя этой машины');
-      if (o.vehicle_id && p.vehicleId && o.vehicle_id !== p.vehicleId)
-        throw bad('different_vehicle', 'Рекомендация относится к другому автомобилю');
-      if (o.vehicle_id && !p.vehicleId) {
-        // A referral is tied to this specific fleet truck. Never create a
-        // no-vehicle discounted booking while referencing another truck.
-        const sourceVehicle=await this.db.one<any>(
-          'select * from vehicles where id=$1 and owner_id=$2', [o.vehicle_id,clientId]);
-        if (!sourceVehicle) throw notFound('Машина рекомендованного обращения больше не доступна');
-        p={...p,vehicleId:sourceVehicle.id};
-        vehicle={brand:sourceVehicle.brand,model:sourceVehicle.model,year:sourceVehicle.year,
-          plate:sourceVehicle.plate,trailerPlate:sourceVehicle.trailer_plate};
+      if (p.recommendationId) {
+        const rec = await q.one(`select id from order_continuation_recommendations
+          where id=$1 and source_order_id=$2 and client_id=$3 and decided_by=$3
+            and target_kind='sto' and status='approved' for share`, [p.recommendationId, source.id, user.id]);
+        if (!rec) throw forbidden('Сначала согласуйте рекомендацию СТО');
       }
-      if(p.garageTrailerId&&p.garageTrailerId!==o.garage_trailer_id)throw bad('different_trailer','Рекомендация относится к другому прицепу');
-      p={...p,garageTrailerId:o.garage_trailer_id??null};
-      fromOrderId = o.id;
+      const prebookTow = p.recommendationId && source.service === 'tow' && p.arrival === 'tow'
+        && ['accepted','en_route'].includes(source.status);
+      const ready = p.fromOrderId || p.recommendationId
+        ? prebookTow || ['arrived','working','awaiting_confirmation','completed'].includes(source.status)
+        : source.status === 'completed' && (source.service === 'tow' || ['cause_found','not_found'].includes(source.result));
+      if (!ready) throw conflict('stage_not_ready', 'Эта заявка сейчас недоступна для записи в СТО');
+      if (vehicleId && vehicleId.toLowerCase() !== source.vehicle_id)
+        throw bad('different_vehicle', 'Запись должна относиться к тому же грузовику');
+      if (trailerId && trailerId.toLowerCase() !== source.garage_trailer_id)
+        throw bad('different_trailer', 'Продолжение относится к прицепу исходной заявки');
+      vehicleId = source.vehicle_id;
+      trailerId = source.garage_trailer_id;
+      if (!vehicleId) vehicle = { brand:source.brand, model:source.model, year:source.year };
+      caseRootId = source.case_root_id ?? source.id;
+      if (source.case_root_id && !await q.one('select 1 from orders where id=$1 and client_id=$2 for share',
+          [caseRootId, clientId])) throw forbidden('Нет доступа к исходному обращению');
+      // Older direct referrals have no case_root_id, so the open-case index
+      // alone cannot protect them against another booking on a sibling stage.
+      const legacy = await q.one(`select 1 from service_bookings b join orders src on src.id=b.from_order_id
+        where b.case_root_id is null and b.client_id=$1 and src.client_id=$1
+          and coalesce(src.case_root_id,src.id)=$2 and b.status not in ('closed','cancelled','declined')
+        limit 1 for share of b`, [clientId, caseRootId]);
+      if (legacy) throw conflict('continuation_exists', 'В этом обращении уже есть незакрытая запись на СТО');
     }
-    const b = await this.db.one(
-      `with trailer_choice as (
-         select t.id,t.brand,t.model,t.year,t.plate from garage_trailers t
-         join users u on u.id=$3::uuid and u.status='active' and u.deleted_at is null
-         where t.id=$14::uuid and t.owner_id=$2::uuid::text and t.archived_at is null
-           and ((u.id=$2::uuid and u.owner_id is null and 'client'=any(u.roles) and not ('driver'=any(u.roles)))
-             or (u.owner_id=$2::uuid and 'driver'=any(u.roles) and exists(
-               select 1 from garage_couplings g join vehicles v on v.id=g.truck_id
-               where g.trailer_id=t.id and g.owner_id=t.owner_id and g.ended_at is null
-               and v.id=$4::uuid and v.owner_id=$2::uuid and v.driver_id=u.id for share of v)))
-         for share of t
-       ) insert into service_bookings(center_id, client_id, created_by, vehicle_id, vehicle, need, when_day, when_time, arrival, comment, from_order_id, case_root_id, continuation_recommendation_id,garage_trailer_id,trailer_snapshot,booking_attempt_key,booking_attempt_hash)
-       select $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,
-         (select jsonb_build_object('brand',brand,'model',model,'year',year,'plate',plate) from trailer_choice),$15,$16
-       where $14::uuid is null or exists(select 1 from trailer_choice)
-       on conflict (created_by,center_id,booking_attempt_key) where booking_attempt_key is not null do nothing
-       returning *`,
-      [centerId, clientId, user.id, p.vehicleId ?? null, vehicle, p.need, p.day, requestedTime, p.arrival, p.comment?.trim() || null, fromOrderId, caseRootId, approvedRecommendation ? p.recommendationId : null,p.garageTrailerId??null,attempt??null,hash]
-    ).catch((e: any) => {
-      if(e?.code==='23505' && e?.constraint==='service_booking_recommendation_once')
-        throw conflict('continuation_exists','Эта рекомендация уже оформлена как запись на СТО');
-      if (e?.code === '23505' && e?.constraint === 'service_bookings_one_open_case_idx')
-        throw conflict('continuation_exists', 'В этом обращении уже есть незакрытая запись на СТО');
-      throw e;
-    }) as any;
-    if(!b){
-      const raced=await replay();
-      if(raced)return raced;
-      throw forbidden('Прицеп недоступен или сцепка изменилась');
+
+    // Lock in the same order as trailer changes. A driver's active assignment
+    // and coupling must survive until the booking and its inbox entry commit.
+    let trailer = null;
+    if (trailerId) {
+      trailer = await q.one(`select brand,model,year,plate from garage_trailers
+        where id=$1 and owner_id=$2 and archived_at is null for share`, [trailerId, clientId]);
+      if (!trailer || (user.owner_id && !await q.one(`select 1 from garage_couplings
+        where trailer_id=$1 and owner_id=$2 and truck_id=$3 and ended_at is null for share`,
+        [trailerId, clientId, vehicleId]))) throw forbidden('Прицеп недоступен или сцепка изменилась');
     }
-    const noticeVehicle=b.trailer_snapshot??vehicle;
-    await this.notifier.notify([c.owner_id], { type: 'booking', bookingId: b.id, status: 'new' },
-      { kind: 'normal', title: 'Новый запрос в сервис', body: `${NEEDS[p.need]} · ${noticeVehicle.brand ?? 'машина'} ${noticeVehicle.plate ?? ''} · ${fmtDay(p.day)}${p.time ? `, к ${p.time}` : ''}`, data: { bookingId: b.id } });
-    return this.booking(user, b.id);
+    if (vehicleId) {
+      const v = await q.one(`select brand,model,year,plate,trailer_plate from vehicles
+        where id=$1 and owner_id=$2 and ($3::uuid=owner_id or driver_id=$3) for share`,
+        [vehicleId, clientId, user.id]);
+      if (!v) throw notFound('Машина не найдена');
+      vehicle = { brand:v.brand, model:v.model, year:v.year, plate:v.plate, trailerPlate:v.trailer_plate };
+    }
+    // Both paths share the case registry. Only an explicit from_order_id
+    // carries the existing station-referral discount into the invoice.
+    const b = await q.one<{id:string}>(`insert into service_bookings(
+        center_id,client_id,created_by,vehicle_id,vehicle,need,when_day,when_time,arrival,comment,
+        from_order_id,case_root_id,continuation_recommendation_id,garage_trailer_id,trailer_snapshot,
+        booking_attempt_key,booking_attempt_hash)
+      values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17) returning id`,
+      [c.id, clientId, user.id, vehicleId, vehicle, p.need, p.day, requestedTime, p.arrival, p.comment?.trim() || null,
+        p.fromOrderId ?? null, caseRootId, p.recommendationId ?? null, trailerId, trailer, attempt ?? null, hash]);
+    if (!b) throw conflict('booking_not_saved', 'Запись не сохранена');
+    const noticeVehicle = trailer ?? vehicle;
+    const message = { kind:'normal' as const, title:'Новый запрос в сервис',
+      body:`${NEEDS[p.need]} · ${noticeVehicle.brand ?? 'машина'} ${noticeVehicle.plate ?? ''} · ${fmtDay(p.day)}${requestedTime ? `, к ${requestedTime}` : ''}`,
+      data:{ bookingId:b.id } };
+    await q.query("insert into notifications(user_id,kind,title,body,data) values ($1,'booking',$2,$3,$4)",
+      [c.owner_id, message.title, message.body, message.data]);
+    return { id:b.id, ownerId:c.owner_id, message };
   }
 
   async myBookings(user: AuthUser) {

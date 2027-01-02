@@ -38,7 +38,9 @@ async function run(role,width,height){
     ...(futureClosed?{bookingClosedDays:[dayAt(1)]}:{}),staff:{electric:"own"}});
    if(a==="/api/vehicles")return ok([{id,brand:"КамАЗ",model:"54901",plate:"Учебный №10"}]);
    if(a==="/api/me/mini-trailers")return ok({items:[]});
-   if(a.startsWith("/api/orders/"))return failSource?r.fulfill({status:503,json:{error:"unavailable",message:"Учебный сбой"}}):ok({id:fixture,number:171,vehicleId:id,service:"tow"});
+   if(a==='/api/orders/'+fixture)return failSource?r.fulfill({status:503,json:{error:"unavailable",message:"Учебный сбой"}}):
+    ok({id:fixture,number:171,you:'client',vehicleId:id,vehicle:{brand:'КамАЗ',model:'54901',plate:'Учебный №10'},
+     service:'tow',status:'completed',recommendedCenter:{id}});
    if(a.startsWith('/api/'))return ok([]);
    const f=resolve(root,a==='/'?'index.html':'.'+a);if(!f.startsWith(root+'/'))return r.abort();
    return r.fulfill({path:f,contentType:mime[extname(f)]}).catch(()=>r.fulfill({status:404}));
@@ -76,6 +78,7 @@ async function run(role,width,height){
     if(param==='from')await page.getByText(/Запись по совету мастера/).waitFor();
     else await page.getByText(/Продолжение обращения №171/).waitFor();
     await retry.waitFor({state:'hidden'});
+    await page.getByText(/КамАЗ 54901/).waitFor();
     assert.equal(await dateField.inputValue(),planned);
     assert.equal(await comment.inputValue(),'Тестовый комментарий');
     assert.equal(await page.getByRole('button',{name:'Своим ходом',exact:true}).getAttribute('aria-pressed'),'true');
