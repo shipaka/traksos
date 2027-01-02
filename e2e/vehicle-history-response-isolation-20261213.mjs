@@ -11,6 +11,12 @@ const allTrucks=[t('a','Volvo','FH'),t('b','Scania','R')];
 const item={id:'isolated-repair',status:'completed',created_at:'2026-12-10T18:00:00Z',description:'Учебный ремонт',service:'electric',lines:null};
 const mini={id:'isolated-diagnostic',kind:'diagnostic',at:'2026-12-10T18:20:00Z',title:'Учебная диагностика Mini',subtitle:null};
 const valid=(id,page,items,diagnostics=[],nextPage=null)=>({vehicle:{id},page,nextPage,summary:{total:items.length,isPage:page>1||!!nextPage,spent:0},items,diagnostics});
+const withAmount=(id,page,role,diagnostics=[],nextPage=null)=>{
+ const amount=role==='owner'?1234500:null;
+ const result=valid(id,page,[{...item,amount}],diagnostics,nextPage);
+ result.summary.spent=amount;
+ return result;
+};
 async function run([width,height],role){
  const ctx=await browser.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',
    ...(width<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
@@ -33,7 +39,7 @@ async function run([width,height],role){
    if(p==='/api/me')return ok({id:'qa-'+role,name:'Учебный участник',roles:role==='driver'?['client','driver']:['client'],owner_id:role==='driver'?'qa-owner':null});
    if(p==='/api/vehicles')return ok(allTrucks);
    if(p==='/api/me/mini-trailers')return ok({items:[{id:'q',brand:'Krone',model:'Cool Liner',plate:'С808КА78',year:2020,archived_at:null,revision:1,truck_id:null,truck_label:null}]});
-   if(p==='/api/vehicles/b/history')return ok(valid('b',1,[]));
+   if(p==='/api/vehicles/b/history')return ok(source==='unpaged'?withAmount('b',1,role):valid('b',1,[]));
    if(p==='/api/vehicles/a/history'){
     const n=Number(u.searchParams.get('page'));const mode=source;reads.push([n,mode]);
     if(holdRead)await holdRead;
@@ -42,7 +48,7 @@ async function run([width,height],role){
     if(mode==='wrong-id')return ok(valid('b',n,[]));
     if(mode==='wrong-page')return ok(valid('a',1,[]));
     if(mode==='bad-repair')return ok(valid('a',n,[{...item,consult_hint:{hints:{not:'array'}}}],[mini]));
-    if(mode==='records')return ok(valid('a',n,[item],[mini],n===1?2:null));
+    if(mode==='records')return ok(withAmount('a',n,role,[mini],n===1?2:null));
     return ok(valid('a',n,[]));
    }
    if(p.startsWith('/api/'))return ok([]);
@@ -71,7 +77,9 @@ async function run([width,height],role){
   end();await err.waitFor();assert.equal(await focusIs(retry),true);
   assert.equal(await result.count(),0);
   source='records';await retry.press('Enter');await result.waitFor();assert.equal(await focusIs(result),true);
-  await miniList.waitFor();await a.locator('details[aria-label="Диагностики этой машины"] summary').press('Enter');await result.press('Enter');
+  if(role==='owner')assert.match(await result.innerText(),/Сумма завершённых обращений TrakSOS на странице: 12\s*345 ₽ \(не подтверждает оплату\)/);
+   else assert.doesNotMatch(await result.innerText(),/Сумма завершённых обращений|12\s*345|не подтверждает оплату/);
+   await miniList.waitFor();await a.locator('details[aria-label="Диагностики этой машины"] summary').press('Enter');await result.press('Enter');
   const repair=a.getByRole('link',{name:/Учебный ремонт/});
   await repair.waitFor();assert.equal(await repair.getAttribute('href'),'#/order/isolated-repair');
   const next=()=>a.getByRole('button',{name:'Далее',exact:true});
@@ -89,7 +97,16 @@ async function run([width,height],role){
   await b.getByRole('button',{name:/Scania R/}).press('Enter');
   await b.getByRole('button',{name:/История · обращений 0/}).waitFor();await trailer.waitFor();
   assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
-  console.log('PASS vehicle history isolation, retry and correct page',role,width,height);
+  source='unpaged';await page.reload();await b.getByRole('button',{name:/Scania R/}).press('Enter');
+   const single=b.getByRole('button',{name:/История · обращений 1/});
+   await single.waitFor();
+   if(role==='owner'){
+     assert.match(await single.innerText(),/Сумма завершённых обращений TrakSOS: 12\s*345 ₽ \(не подтверждает оплату\)/);
+     assert.doesNotMatch(await single.innerText(),/на странице/);
+   }else assert.doesNotMatch(await single.innerText(),/Сумма завершённых обращений|12\s*345|не подтверждает оплату/);
+   assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
+   console.log('PASS vehicle history completed amount is not payment confirmation',role,width,height);
+   console.log('PASS vehicle history isolation, retry and correct page',role,width,height);
  }catch(e){console.error(JSON.stringify({role,width,height,reads,errors,url:page.url(),body:(await page.locator('body').innerText()).slice(0,350)}));throw e;}
  finally{release?.();await ctx.close();}
 }
