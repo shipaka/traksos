@@ -228,6 +228,7 @@ export function GarageTrailers({trucks=[],readOnly=false,focusTrailerId}:{trucks
  }
  const occupiedBy=(id:string)=>rows.find(t=>!t.archived_at&&t.id!==coupling?.id&&t.truck_id===id);
  const couplingChanged=!!coupling&&truckId!==(coupling.truck_id??'');
+ const missingTruckChoice=!!truckId&&!trucks.some(v=>v.id===truckId);
  function editCoupling(t:Trailer,origin:HTMLButtonElement){
    if(coupling?.id===t.id&&!couplingConflict){editorNavigation.current++;focusVisible(couplingSelect.current);return;}
    if(couplingChanged&&!window.confirm('Отбросить несохранённый выбор тягача?'))return;
@@ -267,11 +268,15 @@ export function GarageTrailers({trucks=[],readOnly=false,focusTrailerId}:{trucks
         openHistory(t.id,null,e.currentTarget);
       }}>{history?'Свернуть историю сцепок':'История сцепок'}</button></div>
       {coupling?.id===t.id&&<div className="stack"><label>Тягач<select ref={couplingSelect} className="field" value={truckId} disabled={writeDisabled||couplingConflict} onChange={e=>setTruckId(e.target.value)}>
-       <option value="">Без сцепки</option>{trucks.map(v=>{
+       <option value="">Без сцепки</option>
+       {missingTruckChoice&&<option value={truckId} disabled>{truckId===t.truck_id
+         ?(t.truck_label?'Текущая сцепка: '+t.truck_label:'Текущий тягач')+' · нет в текущем списке'
+         :'Ранее выбранный тягач — нет в текущем списке'}</option>}
+       {trucks.map(v=>{
         const occupied=!!occupiedBy(v.id)&&v.id!==t.truck_id;
         return <option key={v.id} value={v.id} disabled={occupied}>{[v.brand,v.model,v.plate].filter(Boolean).join(' · ')}{occupied?' · в другой сцепке':''}</option>;
        })}</select></label>
-       <button type="button" className="btn" disabled={writeDisabled||couplingConflict||!couplingChanged||!!occupiedBy(truckId)} onClick={()=>{if(writeDisabled||couplingConflict||!couplingChanged||occupiedBy(truckId))return;void run(async signal=>{await api('POST',endpoint+'/'+t.id+'/coupling',{truckId:truckId||null,revision:t.revision},{signal});if(signal.aborted)return;setCoupling(null);await load(signal,true);},true);}}>Сохранить сцепку</button>
+       <button type="button" className="btn" disabled={writeDisabled||couplingConflict||!couplingChanged||missingTruckChoice||!!occupiedBy(truckId)} onClick={()=>{if(writeDisabled||couplingConflict||!couplingChanged||missingTruckChoice||occupiedBy(truckId))return;void run(async signal=>{await api('POST',endpoint+'/'+t.id+'/coupling',{truckId:truckId||null,revision:t.revision},{signal});if(signal.aborted)return;setCoupling(null);await load(signal,true);},true);}}>Сохранить сцепку</button>
        <button type="button" className="btn ghost" disabled={busy} onClick={cancelCoupling}>Отмена</button></div>}
       {history&&<section id={'trailer-couplings-'+t.id} className="stack" tabIndex={-1} aria-label="История сцепок">
        {history.loading&&<p role="status">Загружаем историю сцепок…</p>}

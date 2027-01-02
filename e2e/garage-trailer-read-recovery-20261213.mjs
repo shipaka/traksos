@@ -8,7 +8,7 @@ const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css'
 const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,args:['--disable-dev-shm-usage']});
 const marker='А123ЕТ';
 const row=(id,brand,model,plate,truck_id=null,truck_label=null)=>({id,brand,model,plate,truck_id,truck_label,year:2020,archived_at:null,revision:1});
-async function run([width,height],role){
+async function run([width,height],role,missingTruck=false){
  const c=await browser.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',
    ...(width<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
  const page=await c.newPage();page.setDefaultTimeout(7500);
@@ -16,6 +16,7 @@ async function run([width,height],role){
  page.on('pageerror',e=>errors.push(String(e)));
  page.on('console',m=>{if(m.type()==='error'&&/TypeError|ReferenceError|Cannot read|Error: /.test(m.text()))console.error('BROWSER',m.text().slice(0,480));});
  let readMode='fail',historyMode='fail',coupled=true,revision=1,holdList=null,holdHistory=null;
+ let truckMode=missingTruck?'fail':'normal';
  const p0='/api/me/mini-trailers';
  const take=()=>{
   let end;const pending=new Promise(r=>end=r);return {pending,end};
@@ -29,7 +30,12 @@ async function run([width,height],role){
   if(q.method()!=='GET'){writes.push(p);return r.abort();}
   if(p==='/api/health')return r.fulfill({json:{ok:true,sandbox:true,buildRevision:rev}});
   if(p==='/api/me')return r.fulfill({json:{id:'qa-'+role,name:'Учебный участник',roles:role==='driver'?['client','driver']:['client'],owner_id:role==='driver'?'qa-owner':null}});
-  if(p==='/api/vehicles')return r.fulfill({json:[{id:'t1',brand:'Volvo',model:'FH',plate:'A002',year:2021,kind:'truck'}]});
+  if(p==='/api/vehicles'){
+   if(truckMode==='fail')return r.fulfill({status:503,json:{error:'Временный учебный отказ транспорта'}});
+   const trucks=[{id:'t1',brand:'Volvo',model:'FH',plate:'A002',year:2021,kind:'truck'}];
+   if(truckMode==='both')trucks.push({id:'t2',brand:'Scania',model:'R',plate:'A003',year:2022,kind:'truck'});
+   return r.fulfill({json:trucks});
+  }
   if(p==='/api/vehicles/t1/history')return r.fulfill({json:{summary:{total:0,isPage:false,spent:0},items:[],diagnostics:[],nextPage:null}});
   if(p===p0){
    const mode=readMode;reads.push(['list',mode]);
@@ -62,8 +68,38 @@ async function run([width,height],role){
  const shot=n=>process.env.QA_SHOTS?page.screenshot({path:process.env.QA_SHOTS+'/'+role+'-'+width+'-'+n+'.png'}):Promise.resolve();
  
  try{
-  if(role==='driver')readMode='ok';
+  if(role==='driver'||missingTruck)readMode='ok';
   await page.goto(fake+'/#/garage');await sec.getByRole('heading',{name:'Прицепы и полуприцепы'}).waitFor();
+  if(missingTruck){
+   const retryTruck=page.getByRole('button',{name:'Повторить загрузку транспорта',exact:true});
+   await retryTruck.waitFor();
+   await a.getByText('Сцепка: Volvo FH · A002',{exact:true}).waitFor();
+   await a.getByRole('button',{name:'Изменить сцепку',exact:true}).click();
+   const select=a.getByRole('combobox',{name:'Тягач'}),save=a.getByRole('button',{name:'Сохранить сцепку',exact:true});
+   const selected=select.locator('option:checked');
+   await selected.filter({hasText:'Текущая сцепка: Volvo FH · A002 · нет в текущем списке'}).waitFor({state:'attached'});assert.equal(await selected.textContent(),'Текущая сцепка: Volvo FH · A002 · нет в текущем списке');
+   assert.equal(await select.inputValue(),'t1');assert.equal(await selected.isDisabled(),true);assert.equal(await save.isDisabled(),true);
+   assert.equal(await select.getByRole('option',{name:'Без сцепки',exact:true}).isEnabled(),true);
+   truckMode='both';await retryTruck.click();
+   await selected.filter({hasText:'Volvo · FH · A002'}).waitFor({state:'attached'});assert.equal(await selected.textContent(),'Volvo · FH · A002');
+   assert.equal(await select.inputValue(),'t1');assert.equal(await selected.isEnabled(),true);assert.equal(await save.isDisabled(),true);
+   await select.selectOption('t2');assert.equal(await save.isEnabled(),true);
+   const deadline=Date.now()+3500;while(!sockets.length&&Date.now()<deadline)await new Promise(r=>setTimeout(r,25));
+   assert.equal(sockets.length,1);
+   truckMode='normal';
+   await sockets[0].close({code:1012,reason:'Изолированный перезапуск транспорта'});
+   const retryBy=Date.now()+5500;while(sockets.length<2&&Date.now()<retryBy)await new Promise(r=>setTimeout(r,25));
+   assert.equal(sockets.length,2);
+   await selected.filter({hasText:'Ранее выбранный тягач — нет в текущем списке'}).waitFor({state:'attached'});assert.equal(await selected.textContent(),'Ранее выбранный тягач — нет в текущем списке');
+   await page.waitForFunction(()=>document.querySelector('#garage-trailers-section button[aria-disabled=false]')?.textContent.trim()==='Обновить');
+   assert.equal(await select.inputValue(),'t2');assert.equal(await selected.isDisabled(),true);assert.equal(await save.isDisabled(),true);
+   await save.evaluate(e=>e.click());assert.deepEqual(writes,[]);
+   await select.selectOption('');assert.equal(await save.isEnabled(),true);
+   await a.getByText('Сцепка: Volvo FH · A002',{exact:true}).waitFor();
+   assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
+   console.log('PASS missing truck selection is not detachment',width,height);
+   return;
+  }
   if(role!=='driver'){
    await notice.getByText('Не удалось загрузить список прицепов.',{exact:false}).waitFor();
    const pending=holdList=take();readMode='ok';const get=page.waitForRequest(r=>new URL(r.url()).pathname===p0);
@@ -126,4 +162,4 @@ async function run([width,height],role){
  }catch(e){console.error(JSON.stringify({role,width,height,error:String(e),url:page.url(),reads,sockets:sockets.length,body:(await page.locator('body').innerText()).slice(-1800)}));throw e;}
  finally{holdHistory?.end();holdList?.end();await c.close();}
 }
-try{for(const dims of [[320,568],[390,844],[568,320],[1440,900]])await Promise.all(['owner','driver'].map(role=>run(dims,role)));}finally{await browser.close();}
+try{for(const dims of [[320,568],[390,844],[568,320],[1440,900]])await Promise.all([run(dims,'owner'),run(dims,'driver'),run(dims,'owner',true)]);}finally{await browser.close();}
