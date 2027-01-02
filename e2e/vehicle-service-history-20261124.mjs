@@ -138,7 +138,7 @@ try{
   await pending('PATCH',endpoint,1);
   assert(await page.evaluate(p=>window.__vehicleMock.calls.filter(x=>x.method==='PATCH'&&x.path===p).length,endpoint)===1,'Duplicate policy renewal');
   await settle('PATCH',endpoint,0,'reject','offline after patch');
-  await page.getByText(/Срок не подтверждён/).waitFor();
+  await page.getByText(/Изменение даты в истории не подтверждено/).waitFor();
   assert(await expiry.inputValue()==='2035-12-31',
     'Network failure erased manually entered policy expiry');
   assert(await page.getByRole('button',{name:'Сохранить срок'}).isDisabled(),'Uncertain renewal can be repeated before reread');
