@@ -256,6 +256,22 @@ internal object MiniChassisServiceLines {
         china("Shacman","SX 331","SX331_X3000","X3000 · SX33195D406 · 8×4 · WP13.550E62")
         china("Foton","Aumark S1","S1_156","S1 · BJ1088VEJEA-F3 · F2.8NS6B156")
 
+        // Australian Kenworth. CAT 8314 COE 10/11 (34–35), Con 05/09 (33–34)
+        // and CCR2A3 07/15 (25–30, 42–45). The drawing identifies the truck
+        // connector, not its speed. Require the original J1939-13 Type I as well.
+        fun aus(models:String,years:IntRange,tag:String,family:String,variant:String) {
+            row("Kenworth",models,years,"TYPE1_AU_"+tag,"Австралия · "+family+" · Deutsch 9 Type I",
+                "Только Австралия. "+variant+" Штатная чёрная колодка диагностики грузовика Deutsch 9 Type I, "+
+                "J1939-73 на C/D, 250 кбит/с. Не для зелёной Type II, DAVIE, кабеля двигателя или иной схемы."+round,slow)
+        }
+        aus("K108",2009..2011,"K108","K108","Выпуск 07.2009–03.2011, схема P94-1710.")
+        aus("K200",2011..2011,"K200","K200","Выпуск с 04.2011, только схема P94-1710.")
+        aus("T408|T608|T658|T908",2008..2009,"CON08","Серия 08","Только серия 08 по P94-1710 ревизии A.")
+        aus("T359",2014..2015,"CCR_ISL","ISLe5 · CM2150E",
+            "С 02.2014, Gen 2 CCR, Cummins ISLe5 CM2150E. Сверьте P94-2168, разъём P20-1199.")
+        aus("T403|T409|T609|T659|T909|C509",2014..2015,"CCR_ISX","ISXe5 · CM2250",
+            "С 02.2014, Gen 2 CCR, Cummins ISXe5 CM2250. Сверьте P94-2166, разъём P20-1199. Исключить MX-13 и другие версии ISX.")
+
         // Named North American configurations. The Deutsch shell alone is insufficient.
         fun black(make:String,models:String,years:IntRange,tag:String,equipment:String){
             row(make,models,years,"TYPE1_"+tag,"J1939 · "+equipment,

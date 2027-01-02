@@ -14,6 +14,41 @@ class MiniDriverSocketsTest {
         .value.filter{it.group.id.startsWith("socket/")}
     private fun network(p:MiniDriverPlan)=p.steps(true).single() as MiniDriverStep.Network
 
+    @Test fun exactExportVariantsShareOnlyThePermittedReaderWithWorkshop(){
+        fun checkPair(make:String,model:String,year:Int,expected:String):MiniDriverPlan {
+            val both=plans(make,model,year)
+            val auto=both.single{it.socket!=null && !it.requiresMaster}
+            val master=both.single{it.diagram!=null || it.engineDiagram!=null}
+            assertTrue(auto.permitted(false) && master.permitted(true) && !master.permitted(false))
+            assertEquals(master.primary,auto.primary)
+            assertTrue(MiniDiagnosticSources.forYear(make,model,year).any{it.kind==MiniDiagnosticSources.Kind.WIRING})
+            val prompt=MiniProtocolGuide.cable(auto)
+            assertTrue(prompt,expected in prompt)
+            assertFalse(prompt,Regex("J1939|J1979|ISO 15765|кбит|UDS").containsMatchIn(prompt))
+            return auto
+        }
+        for((name,year) in mapOf("K108" to 2009,"K200" to 2011,"T408" to 2008,"T608" to 2008,
+            "T658" to 2009,"T908" to 2009,"T359" to 2014,"T403" to 2015,"T409" to 2014,
+            "T609" to 2015,"T659" to 2014,"T909" to 2015,"C509" to 2014)){
+            val p=checkPair("Kenworth",name,year,"C с 6, D с 14")
+            assertEquals(low,network(p).route)
+            assertTrue(network(p).scope.startsWith("TYPE1_AU_"))
+            assertTrue(plans("Kenworth",name,2017).none{it.socket!=null})
+        }
+        for(name in listOf("FRR","FTR","FTS","FVR","FVM","FVZ")){
+            val p=checkPair("Isuzu",name,2009,name+"34")
+            assertEquals(MiniDriverStep.Engine(MiniObdVehicle.OTHER),p.primary.single())
+            assertTrue("FU23" in p.requirement && "58H/78L" in p.requirement)
+            assertTrue(plans("Isuzu",name,2010).none{it.socket!=null})
+        }
+        for(y in listOf(2014,2015,2018)){
+            val p=checkPair("Hino","300",y,"J05E-TP")
+            assertEquals(MiniDriverStep.Engine(MiniObdVehicle.DIAGRAM_500),p.primary.single())
+        }
+        for(y in listOf(2013,2016,2017,2019))assertTrue(plans("Hino","300",y).none{it.socket!=null})
+        assertTrue(plans("Hino","300 816",2018).none{it.socket!=null})
+    }
+
     @Test fun fixedLineKeepsItsCableAndTheOriginalMasterChoice(){
         val all=plans("Avia","D100",2009)
         val master=all.single{it.diagram?.scope=="AVIA_ISB_E4"}
