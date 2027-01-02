@@ -117,9 +117,15 @@ try{for(const [w,h] of [[320,568],[390,844],[568,320],[1440,900]]){
  await p.locator('b').filter({hasText:/^Шушары$/}).waitFor();await a.waitFor();
  assert.ok(reads.some(x=>x[0]==='list'&&x[1]==='59.8'&&x[2]==='30.38'&&x[3]==='air'));
  await p.goto(base+'/#/services');
- await a.waitFor();await z.waitFor();
+ await a.waitFor();
  const filters=p.locator('details').filter({hasText:'Фильтры'});
  if(await filters.getAttribute('open')===null)await filters.locator('summary').click();
+ // Returning from an incident to the ordinary directory reactivates the saved
+ // brand preference now that the garage brand is known. Reset via the real control.
+ const brandFilter=filters.getByRole('checkbox',{name:'Знают DAF',exact:true});
+ await brandFilter.waitFor();assert.equal(await brandFilter.isChecked(),true);
+ await z.waitFor({state:'hidden'});await u.waitFor({state:'hidden'});
+ await brandFilter.uncheck();await z.waitFor();await u.waitFor();
  await filters.getByText('Условия по анкете СТО',{exact:true}).waitFor();
  const parkingFilter=filters.getByRole('button',{name:'Стоянка для фуры',exact:true});
  await parkingFilter.click();await a.waitFor();await z.waitFor({state:'hidden'});await u.waitFor({state:'hidden'});
