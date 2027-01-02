@@ -1,3 +1,4 @@
+import { consultationStage } from './consultationStage.ts';
 import { PerformerQueueFilters } from './performerQueueFilters.tsx';
 /**
  * Desktop workspaces based on owner-approved PC cabinets, 20 Nov 2026.
@@ -29,7 +30,7 @@ import {BaseHome, RequestCard, StationAvailability, StationQueueFreshness, useSt
 import {useStoRecentHistory} from './stoRecentHistory.tsx';
 import {stoSelectedRow,stoMovedSelection,stoDeskDeliveryRows,type StoDeskDeliveryFilter,type StoDeskMode} from './stoDeskSelection20261211.ts';
 import {native} from '../native.ts';
-import {consultationStage,OwnerPendingOrders} from './androidWorkspaces.tsx';
+import {OwnerPendingOrders} from './androidWorkspaces.tsx';
 import {PcPerformerAvailability} from './pcPerformerAvailability.tsx';
 import {ownRatingLabel} from '../ownRating.ts';
 import {ApprovedPcCourier} from './approvedPcCourier20261120.tsx';

@@ -1,3 +1,4 @@
+import { consultationStage } from './consultationStage.ts';
 import { PerformerQueueFilters } from './performerQueueFilters.tsx';
 /* Android workspaces approved 19.11.2026. Only real API-backed values. */
 import { useEffect, useState } from 'react';
@@ -82,14 +83,6 @@ function MobileTimeline({ order }: { order: any }) {
       </li>;
     })}
   </ol>;
-}
-
-/** A phone consultation goes directly from acceptance to the client's decision. */
-export function consultationStage(order: {service?:string;status?:string}, client=false) {
-  if (order.service !== 'consult') return null;
-  if (order.status === 'accepted') return 'Принята';
-  if (order.status === 'awaiting_confirmation') return client ? 'Подтвердите консультацию' : 'Ждём клиента';
-  return null;
 }
 
 function MobileLoading({ label }: { label: string }) {
