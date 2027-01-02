@@ -86,7 +86,8 @@ export async function verifyTowOrderCopy({ browser, BASE, auth, workerAuth, work
         waitStartedAt:new Date(Date.now()-5000).toISOString(),waitMinutes:0,waitRate:null,
         estimate:{...snapshot.estimate,hour:600000}});
       await page.reload();
-      await page.getByText('Ожидание запчасти · работа на паузе',{exact:true}).waitFor();
+      await page.locator('.card.flat').getByText('Ожидание запчасти · работа на паузе',{exact:true}).waitFor();
+      await page.getByRole('region',{name:'Этапы выполнения заявки',exact:true}).getByRole('heading',{name:'Ожидание запчасти · работа на паузе',exact:true}).waitFor();
       assert.equal(await page.getByText('Мастер на месте · время идёт',{exact:true}).count(),0);
       await page.getByText(/Ставка ожидания не задана; в текущей предварительной разбивке/).waitFor();
       await page.getByText(/Минуты округляются до ближайшей целой/).waitFor();
