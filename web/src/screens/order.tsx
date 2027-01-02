@@ -318,7 +318,7 @@ function OrderForSession({id,initialTab,userId}:{
         <VehiclePhotoLink brand={d.vehicle?.brand ?? d.brand} model={d.vehicle?.model ?? d.model}
           year={d.vehicle?.year ?? d.year} plate={d.vehicle?.plate} href={`#/garage/${d.vehicleId}`} compact/>
       </section>}
-      {isPerformer && ['accepted','en_route','arrived','working'].includes(d.status)
+      {isPerformer && !isConsult && ['accepted','en_route','arrived','working'].includes(d.status)
         && !location.hash.startsWith('#/admin/test-center') &&
         <section className="roadside-location-share" aria-label="Передача GPS при выезде">
           <b>GPS во время выезда</b>
@@ -411,7 +411,7 @@ function OwnerApproval({ d, onDone }: { d: any; onDone: () => void }) {
   return (
     <div className="card hi">
       <b>Водитель просит подтвердить заказ</b>
-      <span className="note">{d.ownerNote} · {d.service==='consult'?'выезд':'Предварительная стоимость выезда'} {rub(d.money?.callOut ?? d.estimate?.callOut)}</span>
+      <span className="note">{d.ownerNote} · {d.service==='consult'?'Фиксированная стоимость консультации':'Предварительная стоимость выезда'} {rub(d.money?.callOut ?? d.estimate?.callOut)}</span>
       <div className="grid2">
         <button className="btn" disabled={busy} onClick={async () => { if (await run(() => post(`/api/orders/${d.id}/owner-decision`, { approve: true }), 'Подтверждено — ищем исполнителя')) onDone(); }}>Подтвердить</button>
         <button className="btn ghost" disabled={busy} onClick={async () => { if (await run(() => post(`/api/orders/${d.id}/owner-decision`, { approve: false, reason: why || undefined }), 'Отклонено — водитель увидит в чате')) onDone(); }}>Отклонить</button>
@@ -1218,7 +1218,7 @@ function EmergencyClientResponse({d,onDone,draft,setDraft,lock}:{d:any;onDone:()
 function ConsultClient({ d }: { d: any }) {
   const back = d.consultBack;
   const st = d.status;
-  if (st === 'searching' || st === 'cancelled' || st === 'no_performer') return null;
+  if (!['accepted', 'awaiting_confirmation', 'completed'].includes(st)) return null;
   return (
     <div className="card">
       <div className="between">
