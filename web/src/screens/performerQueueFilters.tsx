@@ -40,7 +40,7 @@ export function PerformerQueueFilters<T extends Offer>({items,loading=false,erro
    <details>
     <summary>Ещё фильтры{extraCount>0?' · применено: '+extraCount:''}</summary>
     <div className="performer-queue-more">
-     <label htmlFor={id+'-radius'}>Радиус<select aria-label="Радиус" id={id+'-radius'} className="field" value={radius} onChange={e=>setRadius(e.target.value)}>
+     <label htmlFor={id+'-radius'}>Радиус по прямой<select aria-label="Радиус по прямой" id={id+'-radius'} className="field" value={radius} onChange={e=>setRadius(e.target.value)}>
       <option value="">Любой</option>{[10,25,50,100].map(n=><option key={n} value={n}>{n} км</option>)}</select></label>
      <label htmlFor={id+'-service'}>Вид работы<select aria-label="Вид работы" id={id+'-service'} className="field" value={service} onChange={e=>setService(e.target.value)}>
       <option value="">Все виды</option>{serviceValues.map(([key,value])=><option key={key} value={key}>{SERVICES[value]?.name||value}</option>)}
@@ -49,6 +49,7 @@ export function PerformerQueueFilters<T extends Offer>({items,loading=false,erro
       <option value="">Все марки</option>{brandValues.map(([key,value])=><option key={key} value={key}>{value}</option>)}
       {brand&&!brandValues.some(([key])=>key===brand)&&<option value={brand}>Выбранная марка сейчас не встречается</option>}</select></label>
     </div>
+    <p className="note">Фильтр списка; не меняет зону выезда.</p>
     <a href="#/work/filter">Постоянные настройки заявок</a>
    </details>
    {radius&&<p className="note">Заявки без известного расстояния не входят в выбранный радиус.</p>}

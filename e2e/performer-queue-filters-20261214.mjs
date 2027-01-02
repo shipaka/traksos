@@ -41,11 +41,22 @@ try{
    else await p.getByRole('region',{name:'Активная заявка',exact:true}).waitFor();
    const panel=p.locator('.performer-queue-filters');await panel.waitFor();
    await panel.getByText('Показано 3 из 3',{exact:true}).waitFor();
+   const offers=p.locator(width>=900?'.approved-pc-offer':'.work-mobile-list[aria-label="Новые предложения"] [data-performer-offer-focus="offer"]');
+   assert.equal(await offers.count(),3);
+   const offer=(brand,id)=>width>=900?offers.filter({hasText:brand}):p.locator('.work-mobile-list[aria-label="Новые предложения"] #work-mobile-offer-'+id);
+   const scania=offer('Scania','bid-1'),volvo=offer('Volvo','bid-2'),kamaz=offer('КамАЗ','bid-3');
+   await scania.getByText('8.0 км по прямой',{exact:true}).waitFor();
+   await volvo.getByText('5.0 км по прямой',{exact:true}).waitFor();
+   await kamaz.waitFor();assert.equal(await kamaz.getByText(/км по прямой/).count(),0);
    await panel.getByRole('button',{name:'Срочные',exact:true}).click();
    await panel.getByText('Показано 2 из 3',{exact:true}).waitFor();
    await panel.getByText('Ещё фильтры',{exact:true}).click();
-   await panel.getByLabel('Радиус',{exact:true}).selectOption('10');
+   await panel.getByText('Фильтр списка; не меняет зону выезда.',{exact:true}).waitFor();
+   await panel.getByLabel('Радиус по прямой',{exact:true}).selectOption('10');
    await panel.getByText('Показано 1 из 3',{exact:true}).waitFor();
+   assert.equal(await offers.count(),1);
+   await scania.getByText('8.0 км по прямой',{exact:true}).waitFor();
+   assert.equal(await volvo.count(),0);assert.equal(await kamaz.count(),0);
    await panel.getByLabel('Марка',{exact:true}).selectOption('volvo');
    await panel.getByText('По этим фильтрам предложений нет.',{exact:true}).waitFor();
    const activeExtras=panel.getByText('Ещё фильтры · применено: 2',{exact:true});
@@ -68,6 +79,7 @@ try{
    assert.ok(await panel.getByText('Статус предоплаты в этой ленте пока недоступен.').isVisible());
    if(width<900)assert.ok(await p.getByRole('region',{name:'Активная заявка',exact:true}).isVisible());
    assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
+   console.log('PASS straight-line distance labels and local radius scope',width,height);
    console.log('PASS',width,'SOS, radius, unknown-distance, brand, keyboard reset focus, no writes');
   }finally{await c.close();}
  }
