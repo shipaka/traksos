@@ -526,13 +526,13 @@ function BaseHomePanel({ initialTab,returnId,scope }: { initialTab: StationTab;r
   );
 }
 
-type StoHandoff={sourceNumber:number|string;suggestedBy?:string;summary:string};
-function BookingHandoff({handoff,preview=false}:{handoff?:StoHandoff|null;preview?:boolean}){
-  if(typeof handoff?.summary!=='string'||!handoff.summary.trim()||
-    !['string','number'].includes(typeof handoff.sourceNumber))return null;
+type StoHandoff={sourceNumber?:number|string;suggestedBy?:string;summary:string};
+function BookingHandoff({handoff,preview=false,customer=false}:{handoff?:StoHandoff|null;preview?:boolean;customer?:boolean}){
+  if(typeof handoff?.summary!=='string'||!handoff.summary.trim())return null;
+  const showSource=(customer||preview)&&['string','number'].includes(typeof handoff.sourceNumber);
   return <section className="card stack" aria-label="Техническое заключение">
     <b>Техническое заключение предыдущего исполнителя</b>
-    <span className="note">Из заявки №{handoff.sourceNumber}{typeof handoff.suggestedBy==='string'&&handoff.suggestedBy?' · '+handoff.suggestedBy:''}</span>
+    {showSource&&<span className="note">Из заявки №{handoff.sourceNumber}{typeof handoff.suggestedBy==='string'&&handoff.suggestedBy?' · '+handoff.suggestedBy:''}</span>}
     <p style={{overflowWrap:'anywhere'}}>{handoff.summary}</p>
     <span className="note">{preview
       ? 'При отправке запроса СТО получит это заключение. Работы и стоимость согласуются отдельно.'
@@ -1492,6 +1492,7 @@ export function BookForm({ id }: { id: string }) {
 }
 function BookFormPanel({ id }: { id: string }) {
   const {me}=useMe();
+  const toast=useToast();
   const c = useBaseLoad(async()=>{
     const center=await get(`/api/services/${id}`);
     if(!center||center.id!=null&&center.id!==id)throw Error('Не удалось подтвердить выбранную СТО');
@@ -1642,7 +1643,9 @@ function BookFormPanel({ id }: { id: string }) {
       const answer=await run(()=>get<{version:number;booking:{id:string}|null}>(`/api/services/${id}/book-receipt`,{idempotencyKey:key}),null);
       if(!current())return;
       if(answer?.version===1&&answer.booking&&validResult(answer.booking)){
-        clearAttempt(key);go(`booking/${answer.booking.id}`);return;
+        clearAttempt(key);
+        toast('Запись найдена. Повторно отправлять запрос не нужно.');
+        go(`booking/${answer.booking.id}`);return;
       }
       if(answer?.version===1&&answer.booking===null){
         setCheckedEmpty(true);
@@ -1932,7 +1935,7 @@ function BookingPagePanel({ id }: { id: string }) {
         )}
         {d.status === 'declined' && <span className="note">Сервис не может: {d.declineReason}. <a href="#/services">Другие сервисы рядом →</a></span>}
       </div>
-      <BookingHandoff handoff={d.handoff}/>
+      <BookingHandoff handoff={d.handoff} customer/>
       {(notice||b.error||b.loading)&&<div className="card stack">
         {notice&&<p role="status">{notice}</p>}
         {b.error&&<p role="alert">Не удалось сверить запись. Ниже последние подтверждённые данные, действия недоступны.</p>}

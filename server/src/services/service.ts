@@ -259,8 +259,12 @@ export class ServiceCenters {
       paymentConfirmed: this.settlement(b).paymentStatus === 'received',
       fromOrder: !!b.from_order_id, fromOrderId: as === 'client' ? b.from_order_id : undefined,
       handoff: b.continuation_summary ? {
-        sourceNumber: b.continuation_source_number,
-        suggestedBy: publicHandoff(b.continuation_author_name || 'Предыдущий исполнитель'),
+        // The station only needs the approved technical note. Attribution
+        // and the source order number belong to the customer view.
+        ...(as === 'client' ? {
+          sourceNumber: b.continuation_source_number,
+          suggestedBy: publicHandoff(b.continuation_author_name || 'Предыдущий исполнитель'),
+        } : {}),
         summary: publicHandoff(b.continuation_summary),
       } : null,
       caseRootId: as === 'client' ? b.case_root_id ?? null : undefined, arrivedAt: b.arrived_at, readyAt: b.ready_at, createdAt: b.created_at,

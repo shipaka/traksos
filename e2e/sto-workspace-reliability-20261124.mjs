@@ -188,7 +188,7 @@ try{
   await answer(await baseIndex(1),originalA);
   await page.getByRole('heading',{name:'Рембаза «СТО A»'}).waitFor();
   await page.getByText('Техническое заключение предыдущего исполнителя',{exact:true}).waitFor();
-  await page.getByText('Из заявки №5049 · Учебный мастер',{exact:true}).waitFor();
+  assert((await page.getByText(/5049|Учебный мастер/).count())===0,'У СТО только текст заключения, даже при старой форме ответа');
   const summary=page.getByText(handoff.summary,{exact:true});
   await summary.waitFor();
   const queuePrecedesOnboarding=await page.getByRole('group',{name:'Разделы заявок рембазы'}).evaluate(el=>{

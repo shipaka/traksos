@@ -128,6 +128,7 @@ try{
   await button(client,'Проверить отправку').click();
   await client.waitForURL(base+'/#/booking/'+bookingId);
   await handoff.waitFor();
+  await client.getByText('Из заявки №'+order.number+' · Учебный мастер',{exact:true}).waitFor();
   await handoff.scrollIntoViewIfNeeded();
   await shot(client,'04-receipt');
   assert.equal(writes,1);
@@ -143,11 +144,11 @@ try{
   await service.goto(base+'/#/base/inbox');
   const note=service.getByText(summary,{exact:true});
   await note.waitFor();
+  assert.equal(await service.getByText(/Из заявки №|Учебный мастер/).count(),0);
   await note.scrollIntoViewIfNeeded();
   await shot(service,'05-station');
   const detail=await api(station,'GET','/api/bookings/'+bookingId);
-  assert.equal(detail.handoff.summary,summary);
-  assert.equal(detail.handoff.sourceNumber,order.number);
+  assert.deepEqual(detail.handoff,{summary});
   assert.equal(detail.caseRootId,undefined);
   assert.equal(detail.fromOrderId,undefined);
   await button(service,'Готовы принять').click();

@@ -116,8 +116,9 @@ test('Одобренное заключение доступно только в
   const queue = async (user: Account) => ok(await t.api('GET', '/api/base', undefined, user.token))
     .groups.requests.find((item:any) => item.id === booking.id);
   const detail = () => t.api('GET', '/api/bookings/' + booking.id, undefined, station.token);
-  assert.deepEqual((await queue(station)).handoff, booking.handoff);
-  assert.deepEqual(ok(await detail()).handoff, booking.handoff);
+  const technicalNote = {summary:booking.handoff.summary};
+  assert.deepEqual((await queue(station)).handoff, technicalNote);
+  assert.deepEqual(ok(await detail()).handoff, technicalNote);
   assert.equal(await queue(second), undefined);
   assert.equal((await t.api('GET', '/api/bookings/' + booking.id, undefined, second.token)).status, 403);
   assert.equal(ok(await t.api('GET', path, undefined, owner.token))[0].next_booking_id, booking.id);

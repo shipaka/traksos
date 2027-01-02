@@ -188,6 +188,7 @@ test('workshop referral training distinguishes sharing, booking consent and rece
     assert.match(proposal.why,/сам по себе не передаёт техническое заключение/);
     assert.match(permission.why,/не создаёт запись и не подтверждает оплату/);
     assert.match(permission.choices.find(c=>c.recommended)!.label,/машину, прицеп, заключение/);
+    assert.match(permission.choices.find(c=>c.recommended)!.feedback,/без подписи мастера и номера исходной заявки/);
     assert.match(recovery.where,/Проверить отправку/);
     for(const [index,choice] of recovery.choices.entries())
       assert.equal(chooseScenarioOption(item,2,index).finished,choice.recommended);
