@@ -85,7 +85,7 @@ class MiniUdsSessionTest {
     }
 
     @Test fun eachPhysicalPairHasItsOwnIdentityRequestTableAndClose(){
-        for(p in MiniUdsAuto.plans.values.filter{it.udsGroup?.wwh!=true}){
+        for(p in MiniUdsAuto.plans.values.filter{it.udsGroup?.wwh!=true && it.udsGroup!=MiniUdsTraxon.group}){
             val meter=MiniDriverProgress(p,p.primary)
             for(item in p.primary){
                 val step=item as MiniDriverStep.Uds

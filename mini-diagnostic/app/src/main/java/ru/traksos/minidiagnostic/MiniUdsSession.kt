@@ -26,8 +26,9 @@ internal class MiniUdsSession private constructor(
             val codes=table?.codes.orEmpty()
             val row=MiniScanBlock(step.id,title,codes,complete,refused=refused,
                 responded=identified || refused,readNote=if(complete)null else note,
-                ecuIdentity=if(identified && profile.daily==null)"UDS · "+didName(did)+" · ответ получен" else null,
-                origins=codes.mapIndexed{i,code->MiniFaultOrigin(step.id,i,code,"UDS · 19 02 FF",channel,null)})
+                ecuIdentity=if(identified && !profile.traxon && profile.daily==null)"UDS · "+didName(did)+" · ответ получен" else null,
+                origins=codes.mapIndexed{i,code->MiniFaultOrigin(step.id,i,code,
+                    if(profile.traxon)"ZF TraXon · 19 02 08" else "UDS · 19 02 FF",channel,null)})
             val message=(listOf(title+" · "+channel,note)+codes).joinToString("\n")
             return MiniBenchResult(outcome,message,transportIssue=lost,
                 addressedCleanRefusal=refused && !lost && !complete,blocks=listOf(row))
@@ -57,7 +58,7 @@ internal class MiniUdsSession private constructor(
         return try {
             // Same version and idle gates as the manual 668 driver. Renault and
             // Volvo use the two-pass CDP+ preparation from the F2 profiles.
-            if(profile.tester=="F1"){
+            if(profile.tester=="F1" || profile.traxon){
                 check(send("*20A")=="*CDP+" && send("*201") in versions && idle.matches(send("*203")))
             }else{
                 val serial=ScaniaS6.AdapterIdentity()
@@ -74,6 +75,17 @@ internal class MiniUdsSession private constructor(
             }
             event(step.id+"_OPEN")
             var raw=send(profile.opening,12000L)
+            if(profile.traxon){
+                // EOL queries 19 02 08 directly. Never send the generic ID,
+                // fallback or FF-mask read on this line.
+                problem(raw,0x19)?.let{return it}
+                val dtcs=MiniUdsTraxon.parse(raw) ?: return close(MiniBenchOutcome.FAILED,
+                    "Нет полного ответа 59 02 для подтверждённых ошибок КПП.")
+                identified=true
+                table=dtcs
+                event(step.id+"_LIST_RECEIVED")
+                return close(MiniBenchOutcome.SPP_CONNECTED,"Подтверждённых ошибок КПП · "+dtcs.codes.size)
+            }
             // Only an explicit 7F 22 31 allows asking the same ECU for the part
             // number instead. Never retry a silent ECU on another address.
             if(profile.daily==null && raw=="*127 34 49"){
