@@ -9,6 +9,12 @@ const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROM
 const t=(id,brand,model)=>({id,brand,model,year:2022,plate:id==='a'?'А101ВА78':'В202АА78',kind:'truck'});
 const allTrucks=[t('a','Volvo','FH'),t('b','Scania','R')];
 const item={id:'isolated-repair',status:'completed',created_at:'2026-12-10T18:00:00Z',description:'Учебный ремонт',service:'electric',lines:null};
+const bookingStatuses=[['new','Новый запрос'],['clarify','Сервис уточняет'],['expected','Ожидаем'],
+ ['arrived','Машина приехала'],['waiting_part','Ждём запчасть'],['invoiced','Счёт выставлен'],
+ ['disputed','Спор по работам'],['future','Статус записи уточняется'],['ready','Готова'],['completed','Готово']];
+const bookings=bookingStatuses.map(([status])=>({id:'booking-'+status,kind:'service',service:'service',status,
+ created_at:item.created_at,amount:null,lines:null,
+ description:['ready','completed'].includes(status)?'Учебная работа СТО':null}));
 const mini={id:'isolated-diagnostic',kind:'diagnostic',at:'2026-12-10T18:20:00Z',title:'Учебная диагностика Mini',subtitle:null};
 const valid=(id,page,items,diagnostics=[],nextPage=null)=>({vehicle:{id},page,nextPage,summary:{total:items.length,isPage:page>1||!!nextPage,spent:0},items,diagnostics});
 const withAmount=(id,page,role,diagnostics=[],nextPage=null)=>{
@@ -48,7 +54,11 @@ async function run([width,height],role){
     if(mode==='wrong-id')return ok(valid('b',n,[]));
     if(mode==='wrong-page')return ok(valid('a',1,[]));
     if(mode==='bad-repair')return ok(valid('a',n,[{...item,consult_hint:{hints:{not:'array'}}}],[mini]));
-    if(mode==='records')return ok(withAmount('a',n,role,[mini],n===1?2:null));
+    if(mode==='records'){
+     const result=withAmount('a',n,role,[mini],n===1?2:null);
+     result.items.push(...bookings);result.summary.total=result.items.length;
+     return ok(result);
+    }
     return ok(valid('a',n,[]));
    }
    if(p.startsWith('/api/'))return ok([]);
@@ -82,6 +92,18 @@ async function run([width,height],role){
    await miniList.waitFor();await a.locator('details[aria-label="Диагностики этой машины"] summary').press('Enter');await result.press('Enter');
   const repair=a.getByRole('link',{name:/Учебный ремонт/});
   await repair.waitFor();assert.equal(await repair.getAttribute('href'),'#/order/isolated-repair');
+  await repair.getByText('Было: Учебный ремонт',{exact:true}).waitFor();
+  for(const [status,label] of bookingStatuses){
+   const row=a.locator('a[href="#/booking/booking-'+status+'"]');
+   await row.getByText(label,{exact:false}).waitFor();
+   assert.doesNotMatch(await row.innerText(),/в сервисе/);
+   if(status==='arrived')assert.doesNotMatch(await row.innerText(),/На месте/);
+   if(status==='ready'){
+    await row.getByText('Работы по записи: Учебная работа СТО',{exact:true}).waitFor();
+    assert.equal(await row.getByText('Сделано: Учебная работа СТО',{exact:true}).count(),0);
+   }
+   if(status==='completed')await row.getByText('Сделано: Учебная работа СТО',{exact:true}).waitFor();
+  }
   const next=()=>a.getByRole('button',{name:'Далее',exact:true});
 
   source='503';await next().press('Enter');await err.waitFor();
@@ -105,6 +127,7 @@ async function run([width,height],role){
      assert.doesNotMatch(await single.innerText(),/на странице/);
    }else assert.doesNotMatch(await single.innerText(),/Сумма завершённых обращений|12\s*345|не подтверждает оплату/);
    assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
+   console.log('PASS workshop booking history status is not vehicle arrival',role,width,height);
    console.log('PASS vehicle history completed amount is not payment confirmation',role,width,height);
    console.log('PASS vehicle history isolation, retry and correct page',role,width,height);
  }catch(e){console.error(JSON.stringify({role,width,height,reads,errors,url:page.url(),body:(await page.locator('body').innerText()).slice(0,350)}));throw e;}
