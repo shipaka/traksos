@@ -111,14 +111,14 @@ class MiniSupplierRoutesTest {
 
     @Test fun exactSupplierEntriesOfferDriverDiscoveryAndSeparateManualRates(){
         val rows=MiniSupplierRoutes.entries
-        assertEquals(mapOf("КамАЗ" to 26,"МАЗ" to 12,"Урал" to 9),rows.groupingBy { it.make }.eachCount())
+        assertEquals(mapOf("КамАЗ" to 26,"МАЗ" to 31,"Урал" to 132),rows.groupingBy { it.make }.eachCount())
         for(row in rows){
             for(year in row.years){
                 val v=truck(row.make,row.model,year)
                 assertNull(MiniDriverPlan.forTruck(v))
                 val auto=plans(v).single{it.socket!=null}
                 assertTrue(v.label,auto.permitted(false))
-                if(v.make=="МАЗ")assertEquals(MiniDriverStep.Engine(MiniObdVehicle.YMZ_AUTO),auto.primary.single())
+                if(v.make=="МАЗ" || row.scope=="URAL_536_EDC7")assertEquals(MiniDriverStep.Engine(MiniObdVehicle.YMZ_AUTO),auto.primary.single())
                 else assertTrue(v.label,auto.discoversNetwork)
                 val variants=plans(v).filter{it.socket==null}
                 assertEquals(v.label,listOf(low,high),variants.map { it.diagram?.route })

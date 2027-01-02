@@ -7,7 +7,11 @@ class MiniVolvoBatchTest {
     @Test fun batchIsLimitedToListedLegacyTargetsAndOneMatchingCable(){
         val plans=MiniVolvoBatch.plans
         val expected=mapOf(("FH12" to 2005) to 21,("FM12" to 1998) to 9,("FM12" to 1999) to 1,
-            ("FE" to 2006) to 13,("FE" to 2007) to 13)
+            ("FE" to 2006) to 13,("FE" to 2007) to 13,
+            ("FM9" to 2002) to 8,("FM12" to 2002) to 8,("FH12" to 2002) to 8,
+            ("FH" to 2007) to 23,("FM" to 2007) to 23,("FH" to 2008) to 23,("FM" to 2008) to 23,
+            ("FH" to 2009) to 23,("FM" to 2009) to 23,("FH" to 2010) to 22,("FM" to 2010) to 22,
+            ("FH" to 2013) to 22,("FM" to 2013) to 22)
         assertEquals(expected.size,plans.size)
         assertEquals(expected,plans.associate{p->
             val v=requireNotNull(p.truck)
@@ -39,6 +43,96 @@ class MiniVolvoBatchTest {
         }
     }
 
+    @Test fun tsp175664SupportsTheEightXaRolesOnTheExactVersionOnly(){
+        for(model in listOf("FM9","FM12","FH12")){
+            val edition=MiniRouteCatalog.models.single{it.make=="Volvo" && it.model==model}
+                .active.single{it.year==2002}
+            val driver=edition.plans.single{it.socket?.mode==MiniDriverSockets.Mode.LEGACY}
+            assertTrue(driver.permitted(false))
+            assertTrue("TSP175664" in driver.requirement && "X01" in driver.requirement)
+            val truck=requireNotNull(edition.volvo)
+            val keys=setOf("J80","J82","J88","J8C","J92","J96","JE8","JF9")
+            assertEquals(keys,MiniVolvoRead.routes(truck).map{it.key}.toSet())
+            assertEquals(keys,driver.primary.map{(it as MiniDriverStep.Volvo).key}.toSet())
+            for(y in listOf(2001,2003))assertTrue(MiniVolvoRead.routes(truck.copy(year=y)).isEmpty())
+            assertThrows(IllegalArgumentException::class.java){MiniVolvoRead.Request(truck,"JDE")}
+            val choice=driver.blocks().single{it.step==MiniDriverStep.Volvo("J82")}
+            val gear=requireNotNull(driver.onlyBlock(choice))
+            assertEquals(driver.requirement,gear.requirement)
+            assertEquals("*66F_82",MiniVolvoBatch.request(gear,MiniDriverStep.Volvo("J82")).route.open)
+            assertThrows(IllegalArgumentException::class.java){
+                MiniVolvoBatch.request(gear,MiniDriverStep.Volvo("J80"))
+            }
+        }
+    }
+
+    @Test fun version2UsesOnlyProfiledMidsOnTheMatchingDriverCable(){
+        for(model in listOf("FH","FM"))for((year,source) in mapOf(2007 to "fh7",2008 to "fh8")){
+            val edition=MiniRouteCatalog.models.single{it.make=="Volvo" && it.model==model}
+                .active.single{it.year==year}
+            val truck=requireNotNull(edition.volvo)
+            val driver=edition.plans.single{it.socket?.mode==MiniDriverSockets.Mode.LEGACY}
+            assertTrue(driver.permitted(false))
+            assertTrue("X01" in driver.requirement && "2/3" in driver.requirement)
+            assertTrue((if(year==2007)"20177893" else "20160445") in driver.requirement)
+            val indexed=MiniJ1587Index.blocks.filter{it.key==source}.map{it.mid}.toSet()
+            val routes=MiniVolvoRead.routes(truck)
+            assertEquals(indexed-setOf(204,206,238,248),routes.map{it.mid}.toSet())
+            assertTrue(routes.all{it.legacy() && it.profiles.isNotBlank()})
+            assertEquals(routes.map{it.key}.toSet(),driver.primary.map{
+                MiniVolvoBatch.request(driver,it as MiniDriverStep.Volvo).key
+            }.toSet())
+            for(key in listOf("JCC","JCE","JEE","JF8","JFA","JE9","A10")){
+                assertThrows(IllegalArgumentException::class.java){MiniVolvoRead.Request(truck,key)}
+            }
+            for(other in listOf(truck.copy(year=2006),truck.copy(year=2011),truck.copy(model="FH4"))){
+                assertTrue(MiniVolvoRead.routes(other).isEmpty())
+                assertTrue(MiniVolvoBatch.steps(other).isEmpty())
+            }
+        }
+    }
+
+    @Test fun xa2009ExcludesConflictingChassisAnd2010ChangesTheAddressList(){
+        for((model,doc) in mapOf("FH" to "88956883","FM" to "88956890")){
+            val editions=MiniRouteCatalog.models.single{it.make=="Volvo" && it.model==model}.active
+            fun driver(year:Int)=editions.single{it.year==year}.plans.single{it.socket?.mode==MiniDriverSockets.Mode.LEGACY}
+            val early=driver(2009)
+            val later=driver(2010)
+            assertTrue(early.permitted(false) && later.permitted(false))
+            for(marker in listOf("20186030","A689836","D131669","E750419","CKD887300","B и W не применять"))
+                assertTrue(marker,marker in early.requirement)
+            for(marker in listOf(doc,"A698436","B564590","CKD891518","W100620","W754005"))
+                assertTrue(marker,marker in later.requirement)
+            val link=MiniDriverStep.Volvo("J8E")
+            assertEquals(later.primary,early.primary-link)
+            assertEquals(142,MiniVolvoBatch.request(early,link).route.mid)
+            assertThrows(IllegalArgumentException::class.java){MiniVolvoBatch.request(later,link)}
+            assertFalse(early.copy(truck=later.truck).current())
+        }
+    }
+
+    @Test fun pc04UsesItsOwnChassisAndDoesNotInheritVolvoLinkOrScr(){
+        for((model,doc,a,b) in listOf(listOf("FH","89061969","A749973","B664026"),
+            listOf("FM","89062069","A749974","B664039"))){
+            val edition=MiniRouteCatalog.models.single{it.make=="Volvo" && it.model==model}
+                .active.single{it.year==2013}
+            val driver=edition.plans.single{it.socket?.mode==MiniDriverSockets.Mode.LEGACY}
+            val truck=requireNotNull(edition.volvo)
+            assertTrue(driver.permitted(false))
+            for(marker in listOf("PC04",doc,a,b,"X01","2/3","16-контактного"))
+                assertTrue(marker,marker in driver.requirement)
+            val indexed=setOf(140,206,231,136,130,222,128,232,150,144,163,238,216,214,220,
+                146,249,184,248,166,179,223,141,203,219,204)
+            val mids=driver.primary.map{MiniVolvoBatch.request(driver,it as MiniDriverStep.Volvo).route.mid}
+            assertEquals(indexed-setOf(204,206,238,248),mids.toSet())
+            assertEquals(mids.toSet(),MiniVolvoRead.routes(truck).map{it.mid}.toSet())
+            for(key in listOf("J8E","JE9","JCC","JEE","A10"))
+                assertThrows(IllegalArgumentException::class.java){MiniVolvoRead.Request(truck,key)}
+            for(other in listOf(truck.copy(year=2012),truck.copy(year=2014),truck.copy(model=model+"4")))
+                assertTrue(MiniVolvoBatch.steps(other).isEmpty())
+        }
+    }
+
     @Test fun eachReadChecksIdentityAndIdleEvenAfterTimeout(){
         for(p in MiniVolvoBatch.plans)for(step in p.primary.filterIsInstance<MiniDriverStep.Volvo>()){
             val req=MiniVolvoBatch.request(p,step)
@@ -66,7 +160,8 @@ class MiniVolvoBatchTest {
             val success=run()
             assertTrue(success.message,success.blocks.single().complete)
             assertTrue(MiniDriverPlan.canContinue(success))
-            assertFalse(run("*608_00_F3","*243 6 130 86 79 76 86 79").blocks.single().complete)
+            val other=if(req.route.mid==130)128 else 130
+            assertFalse(run("*608_00_F3","*243 6 $other 86 79 76 86 79").blocks.single().complete)
             assertFalse("*608_00_C2" in sent)
             assertTrue(MiniDriverPlan.canContinue(run("*608_00_F3","*255")))
             assertFalse("*608_00_C2" in sent)

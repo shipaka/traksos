@@ -65,6 +65,7 @@ internal class MiniTrace(private val clock:()->Long={SystemClock.elapsedRealtime
             when(wire){
                 "*608 01 03"->"OBD03"
                 "*608 01 07"->"OBD07"
+                "*608 01 0A"->"OBD0A"
                 "*608_17_FF_FF"->"KWP17"
                 "*608_1A_80"->"KWP1A"
                 else->CdpEmissionRead.entries.firstOrNull{wire==CdpJ1939Envelope.request(it)}?.name

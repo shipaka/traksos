@@ -154,8 +154,8 @@ class MiniDriverSocketsTest {
 
     @Test fun fm12DisplayDoesNotInheritThePreviousYearsEngineOrBrakes(){
         val rows=MiniDriverRanges.visible(sockets("Volvo"),"FM12").filter{it.series.title=="FM12 · J1708"}
-        assertEquals(listOf(1999..1999,1998..1998),rows.map{it.years})
-        val display=rows.first().plans.single()
+        assertEquals(listOf(2002..2002,1999..1999,1998..1998),rows.map{it.years})
+        val display=rows.single{it.years==1999..1999}.plans.single()
         val earlier=rows.last().plans.single()
         assertTrue(display.permitted(false) && earlier.permitted(false))
         assertTrue("TSP135717" in display.requirement)
@@ -191,7 +191,7 @@ class MiniDriverSocketsTest {
                     val grouped=v.make=="Scania" && v.model+" · переходник Scania 16"==row.series.title
                     assertTrue(grouped || v.model in row.series.exactModels)
                     assertTrue(p.title,p.socket!=null && p.permitted(false))
-                    assertTrue(p.blocks().isEmpty() && p.standaloneChassis()==null)
+                    assertTrue((p.isVolvo || p.blocks().isEmpty()) && p.standaloneChassis()==null)
                     for(y in row.years)assertTrue(row.label,g.exact.getValue(y).any{
                         (grouped || it.truck?.model==v.model) && it.socket==p.socket && MiniDriverRanges.path(it)==MiniDriverRanges.path(p)
                     })

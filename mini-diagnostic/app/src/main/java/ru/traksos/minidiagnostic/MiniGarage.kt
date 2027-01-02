@@ -122,12 +122,12 @@ internal fun MiniMark(plan:MiniDriverPlan,available:Boolean,search:MiniDriverSea
 internal fun MiniGaragePicker(search:MiniDriverSearch,available:Boolean,master:Boolean,
     openVolvo:(MiniSelectedRead)->Unit={}){
     var byUds by remember{mutableStateOf(false)}
-    if(byUds){
+    if(master && byUds){
         MiniUdsPicker(search,available){byUds=false}
         return
     }
     var byJ1587 by remember{mutableStateOf(false)}
-    if(byJ1587){
+    if(master && byJ1587){
         var query by remember{mutableStateOf("")}
         val groups=MiniJ1587Auto.plans
         val choices=remember(query){
@@ -239,7 +239,7 @@ internal fun MiniGaragePicker(search:MiniDriverSearch,available:Boolean,master:B
             }
             if(favorites.isNotEmpty()){
                 item{MiniSettingsHeading("Избранное")}
-                items(favorites){plan->MiniGuidedChoiceRow(plan.title,ready){
+                items(favorites){plan->MiniGuidedChoiceRow(MiniProtocolGuide.title(plan),ready){
                     search.garage=null;search.direct=true;search.tap(MiniTap.FAVORITE);search.select(plan)
                 }}
             }
@@ -251,17 +251,17 @@ internal fun MiniGaragePicker(search:MiniDriverSearch,available:Boolean,master:B
             item{MiniGuidedChoiceRow("Прицеп / полуприцеп",ready){
                 search.garage=null;search.direct=false;search.tap(MiniTap.TRAILER);search.page=MiniSearchPage.TRAILER
             }}
-            item{MiniGuidedChoiceRow("Блоки по UDS и WWH-OBD · Mercedes, Renault, Volvo, IVECO, FAW, Yuejin, Sinotruk",ready){byUds=true}}
-            item{MiniGuidedChoiceRow("Блоки по J1708 / J1587",ready){byJ1587=true}}
-            item{MiniGuidedChoiceRow("MAN TGX · K-line X200",ready){
-                search.garage=null;search.direct=true;search.select(MiniDriverPlan.manK3)
-            }}
             item{MiniGuidedChoiceRow(if(master)"Все модели и маршруты" else "Справка по другим моделям",ready){
                 search.garage=null
                 search.browser=MiniRouteBrowser()
             }}
             if(master){
                 item{MiniSettingsHeading("Для мастера")}
+                item{MiniGuidedChoiceRow("Блоки по UDS и WWH-OBD · Mercedes, Renault, Volvo, IVECO, FAW, Yuejin, Sinotruk",ready){byUds=true}}
+                item{MiniGuidedChoiceRow("Блоки по J1708 / J1587",ready){byJ1587=true}}
+                item{MiniGuidedChoiceRow("MAN TGX · K-line X200",ready){
+                    search.garage=null;search.direct=true;search.tuning=true;search.select(MiniDriverPlan.manK3)
+                }}
                 item{MiniGuidedChoiceRow("Грузовик по схеме шасси",ready){
                     search.garage=null;search.direct=false;search.tap(MiniTap.TRUCK)
                     search.picker=DriverPickerState(byDiagram=true);search.page=MiniSearchPage.TRUCK

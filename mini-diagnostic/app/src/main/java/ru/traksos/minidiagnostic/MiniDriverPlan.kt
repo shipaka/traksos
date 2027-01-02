@@ -49,7 +49,7 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
     val scaniaPass get()=if(pgrSeven)ScaniaS6.Pass.SEVEN else block?.pass ?: ScaniaS6.Pass.TRUCK
     val manualScania get()=scaniaPass==ScaniaS6.Pass.DIRECT
     fun blocks():List<Block> {
-        if(udsGroup!=null || standard!=null || isManK3)return if(block==null)primary.map{Block(it,it.title)} else emptyList()
+        if(socket?.mode==MiniDriverSockets.Mode.LEGACY || udsGroup!=null || standard!=null || isManK3)return if(block==null)primary.map{Block(it,it.title)} else emptyList()
         if(requiresMaster || socket!=null || block!=null || truck==null || chassisOnly || pgrSeven)return emptyList()
         return (primary+selectableExtra()).flatMap { step ->
             when(step){
@@ -81,6 +81,10 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
     }
 
     fun onlyBlock(choice:Block):MiniDriverPlan? {
+        if(socket?.mode==MiniDriverSockets.Mode.LEGACY){
+            if(choice !in blocks())return null
+            return copy(primary=listOf(choice.step),block=choice)
+        }
         if(udsGroup!=null || standard!=null || isManK3){
             val group=if(udsGroup!=null)MiniUdsAuto.plans[udsGroup.key] ?: return null else if(standard!=null)MiniDriverPlan.standard(standard) else manK3
             if(this!=group || choice !in blocks())return null
@@ -105,8 +109,8 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
         return MiniDriverPlan(v,listOf(choice.step),emptyList(),check,"",block=choice)
     }
     val isManK3 get()=primary.firstOrNull() is MiniDriverStep.Man
-    val isVolvo get()=standard==null && block==null && primary.firstOrNull() is MiniDriverStep.Volvo
-    val requiresMaster get()=(isVolvo && socket==null) || diagram!=null || engineDiagram!=null || manualScania
+    val isVolvo get()=standard==null && (block==null || socket?.mode==MiniDriverSockets.Mode.LEGACY) && primary.firstOrNull() is MiniDriverStep.Volvo
+    val requiresMaster get()=socket?.manual!=null || (isVolvo && socket==null) || diagram!=null || engineDiagram!=null || manualScania
     val discoversNetwork get()=socket?.mode==MiniDriverSockets.Mode.DISCOVERY
     fun permitted(master:Boolean):Boolean = (!requiresMaster || master) && current()
     val isTk4 get()=primary.singleOrNull()==MiniDriverStep.IsuzuTk4

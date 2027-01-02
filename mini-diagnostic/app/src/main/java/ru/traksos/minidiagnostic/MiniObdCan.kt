@@ -29,9 +29,12 @@ internal enum class MiniObdVehicle(val title:String,val check:String,val expecte
     EU_HD_AUTO("Двигатель · HD-OBD","Только HD-OBD X200 на 16 контактов. Автоматическое определение OBD CAN."),
     EU_HD_250("Евро-4/5 · диагностика двигателя","Только штатная 16-контактная колодка из профиля машины. Проверка OBD CAN на 250 кбит/с.",requiredKbps=250),
     US_DIESEL("Пикап США · OBD II","Только американское грузовое исполнение с подтверждённым OBD II на 6/14.","11-500"),
+    // 13 CCR 1968.2(g)(4.4.1). Use after the California PDTC phase-in, only
+    // on the listed light trucks, and only after both prior lists are valid.
+    CA_PERMANENT("США · постоянные ошибки","Только указанные грузовые исполнения с сертификацией California OBD II с 2012 года.",requiredKbps=500),
     DIAGRAM_500("Двигатель · OBD II 500","Только подтверждённая схема OBD II, SAE J1979 при 500 кбит/с.",requiredKbps=500),
     DIAGRAM_250("Двигатель · OBD 250","Только подтверждённая схема EOBD 250 кбит/с.",requiredKbps=250),
-    YMZ_AUTO("МАЗ · ЯМЗ-530","ЯМЗ-53603/53623 или 53445 с прямой колодкой диагностики двигателя CAN 6/14."),
+    YMZ_AUTO("ЯМЗ-530 · Bosch EDC7 / EDC17CV44","ЯМЗ-530 Евро-5 с прямой колодкой диагностики двигателя CAN 6/14."),
     FIELD_AUTO("Двигатель · автоматический поиск",MiniIsuzuField.check),
     ISUZU("Isuzu 4HK1 · B31","Мексика, 4HK1 Euro V по схеме 2020, B31. Схема подтверждает CAN. Отдельно сверьте поддержку OBD по ISO 15765-4."),
     OTHER("Другой грузовик с OBD CAN","Только при явном подтверждении OBD по ISO 15765-4 на этой колодке. Одной пары CAN недостаточно.");
@@ -109,13 +112,13 @@ internal object MiniObdCan {
         }
     }
     fun codes(reply:String,mode:Int):List<String>? {
-        if(mode!=3 && mode!=7)return null
+        if(mode!=3 && mode!=7 && mode!=10)return null
         val b=bytes(reply) ?: return null
-        if(b[1]!=0x40+mode || b.size!=3+2*b[2])return null
+        if(b[1]!=0x40+mode || b.size!=3+2*b[2] || (mode==10 && b[2]==255))return null
         return List(b[2]){index->
             val hi=b[3+2*index]
             val lo=b[4+2*index]
-            if(hi==0 && lo==0)return null
+            if(hi==0 && lo==0 || mode==10 && hi==255 && lo==255)return null
             "PCBU"[hi shr 6].toString()+(((hi and 63) shl 8) or lo).toString(16).uppercase().padStart(4,'0')
         }
     }
@@ -157,6 +160,8 @@ internal object MiniObdCan {
         val lines=mutableListOf<String>()
         var stored:List<String>?=null
         var pending:List<String>?=null
+        val permanentRead=vehicle==MiniObdVehicle.CA_PERMANENT
+        var permanent:List<String>?=null
         var standard:String?=null
         var readingDm1=false
         var active:CdpJ1939Reply?=null
@@ -249,6 +254,18 @@ internal object MiniObdCan {
             lines.add(render("Ожидающие",second,vehicle))
             event("OBD614_PENDING_"+second.size)
             if(vehicle==MiniObdVehicle.FIELD_AUTO)MiniVisitBlocks.record(7,second,event)
+            if(permanentRead){
+                stage="постоянные ошибки"
+                val result=codes(query("*608 01 0A"),10)
+                if(result==null || result.distinct().size!=result.size){
+                    event("OBD614_PERMANENT_INCOMPLETE")
+                    lines.add("Постоянные ошибки не проверены. Ответ 4A не подтверждён.")
+                    return
+                }
+                permanent=result
+                lines.add(render("Постоянные",result,vehicle))
+                event("OBD614_PERMANENT_"+result.size)
+            }
             if(snapshotEnabled && validMask){
                 progress(lines.joinToString("\n"))
                 MiniIsuzuField.snapshot(supported,first.size,{cmd->
@@ -325,7 +342,7 @@ internal object MiniObdCan {
             return MiniBenchResult(outcome,lines.joinToString("\n"),transportIssue=!closed,blocks=rows)
         }
         if(stored==null)lines.add("Ошибки не прочитаны.")
-        else if(pending==null || !closed)lines.add("Результат неполный.")
+        else if(pending==null || !closed || permanentRead && permanent==null)lines.add("Результат неполный.")
         val outcome=when{
             !closed || lost || (identify && routeMismatch) -> MiniBenchOutcome.FAILED
             stored==null -> MiniBenchOutcome.SPP_NO_ECU_DATA
@@ -335,14 +352,17 @@ internal object MiniObdCan {
             val info="ISO 15765-4 · "+format.substringBefore('-')+" бит · "+
                 format.substringAfter('-')+" кбит/с"+
                 identityNotes.joinToString(""){"\n"+it}
-            val full=closed && !lost && stored!=null && pending!=null
+            val full=closed && !lost && stored!=null && pending!=null && (!permanentRead || permanent!=null)
             val records=stored.orEmpty().map{it+"\nСохранённая"}+
-                pending.orEmpty().map{it+"\nОжидает подтверждения"}
+                pending.orEmpty().map{it+"\nОжидает подтверждения"}+
+                permanent.orEmpty().map{it+"\nПостоянная"}
             val row=MiniScanBlock("OBD_ENGINE","Двигатель и выбросы · OBD",records,full,
                 responded=true,ecuIdentity=info,
-                obdDescriptions=descriptions(vehicle,stored.orEmpty()+pending.orEmpty()),
-                readNote=if(full)null else "Опрос не завершён. Показаны только полученные коды.")
-            listOf(MiniFaultOrigins.obd(row,format,stored.orEmpty().size))
+                obdDescriptions=descriptions(vehicle,stored.orEmpty()+pending.orEmpty()+permanent.orEmpty()),
+                readNote=if(full)null else if(permanentRead && pending!=null && permanent==null)
+                    "Постоянные ошибки не проверены. Ранее полученные коды сохранены."
+                else "Опрос не завершён. Показаны только полученные коды.")
+            listOf(MiniFaultOrigins.obd(row,format,stored.orEmpty().size,permanent.orEmpty().size))
         }.orEmpty()
         return MiniBenchResult(outcome,lines.joinToString("\n"),transportIssue=!closed,blocks=rows)
     }

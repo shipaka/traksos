@@ -4,7 +4,7 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class MiniEuropeanRoutesTest {
-    private val entries get()=MiniEuropeanRoutes.applications
+    private val entries get()=MiniEuropeanRoutes.europeanApplications
     private fun vehicle(make:String,model:String,year:Int) = requireNotNull(
         MiniSelectedRead.truck(VehicleKind.TRUCK,TruckCandidate(make,listOf(model)),model,year,null))
 
@@ -97,6 +97,45 @@ class MiniEuropeanRoutesTest {
         assertTrue(manual.permitted(true))
         assertFalse(manual.permitted(false))
         assertNull(MiniDriverPlan.forTruck(bare))
+    }
+
+    @Test fun freightlinerChoosesOnlyByTheFactorySocketAndNeverRetriesTheOtherSpeed() {
+        val make="Freightliner"
+        val groups=miniDriverIndex.entries.single { it.key.maker==make }.value
+        val low=CdpJ1939Route.CAN_6_14_250
+        val high=CdpJ1939Route.CAN_6_14_500
+        for(model in listOf("Business Class M2","108SD","114SD")) {
+            val family=groups.single { it.group.title==model }
+            assertEquals(2017..2020,family.ranges.single().years)
+            assertEquals(2,family.ranges.single().plans.size)
+            assertNull(MiniDriverPlan.forTruck(vehicle(make,model,2018)))
+            for((colour,route) in listOf("чёрный" to low,"зелёный" to high)) {
+                val label="$model · $colour разъём"
+                val opposite=if(route==low)high else low
+                for(year in 2017..2020) {
+                    val v=vehicle(make,label,year)
+                    val plan=family.plans.getValue(year).single { it.truck==v }
+                    assertTrue(v.label,plan.permitted(false))
+                    val step=plan.steps(true).single() as MiniDriverStep.Network
+                    assertEquals(route,step.route)
+                    assertTrue("SELECTED_SAE_"+step.scope in MiniFieldNetwork.events(plan,step))
+                    assertEquals(listOf(route),requireNotNull(MiniSelectedSae.offer(v)).automaticRoutes())
+                    assertEquals(MiniAutoRead.Network(setOf(route)),MiniAutoRead.networkPlan(v,listOf(route),null))
+                    for(lines in listOf(emptyList(),listOf(opposite),listOf(route,opposite),listOf(route,route)))
+                        assertTrue(MiniAutoRead.networkPlan(v,lines,null) is MiniAutoRead.Blocked)
+                    val docs=MiniDiagnosticSources.forYear(make,label,year)
+                    assertTrue(docs.any { "MC-10216931" in it.url })
+                    assertTrue(docs.any { "C → 6" in it.fact && "D → 14" in it.fact })
+                }
+                for(v in listOf(vehicle(make,label,2016),vehicle(make,label,2021),
+                    vehicle("Western Star",label,2019),vehicle(make,label+" ",2017),
+                    vehicle(make,label,2020).forSystem(TruckSystem.BRAKES))) {
+                    assertNull(v.label,MiniSelectedSae.offer(v))
+                    assertNull(v.label,MiniDriverPlan.forTruck(v))
+                    assertTrue(v.label,MiniAutoRead.networkPlan(v,listOf(route),null) is MiniAutoRead.Blocked)
+                }
+            }
+        }
     }
 
     @Test fun detectionMustConfirmBothTheIsoChannelAndTheEcuBeforeReading() {

@@ -8,6 +8,7 @@ internal enum class MiniSearchPage { HOME, KIND, TRUCK, TRAILER, REVIEW, MANUAL 
 internal class MiniDriverSearch {
     var browser by mutableStateOf<MiniRouteBrowser?>(null)
     var garage by mutableStateOf<MiniGarageCard?>(null)
+    var tuning by mutableStateOf(false)
     var direct=false
     var manualPlan=false
     private var manualVolvo:MiniSelectedRead?=null
@@ -36,7 +37,7 @@ internal class MiniDriverSearch {
         browser=null;direct=false;manualPlan=false;manualVolvo=null;garage=null;trail=null;page=MiniSearchPage.HOME
     }
     fun catalog(){
-        direct=false;manualPlan=false;manualVolvo=null;garage=null;notice="";picker=DriverPickerState();page=MiniSearchPage.KIND
+        tuning=false;direct=false;manualPlan=false;manualVolvo=null;garage=null;notice="";picker=DriverPickerState();page=MiniSearchPage.KIND
     }
     var picker=DriverPickerState()
     var page by mutableStateOf(MiniSearchPage.HOME)
@@ -53,6 +54,10 @@ internal class MiniDriverSearch {
         private set
     private var progress by mutableStateOf<MiniDriverProgress?>(null)
     private var currentId by mutableStateOf<String?>(null)
+    var position by mutableStateOf(0)
+        private set
+    var total by mutableStateOf(0)
+        private set
     private var obdStarted=false
     var missingStepData by mutableStateOf(false)
         private set
@@ -63,6 +68,8 @@ internal class MiniDriverSearch {
             linkChecks=progress?.linkIds.orEmpty(),incomplete=missingStepData)
     }
     private fun resetProgress(value:MiniDriverProgress?=null){
+        position=0
+        total=0
         progress=value
         currentId=null
         obdStarted=false
@@ -126,6 +133,7 @@ internal class MiniDriverSearch {
         val steps=plan.steps(extra)
         val meter=MiniDriverProgress(plan,steps)
         resetProgress(meter)
+        total=steps.size
         val token=++epoch
         running=true
         showResult=true
@@ -145,6 +153,7 @@ internal class MiniDriverSearch {
                 end(MiniBenchResult(MiniBenchOutcome.FAILED,msg),msg)
                 return
             }
+            position=index+1
             val step=steps[index]
             probe.record?.trace?.apply{add(MiniTap.STEP,index+1);this.step(step)}
             val stepTitle=if(plan.pgrSeven)"Scania · 7 блоков" else plan.block?.title ?: step.title
@@ -197,19 +206,19 @@ internal class MiniDriverSearch {
                     update(prefix+"\n"+text)
                 }},
                 onOemRow={block,note->if(token==epoch && running){
-                    merge(listOf(block))
+                    merge(listOf(MiniProtocolGuide.tag(step,block)))
                     if(step==MiniDriverStep.Scania){
                         currentId=block.id
                         notice=note
                         update(note)
                     }
                 }},
-                onNetworkRows={items,_->if(token==epoch)merge(items)}
+                onNetworkRows={items,_->if(token==epoch && running)merge(items.map{MiniProtocolGuide.tag(step,it)})}
             ){received->
                 if(token==epoch && running){
                     val reply=MiniFieldReadout.apply(plan,step,received)
                     if(meter.missing(step,reply))missingStepData=true
-                    merge(reply.blocks)
+                    merge(reply.blocks.map{MiniProtocolGuide.tag(step,it)})
                     probe.record?.trace?.add(if(reply.blocks.any{it.responded})MiniTap.REPLY else MiniTap.NO_REPLY,reply.blocks.size)
                     val overview=MiniFieldNetwork.from(plan)?.summary(rows,detailed=true)
                     reports=reports+(stepTitle to (overview?.let{it+"\n\n"}.orEmpty()+reply.message))

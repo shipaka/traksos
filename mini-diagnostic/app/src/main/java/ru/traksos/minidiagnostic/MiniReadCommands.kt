@@ -58,6 +58,9 @@ internal object MiniReadCommands {
             listOf(Route("ЯМЗ · поиск протокола на 6/14",listOf("*650","*652_9_8"),
                 listOf("SAE J1939-21 → "+CdpJ1939Envelope.request(CdpEmissionRead.DM1),
                     "ISO 15765-4 → *608 02 01 00 → при подтверждении *608 01 03 → *608 01 07")))
+            else if(step.profile==MiniObdVehicle.CA_PERMANENT)
+                listOf(Route("OBD · двигатель · 03 / 07 / 0A",
+                    listOf("*650","*652_9_8","*608 02 01 00","*608 01 03","*608 01 07","*608 01 0A")))
             else listOf(Route("OBD · двигатель · 03 / 07",
             listOf("*650","*652_9_8","*608 02 01 00","*608 01 03","*608 01 07")))
         is MiniDriverStep.Address -> if(!step.profile.canReadList) emptyList() else {

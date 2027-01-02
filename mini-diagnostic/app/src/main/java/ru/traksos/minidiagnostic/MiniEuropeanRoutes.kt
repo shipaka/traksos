@@ -125,10 +125,13 @@ internal object MiniEuropeanRoutes {
     fun displayLabel(v:MiniSelectedRead):String? = if(v.make!="MAN" || v.system!=null)null else
         editions.singleOrNull { it.make==v.make && it.label==v.model && v.year in it.years }?.display
 
-    val applications = editions.flatMap { e ->
+    val europeanApplications = editions.flatMap { e ->
         e.years.map { year -> MiniObdApplications.Application(
             e.make,e.label,year,e.profile,e.equipment) }
     }
+
+    // One registration point for these independent standard OBD tables.
+    val applications = europeanApplications + MiniExtraApplications.applications
 
     // Display-only references. No reverse mapping from a URL, label fragment or ECU.
     val sources by lazy {
@@ -148,6 +151,6 @@ internal object MiniEuropeanRoutes {
                     "Допускаются ISO 15765-4 и SAE J1939. Этот вариант проверяет только ISO. " +
                         "Нужен ответ ЭБУ на 01 00. Затем 03 и 07 читают сохранённые и ожидающие коды.",directive))
             }
-        }
+        } + MiniExtraApplications.sources
     }
 }
