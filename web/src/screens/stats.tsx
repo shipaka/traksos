@@ -32,7 +32,7 @@ export function Stats() {
         <Tile label="Никто не взял" value={pct(d.rates.noPerformer)} hint={`${d.totals.no_performer} заявок`} warn={(d.rates.noPerformer ?? 0) > 0.2} />
         <Tile label="Приняты в 5 минут среди принятых" value={pct(d.rates.accepted5min)} hint={d.speed.acceptMedianMin != null ? `медиана ${d.speed.acceptMedianMin} мин` : 'нет данных'} />
         <Tile label="Вернулись повторно" value={pct(d.rates.repeat)} hint="цель: 15% → 35%" />
-        <Tile label="Доход площадки" value={rub(d.money.platform_income)} hint={d.money.refunds ? `возвраты ${rub(d.money.refunds)}` : 'возвратов нет'} />
+        <Tile label="Итог по реестру платформы" value={rub(d.money.platform_income)} hint={`Не банковские поступления. Возвраты клиентам: ${rub(d.money.refunds)}`} />
       </div>
 
       <div className="card">
@@ -59,7 +59,7 @@ export function Stats() {
       <Table title="Спрос по маркам" head={['Машина', 'Заявок', 'Никто не взял', 'Средний год']}
         rows={(d.brands ?? []).map((r: any) => [`${r.brand}${r.model ? ' ' + r.model : ''}`, r.created, r.no_performer, r.avg_year ?? '—'])} />
       <Table title="Отмены по этапам" head={['Этап', 'Отмен']} rows={d.cancels.map((r: any) => [STAGE[r.stage] ?? r.stage, r.n])} />
-      <Table title="Лучшие исполнители" head={['Кто', 'Выездов', 'Оборот']}
+      <Table title="Исполнители по завершённым заявкам" head={['Кто', 'Завершённых заявок', 'Выезд + работы']}
         rows={d.top.map((r: any) => [<a href={`#/admin/user/${r.id}`}>{r.name ?? '—'}{r.rating ? ` ★${r.rating.toFixed(1)}` : ''}</a>, r.completed, rub(r.turnover)])} />
       </>}
     </div>
