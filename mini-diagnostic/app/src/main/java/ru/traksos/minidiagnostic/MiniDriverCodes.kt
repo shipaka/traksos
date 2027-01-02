@@ -23,6 +23,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
+// Keep alternatives together when a code has more than one possible meaning.
+internal fun miniFaultDescription(entry:MiniDriverFault):Pair<String,String>{
+    val lines=entry.description.trim().lines()
+    if(entry.ambiguous || entry.referenceOnly || lines.size==1)return entry.description to ""
+    return lines.first() to lines.drop(1).joinToString("\n").trim()
+}
+
 internal fun miniInlineCodes(count:Int)=count in 1..4
 
 // Equal codes from two records must still open independently.
@@ -61,9 +68,9 @@ internal fun MiniDriverAccordion(item:MiniBlockItem,vehicle:String,entries:List<
                                     entry.referenceOnly -> "Возможно · "+entry.description
                                     else -> entry.description
                                 }
-                                Text(MiniCardLookup.brief(miniDriverRows(entry,vehicle,demo),brief,vehicle),maxLines=2,overflow=TextOverflow.Ellipsis,style=MaterialTheme.typography.bodyMedium)
+                                Text(if(row.id=="OBD_ENGINE" && !demo)brief else MiniCardLookup.brief(miniDriverRows(entry,vehicle,demo),brief,vehicle),maxLines=2,overflow=TextOverflow.Ellipsis,style=MaterialTheme.typography.bodyMedium)
                             }
-                            if(!demo && (active || row.activeResult!=null))
+                            if(!demo && (active || entry.status!="Активность неизвестна"))
                                 Text(entry.status,style=MaterialTheme.typography.labelMedium,color=scheme.onSurfaceVariant)
                         }
                         Canvas(Modifier.size(20.dp)){
@@ -78,14 +85,12 @@ internal fun MiniDriverAccordion(item:MiniBlockItem,vehicle:String,entries:List<
                         Column(Modifier.fillMaxWidth().padding(horizontal=14.dp,vertical=10.dp),
                             verticalArrangement=Arrangement.spacedBy(8.dp)){
                             if(item.earlier)Text("Предыдущее чтение",color=caution,fontWeight=FontWeight.Bold)
-                            if(!demo)MiniFaultMethod(entry)
                             if(!row.listRead)Text("Список получен не полностью",color=caution)
                             Text("Описание",style=MaterialTheme.typography.titleSmall,fontWeight=FontWeight.Bold)
                             if(entry.ambiguous)Text(MiniScaniaFaultReference.ambiguityTitle,color=caution,fontWeight=FontWeight.Bold)
                             else if(entry.referenceOnly)Text("Возможное значение. Версия блока не подтверждена.",
                                 style=MaterialTheme.typography.bodySmall,color=caution)
-                            SelectionContainer{Text(entry.description,style=MaterialTheme.typography.bodyLarge)}
-                            MiniCardMatches(miniDriverRows(entry,vehicle,demo))
+                            SelectionContainer{Text(miniFaultDescription(entry).first,style=MaterialTheme.typography.bodyLarge)}
                             Text("Что делать",style=MaterialTheme.typography.titleSmall,fontWeight=FontWeight.Bold,color=scheme.primary)
                             Text(entry.action,style=MaterialTheme.typography.bodyLarge)
                             OutlinedButton(onClick={open(entry.index)},enabled=enabled,

@@ -21,6 +21,42 @@ internal class MiniRouteBrowser {
     var selected by mutableStateOf<MiniRouteCatalog.Model?>(null)
     var year by mutableStateOf<Int?>(null)
     var cables by mutableStateOf(false)
+    private var linkedFrom:Pair<MiniRouteCatalog.Model,Int>?=null
+
+    fun openRelated(model:MiniRouteCatalog.Model,master:Boolean){
+        val origin=selected ?: return
+        val y=year ?: return
+        if(model.editions.none{it.year==y && it.canChooseRoute(master)})return
+        linkedFrom=origin to y
+        selected=model
+    }
+
+    fun back(master:Boolean):Boolean {
+        if(cables){
+            cables=false
+            if(master)return true
+        }
+        if(selected==null)return false
+        selected=linkedFrom?.first
+        year=linkedFrom?.second
+        linkedFrom=null
+        return true
+    }
+}
+
+// Presentation only. A visible option must still pass plan.permitted on selection.
+internal fun MiniRouteCatalog.Edition.canChooseRoute(master:Boolean)=if(master)available else automatic
+internal fun MiniRouteCatalog.Model.canChooseRoute(master:Boolean)=if(master)active.isNotEmpty() else automatic
+internal fun miniRouteModels(query:String,onlyReady:Boolean,master:Boolean):List<MiniRouteCatalog.Model>{
+    val rows=MiniRouteCatalog.filter(query,onlyReady)
+    return if(onlyReady && !master)rows.filter{it.automatic} else rows
+}
+
+internal fun MiniRouteCatalog.Edition.visiblePlans(master:Boolean)=plans.filter{p->
+    (!p.requiresMaster || master) && !(p.requiresMaster && p.isVolvo && plans.any{auto->
+        auto.socket?.mode==MiniDriverSockets.Mode.LEGACY && auto.truck==p.truck &&
+            auto.primary==p.primary && auto.requirement==p.requirement
+    })
 }
 
 @Composable
@@ -37,13 +73,11 @@ internal fun MiniRoutePicker(search:MiniDriverSearch,state:MiniRouteBrowser,avai
                             master:Boolean,openVolvo:(MiniSelectedRead)->Unit) {
     val loaded by produceState(false){withContext(Dispatchers.Default){MiniRouteCatalog.models.size};value=true}
     val model=state.selected
-    val listState=rememberLazyListState()
+    val listState=key(state.query,state.onlyReady,master){rememberLazyListState()}
+    val cables=master && state.cables
+    LaunchedEffect(master){if(!master)state.cables=false}
     fun back(){
-        when{
-            state.cables->state.cables=false
-            model!=null->{state.selected=null;state.year=null}
-            else->search.browser=null
-        }
+        if(!state.back(master))search.browser=null
     }
     fun review(plan:MiniDriverPlan){
         if(!available || search.running || !plan.permitted(master))return
@@ -54,9 +88,15 @@ internal fun MiniRoutePicker(search:MiniDriverSearch,state:MiniRouteBrowser,avai
         search.tap(if(plan.primary.first() is MiniDriverStep.Trailer)MiniTap.TRAILER else MiniTap.TRUCK)
         search.select(plan)
     }
-    MiniFullscreenDialog(if(state.cables)"Переходники и реле" else model?.pick?.title?.let{if(master)it else MiniProtocolGuide.plain(it)} ?: "Все модели и маршруты",
+    val title=when {
+        cables->"Переходники и реле"
+        model!=null->if(master)model.pick.title else MiniProtocolGuide.plain(model.pick.title)
+        master->"Все модели и маршруты"
+        else->"Справка по моделям"
+    }
+    MiniFullscreenDialog(title,
         {back()},canClose=available,showConnection=false){
-        if(master && state.cables){
+        if(cables){
             LazyColumn(Modifier.weight(1f).fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
                 item{Text("Схемы для разных исполнений. У одинаковых разъёмов могут отличаться выводы. Эти таблицы не переключают реле.")}
                 items(MiniLegacySockets.rows){row->RouteInfo(row.make+" · "+row.title){row.mapping+"\n\n"+row.source}}
@@ -67,31 +107,42 @@ internal fun MiniRoutePicker(search:MiniDriverSearch,state:MiniRouteBrowser,avai
         }else if(model==null){
             OutlinedTextField(state.query,{state.query=it.take(72)},singleLine=true,
                 label={Text("Марка, модель или двигатель")},modifier=Modifier.fillMaxWidth().padding(horizontal=14.dp))
-            Row(Modifier.fillMaxWidth().padding(horizontal=12.dp),horizontalArrangement=Arrangement.SpaceBetween){
-                FilterChip(state.onlyReady,{state.onlyReady=!state.onlyReady},{Text("Есть маршрут")})
-                if(master)TextButton(onClick={state.cables=true}){Text("Переходники и реле")}
-            }
             if(!loaded) LinearProgressIndicator(Modifier.fillMaxWidth()) else {
-                val rows=remember(state.query,state.onlyReady){MiniRouteCatalog.filter(state.query,state.onlyReady)}
-                LaunchedEffect(state.query,state.onlyReady){listState.scrollToItem(0)}
+                val rows=remember(state.query,state.onlyReady,master){miniRouteModels(state.query,state.onlyReady,master)}
+                val trailers=remember(state.query){
+                    listOf(false,true).map{MiniDriverPlan.trailer(it)}.filter{
+                        ("Прицеп "+it.title).contains(state.query.trim(),true)
+                    }
+                }
+                val haldex=!state.onlyReady && "Прицеп Haldex EB+".contains(state.query.trim(),true)
                 LazyColumn(Modifier.weight(1f).fillMaxWidth().padding(horizontal=16.dp),state=listState){
-                    item{Text("Моделей и исполнений · "+rows.size+". Серые карточки открываются для просмотра. Годы указаны для подбора профиля.",style=MaterialTheme.typography.bodySmall)}
-                    if(rows.isEmpty() && state.query.isNotBlank())item{Text("Совпадений нет. Измените запрос или снимите фильтр маршрутов.")}
-                    if(state.query.isBlank()){
-                        item{MiniSettingsHeading("Прицеп · ISO 7638")}
-                        items(listOf(false,true)){wabco->
-                            val plan=MiniDriverPlan.trailer(wabco)
+                    item{
+                        FilterChip(state.onlyReady,{state.onlyReady=!state.onlyReady},
+                            {Text(if(master)"Есть маршрут" else "Только с автопоиском")})
+                    }
+                    if(master)item{TextButton(onClick={state.cables=true}){Text("Переходники и реле")}}
+                    if(rows.isEmpty() && trailers.isEmpty() && !haldex)item{
+                        Text(if(state.onlyReady)"Совпадений нет. Измените запрос или снимите фильтр." else "Совпадений нет. Измените запрос.")
+                    }
+                    if(trailers.isNotEmpty() || haldex){
+                        item{MiniSettingsHeading(if(master)"Прицеп · ISO 7638" else "Прицеп")}
+                        items(trailers){plan->
                             MiniGuidedChoiceRow(plan.title,available){review(plan)}
                         }
-                        item{Text("Haldex EB+ · пока схема без опроса",color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.clickable{state.cables=true}.padding(vertical=10.dp))}
-                        item{MiniSettingsHeading("Грузовики")}
+                        if(haldex)item{
+                            if(master)RouteInfo("Haldex EB+ · схемы разъёмов"){
+                                MiniLegacySockets.forMake("Haldex").joinToString("\n\n"){it.title+"\n"+it.mapping+"\n"+it.source}
+                            } else Text("Haldex EB+ · чтение пока недоступно",
+                                color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.padding(vertical=10.dp))
+                        }
                     }
+                    if(rows.isNotEmpty())item{MiniSettingsHeading("Грузовики · "+rows.size)}
                     items(rows,key={it.pick.title}){row->
-                        val grey=if(master)row.active.isEmpty() else !row.automatic
+                        val grey=!row.canChooseRoute(master)
                         val ink=if(grey)MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha=0.76f) else MaterialTheme.colorScheme.onSurface
                         Column(Modifier.fillMaxWidth().clickable(enabled=available){state.selected=row;state.year=null}.padding(vertical=12.dp)){
                             Text(if(master)row.pick.title else MiniProtocolGuide.plain(row.pick.title),style=MaterialTheme.typography.titleMedium,color=ink)
-                            Text(if(master)row.status else if(grey)"Нет автоматического чтения" else "Доступно чтение",style=MaterialTheme.typography.bodyMedium,
+                            Text(if(master)row.status else if(grey)"Только справка" else "Доступен автопоиск",style=MaterialTheme.typography.bodyMedium,
                                 color=if(grey)ink else MaterialTheme.colorScheme.primary)
                         }
                         HorizontalDivider()
@@ -103,43 +154,40 @@ internal fun MiniRoutePicker(search:MiniDriverSearch,state:MiniRouteBrowser,avai
             val edition=model.editions.firstOrNull{it.year==year}
             val make=model.make
             val name=model.model
-            Text("Выберите год машины",modifier=Modifier.padding(horizontal=16.dp))
-            LazyRow(Modifier.padding(horizontal=12.dp),horizontalArrangement=Arrangement.spacedBy(6.dp)){
-                items(model.editions.sortedByDescending{it.available}){e->
-                    FilterChip(e.year==year,{state.year=e.year},{Text(e.year.toString()+if(e.available)" •" else "")})
-                }
+            val years=remember(model,master){model.editions.sortedByDescending{it.canChooseRoute(master)}}
+            val yearList=key(model.pick,master){
+                rememberLazyListState(initialFirstVisibleItemIndex=years.indexOfFirst{it.year==year}.coerceAtLeast(0))
             }
-            key(model.pick,year){
+            key(model.pick,year,master){
                 LazyColumn(Modifier.weight(1f).fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
-                    if(edition==null || year==null)item{
-                        Text(if(model.active.isEmpty())"Справка. Для этой модели пока нет полного пути до чтения."
-                            else "Точкой отмечены годы с доступным действием. Комплектацию и разъём нужно сверить отдельно.")
-                    }else{
-                        if(!edition.available)item{Text(if(master)model.reason(year) else "Для этого года пока нет автоматического чтения.",color=MaterialTheme.colorScheme.onSurfaceVariant)}
-                        if(make=="Mercedes-Benz" && name=="Actros 3" && year in 2009..2013) {
-                            val mp3=MiniRouteCatalog.models.singleOrNull{it.make==make && it.model=="Actros MP3"}
-                            if(mp3!=null && mp3.active.any{it.year==year})item{
-                                MiniGuidedChoiceRow("Проверить исполнение Actros MP3 · "+year,available){state.selected=mp3}
+                    item{Text("Выберите год машины")}
+                    item{
+                        LazyRow(state=yearList,horizontalArrangement=Arrangement.spacedBy(6.dp)){
+                            items(years,key={it.year}){e->
+                                FilterChip(e.year==year,{state.year=e.year},{Text(e.year.toString()+if(e.canChooseRoute(master))" •" else "")})
                             }
                         }
-                        if(!master && edition.available && !edition.automatic)item{Text("Для этого исполнения пока нет автоматического чтения.")}
-                        if(master && edition.available)item{Text("Сверьте исполнение машины перед пробным чтением.")}
-                        val options=edition.plans.filter{p->
-                            (!p.requiresMaster || master) && !(p.requiresMaster && p.isVolvo && edition.plans.any{auto->
-                                auto.socket?.mode==MiniDriverSockets.Mode.LEGACY && auto.truck==p.truck &&
-                                    auto.primary==p.primary && auto.requirement==p.requirement
-                            })
+                    }
+                    if(edition==null || year==null)item{
+                        Text(if(!model.canChooseRoute(master))"Для этой модели чтение пока недоступно."
+                            else "Точкой отмечены годы, для которых доступно чтение. Сверьте комплектацию и разъём.")
+                    }else{
+                        if(!edition.canChooseRoute(master))item{Text(if(master)model.reason(year) else "Для этого года пока нет автоматического чтения.",color=MaterialTheme.colorScheme.onSurfaceVariant)}
+                        if(make=="Mercedes-Benz" && name=="Actros 3" && year in 2009..2013) {
+                            val mp3=MiniRouteCatalog.models.singleOrNull{it.make==make && it.model=="Actros MP3"}
+                            if(mp3!=null && mp3.editions.any{it.year==year && it.canChooseRoute(master)})item{
+                                MiniGuidedChoiceRow("Проверить исполнение Actros MP3 · "+year,available){state.openRelated(mp3,master)}
+                            }
                         }
-                        items(options){plan->
+                        if(master && edition.available)item{Text("Сверьте исполнение машины перед пробным чтением.")}
+                        items(edition.visiblePlans(master)){plan->
                             val label=if(!master)MiniProtocolGuide.plain(MiniDriverRanges.choiceLabel(plan)) else (if(plan.socket!=null)"Авто · " else "")+MiniRouteCatalog.caption(plan)
-                            if(plan.requiresMaster && !master)Text("Для запуска нужен доступ мастера.")
-                            MiniGuidedChoiceRow(label,available && (!plan.requiresMaster || master)){review(plan)}
+                            MiniGuidedChoiceRow(label,available){review(plan)}
                             if(master)RouteInfo("Блоки, подключение и команды · "+label){MiniRouteCatalog.explain(plan)}
                         }
                         if(master)edition.volvo?.let{v->item{
                             val paths=MiniVolvoRead.routes(v)
                             val old=paths.first().legacy()
-                            if(!master)Text("Фирменное чтение доступно мастеру.")
                             MiniGuidedChoiceRow("Volvo · выбрать блок · "+if(old)"J1708" else "CAN",master && available){openVolvo(v)}
                             RouteInfo("Адреса Volvo и команды открытия"){
                                 (if(old)MiniVolvoRead.wiring(v) else "CAN · выбор конкретного адреса по схеме.")+

@@ -11,6 +11,18 @@ internal class MiniDriverSearch {
     var tuning by mutableStateOf(false)
     var direct=false
     var manualPlan=false
+    // A saved result stays readable when the temporary grant ends, but reopening
+    // a restricted review must not put the operator back into manual controls.
+    fun leaveRestrictedPage(){
+        if(running || (page==MiniSearchPage.REVIEW && showResult))return
+        tuning=false
+        when(page){
+            MiniSearchPage.MANUAL -> home()
+            MiniSearchPage.TRUCK -> if(picker.byDiagram)catalog()
+            MiniSearchPage.REVIEW -> if(manualPlan || picker.byDiagram || selected?.manualReviewOnly()==true)catalog()
+            else -> Unit
+        }
+    }
     private var manualVolvo:MiniSelectedRead?=null
     // Navigation only. A catalogue choice cannot authorize a command or reconnect.
     fun openVolvo(v:MiniSelectedRead,master:Boolean,available:Boolean):Boolean {
@@ -34,7 +46,7 @@ internal class MiniDriverSearch {
     fun tap(action:MiniTap){trail?.add(action)}
     fun home(){
         if(running)return
-        browser=null;direct=false;manualPlan=false;manualVolvo=null;garage=null;trail=null;page=MiniSearchPage.HOME
+        browser=null;tuning=false;direct=false;manualPlan=false;manualVolvo=null;garage=null;trail=null;page=MiniSearchPage.HOME
     }
     fun catalog(){
         tuning=false;direct=false;manualPlan=false;manualVolvo=null;garage=null;notice="";picker=DriverPickerState();page=MiniSearchPage.KIND
@@ -250,3 +262,6 @@ internal class MiniDriverSearch {
         advance(0)
     }
 }
+
+
+internal fun MiniDriverPlan.manualReviewOnly()=requiresMaster || block!=null || standard!=null || pgrSeven || chassisOnly

@@ -57,7 +57,7 @@ internal fun MiniScanPanel(rows:List<MiniScanBlock>,available:List<AddressedFaul
             else interest.title+" · ответили блоки · "+count,fontWeight=FontWeight.Bold)
     }
     MiniBlockOverview(rows,state.blockPlan,state.currentId,reading,showingPrevious,select,interest,
-        state.oldIds,locked=busy,filterState=state.filterState,gearboxState=state.gearbox)
+        state.oldIds,locked=busy,filterState=state.filterState,gearboxState=state.gearbox,pageState=state.page)
     if(!busy){
         Text(miniReadSafety,style=MaterialTheme.typography.bodySmall)
         OutlinedButton(onClick={read(null)},enabled=enabled && generalAllowed,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){
@@ -71,6 +71,7 @@ internal class MiniScanState {
     var currentId by mutableStateOf<String?>(null)
     var oldIds by mutableStateOf(emptySet<String>())
     var parametersOnly by mutableStateOf(false)
+    val page=mutableIntStateOf(0)
     val filterState=mutableStateOf(MiniBlockFilter.ALL)
     val gearbox=mutableStateOf(MiniGearbox.UNKNOWN)
     var failedTargets by mutableStateOf("")
@@ -160,6 +161,7 @@ internal class MiniScanState {
         previousRows=rows
         previousPlan=blockPlan
         parametersOnly=false
+        page.intValue=0
         filterState.value=MiniBlockFilter.ALL
         gearbox.value=MiniGearbox.UNKNOWN
         failedTargets=""

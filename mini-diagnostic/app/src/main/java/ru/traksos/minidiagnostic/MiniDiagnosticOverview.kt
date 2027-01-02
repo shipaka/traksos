@@ -282,23 +282,8 @@ private fun MiniBeforeAfterPanel(snapshots:List<MiniDmSnapshot>,maker:String?){
 }
 
 @Composable
-internal fun MiniOfflineKnowledgePanel(){
-    var maker by remember{mutableStateOf<String?>(null)}
-    var open by remember{mutableStateOf(false)}
-    OutlinedCard(Modifier.fillMaxWidth()){
-        Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-            Text("Офлайн-база",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
-            Text("Коды и краткие расшифровки",fontWeight=FontWeight.SemiBold)
-            Text("Обязательный локальный слой. Удаление недоступно. Полный подписанный пакет ТехБазы пока не интегрирован.")
-            HorizontalDivider()
-            Text("Советы, проверки, схемы",fontWeight=FontWeight.SemiBold)
-            Text("По умолчанию с сервера. Для офлайна — отдельная загрузка по марке.")
-            OutlinedButton(onClick={open=true},modifier=Modifier.fillMaxWidth()){Text(maker?:"Выбрать марку")}
-            DropdownMenu(expanded=open,onDismissRequest={open=false},modifier=Modifier.heightIn(max=320.dp)){
-                MiniTruckPicker.candidates.forEach{item->DropdownMenuItem(text={Text(item.maker)},onClick={maker=item.maker;open=false})}
-            }
-            Button(onClick={},enabled=false,modifier=Modifier.fillMaxWidth()){Text("Загрузить вспомогательную базу")}
-            Text("Загрузка станет доступна после подключения подписанных пакетов и серверного API. Сейчас скачивание не имитируется.",style=MaterialTheme.typography.bodySmall)
-        }
-    }
+internal fun MiniOfflineKnowledgePanel(enabled:Boolean,openCodes:()->Unit){
+    MiniSettingsAction("База ошибок","Коды и краткие расшифровки хранятся на телефоне. Доступны без интернета.",enabled,openCodes)
+    Text("Для части схем и подробных инструкций нужен интернет. Загрузка по отдельным маркам пока недоступна.",
+        style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
 }

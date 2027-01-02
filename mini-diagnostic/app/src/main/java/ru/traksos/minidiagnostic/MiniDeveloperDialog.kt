@@ -98,7 +98,7 @@ internal fun MiniDeveloperDialog(onClose:()->Unit){
         try{
             val cached=withContext(Dispatchers.IO){MiniDeveloperSource.cached(context)}
             if(data==null)data=cached
-            data=withContext(Dispatchers.IO){MiniDeveloperSource.fetch(context)}
+            if(website!=null)data=withContext(Dispatchers.IO){MiniDeveloperSource.fetch(context)}
         }catch(e:CancellationException){throw e}
         catch(_:Exception){stale=true}
         finally{busy=false}
@@ -108,6 +108,10 @@ internal fun MiniDeveloperDialog(onClose:()->Unit){
             Text("Mini Diagnostic",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
             Text("Версия "+BuildConfig.VERSION_NAME,style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
             if(busy)MiniLoadingLine()
+            if(!busy && website==null)Text(
+                if(data!=null)"Показаны сохранённые сведения. В этой версии обновление недоступно."
+                else "В этой версии загрузка контактов и реквизитов недоступна.",
+                style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
             if(stale)Text(if(data!=null)"Нет связи с сайтом. Показаны последние сохранённые данные." else "Не удалось получить сведения с сайта.",
                 style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.error)
             data?.let{info->
@@ -128,6 +132,6 @@ internal fun MiniDeveloperDialog(onClose:()->Unit){
                 linkError=runCatching{context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(website+"/#/company")))}.isFailure
             },modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Официальный сайт")}
             if(linkError)Text("Не удалось открыть сайт",style=MaterialTheme.typography.bodySmall)
-            TextButton(onClick={retry++},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Обновить сведения")}
+            if(website!=null)TextButton(onClick={retry++},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Обновить сведения")}
     }
 }

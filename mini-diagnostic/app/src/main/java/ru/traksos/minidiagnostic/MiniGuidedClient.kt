@@ -316,6 +316,7 @@ internal fun MiniGuidedChoiceRow(title:String,enabled:Boolean=true,selected:Bool
 @Composable
 internal fun MiniGuidedModesDialog(enabled:Boolean,close:()->Unit,choose:(MiniReadBranch)->Unit,obd:(()->Unit)?=null,command:((MiniDriverPlan)->Unit)?=null){
     var tool by remember{mutableStateOf("")}
+    var showTools by remember{mutableStateOf(false)}
     if(tool=="profiles"){MiniProfileBrowser(""){tool=""};return}
     if(command!=null && tool.isNotEmpty()){
         val index by produceState<Map<TruckCandidate,List<DriverFamily>>?>(null){
@@ -343,7 +344,9 @@ internal fun MiniGuidedModesDialog(enabled:Boolean,close:()->Unit,choose:(MiniRe
                 }
                 if(command!=null){
                     Spacer(Modifier.height(12.dp))
-                    MiniSettingsHeading("Инструменты мастера")
+                    WorkshopDisclosure("Команды и справочники",showTools,enabled){showTools=!showTools}
+                }
+                if(command!=null && showTools){
                     MiniSettingsAction("Скорость, контакты и команды","CAN 250 / 500 кбит/с · поиск плана CDP+",enabled){tool="truck"}
                     MiniSettingsAction("Команды прицепа","Knorr TEBS",enabled){tool="trailer"}
                     MiniSettingsAction("Справочник блоков","Профили и разбор журнала",enabled){tool="profiles"}
@@ -583,12 +586,14 @@ private fun GuidedUnavailableBlockActions(){
 @Composable
 internal fun MiniGuidedResultDialog(vehicle:MiniSelectedRead,branch:MiniReadBranch,busy:Boolean,status:String,report:String,
     close:()->Unit,cancel:()->Unit,results:MiniBlockSnapshot?,parameters:@Composable ()->Unit){
-    MiniGuidedResultDialog(vehicle.label,branch,busy,status,report,close,cancel,results,parameters)
+    MiniGuidedResultDialog(vehicle.label,branch,busy,status,report,close,cancel,results,parameters=parameters)
 }
 
 @Composable
 internal fun MiniGuidedResultDialog(vehicle:String,branch:MiniReadBranch,busy:Boolean,status:String,report:String,
-    close:()->Unit,cancel:()->Unit,results:MiniBlockSnapshot?,parameters:@Composable ()->Unit){
+    close:()->Unit,cancel:()->Unit,results:MiniBlockSnapshot?,modeTitle:String=branch.title,parameters:@Composable ()->Unit){
+    val page=remember(vehicle,busy){mutableIntStateOf(0)}
+    val scroll=rememberScrollState()
     var focus by remember(vehicle,busy){mutableStateOf<String?>(null)}
     var showReport by remember(vehicle,report){mutableStateOf(false)}
     val filter=remember(vehicle){mutableStateOf(MiniBlockFilter.ALL)}
@@ -601,14 +606,18 @@ internal fun MiniGuidedResultDialog(vehicle:String,branch:MiniReadBranch,busy:Bo
                 .items.first{it.id==block.id}
             Text(vehicle,style=MaterialTheme.typography.titleMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
             MiniBlockDetail(item)
-            GuidedUnavailableBlockActions()
             MiniBlockCodes(item,vehicle)
+            var extra by remember(item.id){mutableStateOf(false)}
+            WorkshopDisclosure("Недоступные функции",extra){extra=!extra}
+            if(extra)GuidedUnavailableBlockActions()
         }
         return
     }
-    MiniScrollableDialog("Результат чтения",close,canClose=!busy,showConnection=false){
+    MiniFullscreenDialog("Результат чтения",close,canClose=!busy){
+      Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll).padding(16.dp),
+          verticalArrangement=Arrangement.spacedBy(8.dp)){
         MiniBlockLink(LocalMiniConnectionUi.current)
-        MiniBlockVehicle(vehicle,branch.title)
+        MiniBlockVehicle(vehicle,modeTitle)
         if(busy){
             val target=results?.current?.let(::miniEquipment)
             if(target!=null && status.contains("Подключение к ЭБУ"))
@@ -622,16 +631,19 @@ internal fun MiniGuidedResultDialog(vehicle:String,branch:MiniReadBranch,busy:Bo
                 color=if(results.incomplete==false)MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error)
             MiniBlockOverview(results.rows,results.plan,results.current,busy,results.previous,{focus=it},
                 oldIds=results.oldIds,filterState=filter,gearboxState=gearbox,
-                linkChecks=results.linkChecks,incomplete=results.incomplete==true)
+                linkChecks=results.linkChecks,incomplete=results.incomplete==true,pageState=page)
         }
-        if(!busy && report.isNotBlank()){
-            if(results!=null)WorkshopDisclosure("Полный отчёт",showReport){showReport=!showReport}
-            if(results==null || showReport){
+        if(!busy && results==null)Text(status.ifBlank{"Ответов блоков нет. Ошибки не прочитаны."},
+            style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.error)
+        if(!busy && report.isNotBlank() && (results!=null || report.trim()!=status.trim())){
+            WorkshopDisclosure("Полный отчёт",showReport){showReport=!showReport}
+            if(showReport){
                 Text("Последняя попытка · не активное соединение",style=MaterialTheme.typography.bodySmall)
                 WorkshopReport(report)
             }
-        }else if(!busy && results==null)Text("Данные ЭБУ пока не получены.")
+        }
         parameters()
+      }
     }
 }
 
