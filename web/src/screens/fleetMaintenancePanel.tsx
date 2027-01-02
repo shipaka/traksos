@@ -150,19 +150,22 @@ function ScopedMaintenanceDates({vehicleId}:{vehicleId:string}){
 function ReminderEditor({days,input,setInput,onSave}:{days:number[];input:string;setInput:(v:string)=>void;onSave:(body:unknown)=>void}){
   const preview=reminderPreview(input);
   const unchanged=!!preview.days&&JSON.stringify(preview.days)===JSON.stringify(days);
-  const format=(values:number[])=>values.length?values.map(n=>n===0?'в день срока':'за '+n+' дн.').join(', '):'Напоминания выключены';
+  const format=(values:number[])=>{
+    const line=values.length?values.map(n=>n===0?'в день срока':'за '+n+' дн.').join(', '):'Напоминания выключены';
+    return line.endsWith('.')?line:line+'.';
+  };
   return <form className="stack" onSubmit={e=>{
     e.preventDefault();
     if(unchanged||!preview.days)return;
     onSave({leadDays:preview.days});
   }}>
-    <p className="note">На сервере: {format(days)}.</p>
+    <p className="note">На момент сверки: {format(days)}</p>
     <Field label="За сколько дней напоминать" hint="Числа через запятую; 0 — в день срока. Пустое поле отключает будущие напоминания.">
       <input className="field" value={input} aria-invalid={!!preview.error} aria-describedby="fleet-reminder-hint" onChange={e=>setInput(e.target.value)}/>
     </Field>
     <span id="fleet-reminder-hint" className={preview.error?'err':'note'}>{preview.error||'До 12 целых чисел, каждое от 0 до 366.'}</span>
     <div className="row" style={{flexWrap:'wrap'}}>{[14,7,0].map(n=><button type="button" key={n} className="btn ghost small" disabled={!preview.days||preview.days.includes(n)||preview.days.length>=12} onClick={()=>setInput([...preview.days!,n].sort((a,b)=>b-a).join(', '))}>{n===0?'В день срока':'За '+n+' дней'}</button>)}</div>
-    {preview.days&&<p className="note" role="status">Будет сохранено: {format(preview.days)}. Повторы объединяются, интервалы сортируются.</p>}
+    {preview.days&&<p className="note" role="status">Будет сохранено: {format(preview.days)} Повторы объединяются, интервалы сортируются.</p>}
     {!unchanged&&<button type="button" className="btn ghost small" onClick={()=>setInput(days.join(', '))}>Отменить изменение</button>}
     <button className="btn ghost small" type="submit" disabled={unchanged||!preview.days}>Сохранить настройки</button>
   </form>;
@@ -181,7 +184,10 @@ function ScopedMaintenanceReminders(){
     <b>Настройка сроков напоминаний</b>
     <p className="note">Выбранные интервалы используются для уведомлений в кабинете в указанные дни (МСК). Пропущенные дни не рассылаются задним числом. Сохранение настройки не подтверждает доставку уведомлений; push для ТО и техосмотра пока не подключён.</p>
     {state.message&&<p role="status">{state.message}</p>}
-    {state.busy?<span role="status">Обновление данных…</span>:state.data?<ReminderEditor days={state.data} input={draft??state.data.join(', ')} setInput={setDraft} onSave={state.save}/>
+    {state.readAt!==null&&<span className="note">Последняя сверка: {new Date(state.readAt).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})} МСК</span>}
+    {draft!==null&&!state.data&&!state.sessionEnded&&<p className="note">Несохранённый черновик: {draft.trim()||'пусто (выключить напоминания)'}. Сначала сверьте настройку.</p>}
+    {state.busy?<span role="status">Обновление данных…</span>:state.data?<><ReminderEditor days={state.data} input={draft??state.data.join(', ')} setInput={setDraft} onSave={state.save}/>
+      <button type="button" className="btn ghost small" onClick={state.reload}>Сверить сроки напоминаний</button></>
       :!state.sessionEnded&&<button type="button" className="btn ghost small" onClick={state.reload}>Обновить данные</button>}
   </div>;
 }

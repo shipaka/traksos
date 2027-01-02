@@ -22,6 +22,7 @@ async function open(width,height,role='owner',fault=null){
  const wide=width>=900,ctx=await browser.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',...(wide?{}:{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent})});
  const page=await ctx.newPage();page.setDefaultTimeout(7500);
  const writes=[],errors=[],serviceReads=[],fleetReads=[],maintenanceReads=[],adminSummaryReads=[],adminLiveReads=[],modQueueReads=[],sockets=[];let socketReady;const ready=new Promise(resolve=>{socketReady=resolve;});
+ const reminderReads=[],reminderState={insurance:true,leadDays:[30,7],failInsurance:false,failMaintenance:false};
  page.on('pageerror',e=>errors.push(String(e)));
  await ctx.addInitScript(role=>{
   localStorage.setItem('traksos.cookie','1');localStorage.setItem('traksos.mode',role==='admin'?'admin':role==='moderator'?'moderator':'client');localStorage.setItem('traksos.token','fixture-owner-location');
@@ -69,13 +70,21 @@ async function open(width,height,role='owner',fault=null){
    ]:[]});
   }
   if(a==='/api/fleet/maintenance-reminders'&&fault==='maintenance')return ok({leadDays:[]});
+  if(fault==='reminder-check'&&a==='/api/insurance-reminders/settings'){
+   reminderReads.push(a);
+   return reminderState.failInsurance?r.fulfill({status:503,json:{error:'fixture_only',message:'Учебный сбой'}}):ok({enabled:reminderState.insurance});
+  }
+  if(fault==='reminder-check'&&a==='/api/fleet/maintenance-reminders'){
+   reminderReads.push(a);
+   return reminderState.failMaintenance?r.fulfill({status:503,json:{error:'fixture_only',message:'Учебный сбой'}}):ok({leadDays:reminderState.leadDays});
+  }
   if(a==='/api/vehicles')return ok(cars);
   if(a==='/api/services'){serviceReads.push(u.searchParams.toString());return ok([]);}
   if(a.startsWith('/api/'))return ok([]);
   const f=resolve(root,a==='/'?'index.html':'.'+a);if(!f.startsWith(root+'/'))return r.abort();
   return r.fulfill({path:f,contentType:mime[extname(f)]}).catch(()=>r.fulfill({status:404}));
  });
- return {page,ctx,writes,errors,serviceReads,fleetReads,maintenanceReads,adminSummaryReads,adminLiveReads,modQueueReads,sockets,ready,wide,shot:label=>screenshots&&[390,1440].includes(width)?page.screenshot({path:screenshots+'/'+width+'-'+label+'.png',fullPage:true,animations:'disabled'}):Promise.resolve()};
+ return {page,ctx,writes,errors,serviceReads,fleetReads,maintenanceReads,adminSummaryReads,adminLiveReads,modQueueReads,sockets,ready,wide,reminderReads,reminderState,shot:label=>screenshots&&[390,1440].includes(width)?page.screenshot({path:screenshots+'/'+width+'-'+label+'.png',fullPage:true,animations:'disabled'}):Promise.resolve()};
 }
 const active=el=>el===document.activeElement;
 
@@ -192,6 +201,58 @@ try{for(const [w,h] of [[900,700],[1440,900],[1536,864]]){
    assert.deepEqual(owner.writes,[]);assert.deepEqual(owner.errors,[]);
    await owner.shot('fleet-driver-month-limit');
    console.log('PASS fleet driver month limit is not vehicle payments',w,h);
+  }finally{await owner.ctx.close();}
+ }
+ // Existing settings are mounted before their details are opened. An external
+ // change must be discoverable by a read-only recheck without losing a draft.
+ for(const [w,h] of [[320,568],[390,844],[1440,900]]){
+  const owner=await open(w,h,'owner','reminder-check');
+  try{
+   const p=owner.page, insurancePath='/api/insurance-reminders/settings', maintenancePath='/api/fleet/maintenance-reminders';
+   const reads=path=>owner.reminderReads.filter(x=>x===path).length;
+   await p.clock.setFixedTime(new Date('2027-01-02T09:00:00Z'));
+   await p.goto(base+'/#/fleet');
+   const details=label=>p.locator('details.fleet-mobile-settings').filter({has:p.locator('summary').filter({hasText:label})});
+   const insurance=details('Напоминания о страховке'), maintenance=details('Сроки ТО и техосмотра');
+   await insurance.locator('summary').click();
+   const checkbox=insurance.getByRole('checkbox',{name:'Получать напоминания'});
+   await checkbox.waitFor();assert.equal(await checkbox.isChecked(),true);
+   const insuranceRead=insurance.getByText(/Последняя сверка:/);await insuranceRead.waitFor();
+   const beforeRead=await insuranceRead.innerText();
+   await insurance.getByText(/её сохранение не подтверждает доставку/).waitFor();
+   await insurance.locator('summary').click();
+   owner.reminderState.insurance=false; // other signed-in device updated the setting
+   await insurance.locator('summary').click();
+   assert.equal(await checkbox.isChecked(),true);assert.equal(reads(insurancePath),1);
+   owner.reminderState.failInsurance=true;
+   await insurance.getByRole('button',{name:'Сверить настройку страховки'}).click();
+   await insurance.getByText('Не удалось загрузить настройку.',{exact:true}).waitFor();
+   assert.equal(await checkbox.count(),0);assert.equal(await insurance.getByText(/Последняя сверка:/).count(),0);
+   owner.reminderState.failInsurance=false;
+   await p.clock.setFixedTime(new Date('2027-01-02T09:05:00Z'));
+   await insurance.getByRole('button',{name:'Обновить настройку'}).click();
+   await checkbox.waitFor();assert.equal(await checkbox.isChecked(),false);
+   assert.notEqual(await insuranceRead.innerText(),beforeRead);assert.equal(reads(insurancePath),3);
+   await maintenance.locator('summary').click();
+   const draft=maintenance.getByLabel(/^За сколько дней напоминать/);
+   await draft.waitFor();assert.equal(await draft.inputValue(),'30, 7');
+   await maintenance.getByText('На момент сверки: за 30 дн., за 7 дн.',{exact:true}).waitFor();
+   await draft.fill('5, 0');
+   owner.reminderState.leadDays=[14];owner.reminderState.failMaintenance=true;
+   await maintenance.getByRole('button',{name:'Сверить сроки напоминаний'}).click();
+   await maintenance.getByText('Не удалось получить данные.',{exact:true}).waitFor();
+   await maintenance.getByText('Несохранённый черновик: 5, 0. Сначала сверьте настройку.',{exact:true}).waitFor();
+   assert.equal(await maintenance.getByText(/На момент сверки:/).count(),0);
+   assert.equal(await maintenance.getByRole('button',{name:'Сохранить настройки'}).count(),0);
+   owner.reminderState.failMaintenance=false;
+   await maintenance.getByRole('button',{name:'Обновить данные'}).click();
+   await maintenance.getByText('На момент сверки: за 14 дн.',{exact:true}).waitFor();
+   assert.equal(await draft.inputValue(),'5, 0');
+   await maintenance.getByRole('button',{name:'Отменить изменение'}).click();
+   assert.equal(await draft.inputValue(),'14');assert.equal(reads(maintenancePath),3);
+   assert.deepEqual(owner.writes,[]);assert.deepEqual(owner.errors,[]);
+   await owner.shot('fleet-reminder-recheck');
+   console.log('PASS fleet reminder refresh, uncertain read and retained draft',w,h);
   }finally{await owner.ctx.close();}
  }
  // Real compiled account shell: fixed instant lies on the Moscow calendar date
