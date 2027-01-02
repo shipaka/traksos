@@ -207,7 +207,7 @@ function ScopedVehicleServiceHistory({id,isDriver,refreshVersion,hideActivePrevi
           setRenewing(null);setExpiry('');targetRenewal.current=null;
         }else if(renewal&&startedAfterUncertainWrite&&policy?.id===renewal.id&&
           typeof policy.policy_expires_on==='string'&&policy.policy_expires_on.slice(0,10)===renewal.expiry){
-          finalMessage='Новый срок полиса подтверждён: '+renewal.expiry+'.';
+          finalMessage='Дата окончания в истории подтверждена: '+renewal.expiry+'.';
           setRenewing(null);setExpiry('');targetRenewal.current=null;
         }
         if(checkRequired.current&&startedAfterUncertainWrite){
@@ -317,7 +317,8 @@ function ScopedVehicleServiceHistory({id,isDriver,refreshVersion,hideActivePrevi
             </div>
             {' · Подана '}{fmtTime(r.created_at)}
             {r.updated_at && <span> · Обновлена {fmtTime(r.updated_at)}</span>}
-            {r.policy_expires_on && <span> · Действует до {String(r.policy_expires_on).slice(0, 10)}</span>}
+            {r.policy_expires_on && <span> · Дата окончания в истории: {String(r.policy_expires_on).slice(0, 10)}</span>}
+             {r.kind==='insurance' && (r.policy_expires_on || r.status==='completed') && <p className="note">Запись в истории не подтверждает, что полис действует.</p>}
             <div>{r.kind==='insurance'?insurancePresentation(r.insurance_stage,r.status).detail:
               r.status==='completed'?'Партнёр завершил заявку в TrakSOS. Это не подтверждает выдачу официальной диагностической карты.':
               r.status==='sent_to_partner'?'Заявка назначена партнёру. Дата и место осмотра ещё не подтверждены этим статусом.':
@@ -358,7 +359,8 @@ function ScopedVehicleServiceHistory({id,isDriver,refreshVersion,hideActivePrevi
               <div className="stack">
                 {renewing === r.id ? (
                   <div className="stack">
-                    <label>Новая дата окончания полиса
+                    <p className="note">Изменяется только дата в истории и сроки напоминаний. Это не продление, покупка или выдача полиса.</p>
+                     <label>Новая дата окончания полиса
                       <input ref={inputRef} type="date" value={expiry} disabled={busy||needsCheck} min={new Date(Date.now()+86400000).toISOString().slice(0, 10)}
                         aria-invalid={!!expiry&&!validFutureDate(expiry)||undefined}
                         onChange={(e) => {setExpiry(e.target.value);setSavingError('');}} />
@@ -371,7 +373,7 @@ function ScopedVehicleServiceHistory({id,isDriver,refreshVersion,hideActivePrevi
                         if(garageChecking||pending.current||!validFutureDate(expiry))return;
                         marker('result',e.currentTarget);
                         void runWrite(()=>patch(`/api/vehicle-service-requests/${r.id}/renewal`,{expiresOn:expiry}),
-                          'Изменение срока принято. История обновляется.','Срок не подтверждён. Проверьте историю заявки перед повторной отправкой.',
+                          'Изменение даты в истории принято. История обновляется.','Изменение даты в истории не подтверждено. Проверьте историю заявки перед повторной отправкой.',
                           ()=>{targetRenewal.current=null;setRenewing(null);setSavingError('');},{id:r.id,expiry});
                       }}>Сохранить срок</button>
                       <button className="btn ghost small" disabled={busy||needsCheck}

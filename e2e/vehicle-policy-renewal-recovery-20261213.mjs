@@ -44,12 +44,13 @@ async function run(width,height,role){
  const snap=()=>p.evaluate(()=>{const e=document.activeElement,r=e?.getBoundingClientRect();return {tag:e?.tagName,text:e===document.body?'BODY':e?.textContent?.trim().slice(0,100),hit:!!r&&e?.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))};});
  const shot=s=>process.env.QA_SHOTS&&[320,1440].includes(width)&&role==='owner'?p.screenshot({path:process.env.QA_SHOTS+'/'+width+'-'+s+'.png'}):Promise.resolve();
  await p.goto(base+'/#/garage');await toggle.waitFor();await toggle.press('Enter');
- await p.getByText('Действует до 2097-01-15',{exact:false}).waitFor();await shot('history');
- if(role==='driver'){assert.equal(await change.count(),0);assert.deepEqual(writes,[]);rows.push(m);return;}
+ await p.getByText('Дата окончания в истории: 2097-01-15',{exact:false}).waitFor();await p.getByText('Запись в истории не подтверждает, что полис действует.',{exact:true}).waitFor();
+ assert.equal(await p.getByText(/Действует до/).count(),0);await shot('history');
+ if(role==='driver'){assert.equal(await change.count(),0);assert.deepEqual(writes,[]);rows.push(m);console.log('PASS recorded policy date not coverage',role,width,height);return;}
  const hasFocus=loc=>loc.evaluate(e=>document.activeElement===e);
- const result=p.getByText('Новый срок полиса подтверждён: 2097-03-16.',{exact:true});
+ const result=p.getByText('Дата окончания в истории подтверждена: 2097-03-16.',{exact:true});
  const retry=p.getByRole('button',{name:'Повторить загрузку истории',exact:true});
- await change.press('Enter');await input.waitFor();assert.ok(await hasFocus(input));await shot('edit');
+ await change.press('Enter');await input.waitFor();assert.ok(await hasFocus(input));await p.getByText('Изменяется только дата в истории и сроки напоминаний. Это не продление, покупка или выдача полиса.',{exact:true}).waitFor();await shot('edit');
  await input.fill('2097-03-16');await cancel.press('Enter');await change.waitFor();assert.ok(await hasFocus(change));
  await change.press('Enter');await input.fill('2097-03-16');await input.focus();
  const ws0=ws.length,rs0=reads;
@@ -69,7 +70,7 @@ async function run(width,height,role){
  readMode='fail';await check.press('Enter');await retry.waitFor();assert.ok(await hasFocus(retry));assert.equal(writes.length,1);
  readMode='ok';await retry.press('Enter');await result.waitFor();assert.ok(await hasFocus(result));assert.ok(await result.isVisible());
  assert.equal(await input.count(),0);assert.equal(writes.length,1);
- assert.ok(await p.getByText('Действует до 2097-03-16',{exact:false}).isVisible());await shot('confirmed-no-repeat');
+ assert.ok(await p.getByText('Дата окончания в истории: 2097-03-16',{exact:false}).isVisible());await p.getByText('Запись в истории не подтверждает, что полис действует.',{exact:true}).waitFor();await shot('confirmed-no-repeat');
  await change.press('Enter');await input.fill('2097-04-17');write='not-applied';
  await save.press('Enter');await check.waitFor();await check.press('Enter');
  await p.getByText('История обновлена. Проверьте текущий результат перед повтором.').waitFor();
@@ -80,7 +81,7 @@ async function run(width,height,role){
  const unavailable=p.getByText(/Полис больше недоступен для изменения срока/);
  await unavailable.waitFor();assert.equal(reads,beforeRemove+1);assert.equal(await input.count(),0);assert.ok(await hasFocus(unavailable));
  assert.equal(writes.length,2);assert.deepEqual(errors,[]);
- rows.push(m);console.log('PASS renewal',role,width,height);
+ rows.push(m);console.log('PASS renewal',role,width,height);console.log('PASS recorded policy date not coverage',role,width,height);
  }catch(e){console.error(JSON.stringify({width,height,role,reads,writes,e:String(e),body:(await p.locator('body').innerText()).slice(-4000)}));throw e;}
  finally{block?.go();await ctx.close();}
 }
