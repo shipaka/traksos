@@ -87,7 +87,26 @@ try{
         await topic.waitFor();
         assert.equal(await topic.getAttribute('aria-pressed'),scenario.origin?'true':'false');
         if(!scenario.origin)await topic.click();
-        await page.getByRole('textbox',{name:'Описание проблемы'}).fill('Synthetic technical issue');
+        const description=page.getByRole('textbox',{name:'Описание проблемы'});
+        await description.fill('Synthetic technical issue');
+        const noAuto=page.getByText('Технические сведения не прикрепляются автоматически.',{exact:true});
+        const later=page.getByText('Если функция доступна в созданном обращении, сведения можно отдельно просмотреть и разрешить их отправку.',{exact:true});
+        const unavailable=page.getByText('Сейчас технические сведения недоступны; описание можно отправить без них.',{exact:true});
+        const disclosure=scenario.enabled?later:unavailable,otherDisclosure=scenario.enabled?unavailable:later;
+        const assertDisclosure=async()=>{
+          await noAuto.waitFor();await disclosure.waitFor();
+          assert.equal(await otherDisclosure.count(),0);
+          assert.equal(await page.getByRole('checkbox').count(),0);
+          assert.equal(await description.inputValue(),'Synthetic technical issue');
+          assert.equal(await page.evaluate(()=>window.mock.calls.filter(c=>c.method==='POST').length),0);
+        };
+        await assertDisclosure();
+        await page.getByRole('button',{name:'Другое',exact:true}).click();
+        await noAuto.waitFor({state:'hidden'});
+        assert.equal(await later.count(),0);assert.equal(await unavailable.count(),0);
+        assert.equal(await description.inputValue(),'Synthetic technical issue');
+        await topic.click();await assertDisclosure();
+        console.log('PASS support technical disclosure before submit',width,scenario.enabled,scenario.query,!!scenario.malformedFirst);
         assert.equal(await page.evaluate(()=>window.mock.calls.filter(c=>c.method==='POST').length),0);
         await page.getByRole('button',{name:'Отправить',exact:true}).click();
         const receipts=()=>page.evaluate(()=>window.__fixtureToasts.filter(x=>x==='Обращение зарегистрировано').length);
