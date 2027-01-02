@@ -584,11 +584,12 @@ function InsuranceThreadForSession({requestId}:{requestId:string}){
           {d.proposals.length>0&&<div className="insurance-offers">
             <h3>Предложения страховых компаний · {d.proposals.length}</h3>
             <p className="note">Окончательные условия и цена уточняются агентом перед выдачей полиса.</p>
+            <p className="note">Лимиты, франшиза, исключения и срок могут быть в описании; уточните недостающие условия у агента.</p>
             <div className="insurance-offer-grid">
               {d.proposals.map((o,i)=><div className={'insurance-offer '+(choice===o.id||r?.insurance_choice_id===o.id?'chosen':'')} key={o.id}>
                 <span>Вариант {i+1}</span><h3>{o.company}</h3><b>{o.product}</b>
                 <strong>{rub(o.premium_kopecks)}</strong>
-                {o.coverage&&<p>{o.coverage}</p>}{o.description&&<small>{o.description}</small>}
+                <p>Покрытие / условия: {typeof o.coverage==='string'&&o.coverage.trim()?o.coverage:'отдельно не указаны'}</p>{o.description&&<small>{o.description}</small>}
                 {d.isClient&&stage==='offers_sent'&&
                   <button className="btn ghost small" type="button" disabled={busy||!readReady||!!choicePending} onClick={()=>{if(canWrite()&&!choiceLock.current)setChoice(o.id);}}
                     aria-pressed={currentChoice===o.id}>{choice===o.id?'✓ Выбрано':'Выбрать'}</button>}

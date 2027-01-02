@@ -99,6 +99,14 @@ try{for(const role of cases)for(const [w,h,surface,motion] of [[1440,900,'pc','n
   assert.deepEqual(await focus(),movedDuringRetry,'a completed retry must not steal focus');
   if(surface!=='mobile')assert.ok(await p.getByRole('status').filter({hasText:'Новых предложений пока нет.'}).isVisible());
   else assert.match(await p.locator('#work-mobile-incoming-results').innerText(),/Ничего не найдено/);
+  stage='lost';rows=[];
+  const lostRead=p.waitForResponse(r=>new URL(r.url()).pathname==='/api/performer/auctions'&&r.status()===200);
+  ws.send(JSON.stringify({type:'order',orderId:'bid-2',status:'lost'}));await lostRead;
+  const lostToast=p.locator('.toast').filter({hasText:/^По заявке выбран другой исполнитель$/});await lostToast.waitFor();
+  assert.equal(await lostToast.innerText(),'По заявке выбран другой исполнитель');
+  assert.equal(await p.locator('.toast').filter({hasText:/^Клиент выбрал другого исполнителя$/}).count(),0);
+  assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
+  console.log('PASS lost offer announcement does not attribute customer rejection',role,w,h);
   if(surface==='mobile')for(const [state,label] of [['paused','ПРИЁМ ЗАЯВОК НА ПАУЗЕ'],['vacation','В ОТПУСКЕ']]){
    availability=state;stage='recover';rows=[];
    await p.reload();

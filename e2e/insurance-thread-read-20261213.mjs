@@ -35,6 +35,13 @@ for(const [width,height] of cases){
      if(['cold-fail','socket-fail'].includes(x))return r.fulfill({status:503,json:{error:'Временный учебный отказ'}});
      if(x==='denied')return r.fulfill({status:403,json:{error:'Доступ отозван'}});
      const data={request:{id,owner_id:'qa-owner',assigned_to:'qa-insurer',status:'sent_to_partner',insurance_stage:'preparing',insurance_choice_id:null,brand:'Scania',model:'Учебный R',year:2019,plate:'А001АА78',agent_name:'Учебный агент',created_at:'2026-12-11T12:00:00Z'},proposals:[],messages:[],hasPolicy:false,isClient:role==='owner',isPartner:role==='insurer'};
+     if(x==='offer-comparison'){
+      data.request.insurance_stage='offers_sent';
+      data.proposals=[
+       {id:'quote-a',company:'Учебный страховщик А',product:'Учебный вариант А',premium_kopecks:1250000,coverage:'Учебные условия агента',description:'Учебное описание А'},
+       {id:'quote-b',company:'Учебный страховщик Б',product:'Учебный вариант Б',premium_kopecks:1300000,coverage:width===320||width===568?'   ':'',description:'Учебное описание Б'}
+      ];
+     }
      if(x==='missing-message')delete data.messages;
      if(x==='broken-proposals')data.proposals={items:[]};
      return ok(data);
@@ -101,6 +108,21 @@ for(const [width,height] of cases){
    assert.equal(await p.getByRole('heading',{name:/Учебный R/}).count(),0);
    assert.equal(await input.count(),0);assert.equal(await send.count(),0);
    const authorized=response();held.go();held=null;assert.equal((await authorized).status(),200);await input.waitFor();
+   mode='offer-comparison';const quoted=response();await p.reload();assert.equal((await quoted).status(),200);
+   const cards=p.locator('.insurance-offer');
+   await p.getByText('Предложения страховых компаний · 2',{exact:true}).waitFor();assert.equal(await cards.count(),2);
+   const first=cards.filter({has:p.getByRole('heading',{name:'Учебный страховщик А',exact:true})});
+   const second=cards.filter({has:p.getByRole('heading',{name:'Учебный страховщик Б',exact:true})});
+   await first.getByText('Покрытие / условия: Учебные условия агента',{exact:true}).waitFor();
+   await second.getByText('Покрытие / условия: отдельно не указаны',{exact:true}).waitFor();
+   await first.getByText(/^12\s+500\s+₽$/).waitFor();await second.getByText(/^13\s+000\s+₽$/).waitFor();
+   await second.getByText('Учебное описание Б',{exact:true}).waitFor();
+   await p.getByText('Окончательные условия и цена уточняются агентом перед выдачей полиса.',{exact:true}).waitFor();
+   await p.getByText('Лимиты, франшиза, исключения и срок могут быть в описании; уточните недостающие условия у агента.',{exact:true}).waitFor();
+   assert.equal(await p.locator('.insurance-offer.chosen').count(),0);
+   if(role==='owner')assert.ok(await p.getByRole('button',{name:'Оформить выбранный вариант',exact:true}).isDisabled());
+   assert.ok((await paint()).overflow<=1);
+   console.log('PASS insurance offer missing coverage',role,width,height);
    assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
    console.log('PASS insurance detail',role,width,height,'first socket, draft and selection, incomplete response, denied retry, CTA contrast');
   }catch(e){failures++;d.error=String(e);d.focus=await paint();d.body=(await p.locator('body').innerText()).slice(0,800);console.error(JSON.stringify(d));}
