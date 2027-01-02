@@ -17,7 +17,7 @@ for(const [width,height] of cases){
   const c=await browser.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',...(width<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
   const p=await c.newPage(),read=[],writes=[],errors=[],sockets=[];
   p.setDefaultTimeout(7500);p.on('pageerror',e=>errors.push(String(e)));
-  const d={role,width,height,read,writes,errors};let mode='cold-fail', held=null,ticket=l();
+  const d={role,width,height,read,writes,errors};let mode='cold-fail', held=null,ticket=l(),policyHeld=null,policyReads=0;
   const response=()=>p.waitForResponse(r=>new URL(r.url()).pathname===url);
   const req=()=>p.waitForRequest(r=>new URL(r.url()).pathname===url);
    const paint=()=>p.evaluate(()=>{let a=document.activeElement;return {tag:a?.tagName,text:a===document.body?'BODY':a?.textContent?.trim().slice(0,80),overflow:document.documentElement.scrollWidth-innerWidth};});
@@ -30,6 +30,11 @@ for(const [width,height] of cases){
     if(q.method()!=='GET'){writes.push(a);return r.abort();}
     if(a==='/api/health')return ok({ok:true,sandbox:true,buildRevision:rev});
     if(a==='/api/me')return ok({id:'qa-'+role,name:'Учебный участник',roles:roles[role]});
+    if(a===url+'/policy'){
+     policyReads++;
+     if(policyHeld)await policyHeld.p;
+     return r.fulfill({status:503,json:{error:'Временный учебный отказ PDF'}});
+    }
     if(a===url){
      const x=mode;read.push(x);if(held)await held.p;
      if(['cold-fail','socket-fail'].includes(x))return r.fulfill({status:503,json:{error:'Временный учебный отказ'}});
@@ -41,6 +46,9 @@ for(const [width,height] of cases){
        {id:'quote-a',company:'Учебный страховщик А',product:'Учебный вариант А',premium_kopecks:1250000,coverage:'Учебные условия агента',description:'Учебное описание А'},
        {id:'quote-b',company:'Учебный страховщик Б',product:'Учебный вариант Б',premium_kopecks:1300000,coverage:width===320||width===568?'   ':'',description:'Учебное описание Б'}
       ];
+     }
+     if(x==='policy-retry'){
+      data.request.status='completed';data.request.insurance_stage='policy_sent';data.request.insurance_choice_id='quote-a';data.hasPolicy=true;
      }
      if(x==='missing-message')delete data.messages;
      if(x==='broken-proposals')data.proposals={items:[]};
@@ -123,6 +131,24 @@ for(const [width,height] of cases){
    if(role==='owner')assert.ok(await p.getByRole('button',{name:'Оформить выбранный вариант',exact:true}).isDisabled());
    assert.ok((await paint()).overflow<=1);
    console.log('PASS insurance offer missing coverage',role,width,height);
+   mode='policy-retry';const policyCase=response();await p.reload();assert.equal((await policyCase).status(),200);
+   const download=p.getByRole('button',{name:'Скачать PDF-полис',exact:true});
+   const downloading=p.getByRole('button',{name:'Скачиваем PDF…',exact:true});
+   const policyError=p.getByRole('alert').filter({hasText:'Не удалось скачать PDF. Проверьте интернет и повторите.'});
+   const policyPath=r=>new URL(r.url()).pathname===url+'/policy'&&r.request().method()==='GET';
+   const waitPolicy=()=>p.waitForResponse(policyPath);
+   for(let n=1;n<=2;n++){
+    await download.waitFor();assert.equal(await download.isDisabled(),false);
+    policyHeld=l();const rejected=waitPolicy();
+    const requested=p.waitForRequest(r=>new URL(r.url()).pathname===url+'/policy'&&r.method()==='GET');
+    if(n===1)await download.evaluate(e=>{e.click();e.click();});else await download.click();
+    await requested;await downloading.waitFor();assert.equal(await downloading.isDisabled(),true);
+    await p.waitForTimeout(100);assert.equal(policyReads,n);
+    policyHeld.go();policyHeld=null;assert.equal((await rejected).status(),503);
+    await policyError.waitFor();await download.waitFor();assert.equal(await download.isDisabled(),false);
+   }
+   assert.equal(policyReads,2);
+   console.log('PASS insurance policy download single flight and retry',role,width,height);
    assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
    console.log('PASS insurance detail',role,width,height,'first socket, draft and selection, incomplete response, denied retry, CTA contrast');
   }catch(e){failures++;d.error=String(e);d.focus=await paint();d.body=(await p.locator('body').innerText()).slice(0,800);console.error(JSON.stringify(d));}
