@@ -517,7 +517,13 @@ try {
  const trailerOrder={...orderBase,vehicleId:null,vehicle:null,garageTrailerId:repeatTrailer,trailer:{brand:'Тонар',model:'9746'}};
  const cancelledOrder={...vehicleOrder,status:'cancelled',statusName:'Отменён',cancelReason:'Учебная причина отмены',
    courierStatus:null,courierReceivedAt:null,canConfirmCourierReceipt:false};
+ const historicalOrder={...vehicleOrder,statusName:'Получен',total:3000000,goodsTotal:3000000,deliveryPrice:0,items:[
+   {productId:product.id,name:'Учебная историческая деталь',brand:'Учебная марка',article:'HIST-001',price:1234567,qty:2},
+   {productId:other.id,name:'Учебная старая позиция',brand:'Учебная марка',article:'HIST-002',qty:1}
+ ]};
  const cases=[
+  {name:'historical line price truth 390',path:'',order:historicalOrder,closedShop:true,priceHistory:true},
+  {name:'historical line price truth 1440',path:'',order:historicalOrder,closedShop:true,priceHistory:true,width:1440},
   {name:'cancelled history refund truth 390',path:'',order:cancelledOrder,closedShop:true},
   {name:'cancelled history refund truth 1440',path:'',order:cancelledOrder,closedShop:true,width:1440},
   {name:'history failed page returns to prior page 390',path:'',order:vehicleOrder,historyRecovery:true},
@@ -538,7 +544,7 @@ try {
  for(const c of cases){
   const ctx=await browser.newContext({viewport:{width:c.width??390,height:c.width===1440?900:844},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce'});
   try{
-   const reads=[],writes=[],errors=[],historyReads=[];const p=await ctx.newPage();p.on('pageerror',e=>errors.push(String(e)));
+   const reads=[],writes=[],errors=[],historyReads=[],priceLookups=[];const p=await ctx.newPage();p.on('pageerror',e=>errors.push(String(e)));
    await ctx.addInitScript(()=>{localStorage.setItem('traksos.cookie','1');localStorage.setItem('traksos.mode','client');localStorage.setItem('traksos.token','fixture-repeat');});
    await ctx.routeWebSocket('**/ws?*',()=>{});
    await ctx.route('**/*',async r=>{
@@ -558,6 +564,7 @@ try {
       if(c.historyRecovery&&page===1)return r.fulfill({status:503,json:{error:'Учебный 503'}});
       return json({items:[c.order],hasMore:!!c.historyRecovery,page:0});
     }
+    if(c.priceHistory&&/^\/api\/shop\/(products|search|selection|catalog)(?:\/|$)/.test(path))priceLookups.push(path);
     if(path==='/api/shop/products/'+product.id+'/analogs')return json({enabled:true,items:[other],compatibilityConfirmed:false});
     if(path==='/api/shop/selection'){
       reads.push(url.searchParams.toString());
@@ -571,6 +578,27 @@ try {
    });
    await p.goto(origin+'/#/shop/history'+c.path);
    await p.getByText('Заказ №91', {exact:false}).waitFor();
+   if(c.priceHistory){
+    const row=p.locator('.journey-order');
+    await row.getByText(/^Заказ №91 · 30\s*000 ₽$/).waitFor();
+    await row.getByText('Получен',{exact:true}).waitFor();
+    const date=await p.evaluate(iso=>new Date(iso).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),c.order.createdAt);
+    await row.getByText(date+' · Самовывоз',{exact:true}).waitFor();
+    await row.getByText('Для: КамАЗ 54901',{exact:true}).waitFor();
+    await row.getByText('Указанные цены сохранены при оформлении заказа. Они не подтверждают оплату или текущую цену.',{exact:true}).waitFor();
+    const known=row.locator('.journey-line').filter({hasText:'Учебная историческая деталь'});
+    await known.getByText('Учебная марка · HIST-001',{exact:true}).waitFor();
+    await known.getByText('× 2',{exact:true}).waitFor();
+    await known.getByText(/^Цена в заказе: 12\s*345,67 ₽ за шт\. · Сумма строки: 24\s*691,34 ₽$/).waitFor();
+    const missing=row.locator('.journey-line').filter({hasText:'Учебная старая позиция'});
+    await missing.getByText('Учебная марка · HIST-002',{exact:true}).waitFor();
+    await missing.getByText('Цена в заказе не указана.',{exact:true}).waitFor();
+    assert.equal(await missing.getByText(/Сумма строки:/).count(),0);
+    assert.equal(await row.getByRole('button',{name:/Повторить|Найти аналоги|В корзину|Отменить заказ|Возврат|Вернуть|Оформить заказ|Оплатить/i}).count(),0);
+    assert.deepEqual(historyReads,[0]);assert.deepEqual(priceLookups,[]);assert.deepEqual(reads,[]);assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
+    console.log('PASS historical line price is recorded order price not payment or quote',c.name);
+    continue;
+   }
    if(c.closedShop){
     const row=p.locator('.journey-order');
     await row.getByText('Отменён',{exact:true}).waitFor();

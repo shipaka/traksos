@@ -1124,12 +1124,14 @@ function MyShopOrders({ orders, reload, canOrder, historyAsset }: { orders: any[
         <div key={o.id} className="card journey-order">
           <div className="between"><b>Заказ №{o.number} · {rub(o.total)}</b><span className={`pill ${STATUS_TONE[o.status]}`}>{o.statusName}</span></div>
           <span className="note">{fmtTime(o.createdAt)} · {DELIVERY[o.delivery]}{o.address ? `: ${o.address}` : ''}</span>
+          <span className="note">Указанные цены сохранены при оформлении заказа. Они не подтверждают оплату или текущую цену.</span>
           {o.vehicle && <span className="note">Для: {[o.vehicle.brand, o.vehicle.model, o.vehicle.plate].filter(Boolean).join(' ')}</span>}
           {o.trailer&&<span className="note">Для прицепа: {[o.trailer.brand,o.trailer.model,o.trailer.plate].filter(Boolean).join(' ')}</span>}
           {canOpenHistoryAnalog(canOrder,o.status)&&scope===null&&<span className="note" role="status">Техника исходного заказа не подтверждена. Повторить подбор можно из карточки техники.</span>}
           {o.items.map((i: any) => <div key={i.productId} className="stack journey-line">
             <div className="journey-line-title"><strong>{i.name}</strong><b>× {i.qty}</b></div>
             <span className="note">{[i.brand,i.article].filter(Boolean).join(' · ')}</span>
+            {Number.isSafeInteger(i.price)&&i.price>=0?<span className="note">Цена в заказе: {rub(i.price)} за шт.{Number.isSafeInteger(i.qty)&&i.qty>0&&Number.isSafeInteger(i.price*i.qty)?' · Сумма строки: '+rub(i.price*i.qty):''}</span>:<span className="note">Цена в заказе не указана.</span>}
             {reuse && <div className="journey-repeat">
               <button className="btn ghost small" onClick={() => { addItem(i.productId, i.qty); go('shop/cart'+scope); }}>Повторить</button>
               <button className="btn ghost small" aria-expanded={isHistoryAnalogOpen(openAnalog, o.id, i.productId)} onClick={() => setOpenAnalog(previous => toggleHistoryAnalog(previous, o.id, i.productId))}>Найти аналоги</button>
