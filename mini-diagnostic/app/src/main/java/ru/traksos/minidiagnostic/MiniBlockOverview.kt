@@ -242,7 +242,7 @@ private fun MiniBlockLine(item:MiniBlockItem,select:((String)->Unit)?){
             val id=item.id.removePrefix("S6_").substringAfter('/')
             val badge=item.hasCodes && block!=null && LocalDensity.current.fontScale<=1.28f
             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){
-                val label=item.driverTitle().substringBefore(" · ")
+                val label=item.driverTitle().substringBefore(" · ")+block?.protocolLabel?.let{" ($it)"}.orEmpty()
                 Text(label,style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
                 val variant=item.driverTitle().substringAfter(" · ","")
                 if(variant.isNotEmpty())Text(variant,style=MaterialTheme.typography.bodySmall,color=scheme.onSurfaceVariant)

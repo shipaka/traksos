@@ -8,6 +8,8 @@ class BluetoothReadingReviewTest {
             "START UTC_EPOCH_MS=1 MODE="+mode+"\n"+events+"\n5 END SPP_CONNECTED")
         val iso=rows("obdCan","1 EVENT OBD614_PID00_OK\n2 EVENT OBD614_STORED_3\n3 EVENT OBD614_PENDING_1")
         assertTrue(iso.first().startsWith("Двигатель · OBD") && "Сохранённые коды · 3" in iso)
+        assertTrue("Постоянные коды · 2" in rows("obdCan","1 EVENT OBD614_PID00_OK\n2 EVENT OBD614_PERMANENT_2"))
+        assertTrue("Постоянные ошибки не проверены" in rows("obdCan","1 EVENT OBD614_PID00_OK\n2 EVENT OBD614_PERMANENT_INCOMPLETE"))
         val sae=rows("obdCan","1 EVENT OBD614_YMZ_J1939\n2 EVENT OBD614_YMZ_DM1_OK")
         assertTrue(sae.first().startsWith("ЯМЗ · J1939"))
         val legacy=rows("fieldRead","1 EVENT VOLVO_CABLE_POWER_CONFIRMED")

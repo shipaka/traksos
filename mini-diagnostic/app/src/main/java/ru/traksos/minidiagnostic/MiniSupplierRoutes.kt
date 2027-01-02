@@ -17,11 +17,11 @@ internal object MiniSupplierRoutes {
         "Исключить Premium Route, Евро-3, Евро-5 и FMS."
     private const val K65111 = "65111 · 740.62-280 · Bosch MS6.1"
     private const val NEXT = "ГАЗон NEXT · ЯМЗ-53443 / 53445 · Bosch EDC17"
-    private const val EDC17 = "Bosch EDC17CV44 (0 281 020 446)"
-    private const val EDC7 = "Bosch EDC7 (0 281 020 111)"
+    private const val EDC17 = MiniYamzApplications.EDC17
+    private const val EDC7 = MiniYamzApplications.EDC7
     private const val MS61 = "Bosch MS6.1"
     private const val SCANMATIK = "https://www.scanmatik.ru/downloads/Scanmatik2.pdf"
-    private const val YAMZ = "https://diagnostika-perm.ru/wp-content/uploads/2022/09/Инструкция-по-диагностике-ЯМЗ-536-31.01.2018-Е4-5.pdf"
+    private const val YAMZ = MiniYamzApplications.MANUAL
     private const val YAMZ_GAZ = "https://ds-yar.ru/store/docs/ymz/ЯМЗ%2053443.3902150-20%20РЭ.pdf"
     private const val VEGA = "https://sftp.fmsvega.com/CanDatabase/Trucks/"
     private const val DIRECT = " Сверьте по схеме моторную диагностику J1939 на OBD-16, CAN H6/L14 и прямой кабель CDP+. " +
@@ -53,14 +53,15 @@ internal object MiniSupplierRoutes {
             it.make==original.maker && it.label.substringBefore(" · ") in original.families &&
                 it.label !in original.families && MiniTruckPicker.exclusionReason(it.make,it.label)==null
         }.map { it.label }
-        return if(added.isEmpty()) original else original.copy(families=original.families + added)
+        return MiniFreightliner.expand(if(added.isEmpty()) original else original.copy(families=original.families + added))
     }
-    fun hasModel(make:String,model:String) = direct[model]?.make==make
-    fun reserved(model:String) = model in direct ||
+    fun hasModel(make:String,model:String) = direct[model]?.make==make || MiniFreightliner.hasModel(make,model)
+    fun reserved(model:String) = model in direct || MiniFreightliner.reserved(model) ||
         model.startsWith("Premium · Lander DXi") || model.startsWith("Premium · Distribution DXi") ||
         (model.startsWith("65111 · 740.") || model.startsWith("ГАЗон NEXT · ЯМЗ-")) && " · Bosch" in model
 
     fun offer(v:MiniSelectedRead):MiniSelectedSae.Offer? {
+        if(MiniFreightliner.reserved(v.model))return MiniFreightliner.offer(v)
         val row=direct[v.model] ?: return null
         if(v.system!=null || row.make!=v.make || v.year !in row.years)return null
         val bus=if(row.make==RENAULT)"J1939-ENG" else "CAN1"
@@ -69,7 +70,7 @@ internal object MiniSupplierRoutes {
     }
 
     fun networkPlan(vehicle:MiniSelectedRead,confirmed:List<CdpJ1939Route>):MiniAutoRead =
-        if(offer(vehicle)?.routes==confirmed) MiniAutoRead.Network(setOf(low))
+        if(offer(vehicle)?.routes==confirmed) MiniAutoRead.Network(confirmed.toSet())
         else MiniAutoRead.Blocked("NO_VERIFIED_ROUTE")
 
     // Only completed US pickups with California OBD II. MY 2023+ can use
@@ -142,6 +143,22 @@ internal object MiniSupplierRoutes {
         chassis("4381С0-2520-025","53445",flat+"maz-4381c0/bortovoy-maz-4381c0-2520-025")
         chassis("4381С0-2540-020","53445",flat+"maz-4381c0/bortovoy-maz-4381c0-2540-020-tent-shtora-zadnie-vorota")
         chassis("4381С0-2540-025","53445","shassi/shassi-4x2/shassi-maz-4381c0/shassi-maz-4381c0-2540-025")
+        // Keep the exact printed designation. The third sheet repeats -065 for
+        // the second configuration. It does not establish a -0005575-060.
+        val c5="https://yug.maz-rus.com/upload/iblock/31b/okecvqgaipl9au7vz9n77ovjor61b276.pdf"
+        val c3="https://yug.maz-rus.com/upload/iblock/dcc/tigbp6ygrqsyzwvn8ehs2t8zp07o03zh.pdf"
+        fun sheet(series:String,engine:String,url:String,page:Int,vararg suffixes:String) {
+            for(suffix in suffixes)add(Maz("$series-$suffix",engine,"$url#page=$page"))
+        }
+        sheet("6302С5","53603",c5,1,"525-080","575-080")
+        sheet("6302С5","53603",c5,2,"0005525-065","0005575-065")
+        sheet("6302С5","53603",c5,3,"0005525-060")
+        sheet("6302С5","53603",c5,4,"0003525-080","0003575-080")
+        sheet("6312С3","53623",c3,1,"525-010","0000525-710","585-010","585-710")
+        sheet("6312С3","53623",c3,2,"527-010","0000587-010")
+        sheet("6312С3","53623",c3,3,"527-011")
+        sheet("6312С3","53623",c3,4,"529-001")
+        sheet("6312С3","53623",c3,5,"529-010","0000529-710","589-010","589-710")
     }
     private fun Maz.ecu() = if(engine=="53445") EDC17 else EDC7
 
@@ -156,6 +173,7 @@ internal object MiniSupplierRoutes {
                     "$motor · Евро-3","Только КамАЗ-$model, $motor, $MS61 с J1939. " +
                     "Исключить KWP2000, Элара, Cummins, круглые разъёмы и CAN2. Колодка ABS не подходит."+DIRECT,routes))
             }
+            addAll(MiniYamzApplications.uralEntries)
             for(m in maz){
                 val tag=if(m.engine=="53445") "MAZ_53445_EDC17" else "MAZ_536_EDC7"
                 add(MiniChassisServiceLines.Entry("МАЗ",m.index,2021..2026,tag,"ЯМЗ-${m.engine} · ${m.ecu()}",
@@ -177,6 +195,7 @@ internal object MiniSupplierRoutes {
                        title:String,fact:String,url:String){
                 add(MiniDiagnosticSources.Ref(make,models.distinct(),years,kind,title,fact,url))
             }
+            addAll(MiniFreightliner.sources)
             for(row in vegaRoutes) source(row.make,listOf(row.label,row.label.substringBefore(" · ")),
                 row.years,wiring,"Вега · CAN1",
                 "На OBD-16 указаны 6H/14L и 250 кбит/с. Карта телематики не проверяет ответы на диагностические запросы.",
@@ -215,6 +234,7 @@ internal object MiniSupplierRoutes {
             source(KAMAZ,motors,2007..2012,wiring,"Сканматик · §6.6.1",
                 "OBD-16 CAN1 6H/14L, двигатель K7, ABS K9. На круглой ISO-16 контакт 8 предназначен для K-линии ABS. Deutsch 9 Cummins исключён.",
                 SCANMATIK+"#page=79")
+            addAll(MiniYamzApplications.sources)
             for(m in maz)source("МАЗ",listOf(m.index),2021..2026,units,"Каталог МАЗ · "+m.index,
                 "Для этого индекса указан ЯМЗ-${m.engine}. ЭБУ проверяется отдельно по табл. 13 Автодизеля.",m.url)
             val indexes=maz.map { it.index }

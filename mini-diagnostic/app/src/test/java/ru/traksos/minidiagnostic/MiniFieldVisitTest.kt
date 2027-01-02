@@ -24,7 +24,8 @@ class MiniFieldVisitTest {
         val all=models.flatMap{it.choices(groups)}.map{it.second}
         assertTrue(all.all{it.current()})
         assertTrue(all.filter{it.truck==null && !it.isFNetwork}.all{it.primary.single()==MiniDriverStep.Engine(MiniObdVehicle.FIELD_AUTO)})
-        val offered=all.map{it.steps(false)}.toSet()
+        val direct=MiniProtocolGuide.extraFamilies("Isuzu",groups).flatMap{it.plans.values.flatten()}
+        val offered=(all+direct).map{it.steps(false)}.toSet()
         for(p in groups.flatMap{it.plans.values.flatten()})assertTrue(p.title,p.steps(false) in offered)
         for(m in MiniFieldKind.entries){
             val choices=m.choices(groups)

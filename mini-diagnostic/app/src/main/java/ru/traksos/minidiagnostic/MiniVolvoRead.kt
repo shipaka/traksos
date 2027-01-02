@@ -6,15 +6,68 @@ import java.util.Locale
 
 /** A model/year is a menu filter, never proof of a pinout. Standard requests have no Volvo vehicle. */
 internal object MiniVolvoRead {
-    // Never inherit a diagnostic route from a nearby catalogue year.
-    private val early=mapOf("FM12" to setOf(1998,1999),"FH12" to setOf(2005),
-        "FE" to setOf(2006,2007),"FM" to setOf(2012))
+    // Publication years are picker keys. Require the matching X01 harness and edition.
+    private data class Edition(val year:Int,val models:Set<String>,val mids:Set<Int>,val wiring:String)
+    // TSP175664 (08.2002), XA p. 74 (X01/2-3) and component list p. 154. Use only roles on XA
+    // with corresponding SAE J1587 FEB2002 Table 1 assignments and R15 profiles.
+    // A14, A13B, A12/A21, A03, A34B, A16, A15, A36. No retarder inferred from A13C.
+    // https://manuals-free.com/uploads/files/2023-02/1675763437_tsp175664-wiring-diagram-fm9-fm12-fh12-version2-en.pdf#page=76
+    // https://cdn.hackaday.io/files/18651797964384/SAE%20J1587%20%282002%20Standard%29.pdf#page=3
+    private val tsp175664=Edition(2002,setOf("FM9","FM12","FH12"),setOf(128,130,136,140,146,150,232,249),
+        "Version 2, схема TSP175664 (XA, с. 74)")
+    // Volvo Group 37, XA and component/MID cross-index, printed pages.
+    // 09.2007, 20177893 pp. 107/119 and 09.2008, 20160445 pp. 114/127.
+    // https://cargeek.live/docs/Volvo_FH_FM_Wiring_Diagram.pdf#page=121
+    // https://studylib.net/doc/25968240/wiring-diagram-ver.02-chid-a-678743-
+    // X01 on the later V2 harness: https://pt.scribd.com/document/338249694/Datalink-Poster-Later-V2
+    // 06.2009, FM/FH 20186030 pp. 127/139, XA drawing T3028729. Both copies
+    // agree on A, D, E and CKD. Exclude B and W because their CHID thresholds differ.
+    // https://fr.scribd.com/document/472121151/20186030-Wiring-Diagram-FM-FH-pdf
+    // https://www.scribd.com/document/155359923/FM-FH-Seme-Elektrike
+    // Independent allowlist shared by these three editions. 204, 206, 238 and 248
+    // have no R15 profile. A component index alone cannot supply adapter commands.
+    private val v2Mids=setOf(128,130,136,140,141,142,144,146,150,163,166,179,184,203,
+        214,216,219,220,222,223,231,232,249)
+    // 09.2010, FM 88956890 pp. 121/133 and FH 88956883 pp. 122/134, XA drawing T3028729.
+    // https://www.todomecanica.com/component/k2/download/1426_9d54eab50275dba7a08fb920a317b912.html#page=123
+    // https://pdfcoffee.com/88956883-wiring-diagram-fh-1-pdf-pdf-free.html
+    // 07.2013, PC04 only. Both editions show X01 at XA:0 C, drawing T3028729.
+    // FH 89061969 pp. 120/133, FM 89062069 pp. 118/131. No MID 142 or 233.
+    // https://voyager-77.ru/wp-content/uploads/2024/01/89061969-Wiring-Diagram-FH-EN.pdf#page=124
+    // https://pdfcoffee.com/wiring-diagram-fm-pc04-july-2013-chida749974ampb664039-pdf-free.html
+    private val laterMids=setOf(128,130,136,140,141,144,146,150,163,166,179,184,203,
+        214,216,219,220,222,223,231,232,249)
+    private val x01=listOf(
+        tsp175664,
+        Edition(2007,setOf("FH","FM"),v2Mids,
+            "Version 2, схема 20177893 (XA, с. 107), CHID от A652195, B486535, E735697 или CKD875563"),
+        Edition(2008,setOf("FH","FM"),v2Mids,
+            "VAL-BAS4 / VAL-CHD2, схема 20160445 (XA, с. 114), CHID от A678743, B532897 или CKD882147"),
+        Edition(2009,setOf("FH","FM"),v2Mids,
+            "схема 20186030 (XA, с. 127), CHID от A689836, D131669, E750419 или CKD887300. "+
+                "Для шасси B и W не применять. В изданиях различаются границы номеров"),
+        Edition(2010,setOf("FH"),laterMids,
+            "FH, схема 88956883 (XA, с. 122), CHID от A698436, B564590 или CKD891518, для W от W100620 до W754005"),
+        Edition(2010,setOf("FM"),laterMids,
+            "FM, схема 88956890 (XA, с. 121), CHID от A698436, B564590 или CKD891518, для W от W100620 до W754005"),
+        Edition(2013,setOf("FH"),laterMids,
+            "FH PC04 со старым жгутом, схема 89061969 (XA, с. 120), CHID от A749973 или B664026. Для FH4 не подходит"),
+        Edition(2013,setOf("FM"),laterMids,
+            "FM PC04 со старым жгутом, схема 89062069 (XA, с. 118), CHID от A749974 или B664039. Для FM4 не подходит")
+    )
+    private fun x01Edition(v:MiniSelectedRead)=x01.singleOrNull{v.make=="Volvo" && v.year==it.year && v.model in it.models}
+    val batches=buildMap<String,Set<Int>> {
+        put("FH12",setOf(2005))
+        put("FM12",setOf(1998,1999))
+        put("FE",setOf(2006,2007))
+        for(edition in x01)for(model in edition.models)put(model,get(model).orEmpty()+edition.year)
+    }
+    private val manual=mapOf("FM" to setOf(2012))
     private val late=mapOf("FH" to setOf(2019),"FH4" to setOf(2019))
 
     fun offered(make:String,model:String,year:Int?):Boolean {
         if(make!="Volvo")return false
-        val allowed=early[model] ?: late[model] ?: return false
-        return year==null || year in allowed
+        return listOf(batches,manual,late).any{map->map[model]?.let{year==null || year in it}==true}
     }
 
     // Catalogue examples from R15. Absence from a list does not imply absence from a truck.
@@ -24,10 +77,13 @@ internal object MiniVolvoRead {
         "Volvo FH12 2005" -> setOf(128,136,222,140,146,223,163,232,219,249,214,203,184,179,216,142,250,231,166,144,150)
         "Volvo FM 2012" -> setOf(128,233,136,222,140,146,223,163,232,219,249,214,203,141,184,179,216,220,231,166,144,150)
         "Volvo FE 2006","Volvo FE 2007" -> setOf(128,233,136,140,163,249,214,184,179,216,220,144,150)
-        else -> emptySet()
+        else -> x01Edition(v)?.mids.orEmpty()
     }
 
-    fun wiring(v:MiniSelectedRead)=when(v.model){
+    fun wiring(v:MiniSelectedRead)=x01Edition(v)?.let{
+        "Только ${it.wiring}. Сверьте исполнение и кабель для разъёма X01 на 8 контактов, пара 2/3. "+
+            "Год выпуска сам по себе не определяет схему. Для 16-контактного разъёма этот вариант не подходит."
+    } ?: when(v.model){
         "FE" -> "Для X43 по схеме FE 89046088 выводы 12 (A) и 13 (B) относятся к J1587. Проверьте редакцию и кабель. Это не выбор CAN."
         "FM12" -> "Для D12C по TSP135717 — DC 2 (A) и 3 (B). Сверьте исполнение и переходник Volvo 8 pin."
         "FH12" -> "На X01 Version 2 по TSP175664 используются 2 (A) и 3 (B). На D12C по TSP135717 — DC 2 (A) и 3 (B). Сверьте исполнение."
@@ -36,7 +92,9 @@ internal object MiniVolvoRead {
 
     fun routes(v:MiniSelectedRead):List<Routes15.Path> {
         if(!offered(v.make,v.model,v.year) || v.system!=null)return emptyList()
-        val legacy=v.model in early
+        val edition=x01Edition(v)
+        if(edition!=null)return Routes15.ALL.filter{it.legacy() && it.mid in edition.mids && it.profiles.isNotBlank()}
+        val legacy=v.year !in late[v.model].orEmpty()
         return Routes15.ALL.filter { it.legacy()==legacy }
     }
 

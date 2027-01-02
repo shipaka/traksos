@@ -8,7 +8,8 @@ data class MiniScanBlock(
     val oemReference:String?=null,
     val ecuIdentity:String?=null,
     val obdDescriptions:Map<String,String> = emptyMap(),
-    val origins:List<MiniFaultOrigin> = emptyList()
+    val origins:List<MiniFaultOrigin> = emptyList(),
+    val protocolLabel:String?=null
 ) {
     val summary get()=when {
         refused -> "Отказ в чтении"

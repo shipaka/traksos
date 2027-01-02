@@ -264,7 +264,7 @@ internal fun miniDriverFault(row:MiniScanBlock,index:Int,demo:Boolean=false):Min
     val isuzu=if(!demo && row.networkSystem==null && row.oemReference==null)
         MiniIsuzuFgCodes.fromBlock(row.title,heading) else null
     val obdStatus=if(!demo && row.id=="OBD_ENGINE" && row.networkSystem==null && row.oemReference==null)
-        raw.substringAfter('\n',"").takeIf{it=="Сохранённая" || it=="Ожидает подтверждения"}
+        raw.substringAfter('\n',"").takeIf{it=="Сохранённая" || it=="Ожидает подтверждения" || it=="Постоянная"}
         else null
     val obd=if(obdStatus!=null)row.obdDescriptions[heading] else null
     val legacy=if(!demo && row.networkSystem==null && row.oemReference==null && heading.startsWith("MID ")) MiniProtocolLabels.manual(heading) else null

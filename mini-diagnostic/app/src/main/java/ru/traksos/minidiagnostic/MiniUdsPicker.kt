@@ -23,6 +23,7 @@ internal fun MiniUdsPicker(search:MiniDriverSearch,available:Boolean,back:()->Un
                     MiniGuidedChoiceRow(plan.title,available){
                         search.garage=null
                         search.direct=true
+                        search.tuning=true
                         search.tap(if(plan.block==null)MiniTap.PROFILE else MiniTap.BLOCK)
                         search.select(plan)
                     }

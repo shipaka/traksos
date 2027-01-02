@@ -120,6 +120,8 @@ class MiniObdCanTest {
             MiniObdVehicle.EU_HD_250 to setOf("11-250","29-250"),
             MiniObdVehicle.EU_HD_AUTO to setOf("11-250","29-250","11-500","29-500"),
             MiniObdVehicle.US_DIESEL to setOf("11-500"),
+            MiniObdVehicle.CA_PERMANENT to setOf("11-500","29-500"),
+            MiniObdVehicle.DIAGRAM_500 to setOf("11-500","29-500"),
             MiniObdVehicle.DAILY_12 to setOf("29-250"),
             MiniObdVehicle.JUMPER_13 to setOf("29-500"),
             MiniObdVehicle.SPRINTER_906 to setOf("11-500"),
@@ -131,10 +133,10 @@ class MiniObdCanTest {
         for((vehicle,allowed) in rates){
             for(channel in listOf("11-250","11-500","29-250","29-500")){
                 val answer=mapOf("*652_9_8" to "*ISO 15765-4 (CAN "+channel+")",
-                    "*608 01 03" to "*01 43 00","*608 01 07" to "*01 47 00")
+                    "*608 01 03" to "*01 43 00","*608 01 07" to "*01 47 00","*608 01 0A" to "*01 4A 00")
                 val r=replay(answer,vehicle)
                 val tail=sent.dropWhile{it!="*650"}
-                val expected=if(channel in allowed) listOf("*608 02 01 00","*608 01 03","*608 01 07") else emptyList()
+                val expected=if(channel in allowed) listOf("*608 02 01 00","*608 01 03","*608 01 07")+listOfNotNull(if(vehicle==MiniObdVehicle.CA_PERMANENT)"*608 01 0A" else null) else emptyList()
                 assertEquals(vehicle.name+channel,listOf("*650","*652_9_8")+expected+listOf("*607","*203"),tail)
                 assertEquals(if(channel in allowed)MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.SPP_NO_ECU_DATA,r.outcome)
                 if(channel in allowed){
@@ -176,5 +178,31 @@ class MiniObdCanTest {
                 assertFalse(labels["U1140"].orEmpty().contains("Конкретный узел"))
             }
         }
+    }
+
+    @Test fun permanentListHasItsOwnStatusAndOnlyFollowsTwoValidLists(){
+        val v=MiniObdVehicle.CA_PERMANENT
+        val reply=mapOf("*652_9_8" to "*ISO 15765-4 (CAN 11-500)","*608 01 03" to "*01 43 01 01 23",
+            "*608 01 07" to "*01 47 00","*608 01 0A" to "*01 4A 01 01 23")
+        val row=replay(reply,v).blocks.single()
+        assertTrue(row.complete)
+        assertEquals(listOf("P0123\nСохранённая","P0123\nПостоянная"),row.codes)
+        assertEquals("Постоянная",miniDriverFault(row,1)?.status)
+        assertTrue(row.origins.last().method.endsWith("0A"))
+        for(bad in listOf("*01 47 00","*01 4A 01","*01 4A 01 FF FF","*01 4A 01 00 00","*FF","timeout")){
+            val partial=replay(reply+("*608 01 0A" to bad),v).blocks.single()
+            assertFalse(partial.complete)
+            assertEquals(row.codes.take(1),partial.codes)
+            if(bad=="timeout")assertEquals("*608 01 0A",sent.last())
+        }
+        replay(reply+("*608 01 07" to "*FF"),v)
+        assertFalse("*608 01 0A" in sent)
+        for(bad in listOf("*608 02 01 00" to "*01 41 00 FF FF FF FF","*608 01 03" to "*01 43 01 FF FF",
+            "*608 01 07" to "*01 47 02 01 23 01 23")){
+            replay(reply+bad,v)
+            assertFalse("*608 01 0A" in sent)
+        }
+        replay(reply,MiniObdVehicle.DIAGRAM_500)
+        assertFalse("*608 01 0A" in sent)
     }
 }

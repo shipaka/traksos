@@ -10,8 +10,8 @@ class MiniObdApplicationsTest {
     @Test fun everyBindingAppearsInTheDriverFlowWithItsExactEngineAndYear(){
         val apps=MiniObdApplications.applications
         val index=miniDriverIndex.entries.associate{it.key.maker to it.value}
-        assertEquals(275,apps.size)
-        assertEquals(45,apps.map{it.make to it.model}.distinct().size)
+        assertEquals(485,apps.size)
+        assertEquals(71,apps.map{it.make to it.model}.distinct().size)
         for(a in apps){
             val v=truck(a.make,a.model,a.year)
             assertEquals(a,MiniObdApplications.find(v))
@@ -37,6 +37,47 @@ class MiniObdApplicationsTest {
         }}.filterValues{it>0}
         println("DRIVER_OBD_GROUPS "+obd)
         println("OBD_APPLICATIONS "+apps.groupingBy{it.make}.eachCount())
+    }
+
+    @Test fun certifiedLightTrucksUseOneStandardReadWithYearSpecificEvidence() {
+        val apps=MiniExtraApplications.applications
+        assertEquals(210,apps.size)
+        assertEquals(26,apps.map { it.make to it.model }.distinct().size)
+        assertEquals(10,apps.map { it.make }.distinct().size)
+        val models=MiniRouteCatalog.models.associateBy { it.pick }
+        for(a in apps) {
+            assertTrue(a.year in 2008..2022)
+            val row=models.getValue(MiniTruckPick(a.make,a.model))
+            val plan=row.editions.single { it.year==a.year }.plans.single { !it.requiresMaster }
+            assertTrue(plan.title,plan.permitted(false))
+            assertEquals(listOf(MiniDriverStep.Engine(if(a.year>=2012)MiniObdVehicle.CA_PERMANENT else MiniObdVehicle.DIAGRAM_500)),plan.steps(true))
+            assertNull(plan.engineDiagram)
+            assertTrue("8 500 lb" in a.equipment && "§1968.2" in a.equipment)
+            val docs=MiniDiagnosticSources.forYear(a.make,a.model,a.year)
+            assertTrue(docs.single { it.kind==MiniDiagnosticSources.Kind.UNITS }.url.endsWith("FEG${a.year}.pdf"))
+            assertTrue(docs.any { "6 H" in it.fact && "14 L" in it.fact })
+            assertTrue(docs.any { "500 кбит/с" in it.fact && "13-CCR-1968.2" in it.url })
+        }
+    }
+
+    @Test fun noUsProfileAcrossMarketGapsOrBetweenTitanAndTitanXd() {
+        for((make,model,year) in listOf(
+            Triple("GMC","Canyon",2013),Triple("Chevrolet","Colorado",2014),
+            Triple("Ford","Ranger",2018),Triple("Toyota","Tundra",2022),
+            Triple("Toyota","Tacoma",2007),Triple("Ford","F-150",2023),
+            Triple("Nissan","NV200",2022),Triple("Nissan","Titan",2016))) {
+            val v=truck(make,"$model · США",year)
+            assertNull(v.label,MiniObdVehicle.offer(v))
+            assertTrue(v.label,MiniDiagnosticSources.forYear(v.make,v.model,v.year).isEmpty())
+        }
+        assertNull(MiniObdVehicle.offer(truck("Ford","F-150",2014)))
+        assertNull(MiniObdVehicle.offer(truck("Ford","Transit Connect Wagon · США",2019)))
+        assertEquals(MiniObdVehicle.US_DIESEL,MiniObdVehicle.offer(truck("Nissan","Titan · дизель США",2017)))
+        assertEquals(MiniObdVehicle.CA_PERMANENT,MiniObdVehicle.offer(truck("Nissan","Titan · США",2017)))
+        val before=requireNotNull(MiniObdApplications.find(truck("GMC","Canyon · США",2015)))
+        val after=requireNotNull(MiniObdApplications.find(truck("GMC","Canyon · США",2016)))
+        assertFalse("дизель 2.8" in before.equipment)
+        assertTrue("дизель 2.8" in after.equipment)
     }
 
     @Test fun exactLabelAndYearOnly(){

@@ -173,8 +173,8 @@ internal class MiniRecordedExchange {
                 return
             }
             if (q.startsWith("*605") && readyTk) readyTk = false
-            if (q == "*608 01 03" || q == "*608 01 07") {
-                val label = if (q.endsWith("03")) "Сохранённые" else "Ожидающие"
+            if (q == "*608 01 03" || q == "*608 01 07" || q == "*608 01 0A") {
+                val label = if (q.endsWith("03")) "Сохранённые" else if(q.endsWith("0A")) "Постоянные" else "Ожидающие"
                 val codes = if (obdName.isNotBlank()) obdCodes(q, r) else null
                 if (codes == null) gap(no, "OBD · $label", r)
                 else list(no, "$obdName · $label", codes)
@@ -322,7 +322,7 @@ internal class MiniRecordedExchange {
 
     private fun obdCodes(q: String, r: String?): List<String>? {
         if (r == null || r.length > 1600) return null
-        val prefix = if (q.endsWith("03")) "*01 43 " else "*01 47 "
+        val prefix = if (q.endsWith("03")) "*01 43 " else if(q.endsWith("0A")) "*01 4A " else "*01 47 "
         if (!r.startsWith(prefix)) return null
         val bytes = r.removePrefix(prefix).split(' ')
         if (bytes.any { it.length != 2 || it.any { c -> c !in "0123456789ABCDEF" } }) return null

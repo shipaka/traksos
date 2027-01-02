@@ -21,6 +21,7 @@ internal data class MiniGarageCard(val owner:String,val trailer:Boolean,val vehi
 
 internal fun miniMakeKey(make:String)=when(val key=make.lowercase().filter{it.isLetterOrDigit()}){
     "мерседес","мерседесбенц","mercedes"->"mercedesbenz"
+    "рено","renault"->"renaulttrucks"
     "вольво"->"volvo"
     "скания"->"scania"
     "даф"->"daf"
@@ -38,7 +39,8 @@ private fun isuzuFamily(model:String):MiniFieldKind? = when(model.trim().lowerca
 }
 
 internal fun miniMatches(card:MiniGarageCard,plan:MiniDriverPlan):Boolean {
-    if(plan.udsGroup!=null || plan.standard!=null || plan.isManK3)return false
+    if(plan.standard!=null)return false
+    if(plan.udsGroup!=null || plan.isManK3)return !card.trailer && MiniProtocolGuide.matches(card.vehicle,plan)
     val scope=MiniScope.from(plan)
     if(card.trailer||scope.trailer)return card.trailer==scope.trailer
     if(miniMakeKey(card.vehicle.brand)!=miniMakeKey(scope.make))return false
@@ -122,12 +124,12 @@ internal fun MiniMark(plan:MiniDriverPlan,available:Boolean,search:MiniDriverSea
 internal fun MiniGaragePicker(search:MiniDriverSearch,available:Boolean,master:Boolean,
     openVolvo:(MiniSelectedRead)->Unit={}){
     var byUds by remember{mutableStateOf(false)}
-    if(byUds){
+    if(master && byUds){
         MiniUdsPicker(search,available){byUds=false}
         return
     }
     var byJ1587 by remember{mutableStateOf(false)}
-    if(byJ1587){
+    if(master && byJ1587){
         var query by remember{mutableStateOf("")}
         val groups=MiniJ1587Auto.plans
         val choices=remember(query){
@@ -198,7 +200,7 @@ internal fun MiniGaragePicker(search:MiniDriverSearch,available:Boolean,master:B
         worker.launch{
             try{
                 val (make,exact,field)=withContext(Dispatchers.Default){
-                    val match=MiniFieldKind.brands(MiniDriverSockets.index.keys).singleOrNull{
+                    val match=MiniProtocolGuide.brands(MiniDriverSockets.index.keys).singleOrNull{
                         miniMakeKey(it.maker)==miniMakeKey(card.vehicle.brand)
                     }
                     val v=card.vehicle
@@ -207,7 +209,8 @@ internal fun MiniGaragePicker(search:MiniDriverSearch,available:Boolean,master:B
                         MiniDriverSockets.index[match].orEmpty().asSequence().flatMap{it.exact[v.year].orEmpty()}
                             .filter{p->p.truck?.let{it.make==match.maker && it.exactYear==v.year &&
                             it.model.equals(v.model.trim(),true)}==true}.distinct().singleOrNull()
-                    Triple(match,plan?.takeIf{it.current()},family)
+                    val clarify=match!=null && MiniProtocolGuide.additional(match.maker,"").any{miniMatches(card,it)}
+                    Triple(match,plan?.takeIf{!clarify && it.current()},family)
                 }
                 if(owner!=MiniPrivateHistory.account(c) || search.page!=MiniSearchPage.KIND)return@launch
                 when{
@@ -237,9 +240,10 @@ internal fun MiniGaragePicker(search:MiniDriverSearch,available:Boolean,master:B
                 }
                 if(note.isNotEmpty())item{Text(note,color=MaterialTheme.colorScheme.error)}
             }
-            if(favorites.isNotEmpty()){
+            val allowed=favorites.filter{master || (it.standard==null && it.block==null && !it.pgrSeven && !it.chassisOnly && !it.requiresMaster)}
+            if(allowed.isNotEmpty()){
                 item{MiniSettingsHeading("Избранное")}
-                items(favorites){plan->MiniGuidedChoiceRow(plan.title,ready){
+                items(allowed){plan->MiniGuidedChoiceRow(MiniProtocolGuide.title(plan),ready){
                     search.garage=null;search.direct=true;search.tap(MiniTap.FAVORITE);search.select(plan)
                 }}
             }
@@ -251,17 +255,17 @@ internal fun MiniGaragePicker(search:MiniDriverSearch,available:Boolean,master:B
             item{MiniGuidedChoiceRow("Прицеп / полуприцеп",ready){
                 search.garage=null;search.direct=false;search.tap(MiniTap.TRAILER);search.page=MiniSearchPage.TRAILER
             }}
-            item{MiniGuidedChoiceRow("Блоки по UDS и WWH-OBD · Mercedes, Renault, Volvo, IVECO, FAW, Yuejin, Sinotruk",ready){byUds=true}}
-            item{MiniGuidedChoiceRow("Блоки по J1708 / J1587",ready){byJ1587=true}}
-            item{MiniGuidedChoiceRow("MAN TGX · K-line X200",ready){
-                search.garage=null;search.direct=true;search.select(MiniDriverPlan.manK3)
-            }}
             item{MiniGuidedChoiceRow(if(master)"Все модели и маршруты" else "Справка по другим моделям",ready){
                 search.garage=null
                 search.browser=MiniRouteBrowser()
             }}
             if(master){
                 item{MiniSettingsHeading("Для мастера")}
+                item{MiniGuidedChoiceRow("Блоки по UDS и WWH-OBD · Mercedes, Renault, Volvo, IVECO, FAW, Yuejin, Sinotruk",ready){byUds=true}}
+                item{MiniGuidedChoiceRow("Блоки по J1708 / J1587",ready){byJ1587=true}}
+                item{MiniGuidedChoiceRow("MAN TGX · K-line X200",ready){
+                    search.garage=null;search.direct=true;search.tuning=true;search.select(MiniDriverPlan.manK3)
+                }}
                 item{MiniGuidedChoiceRow("Грузовик по схеме шасси",ready){
                     search.garage=null;search.direct=false;search.tap(MiniTap.TRUCK)
                     search.picker=DriverPickerState(byDiagram=true);search.page=MiniSearchPage.TRUCK

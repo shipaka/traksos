@@ -31,10 +31,10 @@ internal object MiniFaultOrigins {
         })
     }
 
-    fun obd(row:MiniScanBlock,format:String,storedCount:Int):MiniScanBlock {
-        if(row.id!="OBD_ENGINE" || !obdFormat.matches(format) || storedCount !in 0..row.codes.size)return row
+    fun obd(row:MiniScanBlock,format:String,storedCount:Int,permanentCount:Int=0):MiniScanBlock {
+        if(row.id!="OBD_ENGINE" || !obdFormat.matches(format) || permanentCount !in 0..row.codes.size || storedCount !in 0..(row.codes.size-permanentCount))return row
         val channel="CAN "+format.substringBefore('-')+" бит · "+format.substringAfter('-')+" кбит/с · 6/14"
-        return attach(row,channel,{i->"OBD · ISO 15765-4 · режим "+if(i<storedCount)"03" else "07"}){
+        return attach(row,channel,{i->"OBD · ISO 15765-4 · режим "+if(i<storedCount)"03" else if(i>=row.codes.size-permanentCount)"0A" else "07"}){
             it.takeIf(obdCode::matches)?.let{code->"OBD/"+code}
         }
     }
