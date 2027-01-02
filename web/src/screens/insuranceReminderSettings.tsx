@@ -15,12 +15,13 @@ export function InsuranceReminderSettings(){
 function ScopedSettings(){
  const [enabled,setEnabled]=useState<boolean|null>(null),[busy,setBusy]=useState(true);
  const [message,setMessage]=useState(''),[ended,setEnded]=useState(false);
+ const [readAt,setReadAt]=useState<number|null>(null);
  const active=useRef(false),pending=useRef<AbortController|null>(null);
  const run=async(desired?:boolean)=>{
   if(!active.current||pending.current)return;
   const controller=new AbortController();pending.current=controller;
   const current=()=>active.current&&pending.current===controller&&!controller.signal.aborted;
-  setEnabled(null);setBusy(true);setMessage('');
+  setEnabled(null);setReadAt(null);setBusy(true);setMessage('');
   let confirmed=false;
   try{
    if(desired!==undefined){
@@ -30,7 +31,7 @@ function ScopedSettings(){
    if(!current())return;
    const actual=decode(await api<unknown>('GET',path,undefined,{signal:controller.signal}));
    if(!current())return;
-   setEnabled(actual);
+   setEnabled(actual);setReadAt(Date.now());
    if(desired!==undefined)setMessage(confirmed&&actual===desired?
     'Настройка сохранена и проверена.':
     'Результат сохранения не подтверждён. Показана текущая настройка сервера.');
@@ -40,17 +41,19 @@ function ScopedSettings(){
  };
  useLayoutEffect(()=>{
   active.current=true;
-  const invalidate=()=>{active.current=false;pending.current?.abort();pending.current=null;setEnabled(null);setBusy(false);setMessage('');setEnded(true);};
+  const invalidate=()=>{active.current=false;pending.current?.abort();pending.current=null;setEnabled(null);setReadAt(null);setBusy(false);setMessage('');setEnded(true);};
   window.addEventListener('traksos-auth-session-change',invalidate);
   void run();
   return ()=>{active.current=false;pending.current?.abort();pending.current=null;window.removeEventListener('traksos-auth-session-change',invalidate);};
  },[]);
  return <div className="card stack">
   <b>Напоминания о страховке</b>
-  <span className="note">За 30, 7 и 1 день до окончания полиса. Уведомления получает владелец.</span>
+  <span className="note">За 30, 7 и 1 день до указанного срока страховки. Настройка относится к владельцу; её сохранение не подтверждает доставку уведомлений.</span>
+  {readAt!==null&&<span className="note">Последняя сверка: {new Date(readAt).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})} МСК</span>}
   {ended?<span role="status">Сессия изменилась. Откройте настройки снова.</span>:busy?<span role="status">Проверяем настройку…</span>:enabled===null?
    <button type="button" className="btn ghost small" onClick={()=>void run()}>Обновить настройку</button>:
-   <label className="row"><input type="checkbox" checked={enabled} onChange={e=>void run(e.target.checked)}/><span>Получать напоминания</span></label>}
+   <><label className="row"><input type="checkbox" checked={enabled} onChange={e=>void run(e.target.checked)}/><span>Получать напоминания</span></label>
+   <button type="button" className="btn ghost small" onClick={()=>void run()}>Сверить настройку страховки</button></>}
   {message&&<span role={enabled===null?'alert':'status'}>{message}</span>}
  </div>;
 }
