@@ -1022,8 +1022,9 @@ export function createApp(d: Deps) {
   r.get('/api/performer/balance', performerRoles, (c: AuthedCtx) => payments.balance(c.user.id));
 
   // Цены ---------------------------------------------------------------------
-  r.get('/api/pricing', false, async () => {
-    const all = await settings.all();
+  r.get('/api/pricing', false, async (c: Ctx) => {
+    // A price conflict can originate on another replica before this cache expires.
+    const all = await settings.all(c.query.get('refresh') === 'consult' ? d.db : undefined);
     return { zones: all.pricing.zones, tiers: all.pricing.tiers, consult: all.pricing.consult, towBase: all.pricing.towBase, nightNow: isNight(all.pricing, now()), payments: await payments.methods(),
       clientFeePct: all.fees.clientFeePct, reviewTags: REVIEW_TAGS, cancelScale: all.cancel.scale,
       serviceReferralDiscountPct: all.fees.serviceReferralDiscountPct,
@@ -1123,6 +1124,7 @@ export function createApp(d: Deps) {
     tier: z.enum(['eco', 'comfort', 'pro']).optional(), vehicleId: z.string().uuid().optional(), garageTrailerId:z.string().uuid().optional(), brand: z.string().max(40).optional(),
     model: z.string().max(40).optional(), year: z.number().int().min(1950).max(2100).optional(),
     groupTrip: z.boolean().optional(), night: z.boolean().optional(), paymentMethod: z.enum(['cash', 'online', 'invoice']).optional(),
+    expectedConsultPrice: money.positive().safe().optional(),
     destination: z.string().max(300).optional(), cargo: z.enum(['tractor', 'semitrailer', 'coupling', 'truck12', 'bus', 'special']).optional(),
     loaded: z.enum(['empty', 'loaded', 'adr']).optional(), driverOnSite: z.boolean().optional(), fromConsult: z.string().uuid().optional(),
     continueFrom: z.string().uuid().optional(), parallelWith: z.string().uuid().optional(),

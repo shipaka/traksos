@@ -44,7 +44,7 @@ export function usePrices() {
   const pricing = useLoad(() => get('/api/pricing'), []);
   const p = pricing.data;
   const fill = (t: string) => !p?.tiers?.eco || !p?.tiers?.pro ? t.replace(/\{\w+\}/g, '…') : t
-    .replace('{consult}', rub(p.consult?.price ?? 70_000))
+    .replace('{consult}', Number.isSafeInteger(p.consult?.price) && p.consult.price>0 ? rub(p.consult.price) : 'цена уточняется')
     .replace('{eco}', rub(p.tiers.eco.callOut)).replace('{pro}', rub(p.tiers.pro.callOut))
     .replace('{tow}', rub(p.towBase ?? 3_000_000));
   return { pricing: p, fill };
@@ -441,7 +441,13 @@ function ConsultForAccount() {
   const sym = SYMPTOMS.find((p) => p.id === params.get('p'));
   const { busy, run } = useAction();
   const { me } = useMe();
-  const pricingRead=usePrivateRead<any>(()=>get('/api/pricing'),'consult-price:'+(me?.id??'guest'));
+  const refreshAfterConflict=useRef(false);
+  const pricingRead=usePrivateRead<any>(async()=>{
+    const data=await get<any>(refreshAfterConflict.current?'/api/pricing?refresh=consult':'/api/pricing');
+    if(!Number.isSafeInteger(data?.consult?.price)||data.consult.price<=0)
+      throw new Error('Не удалось подтвердить стоимость консультации.');
+    return data;
+  },'consult-price:'+(me?.id??'guest'));
   const pricing=pricingRead.data;
   const vehicles=usePrivateRead<any[]>(()=>get('/api/vehicles'),'consult-vehicles:'+(me?.id??'guest'));
   const [vehicleId, setVehicleId] = useState('');
@@ -449,11 +455,11 @@ function ConsultForAccount() {
   const fromTrakbot = params.get('from') === 'trakbot';
   const [description, setDescription] = useState(() => fromTrakbot ? readTrakbotConsultation(me?.id) : sym ? sym.name + '. ' : '');
   const [agree, setAgree] = useState(false);
+  const [priceChanged, setPriceChanged] = useState(false);
   useEffect(() => { if (fromTrakbot) clearTrakbotConsultation(); }, [fromTrakbot]);
   useEffect(() => { if (!fromTrakbot && vehicles.data?.length && !vehicleId) setVehicleId(vehicles.data[0].id); }, [vehicles.data]); // eslint-disable-line
   const [tried, setTried] = useState(false);
-  const consultMethod = pricing?.payments?.online ? 'online' : pricing?.payments?.invoice ? 'invoice'
-    : pricing?.payments?.cash ? 'cash' : null;
+  const consultMethod = pricing?.payments?.online===true ? 'online' : pricing?.payments?.invoice===true ? 'invoice' : null;
   const needC = { car: !!vehicleId || car.brand.trim().length >= 2, what:description.trim().length<=MAX_WHAT };
   const missingC = [
     !needC.car && { id: 'f-car', name: 'марка машины' },
@@ -461,18 +467,31 @@ function ConsultForAccount() {
     !agree && { id: 'f-agree', name: 'согласие' },
     !consultMethod && { id: 'f-pay', name: 'безналичный способ оплаты' },
   ].filter(Boolean) as { id: string; name: string }[];
-  if (!pricing) return <main className="stack"><Loading error={pricingRead.error}/>
+  const priceNotice = priceChanged && <div className="banner warn" role="status">Стоимость консультации изменилась. Заявка не создана. Проверьте новую цену и подтвердите её заново.</div>;
+  if (!pricing) return <main className="stack">{priceNotice}<Loading error={pricingRead.error}/>
     {pricingRead.error&&<button type="button" className="btn ghost small"
       onClick={()=>{void pricingRead.reload();}}>Повторить проверку тарифа</button>}
   </main>;
-  const c = pricing.consult ?? { price: 70_000, backDiscount: 20_000, backHours: 48 };
+  const c = pricing.consult;
 
   async function submit() {
-    if(description.trim().length>MAX_WHAT)return;
-    const r = await run(() => postOrder( {
-      service: 'consult', problem: sym?.id, description: description.trim() || undefined,
-      vehicleId: vehicleId || undefined, ...carBody(vehicleId, car), paymentMethod: consultMethod ?? 'online',
-    }));
+    if(!consultMethod||missingC.length)return;
+    const r = await run(async () => {
+      try {
+        return await postOrder({
+          service: 'consult', expectedConsultPrice: c.price, problem: sym?.id, description: description.trim() || undefined,
+          vehicleId: vehicleId || undefined, ...carBody(vehicleId, car), paymentMethod: consultMethod,
+        });
+      } catch (error) {
+        if (!(error instanceof ApiError) || error.status !== 409 || error.code !== 'consult_price_changed') throw error;
+        setAgree(false);
+        setTried(false);
+        setPriceChanged(true);
+        refreshAfterConflict.current=true;
+        await pricingRead.reload();
+        return null;
+      }
+    }, null);
     if (r) go(`order/${r.order.id}`);
   }
 
@@ -482,9 +501,12 @@ function ConsultForAccount() {
       <div><h1>Консультация по телефону</h1><div className="sub">Мастер ответит голосом и в чате, откуда бы вы ни звонили. Выезда нет — только разговор.</div></div>
       <SelfOrderWarning me={me} />
       <DriverRules />
+      {priceNotice}
       <div className="card flat">
         <div className="sum total"><span>Стоимость консультации</span><span>{rub(c.price)}</span></div>
-        <div className="banner good"><span>Если в течение {c.backHours} часов понадобится выезд — к этому или другому мастеру, — <b>{rub(c.backDiscount)} вернутся скидкой</b> на него.</span></div>
+        {consultMethod&&<div className="sum"><span>Способ оплаты</span><b>{consultMethod==='invoice'?'Счёт на компанию':'СБП / карта'}</b></div>}
+        {Number.isSafeInteger(c.backDiscount)&&c.backDiscount>0&&Number.isSafeInteger(c.backHours)&&c.backHours>0&&
+          <span className="note">На выезд к той же машине в течение {c.backHours} ч возможна разовая скидка до {rub(c.backDiscount)}. Условия проверим при оформлении выезда.</span>}
       </div>
 
       {fromTrakbot && <div className="banner"><span>Проверьте перенесённый вопрос и выберите именно ту машину, о которой спрашивали. Ничего не отправлено автоматически.</span></div>}
@@ -509,18 +531,18 @@ function ConsultForAccount() {
         <ol className="howto">
           <li>Мастер берёт заявку и связывается с вами через TrakSOS: звонок и чат, вся переписка сохраняется.</li>
           <li>В конце мастер оставляет подсказку: что подозревает и насколько уверен.</li>
-          <li>Вы нажимаете «Вопрос решён» — или «Нужен выезд»: подсказка перейдёт мастеру на выезде, а вам скидка.</li>
-          <li>Консультация — предварительное мнение, а не диагностика. Деньги вернём, только если помощи не было: мастер не ответил или бросил разговор.</li>
-          <li>Не нажали «Вопрос решён» — консультация закроется сама через сутки.</li>
+          <li>Если мастер помог, нажмите «Вопрос решён». Для той же машины можно отдельно заказать выезд и передать подсказку специалисту.</li>
+          <li>Консультация даёт предварительное мнение. Если помощи не было, обратитесь в поддержку для проверки заявки.</li>
+          <li>Без вашего подтверждения консультация автоматически не закрывается.</li>
         </ol>
       </div>
 
       <label className={`agree card ${tried && !agree ? 'missing' : ''}`} id="f-agree">
-        <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
+        <input type="checkbox" checked={agree} onChange={(e) => { setAgree(e.target.checked); if (e.target.checked) setPriceChanged(false); }} />
         <span>Согласен со стоимостью {rub(c.price)} и <a href="#/offer/client">офертой TrakSOS</a></span>
       </label>
       {!consultMethod && <div id="f-pay" className="banner warn">Консультация будет доступна после подключения безналичной оплаты. Наличные не принимаются.</div>}
-      <CallBar busy={busy} missing={missingC} price={rub(c.price)} label={`Заказать консультацию · ${rub(c.price)}`}
+      <CallBar busy={busy||!consultMethod} missing={missingC} price={rub(c.price)} label={`Заказать консультацию · ${rub(c.price)}`}
         onGo={() => { setTried(true); if (missingC.length) jump(missingC[0].id); else submit(); }} />
     </main>
   );
@@ -620,8 +642,18 @@ function NewOrderForAccount({service,formScope,canSwitchSpecialty}:{
     ?get('/api/my-performers').then(decodeCollaborators):Promise.resolve([]),
     'order-performers:'+scope+':'+preferredPerformerId);
   const selectedPerformer=confirmedCollaborator(pastPerformers.data,preferredPerformerId);
-  const consult=usePrivateRead<any>(()=>fromConsult
-    ?get(`/api/orders/${fromConsult}`):Promise.resolve(null),
+  const consult=usePrivateRead<any>(async()=>{
+    if(!fromConsult)return null;
+    const source=await get<any>('/api/orders/'+encodeURIComponent(fromConsult));
+    if(source?.id!==fromConsult||source.you!=='client'||source.service!=='consult'||
+      !['accepted','awaiting_confirmation','completed'].includes(source.status)||
+      parallelWith||continueFrom||
+      (source.vehicleId!=null&&(typeof source.vehicleId!=='string'||!source.vehicleId.trim()))||
+      (!source.vehicleId&&(typeof source.brand!=='string'||source.brand.trim().length<2))||
+      (source.garageTrailerId!=null&&(typeof source.garageTrailerId!=='string'||!source.garageTrailerId.trim())))
+      throw new Error('Не удалось проверить исходную консультацию');
+    return source;
+  },
     'order-consult:'+scope+':'+(fromConsult??''));
   const parallelSource=usePrivateRead<any>(()=>(parallelWith||continueFrom)
     ?get(`/api/orders/${parallelWith||continueFrom}`):Promise.resolve(null),
@@ -638,10 +670,21 @@ function NewOrderForAccount({service,formScope,canSwitchSpecialty}:{
   const [night, setNight] = useState<boolean | null>(null);
   const [group, setGroup] = useState(false);
   const [verifiedOnly,setVerifiedOnly]=useState(false);
-  const [vehicleId, setVehicleId] = useState<string>('');
-  const [garageTrailerId,setGarageTrailerId]=useState('');
+  // Linked orders always use the source snapshot, even after a late garage
+  // response or a local draft restore. Never copy a different truck into it.
+  const [selectedVehicleId, setVehicleId] = useState<string>('');
+  const [selectedTrailerId,setGarageTrailerId]=useState('');
+  const [enteredCar, setCar] = useState<VehicleValue>({ brand: '', model: '', year: '' });
+  const vehicleId=fromConsult ? consult.data?.vehicleId??'' : selectedVehicleId;
+  const garageTrailerId=fromConsult ? consult.data?.garageTrailerId??'' : selectedTrailerId;
+  const car:VehicleValue=fromConsult ? {
+    brand:consult.data?.brand??consult.data?.vehicle?.brand??'',
+    model:consult.data?.model??consult.data?.vehicle?.model??'',
+    year:String(consult.data?.year??consult.data?.vehicle?.year??''),
+  } : enteredCar;
+  const consultBlocked=!!fromConsult&&!consult.data;
+  const discount=consult.data?.consultDiscountAvailable;
   const availableTrailers=(trailers.data?.items??[]).filter(t=>!t.archived_at&&(!me?.owner_id||!vehicleId||t.truck_id===vehicleId));
-  const [car, setCar] = useState<VehicleValue>({ brand: '', model: '', year: '' });
   const [description, setDescription] = useState(sym ? sym.name : '');
   const [prefill] = useState(() => readOrderPrefill(me?.id));
   useEffect(() => { clearOrderPrefill(); }, []);
@@ -684,7 +727,7 @@ function NewOrderForAccount({service,formScope,canSwitchSpecialty}:{
     if (pricing.data && night === null) setNight(pricing.data.nightNow);
   }, [pricing.data]); // eslint-disable-line
   useEffect(() => {
-    if (vehicles.data?.length && !vehicleId) setVehicleId(vehicles.data[0].id);
+    if (!fromConsult && vehicles.data?.length && !vehicleId) setVehicleId(vehicles.data[0].id);
   }, [vehicles.data]); // eslint-disable-line
   // A second tow must use the very same incident and car.
   useEffect(()=>{
@@ -700,15 +743,11 @@ function NewOrderForAccount({service,formScope,canSwitchSpecialty}:{
     setDescription(parallelWith ? 'Эвакуация параллельно работам по заявке №'+source.number
       : 'Эвакуация после завершения заявки №'+source.number);
   },[parallelSource.data,parallelWith]);
-  // Выезд после консультации: та же машина и описание
+  // A retry may finish after the customer has already typed a description.
   useEffect(() => {
-    const c = consult.data;
-    if (!c) return;
-    if (c.description && !description) setDescription(c.description);
-    setGarageTrailerId(c.garageTrailerId??'');
-    if (c.vehicleId) setVehicleId(c.vehicleId);
-    else if (!c.vehicle && c.brand) { setVehicleId(''); setCar({ brand: c.brand, model: c.model ?? '', year: c.year ? String(c.year) : '' }); }
-  }, [consult.data]); // eslint-disable-line
+    const description=consult.data?.description;
+    if (typeof description==='string') setDescription(previous=>previous||description);
+  }, [consult.data]);
   useEffect(() => {
     // Cancel stale previews when the declared region, address or GPS changes.
     // A delayed response must never restore an older SPb estimate.
@@ -762,7 +801,7 @@ function NewOrderForAccount({service,formScope,canSwitchSpecialty}:{
         : false);
   const zone = zones.find((z: any) => z.id === zoneId);
   const groupAllowed = service !== 'tow' && !!zone && zone.km > 30;
-  const methods = pricing.data?.payments;
+  const methods = fromConsult ? {online:pricing.data?.payments?.online===true,invoice:pricing.data?.payments?.invoice===true,cash:false} : pricing.data?.payments;
   useEffect(() => {
     // Old drafts may contain 'cash': only server-approved methods can be chosen.
     if (!methods || methods[method]) return;
@@ -770,6 +809,7 @@ function NewOrderForAccount({service,formScope,canSwitchSpecialty}:{
   }, [methods?.online, methods?.invoice, methods?.cash, method]);
 
   async function submit() {
+    if(consultBlocked)return;
     if(description.trim().length<MIN_WHAT||description.length>MAX_WHAT)return;
     if(preferredPerformerId&&!selectedPerformer)return;
     if (!pricing.data || !methods?.[method] || plannedTime || geoState==='wait'||geoState==='confirm'||(roadside&&!validRoadKm(roadKm))) return;
@@ -858,12 +898,13 @@ function NewOrderForAccount({service,formScope,canSwitchSpecialty}:{
     tow: !isTow || destination.trim().length >= 3,
   };
   const missing = [
+    consultBlocked && { id:'f-car',name:'проверенная исходная консультация' },
     plannedTime && { id: 'f-site', name: sos ? 'подтвердите переход на срочный вызов' : 'выберите «Сейчас»: запись на время пока недоступна' },
     !isConsult && !regionId && { id: 'f-where', name: 'регион' },
     !isConsult && regionId !== 'other' && !zoneId && { id: 'f-where', name: 'тарифная зона' },
     !isConsult && regionId === 'other' && { id: 'f-where', name: 'индивидуальное согласование региона' },
     !est && { id: 'f-where', name: 'проверенная предварительная смета' },
-    !need.car && { id: 'f-car', name: 'марка машины' },
+    !consultBlocked && !need.car && { id: 'f-car', name: 'марка машины' },
     !need.what && { id:'f-what', name:description.length>MAX_WHAT?'сократите описание задачи':'описание задачи' },
     !need.where && { id: 'f-where', name: 'где машина' },
     (geoState==='wait'||geoState==='confirm')&&{id:'f-where',name:'подтвердите GPS-точку или используйте только адрес'},
@@ -952,7 +993,7 @@ function NewOrderForAccount({service,formScope,canSwitchSpecialty}:{
           {specialtyChanged&&<span className="note" role="status">Специалист изменён: {SERVICES[service]?.name}. Данные заявки сохранены. Проверьте стоимость заново.</span>}
         </div>
       )}
-      {consult.data?.consultHint && (
+      {Array.isArray(consult.data?.consultHint?.hints) && (
         <div className="card flat">
           <span className="label">Подсказка мастера по телефону</span>
           <b>Подозрение: {consult.data.consultHint.hints.join(', ').toLowerCase()}</b>
@@ -961,12 +1002,22 @@ function NewOrderForAccount({service,formScope,canSwitchSpecialty}:{
       )}
 
       <Step n={1} id="f-car" title="Машина" req done={need.car} missing={tried && !need.car}>
-        {vehicles.data?.length ? (
+        {fromConsult ? <div className="stack">
+          {consult.data ? <>
+            <span className="label">Машина из консультации</span>
+            <b>{[car.brand,car.model,car.year,consult.data.vehicle?.plate].filter(Boolean).join(' ')||'Машина из гаража'}</b>
+            <span className="note">Подсказка мастера относится только к этой машине.</span>
+          </> : consult.error ? <>
+            <span role="alert">Не удалось проверить исходную консультацию</span>
+            <button type="button" className="btn ghost small" onClick={()=>void consult.reload()}>Повторить загрузку консультации</button>
+          </> : <span role="status">Проверяем исходную консультацию…</span>}
+          <a className="btn ghost small" href={'#/new/'+service}>Другая машина — отдельная заявка</a>
+        </div> : vehicles.data?.length ? (
           <OrderVehiclePicker vehicles={vehicles.data} value={vehicleId} onChange={id => {
             setVehicleId(id);if(!fromConsult&&!parallelWith&&!continueFrom)setGarageTrailerId('');
           }} />
         ) : null}
-        {!vehicleId && <VehicleFields value={car} onChange={setCar} />}
+        {!fromConsult&&!vehicleId && <VehicleFields value={car} onChange={setCar} />}
         <label>Обслуживаемый прицеп (необязательно)
           <select className="field" value={garageTrailerId} disabled={!!(fromConsult||parallelWith||continueFrom)||trailers.loading} onChange={e=>setGarageTrailerId(e.target.value)}>
             <option value="">Без привязки к прицепу</option>
@@ -975,7 +1026,7 @@ function NewOrderForAccount({service,formScope,canSwitchSpecialty}:{
           </select></label>
         <span className="note">Выбирайте только прицеп, к которому относится заявка. Это не меняет тариф и тип эвакуации.</span>
         {trailers.error&&<button type="button" className="btn ghost small" onClick={()=>void trailers.reload()}>Повторить загрузку прицепов</button>}
-        {!vehicleId && <span className="note">{isTow?'Марка — обязательно, модель и год — по желанию. Это сведения о машине для заявки.':'Марка — обязательно, модель и год — по желанию: так подберём мастера, который знает вашу машину.'}</span>}
+        {!fromConsult&&!vehicleId && <span className="note">{isTow?'Марка — обязательно, модель и год — по желанию. Это сведения о машине для заявки.':'Марка — обязательно, модель и год — по желанию: так подберём мастера, который знает вашу машину.'}</span>}
       </Step>
 
       <Step n={2} id="f-what" title="Задача для специалиста" req done={need.what} missing={tried && !need.what}>
@@ -1185,9 +1236,9 @@ function NewOrderForAccount({service,formScope,canSwitchSpecialty}:{
             <div className="sum"><span>Запчасти и расходники</span><b>по чеку, отдельной строкой</b></div>
             <span className="note">{pricing.data?.billingStep === 30 ? 'Время работы считается по получасам: начатые полчаса — полные полчаса.' : 'Каждый начатый час работы считается полным — даже если работа заняла 10 минут.'} Сумму за работу мастер не вводит руками — её считает таймер.</span>
           </>}
-          {fromConsult && consult.data?.status && ['completed', 'awaiting_confirmation'].includes(consult.data.status) && (
-            <div className="sum" style={{ color: 'var(--good-fg)' }}><span>Скидка после консультации</span><b>−{rub(consult.data.consultBack?.backDiscount ?? 20_000)}</b></div>
-          )}
+          {fromConsult && <span className="note">{Number.isSafeInteger(discount)&&discount>0
+            ? `Возможная скидка до ${rub(discount)}. В смете она ещё не учтена. При оформлении проверим её повторно.`
+            : discount===0?'Скидка по этой консультации сейчас недоступна.':'Доступность скидки пока не подтверждена.'}</span>}
           {est.night && <span className="note">Ночной тариф уже учтён.</span>}
           {est.group && <span className="note">Совместный выезд: 70% от полной цены.</span>}
           <div className="hr" />
@@ -1195,13 +1246,13 @@ function NewOrderForAccount({service,formScope,canSwitchSpecialty}:{
             ? 'Это обычная цена. Если исполнители откликнутся, вы сможете сравнить их предложения (от −15% до +30% от этой цены) по цене, подаче и рейтингу. Перевозку оплачиваете по факту.'
             : 'Мастера рядом откликнутся по этой цене или со своей — вы выберете. Работу мастер назовёт на месте, и без вашего «Да» ничего не начнётся.'}</span>
           <label className="agree">
-            <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
+            <input type="checkbox" checked={agree} disabled={consultBlocked} onChange={(e) => setAgree(e.target.checked)} />
             <span>Согласен с суммами и <a href="#/offer/client">офертой TrakSOS</a>{me?.company_name ? `: вызов от имени ${me.company_name}` : ''}. Отказ платить за выполненную работу взыскивается по оферте.</span>
           </label>
         </div>
       )}
 
-      {regionId !== 'other' && <CallBar busy={busy} missing={missing}
+      {regionId !== 'other' && <CallBar busy={busy||consultBlocked} missing={missing}
         price={est ? `предварительно: ${isTow ? 'перевозка' : 'выезд'} ${rub(est.callOut)}` : ''}
         label={preferredPerformerId&&!selectedPerformer?'Сначала проверьте мастера':isTow ? 'Вызвать эвакуатор' : 'Вызвать мастера'}
         onGo={() => { setTried(true); if (missing.length) jump(missing[0].id); else submit(); }} />}

@@ -1,3 +1,4 @@
+import {verifyOwnerDecision} from './owner-decision-readback.mjs';
 import assert from 'node:assert/strict';
 import {chromium,devices} from 'playwright';
 import fs from 'node:fs/promises';
@@ -230,4 +231,5 @@ try{for(const [w,h] of [[900,700],[1440,900],[1536,864]]){
   }finally{await driver.ctx.close();}
   console.log('PASS Moscow maintenance countdown, confirmed source, unknown dates and driver scope',w,h);
  }
+ for(const [width,height] of [[320,568],[390,844],[1440,900]]) await verifyOwnerDecision({open,base,id,width,height});
 }finally{await browser.close();}

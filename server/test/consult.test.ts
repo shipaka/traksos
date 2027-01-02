@@ -59,9 +59,24 @@ test('консультация: подсказка обязательна, «В�
 
 test('консультация → выезд: подсказка у мастера, скидка 200 ₽ один раз', async () => {
   const id = await takeConsult();
+  const read = async (token: string) => ok(await t.api('GET', `/api/orders/${id}`, undefined, token));
+  assert.equal((await read(client.token)).consultDiscountAvailable, 0);
   ok(await t.api('POST', `/api/orders/${id}/consult-finish`, { hints: ['Проводка'], confidence: 'sure' }, master.token));
+  assert.equal((await read(client.token)).consultDiscountAvailable, 20_000);
+  assert.equal((await read(master.token)).consultDiscountAvailable, null);
+  const truck = ok(await t.api('POST', '/api/vehicles', { brand: 'Scania', model: 'R', year: 2019, plate: 'А410АА178' }, client.token));
+  for (const change of [{ brand: 'Volvo' }, { vehicleId: truck.id }]) {
+    const wrong = await t.api('POST', '/api/orders', { service: 'electric', fromConsult: id, ...change }, client.token);
+    assert.equal(wrong.status, 400);
+    assert.equal(wrong.body.error, 'different_vehicle');
+  }
+  assert.equal((await read(client.token)).followUps.length, 0);
+  assert.equal((await read(client.token)).consultDiscountAvailable, 20_000);
   const v = ok(await t.api('POST', '/api/orders', { service: 'electric', zoneId: 'spb', fromConsult: id, description: 'После консультации' }, client.token));
   assert.equal(v.order.money.discount, 20_000);
+  assert.equal(v.order.vehicleId, null, 'ручное описание не привязывается к машине из гаража');
+  assert.equal(v.order.consultDiscountAvailable, null);
+  assert.equal((await read(client.token)).consultDiscountAvailable, 0);
   assert.equal(v.order.discountReason, 'Скидка после консультации');
   assert.deepEqual(v.order.consultFrom.hint.hints, ['Проводка']);
   assert.equal(v.order.brand, 'Scania', 'марка переходит из консультации');
@@ -74,6 +89,110 @@ test('консультация → выезд: подсказка у масте�
   // чужую консультацию не подставить
   const stranger = await t.login('+79994445566');
   assert.equal((await t.api('POST', '/api/orders', { service: 'electric', zoneId: 'spb', fromConsult: id }, stranger.token)).body.error, 'forbidden');
+});
+
+test('выезд доступен после принятия консультации, отменённый или несогласованный источник не создаёт заказ', async () => {
+  const id = await takeConsult();
+  const visit = { service: 'electric', fromConsult: id };
+  const accepted = ok(await t.api('POST', '/api/orders', visit, client.token)).order;
+  assert.equal(accepted.consultOf, id);
+  assert.equal(accepted.money.discount, 0);
+  assert.equal((await t.api('POST', '/api/orders', { ...visit, service: 'consult' }, client.token)).body.error, 'bad_consult');
+  ok(await t.api('POST', `/api/orders/${id}/cancel`, { reason: 'Вместо разговора нужен выезд' }, client.token));
+  const pending = ok(await t.api('POST', '/api/orders', { service: 'consult' }, client.token)).order;
+  for (const status of ['cancelled', 'searching', 'awaiting_owner']) {
+    if (status === 'awaiting_owner') await t.db.query("update orders set status='awaiting_owner' where id=$1", [pending.id]);
+    const fromConsult = status === 'cancelled' ? id : pending.id;
+    const res = await t.api('POST', '/api/orders', { ...visit, fromConsult }, client.token);
+    assert.equal(res.status, 409);
+    assert.equal(res.body.error, 'stage_not_ready');
+  }
+  assert.equal((await t.db.query('select id from orders where consult_of=$1', [id])).length, 1);
+  assert.equal((await t.db.query('select id from orders where consult_of=$1', [pending.id])).length, 0);
+  const independent = ok(await t.api('POST', '/api/orders', { service: 'electric' }, client.token)).order;
+  assert.equal(independent.consultOf, null);
+});
+
+test('выезд наследует тягач и прицеп, проверяет сцепку и назначение водителя до записи', async () => {
+  const owner = await t.login('+79996660201');
+  const driver = await t.login('+79996660202', 'driver');
+  const vehicle = { brand: 'Scania', model: 'R', year: 2019 };
+  const truck = ok(await t.api('POST', '/api/vehicles', { ...vehicle, plate: 'А411АА178' }, owner.token));
+  const other = ok(await t.api('POST', '/api/vehicles', { ...vehicle, plate: 'А412АА178' }, owner.token));
+  const trailer = ok(await t.api('POST', '/api/me/mini-trailers', { brand: 'Krone', model: 'SD', year: 2017, plate: 'АА111178' }, owner.token));
+  const path = `/api/me/mini-trailers/${trailer.id}`;
+  const linked = ok(await t.api('POST', path + '/coupling', { truckId: truck.id, revision: trailer.revision }, owner.token));
+  const fleet = ok(await t.api('GET', '/api/fleet', undefined, owner.token));
+  const qr = fleet.cars.find((v: any) => v.id === truck.id).qrCode;
+  ok(await t.api('POST', `/api/qr/${qr}/join`, {}, driver.token));
+  const { order } = ok(await t.api('POST', '/api/orders', {
+    service: 'consult', vehicleId: truck.id, garageTrailerId: trailer.id,
+  }, driver.token));
+  await t.db.query("update orders set status='completed', performer_id=$2, completed_at=$3 where id=$1",
+    [order.id, master.id, t.clock.now()]);
+  const visit = { service: 'electric', fromConsult: order.id };
+  for (const change of [{ vehicleId: other.id }, { model: 'S' }, { year: 2020 }]) {
+    const wrong = await t.api('POST', '/api/orders', { ...visit, ...change }, owner.token);
+    assert.equal(wrong.status, 400);
+    assert.equal(wrong.body.error, 'different_vehicle');
+  }
+  const wrong = await t.api('POST', '/api/orders', { ...visit, garageTrailerId: other.id }, driver.token);
+  assert.equal(wrong.body.error, 'different_trailer');
+  const before = ok(await t.api('GET', `/api/orders/${order.id}`, undefined, driver.token));
+  assert.equal(before.followUps.length, 0);
+  assert.equal(before.consultDiscountAvailable, 20_000);
+  const follow = ok(await t.api('POST', '/api/orders', { ...visit, brand: 'scania' }, driver.token)).order;
+  assert.equal(follow.vehicleId, truck.id);
+  assert.equal(follow.garageTrailerId, trailer.id);
+  assert.equal(follow.trailer.plate, trailer.plate);
+  assert.deepEqual({ brand: follow.brand, model: follow.model, year: follow.year }, vehicle);
+  assert.equal(follow.money.discount, 20_000);
+  const detached = ok(await t.api('POST', path + '/coupling', { truckId: null, revision: linked.revision }, owner.token));
+  assert.equal((await t.api('POST', '/api/orders', visit, driver.token)).status, 403);
+  ok(await t.api('POST', `/api/fleet/vehicles/${truck.id}/new-qr`, {}, owner.token));
+  assert.equal((await t.api('POST', '/api/orders', visit, driver.token)).status, 403);
+  ok(await t.api('POST', path + '/archive', { archived: true, revision: detached.revision }, owner.token));
+  assert.equal((await t.api('POST', '/api/orders', visit, owner.token)).status, 403);
+  assert.equal((await t.db.query('select id from orders where consult_of=$1', [order.id])).length, 1);
+});
+
+test('параллельные выезды используют одну скидку, повторы сохраняют номер, отмена и срок проверяются заново', async () => {
+  const id = await takeConsult();
+  ok(await t.api('POST', `/api/orders/${id}/consult-finish`, { hints: ['Масса'], confidence: 'sure' }, master.token));
+  ok(await t.api('POST', `/api/orders/${id}/confirm`, { total: 70_000 }, client.token));
+  const visit = { service: 'electric', regionId: 'spb', zoneId: 'spb', address: 'Санкт-Петербург, тестовая стоянка', fromConsult: id };
+  const send = async (key: string, data = visit) => {
+    const r = await fetch(t.base + '/api/orders', {
+      method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${client.token}`, 'idempotency-key': key },
+      body: JSON.stringify(data),
+    });
+    return { status: r.status, body: await r.json() };
+  };
+  const keys = ['consult-repeat-one', 'consult-repeat-two', 'consult-repeat-three'];
+  const responses = await Promise.all([...keys, ...keys].map(key => send(key)));
+  const orders = responses.map(r => ok(r).order);
+  assert.equal(new Set(orders.map(o => o.id)).size, keys.length);
+  keys.forEach((_, i) => assert.equal(orders[i].id, orders[i + keys.length].id));
+  const rows = await t.db.query('select id, discount_amount, create_request_key from orders where consult_of=$1', [id]);
+  assert.equal(rows.length, keys.length);
+  assert.deepEqual(rows.map(o => o.discount_amount).sort(), [0, 0, 20_000]);
+  const discounted = rows.find(o => o.discount_amount > 0)!;
+  const changed = await send(discounted.create_request_key, { ...visit, address: 'Санкт-Петербург, другой адрес' });
+  assert.equal(changed.status, 409);
+  assert.equal(changed.body.error, 'idempotency_conflict');
+  const available = async () => ok(await t.api('GET', `/api/orders/${id}`, undefined, client.token)).consultDiscountAvailable;
+  assert.equal(await available(), 0);
+  ok(await t.api('POST', `/api/orders/${discounted.id}/cancel`, { reason: 'Повторный вызов' }, client.token));
+  assert.equal(ok(await send(discounted.create_request_key)).order.id, discounted.id);
+  const { backHours } = (await t.app.settings.get('pricing')).consult;
+  const now = t.clock.now();
+  try {
+    t.clock.advance(backHours * 3600);
+    assert.equal(await available(), 20_000);
+    t.clock.advance(1);
+    assert.equal(await available(), 0);
+    assert.equal(ok(await send('consult-expired')).order.money.discount, 0);
+  } finally { t.clock.set(now.toISOString()); }
 });
 
 test('консультация не закрывается без согласия клиента даже через сутки', async () => {

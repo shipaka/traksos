@@ -5,6 +5,17 @@ import { cappedPct, PER_SIDE_FEE_CAP, split } from '../src/domain/money.ts';
 import { financeGuide, contractEconomyAnnex } from '../src/domain/economicsGuide.ts';
 import { setup, ok, type T } from './helpers.ts';
 
+test('фиксированная цена консультации поясняется клиенту вне текста договора',()=>{
+  for(const role of ['owner','driver'] as const) {
+    const note=financeGuide(defaultSettings,role).settlementStatusNote ?? '';
+    assert.match(note,/Цена телефонной консультации фиксируется/);
+    assert.match(note,/нет надбавки на торг и сбора клиента/);
+    assert.match(note,/выезд оплачивается отдельно/);
+  }
+  assert.doesNotMatch(JSON.stringify(financeGuide(defaultSettings,'master')),/Цена телефонной консультации фиксируется/);
+  assert.doesNotMatch(contractEconomyAnnex(defaultSettings,'client'),/Цена телефонной консультации фиксируется/);
+});
+
 test('one monetary rule powers client fee, worker commission, upper limit and offers',()=>{
   const fees=defaultSettings.fees;
   for(const amount of [1_000_000,20_000_000,100_000_000]) {

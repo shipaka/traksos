@@ -28,6 +28,7 @@ import { OrderPhotoGallery } from './orderPhotos.tsx';
 import { Cancel,useOrderCancelDraft } from './orderCancellation.tsx';
 import { OrderPartsRecommendationPanel } from './orderPartsRecommendationPanel.tsx';
 import { usePrivateRead } from './privateRead20261124.ts';
+import {useOwnerDecision} from './ownerDecision.ts';
 import {OrderTechBaseContext} from './orderTechBaseContext.tsx';
 import { RoadConnectivityEntry } from './RoadConnectivityEntry.tsx';
 import { RoadConnectivitySharing } from './RoadConnectivitySharing.tsx';
@@ -74,6 +75,12 @@ function OrderForSession({id,initialTab,userId}:{
       return e.type==='order'||e.type==='payment';
     });
   currentClientSearch.current=!o.loading&&o.data?.id===id&&o.data?.you==='client'&&o.data?.status==='searching';
+  const ownerDecision=useOwnerDecision(o.reload);
+  const [ownerReason,setOwnerReason]=useState('');
+  useEffect(()=>{
+    if(o.error || (o.data && (o.data.id!==id || o.data.status!=='awaiting_owner' || o.data.you!=='client')))
+      setOwnerReason('');
+  },[o.data,o.error,id]);
   const cancelDraft=useOrderCancelDraft();
   const [cancelDraftNotice,setCancelDraftNotice]=useState('');
   useEffect(()=>{
@@ -246,8 +253,8 @@ function OrderForSession({id,initialTab,userId}:{
       {cancelDraftNotice&&<p role="status" className="note">{cancelDraftNotice}</p>}
       {completedClientPayment&&<section aria-labelledby="closed-work-payment" className="stack">
         <h2 id="closed-work-payment">Оплата завершённой заявки</h2>
-        <p className="note">Работа завершена. Поступление денег проверяется отдельно по операциям ниже.</p>
-        <PaymentsList id={id} admin={false}/>
+        <p className="note">{isConsult?'Консультация завершена.':'Работа завершена.'} Поступление денег проверяется отдельно по операциям ниже.</p>
+        <PaymentsList id={id} admin={false} consult={isConsult}/>
       </section>}
       {d.status === 'cancelled' && <section className="card stack" aria-label="Расчёт отменённой заявки">
         <b>Заявка отменена</b>
@@ -337,7 +344,7 @@ function OrderForSession({id,initialTab,userId}:{
               acceptedAt={d.acceptedAt} arrivedAt={d.arrivedAt}
               completedAt={d.completedAt} isAdmin={false} />
         : <>
-      {d.status === 'awaiting_owner' && <OwnerApproval d={d} onDone={o.reload} />}
+      {d.status === 'awaiting_owner' && d.id===id && <OwnerApproval d={d} decision={ownerDecision} why={ownerReason} setWhy={setOwnerReason} />}
       {d.status === 'searching' && (d.you === 'client' || d.you === 'admin') && <Search d={d} onChosen={o.reload} collapsed={clientSearchCollapsed} onCollapsedChange={setClientSearchCollapsed} />}
       {d.status === 'searching' && d.actions?.includes('cancel') && !isPerformer && <Cancel id={id} status={d.status} consult={isConsult} onDone={o.reload} draft={cancelDraft} />}
       {d.you === 'candidate' && <CandidateView d={d} onDone={o.reload} />}
@@ -363,7 +370,7 @@ function OrderForSession({id,initialTab,userId}:{
         events={d.events} createdAt={d.createdAt} acceptedAt={d.acceptedAt}
         arrivedAt={d.arrivedAt} completedAt={d.completedAt} isAdmin={d.you === 'admin'} />}
       {(d.you === 'client' || d.you === 'admin') && d.paymentMethod !== 'cash' && !completedClientPayment &&
-        <PaymentsList id={id} admin={d.you === 'admin'} noPerformer={d.status==='no_performer'} />}
+        <PaymentsList id={id} admin={d.you === 'admin'} consult={isConsult} noPerformer={d.status==='no_performer'} />}
 
       {!isPerformer && ['arrived', 'working'].includes(d.status) && d.service !== 'consult' && <WorkInProgress d={d} />}
       {d.you !== 'candidate' && d.you !== 'admin' && d.service !== 'tow' && d.service !== 'consult' && ['arrived', 'working'].includes(d.status) && <PartPicker d={d} onDone={o.reload} performer={isPerformer} />}
@@ -406,20 +413,22 @@ function OrderForSession({id,initialTab,userId}:{
 }
 
 /** Водитель заказал дороже лимита: владелец подтверждает, водитель ждёт */
-function OwnerApproval({ d, onDone }: { d: any; onDone: () => void }) {
+function OwnerApproval({d,decision,why,setWhy}: {
+  d:any; decision:ReturnType<typeof useOwnerDecision>; why:string; setWhy:(value:string)=>void;
+}) {
   const { me } = useMe();
-  const { busy, run } = useAction();
-  const [why, setWhy] = useState('');
-  if (me?.owner_id || d.you !== 'client') return <div className="banner warn col"><b>Ждёт подтверждения владельца</b><span className="note">{d.ownerNote ? `Причина: ${d.ownerNote}. ` : ''}Владельцу пришло уведомление. SOS — без подтверждения, всегда.</span></div>;
+  const { busy, decide } = decision;
+  if (!me?.roles.includes('client') || me.owner_id || me.roles.includes('driver') || d.you !== 'client')
+    return <div className="banner warn col"><b>Ждёт подтверждения владельца</b><span className="note">{d.ownerNote ? `Причина: ${d.ownerNote}. ` : ''}Решение принимает владелец автопарка. Для SOS согласование не требуется.</span></div>;
   return (
     <div className="card hi">
       <b>Водитель просит подтвердить заказ</b>
       <span className="note">{d.ownerNote} · {d.service==='consult'?'Фиксированная стоимость консультации':'Предварительная стоимость выезда'} {rub(d.money?.callOut ?? d.estimate?.callOut)}</span>
       <div className="grid2">
-        <button className="btn" disabled={busy} onClick={async () => { if (await run(() => post(`/api/orders/${d.id}/owner-decision`, { approve: true }), 'Подтверждено — ищем исполнителя')) onDone(); }}>Подтвердить</button>
-        <button className="btn ghost" disabled={busy} onClick={async () => { if (await run(() => post(`/api/orders/${d.id}/owner-decision`, { approve: false, reason: why || undefined }), 'Отклонено — водитель увидит в чате')) onDone(); }}>Отклонить</button>
+        <button className="btn" disabled={busy} onClick={()=>void decide(d.id,true)}>Подтвердить</button>
+        <button className="btn ghost" disabled={busy} onClick={()=>void decide(d.id,false,why)}>Отклонить</button>
       </div>
-      <input className="field" placeholder="Причина отказа — водитель увидит (по желанию)" value={why} onChange={(e) => setWhy(e.target.value)} />
+      <input className="field" aria-label="Причина отказа" placeholder="Причина отказа (по желанию)" maxLength={300} disabled={busy} value={why} onChange={(e) => setWhy(e.target.value)} />
     </div>
   );
 }
@@ -647,7 +656,7 @@ function Money({ d }: { d: any }) {
     <div className="card">
       <div className="sum total"><span>Консультация</span><span>{rub(m.callOut)}</span></div>
       {m.discount > 0 && d.you !== 'performer' && <div className="sum" style={{ color: 'var(--good-fg)' }}><span>Скидка{d.discountReason ? ` · ${d.discountReason}` : ''}</span><span>−{rub(m.discount)}</span></div>}
-      <span className="note">{d.you === 'performer' ? 'Фиксированная цена. Вам — за вычетом комиссии площадки.' : 'Фиксированная цена, сбор уже внутри. Выезд и работа сюда не входят.'}</span>
+      <span className="note">Фиксированная цена. Сервисный сбор с клиента не взимается. Выезд оформляется отдельно.</span>
     </div>
   );
   return (
@@ -1220,7 +1229,9 @@ function EmergencyClientResponse({d,onDone,draft,setDraft,lock}:{d:any;onDone:()
 
 /** Клиент: мастер на связи, что дальше; выезды, вызванные после консультации */
 function ConsultClient({ d }: { d: any }) {
-  const back = d.consultBack;
+  const hours = d.consultBack?.backHours;
+  const inWindow = d.completedAt && Number.isFinite(hours) && hours>0 &&
+    Date.now() <= Date.parse(d.completedAt) + hours * 3600_000;
   const st = d.status;
   if (!['accepted', 'awaiting_confirmation', 'completed'].includes(st)) return null;
   return (
@@ -1229,7 +1240,7 @@ function ConsultClient({ d }: { d: any }) {
         <b>{st === 'completed' ? 'Консультация завершена' : st === 'awaiting_confirmation' ? 'Мастер закончил разговор' : 'Мастер на связи'}</b>
         <span className={`pill ${st === 'accepted' ? 'good' : ''}`}>{st === 'accepted' ? 'на связи' : st === 'completed' ? 'в архиве' : 'ждёт вас'}</span>
       </div>
-      {st === 'accepted' && <span className="note">Мастер позвонит через TrakSOS или напишет в чат ниже. Номера скрыты с обеих сторон. Опишите, что видите, пришлите фото, если попросит.</span>}
+      {st === 'accepted' && <span className="note">Опишите проблему мастеру в чате заявки. Если доступен звонок через TrakSOS, воспользуйтесь им.</span>}
       {d.consultHint && (
         <div className="card flat" style={{ gap: 4 }}>
           <span className="label">Мнение мастера по телефону</span>
@@ -1240,11 +1251,23 @@ function ConsultClient({ d }: { d: any }) {
       {d.followUps?.length > 0 && d.followUps.map((f: any) => (
         <a key={f.id} className="linkrow" href={`#/order/${f.id}`}><span><b>Выезд №{f.number} · {SERVICES[f.service]?.name}</b><small>{STATUS[f.status]?.name}</small></span><span aria-hidden="true">›</span></a>
       ))}
-      {st !== 'completed' || (d.completedAt && Date.now() - new Date(d.completedAt).getTime() < (back?.backHours ?? 48) * 3600_000) ? (
-        <button className="btn ghost" onClick={() => go(`new/electric?from=${d.id}`)}>Нужен выезд{back && !d.followUps?.length && st !== 'accepted' ? ` · скидка ${rub(back.backDiscount)}` : ''}</button>
-      ) : null}
+      {d.you==='client' && (st==='accepted' || (st==='completed' && inWindow)) &&
+        <ConsultVisit d={d} />}
     </div>
   );
+}
+
+function ConsultVisit({d, busy=false}: {d:any; busy?:boolean}) {
+  const discount = d.consultDiscountAvailable;
+  return <>
+    {d.status!=='accepted' && <span className="note">
+      {Number.isSafeInteger(discount) && discount>0
+        ? `По последней проверке возможна скидка ${rub(discount)}. При оформлении выезда условия проверяются ещё раз.`
+        : discount===0 ? 'Скидка по этой консультации сейчас недоступна.'
+        : 'Доступность скидки пока не подтверждена.'}
+    </span>}
+    <button className="btn ghost" disabled={busy} onClick={() => go(`new/electric?from=${d.id}`)}>Нужен выезд</button>
+  </>;
 }
 
 /** Клиент: «Вопрос решён» — или выезд */
@@ -1253,12 +1276,12 @@ function ConsultConfirm({ d, onDone }: { d: any; onDone: () => void }) {
   return (
     <div className="card hi">
       <b>Вопрос решён?</b>
-      <span className="note">Подтвердите консультацию — {rub(d.money.total)}. Если без выезда не обойтись, вызовите мастера: подсказка перейдёт к нему, а вам скидка {rub(d.consultBack?.backDiscount ?? 0)}.</span>
+      <span className="note">Подтвердите результат консультации на сумму {rub(d.money.total)}, если вопрос решён. Выезд по этой машине оформляется отдельно.</span>
       <button className="btn good" disabled={busy} onClick={() =>
         run(() => post(`/api/orders/${d.id}/confirm`, { total: d.money.total }), 'Спасибо! Консультация закрыта').then((r) => r && onDone())}>Вопрос решён · {rub(d.money.total)}</button>
-      <button className="btn ghost" onClick={() => go(`new/electric?from=${d.id}`)}>Нужен выезд</button>
+      <ConsultVisit d={d} busy={busy} />
       <a className="btn ghost" href={`#/support/new?order=${d.id}`}>Помощи не было — в поддержку</a>
-      <span className="note">Не нажмёте — консультация закроется сама через сутки.</span>
+      <span className="note">Без вашего подтверждения консультация останется открытой.</span>
     </div>
   );
 }
@@ -1289,7 +1312,7 @@ function ConsultFinish({ d, onDone }: { d: any; onDone: () => void }) {
         ))}</div>
         <input className="field" placeholder="Одной строкой, если есть что добавить" value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} />
         <button className="btn" disabled={busy || !hints.length} onClick={() =>
-          run(() => post(`/api/orders/${d.id}/consult-finish`, { hints, confidence: conf, note: note || undefined }), 'Консультация завершена — вы снова свободны').then((r) => r && onDone())}>
+          run(() => post(`/api/orders/${d.id}/consult-finish`, { hints, confidence: conf, note: note || undefined }), 'Подсказка отправлена. Ждём ответа клиента.').then((r) => r && onDone())}>
           {d.status === 'awaiting_confirmation' ? 'Исправить подсказку' : 'Завершить консультацию'}</button>
         {!hints.length && <span className="note">Нужна хотя бы одна галочка — без неё консультацию не закрыть. Ошибка в подсказке не штрафуется.</span>}
       </div>
@@ -1916,7 +1939,7 @@ function AccountOrderChat({id,status,open,setOpen,resume,authorizationSnapshot}:
 }
 
 // Деньги по заявке: клиенту — что списано и что вернули; админу — ещё и кнопка возврата
-function PaymentsList({ id, admin, noPerformer = false }: { id: string; admin: boolean; noPerformer?: boolean }) {
+function PaymentsList({ id, admin, consult, noPerformer = false }: { id: string; admin: boolean; consult: boolean; noPerformer?: boolean }) {
   const {me}=useMe();
   const list=usePrivateRead<any[]>(()=>get(`/api/orders/${id}/payments`),
     'order-payments:'+(me?.id??'guest')+':'+id,
@@ -1940,7 +1963,7 @@ function PaymentsList({ id, admin, noPerformer = false }: { id: string; admin: b
       </span>}
       {list.data.map((p: any) => (
         <div key={p.id} className="stack" style={{ gap: 4 }}>
-          <div className="sum"><span>{p.kind === 'call_out' ? 'Выезд' : p.kind === 'consult' ? 'Консультация' : 'Работа'} · {payStatus(p.status)}</span><span>{rub(p.total)}</span></div>
+          <div className="sum"><span>{consult || p.kind === 'consult' ? 'Консультация' : p.kind === 'call_out' ? 'Выезд' : 'Работа'} · {payStatus(p.status)}</span><span>{rub(p.total)}</span></div>
           <span className="note">{paymentDate(p.created_at)?'Операция от '+paymentDate(p.created_at):'Дата операции не указана'}</span>
           {p.refund_under_review===true && <span className="note" role="status">Запрос на возврат проверяется; это ещё не подтверждённый возврат.</span>}
           {p.refunded_amount > 0 && <div className="sum" style={{ color: 'var(--good-fg)' }}><span>Возвращено по данным платежа</span><span>{rub(p.refunded_amount)}</span></div>}

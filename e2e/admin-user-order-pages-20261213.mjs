@@ -16,7 +16,12 @@ const card=(id)=>({
     created_at:'2026-01-01',status:'active',rating:0,rating_count:0},
   pricing:{defaultFeePct:5,feePctOverride:null,bonus:0,bonusEntries:[]},
   sessions:[],asClient:[],asPerformer:[],vehicles:[],drivers:[],
-  performer:{line_status:'offline'},owner:null,reviewsAbout:[],reviewsBy:[],payments:[],audit:[],ledger:[],payouts:[],balance:null,
+  performer:{line_status:'offline'},owner:null,reviewsAbout:[],reviewsBy:[],audit:[],ledger:[],payouts:[],balance:null,
+  payments:id===first?[
+    {id:'hold',number:25,service:'consult',kind:'call_out',method:'sbp',total:81000,status:'held',refunded_amount:0},
+    {id:'bill',number:26,service:'consult',kind:'work',method:'invoice',total:70000,status:'pending',refunded_amount:0},
+    {id:'visit',number:27,service:'electric',kind:'call_out',method:'card',total:500000,status:'captured',refunded_amount:0},
+  ]:[],
 });
 try{await Promise.all([[320,568],[390,844],[568,320],[1440,900]].map(async([width,height])=>{
  const c=await browser.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',
@@ -59,6 +64,20 @@ try{await Promise.all([[320,568],[390,844],[568,320],[1440,900]].map(async([widt
   const switchTo=id=>p.evaluate(id=>{location.hash='#/admin/user/'+id},id);
   await p.goto(base+'/#/admin/user/'+first);
   await p.getByRole('heading',{name:'Учебный пользователь А'}).waitFor();
+  const paymentTab=p.getByRole('button',{name:'Платежи',exact:true});
+  await paymentTab.click();
+  const held=p.getByText('№25 · консультация · СБП',{exact:true});
+  await held.waitFor();
+  const heldCard=held.locator('xpath=../..');
+  assert.match(await heldCard.innerText(),/заморожен/);
+  assert.match(await heldCard.innerText(),/810\s*₽/);
+  await p.getByText('№26 · консультация · счёт',{exact:true}).waitFor();
+  await p.getByText('№27 · выезд · карта',{exact:true}).waitFor();
+  assert.equal(await p.getByText('Сумма операции',{exact:true}).count(),3);
+  assert.equal(await p.getByText('Списано с клиента',{exact:true}).count(),0);
+  assert.equal(await heldCard.getByRole('button',{name:'Вернуть деньги'}).count(),0);
+  assert.equal(await p.getByRole('button',{name:'Вернуть деньги'}).count(),1);
+  if(out&&[390,1440].includes(width))await p.screenshot({path:out+'/payments-'+width+'.png',fullPage:true});
   const tab=p.getByRole('button',{name:'Заявки',exact:true});await tab.click();
   const client=p.getByRole('region',{name:'Как клиент'}), executor=p.getByRole('region',{name:'Как исполнитель'});
   const next=client.getByRole('button',{name:'Следующая страница'});
@@ -110,6 +129,10 @@ try{await Promise.all([[320,568],[390,844],[568,320],[1440,900]].map(async([widt
   await executor.getByText('Выездов нет.',{exact:true}).waitFor();
   assert.equal(await client.getByRole('link').count(),0);
   assert.equal(await executor.getByRole('link').count(),0);
+  await paymentTab.click();
+  await p.getByText('Платежей через площадку не найдено',{exact:true}).waitFor();
+  assert.equal(await held.count(),0);
+  assert.doesNotMatch(await p.locator('main').innerText(),/заявки оплачивались наличными/);
   assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
   console.log('PASS CRM user orders pages',width,height);
  }finally{if(release)release();await c.close();}

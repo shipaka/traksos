@@ -99,7 +99,16 @@ async function owner(width,height,fault){
     const top=p.locator('.approved-pc-active-order-nav').getByRole('tab',{name:/840701/});
     await top.press('Enter');await p.waitForFunction(()=>document.querySelector('#owner-desk-selected-order')?.textContent.includes('840701'));
     assert.equal(await top.evaluate(active),true,'top tab must not steal focus');
-   }else if(fault==='confirmation'||fault==='consult-confirmation'){
+   }else if(fault==='consult-confirmation'){
+    const panel=p.locator('#owner-desk-selected-order-panel');
+    await panel.getByText('Подтвердите консультацию',{exact:true}).waitFor();
+    await panel.getByText('Консультация без выезда',{exact:true}).waitFor();
+    assert.equal(await panel.getByLabel('Этапы заявки',{exact:true}).count(),0);
+    assert.equal(await panel.locator('.approved-pc-live-map').count(),0);
+    assert.doesNotMatch(await panel.innerText(),/Подтвердите сумму|Выехал|На месте|Завершено|местоположение исполнителя|GPS/);
+    assert.equal(await panel.getByRole('link',{name:'Открыть заявку и следующий шаг'}).getAttribute('href'),'#/order/'+orders[0].id);
+    await shot('consult-confirmation');
+   }else if(fault==='confirmation'){
     const panel=p.locator('#owner-desk-selected-order-panel');
     await panel.getByText('Подтвердите сумму',{exact:true}).waitFor();
     const ribbon=panel.getByLabel('Этапы заявки',{exact:true});
@@ -107,7 +116,7 @@ async function owner(width,height,fault){
     assert.equal(await ribbon.locator('span').count(),6);
     assert.equal(await ribbon.locator('.current').innerText(),'Сумма');
     assert.equal(await ribbon.getByText('Завершено',{exact:true}).count(),0);
-    assert.equal(await ribbon.locator('.done').count(),fault==='consult-confirmation'?0:5);
+    assert.equal(await ribbon.locator('.done').count(),5);
     assert.equal(await ribbon.getByText('Сумма',{exact:true}).getAttribute('class'),'current');
    }else{
     assert.ok(await p.getByText(/Нет активных заявок/).first().isVisible());

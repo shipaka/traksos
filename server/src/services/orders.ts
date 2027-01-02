@@ -36,6 +36,8 @@ export interface CreateOrderInput {
   groupTrip?: boolean;
   night?: boolean;
   paymentMethod?: 'cash' | 'online' | 'invoice';
+  /** Цена консультации в копейках, которую клиент видел перед отправкой. */
+  expectedConsultPrice?: number;
   destination?: string;
   cargo?: 'tractor' | 'semitrailer' | 'coupling' | 'truck12' | 'bus' | 'special';
   loaded?: 'empty' | 'loaded' | 'adr';
@@ -101,6 +103,18 @@ export class OrdersService {
 
   constructor(private db: Db, private settings: SettingsService, private notifier: Notifier, private now: () => Date = () => new Date()) {}
 
+  /** Same eligibility for a client preview and for the final locked checkout. */
+  private async consultationDiscount(q: Queryable, c: any, pricing: { backHours: number; backDiscount: number }) {
+    const ref = c.completed_at ?? c.accepted_at;
+    if (!ref || !['completed', 'awaiting_confirmation'].includes(c.status)) return 0;
+    const age = this.now().getTime() - new Date(ref).getTime();
+    if (!Number.isFinite(age) || age > pricing.backHours * 3600_000) return 0;
+    const used = await q.one(
+      "select 1 from orders where consult_of=$1 and discount_reason=$2 and status<>'cancelled' limit 1",
+      [c.id, CONSULT_DISCOUNT]);
+    return used ? 0 : pricing.backDiscount;
+  }
+
   // Создание ---------------------------------------------------------------
 
   async create(user: AuthUser, i: CreateOrderInput, idempotencyKey?: string) {
@@ -139,7 +153,10 @@ export class OrdersService {
         [user.id,requestKey]);
       if (previous) return reuse(previous);
     }
-    const all = await this.settings.all();
+    const isConsult = i.service === 'consult';
+    // Another server may have changed the tariff within the local cache window.
+    // Exact replays already returned the original order above.
+    const all = await this.settings.all(isConsult && i.expectedConsultPrice !== undefined ? this.db : undefined);
     const method = i.paymentMethod ?? (legacyCashFixtureEnabled() ? 'cash' : 'online');
     await this.payments.assertMethodAllowed(method);
 
@@ -204,6 +221,25 @@ export class OrdersService {
         description: i.description || previous.description || 'Эвакуация после выездного ремонта',
         site: i.site ?? previous.site ?? undefined };
     }
+    if (i.fromConsult && i.service === 'consult')
+      throw bad('bad_consult', 'Для продолжения консультации выберите выездную услугу');
+    const sourceConsult = i.fromConsult ? await this.mustSee(user, i.fromConsult) : null;
+    if (sourceConsult) {
+      const c = sourceConsult;
+      if (c.service !== 'consult' || c.client_id !== clientId || this.actorOf(user, c) !== 'client')
+        throw bad('bad_consult', 'Консультация не найдена');
+      const differs = (given: unknown, original: unknown) => given != null && original != null &&
+        String(given).trim().toLowerCase() !== String(original).trim().toLowerCase();
+      // A manual snapshot has no garage identity. Never attach the first
+      // vehicle from the current garage to it, even if the labels match.
+      if ((i.vehicleId && i.vehicleId.toLowerCase() !== c.vehicle_id) ||
+          differs(i.brand, c.brand) || differs(i.model, c.model) || differs(i.year, c.year))
+        throw bad('different_vehicle', 'Заключение относится к исходной машине. Для другой машины создайте отдельную заявку.');
+      if (i.garageTrailerId && i.garageTrailerId.toLowerCase() !== c.garage_trailer_id)
+        throw bad('different_trailer', 'Продолжение относится к прицепу исходной консультации');
+      i = { ...i, vehicleId: c.vehicle_id ?? undefined, garageTrailerId: c.garage_trailer_id ?? undefined,
+        brand: c.brand ?? i.brand, model: c.model ?? i.model, year: c.year ?? i.year };
+    }
     let brand = i.brand ?? null;
     let model = i.model ?? null;
     let year = i.year ?? null;
@@ -231,10 +267,11 @@ export class OrdersService {
     // before INSERT, bank hold, owner approval or dispatch. Never guess by IP.
     try { assertRegionalTariff(i, true); }
     catch (e) { if (e instanceof CoverageError) throw bad(e.code, e.message); throw e; }
-    const isConsult = i.service === 'consult';
     const night = isConsult ? false : i.night ?? isNight(all.pricing, this.now());
     const tier = i.tier ?? 'eco';
     const est = estimate(all.pricing, { service: i.service, tier, zoneId: i.zoneId, night, group: !isConsult && !!i.groupTrip });
+    if (isConsult && i.expectedConsultPrice !== undefined && i.expectedConsultPrice !== est.callOut)
+      throw conflict('consult_price_changed', 'Цена консультации изменилась. Обновите заявку и подтвердите новую сумму.');
     if (i.parallelWith && i.parallelCallOut !== est.callOut)
       throw conflict('parallel_price_changed', 'Цена эвакуации изменилась. Проверьте и подтвердите новую сумму');
     const defaultFee = method === 'cash' ? (all.fees.cashChargesClientFee ? all.fees.clientFeePct : 0) : all.fees.clientFeePct;
@@ -242,30 +279,9 @@ export class OrdersService {
     const personal = await this.db.one<{ fee_pct_override: string | null }>('select fee_pct_override from users where id=$1', [clientId]);
     const feePct = isConsult ? 0 : personal?.fee_pct_override != null ? Number(personal.fee_pct_override) : defaultFee;
 
-    // Выезд после консультации: та же машина, подсказка мастера, скидка — если уложились в срок и скидку ещё не брали
-    let consultOf: string | null = null;
-    let consultRootId: string | null = null;
-    let discount = 0;
-    if (i.fromConsult && !isConsult) {
-      const c = await this.mustSee(user, i.fromConsult);
-      if (c.service !== 'consult' || c.client_id !== clientId ||
-          this.actorOf(user, c) !== 'client')
-        throw bad('bad_consult', 'Консультация не найдена');
-      if (i.garageTrailerId && i.garageTrailerId !== c.garage_trailer_id)
-        throw bad('different_trailer','Продолжение относится к прицепу исходной консультации');
-      i = {...i,garageTrailerId:c.garage_trailer_id??undefined};
-      consultOf = c.id;
-      // A phone consultation and the following visit are the same incident,
-      // not two unrelated case timelines. Financial contracts stay separate.
-      consultRootId = c.case_root_id ?? c.id;
-      const used = await this.db.one('select 1 from orders where consult_of=$1 and discount_reason=$2 and status<>$3', [c.id, CONSULT_DISCOUNT, 'cancelled']);
-      const ref = c.completed_at ?? c.accepted_at;
-      const fresh = ref && this.now().getTime() - new Date(ref).getTime() <= all.pricing.consult.backHours * 3600_000;
-      if (fresh && !used && ['completed', 'awaiting_confirmation'].includes(c.status)) discount = all.pricing.consult.backDiscount;
-      brand = brand ?? c.brand;
-      model = model ?? c.model;
-      year = year ?? c.year;
-    }
+    // The visit and consultation share a case root, but remain separate contracts.
+    const consultOf = sourceConsult?.id ?? null;
+    const consultRootId = sourceConsult?.case_root_id ?? consultOf;
 
     // Freeze the effective *lower* promotional rate when an order is created.
     // A general free-until period is not a reason to charge the same order
@@ -282,7 +298,7 @@ export class OrdersService {
     // Водитель парка: что ему можно и до какой суммы. SOS — всегда, без подтверждения.
     const gate = user.owner_id && !i.isSos ? await this.fleetGate(user, i.service, est.callOut) : null;
     let reused = false;
-    const order = await this.db.one(
+    const insertOrder = (q: Queryable, discount: number) => q.one(
       `with trailer_choice as (
          select t.id,t.brand,t.model,t.year,t.plate from garage_trailers t
          join users u on u.id=$2::uuid and u.status='active' and u.deleted_at is null
@@ -317,7 +333,38 @@ export class OrdersService {
         i.parallelWith ? {sourceOrderId:previous.id,sourceNumber:previous.number,
           actorId:user.id,approvedAt:this.now().toISOString(),secondCallOut:est.callOut,
           paymentMethod:method,independentCharge:true} : null, i.recommendationId ?? null, !!i.verifiedOnly,i.garageTrailerId??null],
-    ).catch(async (e: any) => {
+    );
+    const createOrder = sourceConsult ? this.db.tx(async q => {
+      // Wait for other creations on this consultation before checking use.
+      // Under READ COMMITTED the next statement sees the winner's new order.
+      const c = await q.one(`select * from orders where id=$1 and client_id=$2 and service='consult' for update`,
+        [consultOf, clientId]);
+      if (!c) throw forbidden('Нет доступа к консультации');
+      if (requestKey) {
+        const prior = await q.one('select id,create_request_hash from orders where created_by=$1 and create_request_key=$2',
+          [user.id, requestKey]);
+        if (prior) { reused = true; return prior; }
+      }
+      if (!['accepted', 'awaiting_confirmation', 'completed'].includes(c.status))
+        throw conflict('stage_not_ready', 'По этой консультации сейчас нельзя оформить выезд. Откройте её заново.');
+      if (c.vehicle_id !== sourceConsult.vehicle_id || c.garage_trailer_id !== sourceConsult.garage_trailer_id ||
+          c.brand !== sourceConsult.brand || c.model !== sourceConsult.model || c.year !== sourceConsult.year ||
+          c.case_root_id !== sourceConsult.case_root_id)
+        throw conflict('consult_changed', 'Данные консультации изменились. Откройте её заново.');
+      const current = await q.one(`select id from users where id=$1 and status='active' and deleted_at is null
+        and ((id=$2 and owner_id is null and 'client'=any(roles) and not ('driver'=any(roles)))
+          or (id=$3 and owner_id=$2 and 'driver'=any(roles))) for share`, [user.id, clientId, c.created_by]);
+      if (!current) throw forbidden('Нет доступа к консультации');
+      // Coupling changes lock the trailer first. Wait here so that the INSERT
+      // checks the current driver, coupling and trailer in a fresh snapshot.
+      if (c.garage_trailer_id && !await q.one(`select 1 from garage_trailers
+        where id=$1 and owner_id=$2 and archived_at is null for share`, [c.garage_trailer_id, clientId]))
+        throw forbidden('Прицеп недоступен или сцепка изменилась');
+      if (c.vehicle_id && !await q.one('select 1 from vehicles where id=$1 and owner_id=$2 for share',
+          [c.vehicle_id, clientId])) throw bad('bad_vehicle', 'Машина не найдена в гараже');
+      return insertOrder(q, await this.consultationDiscount(q, c, all.pricing.consult));
+    }) : insertOrder(this.db, 0);
+    const order = await createOrder.catch(async (e: any) => {
       if (e?.code === '23505' && e?.constraint === 'orders_create_key_unique') {
         const prior = await this.db.one<any>(
           'select * from orders where created_by=$1 and create_request_key=$2',
@@ -352,8 +399,7 @@ export class OrdersService {
     return this.launch(user, order);
   }
 
-  /** Заявка пошла в работу: оплата (холд) и вызов исполнителей */
-  async launch(user: AuthUser, order: any) {
+  private assertLaunchCoverage(order: any) {
     // Owner-approved requests can launch later. Recheck the frozen location
     // snapshot before creating a bank hold. Do not reprice legacy orders with
     // a NULL region: their agreed amounts/cancellations remain unchanged.
@@ -369,6 +415,11 @@ export class OrdersService {
         throw e;
       }
     }
+  }
+
+  /** Заявка пошла в работу: оплата (холд) и вызов исполнителей */
+  async launch(user: AuthUser, order: any) {
+    this.assertLaunchCoverage(order);
     const pay = await this.payments.onCreated(order);
     if (!pay.holdRequired) await this.startDispatch(order!.id);
     return { order: await this.view(user, order!.id), confirmationUrl: pay.confirmationUrl ?? null };
@@ -404,22 +455,63 @@ export class OrdersService {
     const o = await this.db.one('select * from orders where id=$1 and client_id=$2', [orderId, owner.id]);
     if (!o) throw notFound('Заявка не найдена');
     if (o.status !== 'awaiting_owner') throw conflict('bad_status', 'Заявка уже не ждёт подтверждения');
-    if (!approve) {
-      const why = reason?.trim() || 'Владелец отклонил заказ';
-      const upd = await this.db.one(`update orders set status='cancelled', cancel_reason=$2, cancelled_at=now() where id=$1 and status='awaiting_owner' and client_id=$3 returning id`, [orderId, why, owner.id]);
-      if (!upd) throw conflict('bad_status', 'Заявка уже не ждёт подтверждения');
-      await this.event(this.db, orderId, owner.id, 'owner_rejected', { reason: why });
-      await this.systemMessage(orderId, `Владелец отклонил заказ: ${why}`);
-      await this.notifier.notify((await this.customerRecipients(o)).filter(id=>id===o.created_by), { type: 'order', orderId, status: 'cancelled' },
-        { kind: 'normal', title: 'Владелец отклонил заказ', body: why, data: { orderId } });
-      return this.view(owner, orderId);
+    if (approve) await this.payments.assertMethodAllowed(o.payment_method);
+    const why = reason?.trim() || 'Владелец отклонил заказ';
+    const notice = {
+      kind: 'normal' as const, data: { orderId },
+      title: approve ? 'Владелец подтвердил заказ' : 'Владелец отклонил заказ',
+      body: approve ? 'Решение сохранено. Проверьте статус заявки.' : why,
+    };
+    const { order, message, driverId } = await this.db.tx(async q => {
+      const account = await q.one(`select id from users where id=$1 and status='active'
+        and deleted_at is null and owner_id is null and 'client'=any(roles)
+        and not ('driver'=any(roles)) for share`, [owner.id]);
+      if (!account) throw forbidden('Парком управляет только владелец автопарка');
+
+      // Keep interrupted invoice searches visible to the existing SLA recovery.
+      // An online order must wait for its hold before dispatch can begin.
+      const order = approve
+        ? await q.one(`update orders set status='searching',
+            dispatch_started_at=case when payment_method in ('invoice','cash') then $3::timestamptz else null end
+            where id=$1 and status='awaiting_owner' and client_id=$2 and payment_method=$4 returning *`,
+            [orderId, owner.id, this.now(), o.payment_method])
+        : await q.one(`update orders set status='cancelled', cancel_reason=$2, cancelled_at=now()
+            where id=$1 and status='awaiting_owner' and client_id=$3 returning *`, [orderId, why, owner.id]);
+      if (!order) throw conflict('bad_status', 'Заявка уже не ждёт подтверждения');
+      if (approve) this.assertLaunchCoverage(order);
+      await this.event(q, orderId, owner.id, approve ? 'owner_approved' : 'owner_rejected',
+        approve ? { initialDispatch: order.payment_method !== 'online' } : { reason: why });
+      const message = approve ? null : await q.one(
+        `insert into chat_messages(order_id, sender_id, kind, body) values ($1, null, 'system', $2)
+          returning id, order_id, sender_id, kind, body, created_at`,
+        [orderId, `Владелец отклонил заказ: ${why}`]);
+
+      // Lock the driver's current assignment through the inbox write. A former
+      // driver must not receive the decision, even if they created the order.
+      const driver = await q.one<{ id: string }>(`select u.id from users u join vehicles v
+        on v.owner_id=u.owner_id and v.driver_id=u.id
+        where u.id=$1 and u.owner_id=$2 and u.status='active' and u.deleted_at is null
+          and 'driver'=any(u.roles) and ($3::uuid is null or v.id=$3)
+        limit 1 for share of u,v`, [order.created_by, order.client_id, order.vehicle_id]);
+      if (driver) await q.query(
+        "insert into notifications(user_id,kind,title,body,data) values($1,'order',$2,$3,$4)",
+        [driver.id, notice.title, notice.body, notice.data]);
+      return { order, message, driverId: driver?.id };
+    });
+
+    // Recheck the assignment after commit. A failed socket or push must not
+    // prevent launch, and a launch error must remain visible to the caller.
+    const delivery = currentChatPeople(this.db, orderId).then(async people => {
+      const current = people.filter(p => p.who === 'owner' || (p.who === 'driver' && p.id === driverId));
+      if (message) this.notifier.live(current.map(p => p.id), { type: 'chat', message });
+      if (driverId && current.some(p => p.id === driverId))
+        await this.notifier.deliverStored([driverId], { type: 'order', orderId, status: order.status }, notice);
+    }).catch(() => console.warn('[owner-decision] realtime delivery failed'));
+    if (approve) {
+      const [launched] = await Promise.all([this.launch(owner, order), delivery]);
+      return launched.order;
     }
-    const upd = await this.db.one(`update orders set status='searching' where id=$1 and status='awaiting_owner' returning *`, [orderId]);
-    if (!upd) throw conflict('bad_status', 'Заявка уже не ждёт подтверждения');
-    await this.event(this.db, orderId, owner.id, 'owner_approved', {});
-    await this.notifier.notify((await this.customerRecipients(o)).filter(id=>id===o.created_by), { type: 'order', orderId, status: 'searching' },
-      { kind: 'normal', title: 'Владелец подтвердил заказ', body: 'Ищем исполнителя', data: { orderId } });
-    await this.launch(owner, upd);
+    await delivery;
     return this.view(owner, orderId);
   }
 
@@ -520,14 +612,54 @@ export class OrdersService {
     return true;
   }
 
+  // The SLA incident is unique per search. If its first recovery also
+  // fails, the normal scheduler may resume this exact unstarted search,
+  // never a retry, an online hold, or an already attempted invitation.
+  private readonly stalledApproval = `o.status='searching' and o.auction_until is null
+    and o.owner_note is not null and o.payment_method in ('invoice','cash')
+    and exists(select 1 from order_sla_incidents i where i.order_id=o.id and i.stage='searching'
+      and i.stage_started_at=o.dispatch_started_at and i.review_state='open')
+    and exists(select 1 from order_events e where e.order_id=o.id and e.type='owner_approved'
+      and e.actor_id=o.client_id and e.data->>'initialDispatch'='true')
+    and not exists(select 1 from order_events e where e.order_id=o.id and e.type in
+      ('retry','performer_dropped','auction_started','ringing'))
+    and not exists(select 1 from order_dispatch d where d.order_id=o.id and d.status<>'queued')`;
+
+  private async resumeStalledApprovals() {
+    const rows = await this.db.query<{id:string}>(`select o.id from orders o where ${this.stalledApproval}
+      and not exists(select 1 from order_events e where e.order_id=o.id and e.type='owner_dispatch_retry'
+        and e.created_at > $1::timestamptz - interval '1 minute')
+      order by o.dispatch_started_at,o.id limit 25`, [this.now()]);
+    for (const { id } of rows) {
+      await this.ringNext(id, false, true).catch(() => console.warn('[owner-decision] dispatch recovery failed'));
+    }
+  }
+
   /** Звоним следующему приоритетному; очередь кончилась — общие торги */
-  async ringNext(orderId: string, queuedOnly = false) {
+  async ringNext(orderId: string, queuedOnly = false, approvalRecoveryOnly = false) {
     const all = await this.settings.all();
     // Serialize capacity and persisted invitation/event writes per order.
     // No performer locks here: accept/expiry own the performer lock first.
     const claimed = await this.db.tx(async q => {
       const order = await q.one('select * from orders where id=$1 for update', [orderId]);
       if (!order || order.status !== 'searching' || order.auction_until) return null;
+      if (!queuedOnly && order.owner_note && order.dispatch_started_at) {
+        const stalled = await q.one(`select
+            exists(select 1 from order_dispatch d where d.order_id=o.id) as queued,
+            exists(select 1 from order_events e where e.order_id=o.id and e.type='dispatch_started') as ranked,
+            exists(select 1 from order_events e where e.order_id=o.id and e.type='owner_dispatch_retry'
+              and e.created_at > $2::timestamptz - interval '1 minute') as recent
+          from orders o where o.id=$1 and ${this.stalledApproval}`, [orderId, this.now()]);
+        if (approvalRecoveryOnly && !stalled) return null;
+        if (stalled && !stalled.queued && !stalled.ranked) {
+          // Claim one attempt under the order lock before re-running the
+          // preferred/priority selection outside the transaction.
+          if (stalled.recent) return null;
+          await q.query("insert into order_events(order_id,type,created_at) values($1,'owner_dispatch_retry',$2)",
+            [orderId, this.now()]);
+          return { restart: true as const };
+        }
+      } else if (approvalRecoveryOnly) return null;
       if (queuedOnly && (!order.dispatch_started_at || !await q.one(
         `select 1 where exists(select 1 from order_dispatch where order_id=$1 and status in ('missed','declined','cancelled'))
            and not exists(select 1 from order_dispatch where order_id=$1 and status in ('ringing','bidding'))`, [orderId]))) return null;
@@ -582,6 +714,10 @@ export class OrdersService {
       return {order,now,until,next,startAuction:!queuedOnly&&!next.length&&(ringing?.c??0)===0};
     });
     if(!claimed)return;
+    if (claimed.restart) {
+      await this.startDispatch(orderId);
+      return;
+    }
     const {now,next,startAuction}=claimed;
     if(startAuction)return this.auction.start(orderId);
     for(const n of next)await this.deliverPriorityCall(n.id,now);
@@ -712,6 +848,7 @@ export class OrdersService {
     await this.applyLineTimers();
     await this.resumeQueuedDispatch();
     await this.flushPendingPriorityCalls();
+    await this.resumeStalledApprovals();
     return missedCount;
   }
 
@@ -1412,6 +1549,7 @@ export class OrdersService {
     const caseConfirmedTotal = caseRows.filter((step: any) => step.status === 'completed')
       .reduce((sum: number, step: any) => sum + this.money(step).total, 0)
       + caseServiceStages.reduce((sum: number, stage: any) => sum + (stage.confirmedTotal ?? 0), 0);
+    const consultBack = o.service === 'consult' ? (await this.settings.get('pricing')).consult : null;
     const dispatchSettings = o.status === 'searching' ? await this.settings.get('dispatch') : null;
     const searchStages = dispatchSettings ? this.auction.stages(o,dispatchSettings) : null;
     const searchStage = searchStages ? {
@@ -1468,7 +1606,9 @@ export class OrdersService {
           left join users u on u.id=o.performer_id where o.id=$1`, [o.consult_of]) : null,
       recommendedCenter: o.recommended_center_id ? await this.db.one(`select id, name, address from service_centers where id=$1`, [o.recommended_center_id]) : null,
       followUps: o.service === 'consult' ? await this.db.query(`select id, number, service, status from orders where consult_of=$1 order by created_at`, [o.id]) : [],
-      consultBack: o.service === 'consult' ? (await this.settings.get('pricing')).consult : null,
+      consultBack,
+      consultDiscountAvailable: consultBack && actor === 'client'
+        ? await this.consultationDiscount(this.db, o, consultBack) : null,
       cancelReason: o.cancel_reason, cancelStage: o.cancel_stage,
       cancelBreakdown: actor === 'client' || actor === 'admin' ? cancelBreakdown : null,
       cancellationPayment: cancellationPayment ? {
@@ -1490,7 +1630,8 @@ export class OrdersService {
       you: actor ?? 'candidate',
       actions: unilateral && ['pending_client','disputed'].includes(unilateral.status)
         ? (actor==='client' && unilateral.status==='pending_client' ? ['confirm_amount'] : [])
-        : actor ? canDo(o.status, actor === 'admin' ? 'admin' : actor) : [],
+        : actor ? canDo(o.status, actor).filter(action => action !== 'owner_approve' ||
+          (user.id === o.client_id && !user.owner_id && user.roles.includes('client') && !user.roles.includes('driver'))) : [],
     };
   }
 

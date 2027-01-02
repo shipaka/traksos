@@ -503,13 +503,13 @@ const PAY_STATUS: Record<string, string> = {
 export const payStatus = (s: string) => PAY_STATUS[s] ?? s;
 
 function PaymentsTab({ c, reload }: { c: any; reload: () => void }) {
-  if (!c.payments.length) return <div className="empty">Платежей через площадку нет — заявки оплачивались наличными</div>;
+  if (!c.payments.length) return <div className="empty">Платежей через площадку не найдено</div>;
   return (
     <div className="stack">
       {c.payments.map((p: any) => (
         <div key={p.id} className="card">
-          <div className="between"><b>№{p.number} · {p.kind === 'call_out' ? 'выезд' : 'работа'} · {p.method === 'invoice' ? 'счёт' : p.method === 'sbp' ? 'СБП' : 'карта'}</b><span className="pill">{payStatus(p.status)}</span></div>
-          <div className="sum"><span>Списано с клиента</span><span>{rub(p.total)}</span></div>
+          <div className="between"><b>№{p.number} · {p.service === 'consult' || p.kind === 'consult' ? 'консультация' : p.kind === 'call_out' ? 'выезд' : 'работа'} · {p.method === 'invoice' ? 'счёт' : p.method === 'sbp' ? 'СБП' : 'карта'}</b><span className="pill">{payStatus(p.status)}</span></div>
+          <div className="sum"><span>Сумма операции</span><span>{rub(p.total)}</span></div>
           {p.refunded_amount > 0 && <div className="sum"><span>Возвращено</span><span>{rub(p.refunded_amount)}</span></div>}
           <RefundForm pay={p} onDone={reload} />
         </div>
