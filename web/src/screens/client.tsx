@@ -2338,7 +2338,7 @@ function VehicleHistoryForScope({id,initialOpen,readScope}:{id:string;initialOpe
       {d?<div className="stack" style={{gap:8}}>
       <button ref={repairedTitle} type="button" className="linkrow" onClick={() => setOpen(!open)} aria-expanded={open}>
         <span><b>История · {d.summary.isPage?'на странице ':''}обращений {d.summary.total}</b>
-          <small>{last?(d.summary.isPage?'Самое свежее на этой странице: ':'Последнее обращение: ')+last:'На этой странице нет обращений'}{d.summary.spent != null && d.summary.spent > 0 ? ` · ${d.summary.isPage?'за показанные завершённые обращения':'всего'} ${rub(d.summary.spent)}` : ''}</small></span>
+          <small>{last?(d.summary.isPage?'Самое свежее на этой странице: ':'Последнее обращение: ')+last:'На этой странице нет обращений'}{d.summary.spent != null && d.summary.spent > 0 ? ` · Сумма завершённых обращений TrakSOS${d.summary.isPage?' на странице':''}: ${rub(d.summary.spent)} (не подтверждает оплату)` : ''}</small></span>
         <span aria-hidden="true">{open ? '˄' : '˅'}</span>
       </button>
       {open && repairs.length>0 && (
