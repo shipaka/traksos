@@ -3,6 +3,18 @@ import org.junit.Assert.*
 import org.junit.Test
 class BluetoothReadingReviewTest {
     private fun hex(s:String)=s.toByteArray().joinToString(" "){ "%02X".format(it) }
+    @Test fun fieldAndObdSessionsKeepTheirOwnProtocol(){
+        fun rows(mode:String,events:String)=BluetoothReadingReview.rows(
+            "START UTC_EPOCH_MS=1 MODE="+mode+"\n"+events+"\n5 END SPP_CONNECTED")
+        val iso=rows("obdCan","1 EVENT OBD614_PID00_OK\n2 EVENT OBD614_STORED_3\n3 EVENT OBD614_PENDING_1")
+        assertTrue(iso.first().startsWith("Двигатель · OBD") && "Сохранённые коды · 3" in iso)
+        val sae=rows("obdCan","1 EVENT OBD614_YMZ_J1939\n2 EVENT OBD614_YMZ_DM1_OK")
+        assertTrue(sae.first().startsWith("ЯМЗ · J1939"))
+        val legacy=rows("fieldRead","1 EVENT VOLVO_CABLE_POWER_CONFIRMED")
+        assertTrue(legacy.first().startsWith("Volvo"))
+        for(report in listOf(iso,sae,legacy))assertFalse(report.any{it.startsWith("Пересчёт из RX")})
+    }
+
     @Test fun fragmented(){
         val text=listOf("START UTC_EPOCH_MS=1 MODE=mp3snapshot","1 EVENT MP3_SNAPSHOT_BS",
             "2 TX_ATTEMPT "+hex("*608_87_A4_F2_22_1D_02_FF_FF_FF_FF\r"),"3 EVENT TX_OK",

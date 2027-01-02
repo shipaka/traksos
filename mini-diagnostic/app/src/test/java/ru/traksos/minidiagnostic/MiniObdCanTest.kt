@@ -21,6 +21,45 @@ class MiniObdCanTest {
             rx
         },{},{})
     }
+    @Test fun yamzChoosesOneFaultReadOnlyAfterAnExactProtocolReply(){
+        val y=MiniObdVehicle.YMZ_AUTO
+        val dm1="*608V00_FE_CA"
+        val sae=mapOf("*652_9_8" to "*SAE J1939-21",dm1 to "*00 00 FF 6E 00 03 02 FF FF")
+        val iso=replay(vehicle=y)
+        assertTrue(iso.blocks.single().complete)
+        assertEquals(listOf("*608 02 01 00","*608 01 03","*608 01 07"),sent.filter{it.startsWith("*608")})
+        val report=replay(sae,y)
+        assertEquals(MiniBenchOutcome.SPP_CONNECTED,report.outcome)
+        val plan=MiniRouteCatalog.models.first{it.pick.make=="МАЗ" && it.pick.model=="5340С3-520-000"}
+            .active.first().plans.single{it.socket!=null}
+        val meter=MiniDriverProgress(plan,plan.primary)
+        assertFalse(meter.missing(plan.primary.single(),report))
+        assertFalse(meter.missing(plan.primary.single(),iso))
+        val block=report.blocks.single()
+        assertTrue(block.complete && block.id=="EOBD_6_14/0")
+        assertTrue(block.codes.size==1 && 110 in block.faultSpns && block.storedResult==null)
+        assertEquals(listOf("*650","*652_9_8",dm1,"*607","*203"),sent.dropWhile{it!="*650"})
+        assertFalse(sent.any{it.startsWith("*65B")})
+        assertEquals(block,replay(sae+(dm1 to "*0 0 255 110 0 3 2 255 255"),y).blocks.single())
+        assertEquals(MiniBenchOutcome.FAILED,replay(sae+(dm1 to "*10 10 10 10 10 10 10"),y).outcome)
+        assertEquals(MiniBenchOutcome.SPP_NO_ECU_DATA,replay(sae+(dm1 to "*#"),y).outcome)
+        replay(sae,MiniObdVehicle.OTHER)
+        assertFalse(sent.any{it.startsWith("*608")})
+        for(bad in listOf("*SAE J1939-21 extra","*SAE J1939","*1","*FF","*ISO 15765-4 (CAN 11-125)")){
+            replay(mapOf("*652_9_8" to bad),y)
+            assertFalse(sent.any{it.startsWith("*608")})
+        }
+        for(bad in listOf("*#","*FF","00 00 FF 6E 00 03 02 FF FF","*00 00 FF","*00 00 FF 6E 00 03 02 FF FF&#")){
+            val r=replay(sae+(dm1 to bad),y)
+            assertFalse(r.blocks.any{it.complete})
+            assertEquals(listOf(dm1),sent.filter{it.startsWith("*608")})
+        }
+        assertFalse(replay(sae+("*607" to "*FF"),y).blocks.single().complete)
+        val timeout=replay(sae+(dm1 to "timeout"),y)
+        assertTrue(timeout.transportIssue)
+        assertEquals(dm1,sent.last())
+    }
+
     @Test fun actrosReplay(){
         val result=replay()
         assertEquals(result.message,MiniBenchOutcome.SPP_CONNECTED,result.outcome)

@@ -30,6 +30,8 @@ class MiniSupplierRoutesTest {
                 assertTrue("SELECTED_SAE_"+step.scope in MiniFieldNetwork.events(p,step))
                 val offer=requireNotNull(MiniSelectedSae.offer(v))
                 assertEquals(listOf(low),offer.routes)
+                assertTrue("CAN1 250" in offer.note)
+                assertFalse("J1939-ENG" in offer.note)
                 assertTrue(MiniSelectedSae.requiresDocumentConfirmation(v))
                 assertFalse(offer.allows(listOf(low),false,true))
                 assertEquals(MiniAutoRead.Network(setOf(low)),MiniAutoRead.networkPlan(v,listOf(low),null))
@@ -49,14 +51,76 @@ class MiniSupplierRoutesTest {
         assertNull(MiniDriverPlan.forTruck(truck("ГАЗ","ГАЗон NEXT",2021)))
     }
 
-    @Test fun exactSupplierEntriesAreStillSingleUseMasterPlans(){
+    @Test fun premiumDxiUsesOnlyTheDocumentedEngineNetwork(){
+        val make="Renault Trucks"
+        val labels=listOf("Premium · Lander DXi · Евро-4","Premium · Distribution DXi · Евро-4")
+        val raw=MiniTruckPicker.candidates.single { it.maker==make }
+        val expanded=MiniSupplierRoutes.expand(raw)
+        assertEquals(expanded,MiniSupplierRoutes.expand(expanded))
+        assertTrue(expanded.families.containsAll(labels))
+        val group=MiniVehicleSeriesCatalog.groups(make,labels).single()
+        for(year in 2007..2008){
+            // Both names remain searchable, with one common route for drivers.
+            assertEquals(1,MiniDriverPlan.candidates(expanded,group,year).size)
+            for(label in labels){
+                val v=truck(make,label,year)
+                val plan=plans(v).single()
+                assertTrue(plan.permitted(false))
+                val step=plan.steps(true).single() as MiniDriverStep.Network
+                assertEquals(low,step.route)
+                assertEquals("RENAULT_PREMIUM_DXI_E4",step.scope)
+                assertTrue("SELECTED_SAE_"+step.scope in MiniFieldNetwork.events(plan,step))
+                assertNull(MiniObdVehicle.offer(v))
+                val offer=requireNotNull(MiniSelectedSae.offer(v))
+                assertEquals(listOf(low),offer.routes)
+                assertTrue(MiniSelectedSae.requiresDocumentConfirmation(v))
+                assertFalse(offer.allows(listOf(low),false,true))
+                assertTrue("J1939-ENG 250" in offer.note && "0462/0463" in offer.note)
+                assertFalse("CAN1" in offer.note)
+                assertEquals(MiniAutoRead.Network(setOf(low)),MiniAutoRead.networkPlan(v,listOf(low),null))
+                for(lines in listOf(emptyList(),listOf(high),listOf(low,high),listOf(low,low)))
+                    assertTrue(MiniAutoRead.networkPlan(v,lines,null) is MiniAutoRead.Blocked)
+                val docs=MiniDiagnosticSources.forYear(make,label,year)
+                assertTrue(docs.any { "BB06021" in it.scope && "6H" in it.fact && "14L" in it.fact })
+                assertTrue(docs.any { "70 627" in it.scope })
+                assertTrue(docs.any { "volvogroup.com" in it.url })
+                assertFalse(docs.any { "fmsvega" in it.url || "scanmatik" in it.url })
+            }
+        }
+        for(label in labels){
+            for(v in listOf(truck(make,label,2006),truck(make,label,2009),
+                truck("КамАЗ",label,2007),truck("ГАЗ",label,2008),truck(make,label+" ",2007),
+                truck(make,label.replace("Евро-4","Евро-5"),2008),
+                truck(make,label,2008).forSystem(TruckSystem.BRAKES))){
+                assertNull(v.label,MiniSelectedSae.offer(v))
+                assertNull(v.label,MiniDriverPlan.forTruck(v))
+                assertTrue(v.label,MiniAutoRead.networkPlan(v,listOf(low),null) is MiniAutoRead.Blocked)
+            }
+        }
+        assertNull(MiniSupplierRoutes.offer(truck(make,"Premium",2007)))
+        assertNull(MiniSupplierRoutes.offer(truck(make,"Premium · Route DXi · Евро-4",2007)))
+    }
+
+    @Test fun wiringSourcesUseSeparateScanmatikSections(){
+        val links=MiniSupplierRoutes.sources.filter { "scanmatik.ru" in it.url }
+        assertEquals(2,links.size)
+        assertTrue(links.single { it.make=="КамАЗ" }.url.endsWith("#page=79"))
+        assertTrue(links.single { it.make=="МАЗ" }.url.endsWith("#page=83"))
+        assertFalse(MiniSupplierRoutes.sources.any { it.make!="Renault Trucks" && "BB06021" in it.scope })
+    }
+
+    @Test fun exactSupplierEntriesOfferDriverDiscoveryAndSeparateManualRates(){
         val rows=MiniSupplierRoutes.entries
         assertEquals(mapOf("КамАЗ" to 26,"МАЗ" to 12,"Урал" to 9),rows.groupingBy { it.make }.eachCount())
         for(row in rows){
             for(year in row.years){
                 val v=truck(row.make,row.model,year)
                 assertNull(MiniDriverPlan.forTruck(v))
-                val variants=plans(v)
+                val auto=plans(v).single{it.socket!=null}
+                assertTrue(v.label,auto.permitted(false))
+                if(v.make=="МАЗ")assertEquals(MiniDriverStep.Engine(MiniObdVehicle.YMZ_AUTO),auto.primary.single())
+                else assertTrue(v.label,auto.discoversNetwork)
+                val variants=plans(v).filter{it.socket==null}
                 assertEquals(v.label,listOf(low,high),variants.map { it.diagram?.route })
                 for(p in variants){
                     assertFalse(p.permitted(false))

@@ -69,12 +69,14 @@ internal class MiniDriverSearch {
         missingStepData=false
     }
     private var epoch=0L
+    val sessionEpoch get()=epoch
     fun select(plan:MiniDriverPlan){
         if(running)return
         if(garage?.let{!miniMatches(it,plan)}==true){
             notice="Профиль не соответствует году или марке машины. Выберите другое исполнение."
             return
         }
+        epoch++
         tap(MiniTap.PROFILE)
         syncMessage=""
         showResult=false
@@ -118,7 +120,8 @@ internal class MiniDriverSearch {
     fun start(plan:MiniDriverPlan,extra:Boolean,probe:SppProbe,device:BluetoothDevice,
               heldId:Long?=null,valid:()->Boolean,update:(String)->Unit,done:(MiniBenchResult)->Unit){
         require(!running && page==MiniSearchPage.REVIEW && selected==plan && plan.current())
-        val visit=MiniFieldVisit.start(plan)
+        require(!plan.discoversNetwork || (heldId!=null && !extra))
+        val visit=if(plan.socket!=null)null else MiniFieldVisit.start(plan)
         attempt=visit
         val steps=plan.steps(extra)
         val meter=MiniDriverProgress(plan,steps)
@@ -173,9 +176,11 @@ internal class MiniDriverSearch {
                 addressedPlan=plan.takeIf{heldId!=null && step is MiniDriverStep.Address},
                 tk4Plan=plan.takeIf{step==MiniDriverStep.IsuzuTk4},
                 btBench=field,obd=obd,j1939Pilot=net!=null,pilotRoutes=routes.toSet(),
-                includeStored=net!=null,includeParameters=net!=null,extra=net?.let{ExtraSnapshot.IDENTITY},
+                connectionMethod=if(plan.discoversNetwork)CdpJ1939Connection.EOBD else CdpJ1939Connection.DIRECT,
+                includeStored=net!=null && !plan.discoversNetwork,includeParameters=net!=null && !plan.discoversNetwork,
+                extra=net?.takeUnless{plan.discoversNetwork}?.let{ExtraSnapshot.IDENTITY},
                 volvo=volvo,
-                vehicleSelection=volvo?.label ?: visit?.journalLabel(plan.title) ?: (if(plan.requiresMaster)plan.title else vehicle?.label ?: plan.title),
+                vehicleSelection=volvo?.label ?: visit?.journalLabel(plan.title) ?: (if(plan.requiresMaster || plan.socket!=null)plan.title else vehicle?.label ?: plan.title),
                 selectionEvents=events,
                 progress={text->if(token==epoch && running){
                     if(trailer?.wabco==true)notice=text

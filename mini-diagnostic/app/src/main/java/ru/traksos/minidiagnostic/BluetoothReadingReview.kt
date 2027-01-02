@@ -50,6 +50,9 @@ internal object BluetoothReadingReview {
             return if(selected==null)listOf("Ограничение диагностики","Неполная или неверная запись.")
                 else listOf("Ограничение диагностики",selected,"Запрос не отправлялся. Результат ЭБУ неизвестен.")
         }
+        val field=header.endsWith(" MODE=fieldRead")
+        val obd=header.endsWith(" MODE=obdCan")
+        var protocol=if(field)"Опрос блока" else "Автопоиск CAN"
         val pilot=header.endsWith(" MODE=j1939pilot")
         var block:Mp3Snapshot?=null
         var tx=""
@@ -91,6 +94,15 @@ internal object BluetoothReadingReview {
                 }
                 "EVENT"->when{
                     data=="TX_OK"->sent=true
+                    obd && data=="OBD614_YMZ_J1939"->protocol="ЯМЗ · J1939"
+                    obd && data=="OBD614_YMZ_DM1_OK"->out.add("Получен ответ на запрос активных ошибок")
+                    obd && data=="OBD614_YMZ_DM1_INCOMPLETE"->out.add("Список активных ошибок не подтверждён")
+                    obd && data=="OBD614_PID00_OK"->protocol="Двигатель · OBD"
+                    obd && data.matches(Regex("OBD614_STORED_[0-9]{1,3}"))->out.add("Сохранённые коды · "+data.substringAfterLast('_'))
+                    obd && data.matches(Regex("OBD614_PENDING_[0-9]{1,3}"))->out.add("Ожидающие коды · "+data.substringAfterLast('_'))
+                    field && data=="VOLVO_CABLE_POWER_CONFIRMED"->protocol="Volvo · опрос блока"
+                    field && data=="VOLVO_TABLE_CODES"->out.add("Получены коды блока")
+                    field && data=="VOLVO_TABLE_EMPTY"->out.add("Получен пустой список блока")
                     data.startsWith("MP3_SNAPSHOT_")->block=Mp3Snapshot.values().find{it.name==data.removePrefix("MP3_SNAPSHOT_")}
                     pilot && data=="J1939_EOBD_SEARCH_12S"->out.add("Способ 2 · поиск Autocom · до 12 секунд на этап")
                     pilot && data=="J1939_ROUTE_"+CdpJ1939Eobd.RESULT_KEY->out.add(CdpJ1939Eobd.LABEL)
@@ -135,7 +147,7 @@ internal object BluetoothReadingReview {
                 }
             }
         }
-        if(!mp && !log.contains(" EVENT J1939_SNAPSHOT_V1 EXTRA ")){
+        if(!mp && !obd && !field && !log.contains(" EVENT J1939_SNAPSHOT_V1 EXTRA ")){
             val recovered=mutableListOf<String>()
             var count=0
             ArchiveSignals.replay(log){pgn,sa,payload->
@@ -165,7 +177,7 @@ internal object BluetoothReadingReview {
         }
         out.addAll(0,LinkStages.rows(log))
         if(out.isEmpty())out.add("Нет расшифрованных параметров в журнале")
-        val prefix=if(mp)"MP3 · "+(block?.label?:"блок неизвестен") else "J1939"
+        val prefix=if(mp)"MP3 · "+(block?.label?:"блок неизвестен") else if(field || obd)protocol else "J1939"
         return listOf(prefix+"\n"+end+if(last.isEmpty())"" else "\nПоследняя попытка · $last")+out
     }
     private fun mpRow(m:Mp3Snapshot?,tx:String,rx:String):String?{

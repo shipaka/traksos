@@ -157,13 +157,14 @@ internal fun MiniGaragePicker(search:MiniDriverSearch,available:Boolean,master:B
         worker.launch{
             try{
                 val (make,exact,field)=withContext(Dispatchers.Default){
-                    val match=MiniFieldKind.brands(miniDriverIndex.keys).singleOrNull{
+                    val match=MiniFieldKind.brands(MiniDriverSockets.index.keys).singleOrNull{
                         miniMakeKey(it.maker)==miniMakeKey(card.vehicle.brand)
                     }
                     val v=card.vehicle
                     val family=match?.let{miniGarageField(it,card)}
                     val plan=if(match==null||family!=null||v.year==null||v.model.isBlank())null else
-                        allPlans().filter{p->p.truck?.let{it.make==match.maker && it.exactYear==v.year &&
+                        MiniDriverSockets.index[match].orEmpty().asSequence().flatMap{it.exact[v.year].orEmpty()}
+                            .filter{p->p.truck?.let{it.make==match.maker && it.exactYear==v.year &&
                             it.model.equals(v.model.trim(),true)}==true}.distinct().singleOrNull()
                     Triple(match,plan?.takeIf{it.current()},family)
                 }

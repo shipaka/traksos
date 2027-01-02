@@ -122,8 +122,9 @@ internal fun MiniRoutePicker(search:MiniDriverSearch,state:MiniRouteBrowser,avai
                             }
                         }
                         if(edition.available)item{Text("Можно пробовать после сверки исполнения. Это не гарантия ответа. Для другого протокола вернитесь к списку после окончания сеанса.")}
-                        items(edition.plans){plan->
-                            val label=MiniRouteCatalog.caption(plan)
+                        val options=edition.plans.filter{master || !it.requiresMaster || !edition.automatic}
+                        items(options){plan->
+                            val label=(if(plan.socket!=null)"Авто · " else "")+MiniRouteCatalog.caption(plan)
                             if(plan.requiresMaster && !master)Text("Для запуска нужен доступ мастера.")
                             MiniGuidedChoiceRow(label,available && (!plan.requiresMaster || master)){review(plan)}
                             RouteInfo("Блоки, подключение и команды · "+label){MiniRouteCatalog.explain(plan)}

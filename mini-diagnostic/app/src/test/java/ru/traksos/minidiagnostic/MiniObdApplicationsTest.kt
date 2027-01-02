@@ -10,8 +10,8 @@ class MiniObdApplicationsTest {
     @Test fun everyBindingAppearsInTheDriverFlowWithItsExactEngineAndYear(){
         val apps=MiniObdApplications.applications
         val index=miniDriverIndex.entries.associate{it.key.maker to it.value}
-        assertEquals(272,apps.size)
-        assertEquals(44,apps.map{it.make to it.model}.distinct().size)
+        assertEquals(275,apps.size)
+        assertEquals(45,apps.map{it.make to it.model}.distinct().size)
         for(a in apps){
             val v=truck(a.make,a.model,a.year)
             assertEquals(a,MiniObdApplications.find(v))

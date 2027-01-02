@@ -31,10 +31,18 @@ internal object MiniReadCommands {
         MiniDriverStep.Scania -> scania
         is MiniDriverStep.Volvo -> listOf(Route(step.title,listOf(Routes15.get(step.key).open,
             "*605T215","*605R03","*608_00_F3","*203","*608_00_C2","*607","*203")))
-        is MiniDriverStep.Network -> listOf(Route("J1939 · DM1 / DM2 · "+step.scope,
+        is MiniDriverStep.Network -> if(step.scope.startsWith(MiniDriverSockets.SEARCH_SCOPE))
+            listOf(Route("Поиск протокола CDP+ · 6/14",listOf(CdpJ1939Eobd.VERSION,CdpJ1939Eobd.STATUS,
+                CdpJ1939Eobd.PREPARE,CdpJ1939Eobd.SEARCH),
+                listOf("Только SAE J1939-21 → "+CdpJ1939Envelope.request(CdpEmissionRead.DM1))))
+            else listOf(Route("J1939 · DM1 / DM2 · "+step.scope,
             listOf(step.route.initCommand,CdpJ1939Envelope.request(CdpEmissionRead.DM1),
                 CdpJ1939Envelope.request(CdpEmissionRead.DM2))))
-        is MiniDriverStep.Engine -> listOf(Route("OBD · двигатель · 03 / 07",
+        is MiniDriverStep.Engine -> if(step.profile==MiniObdVehicle.YMZ_AUTO)
+            listOf(Route("ЯМЗ · поиск протокола на 6/14",listOf("*650","*652_9_8"),
+                listOf("SAE J1939-21 → "+CdpJ1939Envelope.request(CdpEmissionRead.DM1),
+                    "ISO 15765-4 → *608 02 01 00 → при подтверждении *608 01 03 → *608 01 07")))
+            else listOf(Route("OBD · двигатель · 03 / 07",
             listOf("*650","*652_9_8","*608 02 01 00","*608 01 03","*608 01 07")))
         is MiniDriverStep.Address -> if(!step.profile.canReadList) emptyList() else {
             val p=step.profile

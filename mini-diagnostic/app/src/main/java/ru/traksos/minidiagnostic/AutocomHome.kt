@@ -491,6 +491,8 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             val waitForTrailer=(wabco || btBench!=null) && command=="*606T"
             val deadline=SystemClock.elapsedRealtime()+(timeoutMs ?: if(waitForTrailer)35000L else 5000L)
             val timer=if(wabco && waitForTrailer)TrailerLinkReview.Countdown() else null
+            val maximum=if(obd==MiniObdVehicle.YMZ_AUTO &&
+                command==CdpJ1939Envelope.request(CdpEmissionRead.DM1))16385 else 4096
             val line=StringBuilder()
             val framed=if(volvo!=null || mbCan!=null)MiniVolvoRead.Line() else null
             while(current() && port.connected() && SystemClock.elapsedRealtime()<deadline){
@@ -510,7 +512,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                         check(i==bytes.lastIndex && line.isNotEmpty())
                         return line.toString().also{turn?.response(command,it)}
                     }
-                    check(b.toInt() in 32..126 && line.length<4096)
+                    check(b.toInt() in 32..126 && line.length<maximum)
                     line.append(b.toInt().toChar())
                 }
             }
@@ -1410,11 +1412,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         val app=context.applicationContext
         val snapshot=rows.toList()
         val missingStepData=isDriver && driver.missingStepData
-        val attempt=driver.attempt
+        val attempt=driver.sessionEpoch
         MiniJourneys.storage.launch{
             val message=record.save(app,snapshot,reply,finished,missingStepData)
             journalScope.launch{
-                if(isDriver && driver.attempt===attempt && !driver.running)driver.syncMessage=message
+                if(isDriver && driver.sessionEpoch==attempt && !driver.running)driver.syncMessage=message
                 else if(!isDriver)journalMessage=message
             }
         }
@@ -1452,8 +1454,9 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         if(lastMode=="volvo")volvoResults.finish(cancelledReport)
         val gmCancelled=gmState.running
         if(gmCancelled)gmState.finish(cancelledReport)
+        if(lastMode=="driver")driver.stop(cancelledReport)
         finishRecord(if(lastMode=="driver")driver.rows else if(gmCancelled)gmState.rows else emptyList(),null,false)
-        if(lastMode=="driver"){driver.stop(cancelledReport);lastReport=cancelledReport;return}
+        if(lastMode=="driver"){lastReport=cancelledReport;return}
         if(!lastGenericRead && lastMode=="j1939pilot")
             scan.selectedView=scan.selectedView?.merge(emptyList(),transportIssue=true)
         if(lastGenericRead){

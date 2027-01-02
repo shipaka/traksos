@@ -9,9 +9,9 @@ class MiniEuropeanRoutesTest {
         MiniSelectedRead.truck(VehicleKind.TRUCK,TruckCandidate(make,listOf(model)),model,year,null))
 
     @Test fun exactEquipmentHasOneOrdinaryReadAndKeepsItsOwnSources() {
-        assertEquals(93,entries.size)
-        assertEquals(17,entries.map { it.make to it.model }.distinct().size)
-        assertEquals(mapOf("DAF" to 30,"IVECO" to 21,"Mercedes-Benz" to 14,"MAN" to 28),
+        assertEquals(96,entries.size)
+        assertEquals(18,entries.map { it.make to it.model }.distinct().size)
+        assertEquals(mapOf("DAF" to 30,"IVECO" to 21,"Mercedes-Benz" to 14,"MAN" to 28,"Tatra" to 3),
             entries.groupingBy { it.make }.eachCount())
         val menu=MiniRouteCatalog.models.associateBy { it.pick }
         for(a in entries) {
@@ -35,6 +35,42 @@ class MiniEuropeanRoutesTest {
             assertTrue(v.label,sources.any { it.fact.contains("6 H") && it.fact.contains("14 L") })
             assertTrue(v.label,sources.any { it.url.contains("32005L0078") })
         }
+    }
+
+    @Test fun phoenixMatchesItsOwnA100AndOnlyTheEuroFiveDiesel() {
+        val name="Phoenix · Евро-5 · PACCAR MX · A100"
+        for(year in 2012..2014) {
+            val v=vehicle("Tatra",name,year)
+            val plan=requireNotNull(MiniDriverPlan.forTruck(v))
+            assertEquals(listOf(MiniDriverStep.Engine(MiniObdVehicle.EU_HD_250)),plan.steps(true))
+            assertTrue("DMCI" in plan.requirement && "VIC-3" in plan.requirement)
+            val docs=MiniDiagnosticSources.forYear(v.make,name,year)
+            assertTrue(docs.any { "tatra-phoenix-lkw" in it.url && "D358 B12" in it.fact && "D358 B06" in it.fact })
+            assertTrue(docs.any { it.kind==MiniDiagnosticSources.Kind.UNITS && "tatratrucks.com" in it.url })
+        }
+        assertNull(MiniObdVehicle.offer(vehicle("DAF",name,2012)))
+        assertNull(MiniObdVehicle.offer(vehicle("Tatra",name.replace("Евро-5","Евро-6"),2014)))
+        assertNull(MiniObdVehicle.offer(vehicle("Tatra","Phoenix",2015)))
+    }
+
+    @Test fun extraEnginesPreserveManKeysAndNeverBorrowTheV8ForTgs() {
+        val tga=vehicle("MAN","TGA · Евро-4/5 · D20 · HD-OBD X200",2006)
+        val tgx=vehicle("MAN","TGX · Евро-4/5 · D20 или D26 · HD-OBD X200",2011)
+        val tgs=vehicle("MAN","TGS · Евро-4/5 · D20 или D26 · HD-OBD X200",2011)
+        for((v,engine) in listOf(tga to "D2676",tgx to "D2868")) {
+            val plan=requireNotNull(MiniDriverPlan.forTruck(v))
+            assertEquals(v,plan.truck)
+            assertEquals(MiniObdVehicle.EU_HD_AUTO,MiniObdVehicle.offer(v))
+            assertTrue(engine in plan.requirement)
+            val display=requireNotNull(MiniEuropeanRoutes.displayLabel(v))
+            assertTrue(engine in display)
+            assertNull(MiniObdVehicle.offer(vehicle(v.make,display,v.year)))
+            val docs=MiniDiagnosticSources.forYear(v.make,v.model,v.year)
+            assertTrue(docs.any { "man.eu" in it.url && engine in it.fact })
+            assertTrue(docs.any { "mann-filter.com" in it.url && engine in it.fact })
+        }
+        assertFalse("D2868" in requireNotNull(MiniDriverPlan.forTruck(tgs)).requirement)
+        assertEquals(tgs.model,MiniEuropeanRoutes.displayLabel(tgs))
     }
 
     @Test fun aBareNameAnotherYearOrASystemCannotChooseTheseInstallations() {

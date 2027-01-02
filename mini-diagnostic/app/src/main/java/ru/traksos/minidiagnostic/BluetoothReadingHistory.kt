@@ -48,6 +48,8 @@ internal fun BluetoothReadingHistory(journal:AutocomLocalJournal,revision:Long,e
                     val head=prefix.firstOrNull()?:return@mapNotNull null
                     val label=when(head.substringAfter(" MODE=")){
                         "j1939pilot"->"J1939"
+                        "fieldRead"->"Опрос блока"
+                        "obdCan"->if(prefix.any{"OBD614_YMZ_J1939" in it})"ЯМЗ · J1939" else "Автопоиск CAN"
                         "mp3snapshot"->"Actros MP3"
                         "scaniaS6"->"Scania"
                         "wabcoTebs"->"WABCO TEBS E"
@@ -60,7 +62,7 @@ internal fun BluetoothReadingHistory(journal:AutocomLocalJournal,revision:Long,e
                     val selection=MiniSelectedJournalContext.selected(prefix)
                     val context=selection?.label ?: MiniSelectedJournalContext.blocked(prefix)
                     val role=selection?.ecu?.let(::miniEquipment)
-                    val title=if(selection!=null)selection.make+" · "+selection.model+" · "+selection.year else label
+                    val title=if(selection!=null)selection.make+" · "+selection.model+" · "+selection.yearLabel else label
                     val subtitle=when{
                         role!=null -> "Выбран блок · "+role.name+" "+role.mark
                         selection?.mode=="SCANIA_OEM" -> "Выбрано чтение машины"
