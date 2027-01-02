@@ -180,6 +180,23 @@ test('calendar training separates pending proposals, reservations and actual ava
 });
 
 
+test('workshop referral training distinguishes sharing, booking consent and receipt recovery',()=>{
+  for(const role of ['owner','driver','master','tow','service'] as const){
+    const item=allowedScenario(role,'sto-linked-handoff');
+    assert.ok(item);
+    const [proposal,permission,recovery]=item.steps;
+    assert.match(proposal.why,/сам по себе не передаёт техническое заключение/);
+    assert.match(permission.why,/не создаёт запись и не подтверждает оплату/);
+    assert.match(permission.choices.find(c=>c.recommended)!.label,/машину, прицеп, заключение/);
+    assert.match(recovery.where,/Проверить отправку/);
+    for(const [index,choice] of recovery.choices.entries())
+      assert.equal(chooseScenarioOption(item,2,index).finished,choice.recommended);
+    assert.equal(scenariosForRole(role,'заключение мастера').some(i=>i.id===item.id),true);
+  }
+  for(const role of ['insurer','inspection','courier','moderator','admin'] as const)
+    assert.equal(allowedScenario(role,'sto-linked-handoff'),null);
+});
+
 test('STO civil-date training separates calendar day from confirmed time and avoids duplicate bookings',()=>{
   for(const role of ['owner','driver','service'] as const){
     const item=allowedScenario(role,'sto-booking-civil-day');

@@ -526,6 +526,20 @@ function BaseHomePanel({ initialTab,returnId,scope }: { initialTab: StationTab;r
   );
 }
 
+type StoHandoff={sourceNumber:number|string;suggestedBy?:string;summary:string};
+function BookingHandoff({handoff,preview=false}:{handoff?:StoHandoff|null;preview?:boolean}){
+  if(typeof handoff?.summary!=='string'||!handoff.summary.trim()||
+    !['string','number'].includes(typeof handoff.sourceNumber))return null;
+  return <section className="card stack" aria-label="Техническое заключение">
+    <b>Техническое заключение предыдущего исполнителя</b>
+    <span className="note">Из заявки №{handoff.sourceNumber}{typeof handoff.suggestedBy==='string'&&handoff.suggestedBy?' · '+handoff.suggestedBy:''}</span>
+    <p style={{overflowWrap:'anywhere'}}>{handoff.summary}</p>
+    <span className="note">{preview
+      ? 'При отправке запроса СТО получит это заключение. Работы и стоимость согласуются отдельно.'
+      : 'Это рекомендации для подготовки ремонта, не согласование дополнительных работ и не подтверждение прибытия автомобиля.'}</span>
+  </section>;
+}
+
 export function RequestCard({ b,onDone,blocked=false,canRespond }: { b:any;onDone:()=>void;blocked?:boolean;canRespond?:()=>boolean }) {
   // A new booking or sign-in must not inherit a previous booking's intent.
   return <RequestCardSession key={JSON.stringify([b.id,getSessionEpoch()])} b={b} onDone={onDone} blocked={blocked} canRespond={canRespond}/>;
@@ -636,6 +650,7 @@ function RequestCardSession({ b,onDone,blocked,canRespond }: { b:any;onDone:()=>
         {b.fromOrder && <><dt>Откуда</dt><dd>По совету мастера TrakSOS</dd></>}
       </dl>
       {b.comment && <span className="note">«{b.comment}»</span>}
+      <BookingHandoff handoff={b.handoff}/>
       {b.status === 'clarify' && <span className="note">Вы спросили: «{b.clarifyQ}» — ждём ответа клиента</span>}
       {b.clientAnswer && <span className="note" style={{ color: 'var(--fg)' }}>Клиент ответил: «{b.clientAnswer}»</span>}
       {blocked&&<p className="note">Ответы временно недоступны: нужно обновить очередь СТО.</p>}
@@ -761,12 +776,7 @@ function BaseCarPanel({ id }: { id: string }) {
         </div>
       )}
       {d.stoNightAgreementEnabled===true&&<StoNightAgreementPanel bookingId={id} party="station" status={d.status}/>}
-      {d.handoff && <div className="card stack">
-        <b>Техническое заключение предыдущего исполнителя</b>
-        <span className="note">Из заявки №{d.handoff.sourceNumber} · {d.handoff.suggestedBy}</span>
-        <p>{d.handoff.summary}</p>
-        <span className="note">Это рекомендации для подготовки ремонта, не согласование дополнительных работ и не подтверждение прибытия автомобиля.</span>
-      </div>}
+      <BookingHandoff handoff={d.handoff}/>
       {d.arrival==='tow' && d.transport && !d.arrivedAt && <div className="banner col">
         <b>Связанная эвакуация №{d.transport.orderNumber}</b>
         <span className="note">{d.transport.deliveryReported
@@ -1249,7 +1259,7 @@ function ServicesListPanel() {
         <div className="sub">Каталог грузовых СТО. Отметка подтверждает проверку СТО, а не партнёрство.</div>
         <p className="note">Записи TrakSOS не показывают свободные посты. Время подтверждает СТО.</p>
       </div>
-      {from && <div className="banner col"><b>По совету мастера — скидка в сервисе</b><span className="note">Запишитесь отсюда — скидка применится в счёте сама.</span></div>}
+      {from && !caseOrderId && !recommendationId && <div className="banner col"><b>По совету мастера</b><span className="note">Скидка возможна только в рекомендованном сервисе. Условия проверим при записи.</span></div>}
 
       {/* 1. Откуда искать */}
       <div className="card" style={{ gap: 8 }} onKeyDown={event=>{
@@ -1473,21 +1483,33 @@ function newStoAttemptKey(){
 }
 
 type StoAttempt={key:string;protocol:'protected'|'legacy'};
+const stoId=(value:unknown):value is string=>typeof value==='string'&&
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+
 export function BookForm({ id }: { id: string }) {
   const { me } = useMe();
-  return <BookFormPanel key={JSON.stringify([me?.id??'guest',getSessionEpoch(),id,location.hash.split('?')[1]])} id={id} />;
+  return <BookFormPanel key={JSON.stringify([me?.id,me?.owner_id,getSessionEpoch(),id,location.hash])} id={id} />;
 }
 function BookFormPanel({ id }: { id: string }) {
-  const c = useBaseLoad(() => get(`/api/services/${id}`), [id]);
   const {me}=useMe();
-  const cars = useBaseLoad(() => get('/api/vehicles'), []);
-  const trailers=useBaseLoad(()=>get('/api/me/mini-trailers'),[]);
-  const from = query().get('from');
-  const caseOrderId=query().get('case');
-  const recommendationId=query().get('recommendation');
+  const c = useBaseLoad(async()=>{
+    const center=await get(`/api/services/${id}`);
+    if(!center||center.id!=null&&center.id!==id)throw Error('Не удалось подтвердить выбранную СТО');
+    return center;
+  },[id]);
+  const params=query();
+  const from=params.get('from');
+  const caseOrderId=params.get('case');
+  const recommendationId=params.get('recommendation');
   const linkedOrderId=caseOrderId||from;
-  const ordinary=!linkedOrderId&&!recommendationId;
-  const attemptStorage=ordinary&&me?.id?'traksos.sto.attempt.'+me.id+'.'+id:null;
+  const ordinary=from===null&&caseOrderId===null&&recommendationId===null;
+  const validLink=stoId(linkedOrderId)&&!(caseOrderId!==null&&from!==null)&&
+    (recommendationId===null||!!caseOrderId&&stoId(recommendationId))&&
+    ['case','from','recommendation'].every(k=>params.getAll(k).length<=1);
+  // Keep the existing ordinary namespace. Only opaque IDs and the attempt
+  // protocol are persisted. Form contents and handoff text stay in memory.
+  const attemptStorage=me?.id&&(ordinary||validLink)?'traksos.sto.attempt.'+me.id+'.'+id+
+    (ordinary?'':'.'+(from?'from':'case')+'.'+linkedOrderId+(recommendationId?'.'+recommendationId:'')):null;
   const [attempt,setAttempt]=useState<StoAttempt|null>(()=>{
     try{
       const raw=attemptStorage&&sessionStorage.getItem(attemptStorage);
@@ -1500,30 +1522,76 @@ function BookFormPanel({ id }: { id: string }) {
   });
   const [attemptNote,setAttemptNote]=useState('');
   const attemptBody=useRef<string|null>(null);
-  const allowChanged=useRef(false);
+  const [checkedEmpty,setCheckedEmpty]=useState(false);
   const alive=useRef(false);
-  useEffect(()=>{alive.current=true;return()=>{alive.current=false};},[]);
-  const changedVehicle=useRef(false),changedArrival=useRef(false);
-  const source=useBaseLoad(()=>linkedOrderId ? get('/api/orders/'+linkedOrderId) : Promise.resolve(null),[caseOrderId,from]);
+  const session=useRef({epoch:getSessionEpoch(),token:getToken(),hash:location.hash}).current;
+  useLayoutEffect(()=>{alive.current=true;return()=>{alive.current=false};},[]);
+  const current=()=>alive.current&&getToken()===session.token&&getSessionEpoch()===session.epoch&&location.hash===session.hash;
+  const source=useBaseLoad(async()=>{
+    if(ordinary)return null;
+    if(!validLink||!me?.id||!me.roles?.some((r:string)=>r==='client'||r==='driver')||
+      (recommendationId&&me.owner_id))throw Error('Проверьте ссылку и доступ к исходной заявке');
+    const path='/api/orders/'+linkedOrderId;
+    const order=await get(path);
+    if(order?.id!==linkedOrderId||order.you!=='client'||!['string','number'].includes(typeof order.number)||
+      (from&&order.recommendedCenter?.id!==id)||
+      (order.vehicleId!=null&&(typeof order.vehicleId!=='string'||!order.vehicleId.trim()))||
+      (!order.vehicleId&&(me.owner_id||typeof order.brand!=='string'||!order.brand.trim()))||
+      (order.garageTrailerId!=null&&(typeof order.garageTrailerId!=='string'||!order.garageTrailerId.trim())))
+      throw Error('Проверьте исходную заявку, машину и выбранный сервис');
+    const prebookTow=!!recommendationId&&order.service==='tow'&&['accepted','en_route'].includes(order.status);
+    const ready=from||recommendationId
+      ? prebookTow||['arrived','working','awaiting_confirmation','completed'].includes(order.status)
+      : order.status==='completed'&&(order.service==='tow'||['cause_found','not_found'].includes(order.result));
+    if(!ready)throw Error('Эта заявка сейчас недоступна для записи в СТО');
+    let handoff:StoHandoff|null=null;
+    let nextBookingId:string|null=null;
+    if(recommendationId){
+      if(!current())return null;
+      const rows=await get(path+'/continuations');
+      const row=Array.isArray(rows)&&rows.find(r=>r?.id===recommendationId);
+      if(!row||row.source_order_id!==linkedOrderId||row.target_kind!=='sto'||row.status!=='approved'||
+        typeof row.summary!=='string'||!row.summary.trim()||(row.next_booking_id!=null&&!stoId(row.next_booking_id)))
+        throw Error('Не удалось подтвердить рекомендацию СТО');
+      handoff={sourceNumber:order.number,summary:row.summary};
+      nextBookingId=row.next_booking_id??null;
+    }
+    const bookings=order.caseSummary?.serviceBookings;
+    const openBooking=Array.isArray(bookings)&&bookings.find(b=>stoId(b?.id)&&isOpenBooking(b));
+    return {number:order.number,service:order.service,vehicleId:order.vehicleId,garageTrailerId:order.garageTrailerId,
+      brand:order.brand,model:order.model,year:order.year,handoff,nextBookingId,prebookTow,
+      caseRootId:order.caseRootId??order.id,openBooking:!!openBooking};
+  },[caseOrderId,from,recommendationId,id]);
   const { busy, run } = useAction();
   const submitting = useRef(false);
-  const [vehicleId, setVehicle] = useState('');
-  const [trailerId,setTrailerId]=useState(query().get('trailerId')??'');
-  const availableTrailers=(trailers.data?.items??[]).filter((t:any)=>!t.archived_at&&(!me?.owner_id||t.truck_id===vehicleId));
-  const trailerValid=!trailerId||availableTrailers.some((t:any)=>t.id===trailerId);
+  const [selectedVehicle,setVehicle]=useState('');
+  const [selectedTrailer,setTrailerId]=useState(params.get('trailerId')??'');
+  const vehicleId=ordinary?selectedVehicle:source.data?.vehicleId??'';
+  const trailerId=ordinary?selectedTrailer:source.data?.garageTrailerId??'';
+  const cars=useBaseLoad(async()=>{
+    if(!ordinary&&!vehicleId)return [];
+    const rows=await get('/api/vehicles');
+    if(!Array.isArray(rows)||(!ordinary&&!rows.some(v=>v?.id===vehicleId)))
+      throw Error('Машина исходной заявки недоступна');
+    return rows;
+  },[ordinary?null:vehicleId]);
+  const trailers=useBaseLoad(async()=>{
+    if(!ordinary&&!trailerId)return [];
+    const list=await get('/api/me/mini-trailers');
+    if(!Array.isArray(list?.items))throw Error('Не удалось проверить прицепы');
+    return list.items;
+  },[ordinary?null:trailerId]);
+  const availableTrailers=(trailers.data??[]).filter((t:any)=>t&&!t.archived_at&&(!me?.owner_id||t.truck_id===vehicleId));
+  const trailer=availableTrailers.find((t:any)=>t.id===trailerId);
+  const trailerValid=!trailerId||!!trailer;
+  const vehicle=vehicleId?cars.data?.find((v:any)=>v?.id===vehicleId):source.data;
   const [need, setNeed] = useState(query().get('need') ?? '');
   const [day, setDay] = useState(mskDay());
   const [time, setTime] = useState('');
-  const [arrival, setArrival] = useState<'self' | 'tow'>('self');
+  const [selectedArrival, setArrival] = useState<'self' | 'tow'|null>(null);
+  const arrival=selectedArrival??(source.data?.service==='tow'?'tow':'self');
   const [comment, setComment] = useState('');
-  useEffect(() => { if (cars.data?.length && !vehicleId && !caseOrderId) setVehicle(cars.data[0].id); }, [cars.data,caseOrderId]);
-  useEffect(()=>{if(source.data){
-    if(caseOrderId||!changedVehicle.current){
-      setVehicle(source.data.vehicleId??'');
-      setTrailerId(source.data.garageTrailerId??'');
-    }
-    if(source.data.service==='tow'&&!changedArrival.current)setArrival('tow');
-  }},[source.data]); // eslint-disable-line
+  useEffect(()=>{if(ordinary&&cars.data?.length&&!selectedVehicle)setVehicle(cars.data[0].id);},[ordinary,cars.data,selectedVehicle]);
   if (!c.data) return <main><Back to={`services/${id}`} label="Сервис" /><StationLoading error={c.error} reload={c.reload} /></main>;
   const d = c.data;
   const needs = Object.entries(NEEDS).filter(([k]) => k === 'other' || d.staff?.[k]==='own' || d.staff?.[k]==='invite');
@@ -1538,63 +1606,95 @@ function BookFormPanel({ id }: { id: string }) {
   const closedToday=knownClosedDays.has(today);
   const closedTomorrow=knownClosedDays.has(tomorrow);
   const closedSelectedDay=knownClosedDays.has(day);
-  const canSend=validNeed&&!timeInvalid&&!!day&&day>=today&&!closedSelectedDay&&!cars.error&&trailerValid&&
-    (!linkedOrderId||(!source.loading&&!source.error&&!!source.data));
-  const supportsAttempt=d.bookingAttemptVersion===1;
+  const supportsAttempt=ordinary?d.bookingAttemptVersion===1:d.linkedBookingAttemptVersion===1;
   const recoverable=supportsAttempt&&attempt?.protocol==='protected';
+  const alreadyBooked=!!(source.data?.nextBookingId||source.data?.openBooking);
+  const needsTow=source.data?.prebookTow&&arrival!=='tow';
+  const canSend=validNeed&&!timeInvalid&&!!day&&day>=today&&!closedSelectedDay&&!cars.error&&trailerValid&&
+    (ordinary||!!(source.data&&vehicle&&!alreadyBooked&&!needsTow))&&
+    (!attempt||recoverable&&(ordinary||checkedEmpty));
   const saveAttempt=(value:StoAttempt)=>{
-    setAttempt(value);
-    try{if(attemptStorage)sessionStorage.setItem(attemptStorage,JSON.stringify(value));}catch{/* private mode: keep mounted key */}
+    if(!attemptStorage)return false;
+    try{sessionStorage.setItem(attemptStorage,JSON.stringify(value));}catch{
+      if(!ordinary)return false;
+    }
+    return true;
   };
   const clearAttempt=(key:string)=>{
-    setAttempt(null);attemptBody.current=null;allowChanged.current=false;
+    setAttempt(null);attemptBody.current=null;setCheckedEmpty(false);
     try{
       const stored=attemptStorage&&sessionStorage.getItem(attemptStorage);
       if(attemptStorage&&stored&&(stored===key||JSON.parse(stored)?.key===key))sessionStorage.removeItem(attemptStorage);
     }catch{/* private mode */}
   };
-  const current=(token:string|null,epoch:number)=>alive.current&&getToken()===token&&getSessionEpoch()===epoch;
+  const validResult=(booking:any)=>stoId(booking?.id)&&booking.mine!==true&&
+    (booking.center?.id==null||booking.center.id===id)&&
+    (booking.fromOrderId===undefined||booking.fromOrderId===from)&&
+    (ordinary||!source.data||(
+      (booking.caseRootId==null||booking.caseRootId===source.data.caseRootId)&&
+      (booking.vehicleId===undefined||booking.vehicleId===(vehicleId||null))&&
+      (booking.garageTrailerId===undefined||booking.garageTrailerId===(trailerId||null))));
   async function readAttempt(){
-    if(!attempt||!recoverable||submitting.current||busy)return;
-    const token=getToken(),epoch=getSessionEpoch(),key=attempt.key;
-    submitting.current=true;
+    if(!attempt||!recoverable||submitting.current||busy||!current())return;
+    const key=attempt.key;
+    submitting.current=true;setCheckedEmpty(false);
     try{
       const answer=await run(()=>get<{version:number;booking:{id:string}|null}>(`/api/services/${id}/book-receipt`,{idempotencyKey:key}),null);
-      if(!current(token,epoch))return;
-      if(answer?.version===1&&typeof answer.booking?.id==='string'){
+      if(!current())return;
+      if(answer?.version===1&&answer.booking&&validResult(answer.booking)){
         clearAttempt(key);go(`booking/${answer.booking.id}`);return;
       }
       if(answer?.version===1&&answer.booking===null){
-        allowChanged.current=true;
-        setAttemptNote('Запись пока не найдена. Можно повторить отправку с тем же номером попытки.');
+        setCheckedEmpty(true);
+        setAttemptNote(alreadyBooked?'По этому обращению уже есть запись. Откройте её в разделе «Заявки».'
+          :'Запись пока не найдена. Можно повторить отправку с тем же номером попытки.');
       }else setAttemptNote('Не удалось проверить результат. Повторите проверку или откройте историю записей.');
     }finally{submitting.current=false;}
   }
   async function send() {
-    if (submitting.current||busy||!canSend||(ordinary&&attempt&&!recoverable)) return;
+    if (submitting.current||busy||!canSend||!current()) return;
     const body={
       vehicleId:vehicleId||null,garageTrailerId:trailerId||null,need,day,time:time.trim()||null,arrival,
       comment:comment||null,fromOrderId:from,caseOrderId,recommendationId,
     };
-    const token=getToken(),epoch=getSessionEpoch();
     const snapshot=JSON.stringify(body);
-    if(ordinary&&attempt&&attemptBody.current!==null&&attemptBody.current!==snapshot&&!allowChanged.current){
+    if(attempt&&attemptBody.current!==null&&attemptBody.current!==snapshot&&!checkedEmpty){
       setAttemptNote('Поля изменились. Сначала проверьте результат предыдущей отправки.');return;
     }
-    const key=ordinary?(attempt?.key??newStoAttemptKey()):null;
-    if(ordinary&&!key){setAttemptNote('Без безопасного номера отправка недоступна. Откройте запись в актуальном браузере.');return;}
+    const key=attempt?.key??newStoAttemptKey();
+    if(!key){setAttemptNote('Без безопасного номера отправка недоступна. Откройте запись в актуальном браузере.');return;}
     const protocol=attempt?.protocol??(supportsAttempt?'protected':'legacy');
-    if(key){saveAttempt({key,protocol});attemptBody.current=snapshot;allowChanged.current=false;}
+    if(!saveAttempt({key,protocol})){
+      setAttemptNote('Не удалось сохранить номер попытки в браузере. Запрос не отправлен.');return;
+    }
+    attemptBody.current=snapshot;setCheckedEmpty(false);setAttemptNote('');
     submitting.current=true;
     try {
-      const result = await run(() => key&&protocol==='protected'
+      let existing=false;
+      const result = await run(() => (protocol==='protected'
         ? post<{id:string}>(`/api/services/${id}/book-attempt`,body,{idempotencyKey:key})
-        : post<{id:string}>(`/api/services/${id}/book`,body),null);
-      if(!current(token,epoch))return;
-      if(typeof result?.id==='string'){
-        if(key)clearAttempt(key);go(`booking/${result.id}`);
-      }else if(key)setAttemptNote(protocol==='protected' 
-        ? 'Отправка не подтверждена. Проверьте результат или повторите ту же отправку.'
+        : post<{id:string}>(`/api/services/${id}/book`,body)).catch(async error=>{
+          if(!ordinary&&current()&&error instanceof ApiError&&error.status===409&&error.code==='continuation_exists'){
+            existing=true;
+            await source.reload();
+            return;
+          }
+          throw error;
+        }),null);
+      if(!current())return;
+      if(result&&validResult(result)){
+        clearAttempt(key);go(`booking/${result.id}`);
+        return;
+      }
+      if(existing){
+        clearAttempt(key);
+        setAttemptNote('По этому обращению уже есть запись. Проверьте раздел «Заявки».');
+        return;
+      }
+      setAttempt({key,protocol});
+      setAttemptNote(protocol==='protected'
+        ? ordinary?'Отправка не подтверждена. Проверьте результат или повторите ту же отправку.'
+          :'Отправка не подтверждена. Сначала проверьте, создалась ли запись.'
         : 'Отправка не подтверждена. Проверьте историю записей; повтор на этом сервере недоступен.');
     } finally { submitting.current = false; }
   }
@@ -1602,8 +1702,15 @@ function BookFormPanel({ id }: { id: string }) {
     <main>
       <Back to={`services/${id}`} label={d.name} />
       <div><h1>Запись в сервис</h1><div className="sub">Рембаза «{d.name}» · {d.address}</div></div>
+      {source.data?.nextBookingId?<div className="card stack">
+        <b>По этой рекомендации уже есть запись.</b>
+        <a className="btn small" href={'#/booking/'+source.data.nextBookingId}>Открыть запись на СТО</a>
+      </div>:alreadyBooked?<div className="card stack">
+        <b>По этому обращению уже есть открытая запись.</b>
+        <a className="btn small" href="#/orders">К моим заявкам</a>
+      </div>:<BookingHandoff handoff={source.data?.handoff} preview/>}
       <div className="card">
-        <Field label="Машина" group>
+        <Field label={ordinary?'Машина':'Машина из исходной заявки'} group>
           {cars.error ? (
             <div className="stack" role="alert">
               <span className="note">Не удалось проверить машины гаража: {cars.error}</span>
@@ -1612,10 +1719,12 @@ function BookFormPanel({ id }: { id: string }) {
               </button>
             </div>
           ) : !cars.data ? <span className="note" role="status">Загружаем автомобили…</span>
+            : !ordinary ? vehicle ? <b>{carName(vehicle)}{vehicle.plate?' · '+vehicle.plate:''}</b>
+              : <span className="note">{source.loading?'Проверяем исходную заявку…':'Машина не подтверждена'}</span>
             : cars.data.length ? (
             <div className="stack" style={{ gap: 6 }}>
               {cars.data.map((v: any) => (
-                <button key={v.id} type="button" className="opt" aria-pressed={vehicleId === v.id} onClick={() => {changedVehicle.current=true;setVehicle(v.id);if(!linkedOrderId)setTrailerId('');}}>
+                <button key={v.id} type="button" className="opt" aria-pressed={vehicleId === v.id} onClick={() => {setVehicle(v.id);setTrailerId('');}}>
                   <b>{vehicleId === v.id ? '✓ ' : ''}{carName(v)}</b><small>{v.plate ?? 'без номера'}{v.trailer_plate ? ` · прицеп ${v.trailer_plate}` : ''}</small>
                 </button>
               ))}
@@ -1623,15 +1732,22 @@ function BookFormPanel({ id }: { id: string }) {
             </div>
           ) : <a className="note" href="#/garage">+ Добавить машину в гараж</a>}
         </Field>
-        <Field label="Прицеп / полуприцеп (необязательно)">
-          <select className="field" value={trailerId} disabled={!!(caseOrderId||from)||!trailers.data} onChange={e=>setTrailerId(e.target.value)}>
+        {ordinary?<Field label="Прицеп / полуприцеп (необязательно)">
+          <select className="field" value={trailerId} disabled={!trailers.data} onChange={e=>setTrailerId(e.target.value)}>
             <option value="">Без привязки к прицепу</option>
             {trailerId&&!availableTrailers.some((t:any)=>t.id===trailerId)&&<option value={trailerId}>Выбранный прицеп недоступен — проверьте сцепку</option>}
             {availableTrailers.map((t:any)=><option key={t.id} value={t.id}>{[t.brand,t.model,t.plate].filter(Boolean).join(' · ')}</option>)}
           </select>
           {trailers.error&&<button type="button" className="btn ghost small" onClick={trailers.reload}>Обновить список прицепов</button>}
           <span className="note">Указывайте прицеп, который требует ремонта. СТО отдельно подтвердит готовность и стоимость.</span>
-        </Field>
+        </Field>:trailerId&&<Field label="Прицеп из исходной заявки" group>
+          {trailer?<b>{carName(trailer)}{trailer.plate?' · '+trailer.plate:''}</b>
+            :trailers.loading?<span className="note" role="status">Проверяем прицеп…</span>
+            :<div className="stack" role="alert">
+              <span className="note">Не удалось подтвердить прицеп исходной заявки. Проверьте сцепку.</span>
+              <button type="button" className="btn ghost small" onClick={trailers.reload}>Обновить список прицепов</button>
+            </div>}
+        </Field>}
         <Field label="Что нужно" group>
           <div className="row">{needs.map(([k, n]) => <button key={k} type="button" className="chip" aria-pressed={need === k} onClick={() => setNeed(k)}>{n}</button>)}</div>
         </Field>
@@ -1652,15 +1768,15 @@ function BookFormPanel({ id }: { id: string }) {
             {timeInvalid?'Укажите время в формате ЧЧ:ММ, от 00:00 до 23:59, или оставьте поле пустым.':'Время необязательно. Укажите его в формате ЧЧ:ММ по Москве.'}
           </span></Field>
         <div className="grid2">
-          <button type="button" className="seg" aria-pressed={arrival === 'self'} onClick={() => {changedArrival.current=true;setArrival('self');}}>Своим ходом</button>
-          <button type="button" className="seg" aria-pressed={arrival === 'tow'} onClick={() => {changedArrival.current=true;setArrival('tow');}}>На эвакуаторе</button>
+          <button type="button" className="seg" aria-pressed={arrival === 'self'} onClick={() => setArrival('self')}>Своим ходом</button>
+          <button type="button" className="seg" aria-pressed={arrival === 'tow'} onClick={() => setArrival('tow')}>На эвакуаторе</button>
         </div>
+        {needsTow&&<span className="note" role="status">До прибытия эвакуатора можно оформить только предварительную запись с доставкой на эвакуаторе.</span>}
         <Field label="Комментарий · по желанию"><textarea className="field" value={comment} onChange={(e) => setComment(e.target.value)} placeholder="Что беспокоит" /></Field>
       </div>
       {from && source.data && <span className="note">Запись по совету мастера. Если для этой записи предусмотрена скидка, она отразится в счёте.</span>}
-      {linkedOrderId && source.loading && <span className="note" role="status">Проверяем исходную заявку…</span>}
-      {caseOrderId && <span className="note">Продолжение обращения №{source.data?.number??'…'}. СТО подтвердит запись и согласует отдельную смету; рекомендация не является оплатой. Если грузовик на эвакуаторе, запись предварительная и не означает доставку.</span>}
-      {linkedOrderId && source.error && <div className="card stack" role="alert">
+      {caseOrderId && source.data && <span className="note">Продолжение обращения №{source.data.number}. СТО подтвердит запись и согласует отдельную смету. Если грузовик на эвакуаторе, запись предварительная и не означает доставку.</span>}
+      {!ordinary && source.error && <div className="card stack" role="alert">
         <b>Не удалось подтвердить исходную заявку</b>
         <span className="note">{source.error}</span>
         <button type="button" className="btn ghost small" onClick={source.reload}>
@@ -1668,16 +1784,20 @@ function BookFormPanel({ id }: { id: string }) {
         </button>
       </div>}
       {attemptNote&&<p className="note" role="status">{attemptNote}</p>}
-      {ordinary&&attempt&&<div className="row">
+      {!ordinary&&attempt&&!busy&&!attemptNote&&!alreadyBooked&&<p className="note" role="status">
+        {recoverable?'Результат предыдущей отправки неизвестен. Проверьте отправку перед повтором.'
+          :'Проверка отправки временно недоступна. Сверьте запись в разделе «Заявки».'}
+      </p>}
+      {attempt&&<div className="row">
         {recoverable&&<button type="button" className="btn ghost small" disabled={busy} onClick={readAttempt}>Проверить отправку</button>}
         <a className="btn ghost small" href="#/orders">К моим заявкам</a>
-        {attempt.protocol==='legacy'&&<button type="button" className="btn ghost small" disabled={busy} onClick={()=>{
+        {attempt.protocol==='legacy'&&!alreadyBooked&&<button type="button" className="btn ghost small" disabled={busy} onClick={()=>{
           if(!confirm('Сначала проверьте список заявок. Начать новую запись, не повторяя предыдущую автоматически?'))return;
           clearAttempt(attempt.key);setAttemptNote('Новая запись будет отправлена только после вашего подтверждения.');
         }}>После проверки начать новую запись</button>}
       </div>}
-      <button className="btn" disabled={busy||!canSend||!!(ordinary&&attempt&&!recoverable)}
-        onClick={send}>{ordinary&&attempt?'Повторить отправку':'Отправить запрос'}</button>
+      <button className="btn" disabled={busy||!canSend}
+        onClick={send}>{attempt?'Повторить отправку':'Отправить запрос'}</button>
       <span className="note">Сервис подтвердит готовность или уточнит детали — придёт уведомление.</span>
     </main>
   );
@@ -1812,6 +1932,7 @@ function BookingPagePanel({ id }: { id: string }) {
         )}
         {d.status === 'declined' && <span className="note">Сервис не может: {d.declineReason}. <a href="#/services">Другие сервисы рядом →</a></span>}
       </div>
+      <BookingHandoff handoff={d.handoff}/>
       {(notice||b.error||b.loading)&&<div className="card stack">
         {notice&&<p role="status">{notice}</p>}
         {b.error&&<p role="alert">Не удалось сверить запись. Ниже последние подтверждённые данные, действия недоступны.</p>}

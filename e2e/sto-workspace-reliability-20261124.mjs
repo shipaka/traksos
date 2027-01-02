@@ -181,11 +181,16 @@ try{
   },{view,user});
   await waitGet('/api/base');
   const originalA=center('СТО A');
+  const handoff={sourceNumber:5049,suggestedBy:'Учебный мастер',summary:'Проверить разъём генератора на стенде.'};
   originalA.groups.requests=[{id:'initial-draft',number:5050,status:'new',statusName:'Новый запрос',
-    whenDay:'2026-11-24',whenTime:'11:00',needName:'Электрика',createdAt:'2026-11-24T12:00:00Z',
+    handoff,whenDay:'2026-11-24',whenTime:'11:00',needName:'Электрика',createdAt:'2026-11-24T12:00:00Z',
     vehicle:{brand:'DAF',model:'XF105',year:2015},client:{name:'Учебный клиент'}}];
   await answer(await baseIndex(1),originalA);
   await page.getByRole('heading',{name:'Рембаза «СТО A»'}).waitFor();
+  await page.getByText('Техническое заключение предыдущего исполнителя',{exact:true}).waitFor();
+  await page.getByText('Из заявки №5049 · Учебный мастер',{exact:true}).waitFor();
+  const summary=page.getByText(handoff.summary,{exact:true});
+  await summary.waitFor();
   const queuePrecedesOnboarding=await page.getByRole('group',{name:'Разделы заявок рембазы'}).evaluate(el=>{
     const activation=el.closest('main')?.querySelector('a[href="#/work/profile"]');
     return !!activation && !!(el.compareDocumentPosition(activation)&Node.DOCUMENT_POSITION_FOLLOWING);
@@ -227,6 +232,7 @@ try{
   await answer(await baseIndex(3),center('СТО A актуальная'));
   await page.getByRole('heading',{name:'Рембаза «СТО A актуальная»'}).waitFor();
   assert(await draft.count()===0,'A fresh response removing the booking must not retain its draft');
+  assert(await summary.count()===0,'A removed request retained its previous technical summary');
 
   // Old A request returns after A->B login; it cannot render an A company,
   // use stale action permission, or corrupt B's values.
