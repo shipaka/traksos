@@ -116,6 +116,11 @@ function SupportNewSession({ orderId,deliveryId,pickupDraft,origin,idea }: { ide
       <div className="row" role="group" aria-label="Тема обращения">{(topics.data ?? []).map((t: string) =>
         <button type="button" key={t} className="chip" disabled={busy || uncertain || ordinaryUnconfirmed} aria-pressed={topic === t} onClick={() => setTopic(t)}>{t}</button>)}</div>}
       <textarea className="field" aria-label={idea?'Ваше предложение':'Описание проблемы'} disabled={busy || uncertain || ordinaryUnconfirmed || !pickupStageConfirmed} maxLength={2000} placeholder={idea?'Что можно улучшить в TrakSOS?':'Что случилось — коротко'} value={text} onChange={(e) => setText(e.target.value)} />
+      {technical && <div className="stack">
+        <p className="note">Технические сведения не прикрепляются автоматически.</p>
+        {capability.data?.enabled===true && <p className="note">Если функция доступна в созданном обращении, сведения можно отдельно просмотреть и разрешить их отправку.</p>}
+        {capability.data?.enabled===false && <p className="note">Сейчас технические сведения недоступны; описание можно отправить без них.</p>}
+      </div>}
       {technical && !capabilityKnown && !uncertain && <div className="stack" role="status">
         <span className="note">Проверяем доступность безопасной отправки.</span>
         {capability.error && <button type="button" className="btn ghost small" onClick={()=>void capability.reload()}>Повторить проверку</button>}

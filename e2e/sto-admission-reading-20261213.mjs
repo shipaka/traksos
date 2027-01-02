@@ -6,13 +6,15 @@ const base='http://sto-admission.invalid', rev=process.env.QA_BUILD_REV??process
 const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,args:['--disable-dev-shm-usage']});
 const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg'};
 const repair={id:'11111111-2222-4333-8444-000000007731',number:7731,status:'in_work',statusName:'В работе',needName:'Учебный текущий ремонт',whenDay:'2026-12-30',arrival:'self',vehicle:{brand:'Scania',model:'R440',year:2015},client:{name:'Учебный клиент'}};
+const towBooking={...repair,id:'11111111-2222-4333-8444-000000007732',number:7732,status:'expected',statusName:'Ожидаем',needName:'Учебная связанная эвакуация',arrival:'tow',notes:[],history:[],arrivedAt:null};
+const towPath='/api/bookings/'+towBooking.id;
 const path='/api/base/availability', stock={center:{id:'qa-only',name:'Учебный ремонт',address:'Учебный адрес',hours:'08:00–20:00',verification:'approved',rating:null,accepts:[],reviews:0},groups:{requests:[],repair:[repair],ready:[],done:[],expected:[]}};
 const hold=()=>{let go;return {p:new Promise(r=>go=r),go:()=>go()}};
 const done=[],shots=process.env.QA_SHOTS;if(shots)await fs.mkdir(shots,{recursive:true});
 for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
  const c=await browser.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',...(width<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
  const p=await c.newPage();p.setDefaultTimeout(7500);const sockets=[],reads=[],simulated=[],unexpected=[],errors=[];
- const metrics={width,height,reads,simulated,unexpected,errors};let mode='failure',ticket=hold(),held=null,entered=null,status=false,putMode='success',baseMode='stock',baseHeld=null,baseEntered=null;const baseReads=[];
+ const metrics={width,height,reads,simulated,unexpected,errors};let mode='failure',ticket=hold(),held=null,entered=null,status=false,putMode='success',baseMode='stock',baseHeld=null,baseEntered=null;const baseReads=[],towReads=[];let towStatus='searching',towHeld=null;
  p.on('pageerror',e=>errors.push(String(e)));
  try{
   await c.addInitScript(()=>{localStorage.setItem('traksos.cookie','1');localStorage.setItem('traksos.mode','performer');localStorage.setItem('traksos.token','fixture-sto');});
@@ -29,7 +31,13 @@ for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
     const current=baseMode;baseReads.push(current);
     if(current==='hold-onboarding'){const gate=baseHeld;baseEntered.go();await gate.p;return fail();}
     if(current==='onboarding')return ok({center:null});
+    if(current==='tow-stock')return ok({...stock,groups:{...stock.groups,expected:[towBooking]}});
     return ok(stock);
+   }
+   if(a===towPath){
+    const phase=towStatus;towReads.push(phase);
+    if(towHeld)await towHeld.p;
+    return ok({...towBooking,transport:{orderNumber:7733,status:phase,deliveryReported:phase==='awaiting_confirmation'}});
    }
    if(a==='/api/bookings/'+repair.id)return ok({...repair,comment:'Учебная карточка подтверждена'});
    if(a===path){
@@ -147,9 +155,43 @@ for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
   assert.deepEqual(baseReads.slice(priorBaseReads),['hold-onboarding','stock']);
   assert.equal(simulated.length,priorWrites);assert.deepEqual(unexpected,[]);assert.deepEqual(errors,[]);
   console.log('PASS station onboarding refresh uncertainty and confirmed retry',width,height);
+  // Open the existing expected booking from the normal STO queue.
+  baseMode='tow-stock';
+  const baseRefresh=p.waitForResponse(r=>new URL(r.url()).pathname==='/api/base'&&r.request().method()==='GET');
+  sockets.at(-1).send(JSON.stringify({type:'booking'}));assert.equal((await baseRefresh).status(),200);
+  await p.getByRole('button',{name:'Записи · 1',exact:true}).click();
+  const linked=p.locator('#sto-expected-'+towBooking.id);
+  await linked.waitFor();assert.equal(await linked.getAttribute('href'),'#/base/car/'+towBooking.id+'?returnExpected=1');
+  const getTow=()=>p.waitForResponse(r=>new URL(r.url()).pathname===towPath&&r.request().method()==='GET');
+  const arrival=p.getByRole('button',{name:'Машина приехала',exact:true});
+  const noDelivery=p.getByText('Доставка эвакуатором пока не подтверждена. Запись есть, но машину нельзя отмечать прибывшей.',{exact:true});
+  const delivery=p.getByText('Эвакуатор сообщил о доставке. Отметьте приезд только после фактического приёма грузовика.',{exact:true});
+  const phaseSocket=sockets.at(-1),socketCount=sockets.length;
+  for(const phase of ['searching','accepted','en_route','awaiting_confirmation']){
+   towStatus=phase;const reading=getTow();
+   if(phase==='searching')await linked.click();
+   else{
+    towHeld=hold();
+    const requested=p.waitForRequest(r=>new URL(r.url()).pathname===towPath&&r.method()==='GET');
+    phaseSocket.send(JSON.stringify({type:'booking',bookingId:towBooking.id}));
+    await requested;await arrival.waitFor({state:'hidden'});
+    towHeld.go();towHeld=null;
+   }
+   const confirmed=await reading;assert.equal(confirmed.status(),200);
+   const payload=await confirmed.json();assert.equal(payload.id,towBooking.id);assert.equal(payload.transport.status,phase);
+   await p.getByText('Связанная эвакуация №7733',{exact:true}).waitFor();
+   await arrival.waitFor();
+   if(phase==='awaiting_confirmation'){await delivery.waitFor();assert.equal(await arrival.isDisabled(),false);assert.equal(await noDelivery.count(),0);}
+   else{await noDelivery.waitFor();assert.equal(await arrival.isDisabled(),true);assert.equal(await delivery.count(),0);}
+   assert.equal(await p.getByText(/Эвакуатор ещё в пути/).count(),0);
+  }
+  assert.equal(sockets.length,socketCount);
+  assert.deepEqual(towReads,['searching','accepted','en_route','awaiting_confirmation']);
+  assert.deepEqual(simulated.map(x=>x.status),[true,false]);assert.deepEqual(unexpected,[]);assert.deepEqual(errors,[]);
+  console.log('PASS linked tow delivery report distinct from physical arrival',width,height);
   metrics.finished=true;
  }catch(e){metrics.error=String(e);metrics.body=(await p.locator('body').innerText()).slice(0,1900);}
- finally{ticket?.go();held?.go();baseHeld?.go();await c.close();}
+ finally{ticket?.go();held?.go();baseHeld?.go();towHeld?.go();await c.close();}
  if(metrics.error)console.error(JSON.stringify(metrics));done.push(metrics);
 }
 await browser.close();
