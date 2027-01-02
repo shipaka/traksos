@@ -35,7 +35,7 @@ internal object MiniAddressApplications {
         return when(key){
             in mbFamilies -> n in mbFamilies.getValue(key) || key in MiniAddressMercedes.keys(model,year)
             "TGX_X200" -> n=="TGX" || n=="TGX X200"
-            "IVECO_DAILY_70C21" -> n in setOf("DAILY","DAILY 70C21","DAILY 70C",
+            "IVECO_DAILY_70C21" -> n in setOf("70","DAILY","DAILY 70C21","DAILY 70C",
                 "DAILY (2019–2021)","DAILY (2021–2024)")
             "RENAULT_T_EURO_VI" -> n in rangeT
             // https://motorlib.carsireland.ie/brand-dealers/renault/trucks/brochure/D-range.pdf#page=19
@@ -83,6 +83,8 @@ internal object MiniAddressApplications {
         val limit=when(name(badge)){
             "1846","1846LS","2546" -> " · OM 470 Евро VI"
             "1848LS","2551 L" -> " · OM 471"
+            "3553" -> " · только 3553 K"
+            "70" -> " · только 70C21"
             "320" -> " · только D Wide"
             "D18" -> " · 18 т, DTi 8"
             "C" -> " · кабина 2,3 м"

@@ -115,7 +115,7 @@ internal object MiniDiagnosticSources {
             "https://www.truckspares365.co.uk/hub/wp-content/uploads/2022/08/Scania-trucks-Fault-Codes-PDF-CAN-interface-for-bodywork.pdf#page=129"),
         Ref("Scania",listOf("G","P","R","S","L","PGR"),0..9999,Kind.WIRING,
             "Только при совпадении со схемой переходника AutoPi",
-            "У этого кабеля 5H/9L со стороны машины переходят на 6H/14L прибора. Это пример различия сторон кабеля. Для CDP+ нужны отдельная проверка распайки, скорости и доступа к диагностике.",
+            "У этого кабеля 5H/9L на круглой колодке со стороны машины (не K1 и не OBD) переходят на 6H/14L прибора. Это пример различия сторон кабеля. Для CDP+ нужны отдельная проверка распайки, скорости и доступа к диагностике.",
             "https://docs.autopi.io/hardware/accessories/scania-16pin-j1939-obd2/"),
         Ref("МАЗ",listOf("5340В2","5340В3","5340В5","5440В3","5440В5","6312В3","6312В5","5550","6501","5440С5"),0..9999,Kind.WIRING,
             "Только ЯМЗ-5340/536 · инструкция ЯМЗ-530 §1.3",
@@ -429,7 +429,7 @@ internal object MiniDiagnosticSources {
         }
     } }
     private val byKey by lazy {
-        (refs + MiniEuropeanRoutes.sources + MiniSupplierRoutes.sources + MiniChassisApplications.sources + MiniDiagnosticPorts.sources + addressed).flatMap { row -> row.models.map { model -> (row.make to model) to row } }
+        (refs + MiniEuropeanRoutes.sources + MiniSupplierRoutes.sources + MiniChassisApplications.sources + MiniDiagnosticPorts.sources + MiniFleetPorts.sources + addressed).flatMap { row -> row.models.map { model -> (row.make to model) to row } }
             .groupBy({it.first},{it.second})
     }
     val trailers by lazy {

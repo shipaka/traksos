@@ -75,7 +75,7 @@ internal object MiniServiceNetwork {
         v.make=="MAN" && v.model in setOf("TGX","TGS") ->
             "На X200 в схеме PTM контакты 2 и 9–13 не задействованы, 6H/14L относятся к HD-OBD CAN. Это не подтверждает сервисную J1939."
         v.make=="Scania" ->
-            "Для схемы кабеля AutoPi Scania 16 pin пара 5H/9L переходит на 6H/14L. Не подключайте напрямую по этой схеме."
+            "Для круглой колодки по схеме кабеля AutoPi Scania 16 pin (не K1 и не OBD) пара 5H/9L переходит на 6H/14L. Не подключайте напрямую по этой схеме."
         // Scanmatik 2 §6.6.1 https://omas.ru/wp-content/uploads/2025/08/Scanmatik2-2_21_9.pdf#page=76
         v.make=="КамАЗ" && v.model in setOf("5308","65228","4308","43253","44108","53228","53229","54115","6460","65225","65226") ->
             "При наличии Deutsch-9 Cummins пара C High и D Low. Для подтверждённого Type I только 250 кбит/с. Круглый ISO-16 относится к ABS."

@@ -25,7 +25,7 @@ internal object MiniVolvoRead {
     // https://carmod.ru/files/Heavy%20Duty%20Coverage_OverSeas_20101209.pdf#page=69
     // https://pt.scribd.com/document/338249694/Datalink-Poster-Later-V2
     // NH12 appears separately on the cover. CHID limits are for FM/FH only.
-    private val version2005=Edition(2005,setOf("FM9","FM12","FH16","NH12"),
+    private val version2005=Edition(2005,setOf("FM9","FM12","FH16","NH12","NH"),
         setOf(128,130,136,140,144,146,150,163,203,214,216,232,249),
         "Version 2, схема 20 037631 (XA, с. 88, T3018732)")
     // Volvo Group 37, XA and component/MID cross-index, printed pages.
@@ -53,16 +53,16 @@ internal object MiniVolvoRead {
     private val x01=listOf(
         tsp175664,
         version2005,
-        Edition(2007,setOf("FH","FM","FH13","FH16","FM9","FM13"),v2Mids,
+        Edition(2007,setOf("FH","FM","FH13","FH16","FM9","FM13","FM62R","FM64R","FM64","8X4"),v2Mids,
             "Version 2, схема 20177893 (XA, с. 107), CHID от A652195, B486535, E735697 или CKD875563"),
         Edition(2008,setOf("FH","FM","FH13","FH16","FM9","FM11","FM13"),v2Mids,
             "VAL-BAS4 / VAL-CHD2, схема 20160445 (XA, с. 114), CHID от A678743, B532897 или CKD882147"),
-        Edition(2009,setOf("FH","FM","FH13","FH16","FM9","FM11","FM13"),v2Mids,
+        Edition(2009,setOf("FH","FM","FH13","FH16","FM9","FM11","FM13","FM62R","FM64R","FM64","8X4","FM104"),v2Mids,
             "схема 20186030 (XA, с. 127), CHID от A689836, D131669, E750419 или CKD887300. "+
                 "Для шасси B и W не применять. В изданиях различаются границы номеров"),
         Edition(2010,setOf("FH","FH13","FH16"),laterMids,
             "FH, схема 88956883 (XA, с. 122), CHID от A698436, B564590 или CKD891518, для W от W100620 до W754005"),
-        Edition(2010,setOf("FM","FM11","FM13"),laterMids,
+        Edition(2010,setOf("FM","FM11","FM13","330"),laterMids,
             "FM, схема 88956890 (XA, с. 121), CHID от A698436, B564590 или CKD891518, для W от W100620 до W754005"),
         Edition(2013,setOf("FH","FH13","FH16"),laterMids,
             "FH PC04 со старым жгутом, схема 89061969 (XA, с. 120), CHID от A749973 или B664026. Для FH4 не подходит"),
@@ -75,7 +75,20 @@ internal object MiniVolvoRead {
     // https://www.emanualonline.com/trucks/volvo/fm-models/volvo-fm-truck-wiring-diagram-service-manual-access-september-2010-emo-236413
     // https://pdfcoffee.com/wiring-diagram-fh-pc04-july-2013--pdf-free.html
     private fun engineCheck(v:MiniSelectedRead):String {
+        val rigid=when(v.model) {
+            "FM62R" -> "FM62R 6×2"
+            "FM64","FM64R" -> "FM64R 6×4"
+            "FM104" -> "FM104R 10×4"
+            "8X4" -> "FM84R 8×4"
+            else -> null
+        }
+        if(rigid!=null){
+            val engine=if(v.year==2007)"FM-400 с D13A400, 294 кВт" else "FM-460 с D13C460, 345 кВт"
+            return " Только шасси $rigid, $engine Евро-5. Сверьте полное обозначение. Исключить FMX."
+        }
         val engine=when(v.model) {
+            "330" -> return " Только FM 330 4×2 D11C330 Евро-5, 243 кВт. Не для VM 330."
+            "NH" -> return " Только NH12 D12D по схеме NH12."
             "FM9" -> if(v.year==2005)"D9A" else if(v.year>=2007)"D9B" else return ""
             "FM12","NH12" -> if(v.year==2005)"D12D" else return ""
             "FH16" -> when(v.year){
@@ -93,12 +106,23 @@ internal object MiniVolvoRead {
     private fun x01Edition(v:MiniSelectedRead)=x01.singleOrNull{v.make=="Volvo" && v.year==it.year && v.model in it.models}
     // Brazil TSP135717 (01.2000), group 281 p.6, and TSP134367, group 200 p.7.
     // Separate DC harness, never inherit the later X01 allowlist.
-    private val d12c=setOf("FM12","FH12","NH12")
+    private val d12c=setOf("FM12","FH12","NH12","NH")
+    // Volvo Group 28, 20 024405. On these installations the only
+    // document-backed request is EECU (MID 128) via the 8-pin DC socket.
+    private val dcEngines=buildMap {
+        put("FM7", (1998..2001) to "FM7 D7C")
+        put("FM10",(1998..2001) to "FM10 D10B")
+        for(key in listOf("FL6","FL608","FL611","FL612","FL614","FL616"))
+            put(key,(2000..2000) to "FL6 D6B 220, 162 кВт, АКПП, до августа 2000 включительно. Исключить TD и D6A")
+    }
+    private fun dcEngine(v:MiniSelectedRead)=dcEngines[v.model]?.takeIf{v.make=="Volvo" && v.year in it.first}?.second
+    private fun dcOnly(v:MiniSelectedRead)=isD12c(v) || dcEngine(v)!=null
     private fun isD12c(v:MiniSelectedRead)=v.make=="Volvo" && v.year==2000 && v.model in d12c
     val batches=buildMap<String,Set<Int>> {
         put("FH12",setOf(2005))
         put("FM12",setOf(1998,1999))
         put("FE",setOf(2006,2007))
+        for((key,dc) in dcEngines)put(key,dc.first.toSet())
         for(model in d12c)put(model,get(model).orEmpty()+2000)
         for(edition in x01)for(model in edition.models)put(model,get(model).orEmpty()+edition.year)
     }
@@ -118,11 +142,14 @@ internal object MiniVolvoRead {
         "Volvo FH12 2005" -> setOf(128,130,136,222,140,146,223,163,232,219,249,214,203,184,179,216,142,250,231,166,144,150)
         "Volvo FM 2012" -> setOf(128,233,136,222,140,146,223,163,232,219,249,214,203,141,184,179,216,220,231,166,144,150)
         "Volvo FE 2006","Volvo FE 2007" -> setOf(128,233,136,140,163,249,214,184,179,216,220,144,150)
-        else -> if(isD12c(v))setOf(128) else x01Edition(v)?.mids.orEmpty()
+        else -> if(dcOnly(v))setOf(128) else x01Edition(v)?.mids.orEmpty()
     }
 
-    fun wiring(v:MiniSelectedRead)=if(isD12c(v))
-        "Только D12C, бразильская схема TSP135717 от 01.2000. Сверьте кабель Volvo на 8 контактов для DC, "+
+    fun wiring(v:MiniSelectedRead)=dcEngine(v)?.let{
+        "Только $it. Схема Volvo 20 024405. Проверьте 8-контактную DC и кабель. "+
+            "J1708, EB25 → DC2, EB26 → DC3. Только двигатель MID 128. Исключить 4/7, X01 и OBD-16."
+    } ?: if(isD12c(v))
+        (if(v.model=="NH")"Сверьте NH12. " else "")+"Только D12C, бразильская схема TSP135717 от 01.2000. Сверьте кабель Volvo на 8 контактов для DC, "+
         "линии EB25 → DC2 (A) и EB26 → DC3 (B). Только двигатель MID 128. Не для X01 или OBD-16."
     else x01Edition(v)?.let{
         "Только ${it.wiring}.${engineCheck(v)} Сверьте исполнение и кабель для разъёма X01 на 8 контактов, пара 2/3. "+
@@ -137,7 +164,7 @@ internal object MiniVolvoRead {
 
     fun routes(v:MiniSelectedRead):List<Routes15.Path> {
         if(!offered(v.make,v.model,v.year) || v.system!=null)return emptyList()
-        if(isD12c(v))return Routes15.ALL.filter{it.legacy() && it.mid==128 && it.key=="J80" && it.profiles.isNotBlank()}
+        if(dcOnly(v))return Routes15.ALL.filter{it.legacy() && it.mid==128 && it.key=="J80" && it.profiles.isNotBlank()}
         val edition=x01Edition(v)
         if(edition!=null)return Routes15.ALL.filter{it.legacy() && it.mid in edition.mids && it.profiles.isNotBlank()}
         val legacy=v.year !in late[v.model].orEmpty()

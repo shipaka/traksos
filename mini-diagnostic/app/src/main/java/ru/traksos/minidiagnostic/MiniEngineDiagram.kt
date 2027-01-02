@@ -64,6 +64,22 @@ internal data class MiniEngineDiagram private constructor(
             }
             california("Ford","F-250","F-250 Super Duty SRW · пикап 6.2 V8")
             california("Ford","F-350","F-350 Super Duty SRW · пикап 6.2 V8")
+            add(Rule("Chevrolet","Chevy Van",2009..2009,"G2500 · 4.8 · Baytech CNG",
+                "Только США, G2500 Chevy Van 2WD Cargo 4.8, 2009, заводская сертификация Baytech Dedicated CNG "+
+                "A-330-0204, группа 9BYTD06.0816, Full OBD II §1968.2, J1979 на 500 кбит/с. "+
+                "Подтвердить неизменённый DLC 12110250, цепи 2500/2501. Не для бензина, дизеля, иных ГБО или старых фургонов.",
+                MiniObdVehicle.DIAGRAM_500))
+            add(Rule("Hyundai","H350",2018..2018,"H350 · EU N1 · D4CB 110 кВт",
+                "Только фургон W1/E6D1S2R1N 3500 кг, база 3435, D4CB 2.5, Евро-6b. "+
+                "Проверить CoC, одобрение e9*2007/46-2015/45*6265, EOBD по 715/2007 и прямой DLC 6/14. "+
+                "Профиль выведен из требований омологации. Сверить схему машины. Исключить HD, экспорт и WWH-OBD.",
+                MiniObdVehicle.OTHER))
+            // The bare 350 badge can also mean E-Series or Transit. No driver projection.
+            add(Rule("Ford","350",2014..2014,"F-350 XLT · W3B6 · C251",
+                "Только пикап США F-350 Super Duty XLT Crew Cab 4×4 SRW 6.2 V8 бензин, 2014. "+
+                "Проверьте W3B6 в позициях 5–8 VIN, California OBD II §1968.2, GVWR до 14 000 lb и J1979 на 500 кбит/с. "+
+                "C251 6H VDB04 и 14L VDB05. Исключить 3/11, Transit, E-350, дизель и незавершённые шасси.",
+                MiniObdVehicle.DIAGRAM_500))
             california("Ford","F350XLT","F-350 Super Duty XLT SRW · пикап 6.2 V8")
 
             // KAMAZ training, External diagnostics, EOBD. Connector 12/13 is a separate bus.

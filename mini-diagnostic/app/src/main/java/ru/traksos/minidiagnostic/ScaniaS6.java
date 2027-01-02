@@ -103,12 +103,24 @@ final class ScaniaS6 {
         Application app=DOCUMENTED.get(model);
         return app!=null && year>=app.from && year<=app.to;
     }
+    // Exact early P/G/R applications. These are not assertions of an EMS S6.
+    private static String earlyVariant(String model,int year) {
+        if ("480".equals(model) && year==2012)
+            return "Только R480 6×2/4 Topline CR19T, DC13 110 XPI Евро-6.";
+        if ("490".equals(model) && year==2014)
+            return "Только R490 LA4×2MNA DC13 Евро-6, EGR/SCR.";
+        if ("R580LA6X2".equals(model) && year==2015)
+            return "Только R580 LA6×2 HNB, 16,35 л, 427 кВт, Евро-6.";
+        return "";
+    }
     static String equipment(String model,int year){
+        String exact=earlyVariant(model,year);
+        if (!exact.isEmpty())return exact;
         return documentedModel(model,year) ? "Только EMS S6 с "+DOCUMENTED.get(model).engine+"." : "";
     }
     static boolean supports(String make,String model,int year){
         if(!"Scania".equals(make) || model==null || year<2009 || year>2016)return false;
-        if(SERIES.contains(model) || documentedModel(model,year))return true;
+        if(SERIES.contains(model) || documentedModel(model,year) || !earlyVariant(model,year).isEmpty())return true;
         if(year<2012)return false;
         String suffix=" Euro 6 до 2017";
         String base=model.endsWith(suffix)?model.substring(0,model.length()-suffix.length()):model;

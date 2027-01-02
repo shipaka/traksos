@@ -23,7 +23,7 @@ internal object MiniServiceEvidence {
               val equipment:String,private val citations:String) {
         val models=labels.split('|')
         val note get()=equipment+"\n"+family.socket+
-            (if(make=="Scania")"\nСверьте поколение электросистемы. Для защищённой Scania 9742B (поколение 7) изготовитель указывает SWS и VCI4. Этот режим Mini для неё исключён. 9742A (поколение 6) сам по себе не подтверждает J1939-73.\nТолько при совпадении с кабелем AutoPi Scania 16: 5H/9L → 6H/14L. Не использовать прямой кабель для этой колодки, C137 или BWS." else "")+
+            (if(make=="Scania")"\nСверьте поколение электросистемы. Для защищённой Scania 9742B (поколение 7) изготовитель указывает SWS и VCI4. Этот режим Mini для неё исключён. 9742A (поколение 6) сам по себе не подтверждает J1939-73.\nТолько при совпадении с кабелем AutoPi Scania 16: 5H/9L → 6H/14L. Не использовать прямой кабель для этой колодки, C137 или BWS. "+MiniDriverSockets.SCANIA_ADAPTER_CHECK else "")+
             "\nИсключить FMS, внутреннюю CAN и неизвестные линии. Сверить питание, массу и полярность. Опрос J1939 с запросами DM1 и DM2."
         val sources get()=(citations.split(' ')+
             (if(family==Family.R49)"rules49" else "iso29")+

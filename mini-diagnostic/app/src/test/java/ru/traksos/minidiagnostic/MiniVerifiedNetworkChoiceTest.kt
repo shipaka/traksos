@@ -16,7 +16,8 @@ class MiniVerifiedNetworkChoiceTest {
         val index = MiniVerifiedNetworkChoice.index
         assertEquals(setOf("МАЗ","Урал","ГАЗ","Xcmg","Shacman","International","Freightliner",
             "DAF","Tatra","Caterpillar","Isuzu","Western Star","SITRAK","Avia","Foton",
-            "Volvo","Renault Trucks","IVECO","HOWO","FAW","Dongfeng","JAC","Kenworth","Mack","Chenglong","КамАЗ","Mitsubishi Fuso","Sterling","Hino","Mazda","Nissan"),
+            "Volvo","Renault Trucks","IVECO","HOWO","FAW","Dongfeng","JAC","Kenworth","Mack","Chenglong","КамАЗ","Mitsubishi Fuso","Sterling","Hino","Mazda","Nissan",
+            "Beiben","Daewoo","Dayun","Hyundai","JMC","Maxus","Toyota","Ud"),
             index.keys.map { it.maker }.toSet())
         val validTag = Regex("[A-Z0-9_]{1,64}")
         for ((make,groups) in index) for (group in groups) for ((year,plans) in group.plans) {

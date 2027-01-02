@@ -198,7 +198,7 @@ internal object MiniProtocolGuide {
                 plain(p.requirement.substringBefore(" Сверьте по схеме моторную диагностику"))+
                     " Сверьте штатную колодку двигателя на 16 контактов и прямой кабель. Нужны выводы 6 и 14. Не подключайтесь к тормозам или телематике."
             p.socket?.title=="Переходник Scania 16" -> plain(p.requirement.substringBefore("Только Scania Евро-6"))+
-                " Только Евро-6 с электросистемой 9742A и поддержкой диагностики через переходник Scania 16 (5→6 и 9→14). Прямой кабель, C137, BWS, FMS и 9742B не подходят."
+                " Только Евро-6 с электросистемой 9742A и поддержкой диагностики через переходник Scania 16 (5→6 и 9→14). Прямой кабель, C137, BWS, FMS и 9742B не подходят. "+MiniDriverSockets.SCANIA_ADAPTER_CHECK
             else -> plain(p.requirement.substringBefore(" Mini определит протокол").substringBefore(" Autocom сам определит")
                 .substringBefore(" Mini проверит стандартный").substringBefore(" После ответа опросим").substringBefore(" Подключение · ").substringBefore(" Пилот:"))
         }

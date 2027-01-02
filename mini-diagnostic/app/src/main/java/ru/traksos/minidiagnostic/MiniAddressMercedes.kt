@@ -38,6 +38,7 @@ internal object MiniAddressMercedes {
         val badge = model.trim().uppercase()
         fun fits(from: Int, through: Int) = year == null || year in from..through
         when (badge) {
+            "3553" -> if (fits(2019, 2019)) add("MB_64")
             in atego -> {
                 if (fits(2014, 2021)) add("MB_67")
                 if (fits(2021, 2024)) add("MB_68")

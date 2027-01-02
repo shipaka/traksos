@@ -30,6 +30,7 @@ internal object MiniDiagnosticPorts {
     private const val MAN37="https://diagnostika124.com/media/uploads/%D1%81%D0%BF%D0%B8%D1%81%D0%BE%D0%BA_%D0%B3%D1%80%D1%83%D0%B7%D0%BE%D0%B2%D1%8B%D1%85_%D0%B0%D0%B2%D1%82%D0%BE_delphi-autocom.pdf"
 
     val engines=buildList {
+        addAll(MiniFleetPorts.engines)
         fun fit(make:String,keys:String,years:IntRange,title:String,check:String,profile:MiniObdVehicle,
                 modelUrl:String,lineUrl:String){
             for(key in keys.split('|'))add(Engine(make,key,years,title,"Только "+title+". "+check,profile,modelUrl,lineUrl))

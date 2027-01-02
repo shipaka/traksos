@@ -151,17 +151,17 @@ internal object MiniChassisApplications {
                 "Только 2021 год. На 6/14 при 500 кбит/с получены ответы на чтение параметров пяти блоков. "+
                 "Список ошибок запрашивается пробно после ответа конкретного блока.",
                 "https://github.com/meatpiHQ/wican-fw/issues/1131")
-            ref("Volvo",listOf("FM12","FH12","NH12"),2000..2000,wiring,"D12C · Бразилия, TSP135717",
+            ref("Volvo",listOf("FM12","FH12","NH12","NH"),2000..2000,wiring,"D12C · Бразилия, TSP135717",
                 "Группа 281, с. 6. Шина J1708 идёт с EB25 на DC2 (A) и с EB26 на DC3 (B). Сверить переходник для DC.",
                 "https://pt.scribd.com/document/473207730/D12C-CONTROLE-MOTOR")
-            ref("Volvo",listOf("FM12","FH12","NH12"),2000..2000,units,"D12C · TSP134367",
+            ref("Volvo",listOf("FM12","FH12","NH12","NH"),2000..2000,units,"D12C · TSP134367",
                 "Группа 200, с. 7. MID 128 двигателя. Примеры PID 94 и 100, SID 1–6.",
                 "https://es.scribd.com/document/484757900/POTENCIA-BAJA-D12C-pdf")
             ref("Volvo",listOf("FM9","FM12","FH12"),2002..2002,wiring,"Version 2 · X01 · TSP175664",
                 "XA, лист 74. Контакты 2 и 3. Дополнительные ветви A17 (144), A20 (163), A22 (203), A31 (214) и A27 (216). "+
                 "Идентификация блока предшествует чтению PID 194.",
                 "https://manuals-free.com/uploads/files/2023-02/1675763437_tsp175664-wiring-diagram-fm9-fm12-fh12-version2-en.pdf#page=76")
-            ref("Volvo",listOf("FM9","FM12","FH12","FH16","NH12"),2005..2005,wiring,"Version 2 · X01 · 20 037631",
+            ref("Volvo",listOf("FM9","FM12","FH12","FH16","NH12","NH"),2005..2005,wiring,"Version 2 · X01 · 20 037631",
                 "XA, лист 88. Для FH и FM проверить CHID от A610059 или B411901. NH12 сверять отдельно. "+
                 "A13 — КПП, A20 — иммобилайзер, A22 — FMS. Наличие зависит от комплектации.",
                 "https://trucksservice.narod.ru/truck/volvo/FH12.pdf#page=90")

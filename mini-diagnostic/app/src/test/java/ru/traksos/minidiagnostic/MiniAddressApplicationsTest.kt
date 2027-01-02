@@ -35,7 +35,7 @@ class MiniAddressApplicationsTest {
         val labels=MiniTruckRegistry.observed.single{it.maker==mb}.families.filter{
             MiniAddressMercedes.keys(it,null).isNotEmpty()
         }
-        assertEquals(44,labels.size)
+        assertEquals(45,labels.size)
         for(model in labels){
             val families=MiniProtocolGuide.additional(mb,model)
             assertEquals(model,MiniAddressMercedes.keys(model,null),families.map{it.udsGroup!!.key}.toSet())

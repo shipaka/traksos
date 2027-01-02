@@ -22,6 +22,7 @@ internal object MiniChassisServiceLines {
     )
     private val entries = buildList {
         addAll(MiniSupplierRoutes.entries)
+        addAll(MiniFleetPorts.service)
         for(fit in MiniDiagnosticPorts.typeOne)
             add(Entry(fit.make,fit.model,fit.years,"TYPE1_"+fit.code,fit.title,
                 fit.note+" Только основная чёрная Deutsch 9 Type I с подтверждённой J1939-73 на C/D, 250 кбит/с. "+

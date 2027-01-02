@@ -29,9 +29,13 @@ internal object MiniDriverSockets {
         "Для круглой колодки, отдельного разъёма тормозов, телематики или K-линии этот вариант не подходит."
     private const val discovery="Autocom сам определит протокол. Только при подтверждении J1939 запросим активные ошибки. "+
         "Скорость вручную выбирать не нужно."
+    const val SCANIA_ADAPTER_CHECK="Только специально проверенная круглая колодка Scania 16. Исключить K1 и трапециевидный OBD. На стороне машины по схеме должны быть 1 питание, 2 масса, 5 CAN-H и 9 CAN-L. "+
+        "На стандартной OBD контакт 5 — сигнальная масса. Если контакт 5 — масса, питание на 16 или распиновка неизвестна, этот переходник подключать нельзя."
+    fun specialScania(p:MiniDriverPlan)=p.truck?.make=="Scania" &&
+        (p.socket?.title=="Переходник Scania 16" || p.diagram?.scope=="DOC_R49")
     private const val scania="Только Scania Евро-6 с электросистемой 9742A и специальным переходником Scania 16 для диагностики J1939 "+
         "(5→6 и 9→14). Прямой кабель, C137, BWS, FMS и поколение 9742B не подходят. "+
-        "Нужна поддержка диагностики J1939 на этой колодке. Одной маркировки 9742A недостаточно."
+        "Нужна поддержка диагностики J1939 на этой колодке. Одной маркировки 9742A недостаточно. "+SCANIA_ADAPTER_CHECK
     // These badges require a specific engine check, even in the grouped menu.
     private val separateScania=setOf("450","500","580","460","590","NTG","P320B","L")
     private fun network(p:MiniDriverPlan,all:List<MiniDriverPlan>):MiniDriverPlan? {
@@ -79,6 +83,8 @@ internal object MiniDriverSockets {
         val v=p.truck ?: return@mapNotNull null
         when {
             p.isVolvo -> p.copy(socket=Socket(Mode.LEGACY,"Кабель Volvo J1708"))
+            p.engineDiagram!=null && ((v.make=="Ford" && v.model=="350") ||
+                (v.make=="Hyundai" && v.model=="H350") || (v.make=="Chevrolet" && v.model=="Chevy Van")) -> null
             p.engineDiagram!=null -> p.copy(socket=Socket(Mode.ENGINE,p.engineDiagram.label.removePrefix("OBD · ")),
                 engineDiagram=null,requirement=p.engineDiagram.equipment+" "+direct+
                 " Mini проверит стандартный OBD двигателя до запроса ошибок.")

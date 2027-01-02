@@ -14,6 +14,13 @@ class MiniVolvoBatchTest {
             ("FH" to 2013) to 22,("FM" to 2013) to 22).toMutableMap()
         for(model in listOf("FM12","FH12","NH12"))expected[model to 2000]=1
         for(model in listOf("FM9","FM12","FH16","NH12"))expected[model to 2005]=13
+        expected["330" to 2010]=22
+        expected["NH" to 2000]=1
+        expected["NH" to 2005]=13
+        for(model in listOf("FL6","FL608","FL611","FL612","FL614","FL616"))expected[model to 2000]=1
+        for(model in listOf("FM7","FM10"))for(year in 1998..2001)expected[model to year]=1
+        for(model in listOf("FM62R","FM64R","FM64","8X4"))for(year in listOf(2007,2009))expected[model to year]=23
+        expected["FM104" to 2009]=23
         for(model in listOf("FH13","FH16","FM13","FM11","FM9")){
             for(year in listOf(2007,2008,2009,2010,2013)){
                 if(model=="FM11" && year==2007 || model=="FM9" && year>=2010)continue

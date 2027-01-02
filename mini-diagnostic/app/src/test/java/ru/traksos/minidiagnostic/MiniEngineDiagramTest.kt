@@ -10,11 +10,11 @@ class MiniEngineDiagramTest {
             ?.singleOrNull { it.group.title==model }?.plans?.get(year).orEmpty()
 
     @Test fun mergedMenuKeepsExactSingleStepsAndRechecksPermissions() {
-        assertEquals(41,index.size)
+        assertEquals(48,index.size)
         val all=index.values.flatten()
-        assertEquals(652,all.size)
-        assertEquals(3823,all.sumOf { it.plans.size })
-        assertEquals(6967,all.sumOf { it.plans.values.sumOf { list->list.size } })
+        assertEquals(747,all.size)
+        assertEquals(3920,all.sumOf { it.plans.size })
+        assertEquals(7136,all.sumOf { it.plans.values.sumOf { list->list.size } })
         for ((make,groups) in index) {
             assertEquals(groups.size,groups.distinctBy { it.group.id }.size)
             for (g in groups) for ((year,options) in g.plans) {
@@ -158,11 +158,15 @@ class MiniEngineDiagramTest {
         val (l5d,remaining)=rest.partition{"L5D" in it.requirement}
         assertEquals(3,l5d.size)
         assertTrue(l5d.all{it.truck?.year==2023 && "§1971.1(h)" in it.requirement && "500 кбит/с" in it.requirement})
-        val (hino,light)=remaining.partition{it.truck?.make=="Hino"}
+        val (heavy,restLight)=remaining.partition { it.truck?.make in setOf("Ford","International") && "§1971.1(h)" in it.requirement }
+        assertEquals(setOf("F-450","F550","F-600","E-450","CV"),heavy.map{it.truck!!.model}.toSet())
+        assertEquals(5,heavy.size)
+        assertTrue(heavy.all{"500 кбит/с" in it.requirement && "J1979" in it.requirement && !it.permitted(false)})
+        val (hino,light)=restLight.partition{it.truck?.make=="Hino"}
         assertEquals(listOf(2014,2015,2018),hino.map{it.truck!!.year}.sorted())
         assertTrue(hino.all { "§1971.1(h)" in it.requirement && "500 кбит/с" in it.requirement &&
             "J05E-TP" in it.requirement && it.requiresMaster && it.extra.isEmpty() })
-        assertEquals(46,light.size)
+        assertEquals(50,light.size)
         for(p in light){
             assertTrue("§1968.2" in p.requirement && "500 кбит/с" in p.requirement)
             assertFalse(p.permitted(false))

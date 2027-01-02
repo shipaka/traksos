@@ -324,6 +324,7 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
             if(v.make=="Mercedes-Benz" && primary.any{it is MiniDriverStep.Address})
                 checks.add(MiniChassisApplications.mp3Check(v).ifBlank {
                     "Только Actros MP3 со штатным диагностическим разъёмом." }+" После опознавания запросим ошибки на 14 адресах. Ещё два адреса проверим только на связь. Некоторые блоки могут отсутствовать.")
+            if(scania && !ScaniaS6.documentedModel(v.model,v.year))ScaniaS6.equipment(v.model,v.year).takeIf{it.isNotBlank()}?.let{checks.add(it)}
             if(scania)checks.add("Сверьте сервисную сеть Scania P/G/R 250 кбит/с, контакты 6/14 и прямой кабель. Не использовать переходник 5/9.")
             return MiniDriverPlan(v,primary,extra,checks.joinToString("\n"),additional)
         }
