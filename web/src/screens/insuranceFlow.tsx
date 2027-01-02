@@ -346,6 +346,8 @@ function InsuranceThreadForSession({requestId}:{requestId:string}){
   const epoch=getSessionEpoch();
   const canWrite=()=>epoch===getSessionEpoch()&&caseScopeRef.current===caseScope&&readStateRef.current.scope===caseScope&&readStateRef.current.status==='ready';
   const offerLock=useRef(false);
+  const downloadLock=useRef(false);
+  const [downloading,setDownloading]=useState(false);
   const [message,setMessage]=useState('');
   const [pendingMessage,setPendingMessage]=useState<{scope:string;key:string;text:string}|null>(null);
   const [savedPending,setSavedPending]=useState<{scope:string;value:InsurancePending|null}>(()=>({scope:caseScope,value:readInsurancePending(caseScope)}));
@@ -518,6 +520,9 @@ function InsuranceThreadForSession({requestId}:{requestId:string}){
     if(caseScopeRef.current===caseScope){if(v){setPdf(null);if(policyFileRef.current)policyFileRef.current.value='';}void notify();}
   };
   const download=async()=>{
+    if(downloadLock.current)return;
+    downloadLock.current=true;
+    setDownloading(true);
     setActionError(null);
     try{
       // Guarded private-blob transport checks sandbox origin and account
@@ -532,7 +537,7 @@ function InsuranceThreadForSession({requestId}:{requestId:string}){
       reportActionError('download',e instanceof Error&&e.message.includes('Сессия изменилась')
         ?'Сессия изменилась. Войдите заново и откройте полис.'
         :'Не удалось скачать PDF. Проверьте интернет и повторите.');
-    }
+    }finally{downloadLock.current=false;setDownloading(false);}
   };
   const updateDraft=(i:number,key:string,value:string)=>setDrafts(prev=>prev.map((q,n)=>n===i?{...q,[key]:value}:q));
   return <main ref={threadRef} className="insurance-workflow stack">
@@ -610,7 +615,7 @@ function InsuranceThreadForSession({requestId}:{requestId:string}){
           {d.hasPolicy&&<div className="insurance-policy">
             <b>✓ Готовый страховой полис</b>
             <span>Агент прикрепил итоговый PDF. Документ доступен в этой переписке.</span>
-            <button type="button" className="btn" disabled={!readReady} onClick={()=>{if(canWrite())void download();}}>Скачать PDF-полис</button>
+            <button type="button" className="btn" disabled={!readReady||downloading} onClick={()=>{if(canWrite())void download();}}>{downloading?'Скачиваем PDF…':'Скачать PDF-полис'}</button>
             {actionError?.scope==='download'&&
               <div className="insurance-validation-alert" role="alert">{actionError.message}</div>}
           </div>}
