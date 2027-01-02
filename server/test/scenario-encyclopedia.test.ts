@@ -644,6 +644,17 @@ test('учебный выезд предшествует прибытию у в�
   }
 });
 
+test('owner and driver check the same order after a missing decision alert',()=>{
+  for(const role of ['owner','driver'] as const){
+    const step=allowedScenario(role,'driver-limit')?.steps.find(s=>s.situation.includes('водитель не получил уведомление'));
+    assert.ok(step);
+    const good=step.choices.filter(c=>c.recommended);
+    assert.equal(good.length,1);
+    assert.match(good[0]!.label,/ту же заявку и проверить статус/);
+    assert.match(good[0]!.feedback,/ждёт решения.*владелец.*не подтверждает оплату или назначение/);
+  }
+});
+
 test('owner decision race and on-road client card preserve the actual customer scope',()=>{
   for(const role of ['owner','driver'] as const){
     const step=allowedScenario(role,'driver-limit')?.steps.find(s=>s.situation.includes('Два решения владельца'));

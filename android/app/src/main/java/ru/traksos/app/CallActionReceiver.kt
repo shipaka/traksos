@@ -11,21 +11,39 @@ import android.os.Looper
 /** Кнопки «Беру» / «Отклонить» прямо в уведомлении */
 class CallActionReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
-        val orderId = intent.getStringExtra(CallNotifier.EXTRA_ORDER) ?: return
-        val action = intent.action ?: return
-        CallNotifier.cancel(ctx, orderId)
-        respond(ctx.applicationContext, orderId, action == ACCEPT, intent.getBooleanExtra(CallNotifier.EXTRA_AUCTION, false))
+        val accept = when (intent.action) {
+            ACCEPT -> true
+            DECLINE -> false
+            else -> return
+        }
+        val call = CallNotifier.invitation(intent) ?: return
+        if (!CallNotifier.take(ctx, call, answer = true)) return
+        // Запрос может ждать сеть дольше лимита BroadcastReceiver.
+        // Освобождаем результат один раз, даже если сеть вернулась позже.
+        val pending = goAsync()
+        val main = Handler(Looper.getMainLooper())
+        var finished = false
+        val release = Runnable {
+            if (!finished) {
+                finished = true
+                pending.finish()
+            }
+        }
+        main.postDelayed(release, 8_000)
+        respond(ctx.applicationContext, call.orderId, accept, call.auction) {
+            main.removeCallbacks(release)
+            main.post(release)
+        }
     }
 
     companion object {
         const val ACCEPT = "ru.traksos.app.ACCEPT"
         const val DECLINE = "ru.traksos.app.DECLINE"
 
-        fun pending(ctx: Context, orderId: String, action: String, auction: Boolean): PendingIntent {
+        fun pending(ctx: Context, source: Intent, action: String): PendingIntent {
             val i = Intent(ctx, CallActionReceiver::class.java).setAction(action)
-                .putExtra(CallNotifier.EXTRA_ORDER, orderId).putExtra(CallNotifier.EXTRA_AUCTION, auction)
-            return PendingIntent.getBroadcast(ctx, (action + orderId).hashCode(), i,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+                .setData(source.data).putExtras(source)
+            return PendingIntent.getBroadcast(ctx, 0, i, PendingIntent.FLAG_IMMUTABLE)
         }
 
         /**
@@ -43,7 +61,7 @@ class CallActionReceiver : BroadcastReceiver() {
                                 else -> "Не получилось — проверьте интернет"
                             }
                             Toast.makeText(ctx, text, Toast.LENGTH_LONG).show()
-                            MainActivity.emit("callAction", mapOf("orderId" to orderId, "action" to "offer", "handled" to "true"))
+                            if (ok) MainActivity.emit("callAction", mapOf("orderId" to orderId, "action" to "offer", "handled" to "true"))
                             onDone?.invoke(ok)
                         }
                     }
@@ -64,7 +82,7 @@ class CallActionReceiver : BroadcastReceiver() {
                         val text = if (code == 409) "Заявку уже забрали или время вышло" else "Не получилось — проверьте интернет"
                         Toast.makeText(ctx, text, Toast.LENGTH_LONG).show()
                     }
-                    MainActivity.emit("callAction", mapOf("orderId" to orderId, "action" to if (accept) "accept" else "decline", "handled" to "true"))
+                    if (ok) MainActivity.emit("callAction", mapOf("orderId" to orderId, "action" to if (accept) "accept" else "decline", "handled" to "true"))
                     onDone?.invoke(ok)
                 }
             }

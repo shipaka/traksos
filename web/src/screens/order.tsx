@@ -28,6 +28,7 @@ import { OrderPhotoGallery } from './orderPhotos.tsx';
 import { Cancel,useOrderCancelDraft } from './orderCancellation.tsx';
 import { OrderPartsRecommendationPanel } from './orderPartsRecommendationPanel.tsx';
 import { usePrivateRead } from './privateRead20261124.ts';
+import {useOwnerDecision} from './ownerDecision.ts';
 import {OrderTechBaseContext} from './orderTechBaseContext.tsx';
 import { RoadConnectivityEntry } from './RoadConnectivityEntry.tsx';
 import { RoadConnectivitySharing } from './RoadConnectivitySharing.tsx';
@@ -74,6 +75,12 @@ function OrderForSession({id,initialTab,userId}:{
       return e.type==='order'||e.type==='payment';
     });
   currentClientSearch.current=!o.loading&&o.data?.id===id&&o.data?.you==='client'&&o.data?.status==='searching';
+  const ownerDecision=useOwnerDecision(o.reload);
+  const [ownerReason,setOwnerReason]=useState('');
+  useEffect(()=>{
+    if(o.error || (o.data && (o.data.id!==id || o.data.status!=='awaiting_owner' || o.data.you!=='client')))
+      setOwnerReason('');
+  },[o.data,o.error,id]);
   const cancelDraft=useOrderCancelDraft();
   const [cancelDraftNotice,setCancelDraftNotice]=useState('');
   useEffect(()=>{
@@ -334,7 +341,7 @@ function OrderForSession({id,initialTab,userId}:{
               acceptedAt={d.acceptedAt} arrivedAt={d.arrivedAt}
               completedAt={d.completedAt} isAdmin={false} />
         : <>
-      {d.status === 'awaiting_owner' && <OwnerApproval d={d} onDone={o.reload} />}
+      {d.status === 'awaiting_owner' && d.id===id && <OwnerApproval d={d} decision={ownerDecision} why={ownerReason} setWhy={setOwnerReason} />}
       {d.status === 'searching' && (d.you === 'client' || d.you === 'admin') && <Search d={d} onChosen={o.reload} collapsed={clientSearchCollapsed} onCollapsedChange={setClientSearchCollapsed} />}
       {d.status === 'searching' && d.actions?.includes('cancel') && !isPerformer && <Cancel id={id} status={d.status} consult={isConsult} onDone={o.reload} draft={cancelDraft} />}
       {d.you === 'candidate' && <CandidateView d={d} onDone={o.reload} />}
@@ -403,20 +410,22 @@ function OrderForSession({id,initialTab,userId}:{
 }
 
 /** Водитель заказал дороже лимита: владелец подтверждает, водитель ждёт */
-function OwnerApproval({ d, onDone }: { d: any; onDone: () => void }) {
+function OwnerApproval({d,decision,why,setWhy}: {
+  d:any; decision:ReturnType<typeof useOwnerDecision>; why:string; setWhy:(value:string)=>void;
+}) {
   const { me } = useMe();
-  const { busy, run } = useAction();
-  const [why, setWhy] = useState('');
-  if (me?.owner_id || d.you !== 'client') return <div className="banner warn col"><b>Ждёт подтверждения владельца</b><span className="note">{d.ownerNote ? `Причина: ${d.ownerNote}. ` : ''}Владельцу пришло уведомление. SOS — без подтверждения, всегда.</span></div>;
+  const { busy, decide } = decision;
+  if (!me?.roles.includes('client') || me.owner_id || me.roles.includes('driver') || d.you !== 'client')
+    return <div className="banner warn col"><b>Ждёт подтверждения владельца</b><span className="note">{d.ownerNote ? `Причина: ${d.ownerNote}. ` : ''}Решение принимает владелец автопарка. Для SOS согласование не требуется.</span></div>;
   return (
     <div className="card hi">
       <b>Водитель просит подтвердить заказ</b>
       <span className="note">{d.ownerNote} · {d.service==='consult'?'Фиксированная стоимость консультации':'Предварительная стоимость выезда'} {rub(d.money?.callOut ?? d.estimate?.callOut)}</span>
       <div className="grid2">
-        <button className="btn" disabled={busy} onClick={async () => { if (await run(() => post(`/api/orders/${d.id}/owner-decision`, { approve: true }), 'Подтверждено — ищем исполнителя')) onDone(); }}>Подтвердить</button>
-        <button className="btn ghost" disabled={busy} onClick={async () => { if (await run(() => post(`/api/orders/${d.id}/owner-decision`, { approve: false, reason: why || undefined }), 'Отклонено — водитель увидит в чате')) onDone(); }}>Отклонить</button>
+        <button className="btn" disabled={busy} onClick={()=>void decide(d.id,true)}>Подтвердить</button>
+        <button className="btn ghost" disabled={busy} onClick={()=>void decide(d.id,false,why)}>Отклонить</button>
       </div>
-      <input className="field" placeholder="Причина отказа — водитель увидит (по желанию)" value={why} onChange={(e) => setWhy(e.target.value)} />
+      <input className="field" aria-label="Причина отказа" placeholder="Причина отказа (по желанию)" maxLength={300} disabled={busy} value={why} onChange={(e) => setWhy(e.target.value)} />
     </div>
   );
 }

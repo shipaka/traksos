@@ -352,8 +352,7 @@ export class OrdersService {
     return this.launch(user, order);
   }
 
-  /** Заявка пошла в работу: оплата (холд) и вызов исполнителей */
-  async launch(user: AuthUser, order: any) {
+  private assertLaunchCoverage(order: any) {
     // Owner-approved requests can launch later. Recheck the frozen location
     // snapshot before creating a bank hold. Do not reprice legacy orders with
     // a NULL region: their agreed amounts/cancellations remain unchanged.
@@ -369,6 +368,11 @@ export class OrdersService {
         throw e;
       }
     }
+  }
+
+  /** Заявка пошла в работу: оплата (холд) и вызов исполнителей */
+  async launch(user: AuthUser, order: any) {
+    this.assertLaunchCoverage(order);
     const pay = await this.payments.onCreated(order);
     if (!pay.holdRequired) await this.startDispatch(order!.id);
     return { order: await this.view(user, order!.id), confirmationUrl: pay.confirmationUrl ?? null };
@@ -404,22 +408,63 @@ export class OrdersService {
     const o = await this.db.one('select * from orders where id=$1 and client_id=$2', [orderId, owner.id]);
     if (!o) throw notFound('Заявка не найдена');
     if (o.status !== 'awaiting_owner') throw conflict('bad_status', 'Заявка уже не ждёт подтверждения');
-    if (!approve) {
-      const why = reason?.trim() || 'Владелец отклонил заказ';
-      const upd = await this.db.one(`update orders set status='cancelled', cancel_reason=$2, cancelled_at=now() where id=$1 and status='awaiting_owner' and client_id=$3 returning id`, [orderId, why, owner.id]);
-      if (!upd) throw conflict('bad_status', 'Заявка уже не ждёт подтверждения');
-      await this.event(this.db, orderId, owner.id, 'owner_rejected', { reason: why });
-      await this.systemMessage(orderId, `Владелец отклонил заказ: ${why}`);
-      await this.notifier.notify((await this.customerRecipients(o)).filter(id=>id===o.created_by), { type: 'order', orderId, status: 'cancelled' },
-        { kind: 'normal', title: 'Владелец отклонил заказ', body: why, data: { orderId } });
-      return this.view(owner, orderId);
+    if (approve) await this.payments.assertMethodAllowed(o.payment_method);
+    const why = reason?.trim() || 'Владелец отклонил заказ';
+    const notice = {
+      kind: 'normal' as const, data: { orderId },
+      title: approve ? 'Владелец подтвердил заказ' : 'Владелец отклонил заказ',
+      body: approve ? 'Решение сохранено. Проверьте статус заявки.' : why,
+    };
+    const { order, message, driverId } = await this.db.tx(async q => {
+      const account = await q.one(`select id from users where id=$1 and status='active'
+        and deleted_at is null and owner_id is null and 'client'=any(roles)
+        and not ('driver'=any(roles)) for share`, [owner.id]);
+      if (!account) throw forbidden('Парком управляет только владелец автопарка');
+
+      // Keep interrupted invoice searches visible to the existing SLA recovery.
+      // An online order must wait for its hold before dispatch can begin.
+      const order = approve
+        ? await q.one(`update orders set status='searching',
+            dispatch_started_at=case when payment_method in ('invoice','cash') then $3::timestamptz else null end
+            where id=$1 and status='awaiting_owner' and client_id=$2 and payment_method=$4 returning *`,
+            [orderId, owner.id, this.now(), o.payment_method])
+        : await q.one(`update orders set status='cancelled', cancel_reason=$2, cancelled_at=now()
+            where id=$1 and status='awaiting_owner' and client_id=$3 returning *`, [orderId, why, owner.id]);
+      if (!order) throw conflict('bad_status', 'Заявка уже не ждёт подтверждения');
+      if (approve) this.assertLaunchCoverage(order);
+      await this.event(q, orderId, owner.id, approve ? 'owner_approved' : 'owner_rejected',
+        approve ? { initialDispatch: order.payment_method !== 'online' } : { reason: why });
+      const message = approve ? null : await q.one(
+        `insert into chat_messages(order_id, sender_id, kind, body) values ($1, null, 'system', $2)
+          returning id, order_id, sender_id, kind, body, created_at`,
+        [orderId, `Владелец отклонил заказ: ${why}`]);
+
+      // Lock the driver's current assignment through the inbox write. A former
+      // driver must not receive the decision, even if they created the order.
+      const driver = await q.one<{ id: string }>(`select u.id from users u join vehicles v
+        on v.owner_id=u.owner_id and v.driver_id=u.id
+        where u.id=$1 and u.owner_id=$2 and u.status='active' and u.deleted_at is null
+          and 'driver'=any(u.roles) and ($3::uuid is null or v.id=$3)
+        limit 1 for share of u,v`, [order.created_by, order.client_id, order.vehicle_id]);
+      if (driver) await q.query(
+        "insert into notifications(user_id,kind,title,body,data) values($1,'order',$2,$3,$4)",
+        [driver.id, notice.title, notice.body, notice.data]);
+      return { order, message, driverId: driver?.id };
+    });
+
+    // Recheck the assignment after commit. A failed socket or push must not
+    // prevent launch, and a launch error must remain visible to the caller.
+    const delivery = currentChatPeople(this.db, orderId).then(async people => {
+      const current = people.filter(p => p.who === 'owner' || (p.who === 'driver' && p.id === driverId));
+      if (message) this.notifier.live(current.map(p => p.id), { type: 'chat', message });
+      if (driverId && current.some(p => p.id === driverId))
+        await this.notifier.deliverStored([driverId], { type: 'order', orderId, status: order.status }, notice);
+    }).catch(() => console.warn('[owner-decision] realtime delivery failed'));
+    if (approve) {
+      const [launched] = await Promise.all([this.launch(owner, order), delivery]);
+      return launched.order;
     }
-    const upd = await this.db.one(`update orders set status='searching' where id=$1 and status='awaiting_owner' returning *`, [orderId]);
-    if (!upd) throw conflict('bad_status', 'Заявка уже не ждёт подтверждения');
-    await this.event(this.db, orderId, owner.id, 'owner_approved', {});
-    await this.notifier.notify((await this.customerRecipients(o)).filter(id=>id===o.created_by), { type: 'order', orderId, status: 'searching' },
-      { kind: 'normal', title: 'Владелец подтвердил заказ', body: 'Ищем исполнителя', data: { orderId } });
-    await this.launch(owner, upd);
+    await delivery;
     return this.view(owner, orderId);
   }
 
@@ -520,14 +565,54 @@ export class OrdersService {
     return true;
   }
 
+  // The SLA incident is unique per search. If its first recovery also
+  // fails, the normal scheduler may resume this exact unstarted search,
+  // never a retry, an online hold, or an already attempted invitation.
+  private readonly stalledApproval = `o.status='searching' and o.auction_until is null
+    and o.owner_note is not null and o.payment_method in ('invoice','cash')
+    and exists(select 1 from order_sla_incidents i where i.order_id=o.id and i.stage='searching'
+      and i.stage_started_at=o.dispatch_started_at and i.review_state='open')
+    and exists(select 1 from order_events e where e.order_id=o.id and e.type='owner_approved'
+      and e.actor_id=o.client_id and e.data->>'initialDispatch'='true')
+    and not exists(select 1 from order_events e where e.order_id=o.id and e.type in
+      ('retry','performer_dropped','auction_started','ringing'))
+    and not exists(select 1 from order_dispatch d where d.order_id=o.id and d.status<>'queued')`;
+
+  private async resumeStalledApprovals() {
+    const rows = await this.db.query<{id:string}>(`select o.id from orders o where ${this.stalledApproval}
+      and not exists(select 1 from order_events e where e.order_id=o.id and e.type='owner_dispatch_retry'
+        and e.created_at > $1::timestamptz - interval '1 minute')
+      order by o.dispatch_started_at,o.id limit 25`, [this.now()]);
+    for (const { id } of rows) {
+      await this.ringNext(id, false, true).catch(() => console.warn('[owner-decision] dispatch recovery failed'));
+    }
+  }
+
   /** Звоним следующему приоритетному; очередь кончилась — общие торги */
-  async ringNext(orderId: string, queuedOnly = false) {
+  async ringNext(orderId: string, queuedOnly = false, approvalRecoveryOnly = false) {
     const all = await this.settings.all();
     // Serialize capacity and persisted invitation/event writes per order.
     // No performer locks here: accept/expiry own the performer lock first.
     const claimed = await this.db.tx(async q => {
       const order = await q.one('select * from orders where id=$1 for update', [orderId]);
       if (!order || order.status !== 'searching' || order.auction_until) return null;
+      if (!queuedOnly && order.owner_note && order.dispatch_started_at) {
+        const stalled = await q.one(`select
+            exists(select 1 from order_dispatch d where d.order_id=o.id) as queued,
+            exists(select 1 from order_events e where e.order_id=o.id and e.type='dispatch_started') as ranked,
+            exists(select 1 from order_events e where e.order_id=o.id and e.type='owner_dispatch_retry'
+              and e.created_at > $2::timestamptz - interval '1 minute') as recent
+          from orders o where o.id=$1 and ${this.stalledApproval}`, [orderId, this.now()]);
+        if (approvalRecoveryOnly && !stalled) return null;
+        if (stalled && !stalled.queued && !stalled.ranked) {
+          // Claim one attempt under the order lock before re-running the
+          // preferred/priority selection outside the transaction.
+          if (stalled.recent) return null;
+          await q.query("insert into order_events(order_id,type,created_at) values($1,'owner_dispatch_retry',$2)",
+            [orderId, this.now()]);
+          return { restart: true as const };
+        }
+      } else if (approvalRecoveryOnly) return null;
       if (queuedOnly && (!order.dispatch_started_at || !await q.one(
         `select 1 where exists(select 1 from order_dispatch where order_id=$1 and status in ('missed','declined','cancelled'))
            and not exists(select 1 from order_dispatch where order_id=$1 and status in ('ringing','bidding'))`, [orderId]))) return null;
@@ -582,6 +667,10 @@ export class OrdersService {
       return {order,now,until,next,startAuction:!queuedOnly&&!next.length&&(ringing?.c??0)===0};
     });
     if(!claimed)return;
+    if (claimed.restart) {
+      await this.startDispatch(orderId);
+      return;
+    }
     const {now,next,startAuction}=claimed;
     if(startAuction)return this.auction.start(orderId);
     for(const n of next)await this.deliverPriorityCall(n.id,now);
@@ -712,6 +801,7 @@ export class OrdersService {
     await this.applyLineTimers();
     await this.resumeQueuedDispatch();
     await this.flushPendingPriorityCalls();
+    await this.resumeStalledApprovals();
     return missedCount;
   }
 
@@ -1490,7 +1580,8 @@ export class OrdersService {
       you: actor ?? 'candidate',
       actions: unilateral && ['pending_client','disputed'].includes(unilateral.status)
         ? (actor==='client' && unilateral.status==='pending_client' ? ['confirm_amount'] : [])
-        : actor ? canDo(o.status, actor === 'admin' ? 'admin' : actor) : [],
+        : actor ? canDo(o.status, actor).filter(action => action !== 'owner_approve' ||
+          (user.id === o.client_id && !user.owner_id && user.roles.includes('client') && !user.roles.includes('driver'))) : [],
     };
   }
 

@@ -63,6 +63,7 @@ function stageTime(value: unknown): string | null {
     new Intl.DateTimeFormat('ru-RU',{hour:'2-digit',minute:'2-digit'}).format(date);
 }
 function MobileTimeline({ order }: { order: any }) {
+  if (order.service === 'consult') return null;
   const status = order.status as string;
   const current = stage(status);
   const recorded = [order.created_at, order.accepted_at, order.en_route_at,
@@ -83,16 +84,12 @@ function MobileTimeline({ order }: { order: any }) {
   </ol>;
 }
 
-function performerNextStep(status: string): string {
-  // This CTA ONLY opens the authorized order: server validates every status change.
-  switch (status) {
-    case 'accepted': return 'Открыть · подтвердить выезд';
-    case 'en_route': return 'Открыть · отметить прибытие';
-    case 'arrived': return 'Открыть · начать работу';
-    case 'working': return 'Оформить результат и расчёт';
-    case 'awaiting_confirmation': return 'Проверить подтверждение клиента';
-    default: return 'Открыть заявку';
-  }
+/** A phone consultation goes directly from acceptance to the client's decision. */
+export function consultationStage(order: {service?:string;status?:string}, client=false) {
+  if (order.service !== 'consult') return null;
+  if (order.status === 'accepted') return 'Принята';
+  if (order.status === 'awaiting_confirmation') return client ? 'Подтвердите консультацию' : 'Ждём клиента';
+  return null;
 }
 
 function MobileLoading({ label }: { label: string }) {
@@ -111,7 +108,7 @@ function VehicleLine({ order }: { order: any }) {
 function OrderTitle({ order, client = false }: { order: any; client?: boolean }) {
   return <div className="and19-panel-title">
     <strong>{client ? 'Активная заявка' : 'Заявка'} №{order.number ?? '—'}</strong>
-    <span className="and19-status">{STATUS[order.status]?.name || 'Статус уточняется'}</span>
+    <span className="and19-status">{consultationStage(order,client) || STATUS[order.status]?.name || 'Статус уточняется'}</span>
   </div>;
 }
 
@@ -119,7 +116,7 @@ function OrderFacts({ order }: { order: any }) {
   return <div className="and19-facts">
     {Boolean(order.description || order.problem) &&
       <p className="and19-issue"><NavGlyph glyph="alert"/><span>{order.description || order.problem}</span></p>}
-    <p className="and19-order-address"><NavGlyph glyph="pin"/>
+    <p className="and19-order-address"><NavGlyph glyph={order.service==='consult'?'headset':'pin'}/>
       <span>{order.service === 'consult' ? 'Консультация без выезда'
         : (order.address || order.estimate?.zoneName || 'Адрес — в карточке заявки')}</span></p>
     <VehicleLine order={order} />
@@ -302,7 +299,8 @@ export function AndroidPerformerWorkspace({ performer, active, auctions, online,
     en_route:{action:'arrive',label:'Я на месте'},
     arrived:{action:'start_work',label:'Начать работу'}
   };
-  const nextStep=current ? stepForStatus[current.status] : null;
+  const consult=current?.service==='consult';
+  const nextStep=current && !consult ? stepForStatus[current.status] : null;
   const confirmStep=async()=>{
     if(!current || !nextStep || stageBusy || busy)return;
     if(!window.confirm('Подтвердить этап «'+nextStep.label+'» по заявке №'+current.number+'?'))return;
@@ -331,7 +329,7 @@ export function AndroidPerformerWorkspace({ performer, active, auctions, online,
       <div className="and19-order-open">
         <a href={'#/order/'+current.id} className="and19-order-heading-link"
           aria-label={'Открыть заявку №'+current.number}><OrderTitle order={current}/></a>
-        <a className="and19-row-link" href={'#/order/'+current.id}>Открыть текущую заявку ›</a>
+        {!consult&&<a className="and19-row-link" href={'#/order/'+current.id}>Открыть текущую заявку ›</a>}
         {current.client_name && <div className="and19-assigned-performer and19-client-contact">
           <span className="and19-assigned-icon" aria-hidden="true"><NavGlyph glyph="◉"/></span>
           <span className="and19-assigned-copy"><strong>{current.client_name}</strong>
@@ -348,7 +346,9 @@ export function AndroidPerformerWorkspace({ performer, active, auctions, online,
         <MobileTimeline order={current}/>
       </div>
       <div className="and19-stage-actions">
-        {nextStep ? <button type="button" className="and19-stage-primary"
+        {consult ? <a className="and19-stage-primary" style={{gridColumn:'1 / -1'}}
+          href={'#/order/'+current.id}>Открыть консультацию</a>
+        : nextStep ? <button type="button" className="and19-stage-primary"
           disabled={stageBusy||busy} onClick={()=>{void confirmStep()}}>
           <NavGlyph glyph={current.status==='en_route'?'pin':'check'}/>
           {nextStep.label}
@@ -356,7 +356,7 @@ export function AndroidPerformerWorkspace({ performer, active, auctions, online,
           href={'#/order/'+current.id+'/finance'}>
           {current.status==='working'?'Оформить результат и расчёт':'Проверить заявку'}
         </a>}
-        {current.status!=='working'&&<span className="and19-stage-complete is-disabled" aria-disabled="true">
+        {!consult&&current.status!=='working'&&<span className="and19-stage-complete is-disabled" aria-disabled="true">
               <NavGlyph glyph="check"/>Завершить
             </span>}
       </div>

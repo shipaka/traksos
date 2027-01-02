@@ -29,7 +29,7 @@ import {BaseHome, RequestCard, StationAvailability, StationQueueFreshness, useSt
 import {useStoRecentHistory} from './stoRecentHistory.tsx';
 import {stoSelectedRow,stoMovedSelection,stoDeskDeliveryRows,type StoDeskDeliveryFilter,type StoDeskMode} from './stoDeskSelection20261211.ts';
 import {native} from '../native.ts';
-import {OwnerPendingOrders} from './androidWorkspaces.tsx';
+import {consultationStage,OwnerPendingOrders} from './androidWorkspaces.tsx';
 import {PcPerformerAvailability} from './pcPerformerAvailability.tsx';
 import {ownRatingLabel} from '../ownRating.ts';
 import {ApprovedPcCourier} from './approvedPcCourier20261120.tsx';
@@ -184,6 +184,7 @@ function RealCase({o,owner=false,headingRef}:{o:any;owner?:boolean;headingRef?:R
     });
   },[o.id]);
   const d=detail.data||o;
+  const consult=d.service==='consult';
   const v=transport(d);
   const p=d.performer;
   const prev=Number.isFinite(p?.lat)&&Number.isFinite(p?.lng)?{lat:p.lat,lng:p.lng}:null;
@@ -198,24 +199,24 @@ function RealCase({o,owner=false,headingRef}:{o:any;owner?:boolean;headingRef?:R
     awaitingAmount?['awaiting_confirmation','Сумма']:['completed','Завершено']];
   const current=milestones.findIndex(([id])=>id===d.status);
   return <section className="approved-pc-case" id={owner?"owner-desk-selected-order-panel":undefined} aria-labelledby={owner?"owner-desk-selected-order":undefined}>
-    <header><div><small>ВЫБРАННАЯ ЗАЯВКА</small><h2 ref={headingRef} id={owner?"owner-desk-selected-order":undefined} tabIndex={owner?-1:undefined}>№{text(d.number||d.id)} · {SERVICES[d.service]?.name||text(d.service,'Помощь на дороге')}</h2></div><span className="approved-pc-stage">{statusName(d)}</span></header>
+    <header><div><small>ВЫБРАННАЯ ЗАЯВКА</small><h2 ref={headingRef} id={owner?"owner-desk-selected-order":undefined} tabIndex={owner?-1:undefined}>№{text(d.number||d.id)} · {SERVICES[d.service]?.name||text(d.service,'Помощь на дороге')}</h2></div><span className="approved-pc-stage">{consultationStage(d,true)||statusName(d)}</span></header>
     <div className="approved-pc-case-main">
       <Photo v={v} href={d.vehicleId?'#/garage/'+d.vehicleId:undefined}/>
       <div className="approved-pc-facts">
         <h3>{vehicleLabel(v)}</h3>
         <p><b>Неисправность:</b> {text(d.description||d.problem,'Описание в заявке')}</p>
-        <p><b>Место помощи:</b> {text(d.address||d.estimate?.zoneName,'Адрес в подробностях')}</p>
+        {consult?<p>Консультация без выезда</p>:<p><b>Место помощи:</b> {text(d.address||d.estimate?.zoneName,'Адрес в подробностях')}</p>}
         <p><b>Исполнитель:</b> {text(p?.name||d.performer_name,'Пока не назначен')}</p>
-        {p?.car&&<p><b>Едет на:</b> {vehicleLabel(p.car)}</p>}
+        {!consult&&p?.car&&<p><b>Едет на:</b> {vehicleLabel(p.car)}</p>}
         {p?.rating!=null&&<p><b>Рейтинг:</b> ★ {Number(p.rating).toFixed(1)}{p.rating_count!=null?' · '+p.rating_count+' отзывов':''}</p>}
-        {fresh&&<p className="approved-pc-gps-ok">GPS передавался недавно</p>}
-        {!fresh&&<p>Текущее местоположение исполнителя не подтверждено.</p>}
+        {!consult&&fresh&&<p className="approved-pc-gps-ok">GPS передавался недавно</p>}
+        {!consult&&!fresh&&<p>Текущее местоположение исполнителя не подтверждено.</p>}
       </div>
     </div>
-    <div className="approved-pc-stage-steps" aria-label="Этапы заявки">
+    {!consult&&<div className="approved-pc-stage-steps" aria-label="Этапы заявки">
       {milestones.map(([id,label],index)=><span key={id} className={id===d.status?'current':current>=0&&index<current&&(!awaitingAmount||roadsideAmount)?'done':''}>{label}</span>)}
-    </div>
-    {p&&d.service!=='consult'&&<div className="approved-pc-live-map">
+    </div>}
+    {p&&!consult&&<div className="approved-pc-live-map">
       <RoadsideMap point={fresh?point:null} kind="performer" updatedAt={lastAt}
         synthetic={String(p.id||'').startsWith('demo-')}/>
       {!fresh&&<p className="approved-pc-caveat">Маршрут и время прибытия не выдумываются: ожидаем актуальную геолокацию.</p>}
@@ -307,8 +308,8 @@ function CustomerDesk({owner}:{owner:boolean}){
     {confirmed ? <WorkLayout left={<>
       <Pane title="Мои заявки">
         {active.length?
-          active.map((o:any)=><RowItem key={o.id} label={'№'+text(o.number||o.id)} info={text(o.address||o.description, statusName(o))}
-            active={selected?.id===o.id} onClick={()=>setChosen(String(o.id))} badge={statusName(o)} v={transport(o)}/>)
+          active.map((o:any)=><RowItem key={o.id} label={'№'+text(o.number||o.id)} info={o.service==='consult'?'Консультация':text(o.address||o.description, statusName(o))}
+            active={selected?.id===o.id} onClick={()=>setChosen(String(o.id))} badge={consultationStage(o,true)||statusName(o)} v={transport(o)}/>)
           :pendingOwner.length ? null : <Empty>Нет активных заявок. Начать новую можно кнопкой «Вызвать специалиста».</Empty>}
       </Pane>
     </>} center={selected?<RealCase key={selectedId} o={selected} owner={owner} headingRef={owner?selectedHeading:undefined}/>:<Pane title="Рабочий стол">
@@ -324,7 +325,7 @@ function CustomerDesk({owner}:{owner:boolean}){
           <tbody>{active.map((o:any)=><tr key={o.id} className={selected?.id===o.id?'selected':''}>
             <td>№{text(o.number||o.id)}</td><td>{vehicleLabel(transport(o))}</td>
             <td>{text(o.driver_name||o.driver?.name||o.client?.name,'—')}</td>
-            <td>{text(o.description||o.problem,'В заявке')}</td><td>{statusName(o)}</td>
+            <td>{text(o.description||o.problem,'В заявке')}</td><td>{consultationStage(o,true)||statusName(o)}</td>
             <td><button type="button" aria-label={'Открыть заявку №'+text(o.number||o.id)} aria-controls="owner-desk-selected-order-panel"
               onClick={()=>{const id=String(o.id);setChosen(id);setDetailJump({id});}}>Открыть ›</button></td>
           </tr>)}</tbody>
@@ -383,9 +384,12 @@ function SelectedPerformerCase({order,tow}:{order:any;tow:boolean}){
   const [view,setView]=useState<'work'|'vehicle'|'bill'|'chat'|'history'>('work');
   const d=detail.data||order;
   const v=transport(d);
-  const step=d.you==='performer'&&d.status==='accepted' ? {action:'depart',label:'Выехал'}
-    : d.you==='performer'&&d.status==='en_route' ? {action:'arrive',label:'Подтвердить прибытие'}
-    : d.you==='performer'&&d.status==='arrived' ? {action:'start_work',label:'Начать работу'}
+  const consult=d.service==='consult';
+  const assignedVisit=d.you==='performer' && !consult;
+  const step=!assignedVisit ? null
+    : d.status==='accepted' ? {action:'depart',label:'Выехал'}
+    : d.status==='en_route' ? {action:'arrive',label:'Подтвердить прибытие'}
+    : d.status==='arrived' ? {action:'start_work',label:'Начать работу'}
     : null;
   const steps:[string,string][]=[['accepted','Принято'],['en_route','Выехал'],['arrived','На месте'],['working','Работа'],['completed','Завершено']];
   const index=steps.findIndex(([id])=>id===d.status);
@@ -413,9 +417,9 @@ function SelectedPerformerCase({order,tow}:{order:any;tow:boolean}){
     }
   };
   return <section className="approved-pc-case approved-pc-performer-case">
-    <header><div><small>{tow?'ЭВАКУАЦИЯ':'ВЫЕЗДНОЙ РЕМОНТ'} · ВЫБРАННАЯ ЗАЯВКА</small>
+    <header><div><small>{consult?'КОНСУЛЬТАЦИЯ':tow?'ЭВАКУАЦИЯ':'ВЫЕЗДНОЙ РЕМОНТ'} · ВЫБРАННАЯ ЗАЯВКА</small>
       <h2>№{text(d.number||d.id)} · {SERVICES[d.service]?.name||text(d.service)}</h2></div>
-      <span className="approved-pc-stage">{statusName(d)}</span></header>
+      <span className="approved-pc-stage">{consultationStage(d)||statusName(d)}</span></header>
     <Tabs label="Разделы выбранной заявки" active={view} onChange={id=>setView(id as typeof view)} items={[
       ['work','Работа',null],['vehicle','Клиент и ТС',null],['bill','Расчёт',null],
       ['chat','Чат',null],['history','История',null]]}/>
@@ -438,24 +442,26 @@ function SelectedPerformerCase({order,tow}:{order:any;tow:boolean}){
         {v?.plate&&<p><b>Номер:</b> {v.plate}</p>}
         {v?.trailerPlate&&<p><b>Прицеп / полуприцеп:</b> {v.trailerPlate}</p>}
         <p><b>Проблема:</b> {text(d.description||d.problem,'Подробности в заявке')}</p>
-        <p><b>Место:</b> {text(d.address||d.estimate?.zoneName,'Адрес в заявке')}</p>
+        {consult?<p>Консультация без выезда</p>:<p><b>Место:</b> {text(d.address||d.estimate?.zoneName,'Адрес в заявке')}</p>}
         {tow&&<p><b>Доставка:</b> {text(d.destination,'Уточняется в заявке')}</p>}
         <p><b>Клиент:</b> {text(d.client?.company_name||d.client?.name||d.client_name,'Уточняется')}</p>
         {d.comment&&<p><b>Комментарий клиента:</b> {d.comment}</p>}
-        {d.lat!=null&&d.lng!=null&&<RoadsideMap point={{lat:d.lat,lng:d.lng}} kind="request" />}
+        {!consult&&d.lat!=null&&d.lng!=null&&<RoadsideMap point={{lat:d.lat,lng:d.lng}} kind="request" />}
       </div>
       <div className="approved-pc-performer-next">
         <Pane title="Ход выполнения">
-          <div className="approved-pc-stage-steps">
+          {!consult&&<div className="approved-pc-stage-steps">
             {steps.map(([id,label],i)=><span key={id} className={d.status===id?'current':index>i?'done':''}>{label}</span>)}
-          </div>
+          </div>}
+          {consult&&detail.data?.you==='performer'&&['accepted','awaiting_confirmation'].includes(d.status)&&
+            <a className="approved-pc-primary approved-pc-next-step" href={'#/order/'+d.id}>Открыть консультацию</a>}
           {step&&<button className="approved-pc-primary approved-pc-next-step" type="button"
             disabled={busy||!!previousStep||detail.loading||!!detail.error||!detail.data} onClick={takeStep}>{busy?'Отправляем…':step.label}</button>}
           {!detail.data&&!detail.error&&<p className="approved-pc-caveat">Проверяем возможность следующего действия…</p>}
-          {d.status==='en_route'&&<p className="approved-pc-caveat">Отметку «На месте» ставьте только после фактического прибытия; это не GPS-подтверждение.</p>}
-          {d.status==='working'&&<a className="approved-pc-primary approved-pc-next-step"
+          {!consult&&d.status==='en_route'&&<p className="approved-pc-caveat">Отметку «На месте» ставьте только после фактического прибытия; это не GPS-подтверждение.</p>}
+          {!consult&&d.status==='working'&&<a className="approved-pc-primary approved-pc-next-step"
             href={'#/order/'+d.id}>Оформить выполненную работу и расчёт</a>}
-          {d.status==='awaiting_confirmation'&&<p>Работа ожидает подтверждения клиента. Оплата не считается состоявшейся.</p>}
+          {d.status==='awaiting_confirmation'&&<p>{consult?'Консультация':'Работа'} ожидает подтверждения клиента. Оплата не считается состоявшейся.</p>}
           {(d.status==='completed'||d.status==='cancelled')&&<p>Заявка закрыта. История доступна для просмотра.</p>}
           <div className="approved-pc-case-actions">
             <a href={'#/order/'+d.id+'/chat'}>Чат по заявке</a>
@@ -475,12 +481,12 @@ function SelectedPerformerCase({order,tow}:{order:any;tow:boolean}){
         <p><b>VIN:</b> {text(v?.vin)}</p><p><b>Номер:</b> {text(v?.plate)}</p>
         {v?.trailerPlate&&<p><b>Прицеп:</b> {v.trailerPlate}</p>}</div>
       <Pane title="Клиент и условия"><p><b>Клиент:</b> {text(d.client?.company_name||d.client?.name||d.client_name)}</p>
-        <p><b>Место:</b> {text(d.address||d.estimate?.zoneName)}</p>
+        {consult?<p>Консультация без выезда</p>:<p><b>Место:</b> {text(d.address||d.estimate?.zoneName)}</p>}
         {d.comment&&<p>{d.comment}</p>}
         <a className="approved-pc-small-link" href={'#/order/'+d.id+'/vehicle'}>Сведения и история транспорта →</a></Pane>
     </div>}
     {view==='bill'&&<Pane title="Расчёт и согласование">
-      <p>Сумма, расходники, время работы и подтверждение клиента доступны в действующей финансовой форме заказа.</p>
+      <p>{consult?'У консультации фиксированная стоимость.':'Сумма, расходники, время работы и подтверждение клиента доступны в действующей финансовой форме заказа.'}</p>
       <a className="approved-pc-primary" href={'#/order/'+d.id+'/finance'}>Открыть расчёт по заявке</a>
       <p className="approved-pc-caveat">Нельзя отмечать услугу оплаченной до подтверждения сервером.</p>
     </Pane>}
@@ -489,7 +495,7 @@ function SelectedPerformerCase({order,tow}:{order:any;tow:boolean}){
       <a className="approved-pc-primary" href={'#/order/'+d.id+'/chat'}>Открыть чат клиента</a>
     </Pane>}
     {view==='history'&&<Pane title="История заказа">
-      <p><b>Текущий статус:</b> {statusName(d)}</p>
+      <p><b>Текущий статус:</b> {consultationStage(d)||statusName(d)}</p>
       {Array.isArray(d.events)&&d.events.slice(-8).map((e:any,i:number)=><p className="approved-pc-evidence" key={String(e.id||i)}>
         {text(e.type)} · {text(e.created_at||e.at)}
       </p>)}
@@ -565,8 +571,8 @@ function PerformDesk({tow}:{tow:boolean}){
       right={<>{!jobs.error&&<Calendar items={planned}/>}<Bot message={tow?'Помогу с заказом и документами эвакуации.':'Помогу с заявкой и ТехБазой.'}/></>}/>
       :<WorkLayout left={<><Pane title={'В работе сегодня · '+(verifiedJobs?current.length:'—')}>
         {jobs.error?null:!jobs.data?<LoadingBlock/>:current.length?current.map((o:any)=>
-        <RowItem key={o.id} label={'№'+text(o.number||o.id)} info={text(o.address||o.description,statusName(o))} v={transport(o)}
-          badge={statusName(o)} active={selected?.id===o.id} onClick={()=>choose(String(o.id))}/>)
+        <RowItem key={o.id} label={'№'+text(o.number||o.id)} info={o.service==='consult'?'Консультация':text(o.address||o.description,statusName(o))} v={transport(o)}
+          badge={consultationStage(o)||statusName(o)} active={selected?.id===o.id} onClick={()=>choose(String(o.id))}/>)
         :<Empty>На сегодня принятых работ нет.</Empty>}
       </Pane><Pane title={'Запланировано · '+(verifiedJobs?planned.length:'—')}>
         {planned.map((o:any)=><RowItem key={o.id} label={'№'+text(o.number||o.id)} info={orderDate(o)} v={transport(o)}

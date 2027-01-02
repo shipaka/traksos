@@ -11,10 +11,12 @@ try{
   const c=await browser.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',...(width<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
   const p=await c.newPage();p.setDefaultTimeout(7500);
   const writes=[],errors=[],profile={kind:'master',line_status:'online',verification:'approved',extras:{}};
+  let customer=false;
+  const active={id:'active-fixture',number:5151,status:'accepted',service:'electric',address:'Текущая работа'};
   const item={service:'electric',address:'Учебный адрес',description:'Учебное предложение',limits:{usual:150000,floor:130000,ceil:195000}};
   try{
    p.on('pageerror',e=>errors.push(String(e)));
-   await c.addInitScript(()=>{localStorage.setItem('traksos.token','queue-only-test');localStorage.setItem('traksos.mode','performer');localStorage.setItem('traksos.cookie','1');});
+   await c.addInitScript(()=>{localStorage.setItem('traksos.token','queue-only-test');localStorage.setItem('traksos.mode',location.search==='?client'?'client':'performer');localStorage.setItem('traksos.cookie','1');});
    await c.routeWebSocket('**/ws?*',()=>{});
    await c.route('**/*',async r=>{
     const q=r.request(),u=new URL(q.url()),a=u.pathname;if(u.origin!==base)return r.abort();
@@ -26,8 +28,12 @@ try{
     }
     const ok=json=>r.fulfill({json});
     if(a==='/api/health')return ok({ok:true,sandbox:true,buildRevision:revision});
-    if(a==='/api/me')return ok({id:'fixture-master',name:'Тестовый мастер',roles:['master'],performer:profile});
-    if(a==='/api/orders')return ok([{id:'active-fixture',number:5151,status:'accepted',service:'electric',address:'Текущая работа'}]);
+    if(a==='/api/me')return ok(customer?{id:'fixture-client',name:'Учебный клиент',roles:['client']}:
+     {id:'fixture-master',name:'Тестовый мастер',roles:['master'],performer:profile});
+    if(a==='/api/orders')return ok([active]);
+    if(a==='/api/orders/'+active.id)return ok({...active,you:customer?'client':'performer',events:[],actions:[],
+     performer:{id:'fixture-master',name:'Учебный мастер',car:{brand:'Тест'}},paymentMethod:'invoice',
+     createdAt:new Date().toISOString(),acceptedAt:new Date().toISOString(),money:{callOut:150000,total:150000}});
     if(a==='/api/performer/auctions')return ok([
      {...item,order_id:'bid-1',number:9011,brand:'Scania',is_sos:true,distance_km:8},
      {...item,order_id:'bid-2',number:9012,brand:'Volvo',is_sos:false,distance_km:5},
@@ -81,6 +87,44 @@ try{
    assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
    console.log('PASS straight-line distance labels and local radius scope',width,height);
    console.log('PASS',width,'SOS, radius, unknown-distance, brand, keyboard reset focus, no writes');
+
+   // #352 P9-09. Phone consultations use the existing hint form, never a trip step.
+   for(const bridge of width===390?[false,true]:[false]){
+    if(bridge)await p.addInitScript(()=>{window.TrakSOSNative={isApp:()=>true,pushToken:()=>'',setSession(){},
+     performerOnline(){},notificationStatus:()=>'enabled',appLockEnabled:()=>false};});
+    const pc=width>=900,tag=bridge?'webview':'browser';
+    const desk=p.locator(pc?'.approved-pc-performer-case':bridge?'.and19-performer .and19-main-order':'.work-mobile-current');
+    const noTrip=async card=>{
+     assert.doesNotMatch(await card.innerText(),/Выехал|В пути|На месте|пора выезжать|подтвердить выезд|GPS|Едет на|местоположение исполнителя|Текущая работа/i);
+     assert.equal(await card.locator('.and19-route-button,.approved-pc-live-map,button.and19-stage-primary,button.approved-pc-next-step').count(),0);
+    };
+    customer=false;active.status='accepted';active.service='electric';
+    await p.goto(base+'/?roadside#/work');
+    const depart=pc||bridge?desk.getByRole('button',{name:'Выехал',exact:true})
+     :desk.getByRole('link',{name:'Открыть · подтвердить выезд',exact:true});
+    await depart.waitFor();
+    assert.ok(await depart.isEnabled());
+    active.service='consult';await p.goto(base+'/?phone#/work');
+    const open=desk.getByRole('link',{name:'Открыть консультацию',exact:true});
+    await open.waitFor();
+    await noTrip(desk);
+    assert.equal(await open.getAttribute('href'),'#/order/'+active.id);
+    if(process.env.QA_SHOTS)await desk.screenshot({path:process.env.QA_SHOTS+'/consult-master-'+tag+'-'+width+'.png'});
+    await open.click();
+    await p.getByRole('button',{name:'Завершить консультацию',exact:true}).waitFor();
+    assert.equal(new URL(p.url()).hash,'#/order/'+active.id);
+    active.status='awaiting_confirmation';await p.goto(base+'/?waiting#/work');
+    await desk.getByText('Ждём клиента',{exact:true}).waitFor();
+    await noTrip(desk);
+    customer=true;await p.goto(base+'/?client#/');
+    const client=p.locator(pc?'.approved-pc-client .approved-pc-case':'.and19-client .and19-main-order');
+    await client.getByText('Консультация без выезда',{exact:true}).waitFor();
+    await client.getByText('Подтвердите консультацию',{exact:true}).waitFor();
+    await noTrip(client);
+    if(process.env.QA_SHOTS)await client.screenshot({path:process.env.QA_SHOTS+'/consult-client-'+tag+'-'+width+'.png'});
+    assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
+    console.log('PASS consultation workdesk to hint form, client and performer without trip controls',tag,width,height);
+   }
   }finally{await c.close();}
  }
 }finally{await browser.close();}

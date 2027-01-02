@@ -1,6 +1,7 @@
 package ru.traksos.app
 
 import android.app.KeyguardManager
+import android.content.Intent
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.media.AudioAttributes
@@ -19,19 +20,32 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 
-/** Экран входящей заявки поверх блокировки: 30 секунд, звонок и вибрация, «Беру» / «Отклонить» */
+/** Экран входящей заявки поверх блокировки до срока сервера, звонок и вибрация, «Беру» / «Отклонить» */
 class CallActivity : AppCompatActivity() {
     private var ringtone: Ringtone? = null
     private var vibrator: Vibrator? = null
     private var timer: CountDownTimer? = null
-    private lateinit var orderId: String
-    private var answered = false
+    private var current: IncomingCall? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (!display(intent)) finish()
+    }
+
+    // singleInstance: Android доставляет следующий вызов открытому экрану.
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        display(intent)
+    }
+
+    private fun display(next: Intent): Boolean {
+        val call = CallNotifier.invitation(next) ?: return false
+        if (!CallNotifier.take(this, call, answer = false)) return false
+        if (current?.let { it.tag == call.tag && it.stamp == call.stamp } == true) return true
+        stopRinging()
+        setIntent(next)
+        current = call
         showOverLockScreen()
-        orderId = intent.getStringExtra(CallNotifier.EXTRA_ORDER) ?: return finish()
-        val ringUntil = intent.getLongExtra(CallNotifier.EXTRA_RING_UNTIL, System.currentTimeMillis() + 30_000)
 
         val timerView = text("", 56f, R.color.fg, bold = true)
         setContentView(LinearLayout(this).apply {
@@ -39,7 +53,7 @@ class CallActivity : AppCompatActivity() {
             gravity = Gravity.CENTER_HORIZONTAL
             setBackgroundColor(getColor(R.color.bg))
             setPadding(dp(24), dp(64), dp(24), dp(40))
-            addView(text(getString(if (intent.getStringExtra(CallNotifier.EXTRA_TITLE)?.startsWith("SOS") == true) R.string.incoming_sos else R.string.incoming), 14f, R.color.accent, bold = true))
+            addView(text(getString(if (next.getStringExtra(CallNotifier.EXTRA_TITLE)?.startsWith("SOS") == true) R.string.incoming_sos else R.string.incoming), 14f, R.color.accent, bold = true))
             addView(spacer(24))
             addView(text("⚡", 52f, R.color.bg).apply {
                 background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(getColor(R.color.accent)) }
@@ -47,33 +61,41 @@ class CallActivity : AppCompatActivity() {
                 gravity = Gravity.CENTER
             })
             addView(spacer(24))
-            addView(text(intent.getStringExtra(CallNotifier.EXTRA_TITLE) ?: "", 22f, R.color.fg, bold = true))
+            addView(text(next.getStringExtra(CallNotifier.EXTRA_TITLE) ?: "", 22f, R.color.fg, bold = true))
             addView(spacer(8))
-            addView(text(intent.getStringExtra(CallNotifier.EXTRA_BODY) ?: "", 16f, R.color.muted))
+            addView(text(next.getStringExtra(CallNotifier.EXTRA_BODY) ?: "", 16f, R.color.muted))
             addView(LinearLayout(context).apply { layoutParams = LinearLayout.LayoutParams(0, 0, 1f) })
             addView(timerView)
             addView(spacer(20))
             addView(LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
-                addView(button(getString(R.string.decline), R.color.bg, R.color.fg, 1f) { answer(false) })
+                addView(button(getString(R.string.decline), R.color.bg, R.color.fg, 1f) { answer(call, false) })
                 addView(LinearLayout(context).apply { layoutParams = LinearLayout.LayoutParams(dp(12), 1) })
-                addView(button(getString(R.string.accept), R.color.good, R.color.bg, 1.4f) { answer(true) })
+                addView(button(getString(R.string.accept), R.color.good, R.color.bg, 1.4f) { answer(call, true) })
             })
         })
 
         startRinging()
-        timer = object : CountDownTimer((ringUntil - System.currentTimeMillis()).coerceAtLeast(0), 250) {
+        timer = object : CountDownTimer((call.ringUntil - System.currentTimeMillis()).coerceAtLeast(0), 250) {
             override fun onTick(ms: Long) { timerView.text = ((ms + 999) / 1000).toString() }
-            override fun onFinish() { stopRinging(); finish() }
+            override fun onFinish() {
+                if (current !== call) return
+                current = null
+                stopRinging()
+                finish()
+            }
         }.start()
+        return true
     }
 
-    private fun answer(accept: Boolean) {
-        if (answered) return
-        answered = true
+    private fun answer(call: IncomingCall, accept: Boolean) {
+        // Отложенный клик по старой кнопке не применяется к другому заказу.
+        if (current !== call) return
+        current = null
         stopRinging()
-        CallNotifier.cancel(this, orderId)
-        CallActionReceiver.respond(applicationContext, orderId, accept, intent.getBooleanExtra(CallNotifier.EXTRA_AUCTION, false))
+        if (CallNotifier.take(this, call, answer = true)) {
+            CallActionReceiver.respond(applicationContext, call.orderId, accept, call.auction)
+        }
         finish()
     }
 
@@ -105,14 +127,15 @@ class CallActivity : AppCompatActivity() {
             @Suppress("DEPRECATION")
             vibrator?.vibrate(pattern, 0)
         }
-        // уведомление со своим звуком больше не нужно — звонит этот экран
-        CallNotifier.cancel(this, orderId)
     }
 
     private fun stopRinging() {
         ringtone?.stop()
+        ringtone = null
         vibrator?.cancel()
+        vibrator = null
         timer?.cancel()
+        timer = null
     }
 
     override fun onDestroy() {

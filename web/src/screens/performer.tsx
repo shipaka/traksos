@@ -15,7 +15,7 @@ import { VerifiedBadge } from '../verifiedBadge.tsx';
 import { EcuStationWorkspace } from './ecuHandoffs.tsx';
 import './performerMobileWork.css';
 import { VehiclePhotoLink } from '../vehicleVisual.tsx';
-import { AndroidPerformerWorkspace, useMobileWorkspace } from './androidWorkspaces.tsx';
+import { AndroidPerformerWorkspace, consultationStage, useMobileWorkspace } from './androidWorkspaces.tsx';
 import { PerformerHub } from './performerCabinet.tsx';
 import { PerformerQueueFilters } from './performerQueueFilters.tsx';
 import { PcPerformerAvailability } from './pcPerformerAvailability.tsx';
@@ -128,7 +128,7 @@ function WorkForAccount({background=false}:{background?:boolean}={}) {
           {active.map((o: any) => (
             <a key={o.id} href={`#/order/${o.id}`} className="card hi" style={{ textDecoration: 'none', color: 'inherit' }}>
               <b>№{o.number} · {SERVICES[o.service]?.name}{o.is_sos ? ' · SOS' : ''}</b>
-              <span className="note">{o.address ?? o.estimate?.zoneName} · открыть →</span>
+              <span className="note">{o.service==='consult'?'Без выезда':o.address ?? o.estimate?.zoneName} · открыть →</span>
             </a>
           ))}
         </div>
@@ -309,7 +309,7 @@ function MobileWorkSearch({jobs,incoming,intent,jobsError,offersError,jobsLoadin
                 ref={index===moreFrom?newResult as React.Ref<HTMLAnchorElement>:String(o.id)===returned?.orderId?restoredRef:undefined}>
                 <b>№{o.number} · {SERVICES[o.service]?.name??o.service}</b>
                 <span>{o.v_plate || o.v_model || o.brand || 'Грузовой транспорт'}</span>
-                <span className="note">{o.address || 'Адрес в заявке'} · {o.status==='completed'?'Завершена':
+                <span className="note">{o.service==='consult'?'Без выезда':o.address || 'Адрес в заявке'} · {o.status==='completed'?'Завершена':
                   o.status==='cancelled'?'Отменена':o.unilateral_status==='disputed'?'Спор':
                   'Открыть'}</span>
               </a>)}
@@ -334,6 +334,7 @@ function MobilePerformerWork({p, personName, ratingLabel, active, awaiting, jobs
   onOfferDone:()=>void; balance:any; online:boolean; jobsError:string|null; offersError:string|null;
   jobsLoading:boolean; offersLoading:boolean; onJobsRetry:()=>void;}) {
   const first = active[0];
+  const consult=first?.service==='consult';
   const intakeBlocked=p.extras?.vacation===true||p.paused===true;
   const intakeLabel=p.extras?.vacation===true?'В ОТПУСКЕ':'ПРИЁМ ЗАЯВОК НА ПАУЗЕ';
   const [searchIntent,setSearchIntent] = useState<{scope:'incoming'|'mine'|'archive';count:number}>({scope:'mine',count:0});
@@ -372,7 +373,7 @@ function MobilePerformerWork({p, personName, ratingLabel, active, awaiting, jobs
     {first ? <section className="work-mobile-current card" aria-label="Активная заявка">
         <span className="work-mobile-kicker">СЕЙЧАС В РАБОТЕ</span>
         <h2>№{first.number} · {SERVICES[first.service]?.name || first.service}</h2>
-        <a className="btn work-mobile-primary" onFocus={e=>keepQueueControlVisible(e.currentTarget)} href={`#/order/${first.id}`}>{({
+        <a className="btn work-mobile-primary" onFocus={e=>keepQueueControlVisible(e.currentTarget)} href={`#/order/${first.id}`}>{consult?'Открыть консультацию':({
           accepted:'Открыть · подтвердить выезд',
           en_route:'Открыть · отметить прибытие',
           arrived:'Открыть · начать работу',
@@ -382,9 +383,9 @@ function MobilePerformerWork({p, personName, ratingLabel, active, awaiting, jobs
         <VehiclePhotoLink compact brand={first.v_brand || first.brand}
           model={first.v_model} year={first.v_year} plate={first.v_plate}
           href={`#/order/${first.id}/vehicle`}/>
-        <p className="work-mobile-stage">{stage[first.status] || 'Открытая заявка'}</p>
-        <p className="note">{first.address || first.estimate?.zoneName || 'Место — в карточке заявки'}</p>
-        <div className="work-mobile-progress" role="list" aria-label="Этапы текущей работы">
+        <p className="work-mobile-stage">{consultationStage(first) || stage[first.status] || 'Открытая заявка'}</p>
+        <p className="note">{consult?'Без выезда':first.address || first.estimate?.zoneName || 'Место — в карточке заявки'}</p>
+        {!consult&&<div className="work-mobile-progress" role="list" aria-label="Этапы текущей работы">
           {(['accepted','en_route','arrived','working','awaiting_confirmation'] as const).map((step,i)=>{
             const order = ['accepted','en_route','arrived','working','awaiting_confirmation'];
             const at = order.indexOf(first.status);
@@ -394,7 +395,7 @@ function MobilePerformerWork({p, personName, ratingLabel, active, awaiting, jobs
               <small>{name}</small>
             </div>;
           })}
-        </div>
+        </div>}
         <span className="work-mobile-action-hint">Действие выполняется внутри заявки и подтверждается сервером.</span>
         <div className="work-mobile-jobtools" role="group" aria-label="Быстрые действия по заявке">
           <a href={`#/order/${first.id}/chat`}>Чат</a>
@@ -438,7 +439,7 @@ function MobilePerformerWork({p, personName, ratingLabel, active, awaiting, jobs
       <h2>Остальные работы</h2>
       {active.slice(1).map((o:any)=><a className="work-mobile-list-item" href={`#/order/${o.id}`} key={o.id}>
         <strong>№{o.number} · {SERVICES[o.service]?.name || o.service}</strong>
-        <span>{stage[o.status] || o.status} ›</span></a>)}
+        <span>{consultationStage(o) || stage[o.status] || o.status} ›</span></a>)}
     </section>}
     {(online||incoming.length>0) && <section className="work-mobile-list" aria-label="Новые предложения">
       <h2 data-performer-offer-result tabIndex={-1}>Новые предложения</h2>

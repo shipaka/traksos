@@ -4,6 +4,7 @@ import { get, getSessionEpoch, onEvent, post, put, patch, rub, fmtTime, API_URL,
 import { freshFleetDraft, reconcileFleetDraft, fleetDriverLabel, type FleetSettingsDraft } from './fleetArchiveQa20261210.ts';
 import { SERVICES, STATUS } from '../dict.ts';
 import { usePrivateRead } from './privateRead20261124.ts';
+import {useOwnerDecision} from './ownerDecision.ts';
 import { useAction, useMe, go, Loading, Field, Back, RubInput } from '../ui.tsx';
 import { qrSvg } from '../qr.ts';
 import { Login } from './login.tsx';
@@ -88,6 +89,7 @@ function ScopedFleet({scope}:{scope:string}) {
   const fleetHeading=useRef<HTMLHeadingElement>(null);
   const pendingHeading=useRef<HTMLHeadingElement>(null);
   const retryFrom=useRef<{opener:HTMLButtonElement;preferQueue:boolean}|null>(null);
+  const decision=useOwnerDecision(f.reload);
   const queueBlocked=f.checking||!!f.error;
   const retryFleet=(opener:HTMLButtonElement,preferQueue:boolean)=>{
     if(f.checking)return;
@@ -230,10 +232,8 @@ function ScopedFleet({scope}:{scope:string}) {
   </main>;
   const d = f.data;
   const decide = async (id: string, approve: boolean) => {
-    if(!f.fresh.current||queueBlocked||busy)return;
-    const result=await run(()=>post(`/api/orders/${id}/owner-decision`,{approve}),
-      approve?'Подтверждено — ищем исполнителя':'Отклонено — водитель увидит в чате');
-    if(result)void f.reload();
+    if(!f.fresh.current||queueBlocked||busy||decision.busy)return;
+    await decision.decide(id,approve);
   };
   const parseLimit=(key:'perOrder'|'perMonth')=>{
     try{return {value:parseFleetLimit(limits[key],key==='perOrder'?100_000_000:1_000_000_000),error:''};}
@@ -286,11 +286,11 @@ function ScopedFleet({scope}:{scope:string}) {
       {d.pending.map((o:any)=><article key={o.id} className="fleet-mobile-pending">
         <strong>{o.driver_name??'Водитель'} · {o.brand??''} {o.plate??''}</strong>
         <p>{o.number!=null?'Заявка №'+o.number:'Заявка'}{o.created_at?' · '+fmtTime(o.created_at):''}</p>
-        <p>{SERVICES[o.service]?.name??o.service} · Базовая цена выезда: {o.amount==null?'уточняется':rub(o.amount)}. Итоговый расчёт может отличаться.</p>
+        <p>{SERVICES[o.service]?.name??o.service} · {o.service==='consult'?'Фиксированная стоимость консультации':'Базовая цена выезда'}: {o.amount==null?'уточняется':rub(o.amount)}. Итоговый расчёт может отличаться.</p>
         {o.description&&<p>{o.description}</p>}
         <div className="fleet-mobile-actions">
-          <button className="btn" disabled={busy||queueBlocked} onClick={()=>decide(o.id,true)}>Подтвердить</button>
-          <button className="btn ghost" disabled={busy||queueBlocked} onClick={()=>decide(o.id,false)}>Отклонить</button>
+          <button className="btn" disabled={busy||queueBlocked||decision.busy} onClick={()=>decide(o.id,true)}>Подтвердить</button>
+          <button className="btn ghost" disabled={busy||queueBlocked||decision.busy} onClick={()=>decide(o.id,false)}>Отклонить</button>
         </div>
         <a href={`#/order/${o.id}`}>Открыть заявку ›</a>
       </article>)}
