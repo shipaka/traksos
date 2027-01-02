@@ -13,17 +13,25 @@ class MiniManKwpTest {
 
     @Test fun tgxK3PairsAndIndividuallyDocumentedOptionsUseMatchingF0Headers(){
         val equipment=mapOf("2D" to "9hdmanintarder","D0" to "9hdmanksm_1","1B" to "9hdmanhydrodrive_1",
-            "31" to "8hdmanrasec_1","2C" to "9hdmanpritarder_1","14" to "9hdmanedc7c32v35v8_1")
+            "31" to "8hdmanrasec_1","2C" to "9hdmanpritarder_1","14" to "9hdmanedc7c32v35v8_1","FB" to "8hdman_obdu_1")
         val rows=miniProfileData.flatMap{it.lines()}.map{it.split('|')}.filter{
             it[0]=="MAN" && it[2]=="1" && (it[5]=="TGX" || equipment[it[3]]==it[1]) && it[7]=="k3" &&
                 (it[4].startsWith("4B_03_81_") || it[4].startsWith("4B_03_80_"))
         }
         assertEquals(8,rows.count{it[5]=="TGX"})
-        assertEquals(14,rows.size)
-        assertEquals(listOf("10","20","21","38","98","9A","9C","A8")+equipment.keys,MiniManKwp.entries.map{it.address})
+        assertEquals(15,rows.size)
+        val ebs=miniProfileData.flatMap{it.lines()}.map{it.split('|')}.single{
+            it[0]=="MAN" && it[1]=="8hdman_ebs5" && it[2]=="2"
+        }
+        assertEquals("2AA",ebs[3])
+        assertEquals("conflict",ebs[7])
+        assertEquals("4B_03_81_2A_F0_3E",ebs[4])
+        assertEquals("2A",MiniManKwp.EBS5.address)
+        assertTrue("A403" in MiniManKwp.EBS5.title)
+        assertEquals(listOf("10","20","21","38","98","9A","9C","A8")+equipment.keys.filterNot{it=="FB"}+listOf("2A","FB"),MiniManKwp.entries.map{it.address})
         for(p in MiniManKwp.entries){
             val a=p.address
-            val row=rows.single{it[3]==a}
+            val row=if(p==MiniManKwp.EBS5)ebs else rows.single{it[3]==a}
             assertTrue(a in p.title && row[6] in p.title)
             assertEquals("MAN_K3_"+a,p.id)
             val expected=if(a in setOf("20","98","1B","31","2C"))listOf("*64B_03_80_${a}_F0_01_3E","*608_80_${a}_F0_02_1A_80",

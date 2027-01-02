@@ -12,7 +12,7 @@ class MiniManSelectionTest {
         assertFalse(MiniScope.from(plan).trailer)
         assertEquals("MAN",MiniScope.from(plan).make)
         assertFalse(MiniProtocolSearch.paired(plan))
-        assertEquals(14,plan.blocks().size)
+        assertEquals(16,plan.blocks().size)
         assertTrue("KWP-on-CAN" in MiniManKwp.ECAS2.title && "шлюз" in MiniManKwp.ECAS2.title)
         assertTrue("16202" in plan.requirement && "шлюз KWP-on-CAN" in plan.requirement)
         assertTrue("D2868" in plan.requirement && "D20/D26" in plan.requirement)
@@ -41,9 +41,16 @@ class MiniManSelectionTest {
             assertThrows(IllegalArgumentException::class.java){MiniManSelection.request(one,other)}
             assertThrows(IllegalArgumentException::class.java){MiniManSelection.request(MiniJ1587Auto.full,step)}
         }
-        assertTrue(MiniReadCommands.find(index,"*64B_03_81_2A_F0_3E").isEmpty())
+        assertTrue(MiniReadCommands.find(index,"*64B_03_81_2AA_F0_3E").isEmpty())
+        assertTrue(MiniReadCommands.find(index,"*64B_03_81_0B_F0_3E").isEmpty())
+        for(p in listOf(MiniManKwp.EBS5,MiniManKwp.OBDU)){
+            val exact=MiniReadCommands.find(index,"*64B_03_81_"+p.address+"_F0_3E").single()
+            val one=requireNotNull(MiniReadCommands.singleBlock(exact))
+            assertEquals(listOf(MiniDriverStep.Man(p)),one.primary)
+            assertTrue(one.permitted(false) && one.acceptsHeld(false))
+        }
         assertTrue(MiniReadCommands.find(index,"*64B_03_83_61_F0_30_3E_01").isEmpty())
-        assertTrue(MiniReadCommands.find(index,"*64B_03_81_FB_F0_3E").isEmpty())
+        assertTrue(MiniReadCommands.find(index,"*64B_03_81_FF_F0_3E").isEmpty())
         assertTrue(MiniReadCommands.find(index,"*64B_03_81_20_F0_3E").isEmpty())
         assertFalse(plan.copy(primary=plan.primary.reversed()).current())
         assertFalse(plan.copy(extra=MiniJ1587Auto.full.primary).current())

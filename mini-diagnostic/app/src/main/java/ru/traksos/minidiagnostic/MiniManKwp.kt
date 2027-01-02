@@ -4,7 +4,7 @@ import java.io.IOException
 import java.util.Collections
 import java.util.Locale
 
-/** The eight TGX-labelled K3 entries and six individually matched equipment
+/** The eight TGX-labelled K3 entries and eight individually matched equipment
  * variants in MiniProfileData. F0 requests follow the MiniFamilyRoutes importer.
  * The wiring manuals establish equipment and lines, not a recorded CDP+ session. */
 internal enum class MiniManKwp(val address:String,label:String,explicitLength:Boolean=false){
@@ -29,7 +29,16 @@ internal enum class MiniManKwp(val address:String,label:String,explicitLength:Bo
     // MAN T18 6th ed., pp. 31–35. D2868 Euro 5 has ISO K-line on both C32
     // connectors B. The catalogue address alone does not establish master/slave.
     // https://pdfcoffee.com/man-t18-edc7-comon-rail-81992986842-eng-pdf-pdf-free.html
-    EDC7_V8("14","Двигатель EDC7 C32 V35 V8 · D2868 Евро-5");
+    EDC7_V8("14","Двигатель EDC7 C32 V35 V8 · D2868 Евро-5"),
+    // MAN EBS 5: DIAGNOSIS (gateway A403) and "Address: 2a" in the SPN list.
+    // https://pdfcoffee.com/ebs5-man-pdf-free.html
+    // SIM 2 exact opening has a single byte 2A. The raw lookup key "2AA"
+    // remains conflicting. Never shorten a key or copy SIM 1's 0B CAN address.
+    EBS5("2A","Тормоза EBS 5 через шлюз A403"),
+    // ZBR2, 81.99198-0787, "SPN list ... (OBDU)", address fb, M/10 on 16202.
+    // https://www.scribd.com/document/825394266/81991980787-326-1-ZBR2-ENG
+    // https://www.jaltest.com/en/coverage/29464/1/3/694/truck/man/tgx/
+    OBDU("FB","ZBR2 · бортовая диагностика OBDU");
 
     val title=label+" · "+address
     val id get()="MAN_K3_"+address
