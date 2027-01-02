@@ -4,11 +4,14 @@ package ru.traksos.minidiagnostic
  * A result at one opening never authorises a second command on another target. */
 internal class MiniScania500Route private constructor(
     private val plan:MiniDriverPlan, private val step:MiniDriverStep.Catalog500, private val extra:Boolean
-) {
+):MiniCatalogSession {
+    override val prefix="SCANIA500"
+    override val title get()=profile.title
+    override fun run(ask:(String,Long)->String,event:(String)->Unit)=profile.run(ask,event)
     val profile get()=step.profile
-    val label=plan.title+" · "+step.title
-    val events=listOf(CONFIRMED,"SCANIA500_"+profile.name,if(extra)"SCANIA500_GROUP" else "SCANIA500_SINGLE")
-    fun matches(selection:List<String>,vehicle:String)=selection==events && vehicle==label && eligible(plan,step,extra)
+    override val label=plan.title+" · "+step.title
+    override val events=listOf(CONFIRMED,"SCANIA500_"+profile.name,if(extra)"SCANIA500_GROUP" else "SCANIA500_SINGLE")
+    override fun matches(selection:List<String>,vehicle:String)=selection==events && vehicle==label && eligible(plan,step,extra)
     companion object {
         const val CONFIRMED="SCANIA500_CABLE_POWER_CONFIRMED"
         const val note="Пробное чтение Scania S 2018 с DC16. Сверьте комплектацию и диагностическую CAN 500 кбит/с по схеме шасси. "+

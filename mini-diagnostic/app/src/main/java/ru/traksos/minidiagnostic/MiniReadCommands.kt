@@ -30,6 +30,7 @@ internal object MiniReadCommands {
     fun routes(step:MiniDriverStep):List<Route> = when(step){
         MiniDriverStep.IsuzuTk4 -> listOf(Route("ABS TK4-24 · адрес 29",
             listOf(MiniIsuzuTk4.open,MiniIsuzuTk4.setup,MiniIsuzuTk4.command)))
+        is MiniDriverStep.Man -> listOf(Route(step.title,step.profile.commands))
         MiniDriverStep.Scania -> scania
         is MiniDriverStep.Catalog500 -> {
             val openings=step.profile.openings
@@ -91,7 +92,12 @@ internal object MiniReadCommands {
             if(models.isEmpty()) groups.flatMap{it.plans.values.flatten()}
             else models.flatMap{kind->kind.choices(groups).map{it.second}}
         }.distinct().flatMap{listOfNotNull(it,it.standaloneChassis())}
-        return (if(make==null)vehicles+MiniJ1587Auto.plans else vehicles).mapNotNull{plan->
+        val special=when(make){
+            null -> MiniJ1587Auto.plans+MiniDriverPlan.manK3
+            "MAN" -> listOf(MiniDriverPlan.manK3)
+            else -> emptyList()
+        }
+        return (vehicles+special).mapNotNull{plan->
             val options=(plan.primary+plan.selectableExtra()).flatMap{step->
                 cache.getOrPut(step){routes(step)}
             }

@@ -127,7 +127,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             journalSaved=saved && returnMarker && aborted?.journalSaved!=false && lateAbort?.journalSaved!=false,
             retainedLink=retained)
     }
-    fun start(device: BluetoothDevice, listen: Boolean = false, metadata: Boolean = false, identityOnly: Boolean = false, j1939Bench: Boolean = false, isolatedDm1: CdpIsolatedDm1? = null, j1939Pilot: Boolean = false, connectionMethod:CdpJ1939Connection=CdpJ1939Connection.DIRECT, pilotRoutes: Set<CdpJ1939Route> = setOf(CdpJ1939Route.CAN_6_14_250), includeStored: Boolean = false, includeParameters: Boolean = false, seriesRead: CdpJ1939ParameterRead? = null, extra: ExtraSnapshot? = null, groupOnly: Boolean = false, mp3: Mp3Operation? = null, addressedPlan:MiniDriverPlan?=null, scania:Boolean=false, trailerRead:Boolean=false, wabco:Boolean=false, scaniaTarget:String?=null, scaniaGroup:MiniDriverPlan?=null, btBench:CdpBtBenchProfile?=null, obd:MiniObdVehicle?=null, tk4Plan:MiniDriverPlan?=null, volvo:MiniVolvoRead.Request?=null, catalog500:MiniScania500Route?=null, mbCan:MercedesCanOem.Request?=null, heldId:Long?=null, selectionEvents: List<String> = emptyList(), vehicleSelection:String="", unsent:(String)->Unit={}, onOpened: () -> Unit = {}, onLinkLost: (MiniBenchResult) -> Unit = {}, progress: (String) -> Unit = {}, onNetworkRows:(List<MiniScanBlock>,String)->Unit={_,_->}, onOemRow:(MiniScanBlock,String)->Unit={_,_->}, onSnapshot: (J1939SnapshotPreview) -> Unit = {}, onLiveBatch:(J1939LiveBatch)->Unit={}, result: (MiniBenchResult) -> Unit) {
+    fun start(device: BluetoothDevice, listen: Boolean = false, metadata: Boolean = false, identityOnly: Boolean = false, j1939Bench: Boolean = false, isolatedDm1: CdpIsolatedDm1? = null, j1939Pilot: Boolean = false, connectionMethod:CdpJ1939Connection=CdpJ1939Connection.DIRECT, pilotRoutes: Set<CdpJ1939Route> = setOf(CdpJ1939Route.CAN_6_14_250), includeStored: Boolean = false, includeParameters: Boolean = false, seriesRead: CdpJ1939ParameterRead? = null, extra: ExtraSnapshot? = null, groupOnly: Boolean = false, mp3: Mp3Operation? = null, addressedPlan:MiniDriverPlan?=null, scania:Boolean=false, trailerRead:Boolean=false, wabco:Boolean=false, scaniaTarget:String?=null, scaniaGroup:MiniDriverPlan?=null, btBench:CdpBtBenchProfile?=null, obd:MiniObdVehicle?=null, tk4Plan:MiniDriverPlan?=null, volvo:MiniVolvoRead.Request?=null, catalogSession:MiniCatalogSession?=null, mbCan:MercedesCanOem.Request?=null, heldId:Long?=null, selectionEvents: List<String> = emptyList(), vehicleSelection:String="", unsent:(String)->Unit={}, onOpened: () -> Unit = {}, onLinkLost: (MiniBenchResult) -> Unit = {}, progress: (String) -> Unit = {}, onNetworkRows:(List<MiniScanBlock>,String)->Unit={_,_->}, onOemRow:(MiniScanBlock,String)->Unit={_,_->}, onSnapshot: (J1939SnapshotPreview) -> Unit = {}, onLiveBatch:(J1939LiveBatch)->Unit={}, result: (MiniBenchResult) -> Unit) {
         require(!connectionMethod.usesSearch || (j1939Pilot && heldId!=null && CdpJ1939Eobd.eligible(pilotRoutes) &&
             !includeStored && !includeParameters && seriesRead==null && extra==null && !groupOnly))
         require(isolatedDm1 == null || (j1939Bench && selectionEvents.isEmpty()))
@@ -152,8 +152,9 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         require(tk4Plan==null || (!wabco && MiniIsuzuTk4.valid(tk4Plan,selectionEvents,vehicleSelection)))
         require((mbCan!=null)==(MercedesCanOem.confirmed in selectionEvents))
         require(mbCan==null || (!wabco && mbCan.matches(selectionEvents,vehicleSelection)))
-        require((catalog500!=null)==(MiniScania500Route.CONFIRMED in selectionEvents))
-        require(catalog500==null || !wabco && catalog500.matches(selectionEvents,vehicleSelection))
+        require((catalogSession is MiniScania500Route)==(MiniScania500Route.CONFIRMED in selectionEvents))
+        require((catalogSession is MiniManSelection)==(MiniManSelection.CONFIRMED in selectionEvents))
+        require(catalogSession==null || !wabco && catalogSession.matches(selectionEvents,vehicleSelection))
         require((volvo!=null && !volvo.standard)==("VOLVO_CABLE_POWER_CONFIRMED" in selectionEvents))
         require((volvo?.standard==true)==("SAE1587_CABLE_POWER_CONFIRMED" in selectionEvents))
         require(volvo==null || (!wabco && volvo.matches(selectionEvents,vehicleSelection)))
@@ -162,7 +163,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         val fieldRead="FIELD_CABLE_POWER_CONFIRMED" in selectionEvents
         require((btBench!=null)==(fieldRead || "BT_BENCH_ISOLATED_CONFIRMED" in selectionEvents))
         require(btBench==null || CdpFieldRead.valid(btBench,selectionEvents))
-        require(listOf(listen,metadata,identityOnly,j1939Bench,j1939Pilot,scania,trailerRead,mp3!=null,btBench!=null,obd!=null,tk4,volvo!=null,catalog500!=null,mbCan!=null).count { it } <= 1)
+        require(listOf(listen,metadata,identityOnly,j1939Bench,j1939Pilot,scania,trailerRead,mp3!=null,btBench!=null,obd!=null,tk4,volvo!=null,catalogSession!=null,mbCan!=null).count { it } <= 1)
         require(extra==null || (j1939Pilot && includeParameters && seriesRead==null && pilotRoutes.size==1))
         require(!groupOnly || extra?.shortProfile==false)
         require(!j1939Pilot || pilotRoutes.isNotEmpty())
@@ -172,7 +173,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         require(heldAddress==(addressedPlan!=null))
         if(addressedPlan!=null)require(mp3 is Mp3Operation.Faults && !wabco &&
             addressedPlan.matchesHeld(mp3,selectionEvents,vehicleSelection))
-        require(heldId==null || heldAddress || mp3 is Mp3Operation.Composition || fieldRead || tk4 || mbCan!=null || volvo!=null || catalog500!=null || obd!=null || j1939Pilot)
+        require(heldId==null || heldAddress || mp3 is Mp3Operation.Composition || fieldRead || tk4 || mbCan!=null || volvo!=null || catalogSession!=null || obd!=null || j1939Pilot)
         val previous = stop("REPLACED")
         if(!previous.safeToContinue) {
             unsent("PREVIOUS_SESSION_UNSAFE")
@@ -201,10 +202,10 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                 fence.unavailableMessage()+"\nНовые команды не отправлялись.",transportIssue=true))
             return
         }
-        val holdLink = catalog500==null && mbCan==null && volvo==null && !tk4 && obd==null && btBench==null && !trailerRead && !scania && mp3==null && !listen && !metadata && !identityOnly && !j1939Bench && !j1939Pilot
+        val holdLink = catalogSession==null && mbCan==null && volvo==null && !tk4 && obd==null && btBench==null && !trailerRead && !scania && mp3==null && !listen && !metadata && !identityOnly && !j1939Bench && !j1939Pilot
         val token = epoch
         val session = try {
-            val mode=when { obd!=null -> "obdCan"; fieldRead || tk4 || mbCan!=null || volvo!=null || catalog500!=null -> "fieldRead"; btBench!=null -> "btBench"; wabco -> "wabcoTebs"; trailerRead -> "knorrTebs"; scania -> "scaniaS6"; mp3!=null -> "mp3snapshot"; j1939Pilot -> "j1939pilot"; j1939Bench -> "j1939bench"; identityOnly -> "identity"; metadata -> "metadata"; listen -> "passive"; else -> "link" }
+            val mode=when { obd!=null -> "obdCan"; fieldRead || tk4 || mbCan!=null || volvo!=null || catalogSession!=null -> "fieldRead"; btBench!=null -> "btBench"; wabco -> "wabcoTebs"; trailerRead -> "knorrTebs"; scania -> "scaniaS6"; mp3!=null -> "mp3snapshot"; j1939Pilot -> "j1939pilot"; j1939Bench -> "j1939bench"; identityOnly -> "identity"; metadata -> "metadata"; listen -> "passive"; else -> "link" }
             if(loan==null)journal.begin(mode,System.currentTimeMillis()){SystemClock.elapsedRealtime()}
             else journal.beginHeld(loan.parent,mode,System.currentTimeMillis()){SystemClock.elapsedRealtime()}
         } catch (_: Exception) {
@@ -233,7 +234,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                 is Mp3Operation.Snapshot -> session.event("SELECTED_MP3_SNAPSHOT_"+mp3.block.name)
                 null -> Unit
             }
-            if(j1939Pilot || trailerRead || scania || btBench!=null || obd!=null || tk4 || mbCan!=null || volvo!=null || catalog500!=null) session.networkSelection(vehicleSelection)
+            if(j1939Pilot || trailerRead || scania || btBench!=null || obd!=null || tk4 || mbCan!=null || volvo!=null || catalogSession!=null) session.networkSelection(vehicleSelection)
             isolatedDm1?.let { session.event(it.event) }
             selectionEvents.forEach { session.event(it) }
         } catch (_: Exception) {
@@ -374,12 +375,12 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                     if (token == epoch) {
                         if(socket.isConnected) onOpened()
                         handler.removeCallbacks(timeout)
-                        handler.postDelayed(timeout, if(mp3 is Mp3Operation.Composition) (if(mp3.details || mp3.samples)420000L else 300000L) else if(mbCan!=null) 60000L else if(volvo!=null || catalog500!=null) 180000L else if(scania) 480000L else if(tk4) 120000L else if(obd!=null) 120000L else if(trailerRead || btBench!=null) 150000L else if(mp3 is Mp3Operation.Faults && mp3.profile==AddressedFaultProfile.GM) 92000L else if(mp3 is Mp3Operation.Faults && mp3.precheck) 72000L else if(mp3 is Mp3Operation.Faults && mp3.verifyRefusalIdle) 47000L else if(mp3!=null) 40000L else if (j1939Pilot) (if(extra==ExtraSnapshot.EXTENDED) 780000L else if(includeParameters) 360000L else if(includeStored) 210000L else 150000L) else if (j1939Bench) 60000L else if (metadata || identityOnly) 12000L else 5000L)
+                        handler.postDelayed(timeout, if(mp3 is Mp3Operation.Composition) (if(mp3.details || mp3.samples)420000L else 300000L) else if(mbCan!=null) 60000L else if(volvo!=null || catalogSession!=null) 180000L else if(scania) 480000L else if(tk4) 120000L else if(obd!=null) 120000L else if(trailerRead || btBench!=null) 150000L else if(mp3 is Mp3Operation.Faults && mp3.profile==AddressedFaultProfile.GM) 92000L else if(mp3 is Mp3Operation.Faults && mp3.precheck) 72000L else if(mp3 is Mp3Operation.Faults && mp3.verifyRefusalIdle) 47000L else if(mp3!=null) 40000L else if (j1939Pilot) (if(extra==ExtraSnapshot.EXTENDED) 780000L else if(includeParameters) 360000L else if(includeStored) 210000L else 150000L) else if (j1939Bench) 60000L else if (metadata || identityOnly) 12000L else 5000L)
                     }
                 }
                 session.event("SPP_CONNECTED")
                 report("Bluetooth SPP подключён.")
-                val received=if (trailerRead || scania || mp3!=null || j1939Bench || j1939Pilot || btBench!=null || obd!=null || tk4 || mbCan!=null || volvo!=null || catalog500!=null) j1939BenchReceive(socket, loan?.input, { token == epoch && loan?.input?.current()!=false }, session, isolatedDm1, j1939Pilot, connectionMethod, pilotRoutes, genericRead, includeStored, includeParameters, seriesRead, mp3, extra, groupOnly, scania, trailerRead, wabco, "KNORR_IDENTIFY_ONLY" in selectionEvents, scaniaTarget, scaniaPass, btBench, obd, tk4Plan, volvo, catalog500, mbCan, fieldRead, CdpFieldRead.pairEvent in selectionEvents, ::report,
+                val received=if (trailerRead || scania || mp3!=null || j1939Bench || j1939Pilot || btBench!=null || obd!=null || tk4 || mbCan!=null || volvo!=null || catalogSession!=null) j1939BenchReceive(socket, loan?.input, { token == epoch && loan?.input?.current()!=false }, session, isolatedDm1, j1939Pilot, connectionMethod, pilotRoutes, genericRead, includeStored, includeParameters, seriesRead, mp3, extra, groupOnly, scania, trailerRead, wabco, "KNORR_IDENTIFY_ONLY" in selectionEvents, scaniaTarget, scaniaPass, btBench, obd, tk4Plan, volvo, catalogSession, mbCan, fieldRead, CdpFieldRead.pairEvent in selectionEvents, ::report,
                     {block,note->
                         if(oemRows.offer(block,note))handler.post {
                             if(token==epoch)MiniOemRowDelivery.deliver(oemRows.drain(),onOemRow)
@@ -397,7 +398,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             } catch (_: SecurityException) {
                 MiniBenchResult(MiniBenchOutcome.FAILED,"Разрешение Bluetooth отозвано.")
             } catch (e: Exception) {
-                MiniBenchResult(MiniBenchOutcome.FAILED,(if(mbCan!=null) "Чтение Mercedes прервано. Проверьте адаптер и журнал." else if(catalog500!=null) "Чтение Scania 500 прервано. Проверьте адаптер и журнал." else if(volvo!=null) "Чтение Volvo прервано. Проверьте адаптер и журнал." else if(obd!=null) "Обмен OBD прерван. Закрытие канала не подтверждено." else if(trailerRead) "Связь с прицепом прервана. Завершение не подтверждено." else if(scania) "Опрос Scania прерван. Закрытие сеанса не подтверждено." else if(mp3!=null) "Опрос MP3 прерван. Завершение не подтверждено." else if (j1939Bench || j1939Pilot) "Ошибка J1939; команда могла быть отправлена. Завершение CAN-сеанса не подтверждено. На неподвижном автомобиле отсоедините адаптер." else if (metadata || identityOnly) "Ошибка SPP; запрос метаданных мог быть отправлен." else "Ошибка соединения или чтения SPP; команды не отправлялись") + " (" + e.javaClass.simpleName + ")")
+                MiniBenchResult(MiniBenchOutcome.FAILED,(if(mbCan!=null) "Чтение Mercedes прервано. Проверьте адаптер и журнал." else if(catalogSession!=null) "Чтение блока прервано. Проверьте адаптер и журнал." else if(volvo!=null) "Чтение Volvo прервано. Проверьте адаптер и журнал." else if(obd!=null) "Обмен OBD прерван. Закрытие канала не подтверждено." else if(trailerRead) "Связь с прицепом прервана. Завершение не подтверждено." else if(scania) "Опрос Scania прерван. Закрытие сеанса не подтверждено." else if(mp3!=null) "Опрос MP3 прерван. Завершение не подтверждено." else if (j1939Bench || j1939Pilot) "Ошибка J1939; команда могла быть отправлена. Завершение CAN-сеанса не подтверждено. На неподвижном автомобиле отсоедините адаптер." else if (metadata || identityOnly) "Ошибка SPP; запрос метаданных мог быть отправлен." else "Ошибка соединения или чтения SPP; команды не отправлялись") + " (" + e.javaClass.simpleName + ")")
             }
             handler.post { finish(message,completed) }
         }.start()
@@ -462,10 +463,10 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
 
     // One exclusive operation, on a fresh socket or the retained foreground link.
     private fun j1939BenchReceive(socket: BluetoothSocket, turn:MiniSppInbox.Turn?, current: () -> Boolean,
-        session: AutocomLocalJournal.Session, isolatedDm1: CdpIsolatedDm1?, pilot: Boolean, connectionMethod:CdpJ1939Connection, pilotRoutes: Set<CdpJ1939Route>, genericRead:Boolean, includeStored: Boolean, includeParameters: Boolean, seriesRead: CdpJ1939ParameterRead?, mp3: Mp3Operation?, extra:ExtraSnapshot?, groupOnly:Boolean, scania:Boolean, trailerRead:Boolean, wabco:Boolean, knorrInfo:Boolean, scaniaTarget:String?, scaniaPass:ScaniaS6.Pass, btBench:CdpBtBenchProfile?, obd:MiniObdVehicle?, tk4Plan:MiniDriverPlan?, volvo:MiniVolvoRead.Request?, catalog500:MiniScania500Route?, mbCan:MercedesCanOem.Request?, fieldRead:Boolean, paired:Boolean, report: (String) -> Unit, onOemRow:(MiniScanBlock,String)->Unit, onNetworkRows:(List<MiniScanBlock>,String)->Unit, liveBatch:(J1939LiveBatch)->Unit, preview: (J1939SnapshotPreview) -> Unit): MiniBenchResult {
+        session: AutocomLocalJournal.Session, isolatedDm1: CdpIsolatedDm1?, pilot: Boolean, connectionMethod:CdpJ1939Connection, pilotRoutes: Set<CdpJ1939Route>, genericRead:Boolean, includeStored: Boolean, includeParameters: Boolean, seriesRead: CdpJ1939ParameterRead?, mp3: Mp3Operation?, extra:ExtraSnapshot?, groupOnly:Boolean, scania:Boolean, trailerRead:Boolean, wabco:Boolean, knorrInfo:Boolean, scaniaTarget:String?, scaniaPass:ScaniaS6.Pass, btBench:CdpBtBenchProfile?, obd:MiniObdVehicle?, tk4Plan:MiniDriverPlan?, volvo:MiniVolvoRead.Request?, catalogSession:MiniCatalogSession?, mbCan:MercedesCanOem.Request?, fieldRead:Boolean, paired:Boolean, report: (String) -> Unit, onOemRow:(MiniScanBlock,String)->Unit, onNetworkRows:(List<MiniScanBlock>,String)->Unit, liveBatch:(J1939LiveBatch)->Unit, preview: (J1939SnapshotPreview) -> Unit): MiniBenchResult {
         val input = turn ?: socket.inputStream
         val output = socket.outputStream
-        session.event(if(catalog500!=null)"SCANIA500_FIELD_READ" else if(mbCan!=null)"MB_CAN_BENCH" else if(volvo?.standard==true)"SAE1587_FIELD_READ" else if(volvo!=null)"VOLVO_FIELD_READ" else if(tk4Plan!=null) "ISUZU_TK4_READ" else if(obd!=null) "OBD614_READ" else if(fieldRead) "FIELD_CONNECTION_CHECK" else if(btBench!=null) "BT_BENCH_CONNECTION_CHECK" else if(wabco) "WABCO_TEBS_CONNECT" else if(trailerRead) "KNORR_TEBS_READ" else if(scania) "SCANIA_S6_READ" else if(mp3 is Mp3Operation.Faults) "MP3_FAULTS_"+mp3.profile.name
+        session.event(if(catalogSession!=null)catalogSession.prefix+"_FIELD_READ" else if(mbCan!=null)"MB_CAN_BENCH" else if(volvo?.standard==true)"SAE1587_FIELD_READ" else if(volvo!=null)"VOLVO_FIELD_READ" else if(tk4Plan!=null) "ISUZU_TK4_READ" else if(obd!=null) "OBD614_READ" else if(fieldRead) "FIELD_CONNECTION_CHECK" else if(btBench!=null) "BT_BENCH_CONNECTION_CHECK" else if(wabco) "WABCO_TEBS_CONNECT" else if(trailerRead) "KNORR_TEBS_READ" else if(scania) "SCANIA_S6_READ" else if(mp3 is Mp3Operation.Faults) "MP3_FAULTS_"+mp3.profile.name
             else if(mp3 is Mp3Operation.Composition) "MP3_GM_ROSTER" else if(mp3 is Mp3Operation.Snapshot) "MP3_SNAPSHOT_"+mp3.block.name else if(pilot) "J1939_DM1_ROUTE_SCAN_USER_CONFIRMED" else "J1939_ISOLATED_BENCH")
         if(mp3 is Mp3Operation.Faults && mp3.precheck)session.event("MP3_PRECHECK")
         if(mp3 is Mp3Operation.Faults && mp3.checkOnly)session.event("MP3_CHECK_ONLY")
@@ -497,7 +498,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             val maximum=if(obd==MiniObdVehicle.YMZ_AUTO &&
                 command==CdpJ1939Envelope.request(CdpEmissionRead.DM1))16385 else 4096
             val line=StringBuilder()
-            val framed=if(volvo!=null || mbCan!=null || catalog500!=null)MiniVolvoRead.Line() else null
+            val framed=if(volvo!=null || mbCan!=null || catalogSession!=null)MiniVolvoRead.Line() else null
             while(current() && port.connected() && SystemClock.elapsedRealtime()<deadline){
                 timer?.next(deadline-SystemClock.elapsedRealtime())?.let{report(it)}
                 val n=port.available()
@@ -544,12 +545,12 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             }
             session.event("J1939_SYNC_OK")
         }
-        if(scania || trailerRead || btBench!=null || obd!=null || tk4Plan!=null || mbCan!=null || volvo!=null || catalog500!=null){
-            if(catalog500!=null){
-                report(catalog500.profile.title+" · идентификация")
-                return catalog500.profile.run({cmd,ms->
-                    omitVehicleIdentifier=cmd=="*200" || cmd=="*608_1A_80"
-                    if(omitVehicleIdentifier)session.event("SCANIA500_ID_RX_OMITTED")
+        if(scania || trailerRead || btBench!=null || obd!=null || tk4Plan!=null || mbCan!=null || volvo!=null || catalogSession!=null){
+            if(catalogSession!=null){
+                report(catalogSession.title+" · идентификация")
+                return catalogSession.run({cmd,ms->
+                    omitVehicleIdentifier=cmd=="*200" || cmd.endsWith("_1A_80")
+                    if(omitVehicleIdentifier)session.event(catalogSession.prefix+"_ID_RX_OMITTED")
                     ask(cmd,ms)
                 },{session.event(it)})
             }

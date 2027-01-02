@@ -162,9 +162,13 @@ internal class MiniDriverSearch {
             val trailer=step as? MiniDriverStep.Trailer
             val routes=if(net==null)emptyList() else listOf(net.route)
             val volvo=fh4 ?: (step as? MiniDriverStep.Volvo)?.let{MiniVolvoBatch.request(plan,it,extra)}
-            val catalog500=(step as? MiniDriverStep.Catalog500)?.let{MiniScania500Route.request(plan,it,extra)}
+            val catalog=when(step){
+                is MiniDriverStep.Man -> MiniManSelection.request(plan,step)
+                is MiniDriverStep.Catalog500 -> MiniScania500Route.request(plan,step,extra)
+                else -> null
+            }
             val events=when(step){
-                is MiniDriverStep.Catalog500 -> requireNotNull(catalog500).events
+                is MiniDriverStep.Man,is MiniDriverStep.Catalog500 -> requireNotNull(catalog).events
                 is MiniDriverStep.Volvo -> requireNotNull(volvo).events()
                 is MiniDriverStep.Address->requireNotNull(vehicle).journalEvents(step.profile,!step.profile.canReadList)
                 is MiniDriverStep.Engine->plan.engineDiagram?.events(plan,step) ?: step.profile.events()
@@ -184,8 +188,8 @@ internal class MiniDriverSearch {
                 connectionMethod=if(plan.discoversNetwork)CdpJ1939Connection.EOBD else CdpJ1939Connection.DIRECT,
                 includeStored=net!=null && !plan.discoversNetwork,includeParameters=net!=null && !plan.discoversNetwork,
                 extra=net?.takeUnless{plan.discoversNetwork}?.let{ExtraSnapshot.IDENTITY},
-                volvo=volvo,catalog500=catalog500,
-                vehicleSelection=catalog500?.label ?: volvo?.label ?: visit?.journalLabel(plan.title) ?: (if(plan.requiresMaster || plan.socket!=null)plan.title else vehicle?.label ?: plan.title),
+                volvo=volvo,catalogSession=catalog,
+                vehicleSelection=catalog?.label ?: volvo?.label ?: visit?.journalLabel(plan.title) ?: (if(plan.requiresMaster || plan.socket!=null)plan.title else vehicle?.label ?: plan.title),
                 selectionEvents=events,
                 progress={text->if(token==epoch && running){
                     if(trailer?.wabco==true)notice=text

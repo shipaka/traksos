@@ -263,6 +263,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
     val owner=MiniPrivateHistory.account(app)
     var confirmed by remember(plan,available,ready,adapterKey,master){mutableStateOf(false)}
     val alternative=remember(plan){
+        if(plan.isManK3 && plan.block!=null)MiniDriverPlan.manK3 else
         if(plan.standard!=null && plan.block!=null)MiniDriverPlan.standard(plan.standard) else
         if(plan.chassisOnly || plan.block!=null || plan.pgrSeven)plan.truck?.let{MiniDriverPlan.forTruck(it)} else plan.standaloneChassis()
     }
@@ -293,7 +294,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
     val diagram=plan.diagram
     val cableReady=when {
         plan.requiresMaster -> master && cableVerified
-        novus || plan.standard!=null || catalog500 || fh4Extra -> cableVerified
+        novus || plan.standard!=null || plan.isManK3 || catalog500 || fh4Extra -> cableVerified
         else -> true
     }
     var showSetup by remember(plan){mutableStateOf(false)}
@@ -309,7 +310,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
     val network=remember(plan){MiniFieldNetwork.from(plan)}
     val guide=remember(plan){MiniFieldNetwork.guide(plan)}
     val directObd=network==null && (plan.fieldKind!=null || exact)
-    if(search.showResult && (v!=null || plan.standard!=null || network!=null || search.rows.isNotEmpty())){
+    if(search.showResult && (v!=null || plan.standard!=null || plan.isManK3 || network!=null || search.rows.isNotEmpty())){
         val blocks=search.snapshot
         val comparisons=remember(plan,visit,search.rows){MiniFieldReadout.comparisons(plan,search.rows)}
         var compare by remember(plan,visit){mutableStateOf(false)}
@@ -468,7 +469,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
             }else if(count>1)Text("Проверим блоки по очереди · "+count)
             if(!ready || adapterKey==null){
                 MiniChassisLinks.find(v)?.let { ChassisEvidencePanel(it,null) }
-                if(plan.standard!=null || plan.chassisOnly || plan.block!=null || plan.pgrSeven)Text(plan.requirement,style=MaterialTheme.typography.bodySmall)
+                if(plan.standard!=null || plan.isManK3 || plan.chassisOnly || plan.block!=null || plan.pgrSeven)Text(plan.requirement,style=MaterialTheme.typography.bodySmall)
                 else v?.let{MiniObdApplications.find(it)}?.let{application->
                     Text(application.equipment,style=MaterialTheme.typography.bodyMedium)
                     Text("Пробное чтение общих ошибок двигателя. Сначала сверьте исполнение по документам машины.",
@@ -504,11 +505,11 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                             else "Сверил ЭБУ и кабель. Схема подтверждает сервисную J1939-73 с чтением ошибок на выбранной линии · "+diagram.route.label)
                     }
                 }
-                if(novus || plan.standard!=null || catalog500 || fh4Extra)Row(Modifier.fillMaxWidth().heightIn(min=52.dp)
+                if(novus || plan.standard!=null || plan.isManK3 || catalog500 || fh4Extra)Row(Modifier.fillMaxWidth().heightIn(min=52.dp)
                     .toggleable(value=cableVerified,enabled=available,role=Role.Checkbox,onValueChange={cableVerified=it;confirmed=false}),
                     verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
                     Checkbox(cableVerified,null,enabled=available)
-                    Text(if(fh4Extra)"Сверил схему XA и диагностическую сеть Volvo на 6/14, 500 кбит/с." else if(catalog500)"Сверил оборудование, кабель и диагностическую сеть Scania S на 500 кбит/с."
+                    Text(if(plan.isManK3)"Сверил разъём X200 на 16 контактов, K-линию на контакте 3 и кабель для MAN." else if(fh4Extra)"Сверил схему XA и диагностическую сеть Volvo на 6/14, 500 кбит/с." else if(catalog500)"Сверил оборудование, кабель и диагностическую сеть Scania S на 500 кбит/с."
                         else if(plan.standard!=null)"Сверил по схеме линию J1708 и подключил совместимый кабель CDP+."
                         else "По схеме проверил совместимость прямого кабеля. Это стандартный OBD с массой на 4/5 и питанием на 16.")
                 }
@@ -519,7 +520,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                     Text(if(plan.socket!=null)"Исполнение и кабель подходят. Питание проверено. Начать чтение."
                         else if(plan.manualScania)"Разрешаю один запрос списка ошибок без предварительного опознавания этого блока."
                         else if(plan.scaniaPass==ScaniaS6.Pass.EIGHT)"Проверил питание и сеть 6/14. Разрешаю чтение восьми блоков Scania."
-                        else if(catalog500 || fh4Extra)"Проверил питание и массы. Разрешаю пробное чтение по выбранным адресам."
+                        else if(plan.isManK3 || catalog500 || fh4Extra)"Проверил питание и массы. Разрешаю пробное чтение по выбранным адресам."
                         else if(plan.standard!=null || plan.isVolvo)"Проверил питание и массы. Разрешаю последовательный опрос J1708 по списку ниже."
                         else if(plan.requiresMaster)"Проверил питание и массы. Разрешаю один опрос выбранной сети."
                         else if(plan.pgrSeven)"По схеме проверил прямой разъём 16 pin, питание и контакты 6/14. Разрешаю чтение семи блоков."
@@ -534,7 +535,8 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                 }
                 Button(onClick={if(confirmed && cableReady && available){confirmed=false;cableVerified=false;search.tap(MiniTap.CONFIRM);if(extra)search.tap(MiniTap.EXTRA);begin(plan,extra)}},
                     enabled=confirmed && cableReady && available,modifier=Modifier.fillMaxWidth().heightIn(min=56.dp)){
-                    Text(if(plan.standard!=null)"Читать по J1708 · "+plan.primary.size
+                    Text(if(plan.isManK3)"Читать MAN по K-line · "+plan.primary.size
+                        else if(plan.standard!=null)"Читать по J1708 · "+plan.primary.size
                         else if(plan.isVolvo)"Читать блоки Volvo · "+plan.primary.size
                         else if(plan.discoversNetwork)"Найти и прочитать активные ошибки"
                         else if(plan.engineDiagram!=null || plan.socket?.mode==MiniDriverSockets.Mode.ENGINE)"Читать ошибки двигателя" else if(plan.pgrSeven)"Читать 7 блоков"

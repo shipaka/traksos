@@ -1,0 +1,102 @@
+package ru.traksos.minidiagnostic
+
+import java.io.IOException
+import java.util.Collections
+import java.util.Locale
+
+/** TGX K3 catalogue openings only. F0 requests are inferred from the
+ * MiniFamilyRoutes importer. No complete exchange with these ECUs is recorded. */
+internal enum class MiniManKwp(val address:String,label:String,explicitLength:Boolean=false){
+    EDC7("10","Двигатель EDC7, 6 цилиндров"),
+    FFR("20","FFR Step 11",true),
+    ZBR2("21","ZBR2"),
+    ECAS2("38","Пневмоподвеска ECAS2 WABCO"),
+    BHTC("98","Климат BHTC",true),
+    D5W("9A","Отопитель D5W SC"),
+    AIRTRONIC("9C","Отопитель Airtronic D2/D4"),
+    TRW("A8","Дверь TRW");
+
+    val title=label+" · "+address
+    val id get()="MAN_K3_"+address
+    private val open=if(explicitLength)"*64B_03_80_${address}_F0_01_3E" else "*64B_03_81_${address}_F0_3E"
+    private val identify=if(explicitLength)"*608_80_${address}_F0_02_1A_80" else "*608_82_${address}_F0_1A_80"
+    private val read=if(explicitLength)"*608_80_${address}_F0_04_18_02_FF_FF" else "*608_84_${address}_F0_18_02_FF_FF"
+    private val close=if(explicitLength)"*607_80_${address}_F0_01_82" else "*607_81_${address}_F0_82"
+    val commands:List<String> = Collections.unmodifiableList(listOf(open,identify,"*203",read,close,"*203"))
+
+    fun run(ask:(String,Long)->String,event:(String)->Unit):MiniBenchResult {
+        var identified=false
+        var records:List<String>?=null
+        fun send(cmd:String):String {
+            if(Thread.currentThread().isInterrupted)throw InterruptedException()
+            val reply=ask(cmd,if(cmd==open)10000L else 5000L)
+            if(!reply.startsWith('*') || reply.length>4096 || reply.any{it !in ' '..'~'})throw IOException()
+            return reply
+        }
+        fun finish(note:String,complete:Boolean=false,refused:Boolean=false,lost:Boolean=false):MiniBenchResult {
+            val codes=records.orEmpty()
+            val row=MiniScanBlock(id,title,codes,complete,refused=refused,responded=identified,
+                readNote=if(complete)null else note,origins=codes.mapIndexed{i,code->
+                    MiniFaultOrigin(id,i,code,"MAN TGX · пробное чтение KWP","K3 · ЭБУ $address · тестер F0",null)
+                })
+            val message=buildList {
+                add(title+" · команды рассчитаны по каталогу и формату импорта. Записи сеанса с машиной пока нет.")
+                add(note)
+                addAll(codes)
+            }.joinToString("\n")
+            return MiniBenchResult(if(complete)MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.FAILED,
+                message,transportIssue=lost,addressedCleanRefusal=refused,blocks=listOf(row))
+        }
+        fun idle()=KnorrRead.idle{send(it)}
+        try {
+            if(CdpPreparation.run({send(it)},ScaniaS6.AdapterIdentity())!="READY")
+                return finish("Адаптер не готов к чтению.")
+            event(id+"_CALCULATED_OPEN")
+            when(val reply=send(open)){
+                "*2" -> event(id+"_OPEN_ACCEPTED")
+                "*Wrong target","*No respons" -> {
+                    if(!idle() || !idle())return finish("После отказа канал не подтвердил готовность.",lost=true)
+                    event(id+"_REFUSAL_IDLE")
+                    return finish(if(reply=="*Wrong target")"Адаптер отклонил адрес блока." else "Блок не ответил при открытии.",
+                        refused=true)
+                }
+                else -> return finish("Открытие не подтверждено. Опрос остановлен.",lost=true)
+            }
+            val identity=send(identify)
+            if(identity=="*127 26 120")return finish("Блок ещё готовит ответ на идентификацию.",lost=true)
+            val bytes=canonical(identity,"*90 128 ")
+            identified=bytes!=null && bytes.any{it.toInt() !in setOf(0,-1,32)}
+            if(identified){
+                event(id+"_ID_RECEIVED")
+                if(!active.matches(send("*203")))return finish("Активный канал не подтверждён.",lost=true)
+                event(id+"_LIST_REQUEST")
+                val raw=send(read)
+                if(raw=="*127 24 120")return finish("Блок ещё готовит ответ на запрос ошибок.",lost=true)
+                records=decode(raw)
+            }
+            if(send(close)!="*1" || !idle())return finish("Завершение обмена не подтверждено. Результат неполный.",lost=true)
+            event(id+"_CLOSE_OK")
+            if(!identified)return finish("Идентификация не подтверждена. Список ошибок не запрашивался.")
+            val codes=records ?: return finish("Список ошибок не получен или ответ не распознан.")
+            return finish(if(codes.isEmpty())"Блок вернул пустой список." else "Получено записей · "+codes.size,complete=true)
+        }catch(e:Exception){
+            if(e is InterruptedException)Thread.currentThread().interrupt()
+            return finish("Обмен прерван. Результат неполный.",lost=true)
+        }
+    }
+
+    private companion object {
+        val active=Regex("[*]1 [0-9]{4}")
+        val leadingZero=Regex(" 0[0-9]")
+        fun canonical(raw:String,prefix:String)=if(leadingZero.containsMatchIn(raw))null else ScaniaS6.payload(raw,prefix)
+        fun decode(raw:String):List<String>? {
+            val bytes=canonical(raw,"*88 ") ?: return null
+            val count=bytes[0].toInt() and 255
+            if(bytes.size!=1+3*count)return null
+            return List(count){i->
+                val offset=1+i*3
+                "Код %02X%02X · статус %02X".format(Locale.ROOT,bytes[offset],bytes[offset+1],bytes[offset+2])
+            }
+        }
+    }
+}
