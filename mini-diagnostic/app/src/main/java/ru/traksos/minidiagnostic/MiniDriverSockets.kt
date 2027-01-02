@@ -7,7 +7,10 @@ package ru.traksos.minidiagnostic
  */
 internal object MiniDriverSockets {
     enum class Mode { NETWORK, DISCOVERY, ENGINE, LEGACY }
-    data class Socket(val mode:Mode,val title:String,val manual:CdpJ1939Route?=null)
+    data class Socket(val mode:Mode,val title:String,val manual:CdpJ1939Route?=null,
+        val obdOnly:Boolean=false){
+        val workshop get()=manual!=null || obdOnly
+    }
     const val SEARCH_SCOPE="DRIVER_DISCOVERY_"
     private val low=CdpJ1939Route.CAN_6_14_250
     private val high=CdpJ1939Route.CAN_6_14_500
@@ -137,17 +140,30 @@ internal object MiniDriverSockets {
     // choices passed the exact same vehicle, scope and wiring check.
     private fun fixedRates(base:MiniDriverPlan):List<MiniDriverPlan>{
         val socket=base.socket ?: return emptyList()
-        if(socket.mode!=Mode.DISCOVERY || socket.manual!=null)return emptyList()
-        val search=base.primary.singleOrNull() as? MiniDriverStep.Network ?: return emptyList()
-        val scope=search.scope.removePrefix(SEARCH_SCOPE)
-        return listOf(low,high).map{rate->
+        if(socket.workshop)return emptyList()
+        val step=base.primary.singleOrNull() ?: return emptyList()
+        val yamz=step==MiniDriverStep.Engine(MiniObdVehicle.YMZ_AUTO) && socket.mode==Mode.ENGINE
+        val scope=when{
+            yamz -> "YMZ530_MOTOR_614"
+            socket.mode==Mode.DISCOVERY && step is MiniDriverStep.Network -> step.scope.removePrefix(SEARCH_SCOPE)
+            else -> return emptyList()
+        }
+        val check=if(yamz)base.requirement.substringBefore(" Mini определит протокол") else base.requirement.removeSuffix(discovery)
+        val choices=listOf(low,high).map{rate->
             base.copy(socket=socket.copy(mode=Mode.NETWORK,manual=rate),
-                requirement=base.requirement.removeSuffix(discovery)+"Сверьте сеть J1939 на 6/14, "+rate.kbps+" кбит/с.",
+                requirement=check+" Сверьте сеть J1939 на 6/14, "+rate.kbps+" кбит/с.",
                 primary=listOf(MiniDriverStep.Network(rate,scope)))
         }
+        if(!yamz)return choices
+        // The 01/03/07 branch retains adapter detection. Never force the
+        // detected ISO channel to the rate of the independent J1939 path.
+        return listOf(base.copy(socket=socket.copy(obdOnly=true),
+            requirement=check+" Только диагностика двигателя OBD на 6/14.",
+            primary=listOf(MiniDriverStep.Engine(MiniObdVehicle.OTHER))))+choices
     }
     fun rateChoices(p:MiniDriverPlan):List<MiniDriverPlan>{
-        if(!p.discoversNetwork && p.socket?.manual==null)return emptyList()
+        if(!p.discoversNetwork && p.socket?.workshop!=true &&
+            p.primary.singleOrNull()!=MiniDriverStep.Engine(MiniObdVehicle.YMZ_AUTO))return emptyList()
         val v=p.truck ?: return emptyList()
         for(base in roots(v)){
             val rates=fixedRates(base)
@@ -161,7 +177,7 @@ internal object MiniDriverSockets {
     }
     fun valid(p:MiniDriverPlan):Boolean {
         val v=p.truck ?: return false
-        if(p.socket?.manual!=null)return p in rateChoices(p)
+        if(p.socket?.workshop==true)return p in rateChoices(p)
         if(p.block!=null)return legacyGroup(p)!=null
         return p in roots(v)
     }

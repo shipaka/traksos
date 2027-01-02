@@ -255,6 +255,11 @@ internal object MiniObdCan {
             event("OBD614_PENDING_"+second.size)
             if(vehicle==MiniObdVehicle.FIELD_AUTO)MiniVisitBlocks.record(7,second,event)
             if(permanentRead){
+                if(!validMask || listOf(first,second).any{it.size==255 || "U3FFF" in it || it.size!=it.distinct().size}){
+                    event("OBD614_PERMANENT_INCOMPLETE")
+                    lines.add("Проверка постоянных ошибок пропущена. Сверьте ответы двигателя.")
+                    return
+                }
                 stage="постоянные ошибки"
                 val result=codes(query("*608 01 0A"),10)
                 if(result==null || result.distinct().size!=result.size){

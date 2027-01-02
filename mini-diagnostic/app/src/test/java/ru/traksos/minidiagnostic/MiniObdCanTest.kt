@@ -197,6 +197,11 @@ class MiniObdCanTest {
         }
         replay(reply+("*608 01 07" to "*FF"),v)
         assertFalse("*608 01 0A" in sent)
+        for(bad in listOf("*608 02 01 00" to "*01 41 00 FF FF FF FF","*608 01 03" to "*01 43 01 FF FF",
+            "*608 01 07" to "*01 47 02 01 23 01 23")){
+            replay(reply+bad,v)
+            assertFalse("*608 01 0A" in sent)
+        }
         replay(reply,MiniObdVehicle.DIAGRAM_500)
         assertFalse("*608 01 0A" in sent)
     }

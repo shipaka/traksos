@@ -47,8 +47,12 @@ internal fun MiniAutoReview(plan:MiniDriverPlan,search:MiniDriverSearch,availabl
         dual=it
         checked=false
     }
-    if(extra && (plan.extra.first() is MiniDriverStep.Network || plan.extra.first() is MiniDriverStep.Engine))
-        Text(MiniProtocolGuide.plain(plan.additionalCheck),style=MaterialTheme.typography.bodySmall)
+    if(extra && plan.extra.first() is MiniDriverStep.Network && !round)
+        Text("Для второго этапа нужен прямой кабель с двумя независимыми парами 6/14 и 3/11. Сверьте обе пары по схеме машины.",
+            style=MaterialTheme.typography.bodySmall)
+    if(extra && plan.extra.first() is MiniDriverStep.Engine)
+        Text("Для дополнительной проверки двигателя нужны контакты 6/14 штатной колодки и прямой кабель.",
+            style=MaterialTheme.typography.bodySmall)
     if(search.notice.isNotBlank() && search.reports.isEmpty())Text(search.notice,color=MaterialTheme.colorScheme.error)
     if(!ready || adapterKey==null){
         Button(onClick={search.tap(MiniTap.CONNECT);connect()},enabled=available,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){
@@ -71,7 +75,7 @@ internal fun MiniAutoReview(plan:MiniDriverPlan,search:MiniDriverSearch,availabl
     if(master)OutlinedButton(onClick={search.tuning=true},enabled=available,modifier=Modifier.fillMaxWidth()){
         Text("Настройки мастера")
     }
-    if(plan.socket==null && !plan.isManK3 && plan.udsGroup==null)MiniMark(plan,available,search)
+    if(plan.socket==null)MiniMark(plan,available,search)
 }
 
 @Composable
@@ -107,13 +111,15 @@ internal fun MiniProtocolPanel(plan:MiniDriverPlan,search:MiniDriverSearch,avail
     }
     val rates=remember(plan){MiniDriverSockets.rateChoices(plan)}
     if(rates.isNotEmpty()){
-        Text("Скорость по схеме этой машины",style=MaterialTheme.typography.bodyMedium)
-        Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){
-            rates.forEach{option->
+        Text("Режим чтения · скорость J1939 в кбит/с",style=MaterialTheme.typography.bodyMedium)
+        rates.chunked(if(rates.size==4)2 else 3).forEach{pair->
+            Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
+            pair.forEach{option->
                 FilterChip(selected=option==plan,onClick={if(option!=plan && option.permitted(true)){
                     search.tap(MiniTap.ALTERNATIVE)
                     search.select(option)
-                }},enabled=available,label={Text(option.socket?.manual?.kbps?.toString() ?: "Авто")})
+                }},enabled=available,label={Text(if(option.socket?.obdOnly==true)"OBD" else option.socket?.manual?.kbps?.let{if(rates.size==4)"J1939 · $it" else it.toString()} ?: "Авто")})
+            }
             }
         }
     }

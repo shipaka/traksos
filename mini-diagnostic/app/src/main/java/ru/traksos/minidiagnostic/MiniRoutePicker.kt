@@ -124,7 +124,12 @@ internal fun MiniRoutePicker(search:MiniDriverSearch,state:MiniRouteBrowser,avai
                         }
                         if(!master && edition.available && !edition.automatic)item{Text("Для этого исполнения пока нет автоматического чтения.")}
                         if(master && edition.available)item{Text("Сверьте исполнение машины перед пробным чтением.")}
-                        val options=edition.plans.filter{master || !it.requiresMaster}
+                        val options=edition.plans.filter{p->
+                            (!p.requiresMaster || master) && !(p.requiresMaster && p.isVolvo && edition.plans.any{auto->
+                                auto.socket?.mode==MiniDriverSockets.Mode.LEGACY && auto.truck==p.truck &&
+                                    auto.primary==p.primary && auto.requirement==p.requirement
+                            })
+                        }
                         items(options){plan->
                             val label=if(!master)MiniProtocolGuide.plain(MiniDriverRanges.choiceLabel(plan)) else (if(plan.socket!=null)"Авто · " else "")+MiniRouteCatalog.caption(plan)
                             if(plan.requiresMaster && !master)Text("Для запуска нужен доступ мастера.")

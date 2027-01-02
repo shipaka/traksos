@@ -107,7 +107,13 @@ internal fun driverFamilies(make:TruckCandidate):List<DriverFamily> =
 
 /** Filter by executable plans off the UI thread, not just by catalogue presence. */
 internal val miniDriverIndex by lazy {
-    MiniTruckPicker.candidates.mapNotNull{original->
+    // Some light commercial makes only have a certified application.
+    // Preserve the raw historical catalogue and its exclusions.
+    val existing=MiniTruckPicker.candidates
+    val extra=MiniObdApplications.applications.map{it.make}.distinct().filter{make->
+        existing.none{it.maker==make}
+    }.map{TruckCandidate(it,emptyList())}
+    (existing+extra).mapNotNull{original->
         val item=MiniSupplierRoutes.expand(MiniCumminsApplications.expand(MiniChassisLinks.expand(MiniObdApplications.driverChoice(original))))
         if(item.families.any{MiniSupplierRoutes.hasModel(item.maker,it)} || item.maker=="КамАЗ" || MiniChassisLinks.profiles.any { it.make == item.maker } || MiniObdApplications.hasMake(item.maker) || item.maker in setOf("Mack","Volvo","Mercedes-Benz","FAW") ||
             miniCatalogMakeAvailable(MiniReadBranch.OEM,item) || miniCatalogMakeAvailable(MiniReadBranch.NETWORK,item))
@@ -188,8 +194,8 @@ private fun MiniDriverPicker(search:MiniDriverSearch,master:Boolean){
             if(diagram) Text("Выберите один способ по схеме шасси. OBD читает ошибки двигателя, J1939 опрашивает выбранную сеть. Если протокол или разводка неизвестны, отмените опрос.",
                 style=MaterialTheme.typography.bodySmall)
             val brands=if(diagram)index?.keys.orEmpty().toList() else MiniProtocolGuide.brands(index?.keys.orEmpty())
-            val uds=if(!diagram && garage==null && make!=null && series==null && model==null && index!=null)
-                MiniProtocolGuide.additional(make.maker,query) else emptyList()
+            val uds=if(!diagram && make!=null && series==null && model==null && index!=null)
+                MiniProtocolGuide.additional(make.maker,query).filter{garage==null || miniMatches(garage,it)} else emptyList()
             LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)){
                 items(uds,key={it.udsGroup?.key ?: "MAN_X200"}){plan->
                     MiniGuidedChoiceRow(MiniProtocolGuide.title(plan)){
@@ -213,7 +219,7 @@ private fun MiniDriverPicker(search:MiniDriverSearch,master:Boolean){
                     }
                     series==null && fieldOptions.isNotEmpty()->{
                         val models=fieldOptions.keys.filter{it.matches(query) && fieldOptions.getValue(it).isNotEmpty()}
-                        val extraRows=MiniDriverRanges.visible(families.orEmpty().filter{it.group.id.startsWith("socket/")},query)
+                        val extraRows=MiniDriverRanges.visible(MiniProtocolGuide.extraFamilies(make?.maker,families.orEmpty()),query)
                         if(uds.isEmpty() && models.isEmpty() && extraRows.isEmpty())item{Text("Подходящих моделей нет. Попробуйте другое название.")}
                         items(models,key={it.name}){row->
                             MiniGuidedChoiceRow(row.model){
@@ -224,7 +230,7 @@ private fun MiniDriverPicker(search:MiniDriverSearch,master:Boolean){
                             }
                         }
                         items(extraRows,key={it.series.id+"/"+it.years.first}){row->
-                            MiniGuidedChoiceRow(MiniProtocolGuide.plain(row.label)){chooseRange(row)}
+                            MiniGuidedChoiceRow(MiniProtocolGuide.label(row)){chooseRange(row)}
                         }
                     }
                     !diagram && series==null->{
@@ -235,7 +241,7 @@ private fun MiniDriverPicker(search:MiniDriverSearch,master:Boolean){
                             item{Text("В одном диапазоне Mini проверяет машину одинаково. Точный год не нужен.",
                                 style=MaterialTheme.typography.bodySmall)}
                             items(visible,key={it.series.id+"/"+it.years.first}){row->
-                                MiniGuidedChoiceRow(MiniProtocolGuide.plain(row.label)){chooseRange(row)}
+                                MiniGuidedChoiceRow(MiniProtocolGuide.label(row)){chooseRange(row)}
                             }
                         }
                     }
@@ -281,8 +287,8 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
     }
     val choices=remember(plan){plan.blocks()}
     val seven=remember(plan){plan.scaniaSeven()}
-    var choose by remember(plan){mutableStateOf(false)}
-    if(choose && !search.running && !search.showResult){
+    var choose by remember(plan,master){mutableStateOf(false)}
+    if(workshop && choose && !search.running && !search.showResult){
         MiniFullscreenDialog("Выберите блок",{choose=false},showConnection=false){
             LazyColumn(Modifier.weight(1f).fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
                 item{Text(plan.title)}
@@ -422,7 +428,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                     style=MaterialTheme.typography.bodySmall)
             }
         }
-        if(plan.socket==null&&!plan.requiresMaster && plan.udsGroup==null && !plan.isManK3 && plan.standard==null&&!search.running&&!search.showResult)MiniMark(plan,available,search)
+        if(plan.socket==null&&!plan.requiresMaster&&!search.running&&!search.showResult)MiniMark(plan,available,search)
         if(search.syncMessage.isNotBlank())Text(search.syncMessage,style=MaterialTheme.typography.bodySmall)
         if(search.notice.isNotBlank())Text(number+search.notice)
         if(v==null)search.reports.forEach{WorkshopReport(it.second)}

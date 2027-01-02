@@ -68,4 +68,33 @@ class MiniProtocolGuideTest {
         assertNull(MiniProtocolGuide.tag(s,row.copy(refused=true)).protocolLabel)
         assertNull(MiniProtocolGuide.tag(s,row.copy(id="UNKNOWN")).protocolLabel)
     }
+
+    @Test fun garageAndFieldMenusReachOnlyMatchingExecutions(){
+        val v=MiniGarageVehicle("1","Mercedes","Actros MP4","",2019)
+        val group=MiniProtocolGuide.additional("Mercedes-Benz","").filter{MiniProtocolGuide.matches(v,it)}.single()
+        assertEquals("MB_60",group.udsGroup?.key)
+        assertFalse(MiniProtocolGuide.matches(v.copy(year=2020),group))
+        assertFalse(MiniProtocolGuide.matches(v.copy(brand="Volvo"),group))
+        assertFalse(miniMatches(MiniGarageCard("user",true,v),group))
+        assertTrue(MiniProtocolGuide.matches(v.copy(brand="MAN",model="TGX"),MiniDriverPlan.manK3))
+        val all=MiniDriverSockets.index.entries.single{it.key.maker=="Isuzu"}.value
+        val rows=MiniProtocolGuide.extraFamilies("Isuzu",all)
+        for(model in listOf("i-290","i-370"))assertTrue(model,MiniDriverRanges.visible(rows,model).isNotEmpty())
+    }
+
+    @Test fun yamzCanSelectEitherReaderOnlyOnTheVerifiedPair(){
+        val p=MiniRouteCatalog.models.first{it.make=="Урал" && it.model=="4320-5981-72"}
+            .editions.first{it.year==2018}.plans.single{it.socket!=null}
+        val options=MiniDriverSockets.rateChoices(p)
+        assertEquals(4,options.size)
+        assertTrue(p.permitted(false))
+        assertTrue(options[1].socket!!.obdOnly)
+        assertEquals(listOf(250,500),options.drop(2).map{it.socket?.manual?.kbps})
+        for(q in options.drop(1)){
+            assertTrue(q.permitted(true))
+            assertFalse(q.permitted(false))
+            assertFalse(q.copy(socket=p.socket).current())
+            assertEquals(options,MiniDriverSockets.rateChoices(q))
+        }
+    }
 }

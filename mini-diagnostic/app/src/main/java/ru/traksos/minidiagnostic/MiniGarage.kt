@@ -21,6 +21,7 @@ internal data class MiniGarageCard(val owner:String,val trailer:Boolean,val vehi
 
 internal fun miniMakeKey(make:String)=when(val key=make.lowercase().filter{it.isLetterOrDigit()}){
     "мерседес","мерседесбенц","mercedes"->"mercedesbenz"
+    "рено","renault"->"renaulttrucks"
     "вольво"->"volvo"
     "скания"->"scania"
     "даф"->"daf"
@@ -38,7 +39,8 @@ private fun isuzuFamily(model:String):MiniFieldKind? = when(model.trim().lowerca
 }
 
 internal fun miniMatches(card:MiniGarageCard,plan:MiniDriverPlan):Boolean {
-    if(plan.udsGroup!=null || plan.standard!=null || plan.isManK3)return false
+    if(plan.standard!=null)return false
+    if(plan.udsGroup!=null || plan.isManK3)return !card.trailer && MiniProtocolGuide.matches(card.vehicle,plan)
     val scope=MiniScope.from(plan)
     if(card.trailer||scope.trailer)return card.trailer==scope.trailer
     if(miniMakeKey(card.vehicle.brand)!=miniMakeKey(scope.make))return false
@@ -198,7 +200,7 @@ internal fun MiniGaragePicker(search:MiniDriverSearch,available:Boolean,master:B
         worker.launch{
             try{
                 val (make,exact,field)=withContext(Dispatchers.Default){
-                    val match=MiniFieldKind.brands(MiniDriverSockets.index.keys).singleOrNull{
+                    val match=MiniProtocolGuide.brands(MiniDriverSockets.index.keys).singleOrNull{
                         miniMakeKey(it.maker)==miniMakeKey(card.vehicle.brand)
                     }
                     val v=card.vehicle
@@ -207,7 +209,8 @@ internal fun MiniGaragePicker(search:MiniDriverSearch,available:Boolean,master:B
                         MiniDriverSockets.index[match].orEmpty().asSequence().flatMap{it.exact[v.year].orEmpty()}
                             .filter{p->p.truck?.let{it.make==match.maker && it.exactYear==v.year &&
                             it.model.equals(v.model.trim(),true)}==true}.distinct().singleOrNull()
-                    Triple(match,plan?.takeIf{it.current()},family)
+                    val clarify=match!=null && MiniProtocolGuide.additional(match.maker,"").any{miniMatches(card,it)}
+                    Triple(match,plan?.takeIf{!clarify && it.current()},family)
                 }
                 if(owner!=MiniPrivateHistory.account(c) || search.page!=MiniSearchPage.KIND)return@launch
                 when{
@@ -237,9 +240,10 @@ internal fun MiniGaragePicker(search:MiniDriverSearch,available:Boolean,master:B
                 }
                 if(note.isNotEmpty())item{Text(note,color=MaterialTheme.colorScheme.error)}
             }
-            if(favorites.isNotEmpty()){
+            val allowed=favorites.filter{master || (it.standard==null && it.block==null && !it.pgrSeven && !it.chassisOnly && !it.requiresMaster)}
+            if(allowed.isNotEmpty()){
                 item{MiniSettingsHeading("Избранное")}
-                items(favorites){plan->MiniGuidedChoiceRow(MiniProtocolGuide.title(plan),ready){
+                items(allowed){plan->MiniGuidedChoiceRow(MiniProtocolGuide.title(plan),ready){
                     search.garage=null;search.direct=true;search.tap(MiniTap.FAVORITE);search.select(plan)
                 }}
             }

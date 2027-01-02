@@ -110,7 +110,7 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
     }
     val isManK3 get()=primary.firstOrNull() is MiniDriverStep.Man
     val isVolvo get()=standard==null && (block==null || socket?.mode==MiniDriverSockets.Mode.LEGACY) && primary.firstOrNull() is MiniDriverStep.Volvo
-    val requiresMaster get()=socket?.manual!=null || (isVolvo && socket==null) || diagram!=null || engineDiagram!=null || manualScania
+    val requiresMaster get()=socket?.workshop==true || (isVolvo && socket==null) || diagram!=null || engineDiagram!=null || manualScania
     val discoversNetwork get()=socket?.mode==MiniDriverSockets.Mode.DISCOVERY
     fun permitted(master:Boolean):Boolean = (!requiresMaster || master) && current()
     val isTk4 get()=primary.singleOrNull()==MiniDriverStep.IsuzuTk4

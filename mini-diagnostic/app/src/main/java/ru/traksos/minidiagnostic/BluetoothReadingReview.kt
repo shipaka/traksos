@@ -100,6 +100,8 @@ internal object BluetoothReadingReview {
                     obd && data=="OBD614_PID00_OK"->protocol="Двигатель · OBD"
                     obd && data.matches(Regex("OBD614_STORED_[0-9]{1,3}"))->out.add("Сохранённые коды · "+data.substringAfterLast('_'))
                     obd && data.matches(Regex("OBD614_PENDING_[0-9]{1,3}"))->out.add("Ожидающие коды · "+data.substringAfterLast('_'))
+                    obd && data.matches(Regex("OBD614_PERMANENT_[0-9]{1,3}"))->out.add("Постоянные коды · "+data.substringAfterLast('_'))
+                    obd && data=="OBD614_PERMANENT_INCOMPLETE"->out.add("Постоянные ошибки не проверены")
                     field && data=="VOLVO_CABLE_POWER_CONFIRMED"->protocol="Volvo · опрос блока"
                     field && data=="VOLVO_TABLE_CODES"->out.add("Получены коды блока")
                     field && data=="VOLVO_TABLE_EMPTY"->out.add("Получен пустой список блока")

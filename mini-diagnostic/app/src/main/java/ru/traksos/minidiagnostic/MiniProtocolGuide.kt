@@ -79,24 +79,53 @@ internal object MiniProtocolGuide {
             else -> MiniProtocolSearch.paired(p)
         }
     }
-    private val rate=Regex("""(?i)\b(?:125|250|500)(?:\s*[/и]\s*500)?\s*(?:кбит/с|kbit/s|kbps|кбод)""")
-    private val technical=Regex("""(?i)\b(?:WWH-OBD|(?:HD-?|E)?OBD(?:-?II|13|2)?|UDS|(?:P-)?CAN[12]?|J(?:1939|1587|1708)(?:-\d+)?|K-line|KWP2000|ISO [0-9]{4,5}(?:-\d)?|SAE|DM[12])\b""")
+    private val rate=Regex("""(?i)\b(?:125|250|500)(?:\s*(?:/|и|или)\s*500)?\s*(?:кбит/с|kbit/s|kbps|кбод)""")
+    private val inlineRate=Regex("""\b(J1939|UDS|CAN|США) (?:250|500)\b""")
+    private val bus=Regex("""\bCAN(\d+)\b""")
+    private val standard=Regex("""(?i)\b(?:SAE\s+)?(?:J\d{4}(?:-\d+)?|ISO[- ](?:TP|[0-9]{4,5})(?:-\d+)?)\b""")
     private val gap=Regex(" +")
-    fun plain(text:String):String= text.replace("OBD-16","16 контактов").replace("OBD16","16 контактов")
-        .replace("OBD13","16 контактов").replace("CAN2","вторая линия").replace("CAN1","первая линия")
+    fun plain(text:String):String=text.replace(rate,"").replace(inlineRate,"$1")
+        .replace("Кабель Volvo J1708","Переходник Volvo")
+        .replace(" · J1708"," · кабель Volvo").replace(" · 18DA","")
+        .replace("Это не выбор CAN.","").replace("относятся к J1587","используются для диагностики")
+        .replace("диагностическую CAN","диагностическую линию").replace("диагностическая CAN","диагностическая линия")
+        .replace("калифорнийская сертификация OBD II","сертификация штата Калифорния")
+        .replace("калифорнийская OBD II","отметка о сертификации штата Калифорния")
+        .replace("HD OBD","тяжёлые исполнения").replace("HD-OBD","разъём")
+        .replace("стандартный OBD CAN","диагностика двигателя").replace("OBD CAN","диагностика двигателя")
+        .replace("OBD-16","16 контактов").replace("OBD16","16 контактов").replace("OBD13","16 контактов")
         .replace("K-линии","однопроводной линии").replace("K-линию","однопроводную линию")
         .replace("K-line","однопроводная линия").replace("K-линией","отдельной линией")
-        .replace("J1708","кабель A/B").replace("J1587","пара A/B")
+        .replace("KWP2000","однопроводную диагностику").replace("KWP","однопроводная диагностика")
+        .replace("ISO CAN","другая сеть").replace("J1708","кабель A/B").replace("J1587","пара A/B")
+        .replace("SAE J1939","J1939").replace("J1939-73","J1939")
+        .replace("с J1939","с диагностической сетью").replace("диагностику J1939","диагностику")
         .replace("J1939","сеть блоков").replace("WWH-OBD","диагностика выбросов")
         .replace("EOBD","диагностика двигателя").replace("OBD II","диагностика двигателя")
-        .replace("OBD","диагностика двигателя").replace("CAN","линия")
-        .replace(rate,"").replace(technical,"").replace(gap," ").replace(" · · "," · ")
-        .replace(" ,",",").replace(" .",".").trim(' ','·',',','/')
+        .replace("OBD","диагностика двигателя").replace("D-CAN","линия диагностики").replace("P-CAN","силовая линия")
+        .replace(bus,"линия $1").replace("CAN","линия").replace("UDS","заводская диагностика")
+        .replace("DM1/DM2","списков ошибок").replace("DM1","активные ошибки").replace("DM2","сохранённые ошибки")
+        .replace(standard,"диагностика").replace(gap," ").replace(" · · "," · ")
+        .replace(" ,",",").replace(",.",".").replace(" .",".").replace(" ·.",".").trim(' ','·',',','/')
     fun title(p:MiniDriverPlan)=when{
         p.isManK3 -> "MAN TGX · X200 на 16 контактов · провод 16202"
+        p.udsGroup?.key=="VOLVO_1F40" -> "Volvo · отдельное исполнение EMS / ACM"
         p.udsGroup!=null -> plain(p.udsGroup.title)
         p.socket?.mode==MiniDriverSockets.Mode.LEGACY -> p.truck?.label ?: plain(p.title)
         else -> plain(p.title)
+    }
+    fun extraFamilies(make:String?,families:List<DriverFamily>)=families.filter{family->
+        family.group.id.startsWith("socket/") ||
+            make!=null && family.group.exactModels.any{MiniObdApplications.hasModel(make,it)}
+    }
+    fun label(row:MiniDriverRanges.Row):String{
+        val names=plain(row.label)
+        if(row.plans.all{it.isVolvo})return row.series.title.substringBefore(" · J1708")+
+            (if(row.series.title.startsWith("FE "))" · X43" else " · Volvo 8 контактов")+" · "+MiniConnectionYears.label(row.years)
+        if(row.plans.any{it.socket?.mode==MiniDriverSockets.Mode.ENGINE &&
+                (it.primary.singleOrNull() as? MiniDriverStep.Engine)?.profile==MiniObdVehicle.DIAGRAM_500})
+            return names+" · по отдельной схеме"
+        return names
     }
     fun brands(index:Collection<TruckCandidate>):List<TruckCandidate>{
         val all=MiniFieldKind.brands(index).toMutableList()
@@ -106,6 +135,32 @@ internal object MiniProtocolGuide {
         }
         if(all.none{it.maker=="MAN"})all.add(TruckCandidate("MAN",listOf("TGX")))
         return all
+    }
+    /** Explicit families only. A free-form suffix is never a diagnostic address. */
+    fun matches(v:MiniGarageVehicle,p:MiniDriverPlan):Boolean{
+        val key=p.udsGroup?.key ?: if(p.isManK3)"TGX_X200" else return false
+        if(miniMakeKey(v.brand)!=miniMakeKey(p.udsGroup?.make ?: "MAN"))return false
+        val model=v.model.trim().uppercase().replace(gap," ")
+        fun fits(from:Int,to:Int,vararg names:String)=(v.year==null || v.year in from..to) && model in names
+        return when(key){
+            "TGX_X200" -> model in setOf("TGX","TGX X200")
+            "MB_60" -> fits(2012,2019,"ACTROS","ACTROS 4","ACTROS MP4")
+            "MB_61" -> fits(2019,2023,"ACTROS","ACTROS 5","ACTROS MP5")
+            "MB_63" -> fits(2014,2026,"ANTOS")
+            "MB_64" -> fits(2013,2019,"AROCS")
+            "MB_65" -> fits(2019,2024,"AROCS")
+            "MB_67" -> fits(2013,2021,"ATEGO","ATEGO 3")
+            "MB_68" -> fits(2021,2024,"ATEGO","ATEGO 3")
+            "MB_92" -> fits(2014,2020,"ECONIC")
+            "MB_93" -> fits(2020,2024,"ECONIC")
+            "MB_405" -> model in setOf("UNIMOG 405","UNIMOG 405 UGE")
+            "IVECO_DAILY_70C21" -> fits(2021,2021,"DAILY","DAILY 70C21","70C21")
+            "RENAULT_T_EURO_VI" -> model in setOf("T","T HIGH","T EURO VI")
+            "FAW_CA6SM4" -> model in setOf("J7","J6V","JH6","J7 LNG","J6V LNG","JH6 LNG")
+            "SINOTRUK_TRAXON" -> model in setOf("HTEA1","HTEA2")
+            "YUEJIN_D1","YUEJIN_Y26B" -> model=="D20"
+            else -> false
+        }
     }
     fun additional(make:String,query:String):List<MiniDriverPlan>{
         val list=MiniUdsAuto.forBrand(make,query)
@@ -123,10 +178,25 @@ internal object MiniProtocolGuide {
             p.isVolvo && v!=null -> plain(MiniVolvoRead.wiring(v))+" Нужен кабель Volvo для CDP+ 3200/3201."
             v!=null && MiniFh4Read.offered(v) -> "Только FH четвёртого поколения с D13K или D16K. Прямой кабель на X43, контакты 6/14 по схеме XA."
             v!=null && MiniScania500Route.offered(v) -> "Только Scania S 2018 с DC16. Сверьте штатный диагностический разъём и кабель по схеме шасси."
+            p.udsGroup?.key=="IVECO_DAILY_70C21" -> "Только Daily 70C21 2021 года с 3.0 F1C. Нужен прямой кабель на 16 контактов, пара 6/14. Проверьте зажигание."
+            p.udsGroup?.key=="VOLVO_1F40" -> "Только для исполнения, для которого в документации указана адресация 1F41 / 1F40. Сверьте прямой кабель и контакты 6/14. Если схема неизвестна, выберите свою модель."
+            p.udsGroup?.wwh==true -> "Только газовый CA6SM4 с диагностикой выбросов на контактах 6/14 первой линии. Для JH6 требуется Econtrols. Исключены дизель, Weichai и вторая линия."
             p.udsGroup!=null -> plain(p.udsGroup.connection.substringBefore(" Пробный запрос"))
+            t is MiniDriverStep.Network && t.scope=="EOBD_VARIANT" &&
+                p.requirement.startsWith("Только проверенный разъём диагностики двигателя") ->
+                "Нужна штатная колодка диагностики двигателя с H на 6 и L на 14 и прямой кабель CDP+. Сверьте двигатель, год и назначение контактов. Для других схем и переходника A/B выберите другое исполнение."
+            t is MiniDriverStep.Engine && p.fieldKind!=null ->
+                "Нужен прямой 16-контактный кабель. Сверьте питание и выводы 6/14 для диагностики двигателя."
+            t is MiniDriverStep.Engine && v!=null && MiniObdApplications.find(v)!=null ->
+                plain(requireNotNull(MiniObdApplications.find(v)).equipment.substringBefore(" Проверим связь с двигателем")
+                    .replace("Только SAE J1979, CAN 11 бит, 500 кбит/с.",""))+
+                    " Нужен прямой кабель на 16 контактов, пара 6/14."
+            p.discoversNetwork && p.requirement.contains(" Сверьте по схеме моторную диагностику") ->
+                plain(p.requirement.substringBefore(" Сверьте по схеме моторную диагностику"))+
+                    " Сверьте штатную колодку двигателя на 16 контактов и прямой кабель. Нужны выводы 6 и 14. Не подключайтесь к тормозам или телематике."
             p.socket?.title=="Переходник Scania 16" -> "Только Евро-6 с электросистемой 9742A и поддержкой диагностики через переходник Scania 16 (5→6 и 9→14). Прямой кабель, C137, BWS, FMS и 9742B не подходят."
             else -> plain(p.requirement.substringBefore(" Mini определит протокол").substringBefore(" Autocom сам определит")
-                .substringBefore(" Mini проверит стандартный").substringBefore(" После ответа опросим"))
+                .substringBefore(" Mini проверит стандартный").substringBefore(" После ответа опросим").substringBefore(" Подключение · ").substringBefore(" Пилот:"))
         }
     }
 }
