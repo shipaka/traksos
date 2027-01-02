@@ -10,17 +10,19 @@ internal enum class MiniBlockPhase(val caption:String) {
 internal data class MiniBlockItem(
     val id:String, val title:String, val block:MiniScanBlock?, val phase:MiniBlockPhase,
     val earlier:Boolean, val catalog:Boolean,
-    val peers:Map<String,List<MiniFaultOrigin>> = emptyMap()
+    val peers:Map<String,List<MiniFaultOrigin>> = emptyMap(),
+    val option:Boolean=false,val seenBefore:Boolean=false
 ) {
     val noAnswer get()=phase==MiniBlockPhase.NO_DATA || phase==MiniBlockPhase.UNCONFIRMED
     val hasCodes get()=!block?.codes.isNullOrEmpty()
 }
 internal enum class MiniBlockFilter(val label:String) {
-    ALL("Все"), CODES("С ошибками"), MISSING("Без ответа");
+    ALL("Все"), CODES("С ошибками"), MISSING("Без ответа"), OPTIONS("Оснащение");
     fun includes(item:MiniBlockItem)=when(this){
-        ALL -> true
+        ALL -> !item.option
         CODES -> item.hasCodes
-        MISSING -> item.noAnswer
+        MISSING -> item.noAnswer && !item.option
+        OPTIONS -> item.option
     }
 }
 internal data class MiniBlockBoard(
@@ -44,13 +46,14 @@ internal fun miniBlockPhase(row:MiniScanBlock?, active:Boolean, reading:Boolean)
 internal fun miniBlockBoard(
     rows:List<MiniScanBlock>, planned:List<Pair<String,String>>, currentId:String?, reading:Boolean,
     previous:Boolean, interest:TruckSystem?=null, oldIds:Set<String> = emptySet(),
-    linkChecks:Set<String> = emptySet(), incomplete:Boolean=false
+    linkChecks:Set<String> = emptySet(), incomplete:Boolean=false,
+    known:Set<String> = emptySet(),gearbox:MiniGearbox=MiniGearbox.UNKNOWN
 ):MiniBlockBoard {
     val byId=rows.associateBy{it.id}
     val plan=if(previous && rows.any{row->planned.none{it.first==row.id}})emptyMap() else planned.toMap()
     val active=currentId.takeIf{reading && !previous}
     val peers=if(previous)emptyMap() else MiniFaultOrigins.peers(byId.values.toList(),oldIds)
-    val all=(plan.keys+byId.keys).map{id->
+    val raw=(plan.keys+byId.keys).map{id->
         val row=byId[id]
         val catalog=row==null || (row.id.startsWith("S6_") && !row.responded && id in plan)
         val label=if(catalog)miniEquipment(id)?.name ?: plan.getValue(id).removePrefix("По каталогу · ").removeSuffix(" · "+id.removePrefix("S6_"))
@@ -58,6 +61,7 @@ internal fun miniBlockBoard(
         val old=previous || id in oldIds
         MiniBlockItem(id,label,row,miniBlockPhase(row,!old && active==id,reading && !old),old,catalog,if(old)emptyMap() else peers)
     }
+    val all=if(reading)raw else miniEquipmentScope(raw,known,previous)
     // A repeat may keep other blocks for comparison. Their counts belong to the older attempt.
     val counted=all.filter{previous || !it.earlier}
     val observed=counted.mapNotNull{it.block}
@@ -65,13 +69,19 @@ internal fun miniBlockBoard(
     val read=observed.count{it.listRead && it.id !in linkChecks}
     val answered=observed.count{it.responded && !it.refused}
     val codes=observed.sumOf{it.codes.size}
+    val options=counted.count{it.option}
+    val gearMissing=gearbox==MiniGearbox.ROBOT && !reading && !previous &&
+        miniReadAttention(counted,gearbox).gearboxQuestion
+    val partial=incomplete || gearMissing || read<counted.size-linkCount-options ||
+        counted.any{it.id in linkChecks && it.phase!=MiniBlockPhase.LINK}
     val title=when {
         previous -> "Предыдущее чтение"
         reading -> "Идёт опрос"
         counted.isEmpty() -> "Нет данных ЭБУ"
         read==0 && answered==0 -> "Нет подтверждённых ответов"
         read==0 && observed.all{it.linkOnly} -> "Проверка связи"
-        incomplete || read<counted.size-linkCount -> "Частичное чтение"
+        partial -> "Частичное чтение"
+        options>0 -> "Результаты опроса"
         plan.isEmpty() -> "Результаты по блокам"
         else -> "Чтение завершено"
     }
@@ -81,7 +91,7 @@ internal fun miniBlockBoard(
         .thenByDescending{it.hasCodes}.thenByDescending{it.block?.responded==true}
         .thenBy{it.block==null})
     return MiniBlockBoard(sorted,answered,read,codes,title,plan.keys.count{it !in oldIds || previous},
-        all.firstOrNull{it.id==active && !it.earlier}?.title,previous,counted.size,linkCount,incomplete)
+        all.firstOrNull{it.id==active && !it.earlier}?.title,previous,counted.size,linkCount,partial)
 }
 
 internal fun miniBlockLinkText(ui:MiniConnectionUi?):String=when{
@@ -128,7 +138,8 @@ internal data class MiniSelectedBlockView(val session:Long,val rows:List<MiniSca
 internal data class MiniBlockSnapshot(
     val rows:List<MiniScanBlock>,val plan:List<Pair<String,String>> = emptyList(),val current:String?=null,
     val previous:Boolean=false,val oldIds:Set<String> = emptySet(),val notice:String="",
-    val linkChecks:Set<String> = emptySet(),val incomplete:Boolean?=null
+    val linkChecks:Set<String> = emptySet(),val incomplete:Boolean?=null,
+    val known:Set<String> = emptySet()
 )
 
 /** One occurrence in one response. Equal DTC numbers remain distinct, including on the same ECU. */

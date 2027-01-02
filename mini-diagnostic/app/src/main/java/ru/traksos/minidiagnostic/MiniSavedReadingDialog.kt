@@ -64,14 +64,14 @@ internal fun MiniSavedReadingDialog(saved:MiniSavedReading,stamp:String,back:()-
             })
             else -> Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(scroll).padding(horizontal=16.dp,vertical=6.dp),
                 verticalArrangement=Arrangement.spacedBy(10.dp)){
-                MiniBlockVehicle(saved.vehicle,if(saved.blocks.size==1)"Запись одного блока" else "Сохранённые ответы")
+                MiniBlockVehicle(saved.vehicle,"Данные на момент опроса")
                 OutlinedButton(onClick={searching=true},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
                     Text("Найти код или блок")
                 }
                 MiniBlockOverview(saved.blocks,saved.plan,null,false,false,
                     select={id->focus=saved.items.singleOrNull{it.id==id}},
-                    filterState=filter,archiveTitle=saved.summary,pageState=blockPage)
-                Text("Данные на момент чтения. Активность кодов неизвестна.",
+                    filterState=filter,archiveTitle=saved.summary,incomplete=saved.partial,pageState=blockPage)
+                Text("Активность кодов сейчас неизвестна.",
                     style=MaterialTheme.typography.bodySmall,color=scheme.onSurfaceVariant)
                 Spacer(Modifier.height(6.dp))
             }

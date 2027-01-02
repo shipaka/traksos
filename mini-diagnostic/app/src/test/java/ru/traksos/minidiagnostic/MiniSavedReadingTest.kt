@@ -58,6 +58,22 @@ class MiniSavedReadingTest {
         return block
     }
 
+    @Test fun archiveUsesItsOwnRepliesAndRetainsGenuineWarnings(){
+        fun silence(id:String)=MiniScanBlock(id,"ЭБУ "+id.removePrefix("S6_"),emptyList(),false,
+            readNote=CdpReadObservation.NO_DATA.label)
+        val engine=MiniScanBlock("S6_00","Двигатель",listOf("Код 4106"),true)
+        val optional=silence("S6_F3")
+        val archived=MiniSavedReading("Scania",listOf(engine,optional),false)
+        assertEquals("Результаты опроса",archived.summary)
+        assertEquals("S6_00",miniSavedHits(archived.items,"4106").single().item.id)
+        assertTrue(archived.items.single{it.id=="S6_F3"}.noAnswer)
+        assertEquals("Сеанс записан не полностью",archived.copy(partial=true).summary)
+        val incomplete=archived.copy(blocks=listOf(engine,optional.copy(responded=true,readNote=null)))
+        assertEquals("Частичное чтение",incomplete.summary)
+        val core=archived.copy(blocks=listOf(engine,silence("S6_0B")))
+        assertTrue(miniReadAttention(core.items).warning)
+    }
+
     @Test fun archivedListRetainsItsAddressAndLegacyReport(){
         val text=log()
         val block=requireNotNull(saved(text))

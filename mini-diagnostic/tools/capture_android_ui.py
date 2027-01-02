@@ -1042,11 +1042,11 @@ def scan_preview_labels(root):
 
 def tap_scan_preview(label, expected, *, forbidden=()):
     """Revalidate the offline fixture and the particular control on every tap."""
-    controls = ("Все 27", "Без ответа 19", "С ошибками 7")
+    controls = ("Все 8", "Оснащение", "С ошибками 7")
     engine = "Двигатель EMS S6"
     if label not in (controls[1], controls[2], engine):
         raise RuntimeError("Unknown demo control")
-    required = ("Не подключён", "Частичное чтение", *controls, expected)
+    required = ("Не подключён", "Результаты опроса", *controls, expected)
     root, _ = wait_for(SCAN_PREVIEW_MARKER, *required)
     visible = scan_preview_labels(root)
     if (any(node.get("package") != PACKAGE for node in root.findall("node"))
@@ -1113,11 +1113,11 @@ def capture_demo_fault(output, stem):
 
 def capture_scan_preview_filters(output, stem):
     engine = "Двигатель EMS S6"
-    missing = "Нет данных ЭБУ"
-    tap_scan_preview("Без ответа 19", engine)
+    missing = "Возможная комплектация"
+    tap_scan_preview("Оснащение", engine)
     frame = wait_for(SCAN_PREVIEW_MARKER, missing, "С ошибками 7")
     if missing not in scan_preview_labels(frame[0]):
-        raise RuntimeError("No visible unanswered ECU in Mini demo")
+        raise RuntimeError("No visible equipment options in Mini demo")
     screens = [save(output, stem + "-missing", SCAN_PREVIEW_MARKER, missing,
                     forbidden=SCAN_PREVIEW_FORBIDDEN + (engine, "Ответил · есть коды"),
                     reveal_contract=lambda: frame)]
@@ -1129,7 +1129,7 @@ def capture_scan_preview_filters(output, stem):
     if not all(word in visible for word in detail):
         raise RuntimeError("Missing engine details in Mini demo")
     screens.append(save(output, stem + "-engine", SCAN_PREVIEW_MARKER, *detail,
-                        forbidden=SCAN_PREVIEW_FORBIDDEN + ("Все 27", missing),
+                        forbidden=SCAN_PREVIEW_FORBIDDEN + ("Все 8", missing),
                         enabled_actions=("К списку блоков",), reveal_contract=lambda: frame))
     screens.append(capture_demo_fault(output, stem))
     return screens
@@ -1237,20 +1237,23 @@ def capture_scan_preview(output, stem, *, check_filters=False):
     # This launch has no adapter, no permissions, and no diagnostic callbacks.
     adb("shell", "am", "force-stop", PACKAGE)
     adb("shell", "am", "start", "-n", PACKAGE + "/.MainActivity", "--ez", "mini_ui_scan_preview", "true")
-    frame = wait_for(SCAN_PREVIEW_MARKER, "Scania · G · 2011", "Частичное чтение")
+    frame = wait_for(SCAN_PREVIEW_MARKER, "Scania · G · 2011", "Результаты опроса")
     seen = ""
     screens = []
     for step in range(7):
         visible = scan_preview_labels(frame[0])
         seen += " " + visible
+        if re.search(r"(?<!\d)8\s*(?:/|из)\s*2[67](?!\d)", seen) or any(
+                word in seen for word in ("Все 27", "Без ответа 19", "Частичное чтение")):
+            raise RuntimeError("Address count shown as actual vehicle inventory")
         if not step:
-            screens.append(save(output, stem, SCAN_PREVIEW_MARKER, "Частичное чтение",
+            screens.append(save(output, stem, SCAN_PREVIEW_MARKER, "Результаты опроса",
                                 forbidden=SCAN_PREVIEW_FORBIDDEN, reveal_contract=lambda: frame))
         # A larger font can put the filters and first row below the fold.
         # Verify them across fresh viewports instead of fixing their height.
-        if (all(word in seen for word in ("Не подключён", "Ответили", "Прочитано", "Кодов",
-                                           "Все 27", "С ошибками 7", "Без ответа 19"))
-                and re.search(r"(?<!\d)39(?!\d)", seen) and re.search(r"(?<!\d)8\s*/\s*27(?!\d)", seen)
+        if (all(word in seen for word in ("Не подключён", "С кодами", "Прочитано", "Кодов",
+                                           "Все 8", "С ошибками 7", "Оснащение"))
+                and re.search(r"(?<!\d)39(?!\d)", seen) and re.search(r"(?<!\d)8(?!\d)", seen)
                 and ("Двигатель" in visible or "Тормоза" in visible)):
             if step:
                 screens.append(save(output, stem + "-blocks", SCAN_PREVIEW_MARKER,

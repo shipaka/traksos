@@ -5,13 +5,11 @@ internal data class MiniSavedReading(
     val vehicle:String,val blocks:List<MiniScanBlock>,val partial:Boolean
 ){
     val plan=blocks.map{it.id to it.title}
-    val items=miniBlockBoard(blocks,plan,null,false,false).items
-    val summary=when{
-        partial -> "Сеанс записан не полностью"
-        blocks.all{it.linkOnly} -> "Проверка связи"
-        blocks.any{!it.listRead} -> "Частичное чтение"
-        else -> "Результаты чтения"
-    }
+    // Only the responses in this recording are evidence for the archived vehicle.
+    // The address list is the poll plan, not an inventory or a completeness target.
+    private val board=miniBlockBoard(blocks,plan,null,false,false,incomplete=partial)
+    val items=board.items
+    val summary=if(partial)"Сеанс записан не полностью" else board.title
 }
 
 internal data class MiniLocalReview(val technical:List<String>,val saved:MiniSavedReading?)

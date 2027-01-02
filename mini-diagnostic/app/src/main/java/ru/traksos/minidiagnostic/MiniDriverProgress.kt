@@ -45,13 +45,23 @@ internal class MiniDriverProgress(plan:MiniDriverPlan, steps:List<MiniDriverStep
     fun label(step:MiniDriverStep,index:Int,count:Int,title:String):String=when{
         step==MiniDriverStep.Scania -> "Scania · подключение к адаптеру"
         obd && step is MiniDriverStep.Engine -> "Дополнительно · двигатель и выбросы по OBD"
-        step is MiniDriverStep.Address -> "Блок "+(index+1)+" из "+addresses.size+" · "+title
+        step is MiniDriverStep.Address -> "Проверка "+(index+1)+" из "+addresses.size+" · "+title
         else -> (index+1).toString()+" из "+count+" · "+title
     }
 
     // One step may contain many rows or none. A later successful step cannot
     // fill an earlier gap, even if every displayed list happens to be complete.
-    fun missing(step:MiniDriverStep,reply:MiniBenchResult):Boolean {
+    fun resultRow(step:MiniDriverStep,reply:MiniBenchResult,row:MiniScanBlock):MiniScanBlock {
+        if(lists.size<2 || reply.outcome!=MiniBenchOutcome.SPP_NO_ECU_DATA || reply.transportIssue ||
+            reply.journalIssue || reply.blocks.size!=1 || !row.silentProbe() ||
+            row.id!=listId(step) || !step.canBeOption())return row
+        return row.copy(catalogSilence=true)
+    }
+
+    fun missing(step:MiniDriverStep,reply:MiniBenchResult,known:Set<String> = emptySet()):Boolean {
+        val single=reply.blocks.singleOrNull()
+        if(single!=null && single.id !in known && resultRow(step,reply,single).equipmentCandidate() &&
+            step!=MiniDriverStep.Scania)return false
         if(reply.outcome!=MiniBenchOutcome.SPP_CONNECTED || reply.transportIssue ||
             reply.journalIssue || reply.blocks.isEmpty())return true
         listId(step)?.let{id->
@@ -60,7 +70,13 @@ internal class MiniDriverProgress(plan:MiniDriverPlan, steps:List<MiniDriverStep
         }
         val rows=reply.blocks.associateBy{it.id}
         return when(step){
-            MiniDriverStep.Scania -> lists.any{rows[it.first]?.listRead!=true}
+            MiniDriverStep.Scania -> {
+                // A missing event is not a clean no-data result. Never treat a
+                // single target, an aborted run or zero answers as optional.
+                val observed=lists.map{rows[it.first] ?: return true}
+                val board=miniBlockBoard(observed,lists,null,false,false,known=known)
+                board.read==0 || board.incomplete
+            }
             is MiniDriverStep.Address -> {
                 val row=rows[step.profile.name] ?: return true
                 if(step.profile.canReadList)!row.listRead
@@ -89,10 +105,11 @@ internal class MiniDriverProgress(plan:MiniDriverPlan, steps:List<MiniDriverStep
         val read=lists.count{rows[rowId(it.first,blocks)]?.listRead==true}
         return buildList {
             val heading=if(obd)"Фирменные списки ошибок" else "Списки ошибок получены"
-            add(heading+" · "+read+" из "+lists.size)
+            add(heading+" · "+read)
+            add("Адресов в плане · "+lists.size)
             if(links.isNotEmpty()){
                 val confirmed=linkIds.count{id->rows[id]?.let{it.linkOnly && it.complete && it.responded && !it.refused}==true}
-                add("Только связь · ответили "+confirmed+" из "+links.size)
+                add("Только связь · ответили "+confirmed+" · проверок в плане "+links.size)
             }
             if(obd){
                 val row=rows["OBD_ENGINE"]

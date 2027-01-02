@@ -16,7 +16,8 @@ class MiniEquipmentTest {
         val answered=setOf("00","0B","17","2F","30","1E","27","19")
         val rows=plan.map{(id,_)->if(id.removePrefix("S6_") in answered)yes(id) else noData(id)}
         val board=miniBlockBoard(rows,plan,null,false,false)
-        val missing=board.items.filter(MiniBlockFilter.MISSING::includes)
+        assertFalse(board.items.any(MiniBlockFilter.MISSING::includes))
+        val missing=board.items.filter(MiniBlockFilter.OPTIONS::includes)
         assertEquals(19,missing.size)
         for(item in missing){
             assertTrue(item.catalog)
