@@ -99,12 +99,13 @@ class MiniCumminsApplicationsTest {
                 "*608V00_FD_C5" -> wire(0,"4995445*PRIVATE*LOCATION*ECM*Cummins*")+"&"+wire(3,"4995445*SECRET*LOCATION*TCM*Cummins*")
                 "*608V00_FE_EB" -> wire(0,"CMMNS*ISB*SERIAL*UNIT*")
                 "*608V00_FE_DA" -> wire(0,"\u0001PRIVATE*")
+                "*608V00_EE_00" -> "#"
                 else -> error(cmd)
             }
         },activeDm1Only=true,route=route,includeStored=true,includeParameters=true,extra=ExtraSnapshot.IDENTITY)
         assertTrue(report.closeConfirmed && report.failure==null)
         assertEquals(listOf("*607","*65B_6E_250","*608V00_FE_CA","*608V00_FE_CB","*608V00_FD_C5",
-            "*608V00_FE_EB","*608V00_FE_DA","*607"),seen)
+            "*608V00_FE_EB","*608V00_FE_DA","*608V00_EE_00","*607"),seen)
         val rows=identifiedNetworkRows(route,report,true,true)
         val main=rows.single{it.id.endsWith("/0")}
         val info=requireNotNull(main.ecuIdentity)

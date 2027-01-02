@@ -4,8 +4,9 @@ package ru.traksos.minidiagnostic
  * BOTH the model-specific list and the R15 read driver. No direct or D4
  * commands in a batch. Network adapters remain an explicit master check. */
 internal object MiniVolvoBatch {
-    private val targets=listOf(128,136,140,144,150,222,223,146,216,184,166,249)
-    private val vehicles=mapOf("FH12" to 2005..2005,"FM12" to 1998..1998,"FE" to 2006..2007)
+    private val targets=listOf(128,136,140,144,150,222,223,146,216,184,166,249,
+        171,163,232,219,214,203,179,142,250,231,233,220)
+    private val vehicles=mapOf("FH12" to 2005..2005,"FM12" to 1998..1999,"FE" to 2006..2007)
 
     fun steps(v:MiniSelectedRead):List<MiniDriverStep.Volvo> {
         val years=vehicles[v.model] ?: return emptyList()
@@ -25,9 +26,13 @@ internal object MiniVolvoBatch {
             MiniSelectedRead.truck(VehicleKind.TRUCK,make,model,year,null)?.let{MiniDriverPlan.volvo(it)}
         }}
     }
-    fun request(plan:MiniDriverPlan,step:MiniDriverStep.Volvo):MiniVolvoRead.Request {
-        require(plan.isVolvo && plan.current() && step in plan.primary)
-        return MiniVolvoRead.Request(requireNotNull(plan.truck),step.key)
+    fun request(plan:MiniDriverPlan,step:MiniDriverStep.Volvo,extra:Boolean=false):MiniVolvoRead.Request {
+        require(plan.current() && step in plan.steps(extra))
+        if(step.key.startsWith("A")){
+            require(plan.truck?.let{MiniFh4Read.offered(it)}==true && step in MiniFh4Read.more &&
+                (if(extra)step in plan.extra else plan.block?.step==step))
+        }else require((plan.isVolvo || plan.standard!=null) && step in plan.primary)
+        return MiniVolvoRead.Request(plan.truck,step.key)
     }
     fun note(v:MiniSelectedRead)=MiniVolvoRead.wiring(v)+
         " Нужен совместимый кабель Volvo J1708 для CDP+ 3200/3201. Сначала опознаём блок, затем запрашиваем ошибки PID 194. На машине могут быть не все блоки."

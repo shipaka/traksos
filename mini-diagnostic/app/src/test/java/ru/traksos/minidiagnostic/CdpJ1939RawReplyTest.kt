@@ -5,6 +5,16 @@ import org.junit.Test
 class CdpJ1939RawReplyTest {
     private fun b(s:String)=s.toByteArray(Charsets.US_ASCII)
     private val response="*00 00 FF 6E 00 03 02 FF FF&03 00 FF BE 00 00 01\r"
+    @Test fun dm4UsesTheExistingDecimalOrHexCdpFraming(){
+        for(reply in listOf("*3 12 110 0 3 2 242 50 64 31 75 130 0 80\r",
+            "*03 0C 6E 00 03 02 F2 32 40 1F 4B 82 00 50\r")){
+            val parser=CdpJ1939RawReply()
+            reply.forEach{parser.feed(b(it.toString()))}
+            val normalized=CdpJ1939WireNumbers.forCommand("*608V00_FE_CD",checkNotNull(parser.logical()))
+            val frame=checkNotNull(ExtraSnapshot.OBD_FAULTS.decode(65229,normalized,setOf(3))).single()
+            check("DM4" in frame && "1000 об/мин" in frame)
+        }
+    }
     private fun fixture(): List<CdpJ1939RecordedExchange> {
         val commands=listOf("*607","*65B_6E_250")+listOf(CdpEmissionRead.DM12,CdpEmissionRead.DM42,CdpEmissionRead.DM45,CdpEmissionRead.DM48).map(CdpJ1939Envelope::request)+"*607"
         val replies=listOf("*1\r","*2\r",response,"*#\r","*#\r","*#\r","*1\r")

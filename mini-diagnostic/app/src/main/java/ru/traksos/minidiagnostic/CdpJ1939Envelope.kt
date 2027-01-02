@@ -106,8 +106,8 @@ internal object CdpJ1939Envelope {
     }
 }
 
-// A reference transport must supply the complete, already normalized response
-// and retain raw wire bytes separately. No production transport implements it.
+// Supply the complete normalized response. The private NAME reply is decoded
+// in this session only, with no raw copy in the journal or reference report.
 internal fun interface CdpJ1939ReferencePort {
     fun exchange(frame: ByteArray, timeoutMs: Long): String?
 }
@@ -159,7 +159,11 @@ internal object CdpJ1939ReferenceSession {
             val response = try { port.exchange(checkNotNull(CdpJ1939Envelope.wire(command,route,includeStored,includeParameters,extra,groupOnly)),timeout) }
                 catch(_: Exception) { null }
             val bounded = response?.takeIf { it.length <= 16384 }
-            steps.add(CdpJ1939ReferenceStep(command,bounded))
+            // NAME is the final optional PGN. Also suppress an unexpected
+            // late payload in place of its closing acknowledgement.
+            val privateReply=command==CdpJ1939Identity.NAME_COMMAND ||
+                (steps.lastOrNull()?.command==CdpJ1939Identity.NAME_COMMAND && bounded!="1")
+            steps.add(CdpJ1939ReferenceStep(command,if(privateReply)null else bounded))
             return bounded
         }
         try {
@@ -280,7 +284,8 @@ internal object CdpJ1939ReferenceSession {
                                 additional.add("Опрос остановлен, чтобы оставить место для завершения сеанса и сводки.")
                                 break
                             }
-                            val label=if(full!=null) "PGN $pgn" else "PGN "+pgn.toString(16).uppercase()
+                            val label=if(full!=null || pgn==CdpJ1939Identity.NAME_PGN || pgn==MiniJ1939Freeze.DM4)
+                                "PGN $pgn" else "PGN "+pgn.toString(16).uppercase()
                             full?.start(pgn)
                             val raw=step(extra.request(pgn),10000)
                             if(raw==null){additional.add("$label · ответ не получен, опрос остановлен");failure="EXTRA_NO_RESPONSE";break}
@@ -298,6 +303,12 @@ internal object CdpJ1939ReferenceSession {
                             } else extra.decode(pgn,raw,sources,group) { observations ->
                                 // Presentation cannot influence the established request or close sequence.
                                 if(active()) try { onExtraParameter(pgn,observations) } catch (_: Exception) { }
+                            }
+                            if(values==null && (pgn==CdpJ1939Identity.NAME_PGN || pgn==MiniJ1939Freeze.DM4)){
+                                // An invalid final optional reply cannot invalidate earlier lists.
+                                additional.add(if(pgn==MiniJ1939Freeze.DM4)"$label · стоп-кадры DM4 не подтверждены"
+                                    else "$label · сетевые имена не подтверждены")
+                                break
                             }
                             if(values==null){additional.add("$label · отказ или неверный формат, опрос остановлен");failure="EXTRA_INVALID";break}
                             if(group!=null) full?.accept(pgn,group)

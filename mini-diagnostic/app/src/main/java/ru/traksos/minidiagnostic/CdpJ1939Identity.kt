@@ -8,12 +8,31 @@ package ru.traksos.minidiagnostic
 internal object CdpJ1939Identity {
     private val byte = Regex("[0-9A-Fa-f]{2}")
     private const val MAX_PAYLOAD=1785
-    private val pgNs=setOf(64965,65259,65242)
+    const val NAME_PGN=60928
+    const val NAME_COMMAND="*608V00_EE_00"
 
     // Both views derive from the same complete, validated PGN. No parsing
     // of translated display rows, no retention of raw identification bytes.
     data class Group(val rows:List<String>, val bySource:Map<Int,String>,
         val outsideDm1:Map<Int,String>)
+
+    // ISOBUS Data Dictionary, IG 1, SA 168..207. These preferred addresses
+    // may be reassigned. Never feed an address hint into DTC classification.
+    private fun trailerHint(sa:Int,name:TruckJ1939Name):String {
+        if(sa !in 168..207 || name.industryGroup!=1 ||
+            (name.vehicleSystem!=0 && name.vehicleSystem!=2))return ""
+        val number=1+(207-sa)/8
+        val role=when(sa%8){
+            0 -> "шлюз".takeIf{name.function==25}
+            1 -> "свет и электрооборудование".takeIf{name.function==41 || name.function==67}
+            2 -> "тормоза ABS/EBS".takeIf{name.function in 9..11}
+            3 -> "холодильная установка".takeIf{name.function==255}
+            4 -> "контроль груза".takeIf{name.function==255}
+            5 -> "шасси и подвеска".takeIf{name.function in 17..18 || name.function==35 || name.function==52}
+            else -> "другое оборудование".takeIf{name.vehicleSystem==2}
+        } ?: return ""
+        return " · По адресу ориентировочно · прицеп №$number · $role"
+    }
 
     private fun describe(sa:Int,pgn:Int,payload:List<Int>):String? {
         // CDP may pad the bytes after the last delimiter with FF.
@@ -48,11 +67,15 @@ internal object CdpJ1939Identity {
         group(pgn,raw,sources)?.rows
 
     fun group(pgn:Int,raw:String,sources:Set<Int>):Group? {
-        if(pgn !in pgNs || sources.isEmpty() || sources.any{it !in 0..253} ||
+        if(pgn !in ExtraSnapshot.IDENTITY.keys || sources.isEmpty() || sources.any{it !in 0..253} ||
             raw.length !in 1..16384 || raw.any{it.code !in 32..126})return null
         val parts=raw.split('&',limit=65)
         if(parts.size>64)return null
         val seen=mutableSetOf<Int>()
+        // Compare complete NAMEs only within this reply. Never include the
+        // unique identity number in a result, including on address conflict.
+        val names=mutableSetOf<List<Int>>()
+        var unclaimed=0
         val rows=mutableListOf<String>()
         val bySource=linkedMapOf<Int,String>()
         val other=linkedMapOf<Int,String>()
@@ -64,14 +87,25 @@ internal object CdpJ1939Identity {
             if(tokens.size !in 3..MAX_PAYLOAD+1 || tokens.any{!byte.matches(it)})return null
             val values=tokens.map{it.toInt(16)}
             val sa=values.first()
+            val payload=values.drop(1)
+            val info=if(pgn==NAME_PGN){
+                // J1939-81 Address Claimed is binary. FF in octet 8 is data,
+                // not text padding. FE means Cannot Claim Address, never an ECU row.
+                if(payload.size!=8 || !names.add(payload))return null
+                val name=TruckJ1939Inventory.decodeName(ByteArray(8){payload[it].toByte()}) ?: return null
+                if(sa==254){unclaimed++;continue}
+                val hint=MiniJ1939NameIndex.summary(name)
+                "NAME · код изготовителя ${name.manufacturerCode} · функция ${name.function}"+
+                    (if(hint.isEmpty())"" else " · $hint")+trailerHint(sa,name)
+            }else describe(sa,pgn,payload) ?: return null
             if(sa !in 0..253 || !seen.add(sa))return null
-            val info=describe(sa,pgn,values.drop(1))?:return null
             if(sa !in sources){other[sa]=info;continue}
             bySource[sa]=info
             rows.add("PGN $pgn · SA "+sa.toString(16).uppercase().padStart(2,'0')+" · "+info)
         }
         if(other.isNotEmpty())rows.add("PGN $pgn · источники вне DM1: "+other.keys.joinToString{it.toString(16).uppercase().padStart(2,'0')})
         if(missing>0)rows.add("PGN $pgn · без ответа × $missing")
+        if(unclaimed>0)rows.add("PGN $pgn · не удалось занять адрес × $unclaimed")
         if(rows.isEmpty())rows.add("PGN $pgn · нет данных")
         return Group(rows.toList(),bySource.toMap(),other.toMap())
     }

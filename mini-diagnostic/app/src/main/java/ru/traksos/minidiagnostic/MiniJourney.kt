@@ -27,6 +27,9 @@ internal data class MiniScope(val make:String,val model:String,val year:Int?,val
             if(v.span==null)v.model else v.model+" · "+v.yearLabel,v.exactYear)
         fun trailer(wabco:Boolean)=MiniScope("Прицеп",if(wabco)"WABCO TEBS E" else "Knorr TEBS",null,true)
         fun from(plan:MiniDriverPlan):MiniScope {
+            plan.udsGroup?.let{return MiniScope(it.make,it.title,null)}
+            if(plan.isManK3)return MiniScope("MAN","TGX · X200 K-line",null)
+            plan.standard?.let{return MiniScope("SAE J1587",it.title,null)}
             plan.truck?.let{return truck(it)}
             plan.fieldKind?.let{return MiniScope(it.make,it.model,null)}
             return trailer((plan.primary.single() as MiniDriverStep.Trailer).wabco)
@@ -75,9 +78,10 @@ internal class MiniTrace(private val clock:()->Long={SystemClock.elapsedRealtime
             is MiniDriverStep.Engine->add(MiniTap.OBD)
             is MiniDriverStep.Volvo, is MiniDriverStep.Field->add(MiniTap.FIELD)
             is MiniDriverStep.Trailer->add(if(step.wabco)MiniTap.WABCO else MiniTap.KNORR)
+            is MiniDriverStep.Uds,is MiniDriverStep.Man->add(MiniTap.FIELD)
             is MiniDriverStep.Address->add(MiniTap.ACTROS)
             MiniDriverStep.IsuzuTk4->add(MiniTap.ISUZU)
-            MiniDriverStep.Scania->add(MiniTap.SCANIA)
+            MiniDriverStep.Scania,is MiniDriverStep.Catalog500->add(MiniTap.SCANIA)
         }
     }
 }

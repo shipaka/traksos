@@ -16,7 +16,7 @@ internal class MiniVolvoResults {
     private var active=""
     private var attempts by mutableStateOf(emptyList<String>())
     fun start(req:MiniVolvoRead.Request,alias:String,adapter:String?){
-        val next=Target(req.truck,alias.trim(),adapter)
+        val next=Target(requireNotNull(req.truck),alias.trim(),adapter)
         if(target!=next)attempts=emptyList()
         target=next
         active=req.label

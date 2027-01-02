@@ -28,6 +28,9 @@ class MiniIdentityReadEntryTest {
         assertFalse(offer.allows(listOf(CdpJ1939Route.CAN_3_11_250),true,true))
         assertTrue(offer.allows(offer.routes,true,true))
         assertTrue(MiniReadModels.routes(selected).isEmpty())
+        val identity=MiniIdentityReadEntry.IDENTITY
+        assertEquals(60928,identity.profile.keys.last())
+        assertTrue("NAME" in identity.purpose && "только связь" in identity.purpose)
     }
 
     @Test fun resultBelongsToTheExactVehicleSystemAliasAndLiveSession(){

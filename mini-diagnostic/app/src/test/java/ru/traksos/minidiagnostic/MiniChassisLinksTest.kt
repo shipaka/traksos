@@ -87,7 +87,7 @@ class MiniChassisLinksTest {
             assertNull(report.failure)
             val init = if(route==cd) "*65B_6E_500" else "*65B_3B_250"
             assertEquals(listOf("*607",init,"*608V00_FE_CA","*608V00_FE_CB",
-                "*608V00_FD_C5","*608V00_FE_EB","*608V00_FE_DA","*607"),calls)
+                "*608V00_FD_C5","*608V00_FE_EB","*608V00_FE_DA","*608V00_EE_00","*607"),calls)
             val row=identifiedNetworkRows(route,report,true,true).single()
             assertTrue(row.listRead)
             assertTrue(row.originAt(0)!!.method.contains("DM1"))
@@ -119,6 +119,7 @@ class MiniChassisLinksTest {
                     "*608V00_FE_CA" -> dm1
                     "*608V00_FE_CB" -> dm1
                     "*608V00_FD_C5","*608V00_FE_EB","*608V00_FE_DA" -> "#"
+                    "*608V00_EE_00" -> "0 145 162 96 36 17 0 0 16"
                     else -> error(cmd)
                 }
                 if(reply!=null)pending=("*"+reply+"\r").toByteArray()
@@ -146,6 +147,8 @@ class MiniChassisLinksTest {
         val next=directScan(chassis,dm1="00 00 FF 6E 00 03 02 FF FF")
         val answers=identifiedNetworkRows(chassis,next.entries.single().report.reference,true,true)
         assertTrue(answers.single().listRead)
+        assertTrue("NAME" in answers.single().ecuIdentity.orEmpty())
+        assertFalse("91 A2 60 24" in next.toString())
         assertEquals(MiniBenchOutcome.SPP_CONNECTED,next.outcome(CdpJ1939Connection.DIRECT,setOf(chassis),answers))
     }
 

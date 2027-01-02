@@ -57,7 +57,7 @@ internal class MiniDriverSearch {
     var missingStepData by mutableStateOf(false)
         private set
     val snapshot:MiniBlockSnapshot? get(){
-        val queue=progress?.queue.orEmpty()
+        val queue=progress?.visibleQueue(rows).orEmpty()
         if(rows.isEmpty() && queue.isEmpty())return null
         return MiniBlockSnapshot(rows,queue,currentId,notice=notice,
             linkChecks=progress?.linkIds.orEmpty(),incomplete=missingStepData)
@@ -153,17 +153,27 @@ internal class MiniDriverSearch {
             val prefix=meter.label(step,index,steps.size,stepTitle)
             notice=prefix
             update(prefix)
-            val field=(step as? MiniDriverStep.Field)?.profile
+            val fh4=(step as? MiniDriverStep.Field)?.let{
+                if(MiniFh4Read.key(it.profile)!=null)requireNotNull(MiniFh4Read.request(plan,it)) else null
+            }
+            val field=(step as? MiniDriverStep.Field)?.profile?.takeIf{fh4==null}
             val obd=(step as? MiniDriverStep.Engine)?.profile
             val net=step as? MiniDriverStep.Network
             val trailer=step as? MiniDriverStep.Trailer
             val routes=if(net==null)emptyList() else listOf(net.route)
-            val volvo=(step as? MiniDriverStep.Volvo)?.let{MiniVolvoBatch.request(plan,it)}
+            val volvo=fh4 ?: (step as? MiniDriverStep.Volvo)?.let{MiniVolvoBatch.request(plan,it,extra)}
+            val catalog=when(step){
+                is MiniDriverStep.Uds -> MiniUdsSession.request(plan,step)
+                is MiniDriverStep.Man -> MiniManSelection.request(plan,step)
+                is MiniDriverStep.Catalog500 -> MiniScania500Route.request(plan,step,extra)
+                else -> null
+            }
             val events=when(step){
+                is MiniDriverStep.Uds,is MiniDriverStep.Man,is MiniDriverStep.Catalog500 -> requireNotNull(catalog).events
                 is MiniDriverStep.Volvo -> requireNotNull(volvo).events()
                 is MiniDriverStep.Address->requireNotNull(vehicle).journalEvents(step.profile,!step.profile.canReadList)
                 is MiniDriverStep.Engine->plan.engineDiagram?.events(plan,step) ?: step.profile.events()
-                is MiniDriverStep.Field->CdpFieldRead.events(step.profile)
+                is MiniDriverStep.Field->fh4?.events() ?: CdpFieldRead.events(step.profile)
                 is MiniDriverStep.Network->MiniFieldNetwork.events(plan,step)
                 MiniDriverStep.IsuzuTk4->MiniIsuzuTk4.events(plan)
                 MiniDriverStep.Scania->requireNotNull(vehicle).scaniaJournalEvents(plan.block?.scaniaAddress,plan.scaniaPass)
@@ -179,8 +189,8 @@ internal class MiniDriverSearch {
                 connectionMethod=if(plan.discoversNetwork)CdpJ1939Connection.EOBD else CdpJ1939Connection.DIRECT,
                 includeStored=net!=null && !plan.discoversNetwork,includeParameters=net!=null && !plan.discoversNetwork,
                 extra=net?.takeUnless{plan.discoversNetwork}?.let{ExtraSnapshot.IDENTITY},
-                volvo=volvo,
-                vehicleSelection=volvo?.label ?: visit?.journalLabel(plan.title) ?: (if(plan.requiresMaster || plan.socket!=null)plan.title else vehicle?.label ?: plan.title),
+                volvo=volvo,catalogSession=catalog,
+                vehicleSelection=catalog?.label ?: volvo?.label ?: visit?.journalLabel(plan.title) ?: (if(plan.requiresMaster || plan.socket!=null)plan.title else vehicle?.label ?: plan.title),
                 selectionEvents=events,
                 progress={text->if(token==epoch && running){
                     if(trailer?.wabco==true)notice=text

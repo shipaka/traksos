@@ -9,7 +9,7 @@ class ScaniaTruckPassTest {
 
     private class Fake(val list:String="*87 0",val close:String="*1",
                        val status:String="*1 2400",val identity:String="*90 128 65 66 67 68",
-                       val opened:String="*256") {
+                       val opened:String="*256",val reserveId:String?=null,val badIdle:Boolean=false) {
         val sent=mutableListOf<String>()
         val log=StringBuilder("START UTC_EPOCH_MS=1 MODE=scaniaS6\n1 EVENT SPP_CONNECTED\n")
         var active=false
@@ -18,13 +18,13 @@ class ScaniaTruckPassTest {
             sent+=cmd
             val reply=when {
                 cmd.startsWith("*66A_") -> {active=opened=="*256"; opened}
-                cmd=="*203" -> if(active)status else "*0 2400"
+                cmd=="*203" -> if(active || badIdle && "*607" in sent)status else "*0 2400"
                 cmd=="*20A" -> "*CDP+"
                 cmd=="*200" -> "*123456"
                 cmd=="*201" -> "*3201"
                 cmd=="*60b" -> "*128"
                 cmd=="*60bc" -> "*121"
-                cmd=="*608_1A_80" -> identity
+                cmd=="*608_1A_80" -> if(ScaniaS6.VIS_RESERVE in sent)reserveId ?: identity else identity
                 cmd=="*608_17_FF_FF" -> list
                 cmd=="*607" -> {active=false;close}
                 else -> error(cmd)
@@ -112,6 +112,48 @@ class ScaniaTruckPassTest {
             assertEquals(b.codes,h.blocks.single().codes)
             assertNull(h.reference(h.blocks.single()))
         }
+    }
+
+    @Test fun visOnlyFallsBackAfterTheFirstNoDataFrameAndReplaysTheActualPair(){
+        val reserve="*66A_1_250_1CDA1EFA_1CDAFA1E_000_0"
+        assertEquals(reserve,ScaniaS6.VIS_RESERVE)
+        assertTrue(miniProfileData.any{it.contains("Scania|8hdscavis_1|2|1CDAFA1E|6A_1_250_1CDA1EFA_*|")})
+        val f=Fake(identity="*255",reserveId="*90 128 65 66 67 68",list="*87 1 16 10 231 1 32 9 10 12 88 41")
+        val row=f.run(ScaniaS6.Pass.TRUCK,"1E").blocks.single()
+        assertEquals("S6_1E",row.id)
+        assertTrue(row.complete)
+        val channel="1CDA1EFA → 1CDAFA1E · 250 кбит/с"
+        assertEquals(channel,row.originAt(0)?.channel)
+        val first=f.sent.take(11)
+        assertEquals(first+listOf(ScaniaS6.openingForAddress("1E"),"*608_1A_80","*607")+first+
+            listOf(reserve)+List(4){"*608_1A_80"}+listOf("*203","*203","*608_17_FF_FF","*607","*203"),f.sent)
+        val archive=requireNotNull(MiniFamilyHistory.scania(f.log.toString()))
+        assertTrue(archive.fullyReplayed)
+        assertEquals(channel,archive.blocks.single().originAt(0)?.channel)
+        assertFalse(MiniFamilyHistory.scania(f.log.toString().replace("2 EVENT S6_VIS_RESERVE_1C\n",""))?.fullyReplayed==true)
+        val old=Fake(identity="*255")
+        MiniScaniaRead.replay("1E",ScaniaS6.Pass.TRUCK,old::reply,{old.log.append("2 EVENT "+it+"\n")},false)
+        old.log.append("3 END SPP_NO_ECU_DATA | SELECTED Выбор машины\n")
+        assertFalse(reserve in old.sent)
+        assertTrue(requireNotNull(MiniFamilyHistory.scania(old.log.toString())).fullyReplayed)
+    }
+
+    @Test fun visNeverReopensOnRefusalLostCloseOrOtherAddress(){
+        for(f in listOf(Fake(identity="*255",close="*!"),Fake(identity="*255",badIdle=true),
+                Fake(identity="*127 26 17"),Fake(list="*255"),Fake(opened="*!"))){
+            f.run(ScaniaS6.Pass.TRUCK,"1E")
+            assertFalse(ScaniaS6.VIS_RESERVE in f.sent)
+        }
+        val unrelated=Fake(identity="*255")
+        unrelated.run(ScaniaS6.Pass.TRUCK,"03")
+        assertFalse(ScaniaS6.VIS_RESERVE in unrelated.sent)
+        val direct=Fake(identity="*255")
+        direct.run(ScaniaS6.Pass.DIRECT,"1E")
+        assertFalse(ScaniaS6.VIS_RESERVE in direct.sent)
+        val lost=Fake(identity="*255")
+        assertFalse(lost.run(ScaniaS6.Pass.TRUCK,"1E").blocks.single().complete)
+        assertEquals(1,lost.sent.count{it==ScaniaS6.VIS_RESERVE})
+        assertFalse("*608_17_FF_FF" in lost.sent)
     }
 
     @Test fun noAutomaticRetryNoFalseEmptyAndClosedRequired() {

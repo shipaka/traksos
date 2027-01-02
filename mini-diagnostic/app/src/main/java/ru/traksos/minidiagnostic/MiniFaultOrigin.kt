@@ -56,9 +56,11 @@ internal object MiniFaultOrigins {
         }
     }
 
-    fun scania(row:MiniScanBlock,address:String):MiniScanBlock {
+    fun scania(row:MiniScanBlock,address:String,visReserve:Boolean=false):MiniScanBlock {
         if(row.id!="S6_"+address || !hex.matches(address) || !ScaniaS6.acceptsAddress(address))return row
-        return attach(row,"18DA"+address+"FA → 18DAFA"+address+" · 250 кбит/с",{"Scania S6 · CAN 29 бит"}){
+        if(visReserve && address!="1E")return row
+        val prefix=if(visReserve)"1CDA" else "18DA"
+        return attach(row,prefix+address+"FA → "+prefix+"FA"+address+" · 250 кбит/с",{"Scania S6 · CAN 29 бит"}){
             it.takeIf(oemNumber::matches)?.let{code->"Scania/"+code}
         }
     }

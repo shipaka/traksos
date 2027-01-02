@@ -22,6 +22,7 @@ class MiniNetworkIdentityIntegrationTest {
                 profile.request(65259) -> wire(3,"ACME*MODEL-3*SERIAL*UNIT*OTHER*")+" FF FF&"+
                     wire(5,"ACME*UNKNOWN***")
                 profile.request(65242) -> wire(11,"\u0001PRIVATE*")
+                profile.request(60928) -> "03 91 A2 60 24 11 03 00 10&2F C8 D9 60 24 00 23 00 10"
                 else -> error(cmd)
             }
         },activeDm1Only=true,route=route,includeStored=true,includeParameters=true,extra=profile)
@@ -30,8 +31,13 @@ class MiniNetworkIdentityIntegrationTest {
         check(report.failure==null && report.closeConfirmed)
         check(report.identityBySource.keys==setOf(3,11))
         val rows=identifiedNetworkRows(route,report,true,true)
-        check(report.otherIdentities.keys==setOf(5))
-        check(rows.size==3 && rows.filterNot{it.linkOnly}.size==2)
+        check(report.otherIdentities.keys==setOf(5,47))
+        check(rows.size==4 && rows.filterNot{it.linkOnly}.size==2)
+        val nameOnly=rows.single{it.id.endsWith("/47")}
+        check(nameOnly.linkOnly && nameOnly.responded && !nameOnly.listRead && !nameOnly.complete)
+        check("NAME" in nameOnly.ecuIdentity.orEmpty() && "Ошибок нет" !in nameOnly.summary)
+        check(nameOnly.parameterRoute(listOf(route))==null && nameOnly.repeatLine(listOf(route))==null)
+        check("C8 D9 60 24" !in report.toString() && "91 A2 60 24" !in report.toString())
         check(rows.filterNot{it.linkOnly}.all{it.complete && it.codes.isEmpty()})
         val selector=rows.single{it.id.endsWith("/5")}
         check(selector.linkOnly && !selector.listRead && !selector.complete && selector.responded)
@@ -41,6 +47,7 @@ class MiniNetworkIdentityIntegrationTest {
         val gear=checkNotNull(rows.single{it.id.endsWith("/3")}.ecuIdentity)
         check("X3" in abs && "ABS" in abs && "Полей ПО 1" in abs && "MODEL-3" !in abs)
         check("B7" in gear && "GEAR" in gear && "MODEL-3" in gear && "X3" !in gear)
+        check("NAME" in gear && "NAME" !in abs)
         for(privateValue in listOf("LOCATION","SECRET","PRIVATE","UNKNOWN","SERIAL","UNIT","OTHER"))
             check(privateValue !in gear && privateValue !in abs)
         check(identifiedNetworkRows(CdpJ1939Route.CAN_3_11_250,report,true,true).none{it.ecuIdentity!=null})
@@ -71,7 +78,9 @@ class MiniNetworkIdentityIntegrationTest {
         val other=CdpEmissionRead.DM12
         check(CdpJ1939Envelope.wire(CdpJ1939Envelope.request(other),includeParameters=true,extra=profile)==null)
         check(CdpJ1939Envelope.wire("*608V00_FE_EC",includeParameters=true,extra=profile)==null)
-        check(CdpJ1939Envelope.wire("*608V00_EE_00",includeParameters=true,extra=profile)==null)
+        check(CdpJ1939Envelope.wire("*608V00_EE_00",includeParameters=true,extra=profile)!=null)
+        check(CdpJ1939Envelope.wire("*608V00_EE_FF",includeParameters=true,extra=profile)==null)
+        check(ExtraSnapshot.entries.filter{it.permits("*608V00_EE_00")}==listOf(profile))
         check(MiniNetworkIdentity.j1939(3,60928,byteArrayOf(1,0,96,36,17,5,9,0))==null)
         check(MiniNetworkIdentity.j1939(3,60928,byteArrayOf(1,0,96,36,17,5,8,0)).fields[0]=="291")
         val vin=MiniNetworkIdentity.j1939(3,65260,"ABCDEF12345678901*".encodeToByteArray())
@@ -120,6 +129,7 @@ class MiniNetworkIdentityIntegrationTest {
                 profile.request(64965)->wire(47,"SUS42*PRIVATE*SITE*ECAS*TEST*")+"&"+wire(80,"PB1***PARK*TEST*")
                 profile.request(65259)->wire(80,"TEST*PARK2*PRIVATE*UNIT*")
                 profile.request(65242)->"#"
+                profile.request(60928)->"#"
                 else->error(cmd)
             }
         },activeDm1Only=true,route=line,includeStored=true,includeParameters=true,extra=profile)

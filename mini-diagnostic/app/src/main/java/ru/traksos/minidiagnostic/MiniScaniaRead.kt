@@ -32,10 +32,15 @@ internal object MiniScaniaRead {
     fun live(only:String?,pass:ScaniaS6.Pass,link:ScaniaS6.Link,event:(String)->Unit,
              update:(MiniScanBlock,String)->Unit):MiniBenchResult {
         require(pass!=ScaniaS6.Pass.ARCHIVE)
-        return run(only,pass,link,event,update)
+        return run(only,pass,link,event,update,visEnabled=true)
+    }
+    fun replay(only:String?,pass:ScaniaS6.Pass,link:ScaniaS6.Link,event:(String)->Unit,
+               visEnabled:Boolean):MiniBenchResult {
+        require(pass!=ScaniaS6.Pass.ARCHIVE)
+        return run(only,pass,link,event,{_,_->},visEnabled)
     }
     private fun run(only:String?,pass:ScaniaS6.Pass,link:ScaniaS6.Link,event:(String)->Unit,
-             update:(MiniScanBlock,String)->Unit):MiniBenchResult {
+             update:(MiniScanBlock,String)->Unit,visEnabled:Boolean=false):MiniBenchResult {
         val targets=ScaniaS6.targets(only,pass)
         val direct=pass==ScaniaS6.Pass.DIRECT
         val seven=pass==ScaniaS6.Pass.SEVEN
@@ -47,6 +52,7 @@ internal object MiniScaniaRead {
         var listReceived=false
         var extended:List<String>?=null
         var firstIdentity:String?=null
+        var visReserve=false
         val noData=mutableSetOf<String>()
         val closed=mutableSetOf<String>()
         fun publish(id:String,block:MiniScanBlock,message:String){
@@ -57,12 +63,20 @@ internal object MiniScaniaRead {
             override fun starting(address:String){
                 // An address may fail before it ever sends the DTC request.
                 stage="PREPARE"
+                visReserve=false
                 extended=null
                 firstIdentity=null
                 listReceived=false
                 publish(address,MiniScanBlock("S6_"+address,"ЭБУ "+address,emptyList(),false),
                     "Подключение · "+ScaniaS6.candidateTitle(address))
                 event("S6_"+address+"_START")
+            }
+            override fun tryVisReserve():Boolean {
+                if(!visEnabled)return false
+                event("S6_VIS_RESERVE_1C")
+                firstIdentity=null
+                visReserve=true
+                return true
             }
             override fun noData(address:String){
                 noData.add(address)
@@ -124,7 +138,7 @@ internal object MiniScaniaRead {
                     ecuIdentity=observed.ecuIdentity.takeIf{identified && title==observed.title},
                     readNote=if(id in noData && codes==null)CdpReadObservation.NO_DATA.label else null)
                 val refused=title.endsWith("отказ открытия")
-                publish(id,if(direct)row else MiniFaultOrigins.scania(row,id),if(refused)title else title+" · завершение связи")
+                publish(id,if(direct)row else MiniFaultOrigins.scania(row,id,visReserve),if(refused)title else title+" · завершение связи")
                 if(refused)event("S6_"+id+"_OPEN_REFUSED")
                 if(!direct && identified && title.startsWith("ЭБУ "))event("S6_"+id+"_UNKNOWN_VARIANT")
                 codes.orEmpty().forEach{event("S6_"+id+"_DTC_"+it.substringAfterLast(' '))}

@@ -57,6 +57,9 @@ final class ScaniaS6 {
         String base=model.endsWith(suffix)?model.substring(0,model.length()-suffix.length()):model;
         return EARLY_MODELS.contains(base);
     }
+    // 8hdscavis_1, SIM 2. Same VIS target, alternate CAN priority. The
+    // 250 kbit/s transport suffix is taken from the recorded 18DA session.
+    static final String VIS_RESERVE="*66A_1_250_1CDA1EFA_1CDAFA1E_000_0";
     static String openingForAddress(String address){
         int index=addresses().indexOf(address);
         if(index<0)throw new IllegalArgumentException("UNKNOWN_ADDRESS");
@@ -189,6 +192,7 @@ final class ScaniaS6 {
         default void identified(String address,Profile profile) {}
         // Forward only exact no-data marker, never an identity payload.
         default void noData(String address) {}
+        default boolean tryVisReserve(){return false;}
     }
     static void scan(String only,Link link,Sink sink){scan(only,link,null,sink);}
     static void scan(String only,Link link,Progress progress,Sink sink){
@@ -226,6 +230,23 @@ final class ScaniaS6 {
                 continue;
             }
             String first=link.ask("*608_1A_80");
+            boolean visReserve="1E".equals(addr) && pass==Pass.TRUCK && "*255".equals(first)
+                && progress!=null && progress.tryVisReserve();
+            if(visReserve){
+                expect(link.ask("*607"),"*1");
+                // The first command of preparation checks that the CDP is idle.
+                // Both serial checks must match the adapter on the original route.
+                String reserveReady=CdpPreparation.run(link::ask,adapter);
+                if(!"READY".equals(reserveReady))throw new IllegalStateException("BUSY".equals(reserveReady)?"NOT_IDLE":"UNEXPECTED_REPLY");
+                String second=link.ask(VIS_RESERVE);
+                if("*!".equals(second)){
+                    sink.result(addr,"ЭБУ "+addr+" · отказ открытия",null,false);
+                    for(int n=0;n<2;n++)if(!KnorrRead.idle(link::ask))throw new IllegalStateException("NOT_IDLE");
+                    continue;
+                }
+                expect(second,"*256");
+                first=link.ask("*608_1A_80");
+            }
             if("*255".equals(first) && progress!=null)progress.noData(addr);
             boolean identified=hasIdentity(first);
             boolean known=identified && match(i,first);
@@ -260,6 +281,7 @@ final class ScaniaS6 {
             else if(valid && ScaniaRecordedIdentity.acc(addr,first)) label="Климат ACC";
             sink.result(addr,label,codes,identified);
             expect(link.ask("*607"),"*1");
+            if(visReserve && !KnorrRead.idle(link::ask))throw new IllegalStateException("NOT_IDLE");
             if(progress!=null)progress.closed(addr);
         }
     }

@@ -38,10 +38,11 @@ internal enum class ExtraSnapshot(val title:String, val keys:List<Int>, val cata
     JOINT("Угол сочленения автобуса",listOf(65192),true),
     COURSE("Курс и скорость навигации",listOf(65256),true),
     COMMON("Общий снимок J1939 · двигатель и питание",listOf(61444,65262,65263,65271)),
-    IDENTITY("Идентификация ЭБУ J1939 · эксперимент",listOf(64965,65259,65242)),
+    IDENTITY("Идентификация ЭБУ J1939 · эксперимент",listOf(64965,65259,65242,CdpJ1939Identity.NAME_PGN)),
     CALIBRATION("Калибровки ЭБУ · ID и CVN J1939",listOf(54016)),
     READINESS("Готовность диагностики J1939",listOf(65230,49408,64952)),
-    OBD_FAULTS("Ошибки OBD · ожидающие и постоянные",listOf(65231,65236,64949,64898,64896)),
+    OBD_FAULTS("Ошибки OBD · ожидающие, постоянные и стоп-кадры DM4",
+        listOf(65231,65236,64949,64898,64896,MiniJ1939Freeze.DM4)),
     FULL("Стандартный проход J1939 · 27 групп",
         listOf(COMMON,GEAR,BRAKE,DRIVE,FUEL,INJECTION,INTAKE,SCR,NOX,STANDARD)
             .flatMap { it.keys }.distinct()),

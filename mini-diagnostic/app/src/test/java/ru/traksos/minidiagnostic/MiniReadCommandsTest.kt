@@ -22,7 +22,7 @@ class MiniReadCommandsTest {
         check(lines.single{it.commands.first()=="*66A_1_250_18DA0BFA_18DAFA0B_000_0"}.commands.last()=="*608_17_FF_FF")
         for(p in AddressedFaultProfile.entries)
             check(MiniReadCommands.routes(MiniDriverStep.Address(p)).isNotEmpty()==p.canReadList)
-        check(MiniReadCommands.routes(MiniDriverStep.Field(CdpBtBenchProfile.VOLVO_FH4_EBS)).isEmpty())
+        check(MiniReadCommands.routes(MiniDriverStep.Field(CdpBtBenchProfile.ISUZU_F_ENGINE)).isEmpty())
         for(route in CdpJ1939Route.entries){
             val commands=MiniReadCommands.routes(MiniDriverStep.Network(route,"test")).single().commands
             check(commands==listOf(route.initCommand,"*608V00_FE_CA","*608V00_FE_CB"))
@@ -65,6 +65,26 @@ class MiniReadCommandsTest {
     private fun truckPlan(make:String,model:String,year:Int):MiniDriverPlan {
         val v=requireNotNull(MiniSelectedRead.truck(VehicleKind.TRUCK,TruckCandidate(make,listOf(model)),model,year,null))
         return requireNotNull(MiniDriverPlan.forTruck(v))
+    }
+
+    @Test fun fh4ExactOpeningSelectsOneBlockAndTheCommonRequestSelectsNeither(){
+        val plan=truckPlan("Volvo","FH4",2019)
+        val rows=plan.primary.flatMap{MiniReadCommands.routes(it)}
+        val index=listOf(MiniReadCommands.Entry(plan,rows))
+        check(rows.size==2)
+        val both=MiniReadCommands.find(index,"*608_19_02_FF").single()
+        check(both.count==2 && MiniReadCommands.singleBlock(both)==null)
+        for(key in listOf("A10","A28")){
+            val route=Routes15.get(key)
+            val hit=MiniReadCommands.find(index,route.open).single()
+            check(hit.route.commands==listOf(route.open,"*608_19_02_FF","*607","*203"))
+            val one=requireNotNull(MiniReadCommands.singleBlock(hit))
+            val step=one.steps(true).single() as MiniDriverStep.Field
+            check(MiniFh4Read.request(one,step)?.route==route)
+            check(MiniReadCommands.find(index,route.direct).isEmpty())
+        }
+        for(key in listOf("A11","B10","J80"))
+            check(MiniReadCommands.find(index,Routes15.get(key).open).isEmpty())
     }
 
     @Test fun oneSelectedAddressPerScaniaSession(){
@@ -117,7 +137,7 @@ class MiniReadCommandsTest {
         }
         val model=CdpBtBenchProfile.SCANIA_S_ENGINE_18.models.first()
         val s=truckPlan("Scania",model,2018)
-        check(s.blocks().size==2)
+        check(s.blocks().size==28 && s.extra.size==26)
         for(choice in s.blocks()){
             val one=requireNotNull(s.onlyBlock(choice))
             check(one.current() && one.steps(true)==listOf(choice.step))

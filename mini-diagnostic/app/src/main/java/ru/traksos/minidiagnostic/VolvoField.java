@@ -40,6 +40,10 @@ public final class VolvoField {
     }
     public static Result read(String key,boolean direct,boolean d4,boolean detail,Link link,Listener log,Map<String,String> labels){
         Path p=Routes15.get(key);
+        if(key.startsWith("S")){
+            if(direct||d4||detail)throw new IllegalArgumentException("Для SAE J1587 нужен ответ PID 243");
+            labels=Collections.emptyMap();
+        }
         if((direct||!p.legacy())&&(d4||detail)||d4&&(p.tableD4==null||p.mid!=136))throw new IllegalArgumentException("Недоступная комбинация");
         return new VolvoField(p,direct,d4,detail,Objects.requireNonNull(link),Objects.requireNonNull(log),
             labels==null?Collections.emptyMap():labels).run();
@@ -58,7 +62,9 @@ public final class VolvoField {
         String raw=link.ask(cmd);
         if(raw==null||raw.length()>17000||!raw.matches("\\*[ -~]*"))throw new IOException("Нарушен формат строки CDP");
         String v=raw.trim();
-        log.step(label,"IN: "+(cmd.equals("*200")?"[серийный номер скрыт]":v));
+        if(route.key.startsWith("S") && cmd.equals("*203") && !v.matches("\\*[01] [0-9]{4}"))
+            throw new IOException("Некорректный статус адаптера");
+        log.step(label,"IN: "+(cmd.equals("*200") || cmd.equals("*608_00_F3")?"[идентификатор скрыт]":v));
         return v;
     }
     private void prepare()throws IOException {
@@ -81,7 +87,7 @@ public final class VolvoField {
     }
     private Result run(){
         try{
-            info("Mini Volvo "+route.key+" "+route.label+" · "+route.channel()+(direct?" · прямой запрос":" · с идентификацией"));
+            info((route.key.startsWith("S")?"Mini SAE ":"Mini Volvo ")+route.key+" "+route.label+" · "+route.channel()+(direct?" · прямой запрос":" · с идентификацией"));
             info("D4="+d4+" PID195="+detail+"  "+route.source);
             prepare();
             if(route.legacy())readLegacy();else readCan();
@@ -149,7 +155,7 @@ public final class VolvoField {
             int[] id=uds(v,34);
             int did=route.key.startsWith("A")?145:129;
             check(id.length>=4&&id[0]==98&&id[1]==241&&id[2]==did,"WRONG_DID","Не совпал идентификатор F1"+hex(did));
-            boolean data=false;for(int i=3;i<id.length;i++)if(id[i]!=0&&id[i]!=255)data=true;
+            boolean data=false;for(int i=3;i<id.length;i++)if(id[i]!=0&&id[i]!=255&&id[i]!=32)data=true;
             check(data,"NO_ID","Идентификатор не заполнен");
             result.identified=true;
             v=ask("Чтение ошибок UDS","*608_19_02_FF");
@@ -171,7 +177,7 @@ public final class VolvoField {
         if(legacy.phase()==VolvoJ1708.Phase.STOPPED)fail(status,"Не совпали данные ответа · "+step);
     }
     private void readLegacy()throws IOException{
-        legacy=new VolvoJ1708(route.mid);requestStarted=true;
+        legacy=new VolvoJ1708(route.mid,route.key.startsWith("S"));requestStarted=true;
         String[] stages={"Проверка кабеля и открытие","Настройка T","Настройка R"};
         for(String label:stages){
             String c=legacy.expectedInit();String v=ask(label,c);

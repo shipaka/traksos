@@ -1,6 +1,6 @@
 package ru.traksos.minidiagnostic
 
-// Reverse index of primary steps only. Search text is never converted into a command or a plan.
+// Reverse index of primary steps and individually selectable Scania catalogue targets. Search text is never converted into a command or a plan.
 internal object MiniReadCommands {
     data class Route(val label:String,val commands:List<String>,val conditional:List<String> = emptyList())
     data class Entry(val plan:MiniDriverPlan,val routes:List<Route>)
@@ -22,14 +22,30 @@ internal object MiniReadCommands {
         ScaniaS6.trucks().map { id ->
             Route("Scania · "+ScaniaS6.candidateTitle(id),listOf(ScaniaS6.openingForAddress(id),
                 "*608_1A_80","*608_17_FF_FF"),
-                if(id=="30")listOf("*608_1A_8F","*608_1A_8E") else emptyList())
+                if(id=="30")listOf("*608_1A_8F","*608_1A_8E")
+                else if(id=="1E")listOf("Резерв VIS после *255, закрытия и проверки готовности · "+ScaniaS6.VIS_RESERVE)
+                else emptyList())
         }
     }
     fun routes(step:MiniDriverStep):List<Route> = when(step){
         MiniDriverStep.IsuzuTk4 -> listOf(Route("ABS TK4-24 · адрес 29",
             listOf(MiniIsuzuTk4.open,MiniIsuzuTk4.setup,MiniIsuzuTk4.command)))
+        is MiniDriverStep.Uds -> if(step.target.wwh)
+            listOf(Route(step.title,step.target.commands.take(3),listOf("После 62 F8 10 01 · "+
+                step.target.commands.drop(3).joinToString(" → "))))
+            else listOf(Route(step.title,step.target.commands,
+                if(step.target.traxon || step.target.daily!=null)emptyList() else listOf("После 7F 22 31 · "+MiniUdsSession.ALTERNATE)))
+        is MiniDriverStep.Man -> listOf(Route(step.title,step.profile.commands))
         MiniDriverStep.Scania -> scania
-        is MiniDriverStep.Volvo -> listOf(Route(step.title,listOf(Routes15.get(step.key).open,
+        is MiniDriverStep.Catalog500 -> {
+            val openings=step.profile.openings
+            listOf(Route(step.title,listOf(openings.first(),"*608_1A_80","*203","*608_17_FF_FF","*607","*203"),
+                openings.drop(1).map{"Резерв после *255 на идентификации и закрытия · "+it}))
+        }
+        is MiniDriverStep.Volvo -> if(step.key.startsWith("A")){
+            if(step in MiniFh4Read.more)listOf(Route(step.title,listOf(Routes15.get(step.key).open,
+                "*608_19_02_FF","*607","*203"))) else emptyList()
+        }else listOf(Route(step.title,listOf(Routes15.get(step.key).open,
             "*605T215","*605R03","*608_00_F3","*203","*608_00_C2","*607","*203")))
         is MiniDriverStep.Network -> if(step.scope.startsWith(MiniDriverSockets.SEARCH_SCOPE))
             listOf(Route("Поиск протокола CDP+ · 6/14",listOf(CdpJ1939Eobd.VERSION,CdpJ1939Eobd.STATUS,
@@ -51,7 +67,9 @@ internal object MiniReadCommands {
                 else ActrosRecordedDetails.searchCommands(p)
             listOf(Route(step.title,listOf(pre.opening,pre.query,p.opening,p.request).distinct(),details))
         }
-        is MiniDriverStep.Field -> {
+        is MiniDriverStep.Field -> if(MiniFh4Read.key(step.profile)!=null){
+            listOf(Route(step.title,listOf(step.profile.opening,"*608_19_02_FF","*607","*203")))
+        }else{
             val first=MiniConnectionCatalog.route(step.profile)
             val second=first.diagnostic.fallback?.let{MiniConnectionCatalog.route(it)}
             listOfNotNull(first,second).mapNotNull{r->
@@ -73,13 +91,22 @@ internal object MiniReadCommands {
 
     fun entries(make:String?,index:Map<TruckCandidate,List<DriverFamily>>):List<Entry> {
         val cache=mutableMapOf<MiniDriverStep,List<Route>>()
-        return MiniFieldKind.brands(index.keys).filter{make==null || it.maker==make}.flatMap { brand ->
+        val vehicles=MiniFieldKind.brands(index.keys).filter{make==null || it.maker==make}.flatMap { brand ->
             val groups=index[brand].orEmpty()
             val models=MiniFieldKind.models(brand.maker)
             if(models.isEmpty()) groups.flatMap{it.plans.values.flatten()}
             else models.flatMap{kind->kind.choices(groups).map{it.second}}
-        }.distinct().flatMap{listOfNotNull(it,it.standaloneChassis())}.mapNotNull{plan->
-            val options=plan.primary.flatMap{step->cache.getOrPut(step){routes(step)}}
+        }.distinct().flatMap{listOfNotNull(it,it.standaloneChassis())}
+        val special=when(make){
+            null -> MiniJ1587Auto.plans+MiniDriverPlan.manK3
+            "MAN" -> listOf(MiniDriverPlan.manK3)
+            else -> emptyList()
+        }
+        val uds=if(make==null)MiniUdsAuto.plans.values else MiniUdsAuto.forBrand(make)
+        return (vehicles+special+uds).mapNotNull{plan->
+            val options=(plan.primary+plan.selectableExtra()).flatMap{step->
+                cache.getOrPut(step){routes(step)}
+            }
             if(options.isEmpty())null else Entry(plan,options)
         }
     }
