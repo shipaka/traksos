@@ -150,7 +150,7 @@ export function OrderPhotoCapture({orderId,reviewOnly=false}:{
   </div>}</>;
 }
 
-function SecurePhoto({orderId,photo}:{orderId:string;photo:PhotoMeta}){
+function SecurePhoto({orderId,photo,tow=false}:{orderId:string;photo:PhotoMeta;tow?:boolean}){
   const [src,setSrc]=useState('');
   const [expanded,setExpanded]=useState(false);
   const [failed,setFailed]=useState(false);
@@ -206,30 +206,33 @@ function SecurePhoto({orderId,photo}:{orderId:string;photo:PhotoMeta}){
     return ()=>{abort.abort();if(objectUrl)URL.revokeObjectURL(objectUrl)};
   },[orderId,photo.id,attempt]);
   const person=photo.uploader_name||'исполнителя';
+  const subject=tow?'эвакуации':'ремонта';
   return <>
     <button ref={trigger} className="tr-order-photo" type="button" disabled={!src&&!failed}
       onClick={()=>{if(failed){setAttempt(value=>value+1);return;}setExpanded(true)}}
       aria-label={failed
-        ? 'Повторить загрузку фото ремонта от '+person
-        : 'Посмотреть фото ремонта от '+person}>
-      {src?<img src={src} loading="lazy" alt="Фотография ремонта по этой заявке"/>:
+        ? 'Повторить загрузку фото '+subject+' от '+person
+        : 'Посмотреть фото '+subject+' от '+person}>
+      {src?<img src={src} loading="lazy" alt={'Фотография '+subject+' по этой заявке'}/>:
         <span className="tr-order-photo-loading">{failed?'Фото недоступно · Повторить':'Загружаем фото'}</span>}
       <small>{photo.uploader_name||'Исполнитель'} · {new Date(photo.created_at).toLocaleDateString('ru-RU')}</small>
     </button>
-    {expanded&&src&&<dialog ref={dialog} className="tr-order-photo-backdrop" aria-label="Фото ремонта"
+    {expanded&&src&&<dialog ref={dialog} className="tr-order-photo-backdrop" aria-label={'Фото '+subject}
       onCancel={e=>{e.preventDefault();dismiss();}}
       onKeyDown={e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();dismiss();}
         else if(e.key==='Tab'){e.preventDefault();e.stopPropagation();dialog.current?.querySelector('button')?.focus();}}}
       onClick={e=>{if(e.target===e.currentTarget)dismiss();}}>
       <div className="tr-order-photo-modal">
         <button type="button" onClick={dismiss}>Закрыть фото</button>
-        <img src={src} alt="Фотография ремонта, прикреплённая к заявке"/>
+        <img src={src} alt={'Фотография '+subject+', прикреплённая к заявке'}/>
       </div>
     </dialog>}
   </>;
 }
 
-export function OrderPhotoGallery({orderId}:{orderId:string}){
+export function OrderPhotoGallery({orderId,tow=false}:{orderId:string;tow?:boolean}){
+  const title=tow?'Фотографии эвакуации':'Фотографии ремонта';
+  const stageNote=tow?<p className="note">Этап съёмки и приёмку машины фотографии сами по себе не подтверждают.</p>:null;
   const files=useLoad<PhotoMeta[]>(()=>get('/api/orders/'+encodeURIComponent(orderId)+'/photos'),[orderId]);
   const [retrying,setRetrying]=useState(false);
   const retry=async()=>{
@@ -247,18 +250,19 @@ export function OrderPhotoGallery({orderId}:{orderId:string}){
   if(files.error)return <section className="tr-order-photo-gallery" role="alert"
     aria-label="Ошибка загрузки фотографий заявки">
     <b>Не удалось загрузить фотографии заявки</b>
-    <p className="note">Проверьте соединение и повторите запрос. Снимки в заявке не удалены.</p>
+    <p className="note">Не удалось проверить наличие фотографий. Проверьте соединение и повторите запрос.</p>
     <button type="button" className="btn secondary" disabled={retrying}
       onClick={()=>{void retry()}}>{retrying?'Проверяем…':'Повторить загрузку'}</button>
   </section>;
-  if(!files.data)return <section className="tr-order-photo-gallery" aria-label="Фотографии ремонта" role="status"><h2>Фотографии ремонта</h2><p className="note">Загружаем фотографии заявки…</p></section>;
-  if(!files.data.length)return <section className="tr-order-photo-gallery" aria-label="Фотографии ремонта"><h2>Фотографии ремонта</h2><p className="note">В заявке пока нет фотографий.</p></section>;
+  if(!files.data)return <section className="tr-order-photo-gallery" aria-label={title} role="status"><h2>{title}</h2><p className="note">Загружаем фотографии заявки…</p></section>;
+  if(!files.data.length)return <section className="tr-order-photo-gallery" aria-label={title}><h2>{title}</h2><p className="note">В заявке пока нет фотографий.</p>{stageNote}</section>;
   return <section className="tr-order-photo-gallery" aria-label="Реальные фотографии по заявке">
-    <div className="between"><h2>Фотографии ремонта</h2>
+    <div className="between"><h2>{title}</h2>
       <span className="note">{files.data.length} шт.</span></div>
     <div className="tr-order-photo-grid">
-      {files.data.map(photo=><SecurePhoto key={photo.id} orderId={orderId} photo={photo}/>)}
+      {files.data.map(photo=><SecurePhoto key={photo.id} orderId={orderId} photo={photo} tow={tow}/>)}
     </div>
     <small>Фото сохранены внутри заявки и доступны только её участникам.</small>
+    {stageNote}
   </section>;
 }
