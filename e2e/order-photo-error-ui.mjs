@@ -86,6 +86,7 @@ const harness=`
     React.createElement(OrderPhotoGallery,{orderId:'synthetic-order'})));
   window.renderCapture=(orderId,reviewOnly=false)=>root.render(orderId
     ?React.createElement(OrderPhotoCapture,{orderId,reviewOnly}):null);
+  window.renderGallery=(tow=false)=>root.render(React.createElement(OrderPhotoGallery,{orderId:'synthetic-order',tow}));
 `;
 const compiled=await build({
   stdin:{contents:harness,resolveDir:process.cwd(),sourcefile:'order-photo-harness.tsx',loader:'tsx'},
@@ -276,6 +277,30 @@ try{
   await releaseDecode(5);await settle();
   assert(await posts()===2,'Old JPEG submitted after explicit auth boundary');
   assert(await page.evaluate(()=>window.__uploadFixture.events.length)===1,'Auth-cancelled conversion emitted an event');
+  // Tow gallery uses only the same synthetic transport/pixels, never a real photo.
+  await page.evaluate(()=>{
+    window.__authToken='synthetic-bearer';
+    window.__galleryFailures=1;window.__photoFailures=1;
+    window.renderGallery(true);
+  });
+  const uncertain=page.getByRole('alert',{name:'Ошибка загрузки фотографий заявки'});
+  await uncertain.waitFor();
+  await uncertain.getByText('Не удалось проверить наличие фотографий. Проверьте соединение и повторите запрос.',{exact:true}).waitFor();
+  assert(await uncertain.getByText(/Снимки в заявке не удалены/).count()===0,'Unsupported deletion claim');
+  await uncertain.getByRole('button',{name:'Повторить загрузку',exact:true}).click();
+  await page.getByRole('heading',{name:'Фотографии эвакуации',exact:true}).waitFor();
+  await page.getByText('Этап съёмки и приёмку машины фотографии сами по себе не подтверждают.',{exact:true}).waitFor();
+  await page.getByRole('button',{name:/Повторить загрузку фото эвакуации/}).waitFor();
+  await page.getByRole('button',{name:/Повторить загрузку фото эвакуации/}).click();
+  await page.getByRole('button',{name:/Посмотреть фото эвакуации/}).click();
+  const towPreview=page.getByRole('dialog',{name:'Фото эвакуации'});
+  await towPreview.waitFor();
+  await towPreview.getByRole('img',{name:'Фотография эвакуации, прикреплённая к заявке'}).waitFor();
+  await towPreview.getByRole('button',{name:'Закрыть фото'}).click();
+  await towPreview.waitFor({state:'detached'});
+  assert(await page.getByRole('heading',{name:'Фотографии ремонта',exact:true}).count()===0,'Incorrect repair label in tow gallery');
+  assert(await posts()===2,'Tow review must not upload photos');
+  console.log('PASS tow photo labels, stage uncertainty and retry');
   assert(!jsErrors.length,'Runtime error: '+jsErrors.join('; '));
   console.log('PASS: order photo error/retry UI; review-only accessibility; private blob cleanup on logout; delayed upload route/auth/review boundaries');
 } catch(error) {

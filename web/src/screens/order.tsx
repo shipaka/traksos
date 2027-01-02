@@ -383,7 +383,7 @@ function OrderForSession({id,initialTab,userId}:{
       )}
       <OrderContinuations order={d} />
       <EcuOrderPanel order={d} />
-      <OrderPhotoGallery orderId={id}/>
+      <OrderPhotoGallery orderId={id} tow={d.service==='tow'}/>
       {d.status === 'completed' && <Review id={id} you={d.you} />}
       {d.status==='completed'&&d.you==='client'&&<WorksCheck id={id} number={d.number}/>}
       {d.status==='completed' && d.you==='client' &&

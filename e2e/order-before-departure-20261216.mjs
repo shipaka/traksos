@@ -14,6 +14,7 @@ try{
    ...(width<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
   const writes=[],errors=[],requests=[];
   let status='accepted',you='performer',assignee=viewer,canonicalId=id,role='master';
+  let service='electric',towPhotoFailure=true,towPhotoReads=0;
   try{
    await c.addInitScript(()=>{localStorage.setItem('traksos.token','fixture-only');localStorage.setItem('traksos.mode','performer');localStorage.setItem('traksos.cookie','1');});
    await c.routeWebSocket('**/ws?*',()=>{});
@@ -26,11 +27,15 @@ try{
     if(p==='/api/health')return r.fulfill({json:{ok:true,sandbox:true,buildRevision:'fixture'}});
     if(p==='/api/orders/'+id){
      requests.push(p);
-     return r.fulfill({json:{id:canonicalId,number:54321,service:'electric',you,status,statusLabel:'Фикстура · '+status,events:[],actions:[],
-      paymentMethod:'cash',performer:status==='awaiting_owner'?null:{id:assignee,kind:'master',name:'Учебный мастер'},ownerNote:status==='awaiting_owner'?'Учебное согласование':null,
+     return r.fulfill({json:{id:canonicalId,number:54321,service,you,status,statusLabel:'Фикстура · '+status,events:[],actions:[],
+      paymentMethod:'cash',performer:status==='awaiting_owner'?null:{id:assignee,kind:service==='tow'?'tow':'master',name:'Учебный мастер'},ownerNote:status==='awaiting_owner'?'Учебное согласование':null,
       createdAt:new Date().toISOString(),acceptedAt:status==='awaiting_owner'?null:new Date().toISOString(),address:'Учебная улица, дом '+ '7'.repeat(70),
       description:'Не заводится WDB9634031L123456. '+ 'ТЕСТ'.repeat(90),vehicle:{brand:'КамАЗ',model:'5490',year:2020,vin:'WDB9634031L123456',plate:'ФИКСТУРА-НОМЕР'},
       site:{when:'time',time:'19:45'},estimate:{zoneName:'Учебный район',...(status==='awaiting_owner'?{callOut:1200000,hour:300000}:{})},money:{callOut:status==='awaiting_owner'?1200000:0,work:0,fee:0,total:status==='awaiting_owner'?1200000:0}}});
+    }
+    if(p==='/api/orders/'+id+'/photos'&&service==='tow'){
+     towPhotoReads++;
+     return towPhotoFailure?r.fulfill({status:503,json:{error:'fixture_only'}}):r.fulfill({json:[]});
     }
     if(p.startsWith('/api/'))return r.fulfill({json:[]});
     for(const dir of [root,assets]){
@@ -63,7 +68,22 @@ try{
    await calc.getByText('Исполнитель ещё не выбран. Подтверждение заявки не означает оплату или согласование итоговой стоимости работ.',{exact:true}).waitFor();
    assert.equal(await calc.getByText('Цена',{exact:true}).count(),0);
    console.log('PASS awaiting owner estimate separate from confirmed payment',width,height);
+   service='tow';status='accepted';
+   await p.reload();
+   await p.getByRole('heading',{name:'№54321 · Эвакуатор',exact:true}).waitFor();
+   const galleryError=p.getByRole('alert',{name:'Ошибка загрузки фотографий заявки'});
+   await galleryError.waitFor();
+   await galleryError.getByText('Не удалось проверить наличие фотографий. Проверьте соединение и повторите запрос.',{exact:true}).waitFor();
+   assert.equal(await galleryError.getByText(/Снимки в заявке не удалены/).count(),0);
+   towPhotoFailure=false;const beforeRetry=towPhotoReads;
+   await galleryError.getByRole('button',{name:'Повторить загрузку',exact:true}).click();
+   const gallery=p.getByRole('region',{name:'Фотографии эвакуации',exact:true});
+   await gallery.getByText('В заявке пока нет фотографий.',{exact:true}).waitFor();
+   await gallery.getByText('Этап съёмки и приёмку машины фотографии сами по себе не подтверждают.',{exact:true}).waitFor();
+   assert.equal(towPhotoReads,beforeRetry+1);
+   assert.equal(await p.getByRole('heading',{name:'Фотографии ремонта',exact:true}).count(),0);
    assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
+   console.log('PASS tow order photo metadata failure and empty are not acceptance',width,height);
    console.log(width,height,'assigned-only pre-departure summary, no writes');
   }finally{await c.close();}
  }
