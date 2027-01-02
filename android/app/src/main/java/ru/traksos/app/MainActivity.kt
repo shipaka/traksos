@@ -4,6 +4,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.app.NotificationManager
 import android.app.KeyguardManager
+import android.content.ContentResolver
 import android.content.Intent
 import android.content.ClipData
 import android.content.pm.PackageManager
@@ -24,6 +25,7 @@ import android.widget.TextView
 import android.widget.ImageView
 import android.os.Build
 import android.os.Bundle
+import android.provider.OpenableColumns
 import android.provider.Settings
 import android.provider.MediaStore
 import android.webkit.GeolocationPermissions
@@ -55,6 +57,7 @@ import org.json.JSONObject
 import ru.rustore.sdk.pushclient.RuStorePushClient
 import java.io.File
 import java.lang.ref.WeakReference
+import kotlin.concurrent.thread
 
 /** Оболочка: сайт TrakSOS в WebView + мост для пушей и вызовов */
 class MainActivity : AppCompatActivity() {
@@ -168,31 +171,67 @@ class MainActivity : AppCompatActivity() {
     private var startupShownAt = 0L
     private var debugUiReadyLogged = false
     private val startupMinimumVisibleMs = 3_500L
-    private var fileUploadCallback: ValueCallback<Array<Uri>>? = null
-    private var pendingCameraUri: Uri? = null
-    private var pendingCameraFile: File? = null
-    private val filePicker = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        val data = result.data
-        val captured = result.resultCode == RESULT_OK &&
-            (pendingCameraFile?.length() ?: 0L) > 0L &&
-            data?.clipData == null && data?.data == null
-        val files = if (result.resultCode == RESULT_OK) {
-            when {
-                data?.clipData != null -> {
-                    val clips = data.clipData!!
-                    (0 until clips.itemCount).map { clips.getItemAt(it).uri }.toTypedArray()
-                }
-                data?.data != null -> arrayOf(data.data!!)
-                captured -> pendingCameraUri?.let { arrayOf(it) }
-                else -> null
+    private class PendingUpload(
+        val types: UploadFileTypes,
+        val multiple: Boolean,
+        val callback: ValueCallback<Array<Uri>>,
+    ) {
+        var cameraUri: Uri? = null
+        var cameraFile: File? = null
+    }
+
+    private var pendingUpload: PendingUpload? = null
+
+    // Обнуляем выбор до callback: следующая попытка может начаться сразу же.
+    private fun finishUpload(request: PendingUpload, files: Array<Uri>?) {
+        if (pendingUpload !== request) return
+        pendingUpload = null
+        if (files?.none { it == request.cameraUri } != false) request.cameraFile?.delete()
+        request.callback.onReceiveValue(files)
+    }
+
+    private fun isPdf(uri: Uri): Boolean {
+        if (uri.scheme != ContentResolver.SCHEME_CONTENT) return false
+        val mime = contentResolver.getType(uri)
+        val name = if (mime.isNullOrBlank()) {
+            val column = OpenableColumns.DISPLAY_NAME
+            contentResolver.query(uri, arrayOf(column), null, null, null)?.use { cursor ->
+                val index = cursor.getColumnIndex(column)
+                if (index >= 0 && cursor.moveToFirst()) cursor.getString(index) else null
             }
         } else null
-        // Cache only the chosen full-resolution capture, not cancelled attempts.
-        if (!captured) pendingCameraFile?.delete()
-        pendingCameraUri = null
-        pendingCameraFile = null
-        fileUploadCallback?.onReceiveValue(files)
-        fileUploadCallback = null
+        return UploadFileTypes.isPdf(mime, name) { contentResolver.openInputStream(uri) }
+    }
+
+    private val filePicker = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val request = pendingUpload ?: return@registerForActivityResult
+        val data = result.data
+        val clips = data?.clipData
+        val files = when {
+            result.resultCode != RESULT_OK -> null
+            clips != null -> (0 until clips.itemCount).map { clips.getItemAt(it).uri }
+                .takeIf { it.isNotEmpty() && it.none { uri -> uri == null } }
+                ?.filterNotNull()?.toTypedArray()
+            data?.data != null -> data.data?.let { arrayOf(it) }
+            (request.cameraFile?.length() ?: 0L) > 0L -> request.cameraUri?.let { arrayOf(it) }
+            else -> null
+        }
+        if (files == null || request.types != UploadFileTypes.PDF) {
+            finishUpload(request, files)
+            return@registerForActivityResult
+        }
+        // Некоторые поставщики игнорируют фильтр MIME. Проверяем выбор
+        // целиком вне UI, прежде чем передать WebView хотя бы один Uri.
+        thread(name = "TrakSOS-PDF") {
+            val valid = try {
+                (request.multiple || files.size == 1) && files.all { isPdf(it) }
+            } catch (_: Exception) { false }
+            runOnUiThread {
+                if (pendingUpload !== request) return@runOnUiThread
+                if (!valid) android.widget.Toast.makeText(this, "Выберите доступный файл PDF.", android.widget.Toast.LENGTH_LONG).show()
+                finishUpload(request, if (valid) files else null)
+            }
+        }
     }
     private var geoCallback: GeolocationPermissions.Callback? = null
     private var geoOrigin: String? = null
@@ -361,8 +400,7 @@ class MainActivity : AppCompatActivity() {
                 foreground = false
                 pageGeneration++
                 view.removeCallbacks(watchdog)
-                fileUploadCallback?.onReceiveValue(null)
-                fileUploadCallback = null
+                pendingUpload?.let { finishUpload(it, null) }
                 hideStartupOverlay()
                 (view.parent as? android.view.ViewGroup)?.removeView(view)
                 view.destroy()
@@ -398,27 +436,31 @@ class MainActivity : AppCompatActivity() {
                 filePathCallback: ValueCallback<Array<Uri>>?,
                 fileChooserParams: WebChromeClient.FileChooserParams?
             ): Boolean {
-                this@MainActivity.fileUploadCallback?.onReceiveValue(null)
-                this@MainActivity.fileUploadCallback = filePathCallback
+                if (filePathCallback == null) return false
+                // Один launcher не может различить два одновременных ответа.
+                if (pendingUpload != null || rendererGone) {
+                    filePathCallback.onReceiveValue(null)
+                    return true
+                }
+                val types = UploadFileTypes.fromAccept(fileChooserParams?.acceptTypes)
+                val multiple = fileChooserParams?.mode == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE
+                val request = PendingUpload(types, multiple, filePathCallback)
+                pendingUpload = request
                 return try {
-                    val accepts = fileChooserParams?.acceptTypes?.filter { it.isNotBlank() } ?: emptyList()
-                    val imagesOnly = accepts.isNotEmpty() && accepts.all {
-                        it.trim().startsWith("image/", ignoreCase = true)
-                    }
                     val choose = Intent(Intent.ACTION_GET_CONTENT).apply {
-                        type = if (imagesOnly) "image/*" else "*/*"
+                        type = types.mime
                         addCategory(Intent.CATEGORY_OPENABLE)
-                        if (!imagesOnly) putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("image/*", "application/pdf"))
-                        putExtra(Intent.EXTRA_ALLOW_MULTIPLE,
-                            fileChooserParams?.mode == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE)
+                        if (types == UploadFileTypes.MIXED)
+                            putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("image/*", "application/pdf"))
+                        putExtra(Intent.EXTRA_ALLOW_MULTIPLE, multiple)
                     }
-                    val camera = if (imagesOnly) {
+                    val camera = if (types.cameraAllowed) {
                         val dir = File(cacheDir, "order-photos").apply { mkdirs() }
                         val output = File.createTempFile("traksos-", ".jpg", dir)
+                        request.cameraFile = output
                         val uri = FileProvider.getUriForFile(this@MainActivity,
                             "${packageName}.fileprovider", output)
-                        pendingCameraFile = output
-                        pendingCameraUri = uri
+                        request.cameraUri = uri
                         Intent(MediaStore.ACTION_IMAGE_CAPTURE).apply {
                             putExtra(MediaStore.EXTRA_OUTPUT, uri)
                             clipData = ClipData.newUri(contentResolver, "TrakSOS repair photo", uri)
@@ -429,7 +471,7 @@ class MainActivity : AppCompatActivity() {
                     val launch = if (fileChooserParams?.isCaptureEnabled == true && camera != null) {
                         camera
                     } else {
-                        Intent.createChooser(choose, if(imagesOnly) "Фото для заявки" else "Выберите фото или документ")
+                        Intent.createChooser(choose, types.chooserTitle)
                             .apply {
                                 if (camera != null)
                                     putExtra(Intent.EXTRA_INITIAL_INTENTS, arrayOf(camera))
@@ -438,12 +480,8 @@ class MainActivity : AppCompatActivity() {
                     filePicker.launch(launch)
                     true
                 } catch (_: Exception) {
-                    pendingCameraFile?.delete()
-                    pendingCameraFile = null
-                    pendingCameraUri = null
-                    this@MainActivity.fileUploadCallback?.onReceiveValue(null)
-                    this@MainActivity.fileUploadCallback = null
-                    false
+                    finishUpload(request, null)
+                    true
                 }
             }
 
@@ -525,8 +563,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         if (current?.get() === this) current = null
-        fileUploadCallback?.onReceiveValue(null)
-        fileUploadCallback = null
+        pendingUpload?.let { finishUpload(it, null) }
         super.onDestroy()
     }
 
