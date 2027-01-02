@@ -47,8 +47,9 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
     fun blocks():List<Block> {
         if(standard!=null)return if(block==null)primary.map{Block(it,it.title)} else emptyList()
         if(requiresMaster || socket!=null || block!=null || truck==null || chassisOnly || pgrSeven)return emptyList()
-        return (primary+extra.filterIsInstance<MiniDriverStep.Catalog500>()).flatMap { step ->
+        return (primary+selectableExtra()).flatMap { step ->
             when(step){
+                is MiniDriverStep.Volvo -> if(step in MiniFh4Read.more)listOf(Block(step,step.title)) else emptyList()
                 is MiniDriverStep.Catalog500 -> listOf(Block(step,step.title))
                 MiniDriverStep.Scania -> ScaniaS6.trucks().map { id ->
                     Block(step,ScaniaS6.candidateTitle(id),id)
@@ -63,6 +64,7 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
         }
     }
 
+    fun selectableExtra()=extra.filter{it is MiniDriverStep.Catalog500 || it is MiniDriverStep.Volvo}
     fun scaniaSeven():MiniDriverPlan? {
         val v=truck ?: return null
         if(pgrSeven || block!=null || chassisOnly || v.system!=null ||
@@ -82,6 +84,7 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
         val v=truck ?: return null
         if(choice !in blocks() && choice!=eight() && choice!=directChoice(choice.scaniaAddress))return null
         val check=when(choice.step){
+            is MiniDriverStep.Volvo -> MiniFh4Read.extended
             is MiniDriverStep.Catalog500 -> MiniScania500Route.note
             MiniDriverStep.Scania -> when(choice.pass){
                 ScaniaS6.Pass.EIGHT -> "Подтвердите Scania P/G/R и сервисную сеть 250 кбит/с на 6/14. Только двигатель, тормоза, приборы, подвеска, воздух, свет, координатор и климат."
@@ -96,7 +99,7 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
         }
         return MiniDriverPlan(v,listOf(choice.step),emptyList(),check,"",block=choice)
     }
-    val isVolvo get()=standard==null && primary.firstOrNull() is MiniDriverStep.Volvo
+    val isVolvo get()=standard==null && block==null && primary.firstOrNull() is MiniDriverStep.Volvo
     val requiresMaster get()=(isVolvo && socket==null) || diagram!=null || engineDiagram!=null || manualScania
     val discoversNetwork get()=socket?.mode==MiniDriverSockets.Mode.DISCOVERY
     fun permitted(master:Boolean):Boolean = (!requiresMaster || master) && current()
@@ -282,6 +285,12 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
                 }
             }
             if(primary.isEmpty())return null
+            if(MiniFh4Read.offered(v) && extra.isEmpty() && primary==listOf(
+                    MiniDriverStep.Field(CdpBtBenchProfile.VOLVO_FH4_ENGINE),
+                    MiniDriverStep.Field(CdpBtBenchProfile.VOLVO_FH4_EBS))){
+                extra.addAll(MiniFh4Read.more)
+                additional=MiniFh4Read.extended
+            }
             if(MiniScania500Route.offered(v) && extra.isEmpty() && primary==listOf(
                     MiniDriverStep.Field(CdpBtBenchProfile.SCANIA_S_ENGINE_18),
                     MiniDriverStep.Field(CdpBtBenchProfile.SCANIA_S_COORDINATOR))){

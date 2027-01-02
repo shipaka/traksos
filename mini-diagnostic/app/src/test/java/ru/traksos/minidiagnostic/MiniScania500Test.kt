@@ -39,6 +39,23 @@ class MiniScania500Test {
         }
     }
 
+    @Test fun explicitRxOnlyWithNormalFixedPriorityAndCorrectTester(){
+        val rows=miniProfileData.flatMap{it.lines()}.map{it.split('|')}
+            .filter{it.size==9 && it[0]=="Scania" && it[2]=="1" && it[4]=="6A_1_500_*" &&
+                it[3].matches(Regex("(18|1C)DAFA[0-9A-F]{2}")) && it[3]!="1CDAFA27"}
+        val expected=rows.map{row->
+            val rx=row[3]
+            val tx=rx.take(4)+rx.takeLast(2)+"FA"
+            val template=if(tx.startsWith("18"))CdpBtBenchProfile.SCANIA_S_ENGINE_18
+                else CdpBtBenchProfile.SCANIA_S_ENGINE_1C
+            template.opening.split('_').toMutableList().apply{set(3,tx);set(4,rx)}.joinToString("_")
+        }
+        val actual=MiniScania500.entries.filter{it.calculatedTx}.map{it.openings.single()}
+        assertEquals(24,actual.size)
+        assertEquals(expected.toSet(),actual.toSet())
+        assertEquals(27,MiniScania500.entries.flatMap{it.openings}.distinct().size)
+    }
+
     // Synthetic replies only. A complete transcript must never expose the identity in a result or event.
     private val sent=mutableListOf<String>()
     private val events=mutableListOf<String>()

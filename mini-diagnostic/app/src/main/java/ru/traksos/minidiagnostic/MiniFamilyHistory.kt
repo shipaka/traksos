@@ -29,6 +29,7 @@ internal object MiniFamilyHistory {
         private var position=0
         var info=false
         var target:String?=null
+        var visReserve=false
         var pass=ScaniaS6.Pass.ARCHIVE
         val seven get()=pass==ScaniaS6.Pass.SEVEN
         var btProfile:CdpBtBenchProfile?=null
@@ -79,6 +80,12 @@ internal object MiniFamilyHistory {
                             if(data.startsWith("BT_BENCH_PROFILE_")){
                                 require(mode=="btBench" && isolatedConfirmed && !connected && btProfile==null && request==null && frames.isEmpty())
                                 btProfile=CdpBtBenchProfile.entries.singleOrNull{data=="BT_BENCH_PROFILE_"+it.name} ?: error("unknown bench profile")
+                            }
+                            if(data=="S6_VIS_RESERVE_1C"){
+                                require(mode=="scaniaS6" && pass==ScaniaS6.Pass.TRUCK && !visReserve &&
+                                    (target==null || target=="1E") && connected && request==null &&
+                                    frames.lastOrNull()==("*608_1A_80" to "*255"))
+                                visReserve=true
                             }
                             if(data=="S6_GROUP_PGR7"){
                                 require(mode=="scaniaS6" && connected && pass==ScaniaS6.Pass.ARCHIVE && target==null && request==null && frames.isEmpty())
@@ -178,7 +185,7 @@ internal object MiniFamilyHistory {
             return ScaniaArchive(emptyList(),false,false,false,0,record.terminal,"",record.connected)
         val reply=if(record.pass==ScaniaS6.Pass.ARCHIVE)
             MiniScaniaRead.read(record.target,{record.next(it)},{events.add(it)}){_,_->}
-        else MiniScaniaRead.live(record.target,record.pass,{record.next(it)},{events.add(it)}){_,_->}
+        else MiniScaniaRead.replay(record.target,record.pass,{record.next(it)},{events.add(it)},record.visReserve)
         val replayed="S6_INTERRUPTED" !in events && events.any{it=="S6_COMPLETE" || it=="S6_PARTIAL"}
         val selected=MiniSelectedJournalContext.selected(log.lineSequence().take(64).toList())
         val validGroup=if(record.seven)selected?.mode=="SCANIA_PGR7" else selected?.mode!="SCANIA_PGR7"

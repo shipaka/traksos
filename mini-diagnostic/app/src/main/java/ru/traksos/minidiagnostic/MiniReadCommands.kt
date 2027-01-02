@@ -22,7 +22,9 @@ internal object MiniReadCommands {
         ScaniaS6.trucks().map { id ->
             Route("Scania · "+ScaniaS6.candidateTitle(id),listOf(ScaniaS6.openingForAddress(id),
                 "*608_1A_80","*608_17_FF_FF"),
-                if(id=="30")listOf("*608_1A_8F","*608_1A_8E") else emptyList())
+                if(id=="30")listOf("*608_1A_8F","*608_1A_8E")
+                else if(id=="1E")listOf("Резерв VIS после *255, закрытия и проверки готовности · "+ScaniaS6.VIS_RESERVE)
+                else emptyList())
         }
     }
     fun routes(step:MiniDriverStep):List<Route> = when(step){
@@ -34,7 +36,10 @@ internal object MiniReadCommands {
             listOf(Route(step.title,listOf(openings.first(),"*608_1A_80","*203","*608_17_FF_FF","*607","*203"),
                 openings.drop(1).map{"Резерв после *255 на идентификации и закрытия · "+it}))
         }
-        is MiniDriverStep.Volvo -> listOf(Route(step.title,listOf(Routes15.get(step.key).open,
+        is MiniDriverStep.Volvo -> if(step.key.startsWith("A")){
+            if(step in MiniFh4Read.more)listOf(Route(step.title,listOf(Routes15.get(step.key).open,
+                "*608_19_02_FF","*607","*203"))) else emptyList()
+        }else listOf(Route(step.title,listOf(Routes15.get(step.key).open,
             "*605T215","*605R03","*608_00_F3","*203","*608_00_C2","*607","*203")))
         is MiniDriverStep.Network -> if(step.scope.startsWith(MiniDriverSockets.SEARCH_SCOPE))
             listOf(Route("Поиск протокола CDP+ · 6/14",listOf(CdpJ1939Eobd.VERSION,CdpJ1939Eobd.STATUS,
@@ -87,7 +92,7 @@ internal object MiniReadCommands {
             else models.flatMap{kind->kind.choices(groups).map{it.second}}
         }.distinct().flatMap{listOfNotNull(it,it.standaloneChassis())}
         return (if(make==null)vehicles+MiniJ1587Auto.plans else vehicles).mapNotNull{plan->
-            val options=(plan.primary+plan.extra.filterIsInstance<MiniDriverStep.Catalog500>()).flatMap{step->
+            val options=(plan.primary+plan.selectableExtra()).flatMap{step->
                 cache.getOrPut(step){routes(step)}
             }
             if(options.isEmpty())null else Entry(plan,options)

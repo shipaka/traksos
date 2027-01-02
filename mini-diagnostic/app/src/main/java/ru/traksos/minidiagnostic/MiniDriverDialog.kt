@@ -288,10 +288,12 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
     val novus=plan.fieldKind==MiniFieldKind.NOVUS
     val catalogOption=plan.extra.firstOrNull() is MiniDriverStep.Catalog500
     val catalog500=plan.block?.step is MiniDriverStep.Catalog500 || (catalogOption && extra)
+    val fh4Option=plan.extra.firstOrNull() is MiniDriverStep.Volvo
+    val fh4Extra=(plan.block?.step as? MiniDriverStep.Volvo)?.key?.startsWith("A")==true || (fh4Option && extra)
     val diagram=plan.diagram
     val cableReady=when {
         plan.requiresMaster -> master && cableVerified
-        novus || plan.standard!=null || catalog500 -> cableVerified
+        novus || plan.standard!=null || catalog500 || fh4Extra -> cableVerified
         else -> true
     }
     var showSetup by remember(plan){mutableStateOf(false)}
@@ -484,7 +486,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                     .toggleable(value=extra,enabled=available,role=Role.Checkbox,onValueChange={extra=it;cableVerified=false;confirmed=false}),
                     verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
                     Checkbox(extra,null,enabled=available)
-                        Text(if(catalogOption)"Дополнительно опросить подвеску ELC4 и освещение INL2" else if(split) "Проверить также F/G через 3/11" else if(plan.extra.first() is MiniDriverStep.Engine)"Проверить также ошибки двигателя" else "Проверить также вторую сеть машины")
+                        Text(if(fh4Option)"Дополнительно опросить 29 блоков Volvo по UDS" else if(catalogOption)"Дополнительно опросить 26 блоков Scania на 500 кбит/с" else if(split) "Проверить также F/G через 3/11" else if(plan.extra.first() is MiniDriverStep.Engine)"Проверить также ошибки двигателя" else "Проверить также вторую сеть машины")
                     }
                     if(extra)Text(plan.additionalCheck,style=MaterialTheme.typography.bodySmall)
                 }
@@ -502,11 +504,11 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                             else "Сверил ЭБУ и кабель. Схема подтверждает сервисную J1939-73 с чтением ошибок на выбранной линии · "+diagram.route.label)
                     }
                 }
-                if(novus || plan.standard!=null || catalog500)Row(Modifier.fillMaxWidth().heightIn(min=52.dp)
+                if(novus || plan.standard!=null || catalog500 || fh4Extra)Row(Modifier.fillMaxWidth().heightIn(min=52.dp)
                     .toggleable(value=cableVerified,enabled=available,role=Role.Checkbox,onValueChange={cableVerified=it;confirmed=false}),
                     verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
                     Checkbox(cableVerified,null,enabled=available)
-                    Text(if(catalog500)"Сверил оборудование, кабель и диагностическую сеть Scania S на 500 кбит/с."
+                    Text(if(fh4Extra)"Сверил схему XA и диагностическую сеть Volvo на 6/14, 500 кбит/с." else if(catalog500)"Сверил оборудование, кабель и диагностическую сеть Scania S на 500 кбит/с."
                         else if(plan.standard!=null)"Сверил по схеме линию J1708 и подключил совместимый кабель CDP+."
                         else "По схеме проверил совместимость прямого кабеля. Это стандартный OBD с массой на 4/5 и питанием на 16.")
                 }
@@ -517,7 +519,7 @@ private fun MiniDriverReview(plan:MiniDriverPlan,search:MiniDriverSearch,availab
                     Text(if(plan.socket!=null)"Исполнение и кабель подходят. Питание проверено. Начать чтение."
                         else if(plan.manualScania)"Разрешаю один запрос списка ошибок без предварительного опознавания этого блока."
                         else if(plan.scaniaPass==ScaniaS6.Pass.EIGHT)"Проверил питание и сеть 6/14. Разрешаю чтение восьми блоков Scania."
-                        else if(catalog500)"Проверил питание и массы. Разрешаю пробное чтение по выбранным адресам."
+                        else if(catalog500 || fh4Extra)"Проверил питание и массы. Разрешаю пробное чтение по выбранным адресам."
                         else if(plan.standard!=null || plan.isVolvo)"Проверил питание и массы. Разрешаю последовательный опрос J1708 по списку ниже."
                         else if(plan.requiresMaster)"Проверил питание и массы. Разрешаю один опрос выбранной сети."
                         else if(plan.pgrSeven)"По схеме проверил прямой разъём 16 pin, питание и контакты 6/14. Разрешаю чтение семи блоков."

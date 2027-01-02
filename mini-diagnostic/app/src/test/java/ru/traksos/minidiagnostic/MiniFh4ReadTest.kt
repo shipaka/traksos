@@ -28,6 +28,31 @@ class MiniFh4ReadTest {
         }
     }
 
+    @Test fun explicitExtendedSelectionIsLimitedTo29Calculated18daPairs(){
+        val full=plan()
+        check(!MiniProtocolSearch.paired(full))
+        check(full.extra==MiniFh4Read.more && full.blocks().size==31)
+        check(full.steps(false)==listOf(engine,brakes) && full.steps(true).size==31)
+        val expected=Routes15.ALL.filter{it.key.startsWith("A") && it.source=="catalog_calculation"}
+        check(expected.size==29 && expected.map{it.key}.toSet()==MiniFh4Read.more.map{it.key}.toSet())
+        for(step in MiniFh4Read.more){
+            val path=Routes15.get(step.key)
+            val row=MiniReadCommands.routes(step).single()
+            check(row.commands==listOf(path.open,"*608_19_02_FF","*607","*203"))
+            check(row.commands.none{it==path.direct})
+            check(runCatching{MiniVolvoBatch.request(full,step)}.isFailure)
+            val req=MiniVolvoBatch.request(full,step,true)
+            check(req.route==path && !req.standard && !req.detail && !req.direct)
+            val one=requireNotNull(full.onlyBlock(full.blocks().single{it.step==step}))
+            check(one.permitted(false) && one.steps(true)==listOf(step))
+            check(MiniVolvoBatch.request(one,step).route==path)
+            val wrong=MiniDriverStep.Volvo("B10")
+            check(full.onlyBlock(MiniDriverPlan.Block(wrong,wrong.title))==null)
+            check(runCatching{MiniVolvoBatch.request(full,wrong,true)}.isFailure)
+            check(!full.copy(extra=full.extra+wrong).current())
+        }
+    }
+
     @Test fun rejectsOtherVehiclesChangedPlansAndUnrelatedSteps(){
         val full=plan()
         val v=truck("FH4")

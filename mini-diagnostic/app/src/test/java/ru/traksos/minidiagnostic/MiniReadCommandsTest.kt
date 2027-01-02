@@ -137,7 +137,7 @@ class MiniReadCommandsTest {
         }
         val model=CdpBtBenchProfile.SCANIA_S_ENGINE_18.models.first()
         val s=truckPlan("Scania",model,2018)
-        check(s.blocks().size==4 && s.extra.size==2)
+        check(s.blocks().size==28 && s.extra.size==26)
         for(choice in s.blocks()){
             val one=requireNotNull(s.onlyBlock(choice))
             check(one.current() && one.steps(true)==listOf(choice.step))

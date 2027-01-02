@@ -12,7 +12,7 @@ class MiniScania500RouteTest {
         assertTrue(p.permitted(false))
         assertFalse(MiniProtocolSearch.paired(p))
         assertEquals(2,p.steps(false).size)
-        assertEquals(4,p.steps(true).size)
+        assertEquals(28,p.steps(true).size)
         assertEquals(MiniScania500.entries.map{MiniDriverStep.Catalog500(it)},p.extra)
         val v=requireNotNull(p.truck)
         val entries=MiniReadCommands.entries("Scania",miniDriverIndex)
@@ -48,11 +48,11 @@ class MiniScania500RouteTest {
     @Test fun progressKeepsBothScania500TargetsAndUsesTheActualEngineResponse(){
         val p=plan
         val progress=MiniDriverProgress(p,p.steps(true))
-        val rows=listOf("SCANIA_S_ENGINE_1C","SCANIA_S_COORDINATOR","SCANIA500_ELC4","SCANIA500_INL2").map{
+        val rows=(listOf("SCANIA_S_ENGINE_1C","SCANIA_S_COORDINATOR")+MiniScania500.entries.map{it.id}).map{
             MiniScanBlock(it,it,emptyList(),true,responded=true)
         }
         assertEquals(rows.map{it.id},progress.visibleQueue(rows).map{it.first})
-        assertTrue(progress.summary(rows,false).contains("4 из 4"))
+        assertTrue(progress.summary(rows,false).contains("28 из 28"))
         for((step,row) in p.steps(true).zip(rows)){
             val result=MiniBenchResult(MiniBenchOutcome.SPP_CONNECTED,"",blocks=listOf(row))
             assertFalse(progress.missing(step,result))

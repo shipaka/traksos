@@ -26,8 +26,12 @@ internal object MiniVolvoBatch {
             MiniSelectedRead.truck(VehicleKind.TRUCK,make,model,year,null)?.let{MiniDriverPlan.volvo(it)}
         }}
     }
-    fun request(plan:MiniDriverPlan,step:MiniDriverStep.Volvo):MiniVolvoRead.Request {
-        require((plan.isVolvo || plan.standard!=null) && plan.current() && step in plan.primary)
+    fun request(plan:MiniDriverPlan,step:MiniDriverStep.Volvo,extra:Boolean=false):MiniVolvoRead.Request {
+        require(plan.current() && step in plan.steps(extra))
+        if(step.key.startsWith("A")){
+            require(plan.truck?.let{MiniFh4Read.offered(it)}==true && step in MiniFh4Read.more &&
+                (if(extra)step in plan.extra else plan.block?.step==step))
+        }else require((plan.isVolvo || plan.standard!=null) && step in plan.primary)
         return MiniVolvoRead.Request(plan.truck,step.key)
     }
     fun note(v:MiniSelectedRead)=MiniVolvoRead.wiring(v)+

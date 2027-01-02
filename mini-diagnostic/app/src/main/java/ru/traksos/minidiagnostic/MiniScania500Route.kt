@@ -12,7 +12,7 @@ internal class MiniScania500Route private constructor(
     companion object {
         const val CONFIRMED="SCANIA500_CABLE_POWER_CONFIRMED"
         const val note="Пробное чтение Scania S 2018 с DC16. Сверьте комплектацию и диагностическую CAN 500 кбит/с по схеме шасси. "+
-            "Пары адресов взяты из каталога. Команды сеанса составлены по образцу Scania S. На машине чтение пока не подтверждено."
+            "В каталоге есть 3 полные пары. Ещё 24 адреса запроса рассчитаны по адресам ответа. Команды составлены по образцу Scania S. На машине чтение пока не подтверждено."
         fun offered(v:MiniSelectedRead)=v.make=="Scania" && v.model=="S" && v.exactYear==2018 && v.system==null
         private fun eligible(plan:MiniDriverPlan,step:MiniDriverStep.Catalog500,extra:Boolean):Boolean {
             val v=plan.truck ?: return false
