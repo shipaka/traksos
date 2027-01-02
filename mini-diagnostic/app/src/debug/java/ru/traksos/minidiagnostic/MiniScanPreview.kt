@@ -75,6 +75,7 @@ internal fun MiniScanPreview(intent: Intent?, content: @Composable () -> Unit) {
         mutableStateOf(rows.firstOrNull{example=="short" && it.id=="S6_17"})
     }
     val scroll = rememberScrollState()
+    val page=remember{mutableIntStateOf(0)}
     val filter=remember { mutableStateOf(MiniBlockFilter.ALL) }
     val gearbox=remember { mutableStateOf(MiniGearbox.UNKNOWN) }
     val block = selected
@@ -89,7 +90,7 @@ internal fun MiniScanPreview(intent: Intent?, content: @Composable () -> Unit) {
                 MiniBlockLink(connection)
                 MiniBlockVehicle("Scania · G · 2011", MiniReadBranch.OEM.title)
                 MiniBlockOverview(rows, plan, currentId = null, reading = false, previous = false,
-                    select = { id -> selected = rows.firstOrNull { it.id == id } }, filterState = filter, gearboxState = gearbox)
+                    select = { id -> selected = rows.firstOrNull { it.id == id } }, filterState = filter, gearboxState = gearbox, pageState=page)
             }
         } else {
             TextButton(onClick = { selected = null }) { Text("К списку блоков") }

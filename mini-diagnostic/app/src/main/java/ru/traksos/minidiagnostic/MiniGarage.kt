@@ -123,12 +123,13 @@ internal fun MiniMark(plan:MiniDriverPlan,available:Boolean,search:MiniDriverSea
 @Composable
 internal fun MiniGaragePicker(search:MiniDriverSearch,available:Boolean,master:Boolean,
     openVolvo:(MiniSelectedRead)->Unit={}){
-    var byUds by remember{mutableStateOf(false)}
+    var routes by remember(master){mutableStateOf(false)}
+    var byUds by remember(master){mutableStateOf(false)}
     if(master && byUds){
         MiniUdsPicker(search,available){byUds=false}
         return
     }
-    var byJ1587 by remember{mutableStateOf(false)}
+    var byJ1587 by remember(master){mutableStateOf(false)}
     if(master && byJ1587){
         var query by remember{mutableStateOf("")}
         val groups=MiniJ1587Auto.plans
@@ -240,7 +241,7 @@ internal fun MiniGaragePicker(search:MiniDriverSearch,available:Boolean,master:B
                 }
                 if(note.isNotEmpty())item{Text(note,color=MaterialTheme.colorScheme.error)}
             }
-            val allowed=favorites.filter{master || (it.standard==null && it.block==null && !it.pgrSeven && !it.chassisOnly && !it.requiresMaster)}
+            val allowed=favorites.filter{master || !it.manualReviewOnly()}
             if(allowed.isNotEmpty()){
                 item{MiniSettingsHeading("Избранное")}
                 items(allowed){plan->MiniGuidedChoiceRow(MiniProtocolGuide.title(plan),ready){
@@ -260,8 +261,10 @@ internal fun MiniGaragePicker(search:MiniDriverSearch,available:Boolean,master:B
                 search.browser=MiniRouteBrowser()
             }}
             if(master){
-                item{MiniSettingsHeading("Для мастера")}
-                item{MiniGuidedChoiceRow("Блоки по UDS и WWH-OBD · Mercedes, Renault, Volvo, IVECO, FAW, Yuejin, Sinotruk",ready){byUds=true}}
+                item{WorkshopDisclosure("Выбор сети и блока",routes,ready){routes=!routes}}
+            }
+            if(master && routes){
+                item{MiniGuidedChoiceRow("Блоки по UDS и WWH-OBD",ready){byUds=true}}
                 item{MiniGuidedChoiceRow("Блоки по J1708 / J1587",ready){byJ1587=true}}
                 item{MiniGuidedChoiceRow("MAN TGX · K-line X200",ready){
                     search.garage=null;search.direct=true;search.tuning=true;search.select(MiniDriverPlan.manK3)

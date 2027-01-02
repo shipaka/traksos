@@ -43,7 +43,7 @@ internal fun MiniExpandedFaultCard(help:MiniFaultHelp,contextLine:String?=null,
             MiniFaultStateLabel(help.status)
             if(contextLine!=null)Text(contextLine,style=MaterialTheme.typography.bodySmall)
             Text(help.meaning,style=MaterialTheme.typography.bodyMedium,maxLines=2,overflow=TextOverflow.Ellipsis)
-            Text("Подробнее: проверки и рекомендации",color=MaterialTheme.colorScheme.primary,
+            Text("Открыть расшифровку",color=MaterialTheme.colorScheme.primary,
                 style=MaterialTheme.typography.labelMedium,fontWeight=FontWeight.SemiBold)
         }
     }
@@ -77,23 +77,24 @@ internal fun MiniExpandedFaultCard(help:MiniFaultHelp,contextLine:String?=null,
                         }
                         MiniFaultSection("Расшифровка"){
                             Text(help.meaning)
-                            Text(help.plain,style=MaterialTheme.typography.bodyMedium)
-                            MiniCardMatches(matches)
+                            if(help.plain.isNotBlank() && help.plain!=help.meaning)Text(help.plain,style=MaterialTheme.typography.bodyMedium)
                         }
                         MiniFaultSection("Рекомендации и безопасность"){
                             Text(help.next)
-                            if(repair==null)Text("Подробная инструкция для этого кода во встроенной базе отсутствует.",
-                                color=MaterialTheme.colorScheme.onSurfaceVariant,style=MaterialTheme.typography.bodySmall)
                         }
-                        MiniRepairDetails(repair,materials)
-                        MiniDownloadedRepairSupplement(downloadedKey,repair)
-                        if(downloadedKey==null)MiniLinkedReferenceSearch(help.code)
-                        image()
-                        MiniFaultSection("Источник расшифровки"){
-                            Text(help.decodingSourceLabel,
-                                style=MaterialTheme.typography.bodySmall)
+                        var expandedDetails by remember(help,contextLine){mutableStateOf(false)}
+                        WorkshopDisclosure("Расширенное описание",expandedDetails){expandedDetails=!expandedDetails}
+                        if(expandedDetails){
+                            MiniFaultSection("Источник расшифровки"){
+                                Text(help.decodingSourceLabel,style=MaterialTheme.typography.bodySmall)
+                            }
+                            MiniCardMatches(matches)
+                            MiniRepairDetails(repair,materials)
+                            MiniDownloadedRepairSupplement(downloadedKey,repair)
+                            if(downloadedKey==null)MiniLinkedReferenceSearch(help.code)
+                            image()
+                            extra()
                         }
-                        extra()
                     }
                 }
             }

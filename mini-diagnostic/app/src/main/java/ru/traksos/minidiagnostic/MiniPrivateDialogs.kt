@@ -31,6 +31,7 @@ import kotlin.coroutines.resume
 @Composable
 fun MiniAccountDialog(onClose:()->Unit){
     val context=LocalContext.current;val scope=rememberCoroutineScope()
+    val hasServer=BuildConfig.MINI_API_URL.isNotBlank()
     var key by remember{mutableStateOf("")};var busy by remember{mutableStateOf(false)}
     var showKey by remember{mutableStateOf(false)}
     var unlinkConfirm by remember{mutableStateOf(false)}
@@ -69,20 +70,27 @@ fun MiniAccountDialog(onClose:()->Unit){
                 }
             }
             if(!accountLoaded){MiniLoadingLine();return@MiniScrollableDialog}
-            OutlinedCard(Modifier.fillMaxWidth()){
+            if(!hasServer){
+                Text("В этой версии вход и синхронизация с личным кабинетом недоступны.")
+                Text("Сохранённые на телефоне диагностики открываются во вкладке «История».",
+                    style=MaterialTheme.typography.bodyMedium)
+            }
+            if(hasServer || linked || count>0)OutlinedCard(Modifier.fillMaxWidth()){
                 Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
                     Text("Подписка и личная история",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
                     val subscription=miniAccountSubscriptionStatus(linked,expiry,System.currentTimeMillis())
                     Text(subscription,fontWeight=FontWeight.SemiBold,
                         color=if(linked&&expiry>System.currentTimeMillis())MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
                     if(linked&&expiry>0)Text("Срок действия: "+java.text.DateFormat.getDateTimeInstance().format(java.util.Date(expiry)),style=MaterialTheme.typography.bodyMedium)
-                    if(!linked)Text("Получите ключ в личном кабинете TrakSOS.",style=MaterialTheme.typography.bodyMedium)
-                    Text("После входа в поиске появится ваша техника. Отчёты об опросах сохраняются в личной истории автоматически. Отправка технического журнала включается отдельно в настройках.",style=MaterialTheme.typography.bodySmall)
+                    if(hasServer){
+                        if(!linked)Text("Получите ключ в личном кабинете TrakSOS.",style=MaterialTheme.typography.bodyMedium)
+                        Text("После входа в поиске появится ваша техника. Отчёты об опросах сохраняются в личной истории автоматически. Отправка технического журнала включается отдельно в настройках.",style=MaterialTheme.typography.bodySmall)
+                    }
                     HorizontalDivider()
                     Text(if(count==0)"Нет отчётов в очереди отправки" else "Ожидают отправки: "+count,style=MaterialTheme.typography.bodyMedium)
                 }
             }
-            if(!linked){
+            if(!linked && hasServer){
             Text("Вход по ключу подписки",fontWeight=FontWeight.SemiBold)
             Text("Это отдельный 64-символьный ключ кабинета, не персональный код активации телефона.",style=MaterialTheme.typography.bodySmall)
             OutlinedTextField(key,{if(it.length<=64)key=it},label={Text("Ключ подписки")},singleLine=true,
@@ -102,13 +110,14 @@ fun MiniAccountDialog(onClose:()->Unit){
                     finally{busy=false;count=MiniPrivateHistory.pending(context)}
                 }
             }){Text(if(busy)"Проверяем ключ…" else "Войти по ключу")}
-            }else{
-            OutlinedButton(enabled=linked&&!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),onClick={
+            }else if(linked){
+            if(hasServer)OutlinedButton(enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),onClick={
                 MiniPrivateHistory.schedule(context);count=MiniPrivateHistory.pending(context);expiry=MiniPrivateHistory.expiry(context)
                 message="Отправка запланирована. Отчёты останутся в очереди до подтверждения сервера."
                 revision++
             }){Text("Синхронизировать")}
-            OutlinedButton(enabled=linked&&!busy,onClick={unlinkConfirm=true},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Отключить кабинет")}
+            if(!hasServer && count>0)Text("Чтобы не потерять отчёты, отключить кабинет можно после синхронизации в версии с доступом к серверу.")
+            else OutlinedButton(enabled=!busy,onClick={unlinkConfirm=true},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Отключить кабинет")}
             }
             if(busy)MiniLoadingLine()
             if(message.isNotEmpty())Text(message,style=MaterialTheme.typography.bodySmall)
@@ -168,6 +177,13 @@ fun MiniPrivateReportDialog(kind:VehicleKind,route:AutocomRecordedRoute,format:A
     origin:MiniCaptureOrigin,result:AutocomRecordedResult,observedAt:Long,initialVehicle:String,
     onSaved:()->Unit,onClose:()->Unit,diagnosticEvidence:MiniImportedDmEvidence?=null){
     val context=LocalContext.current;val scope=rememberCoroutineScope()
+    val hasServer=BuildConfig.MINI_API_URL.isNotBlank()
+    if(!hasServer && !MiniPrivateHistory.linked(context)){
+        AlertDialog(onDismissRequest=onClose,title={Text("Личный кабинет недоступен")},
+            text={Text("В этой версии можно сохранить сводку на телефоне. Вернитесь к результату и выберите «Сохранить сводку в общую историю».")},
+            confirmButton={TextButton(onClick=onClose){Text("К результату")}})
+        return
+    }
     val choices=if(kind==VehicleKind.TRUCK)TruckCatalog.candidates else trailerChoices
     val initial=choices.firstOrNull{initialVehicle.startsWith(it.maker+" ·")||initialVehicle==it.maker}
     var maker by remember{mutableStateOf(initial?.maker.orEmpty())}
@@ -204,7 +220,7 @@ fun MiniPrivateReportDialog(kind:VehicleKind,route:AutocomRecordedRoute,format:A
             Text(java.text.DateFormat.getDateTimeInstance().format(java.util.Date(observedAt))+" · "+kind.title)
             Text("Результат офлайн-разбора. Марка и блок указываются вручную; это не подтверждение идентификации.")
             if(diagnosticEvidence!=null)Text("В историю также сохраняются структурированные SPN/FMI, статус и счётчик ЭБУ при наличии. Время — дата наблюдения, не дата возникновения ошибки.")
-            if(MiniPrivateHistory.linked(context)){
+            if(hasServer && MiniPrivateHistory.linked(context)){
                 OutlinedButton(enabled=!busy&&!loadingOrders&&!loadingGarage,onClick={
                     loadingOrders=true;msg="";scope.launch{
                         try{
@@ -223,7 +239,7 @@ fun MiniPrivateReportDialog(kind:VehicleKind,route:AutocomRecordedRoute,format:A
                 order?.let{item->Text("Заявка №"+item.number+" · отчёт остаётся личным")
                     TextButton(enabled=!busy,onClick={order=null}){Text("Снять связь с заявкой")}}
             }
-            if(MiniPrivateHistory.linked(context)){
+            if(hasServer && MiniPrivateHistory.linked(context)){
                 OutlinedButton(enabled=!busy&&!loadingGarage,onClick={
                     loadingGarage=true;msg="";scope.launch{
                         try{
@@ -253,7 +269,9 @@ fun MiniPrivateReportDialog(kind:VehicleKind,route:AutocomRecordedRoute,format:A
             }
             OutlinedTextField(block,{if(it.length<=120)block=it},label={Text("Название ЭБУ (если известно)")},enabled=!busy,singleLine=true,modifier=Modifier.fillMaxWidth())
             OutlinedTextField(part,{if(it.length<=120)part=it},label={Text("Артикул ЭБУ (не серийный номер)")},enabled=!busy,singleLine=true,modifier=Modifier.fillMaxWidth())
-            Text("Все сохранённые сведения будут доступны в вашей истории в личном кабинете TrakSOS после подключения к интернету. Место необязательно; в исследовательский журнал оно не передаётся.")
+            Text(if(hasServer)"После синхронизации отчёт будет доступен в личном кабинете TrakSOS."
+                else "Отчёт останется в очереди на телефоне. Для отправки нужна версия с доступом к серверу.")
+            Text("Место указывать необязательно. В исследовательский журнал оно не передаётся.")
             OutlinedButton(enabled=!busy&&!locating&&!loadingGarage&&!loadingOrders,onClick={
                 if(context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)==PackageManager.PERMISSION_GRANTED)locate()
                 else permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)

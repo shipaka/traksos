@@ -59,6 +59,8 @@ object MiniPrivateHistory {
     // An in-memory grant bound to the current linked account. No offline unlock
     // from a subscription, a debug flag or a previously selected UI branch.
     internal class ManualWindow(private val account:String,private val until:Long){
+        fun remainingMs(c:Context)=minOf(until-android.os.SystemClock.elapsedRealtime(),expiry(c)-System.currentTimeMillis())
+            .coerceAtLeast(0L)
         fun valid(c:Context)=android.os.SystemClock.elapsedRealtime()<until &&
             expiry(c)>System.currentTimeMillis() && prefs(c).getString("account","")==account
     }

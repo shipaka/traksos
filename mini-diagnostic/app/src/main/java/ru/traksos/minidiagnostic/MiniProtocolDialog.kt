@@ -73,7 +73,7 @@ internal fun MiniAutoReview(plan:MiniDriverPlan,search:MiniDriverSearch,availabl
         }
     }
     if(master)OutlinedButton(onClick={search.tuning=true},enabled=available,modifier=Modifier.fillMaxWidth()){
-        Text("Настройки мастера")
+        Text("Ручной поиск")
     }
     if(plan.socket==null)MiniMark(plan,available,search)
 }

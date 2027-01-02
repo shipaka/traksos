@@ -27,7 +27,8 @@ internal object MiniCardLookup {
         }
         return generic
     }
-    fun make(vehicle:String)=vehicle.substringBefore(" · ").trim().uppercase()
+    fun make(vehicle:String)=(if(vehicle.startsWith("История · "))vehicle.substringAfter('\n') else vehicle)
+        .substringBefore(" · ").trim().uppercase()
     fun sameMake(family:String,vehicle:String):Boolean {
         val key=when(val name=make(vehicle)){
             "MERCEDES-BENZ","MERCEDES"->"MB"
@@ -102,14 +103,16 @@ internal fun miniDriverRows(entry:MiniDriverFault,vehicle:String,demo:Boolean):L
 @Composable
 internal fun MiniCardMatches(rows:List<TruckReferenceExportRow>){
     if(rows.isEmpty())return
-    var limit by remember(rows){mutableIntStateOf(3)}
+    var page by remember(rows){mutableIntStateOf(0)}
+    val slice=MiniResultSlice(rows.size,page,3)
     Text("Справочник телефона · "+rows.size,style=MaterialTheme.typography.titleMedium)
     Text("Сверьте марку, блок и версию. Варианты из других систем приведены для сравнения.",style=MaterialTheme.typography.bodySmall)
-    for(row in rows.take(limit)){
+    MiniResultList(slice,"Варианты",{page=it}){
+      for(row in rows.subList(slice.start,slice.end)){
         HorizontalDivider()
         Text(row.family.substringAfter(':').replace('_',' ')+" · "+row.code,style=MaterialTheme.typography.labelLarge)
         Text(row.description)
         Text(row.scope+"\n"+row.source,style=MaterialTheme.typography.bodySmall)
     }
-    if(limit<rows.size)TextButton(onClick={limit+=5}){Text("Ещё варианты · "+(rows.size-limit))}
+    }
 }

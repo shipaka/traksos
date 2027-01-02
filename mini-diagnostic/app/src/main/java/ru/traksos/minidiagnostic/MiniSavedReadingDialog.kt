@@ -3,7 +3,7 @@ package ru.traksos.minidiagnostic
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -24,9 +24,12 @@ internal fun MiniSavedReadingDialog(saved:MiniSavedReading,stamp:String,back:()-
     val scheme=MaterialTheme.colorScheme
     val caption="История · "+stamp+"\n"+saved.vehicle
     val filter=remember(saved){mutableStateOf(MiniBlockFilter.ALL)}
+    val blockPage=remember(saved){mutableIntStateOf(0)}
     val scroll=rememberScrollState()
     var searching by remember(saved){mutableStateOf(false)}
     var query by remember(saved){mutableStateOf("")}
+    val searchPage=remember(saved,query){mutableIntStateOf(0)}
+    val searchList=remember(saved,query,searchPage.intValue){LazyListState()}
     var focus by remember(saved){mutableStateOf<MiniBlockItem?>(null)}
     var direct by remember(saved){mutableStateOf<MiniSavedHit?>(null)}
     val focused=focus
@@ -56,7 +59,7 @@ internal fun MiniSavedReadingDialog(saved:MiniSavedReading,stamp:String,back:()-
                     MiniBlockCodes(focused,caption,demo=demo)
                 }
             }
-            searching -> SavedLookup(saved,query,{query=it},{hit->
+            searching -> SavedLookup(saved,query,searchPage,searchList,{query=it},{hit->
                 if(hit.index==null)focus=hit.item else direct=hit
             })
             else -> Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(scroll).padding(horizontal=16.dp,vertical=6.dp),
@@ -67,8 +70,8 @@ internal fun MiniSavedReadingDialog(saved:MiniSavedReading,stamp:String,back:()-
                 }
                 MiniBlockOverview(saved.blocks,saved.plan,null,false,false,
                     select={id->focus=saved.items.singleOrNull{it.id==id}},
-                    filterState=filter,archiveTitle=saved.summary)
-                Text("Показаны данные на момент чтения. Активность кодов не определена.",
+                    filterState=filter,archiveTitle=saved.summary,pageState=blockPage)
+                Text("Данные на момент чтения. Активность кодов неизвестна.",
                     style=MaterialTheme.typography.bodySmall,color=scheme.onSurfaceVariant)
                 Spacer(Modifier.height(6.dp))
             }
@@ -90,24 +93,24 @@ internal fun MiniSavedReadingDialog(saved:MiniSavedReading,stamp:String,back:()-
 }
 
 @Composable
-private fun ColumnScope.SavedLookup(saved:MiniSavedReading,query:String,change:(String)->Unit,choose:(MiniSavedHit)->Unit){
+private fun ColumnScope.SavedLookup(saved:MiniSavedReading,query:String,page:MutableIntState,list:LazyListState,
+    change:(String)->Unit,choose:(MiniSavedHit)->Unit){
     val scheme=MaterialTheme.colorScheme
     val requester=remember{FocusRequester()}
     val manager=LocalFocusManager.current
     val found=remember(saved,query){miniSavedHits(saved.items,query)}
-    val list=rememberLazyListState()
-    LaunchedEffect(query){if(list.firstVisibleItemIndex!=0 || list.firstVisibleItemScrollOffset!=0)list.scrollToItem(0)}
+    val current=page.intValue.coerceIn(0,miniReferenceLastPage(found.size,MINI_HISTORY_PAGE))
     Column(Modifier.weight(1f).fillMaxWidth().imePadding().padding(horizontal=16.dp),
         verticalArrangement=Arrangement.spacedBy(8.dp)){
         OutlinedTextField(query,{change(it.take(64))},label={Text("Код или название блока")},
             singleLine=true,modifier=Modifier.fillMaxWidth().focusRequester(requester))
-        LaunchedEffect(Unit){requester.requestFocus()}
+        LaunchedEffect(Unit){if(query.isBlank())requester.requestFocus()}
         if(query.isBlank())Text("Введите номер ошибки или название системы, например «Тормоза».",
             style=MaterialTheme.typography.bodyMedium,color=scheme.onSurfaceVariant)
         else if(found.isEmpty())Text("В этой записи совпадений нет.",style=MaterialTheme.typography.bodyMedium)
         else LazyColumn(state=list,modifier=Modifier.fillMaxWidth().weight(1f),contentPadding=PaddingValues(bottom=16.dp),
             verticalArrangement=Arrangement.spacedBy(8.dp)){
-            items(found,key={it.item.id+"#"+it.index}){hit->
+            items(found.drop(current*MINI_HISTORY_PAGE).take(MINI_HISTORY_PAGE),key={it.item.id+"#"+it.index}){hit->
                 val idx=hit.index
                 val row=hit.item.block
                 val title=hit.item.driverTitle()
@@ -129,6 +132,7 @@ private fun ColumnScope.SavedLookup(saved:MiniSavedReading,query:String,change:(
                     }
                 }
             }
+            item{MiniReferencePager(current,found.size,MINI_HISTORY_PAGE){page.intValue=it}}
         }
     }
 }

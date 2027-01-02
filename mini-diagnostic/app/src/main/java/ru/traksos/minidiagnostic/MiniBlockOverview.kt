@@ -196,13 +196,15 @@ private fun BlockTotals(board:MiniBlockBoard,reading:Boolean){
 @Composable
 private fun blockColor(phase:MiniBlockPhase)=when(phase){
     MiniBlockPhase.READING -> MaterialTheme.colorScheme.primary
-    MiniBlockPhase.FAULTS,MiniBlockPhase.CLEAR,MiniBlockPhase.LINK -> blockGreen
+    MiniBlockPhase.CLEAR -> blockGreen
+    MiniBlockPhase.LINK -> MaterialTheme.colorScheme.onSurfaceVariant
+    MiniBlockPhase.FAULTS -> blockAmber
     MiniBlockPhase.INCOMPLETE,MiniBlockPhase.REFUSED -> blockAmber
     else -> MaterialTheme.colorScheme.onSurfaceVariant
 }
 
 @Composable
-internal fun MiniBlockStatus(item:MiniBlockItem,showCount:Boolean=true){
+internal fun MiniBlockStatus(item:MiniBlockItem,showCount:Boolean=true,compact:Boolean=false){
     val scheme=MaterialTheme.colorScheme
     val row=item.block
     val color=blockColor(item.phase)
@@ -219,6 +221,7 @@ internal fun MiniBlockStatus(item:MiniBlockItem,showCount:Boolean=true){
         Text(caption,color=color,style=MaterialTheme.typography.bodySmall)
     }
     if(item.earlier)Text("Предыдущее чтение",color=blockAmber,style=MaterialTheme.typography.labelMedium)
+    if(compact)return
     if(row?.activeResult!=null)Text("Активные · "+row.activeResult+
         (row.storedResult?.let{"   Сохранённые · "+it} ?: "   Архив не запрашивался"),
         style=MaterialTheme.typography.bodySmall,color=scheme.onSurfaceVariant)
@@ -252,14 +255,14 @@ private fun MiniBlockLine(item:MiniBlockItem,select:((String)->Unit)?){
                     else -> null
                 }
                 if(hint!=null)Text(hint,style=MaterialTheme.typography.labelSmall,color=scheme.onSurfaceVariant)
-                MiniBlockStatus(item,showCount=!badge)
+                MiniBlockStatus(item,showCount=!badge,compact=true)
             }
             if(badge && block!=null){
-                Box(Modifier.background(scheme.primaryContainer,RoundedCornerShape(10.dp))
+                Box(Modifier.background(blockAmber.copy(alpha=.12f),RoundedCornerShape(10.dp))
                     .widthIn(min=36.dp).heightIn(min=36.dp).padding(horizontal=7.dp,vertical=4.dp),
                     contentAlignment=Alignment.Center){
                     Text(miniFaultCount(block.codes.size),
-                        style=MaterialTheme.typography.labelLarge,color=scheme.onPrimaryContainer,fontWeight=FontWeight.Bold)
+                        style=MaterialTheme.typography.labelLarge,color=blockAmber,fontWeight=FontWeight.Bold)
                 }
             }
             if(select!=null && block!=null)Text("›",color=scheme.onSurfaceVariant,style=MaterialTheme.typography.titleLarge)
@@ -317,12 +320,17 @@ internal fun MiniBlockOverview(rows:List<MiniScanBlock>,planned:List<Pair<String
     reading:Boolean,previous:Boolean,select:(String)->Unit,interest:TruckSystem?=null,oldIds:Set<String> = emptySet(),
     locked:Boolean=false,filterState:MutableState<MiniBlockFilter>?=null,
     gearboxState:MutableState<MiniGearbox>?=null,archiveTitle:String?=null,
-    linkChecks:Set<String> = emptySet(),incomplete:Boolean=false){
+    linkChecks:Set<String> = emptySet(),incomplete:Boolean=false,pageState:MutableIntState?=null){
     val board=remember(rows,planned,currentId,reading,previous,interest,oldIds,linkChecks,incomplete){
         miniBlockBoard(rows,planned,currentId,reading,previous,interest,oldIds,linkChecks,incomplete)
     }
     val local=remember{mutableStateOf(MiniBlockFilter.ALL)}
     var filter by (filterState ?: local)
+    val localPage=remember{mutableIntStateOf(0)}
+    var page by (pageState ?: localPage)
+    val groups=remember(board,filter,reading){miniResultGroups(board.items,filter,reading)}
+    val activeIndex=if(reading)groups.indexOfFirst{it.second.phase==MiniBlockPhase.READING} else -1
+    val slice=MiniResultSlice(groups.size,if(activeIndex>=0)activeIndex/MINI_RESULT_SIZE else page)
     val scheme=MaterialTheme.colorScheme
     val localGearbox=remember(rows,planned){mutableStateOf(MiniGearbox.UNKNOWN)}
     val gearbox=gearboxState ?: localGearbox
@@ -354,7 +362,7 @@ internal fun MiniBlockOverview(rows:List<MiniScanBlock>,planned:List<Pair<String
                                 MiniBlockFilter.CODES -> 1.27f
                                 MiniBlockFilter.MISSING -> 1.32f
                             }
-                            Surface(onClick={filter=option},shape=RoundedCornerShape(12.dp),
+                            Surface(onClick={filter=option;page=0},shape=RoundedCornerShape(12.dp),
                                 modifier=Modifier.weight(size).heightIn(min=48.dp).semantics{selected=active},
                                 color=if(active)scheme.primary else scheme.surfaceVariant,
                                 contentColor=if(active)scheme.onPrimary else scheme.onSurface){
@@ -367,27 +375,24 @@ internal fun MiniBlockOverview(rows:List<MiniScanBlock>,planned:List<Pair<String
                 }
             }
         }
-        val visible=board.items.filter(filter::includes)
-        if(visible.isEmpty())Text(if(reading)"Пока нет подходящих ответов" else "По этому фильтру блоков нет",
+        if(groups.isEmpty())Text(if(reading)"Пока нет подходящих ответов" else "По этому фильтру блоков нет",
             style=MaterialTheme.typography.bodyMedium,color=scheme.onSurfaceVariant)
         if(archiveTitle==null && check?.gearboxQuestion==true && filter==MiniBlockFilter.ALL)MiniGearboxQuestion(check,gearbox)
-        val grouped=!reading && filter!=MiniBlockFilter.CODES && visible.size>1 && visible.any{miniEquipment(it.id)!=null}
-        val groups=visible.groupBy{item->when{
-            !grouped -> ""
-            item.earlier -> "Предыдущее чтение"
-            miniEquipment(item.id)?.kind==MiniEquipmentKind.CORE -> "Основные блоки"
-            miniEquipment(item.id)?.kind==MiniEquipmentKind.TRANSMISSION -> "Варианты блока КПП"
-            else -> "Оборудование по комплектации"
-        }}
-        val order=listOf("","Основные блоки","Варианты блока КПП","Оборудование по комплектации","Предыдущее чтение")
-        order.forEach{group->
-            val items=groups[group].orEmpty()
-            if(items.isNotEmpty()){
-                if(group.isNotEmpty())Text(group+" · "+items.size,Modifier.semantics{heading()},
-                    style=MaterialTheme.typography.labelLarge,color=scheme.onSurfaceVariant)
-                items.forEach{item->key(item.id){MiniBlockLine(item,select.takeUnless{reading || locked})}}
+        val render:@Composable ()->Unit={
+            for(i in slice.indices){
+                val (label,item)=groups[i]
+                if(label.isNotEmpty() && (i==slice.start || groups[i-1].first!=label)){
+                    Text(label,Modifier.semantics{heading()},style=MaterialTheme.typography.labelLarge,
+                        color=scheme.onSurfaceVariant)
+                }
+                key(item.id){MiniBlockLine(item,select.takeUnless{reading || locked})}
             }
         }
+        if(reading){
+            render()
+            if(slice.last>0)Text("Блоки ${slice.start+1}–${slice.end} из ${slice.count}",
+                style=MaterialTheme.typography.labelMedium)
+        }else MiniResultList(slice,"Блоки",{page=it},render)
     }
 }
 
@@ -397,11 +402,15 @@ internal fun MiniBlockCodes(item:MiniBlockItem,vehicle:String,enabled:Boolean=tr
     val row=item.block ?: return
     if(row.codes.isEmpty())return
     val scheme=MaterialTheme.colorScheme
-    val entries=remember(row,demo){row.codes.indices.map{requireNotNull(miniDriverFault(row,it,demo))}}
+    val count=row.codes.size
     var selected by remember(vehicle,row,enabled,demo){mutableStateOf<Int?>(null)}
-    if(miniInlineCodes(entries.size)){
+    var page by remember(vehicle,row){mutableIntStateOf(0)}
+    val slice=MiniResultSlice(count,page)
+    val entries=remember(row,demo,slice.page){slice.indices.map{requireNotNull(miniDriverFault(row,it,demo))}}
+    if(miniInlineCodes(count)){
         MiniDriverAccordion(item,vehicle,entries,enabled,demo){selected=it}
-    }else entries.forEach{entry->
+    }else MiniResultList(slice,"Ошибки",{page=it}){
+      entries.forEach{entry->
         key(entry.blockId,entry.index){
             val color=if(entry.ambiguous)blockAmber else scheme.primary
             Surface(onClick={selected=entry.index},enabled=enabled,modifier=Modifier.fillMaxWidth(),
@@ -417,17 +426,21 @@ internal fun MiniBlockCodes(item:MiniBlockItem,vehicle:String,enabled:Boolean=tr
                             else -> entry.description
                         }
                         Text(if(row.id=="OBD_ENGINE" && !demo)brief else MiniCardLookup.brief(miniDriverRows(entry,vehicle,demo),brief,vehicle),maxLines=2,overflow=TextOverflow.Ellipsis,style=MaterialTheme.typography.bodyMedium)
-                        if(row.activeResult!=null || (row.id=="OBD_ENGINE" && !demo))Text(entry.status,style=MaterialTheme.typography.labelMedium,color=scheme.onSurfaceVariant)
+                        if(!demo && entry.status!="Активность неизвестна")Text(entry.status,style=MaterialTheme.typography.labelMedium,color=scheme.onSurfaceVariant)
                     }
                     Text("›",style=MaterialTheme.typography.headlineSmall,color=color)
                 }
             }
         }
     }
-    val current=selected?.let{entries.getOrNull(it)}
+    }
+    val current=selected?.let{miniDriverFault(row,it,demo)}
     if(enabled && current!=null){
-        MiniDriverFaultDialog(vehicle,item,current,entries.size,demo,{selected=null}){next->
-            if(next in entries.indices)selected=next
+        MiniDriverFaultDialog(vehicle,item,current,count,demo,{selected=null}){next->
+            if(next in row.codes.indices){
+                selected=next
+                page=next/MINI_RESULT_SIZE
+            }
         }
     }
 }
@@ -440,18 +453,21 @@ internal fun MiniDriverFaultDialog(vehicle:String,item:MiniBlockItem,entry:MiniD
     MiniFullscreenDialog("Карточка ошибки",close){
         if(demo)Text("ДЕМО · без подключения",Modifier.padding(horizontal=16.dp,vertical=6.dp),
             color=scheme.primary,style=MaterialTheme.typography.labelLarge)
-        Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=10.dp),
-            verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
-            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)){
-                Text(vehicle,style=MaterialTheme.typography.bodySmall,color=scheme.onSurfaceVariant)
-                Text(item.driverTitle(),Modifier.semantics{heading()},style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
-            }
-            Text((entry.index+1).toString()+" из "+total,style=MaterialTheme.typography.labelLarge,color=scheme.onSurfaceVariant)
-        }
         key(entry.blockId,entry.index){
-            var technical by remember{mutableStateOf(false)}
+            var expanded by remember{mutableStateOf(false)}
+            val matches=miniDriverRows(entry,vehicle,demo)
+            val description=miniFaultDescription(entry)
             Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
                 verticalArrangement=Arrangement.spacedBy(14.dp)){
+                Column(verticalArrangement=Arrangement.spacedBy(4.dp)){
+                    Text(vehicle,style=MaterialTheme.typography.bodySmall,color=scheme.onSurfaceVariant)
+                    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
+                        horizontalArrangement=Arrangement.spacedBy(8.dp)){
+                        Text(item.driverTitle(),Modifier.weight(1f).semantics{heading()},
+                            style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
+                        Text("${entry.index+1} из $total",style=MaterialTheme.typography.labelLarge,color=scheme.onSurfaceVariant)
+                    }
+                }
                 Surface(shape=RoundedCornerShape(18.dp),color=scheme.surface,
                     border=BorderStroke(1.dp,scheme.outlineVariant),modifier=Modifier.fillMaxWidth()){
                     Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
@@ -461,15 +477,13 @@ internal fun MiniDriverFaultDialog(vehicle:String,item:MiniBlockItem,entry:MiniD
                         if(!row.listRead)Text("Список получен не полностью",color=blockAmber)
                         if(!demo){
                             Text(entry.status,style=MaterialTheme.typography.bodyMedium,color=scheme.onSurfaceVariant)
-                            MiniFaultMethod(entry)
                         }
                         HorizontalDivider(color=scheme.outlineVariant)
                         Text("Описание",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
                         if(entry.ambiguous)Text(MiniScaniaFaultReference.ambiguityTitle,color=blockAmber,fontWeight=FontWeight.Bold)
                         else if(entry.referenceOnly)Text("Возможное значение. Версия блока не подтверждена.",
                             style=MaterialTheme.typography.bodySmall,color=blockAmber)
-                        SelectionContainer{Text(entry.description,style=MaterialTheme.typography.bodyLarge)}
-                        MiniCardMatches(miniDriverRows(entry,vehicle,demo))
+                        SelectionContainer{Text(description.first,style=MaterialTheme.typography.bodyLarge)}
                     }
                 }
                 Surface(Modifier.fillMaxWidth(),color=scheme.primary.copy(alpha=.075f),
@@ -479,10 +493,15 @@ internal fun MiniDriverFaultDialog(vehicle:String,item:MiniBlockItem,entry:MiniD
                         Text(entry.action,style=MaterialTheme.typography.bodyLarge)
                     }
                 }
-                if(!demo){
-                    WorkshopDisclosure("Для мастера",technical){technical=!technical}
-                    if(technical)SelectionContainer{
-                        Column(verticalArrangement=Arrangement.spacedBy(6.dp)){
+                if(!demo || description.second.isNotEmpty() || matches.isNotEmpty()){
+                    WorkshopDisclosure("Расширенное описание",expanded){expanded=!expanded}
+                    if(expanded){
+                        if(description.second.isNotEmpty())SelectionContainer{Text(description.second)}
+                        MiniCardMatches(matches)
+                        if(!demo)SelectionContainer{
+                          Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
+                            Text("Данные чтения",style=MaterialTheme.typography.titleSmall,fontWeight=FontWeight.Bold)
+                            MiniFaultMethod(entry)
                             entry.origin?.let{source->
                                 Text("Канал чтения",style=MaterialTheme.typography.labelLarge)
                                 Text(source.channel,style=MaterialTheme.typography.bodyMedium)
@@ -493,7 +512,8 @@ internal fun MiniDriverFaultDialog(vehicle:String,item:MiniBlockItem,entry:MiniD
                                     Text("Сверьте блок и статус каждой записи отдельно.",style=MaterialTheme.typography.bodySmall)
                                 }
                             }
-                            Text(entry.technical,style=MaterialTheme.typography.bodyMedium)
+                            if(entry.technical.isNotBlank())Text(entry.technical,style=MaterialTheme.typography.bodyMedium)
+                          }
                         }
                     }
                 }
@@ -503,9 +523,9 @@ internal fun MiniDriverFaultDialog(vehicle:String,item:MiniBlockItem,entry:MiniD
         if(total>1)Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=10.dp),
             horizontalArrangement=Arrangement.spacedBy(10.dp)){
             OutlinedButton(onClick={go(entry.index-1)},enabled=entry.index>0,contentPadding=PaddingValues(5.dp),
-                modifier=Modifier.weight(1f).heightIn(min=52.dp)){Text("Предыдущая")}
+                modifier=Modifier.weight(1f).heightIn(min=52.dp)){Text("Предыдущая",style=MaterialTheme.typography.labelMedium)}
             Button(onClick={go(entry.index+1)},enabled=entry.index+1<total,contentPadding=PaddingValues(5.dp),
-                modifier=Modifier.weight(1f).heightIn(min=52.dp)){Text("Следующая")}
+                modifier=Modifier.weight(1f).heightIn(min=52.dp)){Text("Следующая",style=MaterialTheme.typography.labelMedium)}
         }else TextButton(onClick=close,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("К списку ошибок")}
     }
 }

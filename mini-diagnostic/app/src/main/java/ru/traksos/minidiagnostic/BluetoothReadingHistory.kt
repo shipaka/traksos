@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.material3.*
@@ -12,74 +11,215 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.*
+import androidx.compose.ui.text.style.TextOverflow
 import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Locale
+
+@Composable
+internal fun BluetoothArchiveFields(enabled:Boolean){
+    var expanded by remember { mutableStateOf(false) }
+    OutlinedButton(onClick={expanded=true},enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+        Text("J1939 · справочник 1 384 полей")
+    }
+    if(expanded)ArchiveSignalsDialog(null){expanded=false}
+}
 
 @Composable
 internal fun BluetoothReadingHistory(journal:AutocomLocalJournal,revision:Long,enabled:Boolean){
-    var open by remember{mutableStateOf(false)}
-    OutlinedButton(onClick={open=true},enabled=enabled,modifier=Modifier.fillMaxWidth()){
-        Text("Сеансы Bluetooth · ошибки и параметры")
-    }
-    var expanded by remember { mutableStateOf(false) }
-    OutlinedButton(onClick={expanded=true},enabled=enabled,modifier=Modifier.fillMaxWidth()){Text("J1939 · справочник 1 384 полей")}
-    if(expanded) ArchiveSignalsDialog(null){expanded=false}
-    if(!open)return
-    var sessions by remember(revision){mutableStateOf<List<Pair<File,String>>?>(null)}
-    var file by remember(revision){mutableStateOf<File?>(null)}
-    var review by remember(revision,file){mutableStateOf<MiniLocalReview?>(null)}
-    val rows=review?.technical
-    var fullText by remember(revision,file){mutableStateOf(false)}
-    var sessionSearch by remember(revision){mutableStateOf("")}
-    val sessionList=rememberLazyListState()
-    var query by remember(file){mutableStateOf("")}
-    var loadState by remember{mutableStateOf(MiniHistoryLoadState(revision,file?.path))}
-    val load=loadState.forTarget(revision,file?.path)
-    val error=load.error
-    fun retry(){loadState=load.retry()}
-    LaunchedEffect(revision,file,load.attempt){
-        loadState=load
+    var sessions by remember(revision){mutableStateOf<List<MiniHistorySession>?>(null)}
+    var unreadable by remember(revision){mutableIntStateOf(0)}
+    var load by remember(revision){mutableStateOf(MiniHistoryLoadState(revision,null))}
+    var all by remember(revision){mutableStateOf(false)}
+    var selected by remember(revision){mutableStateOf<MiniHistorySession?>(null)}
+    LaunchedEffect(revision,load.attempt){
         try{
-            val target=file
-            if(target==null && sessions!=null)return@LaunchedEffect
-            if(target==null) sessions=withContext(Dispatchers.IO){
-                val fmt=java.text.SimpleDateFormat("dd.MM.yyyy HH:mm:ss",java.util.Locale.ROOT)
-                journal.readingFiles().mapNotNull{f->
-                    val prefix=runCatching{f.bufferedReader().use{it.lineSequence().take(64).toList()}}.getOrNull()?:return@mapNotNull null
-                    val head=prefix.firstOrNull()?:return@mapNotNull null
-                    val label=when(head.substringAfter(" MODE=")){
-                        "j1939pilot"->"J1939"
-                        "fieldRead"->"Опрос блока"
-                        "obdCan"->if(prefix.any{"OBD614_YMZ_J1939" in it})"ЯМЗ · J1939" else "Автопоиск CAN"
-                        "mp3snapshot"->"Actros MP3"
-                        "scaniaS6"->"Scania"
-                        "wabcoTebs"->"WABCO TEBS E"
-                        "btBench"->"Bluetooth · изолированный стенд"
-                        "knorrTebs"->"Knorr TEBS"
-                        "addressedblocked"->"Не опрашивался"
-                        else->return@mapNotNull null
-                    }
-                    val date=head.substringAfter("UTC_EPOCH_MS=").substringBefore(' ').toLongOrNull()?:f.lastModified()
-                    val selection=MiniSelectedJournalContext.selected(prefix)
-                    val context=selection?.label ?: MiniSelectedJournalContext.blocked(prefix)
-                    val role=selection?.ecu?.let(::miniEquipment)
-                    val title=if(selection!=null)selection.make+" · "+selection.model+" · "+selection.yearLabel else label
-                    val subtitle=when{
-                        role!=null -> "Выбран блок · "+role.name+" "+role.mark
-                        selection?.mode=="SCANIA_OEM" -> "Выбрано чтение машины"
-                        else -> context
-                    }
-                    f to (title+"\n"+fmt.format(java.util.Date(date))+
-                        (subtitle?.let{"\n$it"}.orEmpty()))
+            val result=withContext(Dispatchers.IO){
+                val fmt=SimpleDateFormat("dd.MM.yyyy HH:mm:ss",Locale.ROOT)
+                var failed=0
+                val rows=journal.readingFiles().mapNotNull{file->
+                    ensureActive()
+                    try{miniHistorySession(file,fmt)}
+                    catch(e:CancellationException){throw e}
+                    catch(_:Exception){failed++;null}
+                }.sortedByDescending{it.started}
+                rows to failed
+            }
+            sessions=result.first
+            unreadable=result.second
+        }catch(e:CancellationException){throw e}
+        catch(_:Exception){load=load.failed()}
+    }
+    val list=sessions
+    when{
+        load.error -> Text("Не удалось открыть историю на телефоне.")
+        list==null -> Text("Загружаем историю…")
+        list.isEmpty() && unreadable==0 -> MiniEmptyState("Диагностик пока нет","После проверки машины здесь появится запись с датой и результатом.")
+        else -> {
+            list.take(3).forEach{row->key(row.file){HistoryCard(row,enabled){selected=row}}}
+            if(list.size>3){
+                OutlinedButton(onClick={all=true},enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+                    Text("Все диагностики · "+list.size)
                 }
-            }else review=withContext(Dispatchers.IO){
-                require(target.length() in 1L..AutocomLocalJournal.MAX_BYTES.toLong())
-                miniSavedReading(target.readText())
+                if(all)HistoryList(list,{all=false}){selected=it}
+            }
+        }
+    }
+    if(load.error || unreadable>0){
+        if(unreadable>0)Text("Не удалось прочитать записей · $unreadable")
+        TextButton(onClick={sessions=null;unreadable=0;load=load.retry()},enabled=enabled){Text("Повторить")}
+    }
+    selected?.let{row->key(revision,row.file){HistorySession(row,revision){selected=null}}}
+}
+
+@Composable
+private fun HistoryCard(row:MiniHistorySession,enabled:Boolean,select:()->Unit){
+    OutlinedCard(onClick=select,enabled=enabled,modifier=Modifier.fillMaxWidth()){
+        Row(Modifier.fillMaxWidth().heightIn(min=68.dp).padding(horizontal=14.dp,vertical=10.dp),
+            verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
+            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)){
+                Text(row.title,style=MaterialTheme.typography.titleSmall,fontWeight=FontWeight.Bold,
+                    maxLines=2,overflow=TextOverflow.Ellipsis)
+                Text(row.stamp,style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                if(row.detail.isNotBlank())Text(row.detail,style=MaterialTheme.typography.bodySmall,
+                    maxLines=2,overflow=TextOverflow.Ellipsis)
+            }
+            Text("›",style=MaterialTheme.typography.titleLarge,color=MaterialTheme.colorScheme.primary)
+        }
+    }
+}
+
+@Composable
+private fun HistoryList(list:List<MiniHistorySession>,back:()->Unit,select:(MiniHistorySession)->Unit){
+    var query by remember{mutableStateOf("")}
+    var page by remember(query){mutableIntStateOf(0)}
+    val result=remember(list,query){miniHistoryMatches(list,query)}
+    val current=page.coerceIn(0,miniReferenceLastPage(result.size,MINI_HISTORY_PAGE))
+    val scroll=rememberLazyListState()
+    LaunchedEffect(query,current){scroll.scrollToItem(0)}
+    MiniFullscreenDialog("Все диагностики",back){
+        LazyColumn(state=scroll,modifier=Modifier.fillMaxWidth().weight(1f),contentPadding=PaddingValues(16.dp),
+            verticalArrangement=Arrangement.spacedBy(8.dp)){
+            item{
+                OutlinedTextField(query,{query=it.take(60)},modifier=Modifier.fillMaxWidth(),singleLine=true,
+                    label={Text("Машина, блок или дата")},
+                    trailingIcon={if(query.isNotEmpty())TextButton(onClick={query=""}){Text("Сброс")}})
+            }
+            if(result.isEmpty())item{Text("Совпадений нет. Измените запрос.")}
+            items(result.drop(current*MINI_HISTORY_PAGE).take(MINI_HISTORY_PAGE),key={it.file.name}){row->
+                HistoryCard(row,true){select(row)}
+            }
+            item{MiniReferencePager(current,result.size,MINI_HISTORY_PAGE){page=it}}
+        }
+    }
+}
+
+@Composable
+private fun HistorySession(row:MiniHistorySession,revision:Long,back:()->Unit){
+    var load by remember{mutableStateOf(MiniHistoryLoadState(revision,row.file.path))}
+    var result by remember{mutableStateOf<Pair<MiniLocalReview,List<MiniHistoryBlock>>?>(null)}
+    var report by remember{mutableStateOf(false)}
+    LaunchedEffect(load.attempt){
+        try{
+            result=withContext(Dispatchers.IO){
+                require(row.file.length() in 1L..AutocomLocalJournal.MAX_BYTES.toLong())
+                val log=row.file.readText()
+                val review=miniSavedReading(log)
+                val blocks=if(review.saved==null)miniHistoryBlocks(log) else emptyList()
+                val details=if(review.saved==null && blocks.isEmpty())miniHistoryDetails(log) else emptyList()
+                review.copy(technical=review.technical+details) to blocks
             }
         }catch(e:CancellationException){throw e}
-        catch(e:Exception){if(loadState==load)loadState=load.failed()}
+        catch(_:Exception){load=load.failed()}
     }
+    val loaded=result
+    if(loaded==null){
+        MiniScrollableDialog("Запись диагностики",back){
+            Text(row.title,fontWeight=FontWeight.Bold)
+            Text(row.stamp)
+            if(load.error){
+                Text("Не удалось прочитать запись.")
+                OutlinedButton(onClick={load=load.retry()}){Text("Повторить")}
+            }else MiniLoadingLine()
+        }
+        return
+    }
+    val (review,blocks)=loaded
+    val saved=review.saved
+    when{
+        saved!=null -> MiniSavedReadingDialog(saved,row.stamp,back,{report=true})
+        blocks.isNotEmpty() -> HistoryBlocks(row,blocks,back){report=true}
+        else -> HistoryReport(row,review.technical,back)
+    }
+    if(report)HistoryReport(row,review.technical){report=false}
+}
+
+@Composable
+private fun HistoryBlocks(row:MiniHistorySession,blocks:List<MiniHistoryBlock>,back:()->Unit,report:()->Unit){
+    var selected by remember{mutableStateOf<MiniHistoryBlock?>(null)}
+    var page by remember{mutableIntStateOf(0)}
+    val block=selected
+    val listSize=if(block==null)MINI_HISTORY_PAGE else 4
+    var query by remember(block){mutableStateOf("")}
+    val matches=remember(block,query){
+        block?.codes.orEmpty().filter{query.isBlank() || it.code.contains(query.trim(),true) ||
+            it.title.contains(query.trim(),true) || it.meaning.contains(query.trim(),true)}
+    }
+    val count=if(block==null)blocks.size else matches.size
+    var blockPage by remember(block,query){mutableIntStateOf(0)}
+    val current=if(block==null)page else blockPage
+    val scroll=rememberLazyListState()
+    val codes=rememberLazyListState()
+    LaunchedEffect(page){scroll.scrollToItem(0)}
+    LaunchedEffect(block,blockPage,query){if(block!=null)codes.scrollToItem(0)}
+    MiniFullscreenDialog(if(block==null)"Коды по блокам" else "Коды из истории",
+        {if(block==null)back() else selected=null}){
+        LazyColumn(state=if(block==null)scroll else codes,modifier=Modifier.fillMaxWidth().weight(1f),
+            contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
+            item{
+                Text(row.title,fontWeight=FontWeight.Bold)
+                Text(row.stamp,style=MaterialTheme.typography.bodyMedium)
+                if(row.detail.isNotBlank())Text(row.detail)
+                if(block!=null)Text(block.title,style=MaterialTheme.typography.titleLarge)
+                Text("Только коды из записи. Список может быть неполным. Название блока требует сверки.",
+                    style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if(block==null){
+                items(blocks.drop(current*listSize).take(listSize)){group->
+                    MiniSettingsAction(group.title+" · "+group.codes.size,group.source,true){
+                        selected=group
+                    }
+                }
+            }else{
+                if(block.codes.size>listSize)item{
+                    OutlinedTextField(query,{query=it.take(60)},modifier=Modifier.fillMaxWidth(),singleLine=true,
+                        label={Text("Код или описание")},
+                        trailingIcon={if(query.isNotEmpty())TextButton(onClick={query=""}){Text("Сброс")}})
+                }
+                if(matches.isEmpty())item{Text("Совпадений нет. Измените запрос.")}
+                items(matches.drop(current*listSize).take(listSize)){help->
+                    MiniExpandedFaultCard(help,block.title+" · "+block.source)
+                }
+            }
+            item{MiniReferencePager(current,count,listSize){if(block==null)page=it else blockPage=it}}
+            if(block==null)item{
+                TextButton(onClick=report,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Полный отчёт")}
+            }
+        }
+    }
+}
+
+@Composable
+private fun HistoryReport(row:MiniHistorySession,data:List<String>,back:()->Unit){
+    val file=row.file
+    var query by remember{mutableStateOf("")}
+    var page by remember(query){mutableIntStateOf(0)}
+    val list=rememberLazyListState()
+    val header=data.firstOrNull().orEmpty()
+    val filtered=remember(data,query){data.drop(1).filter{it.contains(query.trim(),ignoreCase=true)}}
+    LaunchedEffect(query,page){list.scrollToItem(0)}
     var detail by remember(file){mutableStateOf(false)}
-    if(detail && file!=null){ArchiveSignalsDialog(file){detail=false};return}
+    if(detail){ArchiveSignalsDialog(file){detail=false}}
     var options by remember(file){mutableStateOf(emptyList<Pair<String,String>>())}
     var picked by remember(file){mutableStateOf<Pair<String,String>?>(null)}
     if(options.isNotEmpty()){
@@ -118,90 +258,40 @@ internal fun BluetoothReadingHistory(journal:AutocomLocalJournal,revision:Long,e
                     }
                 }
             }},confirmButton={TextButton(onClick={previous()}){Text("Назад")}})
-        return
     }
-    val selectedLabel=sessions?.firstOrNull{it.first==file}?.second.orEmpty()
-    val saved=review?.saved
-    if(file==null){
-        val list=sessions
-        MiniFullscreenDialog("История Bluetooth",{open=false}){
-            Column(Modifier.fillMaxWidth().weight(1f).imePadding().padding(horizontal=16.dp,vertical=8.dp),
-                verticalArrangement=Arrangement.spacedBy(10.dp)){
-                when{
-                    error -> {
-                        Text("Не удалось открыть журнал.")
-                        OutlinedButton(onClick={retry()},modifier=Modifier.fillMaxWidth()){Text("Повторить")}
-                    }
-                    list==null -> Text("Читаю журнал…")
-                    list.isEmpty() -> Text("Нет сохранённых попыток диагностики")
-                    else -> {
-                        OutlinedTextField(sessionSearch,{sessionSearch=it.take(60)},modifier=Modifier.fillMaxWidth(),
-                            singleLine=true,label={Text("Машина, блок или дата")})
-                        val found=remember(list,sessionSearch){
-                            list.filter{it.second.contains(sessionSearch.trim(),ignoreCase=true)}
-                        }
-                        if(found.isEmpty())Text("Совпадений нет")
-                        else LazyColumn(state=sessionList,modifier=Modifier.weight(1f),
-                            verticalArrangement=Arrangement.spacedBy(8.dp)){
-                            items(found,key={it.first.name}){(f,label)->
-                                val lines=label.lines()
-                                Surface(onClick={file=f},modifier=Modifier.fillMaxWidth(),
-                                    color=MaterialTheme.colorScheme.surfaceVariant,shape=RoundedCornerShape(14.dp)){
-                                    Row(Modifier.fillMaxWidth().heightIn(min=68.dp).padding(14.dp),
-                                        verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
-                                        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){
-                                            Text(lines.first(),style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
-                                            lines.drop(1).forEach{Text(it,style=MaterialTheme.typography.bodyMedium)}
-                                        }
-                                        Text("›",style=MaterialTheme.typography.titleLarge,color=MaterialTheme.colorScheme.primary)
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
+    MiniFullscreenDialog("Отчёт диагностики",back){
+        LazyColumn(state=list,modifier=Modifier.weight(1f).fillMaxWidth(),contentPadding=PaddingValues(16.dp),
+            verticalArrangement=Arrangement.spacedBy(10.dp)){
+            item{
+                Text(row.title,style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
+                Text(row.stamp,style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                if(header.isNotBlank() && header!=row.title)Text(header,modifier=Modifier.padding(top=8.dp))
+                Text(if(header.startsWith("Scania"))"Использован текущий справочник. Активность кодов не установлена."
+                    else "Данные на момент проверки. Модель блока требует сверки.",style=MaterialTheme.typography.bodySmall)
+            }
+            if(data.size>5 || data.any{it.length>250})item{
+                OutlinedTextField(query,{query=it.take(60)},modifier=Modifier.fillMaxWidth(),singleLine=true,
+                    label={Text("Код, параметр, PGN или SA")},
+                    trailingIcon={if(query.isNotEmpty())TextButton(onClick={query=""}){Text("Сброс")}})
+            }
+            if(filtered.isEmpty() && query.isNotBlank())item{Text("Совпадений нет")}
+            items(filtered.drop(page*MINI_HISTORY_PAGE).take(MINI_HISTORY_PAGE)){line->
+                if(line.contains(MiniScaniaFaultReference.ambiguityTitle))
+                    Text(MiniScaniaFaultReference.ambiguityTitle,color=MaterialTheme.colorScheme.error,fontWeight=FontWeight.Bold)
+                val longLine=line.length>300 || line.count{it=='\n'}>4
+                var expanded by remember(line,query){mutableStateOf(false)}
+                if(longLine && query.isBlank()){
+                    Text(line,maxLines=if(expanded)Int.MAX_VALUE else 4,overflow=TextOverflow.Ellipsis)
+                    TextButton(onClick={expanded=!expanded}){Text(if(expanded)"Свернуть" else "Показать полностью")}
+                }else Text(line)
+                val hits=remember(line){ReadingProfileMatch.links(line)}
+                if(hits.isNotEmpty())TextButton(onClick={options=hits}){Text("Сопоставить с каталогом")}
+                HorizontalDivider(Modifier.padding(top=8.dp))
+            }
+            item{MiniReferencePager(page,filtered.size,MINI_HISTORY_PAGE){page=it}}
+            if(header.startsWith("J1939"))item{
+                TextButton(onClick={detail=true}){Text("Пересчитать по расширенной таблице")}
             }
         }
-        return
     }
-    if(!error && saved!=null && !fullText){
-        val stamp=selectedLabel.lines().getOrNull(1).orEmpty()
-        MiniSavedReadingDialog(saved,stamp,{file=null},{fullText=true})
-        return
-    }
-    fun back(){if(fullText)fullText=false else file=null}
-    AlertDialog(onDismissRequest={back()},title={Text(if(fullText)"Полный отчёт" else "История Bluetooth")},text={
-        Column{
-            if(error){
-                Text("Запись недоступна")
-                OutlinedButton(onClick={retry()},modifier=Modifier.fillMaxWidth()){Text("Повторить")}
-            }
-            else{
-                Text(selectedLabel)
-                val data=rows
-                if(data==null)Text("Обработка…") else {
-                    if(data.first().startsWith("J1939")) TextButton(onClick={detail=true}){Text("Пересчитать по расширенной таблице")}
-                    val filtered=remember(data,query){data.drop(1).filter{it.contains(query.trim(),ignoreCase=true)}}
-                    OutlinedTextField(query,{query=it.take(60)},singleLine=true,label={Text("Код, параметр, PGN или SA")})
-                    key(query){
-                        LazyColumn(verticalArrangement=Arrangement.spacedBy(8.dp)){
-                            item{Text(data.first());Text(
-                                if(data.first().startsWith("Scania"))"Перерасшифровано по текущему справочнику. Сохранённые данные не изменены; активность OEM не установлена."
-                                else "Архив · источник не подтверждает модель блока",style=MaterialTheme.typography.bodySmall)}
-                            if(filtered.isEmpty())item{Text("Совпадений нет")}
-                            items(filtered){line->
-                                if(line.contains(MiniScaniaFaultReference.ambiguityTitle))
-                                    Text(MiniScaniaFaultReference.ambiguityTitle,color=MaterialTheme.colorScheme.error,
-                                        fontWeight=androidx.compose.ui.text.font.FontWeight.Bold)
-                                Text(line)
-                                val hits=remember(line){ReadingProfileMatch.links(line)}
-                                if(hits.isNotEmpty()) TextButton(onClick={options=hits}){Text("Сопоставить с каталогом")}
-                                HorizontalDivider()
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    },confirmButton={TextButton(onClick={back()}){Text(if(fullText)"К блокам" else "К списку")}})
 }
