@@ -251,7 +251,7 @@ internal fun MiniGaragePicker(search:MiniDriverSearch,available:Boolean,master:B
             item{MiniGuidedChoiceRow("Прицеп / полуприцеп",ready){
                 search.garage=null;search.direct=false;search.tap(MiniTap.TRAILER);search.page=MiniSearchPage.TRAILER
             }}
-            item{MiniGuidedChoiceRow("Блоки по UDS и WWH-OBD · Mercedes, Renault, Volvo, FAW, Yuejin",ready){byUds=true}}
+            item{MiniGuidedChoiceRow("Блоки по UDS и WWH-OBD · Mercedes, Renault, Volvo, IVECO, FAW, Yuejin",ready){byUds=true}}
             item{MiniGuidedChoiceRow("Блоки по J1708 / J1587",ready){byJ1587=true}}
             item{MiniGuidedChoiceRow("MAN TGX · K-line X200",ready){
                 search.garage=null;search.direct=true;search.select(MiniDriverPlan.manK3)

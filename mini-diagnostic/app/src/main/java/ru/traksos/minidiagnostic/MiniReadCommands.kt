@@ -34,7 +34,7 @@ internal object MiniReadCommands {
             listOf(Route(step.title,step.target.commands.take(3),listOf("После 62 F8 10 01 · "+
                 step.target.commands.drop(3).joinToString(" → "))))
             else listOf(Route(step.title,step.target.commands,
-            listOf("После 7F 22 31 · "+MiniUdsSession.ALTERNATE)))
+                if(step.target.daily!=null)emptyList() else listOf("После 7F 22 31 · "+MiniUdsSession.ALTERNATE)))
         is MiniDriverStep.Man -> listOf(Route(step.title,step.profile.commands))
         MiniDriverStep.Scania -> scania
         is MiniDriverStep.Catalog500 -> {

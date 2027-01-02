@@ -10,8 +10,54 @@ class MiniUdsSessionTest {
     private val renault=MiniUdsAuto.plans.getValue("RENAULT_T_EURO_VI")
     private class Trace(val result:MiniBenchResult,val tx:List<String>,val events:List<String>)
 
+    private fun positive(t:MiniUdsTarget):String {
+        val bytes=List(t.daily?.bytes ?: 2){if(t.daily!=null)"0" else "80"}
+        return "*98 "+(t.did ushr 8)+" "+(t.did and 255)+" "+bytes.joinToString(" ")
+    }
+
+    @Test fun dailyMatchesItsOwnObservedDidAndDoesNotTreatLiveDataAsSerialNumber(){
+        val plan=MiniUdsAuto.plans.getValue("IVECO_DAILY_70C21")
+        assertEquals("IVECO",MiniScope.from(plan).make)
+        assertEquals(plan,MiniUdsAuto.forBrand("Iveco","70C21").single())
+        val probes=listOf(
+            Triple("00","A5_23","*98 165 35 0 0"),
+            Triple("13","52_16","*98 82 22 255 10"),
+            Triple("17","10_14","*98 16 20 12"),
+            Triple("19","02_6B","*98 2 107 0"),
+            Triple("21","29_73","*98 41 115 2 77 3 5")
+        )
+        assertEquals(probes.size,plan.primary.size)
+        val commands=MiniReadCommands.entries("IVECO",emptyMap())
+        for((i,probe) in probes.withIndex()){
+            val (addr,did,value)=probe
+            val s=plan.primary[i] as MiniDriverStep.Uds
+            val tx="18DA"+addr+"FA"
+            val rx="18DAFA"+addr
+            val opening="*668_1_500_"+tx+"_"+rx+"_000_"+tx+"_02_3E_00_00_00_00_00_00_050_22_"+did+"#"
+            assertEquals(opening,s.target.opening)
+            val selected=MiniUdsAuto.find("Daily "+rx).single()
+            assertEquals(s,selected.primary.single())
+            val hit=MiniReadCommands.find(commands,tx).single()
+            assertEquals(s,MiniReadCommands.singleBlock(hit)?.primary?.single())
+            assertTrue(hit.route.conditional.isEmpty())
+            val ok=exchange(selected,s,id=value)
+            val row=ok.result.blocks.single()
+            assertTrue(row.responded && row.listRead)
+            assertNull(row.ecuIdentity)
+            assertEquals(listOf(opening,"*608_19_02_FF","*607","*203"),ok.tx.takeLast(4))
+            for(wrong in listOf("*127 34 49","*98 241 145 80","*255",value+" 0",value.substringBeforeLast(' '),
+                probes[(i+1)%probes.size].third)){
+                val miss=exchange(plan,s,id=wrong)
+                assertFalse(miss.result.blocks.single().listRead)
+                assertFalse(miss.tx.any{it.startsWith("*608_")})
+                assertEquals(listOf("*607","*203"),miss.tx.takeLast(2))
+            }
+        }
+        assertTrue(runCatching{MiniUdsTarget("21","Другое","FA",daily=MiniDailyProbe.ENGINE)}.isFailure)
+    }
+
     private fun exchange(p:MiniDriverPlan=mb,step:MiniDriverStep.Uds=p.primary.first() as MiniDriverStep.Uds,
-                         id:String="*98 241 "+step.target.did+" 80 81",dtc:String="*89 2 255 17 34 51 9",
+                         id:String=positive(step.target),dtc:String="*89 2 255 17 34 51 9",
                          alt:String="*98 241 135 72",close:String="*1",idle:String="*0 2340",
                          failure:String?=null,version:String="*3201"):Trace {
         val req=MiniUdsSession.request(p,step)

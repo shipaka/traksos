@@ -6,7 +6,7 @@ import org.junit.Assert.*
 class MiniUdsAutoTest {
     @Test fun everyGroupAndIndividualStepAvailableWithoutMasterAndWithHeldLink(){
         val groups=MiniUdsAuto.plans.values
-        assertEquals(15,groups.size)
+        assertEquals(16,groups.size)
         val keys=mutableSetOf<String>()
         val ids=mutableSetOf<String>()
         for(p in groups){

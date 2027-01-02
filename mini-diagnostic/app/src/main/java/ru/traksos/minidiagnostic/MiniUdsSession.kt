@@ -26,7 +26,7 @@ internal class MiniUdsSession private constructor(
             val codes=table?.codes.orEmpty()
             val row=MiniScanBlock(step.id,title,codes,complete,refused=refused,
                 responded=identified || refused,readNote=if(complete)null else note,
-                ecuIdentity=if(identified)"UDS · "+didName(did)+" · ответ получен" else null,
+                ecuIdentity=if(identified && profile.daily==null)"UDS · "+didName(did)+" · ответ получен" else null,
                 origins=codes.mapIndexed{i,code->MiniFaultOrigin(step.id,i,code,"UDS · 19 02 FF",channel,null)})
             val message=(listOf(title+" · "+channel,note)+codes).joinToString("\n")
             return MiniBenchResult(outcome,message,transportIssue=lost,
@@ -46,7 +46,7 @@ internal class MiniUdsSession private constructor(
         }
         fun problem(raw:String,sid:Int):MiniBenchResult? {
             if(raw=="*255" || raw=="*!")return close(MiniBenchOutcome.SPP_NO_ECU_DATA,
-                if(sid==0x22)"Нет ответа на опознавание. Ошибки не запрашивались." else "Блок не вернул список ошибок.")
+                if(sid==0x22)"Нет ответа на первый запрос. Ошибки не запрашивались." else "Блок не вернул список ошибок.")
             val nrc=negative.matchEntire(raw)?.groupValues ?: return null
             if(nrc[1].toInt()!=sid || nrc[2].toInt() !in 1..255)return null
             val reason=nrc[2].toInt()
@@ -76,16 +76,16 @@ internal class MiniUdsSession private constructor(
             var raw=send(profile.opening,12000L)
             // Only an explicit 7F 22 31 allows asking the same ECU for the part
             // number instead. Never retry a silent ECU on another address.
-            if(raw=="*127 34 49"){
-                did=0x87
+            if(profile.daily==null && raw=="*127 34 49"){
+                did=0xF187
                 event(step.id+"_ALTERNATE_F187")
                 raw=send(ALTERNATE,12000L)
             }
             problem(raw,0x22)?.let{return it}
-            if(!identity(raw,did))return close(MiniBenchOutcome.FAILED,
+            if(!matchesDid(raw,did,profile.daily))return close(MiniBenchOutcome.FAILED,
                 "Ожидался ответ "+didName(did)+". Ошибки не запрашивались.")
             identified=true
-            event(step.id+"_ID_"+didName(did))
+            event(step.id+(if(profile.daily==null)"_ID_" else "_PROBE_")+didName(did))
             val reply=send(MercedesCanOem.listCommand,12000L)
             problem(reply,0x19)?.let{return it}
             val parsed=MercedesCanOem.parseList(reply) ?: return close(MiniBenchOutcome.FAILED,
@@ -106,13 +106,15 @@ internal class MiniUdsSession private constructor(
         private val idle=Regex("[*]0 [1-9][0-9]{3}")
         private val negative=Regex("[*]127 ([1-9][0-9]{0,2}) ([1-9][0-9]{0,2})")
         private val token=Regex("0|[1-9][0-9]{0,2}")
-        private fun didName(did:Int)="F1"+did.toString(16).uppercase()
-        private fun identity(raw:String,did:Int):Boolean {
-            val start="*98 241 "+did+" "
+        private fun didName(did:Int)=did.toString(16).uppercase().padStart(4,'0')
+        private fun matchesDid(raw:String,did:Int,probe:MiniDailyProbe?):Boolean {
+            val start="*98 "+(did ushr 8)+" "+(did and 255)+" "
             if(raw.length>528 || !raw.startsWith(start))return false
             val bytes=raw.removePrefix(start).split(' ')
-            return bytes.size in 1..128 && bytes.all{it.matches(token) && it.toInt()<=255} &&
-                bytes.any{it!="0" && it!="255" && it!="32"}
+            if(bytes.size !in 1..128 || !bytes.all{it.matches(token) && it.toInt()<=255})return false
+            // Zero is a normal reading for e.g. steering angle or A/C off.
+            if(probe!=null)return did==probe.did && bytes.size==probe.bytes
+            return bytes.any{it!="0" && it!="255" && it!="32"}
         }
         private fun eligible(plan:MiniDriverPlan,step:MiniDriverStep.Uds)=
             plan.udsGroup?.key==step.groupKey && step in plan.primary && plan.current()
