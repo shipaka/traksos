@@ -32,10 +32,23 @@ class MiniJourneyTest {
         assertEquals(AutocomRecordedOutcome.REJECTED,status())
         assertEquals(AutocomRecordedOutcome.REJECTED,status(silent))
         assertEquals(AutocomRecordedOutcome.PARTIAL,status(link))
+        assertEquals(AutocomRecordedOutcome.PARTIAL,status(ok,link.copy(complete=false)))
+        val mixed=miniLiveSummary(listOf(ok,link),false,true)
+        assertEquals(AutocomRecordedOutcome.DECODED,mixed.outcome)
+        assertTrue(mixed.details.first().contains("1 из 1"))
+        assertTrue(mixed.details[1].contains("Только связь"))
         assertEquals(AutocomRecordedOutcome.PARTIAL,status(ok,silent))
         assertEquals(AutocomRecordedOutcome.PARTIAL,miniLiveSummary(listOf(ok),false,false).outcome)
         assertEquals(AutocomRecordedOutcome.DECODED,status(ok))
         assertTrue(miniLiveSummary(listOf(ok),false,true).details.last().contains("4106"))
+    }
+    @Test fun aMissingEarlierStageIsStillPartialAfterTheLastStageReplies(){
+        val row=MiniScanBlock("SA_3","Коробка передач",listOf("4106"),true)
+        val partial=miniLiveSummary(listOf(row),failed=false,finished=true,missingStepData=true)
+        assertEquals(AutocomRecordedOutcome.PARTIAL,partial.outcome)
+        assertTrue(partial.details.first().contains("Часть результатов"))
+        assertTrue(partial.details.last().contains("4106"))
+        assertEquals(AutocomRecordedOutcome.REJECTED,miniLiveSummary(emptyList(),false,true,true).outcome)
     }
     @Test fun scopeAndBookmarkDoNotStoreThePlate(){
         val v=MiniGarageVehicle("id","Исузу","N series","SECRET",2016)

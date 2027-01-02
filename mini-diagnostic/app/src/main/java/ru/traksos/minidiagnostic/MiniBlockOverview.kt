@@ -146,7 +146,7 @@ private fun BlockTotals(board:MiniBlockBoard,reading:Boolean){
     val accent=when{
         board.previous -> scheme.onSurfaceVariant
         reading -> scheme.primary
-        board.read==0 || board.read<board.total -> blockAmber
+        board.incomplete || board.read==0 || board.read<board.total-board.linkCheckCount -> blockAmber
         else -> blockGreen
     }
     Surface(shape=RoundedCornerShape(18.dp),color=scheme.surface,border=BorderStroke(1.dp,scheme.outlineVariant),
@@ -160,7 +160,7 @@ private fun BlockTotals(board:MiniBlockBoard,reading:Boolean){
                 board.current?.let{Text("Сейчас · "+it,style=MaterialTheme.typography.bodyMedium)}
             }
             BlockReadStrip(board)
-            val total=if(board.plannedCount>0)" / "+board.plannedCount else ""
+            val total=if(board.plannedCount>board.linkCheckCount)" / "+(board.plannedCount-board.linkCheckCount) else ""
             val values=listOf("Ответили" to board.answered.toString(),"Прочитано" to
                 (board.read.toString()+total),"Кодов" to (if(board.read==0 && board.codes==0)"—" else board.codes.toString()))
             BoxWithConstraints(Modifier.fillMaxWidth()){
@@ -316,9 +316,10 @@ private fun MiniGearboxQuestion(check:MiniReadAttention,gearbox:MutableState<Min
 internal fun MiniBlockOverview(rows:List<MiniScanBlock>,planned:List<Pair<String,String>>,currentId:String?,
     reading:Boolean,previous:Boolean,select:(String)->Unit,interest:TruckSystem?=null,oldIds:Set<String> = emptySet(),
     locked:Boolean=false,filterState:MutableState<MiniBlockFilter>?=null,
-    gearboxState:MutableState<MiniGearbox>?=null,archiveTitle:String?=null){
-    val board=remember(rows,planned,currentId,reading,previous,interest,oldIds){
-        miniBlockBoard(rows,planned,currentId,reading,previous,interest,oldIds)
+    gearboxState:MutableState<MiniGearbox>?=null,archiveTitle:String?=null,
+    linkChecks:Set<String> = emptySet(),incomplete:Boolean=false){
+    val board=remember(rows,planned,currentId,reading,previous,interest,oldIds,linkChecks,incomplete){
+        miniBlockBoard(rows,planned,currentId,reading,previous,interest,oldIds,linkChecks,incomplete)
     }
     val local=remember{mutableStateOf(MiniBlockFilter.ALL)}
     var filter by (filterState ?: local)

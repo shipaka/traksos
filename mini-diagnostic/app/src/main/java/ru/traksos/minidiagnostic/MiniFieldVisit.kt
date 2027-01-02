@@ -16,6 +16,7 @@ internal enum class MiniFieldKind(val make:String,val model:String,private val a
     val warning:String get()=when(this){
         NOVUS -> "На Ultra Novus с колодкой ABS D-Basic по схеме DE/DV контакты 8 и 5 отведены под K и L, массы — 12 и 13. Прямой OBD-кабель к такой колодке не подключайте. Если схема неизвестна, остановитесь."
         ELF -> MiniIsuzuField.warning
+        FORWARD -> "Для Forward с J1708, K-line или разъёмом DLC20 этот способ не подходит. Подтвердите OBD по CAN на 6/14 по схеме машины."
         else -> "Если диагностика двигателя идёт по K-line или назначение контактов неизвестно, этот способ не подходит."
     }
     fun matches(query:String):Boolean {
@@ -50,7 +51,7 @@ internal enum class MiniFieldKind(val make:String,val model:String,private val a
             }
             else -> Unit
         }
-        val label=if(this==FORWARD)"Остальные исполнения, включая 6HK1" else "Остальные исполнения"
+        val label=if(this==FORWARD)"Двигатель · OBD по CAN, включая совместимые 6HK1" else "Двигатель · OBD по CAN"
         result.add(label to MiniDriverPlan.field(this))
         return result
     }

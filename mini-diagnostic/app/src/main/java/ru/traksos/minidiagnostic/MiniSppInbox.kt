@@ -151,7 +151,7 @@ internal class MiniSppInbox {
             check(current())
             network = clean
         }
-        // Only the GM reader can attest an addressed close followed by confirmed idle.
+        // GM and the prechecked Actros reader attest an addressed close or explicit rejection followed by idle.
         fun actrosReleased() = synchronized(lock) {
             check(current() && sent && size==0)
             gmReleased = true

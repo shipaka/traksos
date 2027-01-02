@@ -103,7 +103,8 @@ internal class UsbFaultHistory {
         }
         if(tx){
             val profile=selected?.profile
-            val limit=if(profile==AddressedFaultProfile.GM || profile?.fieldRequest!=null)17 else 15
+            val limit=(if(profile==AddressedFaultProfile.GM || profile?.fieldRequest!=null)17 else 15) +
+                (if(selected?.reused==true)1 else 0)
             if(exchanges.size >= limit){invalid=true;return}
             exchanges.add(Exchange(String(bytes,Charsets.US_ASCII).removeSuffix("\r"),line,us))
         }else if(exchanges.isEmpty())invalid=true
@@ -162,6 +163,24 @@ internal class UsbFaultHistory {
             return !state.busy && state.centivolts>0 && q[i+1].idleAfter(first)
         }
         if(invalid)return stop(0,"Нарушена последовательность обмена")
+        // A held MP3 list adds one status immediately after the addressed
+        // close. Verify it before matching the older list/detail sequence.
+        // Never reinterpret a missing final status as a legacy success.
+        if(session.reused){
+            if(!checked || session.checkOnly==profile.canReadList)
+                return stop(0,"Режим опроса не подтверждён")
+            if(!session.checkOnly){
+                val close=q.getOrNull(q.lastIndex-1)
+                val tail=q.last()
+                if(q.size>commands.size && close?.command==profile.closing && close.reply()=="*1" &&
+                    tail.command=="*203" && profile.summary(q[listIndex].reply().orEmpty())!=null){
+                    val idle=Mp3AdapterStatus.parse(tail.reply().orEmpty()+"\r")
+                    if(session.completed && (idle==null || idle.busy || idle.centivolts<1000))
+                        return stop(0,"Готовность адаптера не подтверждена")
+                    q.removeAt(q.lastIndex)
+                }else if(session.completed)return stop(0,"Нет подтверждения готовности адаптера после закрытия")
+            }
+        }
         // Old sessions close immediately. A newer session may insert
         // details from its own decoded list, in order, before that close.
         val details=mutableListOf<String>()
@@ -228,7 +247,7 @@ internal class UsbFaultHistory {
             when(step.command){
                 "*203" -> {
                     val state=Mp3AdapterStatus.parse(raw+"\r") ?: return stop(i,step.reason())
-                    if(state.centivolts<=0)return stop(i,"Напряжение не подтверждено")
+                    if(state.centivolts<=0 || session.reused && state.centivolts<1000)return stop(i,"Напряжение не подтверждено")
                     if(state.busy!=(i==listIndex-1))return stop(i,if(state.busy)"Адаптер занят" else "Адаптер свободен")
                 }
                 plan?.query -> {

@@ -96,18 +96,76 @@ class MiniChassisLinksTest {
         }
     }
 
+    // Exercise the same metadata, framing, scan and outcome path as a driver step.
+    private fun directScan(route:CdpJ1939Route=cd, dm1:String?="#", init:String="2",
+                           close:String="1", firmware:String="3201"):CdpJ1939ScanReport {
+        var time=0L
+        val port=object:AutocomMetadataPort {
+            private var pending=byteArrayOf()
+            private var reset=false
+            override fun connected()=true
+            override fun available()=pending.size
+            override fun receive(maxBytes:Int)=pending.also {
+                check(it.size<=maxBytes)
+                pending=byteArrayOf()
+            }
+            override fun send(bytes:ByteArray){
+                check(pending.isEmpty())
+                val reply=when(val cmd=bytes.decodeToString().removeSuffix("\r")){
+                    "*20A" -> "CDP+"
+                    "*201" -> firmware
+                    "*607" -> if(reset)close else "1".also{reset=true}
+                    route.initCommand -> init
+                    "*608V00_FE_CA" -> dm1
+                    "*608V00_FE_CB" -> dm1
+                    "*608V00_FD_C5","*608V00_FE_EB","*608V00_FE_DA" -> "#"
+                    else -> error(cmd)
+                }
+                if(reply!=null)pending=("*"+reply+"\r").toByteArray()
+            }
+        }
+        return CdpJ1939AutoScan.adaptive(setOf(route),{true}){ line ->
+            CdpJ1939BenchDriver.run(port,{time},{time+=it},{true},activeDm1Only=true,
+                route=line,includeStored=true,includeParameters=true,extra=ExtraSnapshot.IDENTITY)
+        }
+    }
+
     @Test fun missingDm1DoesNotInventDm2OrIdentification() {
-        val replies = ArrayDeque(listOf("1","2","#","1"))
-        val report = CdpJ1939ReferenceSession.run({ _,_ -> replies.removeFirst() },
-            activeDm1Only=true,route=cd,includeStored=true,includeParameters=true,extra=ExtraSnapshot.IDENTITY)
+        val scan=directScan()
+        val report=requireNotNull(scan.entries.single().report.reference)
         assertEquals(listOf("*607","*65B_6E_500","*608V00_FE_CA","*607"),report.steps.map { it.command })
         assertTrue(report.closeConfirmed)
-        assertTrue(identifiedNetworkRows(cd,report,true,true).isEmpty())
-        val silent = MiniBenchResult(MiniBenchOutcome.SPP_NO_ECU_DATA,"")
+        val rows=identifiedNetworkRows(cd,report,true,true)
+        assertTrue(rows.isEmpty())
+        val silent=MiniBenchResult(scan.outcome(CdpJ1939Connection.DIRECT,setOf(cd),rows),"")
+        assertEquals(MiniBenchOutcome.SPP_NO_ECU_DATA,silent.outcome)
         assertTrue(MiniDriverPlan.canContinue(silent))
         assertFalse(MiniDriverPlan.canContinue(silent.transportFinalized(false)))
         assertFalse(MiniDriverPlan.canContinue(silent.copy(journalIssue=true)))
         assertFalse(MiniDriverPlan.canContinue(silent.copy(outcome=MiniBenchOutcome.CANCELLED)))
+        val next=directScan(chassis,dm1="00 00 FF 6E 00 03 02 FF FF")
+        val answers=identifiedNetworkRows(chassis,next.entries.single().report.reference,true,true)
+        assertTrue(answers.single().listRead)
+        assertEquals(MiniBenchOutcome.SPP_CONNECTED,next.outcome(CdpJ1939Connection.DIRECT,setOf(chassis),answers))
+    }
+
+    @Test fun onlyExactClosedNoDataOnOneApprovedDirectRouteCanContinue() {
+        val method=CdpJ1939Connection.DIRECT
+        val scan=directScan()
+        val failed=MiniBenchOutcome.FAILED
+        for(bad in listOf(directScan(init="!"),directScan(dm1="!"),directScan(dm1="# "),
+            directScan(dm1="00 00 FF"),directScan(dm1=null),directScan(close="!"),
+            directScan(firmware="3000"),scan.copy(complete=false),scan.copy(skipped=listOf(chassis)),
+            scan.copy(entries=scan.entries+scan.entries))) {
+            assertEquals(failed,bad.outcome(method,setOf(cd),emptyList()))
+        }
+        assertEquals(failed,scan.outcome(method,setOf(chassis),emptyList()))
+        assertEquals(failed,scan.outcome(method,setOf(cd,chassis),emptyList()))
+        assertEquals(failed,scan.outcome(method,setOf(cd),listOf(MiniScanBlock("x","x",emptyList(),false))))
+        val primary=CdpJ1939Route.CAN_6_14_250
+        val direct=directScan(primary)
+        for(other in listOf(CdpJ1939Connection.AUTO,CdpJ1939Connection.EOBD))
+            assertEquals(failed,direct.outcome(other,setOf(primary),emptyList()))
     }
 
     @Test fun directModeRetainsIsoEvidenceAndRequiresAValidClose() {

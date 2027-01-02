@@ -82,10 +82,12 @@ internal class MiniTrace(private val clock:()->Long={SystemClock.elapsedRealtime
     }
 }
 
-internal fun miniLiveSummary(rows:List<MiniScanBlock>,failed:Boolean,finished:Boolean):AutocomRecordedResult {
-    val complete=rows.count{it.responded&&it.complete&&!it.refused&&!it.linkOnly}
+internal fun miniLiveSummary(rows:List<MiniScanBlock>,failed:Boolean,finished:Boolean,missingStepData:Boolean=false):AutocomRecordedResult {
+    val complete=rows.count{it.listRead}
+    val linkChecks=rows.count{it.linkOnly}
+    val confirmedLinks=rows.count{it.linkOnly && it.responded && it.complete && !it.refused}
     val state=when {
-        finished && !failed && complete>0 && complete==rows.size->AutocomRecordedOutcome.DECODED
+        finished && !failed && !missingStepData && complete>0 && complete+confirmedLinks==rows.size->AutocomRecordedOutcome.DECODED
         rows.any{it.responded||it.codes.isNotEmpty()}->AutocomRecordedOutcome.PARTIAL
         else->AutocomRecordedOutcome.REJECTED
     }
@@ -94,8 +96,11 @@ internal fun miniLiveSummary(rows:List<MiniScanBlock>,failed:Boolean,finished:Bo
             !finished->"Опрос прерван. Приведены полученные ответы."
             failed->"Опрос завершился со сбоем."
             rows.isEmpty()->"Нет подтверждённого списка ошибок."
-            else->"Получены списки ошибок · $complete из ${rows.size} блоков"
+            missingStepData->"Получено полных списков · $complete. Часть результатов не подтверждена."
+            linkChecks==rows.size->"Выполнялась только проверка связи."
+            else->"Получены списки ошибок · $complete из ${rows.size-linkChecks} блоков"
         })
+        if(linkChecks>0)add("Только связь · ответили $confirmedLinks из $linkChecks")
         rows.take(128).forEach{row->
             add((row.title+" · "+row.summary+if(row.codes.isEmpty())"" else "\n"+row.codes.joinToString(", ")).take(900))
         }
@@ -108,10 +113,10 @@ internal fun miniLiveSummary(rows:List<MiniScanBlock>,failed:Boolean,finished:Bo
 internal class MiniReadRecord(val account:String,val scope:MiniScope,val garageId:String?,val trace:MiniTrace?) {
     private val time=System.currentTimeMillis()
     private val id=UUID.randomUUID().toString()
-    fun save(c:Context,rows:List<MiniScanBlock>,reply:MiniBenchResult?,finished:Boolean):String {
+    fun save(c:Context,rows:List<MiniScanBlock>,reply:MiniBenchResult?,finished:Boolean,missingStepData:Boolean=false):String {
         val failed=reply==null || reply.outcome in setOf(MiniBenchOutcome.FAILED,MiniBenchOutcome.CANCELLED) ||
             reply.transportIssue || reply.journalIssue
-        val summary=miniLiveSummary(rows,failed,finished)
+        val summary=miniLiveSummary(rows,failed,finished,missingStepData)
         val acceptsLive=MiniPrivateHistory.acceptsLive(c)
         val result=if(!acceptsLive)null else runCatching {
             MiniPrivateHistory.save(c,id,time,if(scope.trailer)VehicleKind.TRAILER else VehicleKind.TRUCK,

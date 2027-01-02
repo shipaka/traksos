@@ -1,0 +1,100 @@
+package ru.traksos.minidiagnostic
+
+import org.junit.Assert.*
+import org.junit.Test
+
+class MiniDriverProgressTest {
+    private fun truck(make:String,model:String,year:Int):MiniDriverPlan {
+        val v=MiniSelectedRead.truck(VehicleKind.TRUCK,TruckCandidate(make,listOf(model)),model,year,null)!!
+        return requireNotNull(MiniDriverPlan.forTruck(v))
+    }
+    private fun row(id:String)=MiniScanBlock(id,id,emptyList(),true)
+    private fun result(rows:List<MiniScanBlock>)=MiniBenchResult(MiniBenchOutcome.SPP_CONNECTED,"",blocks=rows)
+
+    @Test fun liveScaniaUsesOnlyTheChosenPassAndNeverTheArchiveQueue(){
+        val full=truck("Scania","G",2011)
+        val variants=listOf(full to 26,full.scaniaSeven()!! to 7,full.onlyBlock(full.eight()!!)!! to 8,
+            full.onlyBlock(full.blocks().last())!! to 1,full.onlyBlock(full.directChoice("19")!!)!! to 1)
+        for((plan,count) in variants){
+            val progress=MiniDriverProgress(plan,plan.steps(false))
+            val ids=progress.queue.map{it.first}
+            assertEquals(count,ids.size)
+            assertFalse("S6_21" in ids)
+            assertEquals(ScaniaS6.targets(plan.block?.scaniaAddress,plan.scaniaPass).map{"S6_"+it},ids)
+            assertEquals(ids.first(),progress.current(MiniDriverStep.Scania))
+            val queue=miniBlockBoard(emptyList(),progress.queue,ids.first(),true,false)
+            assertEquals(1,queue.items.count{it.phase==MiniBlockPhase.READING})
+            assertEquals(count-1,queue.items.count{it.phase==MiniBlockPhase.WAITING})
+            assertEquals(0,queue.read)
+            assertEquals(0,queue.answered)
+            val rows=ids.map(::row)
+            assertFalse(progress.missing(MiniDriverStep.Scania,result(rows)))
+            assertTrue(progress.missing(MiniDriverStep.Scania,result(rows.dropLast(1))))
+            assertTrue(progress.summary(rows,false).contains("$count из $count"))
+        }
+    }
+
+    @Test fun anInterruptedScanKeepsObservedCodesWithoutCountingPartialOrForeignLists(){
+        val full=truck("Scania","G",2011)
+        val plan=full.onlyBlock(full.eight()!!)!!
+        val progress=MiniDriverProgress(plan,plan.steps(false))
+        val partial=row("S6_0B").copy(complete=false,codes=listOf("Код 2790"))
+        val rows=listOf(row("S6_00"),partial,row("S6_17").copy(refused=true))
+        val board=miniBlockBoard(rows,progress.queue,null,false,false,incomplete=true)
+        assertEquals(1,board.read)
+        assertEquals(1,board.codes)
+        assertEquals(5,board.items.count{it.phase==MiniBlockPhase.SKIPPED})
+        assertTrue(progress.summary(rows+row("S6_21"),false).contains("1 из 8"))
+        assertTrue(progress.missing(MiniDriverStep.Scania,result(rows)))
+    }
+
+    @Test fun actrosDoesNotTreatLinkChecksOrTheOptionalObdStageAsManufacturerLists(){
+        val plan=truck("Mercedes-Benz","Actros MP3",2013)
+        val base=MiniDriverProgress(plan,plan.steps(false))
+        val extra=MiniDriverProgress(plan,plan.steps(true))
+        assertEquals(16,base.queue.size)
+        assertEquals(2,base.linkIds.size)
+        assertEquals(base.queue,extra.queue.dropLast(1))
+        assertEquals("OBD_ENGINE",extra.queue.last().first)
+        val rows=plan.primary.map { step ->
+            val profile=(step as MiniDriverStep.Address).profile
+            assertEquals(profile.name,base.current(step))
+            val block=row(profile.name).copy(linkOnly=!profile.canReadList)
+            assertFalse(base.missing(step,result(listOf(block))))
+            assertTrue(base.missing(step,result(listOf(block.copy(complete=false)))))
+            block
+        }
+        val board=miniBlockBoard(rows,base.queue,null,false,false,linkChecks=base.linkIds)
+        assertEquals(16,board.answered)
+        assertEquals(14,board.read)
+        assertEquals(14,board.plannedCount-board.linkCheckCount)
+        assertEquals("Чтение завершено",board.title)
+        assertFalse(base.summary(rows,false).contains("OBD"))
+        val oneMissing=rows.dropLast(1)
+        assertTrue(extra.summary(oneMissing,false).contains("1 из 2"))
+        assertTrue(extra.summary(oneMissing,false).contains("OBD · не проверен"))
+        assertTrue(extra.summary(rows,true).contains("OBD · списки не получены"))
+        val final=extra.summary(rows+row("OBD_ENGINE"),true)
+        assertTrue(final.contains("14 из 14"))
+        assertTrue(final.contains("2 из 2"))
+        assertTrue(final.contains("OBD · оба списка получены"))
+        assertTrue(extra.summary(rows+row("OBD_ENGINE").copy(complete=false),true).contains("не полностью"))
+    }
+
+    @Test fun noRowFromAnEarlierStepCannotBeHiddenByTheNextReply(){
+        val plan=truck("Mercedes-Benz","Actros MP3",2013)
+        val progress=MiniDriverProgress(plan,plan.steps(true))
+        val last=plan.extra.single()
+        val good=result(listOf(row("OBD_ENGINE")))
+        assertTrue(progress.missing(last,result(emptyList())))
+        assertTrue(progress.missing(last,good.copy(journalIssue=true)))
+        assertTrue(progress.missing(last,good.copy(transportIssue=true)))
+        assertTrue(progress.missing(last,good.copy(outcome=MiniBenchOutcome.SPP_NO_ECU_DATA)))
+        assertFalse(progress.missing(last,good))
+        val network=MiniDriverPlan.isuzuFNetwork()
+        val dynamic=MiniDriverProgress(network,network.steps(false))
+        assertTrue(dynamic.queue.isEmpty())
+        assertTrue(dynamic.missing(network.primary.single(),result(emptyList())))
+        assertEquals("Частичное чтение",miniBlockBoard(good.blocks,emptyList(),null,false,false,incomplete=true).title)
+    }
+}

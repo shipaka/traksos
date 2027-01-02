@@ -12,6 +12,18 @@ internal data class CdpJ1939ScanReport(val entries: List<CdpJ1939ScanEntry>, val
         CdpFieldDiagnostic.classify(it.report,it.route).stage in
             setOf(CdpFieldStage.DM1_CODES,CdpFieldStage.DM1_ZERO_RECORD)
     }
+
+    /** The driver may proceed to its next approved step after an explicit
+     * no-data marker. Silence on the socket and a valid empty DTC list differ. */
+    fun outcome(method:CdpJ1939Connection, confirmedRoutes:Set<CdpJ1939Route>,
+                blocks:List<MiniScanBlock>):MiniBenchOutcome {
+        if(!complete)return MiniBenchOutcome.FAILED
+        if(hasCompleteEcuData)return MiniBenchOutcome.SPP_CONNECTED
+        val entry=entries.singleOrNull() ?: return MiniBenchOutcome.FAILED
+        return if(skipped.isEmpty() && blocks.isEmpty() && confirmedRoutes.singleOrNull()==entry.route &&
+            method.confirmsNoData(entry.report,entry.route)) MiniBenchOutcome.SPP_NO_ECU_DATA
+        else MiniBenchOutcome.FAILED
+    }
 }
 internal object CdpJ1939AutoScan {
     fun run(confirmedRoutes: Set<CdpJ1939Route>, active: () -> Boolean,

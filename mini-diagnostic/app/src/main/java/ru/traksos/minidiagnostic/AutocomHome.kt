@@ -127,7 +127,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             journalSaved=saved && returnMarker && aborted?.journalSaved!=false && lateAbort?.journalSaved!=false,
             retainedLink=retained)
     }
-    fun start(device: BluetoothDevice, listen: Boolean = false, metadata: Boolean = false, identityOnly: Boolean = false, j1939Bench: Boolean = false, isolatedDm1: CdpIsolatedDm1? = null, j1939Pilot: Boolean = false, connectionMethod:CdpJ1939Connection=CdpJ1939Connection.DIRECT, pilotRoutes: Set<CdpJ1939Route> = setOf(CdpJ1939Route.CAN_6_14_250), includeStored: Boolean = false, includeParameters: Boolean = false, seriesRead: CdpJ1939ParameterRead? = null, extra: ExtraSnapshot? = null, groupOnly: Boolean = false, mp3: Mp3Operation? = null, scania:Boolean=false, trailerRead:Boolean=false, wabco:Boolean=false, scaniaTarget:String?=null, scaniaGroup:MiniDriverPlan?=null, btBench:CdpBtBenchProfile?=null, obd:MiniObdVehicle?=null, tk4Plan:MiniDriverPlan?=null, volvo:MiniVolvoRead.Request?=null, mbCan:MercedesCanOem.Request?=null, heldId:Long?=null, selectionEvents: List<String> = emptyList(), vehicleSelection:String="", unsent:(String)->Unit={}, onOpened: () -> Unit = {}, onLinkLost: (MiniBenchResult) -> Unit = {}, progress: (String) -> Unit = {}, onNetworkRows:(List<MiniScanBlock>,String)->Unit={_,_->}, onOemRow:(MiniScanBlock,String)->Unit={_,_->}, onSnapshot: (J1939SnapshotPreview) -> Unit = {}, onLiveBatch:(J1939LiveBatch)->Unit={}, result: (MiniBenchResult) -> Unit) {
+    fun start(device: BluetoothDevice, listen: Boolean = false, metadata: Boolean = false, identityOnly: Boolean = false, j1939Bench: Boolean = false, isolatedDm1: CdpIsolatedDm1? = null, j1939Pilot: Boolean = false, connectionMethod:CdpJ1939Connection=CdpJ1939Connection.DIRECT, pilotRoutes: Set<CdpJ1939Route> = setOf(CdpJ1939Route.CAN_6_14_250), includeStored: Boolean = false, includeParameters: Boolean = false, seriesRead: CdpJ1939ParameterRead? = null, extra: ExtraSnapshot? = null, groupOnly: Boolean = false, mp3: Mp3Operation? = null, addressedPlan:MiniDriverPlan?=null, scania:Boolean=false, trailerRead:Boolean=false, wabco:Boolean=false, scaniaTarget:String?=null, scaniaGroup:MiniDriverPlan?=null, btBench:CdpBtBenchProfile?=null, obd:MiniObdVehicle?=null, tk4Plan:MiniDriverPlan?=null, volvo:MiniVolvoRead.Request?=null, mbCan:MercedesCanOem.Request?=null, heldId:Long?=null, selectionEvents: List<String> = emptyList(), vehicleSelection:String="", unsent:(String)->Unit={}, onOpened: () -> Unit = {}, onLinkLost: (MiniBenchResult) -> Unit = {}, progress: (String) -> Unit = {}, onNetworkRows:(List<MiniScanBlock>,String)->Unit={_,_->}, onOemRow:(MiniScanBlock,String)->Unit={_,_->}, onSnapshot: (J1939SnapshotPreview) -> Unit = {}, onLiveBatch:(J1939LiveBatch)->Unit={}, result: (MiniBenchResult) -> Unit) {
         require(!connectionMethod.usesSearch || (j1939Pilot && heldId!=null && CdpJ1939Eobd.eligible(pilotRoutes) &&
             !includeStored && !includeParameters && seriesRead==null && extra==null && !groupOnly))
         require(isolatedDm1 == null || (j1939Bench && selectionEvents.isEmpty()))
@@ -165,7 +165,11 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         require(!j1939Pilot || pilotRoutes.isNotEmpty())
         require(!(includeStored || includeParameters) || j1939Pilot)
         require(seriesRead == null || (includeParameters && pilotRoutes.size == 1))
-        require(heldId==null || mp3 is Mp3Operation.Composition || fieldRead || tk4 || mbCan!=null || volvo!=null || obd!=null || j1939Pilot)
+        val heldAddress=heldId!=null && mp3 is Mp3Operation.Faults
+        require(heldAddress==(addressedPlan!=null))
+        if(addressedPlan!=null)require(mp3 is Mp3Operation.Faults && !wabco &&
+            addressedPlan.matchesHeld(mp3,selectionEvents,vehicleSelection))
+        require(heldId==null || heldAddress || mp3 is Mp3Operation.Composition || fieldRead || tk4 || mbCan!=null || volvo!=null || obd!=null || j1939Pilot)
         val previous = stop("REPLACED")
         if(!previous.safeToContinue) {
             unsent("PREVIOUS_SESSION_UNSAFE")
@@ -661,27 +665,17 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             return MiniScaniaRead.live(scaniaTarget,scaniaPass,{cmd->ask(cmd,MiniScaniaRead.timeoutMs(scaniaPass,cmd))},session::event,onOemRow)
         }
         if(mp3!=null){
-            var cleanRefusal=false
-            var unrecognized=false
-            var codes:List<String>?=null
-            var mp3Identity:String?=null
-            val (ok,detail)=when(mp3){
-                is Mp3Operation.Composition -> return ActrosGmRead.run(mp3,port,{SystemClock.elapsedRealtime()},
+            return when(mp3){
+                is Mp3Operation.Composition -> ActrosGmRead.run(mp3,port,{SystemClock.elapsedRealtime()},
                     {Thread.sleep(it)},current,session::event,report,onOemRow){turn?.actrosReleased()}
                 is Mp3Operation.Snapshot -> {
                     if(mp3.onlyIdentity)session.event("MP3_IDENTITY_ONLY")
-                    mp3.block.read(port,{SystemClock.elapsedRealtime()},{Thread.sleep(it)},current,report,identifyOnly=mp3.onlyIdentity)
+                    val (ok,detail)=mp3.block.read(port,{SystemClock.elapsedRealtime()},{Thread.sleep(it)},current,report,identifyOnly=mp3.onlyIdentity)
+                    MiniBenchResult(if(ok) MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.FAILED,detail)
                 }
-                is Mp3Operation.Faults -> AddressedFaultRead.read(mp3.profile,port,{SystemClock.elapsedRealtime()},{Thread.sleep(it)},current,report,mp3.precheck,mp3.checkOnly,mp3.verifyRefusalIdle,onList={codes=it},onUnrecognized={unrecognized=true},
-                    gmExtended=mp3.profile==AddressedFaultProfile.GM && !mp3.checkOnly,
-                    onIdentity={mp3Identity=it},
-                    onObservedList={observed->onOemRow(MiniFaultOrigins.actros(
-                        MiniScanBlock(mp3.profile.name,mp3.profile.screenName,observed,false,responded=true,ecuIdentity=mp3Identity),mp3.profile),
-                        mp3.profile.screenName+" · список получен, завершение связи")}){cleanRefusal=true}
+                is Mp3Operation.Faults -> AddressedFaultRead.run(mp3,port,{SystemClock.elapsedRealtime()},
+                    {Thread.sleep(it)},current,report,onOemRow,turn)
             }
-            return MiniBenchResult(if(ok) MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.FAILED,detail,addressedCleanRefusal=cleanRefusal,
-                blocks=if(mp3 is Mp3Operation.Faults)listOf(MiniFaultOrigins.actros(MiniScanBlock(mp3.profile.name,mp3.profile.screenName,
-                    codes.orEmpty(),ok,cleanRefusal && !unrecognized,mp3.checkOnly,ok || codes!=null || unrecognized || mp3Identity!=null,ecuIdentity=mp3Identity),mp3.profile)) else emptyList())
         }
         if(pilot) {
             session.event(if(includeStored) "J1939_DM2_OPT_IN" else "J1939_DM1_ONLY")
@@ -962,7 +956,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             } else turn?.networkComplete(scan.entries.isNotEmpty() && scan.entries.all {
                 it.report.reference?.closeConfirmed==true && it.report.transportFailure==null
             })
-            return MiniBenchResult(if(scan.complete && scan.hasCompleteEcuData) MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.FAILED,lines.joinToString("\n"),blocks=scanBlocks)
+            return MiniBenchResult(scan.outcome(connectionMethod,pilotRoutes,scanBlocks),lines.joinToString("\n"),blocks=scanBlocks)
         }
         val label=isolatedDm1?.let { "Стенд DM1 · " + it.label } ?: "Изолированный стенд J1939"
         report(label+": определяем CDP+ и прошивку…")
@@ -1415,9 +1409,10 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         val isDriver=lastMode=="driver"
         val app=context.applicationContext
         val snapshot=rows.toList()
+        val missingStepData=isDriver && driver.missingStepData
         val attempt=driver.attempt
         MiniJourneys.storage.launch{
-            val message=record.save(app,snapshot,reply,finished)
+            val message=record.save(app,snapshot,reply,finished,missingStepData)
             journalScope.launch{
                 if(isDriver && driver.attempt===attempt && !driver.running)driver.syncMessage=message
                 else if(!isDriver)journalMessage=message
@@ -1505,8 +1500,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             driver.notice=MiniConnectionStatus.SYNC_NOTICE+" Запросы не отправлены."
             return
         }
-        val reusable=plan.steps(extra).all{it is MiniDriverStep.Volvo || it is MiniDriverStep.Network || it is MiniDriverStep.Field ||
-            it is MiniDriverStep.Engine || it==MiniDriverStep.IsuzuTk4}
+        val reusable=plan.acceptsHeld(extra)
         val heldId=if(connected && reusable)MiniSppSessionOwner.held(device) else null
         if(connected && reusable && heldId==null){
             driver.notice="Адаптер изменился. Проверьте подключение. Запросы не отправлены."
@@ -1521,7 +1515,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         if(card!=null && (card.owner!=MiniPrivateHistory.account(context)||!miniMatches(card,plan))){
             driver.notice="Машина или кабинет изменились. Выберите машину заново.";return
         }
-        if(!connected && reusable && plan.steps(extra).any{it is MiniDriverStep.Network}) {
+        if(!connected && reusable && plan.steps(extra).any{it is MiniDriverStep.Network || it is MiniDriverStep.Address}) {
             if(MiniSppTransportFence.process.closeUnconfirmed()){
                 driver.notice=MiniSppTransportFence.CLOSE_UNCONFIRMED
                 return

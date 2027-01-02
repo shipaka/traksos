@@ -105,6 +105,23 @@ internal data class MiniDriverPlan private constructor(val truck:MiniSelectedRea
             else fieldKind?.title ?: primary.first().title
     val isFNetwork get()=truck==null && fieldKind==MiniFieldKind.FORWARD && primary.singleOrNull()==MiniFieldNetwork.fStep
     fun steps(confirmed:Boolean)=if(confirmed)primary+extra else primary
+    fun acceptsHeld(extra:Boolean)=steps(extra).all{ step ->
+        when(step){
+            is MiniDriverStep.Volvo, is MiniDriverStep.Network, is MiniDriverStep.Field,
+            is MiniDriverStep.Engine, MiniDriverStep.IsuzuTk4 -> true
+            is MiniDriverStep.Address -> step.operation().canReuseLink
+            MiniDriverStep.Scania, is MiniDriverStep.Trailer -> false
+        }
+    }
+
+    /** Recheck the selected address, scope and journal binding before borrowing a live socket. */
+    fun matchesHeld(op:Mp3Operation.Faults,events:List<String>,selection:String):Boolean {
+        val v=truck ?: return false
+        return op.canReuseLink && current() && selection==v.label &&
+            primary.filterIsInstance<MiniDriverStep.Address>().any{it.operation()==op} &&
+            events==v.journalEvents(op.profile,op.checkOnly)
+    }
+
     fun forSpan(years:IntRange):MiniDriverPlan {
         val v=requireNotNull(truck)
         require(v.span==null && years.first<years.last && v.year==years.last && !requiresMaster)

@@ -109,7 +109,7 @@ internal class AutocomLocalJournal(private val directory:File) {
     // One foreground link may have one diagnostic record alongside it.
     // The parent's identity must match. A previous/foreign link is never accepted.
     @Synchronized fun beginHeld(parent:Session,mode:String,wallTime:Long,monotonic:()->Long):Session {
-        require(mode in setOf("fieldRead","obdCan","j1939pilot"))
+        require(mode in setOf("fieldRead","obdCan","j1939pilot","mp3snapshot"))
         check(active===parent && parent.link && operation==null){"SESSION_ACTIVE"}
         return createSession(mode,wallTime,monotonic).also{operation=it}
     }
