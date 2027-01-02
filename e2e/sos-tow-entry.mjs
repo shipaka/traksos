@@ -103,6 +103,16 @@ try {
       assert.deepEqual(orders,[]);
       console.log('PASS tow compatibility remains preliminary',width+'×'+height);
       await page.locator('#f-agree input[type=checkbox]').check();
+      const maxText='x'.repeat(1000), overRaw=' '+maxText;
+      const waitPost=()=>page.waitForResponse(r=>new URL(r.url()).pathname==='/api/orders'&&r.request().method()==='POST'&&r.status()===409);
+      const waitReady=()=>page.locator('.callbar button:enabled').waitFor();
+      await task.fill(overRaw);
+      await page.locator('#f-what').getByText('Сократите описание до 1000 символов (сейчас 1001)',{exact:true}).waitFor();
+      await page.getByRole('button',{name:'Вызвать эвакуатор · заполнить 1',exact:true}).click();
+      await page.locator('#f-what.missing').waitFor();
+      assert.deepEqual(orders,[]);
+      assert.equal(await task.inputValue(),overRaw);
+      await task.fill(description);
       const submit=page.getByRole('button',{name:'Вызвать эвакуатор',exact:true});
       await submit.click();
       await page.getByText('Учебный вызов не отправлен',{exact:true}).waitFor();
@@ -111,6 +121,16 @@ try {
       assert.equal(orders[0].service,'tow');
       assert.equal(orders[0].description,description);
       assert.equal(Object.hasOwn(orders[0],'problem'),false,'no fabricated accident in request');
+      await waitReady();
+      await task.fill(maxText);
+      await page.locator('#f-what').getByText('✓ Описание заполнено',{exact:true}).waitFor();
+      const towBoundary=waitPost();
+      await submit.click();
+      await towBoundary;
+      await waitReady();
+      assert.equal(orders.length,2);
+      assert.equal(orders[1].description,maxText);
+      console.log('PASS ordinary description raw limit, preserved draft and 1000 boundary',width+'×'+height);
 
       await page.goto(base+'/?case=legacy#/new/tow?sos=accident');
       await page.getByRole('heading',{name:'Не на ходу, ДТП',exact:true}).waitFor();
@@ -121,7 +141,43 @@ try {
       assert.equal(await back.getAttribute('href'),'#/sos');
       await back.click();
       await choose.waitFor();
-      assert.equal(orders.length,1,'return and retry do not create an order');
+      assert.equal(orders.length,2,'return and retry do not create an order');
+
+      pricesAvailable=true;
+      await page.goto(base+'/?case=consult#/new/consult');
+      await page.getByRole('heading',{name:'Консультация по телефону',exact:true}).waitFor();
+      await page.locator('#f-car').getByRole('combobox',{name:'Марка',exact:true}).selectOption('Scania');
+      await page.locator('#f-agree input[type=checkbox]').check();
+      const consultTask=page.locator('#f-what textarea');
+      const overTrim=maxText+'y';
+      await consultTask.fill(overTrim);
+      await page.locator('#f-what').getByText('Сократите описание до 1000 символов (сейчас 1001)',{exact:true}).waitFor();
+      await page.getByRole('button',{name:/^Заказать консультацию.* · заполнить 1$/}).click();
+      await page.locator('#f-what.missing').waitFor();
+      assert.equal(orders.length,2);
+      assert.equal(await consultTask.inputValue(),overTrim);
+      const ready=page.locator('.callbar button').filter({hasText:/^Заказать консультацию/});
+      await consultTask.fill(' '+maxText+' ');
+      await page.locator('#f-what').getByText('До 1000 символов; описание необязательно.',{exact:true}).waitFor();
+      assert.equal(await consultTask.inputValue(),' '+maxText+' ');
+      assert.equal(await ready.evaluate(e=>e.classList.contains('pending')),false);
+      const consultBoundary=waitPost();
+      await ready.click();
+      await consultBoundary;
+      await waitReady();
+      assert.equal(orders.length,3);
+      assert.equal(orders[2].service,'consult');
+      assert.equal(orders[2].description,maxText);
+      await consultTask.fill('  ');
+      assert.equal(await ready.evaluate(e=>e.classList.contains('pending')),false);
+      const emptyConsult=waitPost();
+      await ready.click();
+      await emptyConsult;
+      await waitReady();
+      assert.equal(orders.length,4);
+      assert.equal(orders[3].service,'consult');
+      assert.equal(Object.hasOwn(orders[3],'description'),false);
+      console.log('PASS consultation optional trimmed limit, preserved draft and 1000 boundary',width+'×'+height);
       console.log('PASS',width+'×'+height);
     } finally { await context.close(); await browser.close(); browser=undefined; }
   }

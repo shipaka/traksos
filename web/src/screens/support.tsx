@@ -112,7 +112,7 @@ function SupportNewSession({ orderId,deliveryId,pickupDraft,origin,idea }: { ide
         <button type="button" className="btn ghost small" onClick={() => void topics.reload()}>Повторить загрузку тем</button>
       </div>}
       {!topics.data && !topics.error && <span className="note" role="status">Получаем доступные темы поддержки…</span>}
-      {idea ? <p className="note">Что было неудобно или чего не хватило? Команда рассмотрит предложение. Ответ появится в разделе «Поддержка».</p> :
+      {idea ? <p className="note">Что было неудобно или чего не хватило? Команда рассмотрит предложение. Ответ появится в разделе «Поддержка». Отправка предложения не означает, что оно будет реализовано.</p> :
       <div className="row" role="group" aria-label="Тема обращения">{(topics.data ?? []).map((t: string) =>
         <button type="button" key={t} className="chip" disabled={busy || uncertain || ordinaryUnconfirmed} aria-pressed={topic === t} onClick={() => setTopic(t)}>{t}</button>)}</div>}
       <textarea className="field" aria-label={idea?'Ваше предложение':'Описание проблемы'} disabled={busy || uncertain || ordinaryUnconfirmed || !pickupStageConfirmed} maxLength={2000} placeholder={idea?'Что можно улучшить в TrakSOS?':'Что случилось — коротко'} value={text} onChange={(e) => setText(e.target.value)} />
@@ -334,6 +334,7 @@ function SupportThreadSession({ id }: { id: string }) {
       onClick={() => void th.reload()}>Повторить загрузку переписки</button>}
   </div></main>;
   const t = th.data;
+  const ideaDiscussion=!staff&&t.topic==='Предложение по TrakSOS'&&!t.order&&!t.delivery&&!t.entry;
   const isOpen = t.status === 'open' && !closedConfirmed;
   const firstReply=!staff&&isOpen&&!closeBlocked?supportFirstReplyState(t):null;
   const courierDelivery=t.delivery?.id&&mode==='courier'&&me?.roles.includes('courier')&&!staff?t.delivery.id:null;
@@ -351,6 +352,7 @@ function SupportThreadSession({ id }: { id: string }) {
         <span className="note">Не удалось обновить переписку. Показаны последние полученные сообщения.</span>
         <button type="button" className="btn ghost small" onClick={()=>void th.reload()}>Повторить обновление переписки</button>
       </div>}
+      {ideaDiscussion&&<p className="note">Это обсуждение предложения. Закрытие обращения не означает, что идея принята или реализована.</p>}
       {firstReply&&<p className="note" role="status" data-support-first-reply>
         {th.error?'Последнее полученное состояние: ':''}{firstReply.label}
         {firstReply.time&&<> · <time dateTime={firstReply.time.iso}>{firstReply.time.label}</time></>}
@@ -435,7 +437,7 @@ function SupportThreadSession({ id }: { id: string }) {
       {isOpen && <button type="button" ref={closeTrigger} className="btn ghost"
         aria-disabled={closePhase==='posting'||undefined} disabled={closePhase==='verify'||closePhase==='checking'||busy||!!th.error||!!text.trim()}
         onClick={e=>void closeTicket(e)}>
-        {closePhase==='posting'?'Закрываем…':staff ? 'Закрыть обращение' : 'Вопрос решён — закрыть'}
+        {closePhase==='posting'?'Закрываем…':staff ? 'Закрыть обращение' : ideaDiscussion ? 'Закрыть обсуждение' : 'Вопрос решён — закрыть'}
       </button>}
       {(t.status === 'closed' || closedConfirmed) && <button type="button" className="btn ghost support-thread-new-action" onClick={() => go(t.order ? `support/new?order=${t.order.id}` : courierDelivery?'support/new?delivery='+encodeURIComponent(courierDelivery):'support/new')}>Новое обращение</button>}
     </main>

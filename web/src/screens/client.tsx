@@ -454,9 +454,10 @@ function ConsultForAccount() {
   const [tried, setTried] = useState(false);
   const consultMethod = pricing?.payments?.online ? 'online' : pricing?.payments?.invoice ? 'invoice'
     : pricing?.payments?.cash ? 'cash' : null;
-  const needC = { car: !!vehicleId || car.brand.trim().length >= 2 };
+  const needC = { car: !!vehicleId || car.brand.trim().length >= 2, what:description.trim().length<=MAX_WHAT };
   const missingC = [
     !needC.car && { id: 'f-car', name: 'марка машины' },
+    !needC.what && {id:'f-what',name:'сократите описание задачи'},
     !agree && { id: 'f-agree', name: 'согласие' },
     !consultMethod && { id: 'f-pay', name: 'безналичный способ оплаты' },
   ].filter(Boolean) as { id: string; name: string }[];
@@ -467,6 +468,7 @@ function ConsultForAccount() {
   const c = pricing.consult ?? { price: 70_000, backDiscount: 20_000, backHours: 48 };
 
   async function submit() {
+    if(description.trim().length>MAX_WHAT)return;
     const r = await run(() => postOrder( {
       service: 'consult', problem: sym?.id, description: description.trim() || undefined,
       vehicleId: vehicleId || undefined, ...carBody(vehicleId, car), paymentMethod: consultMethod ?? 'online',
@@ -497,8 +499,9 @@ function ConsultForAccount() {
         <span className="note">Нужна только марка: ответит мастер, который хорошо её знает. Откуда вы звоните — не важно, консультация работает по всей России.</span>
       </Step>
 
-      <Step n={2} id="f-what" title="Что случилось · по желанию">
+      <Step n={2} id="f-what" title="Что случилось · по желанию" missing={tried&&!needC.what}>
         <textarea className="field" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Можно не писать — расскажете мастеру по телефону. Код ошибки, если есть." />
+        <span className="note">{needC.what ? `До ${MAX_WHAT} символов; описание необязательно.` : `Сократите описание до ${MAX_WHAT} символов (сейчас ${description.trim().length})`}</span>
       </Step>
 
       <div className="card">
@@ -524,6 +527,7 @@ function ConsultForAccount() {
 }
 
 const MIN_WHAT = 10;
+const MAX_WHAT = 1000;
 
 /** Шаг анкеты: номер, «обязательно» / «по желанию», галочка, когда заполнен; подсвечивается, если пропущен */
 function Step({ n, id, title, req, done, missing, children }: { n: number; id: string; title: string; req?: boolean; done?: boolean; missing?: boolean; children: React.ReactNode }) {
@@ -766,6 +770,7 @@ function NewOrderForAccount({service,formScope,canSwitchSpecialty}:{
   }, [methods?.online, methods?.invoice, methods?.cash, method]);
 
   async function submit() {
+    if(description.trim().length<MIN_WHAT||description.length>MAX_WHAT)return;
     if(preferredPerformerId&&!selectedPerformer)return;
     if (!pricing.data || !methods?.[method] || plannedTime || geoState==='wait'||geoState==='confirm'||(roadside&&!validRoadKm(roadKm))) return;
     const r = await run(() => postOrder( {
@@ -848,7 +853,7 @@ function NewOrderForAccount({service,formScope,canSwitchSpecialty}:{
   const [tried, setTried] = useState(false);
   const need = {
     car: !!vehicleId || car.brand.trim().length >= 2,
-    what: description.trim().length >= MIN_WHAT,
+    what: description.trim().length >= MIN_WHAT && description.length <= MAX_WHAT,
     where: geoState === 'ok' || address.trim().length >= 3,
     tow: !isTow || destination.trim().length >= 3,
   };
@@ -859,7 +864,7 @@ function NewOrderForAccount({service,formScope,canSwitchSpecialty}:{
     !isConsult && regionId === 'other' && { id: 'f-where', name: 'индивидуальное согласование региона' },
     !est && { id: 'f-where', name: 'проверенная предварительная смета' },
     !need.car && { id: 'f-car', name: 'марка машины' },
-    !need.what && { id: 'f-what', name: 'описание задачи' },
+    !need.what && { id:'f-what', name:description.length>MAX_WHAT?'сократите описание задачи':'описание задачи' },
     !need.where && { id: 'f-where', name: 'где машина' },
     (geoState==='wait'||geoState==='confirm')&&{id:'f-where',name:'подтвердите GPS-точку или используйте только адрес'},
     roadside&&!validRoadKm(roadKm)&&{id:'f-where',name:'километр трассы от 0 до 15 000'},
@@ -975,7 +980,7 @@ function NewOrderForAccount({service,formScope,canSwitchSpecialty}:{
 
       <Step n={2} id="f-what" title="Задача для специалиста" req done={need.what} missing={tried && !need.what}>
         <textarea className="field" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Коротко опишите, какая помощь нужна. Если причина неизвестна, так и напишите." />
-        <span className="note">{need.what ? '✓ Хватит, чтобы специалист понял задачу' : `Хотя бы пару слов — ещё ${MIN_WHAT - description.trim().length} симв.`}</span>
+        <span className="note">{description.length>MAX_WHAT ? `Сократите описание до ${MAX_WHAT} символов (сейчас ${description.length})` : need.what ? '✓ Описание заполнено' : `Хотя бы пару слов — ещё ${MIN_WHAT - description.trim().length} симв.`}</span>
       </Step>
 
       <Step n={3} id="f-where" title={isTow ? 'Откуда забрать' : 'Где машина'} req done={stageComplete('f-where')} missing={tried && !stageComplete('f-where')}>
