@@ -12,7 +12,8 @@ try{
  for(const [width,height] of [[320,568],[390,844],[1440,900]]){
   const c=await app.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',
    ...(width<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
-  const writes=[],errors=[],requests=[];
+  const writes=[],errors=[],requests=[],partModes=[];
+  let waitStartedAt=null,partMode=null,waitMinutes=0;
   let status='accepted',you='performer',assignee=viewer,canonicalId=id,role='master';
   let service='electric',towPhotoFailure=true,towPhotoReads=0;
   try{
@@ -22,12 +23,22 @@ try{
     const q=r.request(),u=new URL(q.url()),p=u.pathname;
     if(u.origin!==base)return r.abort();
     if(q.method()==='POST'&&p==='/api/auth/realtime-ticket')return r.fulfill({json:{ticket:'fixture-only'}});
+    if(q.method()==='POST'&&p==='/api/orders/'+id+'/part'&&service==='electric'&&['arrived','working'].includes(status)){
+     const body=q.postDataJSON();partModes.push(body);
+     if(body.mode==='wait'&&!waitStartedAt){waitStartedAt=new Date(Date.now()-30000).toISOString();partMode='wait';}
+     else if(body.mode==='resume'&&waitStartedAt){waitStartedAt=null;waitMinutes+=1;}
+     else{writes.push(p);return r.abort();}
+     return r.fulfill({json:{id,status,waitStartedAt,partMode,waitMinutes}});
+    }
     if(q.method()!=='GET'){writes.push(p);return r.abort();}
     if(p==='/api/me')return r.fulfill({json:{id:viewer,name:'Учебный мастер',roles:[role],performer:{kind:'master',line_status:'online'}}});
     if(p==='/api/health')return r.fulfill({json:{ok:true,sandbox:true,buildRevision:'fixture'}});
     if(p==='/api/orders/'+id){
      requests.push(p);
      return r.fulfill({json:{id:canonicalId,number:54321,service,you,status,statusLabel:'Фикстура · '+status,events:[],actions:[],
+      waitStartedAt,partMode,waitMinutes,waitRate:60000,
+      arrivedAt:['arrived','working','cancelled'].includes(status)?new Date(Date.now()-600000).toISOString():null,
+      workStartedAt:status==='working'?new Date(Date.now()-540000).toISOString():null,
       paymentMethod:service==='consult'?'invoice':'cash',performer:status==='awaiting_owner'?null:{id:assignee,kind:service==='tow'?'tow':'master',name:'Учебный мастер'},ownerNote:status==='awaiting_owner'?'Учебное согласование':null,
       createdAt:new Date().toISOString(),acceptedAt:status==='awaiting_owner'?null:new Date().toISOString(),address:service==='consult'?null:'Учебная улица, дом '+ '7'.repeat(70),
       description:'Не заводится WDB9634031L123456. '+ 'ТЕСТ'.repeat(90),vehicle:{brand:'КамАЗ',model:'5490',year:2020,vin:'WDB9634031L123456',plate:'ФИКСТУРА-НОМЕР'},
@@ -88,6 +99,36 @@ try{
    assert.equal(await p.getByRole('button',{name:'Выехал',exact:true}).count(),0);
    console.log('PASS consultation pending approval and no trip controls',width,height);
    you='client';role='client';
+   service='electric';status='working';await read();
+   const stages=p.getByRole('region',{name:'Этапы выполнения заявки',exact:true});
+   const statusPill=p.locator('main > .between > span.pill');
+   const assertActive=async()=>{await stages.getByRole('heading',{name:'Работа выполняется',exact:true}).waitFor();
+    await statusPill.filter({hasText:/^Фикстура · working$/}).waitFor();
+    assert.equal(await stages.getByText('Пауза',{exact:true}).count(),0);};
+   const assertWaiting=async(heading)=>{await stages.getByRole('heading',{name:heading,exact:true}).waitFor();
+    await statusPill.filter({hasText:/^Ожидание запчасти$/}).waitFor();
+    await stages.getByText('Пауза',{exact:true}).waitFor();};
+   const beginWait=async()=>{const card=p.locator('details').filter({hasText:'Нужна запчасть, которой нет у мастера?'});
+    await card.locator('summary').click();await card.getByRole('button',{name:/^Мастер ждёт/}).click();};
+   await assertActive();
+   const progress=await stages.getByRole('progressbar').getAttribute('aria-valuenow');
+   await beginWait();await assertWaiting('Ожидание запчасти · работа на паузе');
+   await p.locator('.card.flat').getByText('Ожидание запчасти · работа на паузе',{exact:true}).waitFor();
+   assert.equal(await stages.getByRole('progressbar').getAttribute('aria-valuenow'),progress);
+   you='performer';role='master';await read();await assertWaiting('Ожидание запчасти · работа на паузе');
+   await p.getByRole('button',{name:'Запчасть на месте — продолжаем',exact:true}).click();
+   await assertActive();
+   assert.equal(partMode,'wait');assert.equal(waitStartedAt,null);assert.equal(waitMinutes,1);
+   you='client';role='client';await read();await assertActive();
+   status='arrived';await read();await stages.getByRole('heading',{name:'Исполнитель на месте',exact:true}).waitFor();
+   await beginWait();await assertWaiting('Ожидание запчасти на месте');
+   status='cancelled';await read();await stages.getByRole('heading',{name:'Заявка отменена',exact:true}).waitFor();
+   await statusPill.filter({hasText:/^Фикстура · cancelled$/}).waitFor();
+   assert.equal(await stages.getByText('Пауза',{exact:true}).count(),0);
+   assert.equal(await p.getByRole('button',{name:'Запчасть на месте — продолжаем',exact:true}).count(),0);
+   assert.deepEqual(partModes,[{mode:'wait'},{mode:'resume'},{mode:'wait'}]);
+   console.log('PASS part waiting status reflects confirmed interval, resume and terminal state',width,height);
+   waitStartedAt=null;partMode=null;waitMinutes=0;
    service='tow';status='accepted';
    await p.reload();
    await p.getByRole('heading',{name:'№54321 · Эвакуатор',exact:true}).waitFor();

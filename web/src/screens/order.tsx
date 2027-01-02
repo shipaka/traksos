@@ -225,6 +225,9 @@ function OrderForSession({id,initialTab,userId}:{
   const isPerformer = d.you === 'performer';
   const done = ['completed', 'cancelled'].includes(d.status);
   const isConsult = d.service === 'consult';
+  // /part preserves the server stage. Only an open waiting interval, not a remembered mode, pauses the live label.
+  const waitingParts = !!d.waitStartedAt && !isConsult && d.service !== 'tow' && ['arrived','working'].includes(d.status)
+    && !['pending_client','disputed'].includes(d.unilateralClosure?.status);
   const completedClientPayment=d.you==='client'&&d.status==='completed'&&d.paymentMethod!=='cash';
 
   return (
@@ -235,8 +238,8 @@ function OrderForSession({id,initialTab,userId}:{
           <h1 tabIndex={-1} ref={retryOrderHeading}>№{d.number} · {SERVICES[d.service]?.name ?? d.service}</h1>
           <div className="sub">{d.isSos ? 'SOS · ' : ''}{fmtTime(d.createdAt)} · {isConsult ? 'по телефону, без выезда' : d.estimate?.zoneName}</div>
         </div>
-        <span className={`pill ${d.unilateralClosure?.status==='disputed'?'warn':STATUS[d.status]?.tone}`}>
-          {d.statusLabel || STATUS[d.status]?.name}</span>
+        <span className={`pill ${waitingParts||d.unilateralClosure?.status==='disputed'?'warn':STATUS[d.status]?.tone}`}>
+          {waitingParts?'Ожидание запчасти':d.statusLabel || STATUS[d.status]?.name}</span>
       </div>
 
       {decisionNotice&&<p role="status" className="note">{decisionNotice}</p>}
@@ -339,7 +342,7 @@ function OrderForSession({id,initialTab,userId}:{
       {d.status === 'searching' && d.actions?.includes('cancel') && !isPerformer && <Cancel id={id} status={d.status} consult={isConsult} onDone={o.reload} draft={cancelDraft} />}
       {d.you === 'candidate' && <CandidateView d={d} onDone={o.reload} />}
 
-      {!isConsult && d.you !== 'candidate' && <Steps status={d.status} service={d.service} events={d.events} unilateralStatus={d.unilateralClosure?.status} />}
+      {!isConsult && d.you !== 'candidate' && <Steps status={d.status} service={d.service} events={d.events} unilateralStatus={d.unilateralClosure?.status} waitingParts={waitingParts} />}
       {isPerformer && <section id="order-performer-actions">{isConsult ? <ConsultFinish d={d} onDone={o.reload} /> : <PerformerActions d={d} onDone={o.reload} />}</section>}
       {isConsult && !isPerformer && d.you !== 'candidate' && <ConsultClient d={d} />}
       {d.consultFrom?.hint && <ConsultHintCard from={d.consultFrom} />}
@@ -460,7 +463,7 @@ function CandidateView({ d, onDone }: { d: any; onDone: () => void }) {
   );
 }
 
-function Steps({ status, service, events = [], unilateralStatus }: { status: string; service: string; unilateralStatus?: string; events?: Array<{type:string;created_at:string}> }) {
+function Steps({ status, service, events = [], unilateralStatus, waitingParts }: { status: string; service: string; unilateralStatus?: string; waitingParts: boolean; events?: Array<{type:string;created_at:string}> }) {
   const names = service === 'tow' ? TOW_STEP_NAMES : STEP_NAMES;
   const sequence = STEPS;
   const current = sequence.indexOf(status);
@@ -476,6 +479,7 @@ function Steps({ status, service, events = [], unilateralStatus }: { status: str
   const heading = unilateralStatus==='pending_client' ? 'Работа сдана · ожидаем ответ клиента'
     : unilateralStatus==='disputed' ? 'Работа сдана · разбирательство'
     : finished ? 'Заявка выполнена' : status === 'cancelled' ? 'Заявка отменена' : status === 'no_performer' ? 'Исполнитель не найден'
+    : waitingParts ? (status === 'working' ? 'Ожидание запчасти · работа на паузе' : 'Ожидание запчасти на месте')
     : status === 'en_route' ? 'Исполнитель в пути'
     : status === 'arrived' ? 'Исполнитель на месте'
     : status === 'working' ? 'Работа выполняется'
@@ -510,7 +514,7 @@ function Steps({ status, service, events = [], unilateralStatus }: { status: str
           <span className="cinematic-status-step-label">{names[step] ?? step}</span>
           {recordedTime && <small className="cinematic-status-stage-time">{recordedTime}</small>}
           {finished&&!recorded&&<small>Нет отдельной отметки</small>}
-          {now && <span className="cinematic-status-live"><i/>Сейчас</span>}
+          {now && <span className="cinematic-status-live"><i/>{waitingParts?'Пауза':'Сейчас'}</span>}
         </li>;
       })}
     </ol>
