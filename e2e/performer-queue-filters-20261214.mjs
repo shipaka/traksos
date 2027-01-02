@@ -43,7 +43,8 @@ try{
    await panel.getByText('Показано 3 из 3',{exact:true}).waitFor();
    const offers=p.locator(width>=900?'.approved-pc-offer':'.work-mobile-list[aria-label="Новые предложения"] [data-performer-offer-focus="offer"]');
    assert.equal(await offers.count(),3);
-   const scania=offers.filter({hasText:'Scania'}),volvo=offers.filter({hasText:'Volvo'}),kamaz=offers.filter({hasText:'КамАЗ'});
+   const offer=(brand,id)=>width>=900?offers.filter({hasText:brand}):p.locator('.work-mobile-list[aria-label="Новые предложения"] #work-mobile-offer-'+id);
+   const scania=offer('Scania','bid-1'),volvo=offer('Volvo','bid-2'),kamaz=offer('КамАЗ','bid-3');
    await scania.getByText('8.0 км по прямой',{exact:true}).waitFor();
    await volvo.getByText('5.0 км по прямой',{exact:true}).waitFor();
    await kamaz.waitFor();assert.equal(await kamaz.getByText(/км по прямой/).count(),0);
