@@ -28,10 +28,10 @@ try{
     if(p==='/api/orders/'+id){
      requests.push(p);
      return r.fulfill({json:{id:canonicalId,number:54321,service,you,status,statusLabel:'Фикстура · '+status,events:[],actions:[],
-      paymentMethod:'cash',performer:status==='awaiting_owner'?null:{id:assignee,kind:service==='tow'?'tow':'master',name:'Учебный мастер'},ownerNote:status==='awaiting_owner'?'Учебное согласование':null,
-      createdAt:new Date().toISOString(),acceptedAt:status==='awaiting_owner'?null:new Date().toISOString(),address:'Учебная улица, дом '+ '7'.repeat(70),
+      paymentMethod:service==='consult'?'invoice':'cash',performer:status==='awaiting_owner'?null:{id:assignee,kind:service==='tow'?'tow':'master',name:'Учебный мастер'},ownerNote:status==='awaiting_owner'?'Учебное согласование':null,
+      createdAt:new Date().toISOString(),acceptedAt:status==='awaiting_owner'?null:new Date().toISOString(),address:service==='consult'?null:'Учебная улица, дом '+ '7'.repeat(70),
       description:'Не заводится WDB9634031L123456. '+ 'ТЕСТ'.repeat(90),vehicle:{brand:'КамАЗ',model:'5490',year:2020,vin:'WDB9634031L123456',plate:'ФИКСТУРА-НОМЕР'},
-      site:{when:'time',time:'19:45'},estimate:{zoneName:'Учебный район',...(status==='awaiting_owner'?{callOut:1200000,hour:300000}:{})},money:{callOut:status==='awaiting_owner'?1200000:0,work:0,fee:0,total:status==='awaiting_owner'?1200000:0}}});
+      site:service==='consult'?null:{when:'time',time:'19:45'},estimate:service==='consult'?{callOut:150000,hour:null,zoneName:'По телефону'}:{zoneName:'Учебный район',...(status==='awaiting_owner'?{callOut:1200000,hour:300000}:{})},money:{callOut:service==='consult'?150000:status==='awaiting_owner'?1200000:0,work:0,fee:0,total:service==='consult'?150000:status==='awaiting_owner'?1200000:0}}});
     }
     if(p==='/api/orders/'+id+'/photos'&&service==='tow'){
      towPhotoReads++;
@@ -49,6 +49,7 @@ try{
    const read=async()=>{const n=requests.length;await p.goto(base+'/#/order/'+id);await p.reload();
     await p.getByRole('heading',{name:'№54321 · Электрик',exact:true}).waitFor();assert.ok(requests.length>n);};
    await read();
+   await p.getByRole('region',{name:'Передача GPS при выезде',exact:true}).waitFor();
    assert.match(await card.innerText(),/Учебная улица/);
    assert.match(await card.innerText(),/КамАЗ 5490 2020/);
    assert.match(await card.innerText(),/VIN скрыт/);
@@ -68,6 +69,25 @@ try{
    await calc.getByText('Исполнитель ещё не выбран. Подтверждение заявки не означает оплату или согласование итоговой стоимости работ.',{exact:true}).waitFor();
    assert.equal(await calc.getByText('Цена',{exact:true}).count(),0);
    console.log('PASS awaiting owner estimate separate from confirmed payment',width,height);
+   service='consult';
+   const consultHeading=p.getByRole('heading',{name:'№54321 · Консультация по телефону',exact:true});
+   const reloadConsult=async()=>{const n=requests.length;await p.reload();await consultHeading.waitFor();assert.ok(requests.length>n);};
+   await reloadConsult();
+   const approval=p.locator('.card').filter({has:p.getByText('Водитель просит подтвердить заказ',{exact:true})});
+   assert.match(await approval.innerText(),/Фиксированная стоимость консультации\s+1\s*500 ₽/);
+   await p.getByText('Ждём решения владельца. Поиск ещё не запущен.',{exact:true}).waitFor();
+   assert.equal(await p.getByText('Мастер на связи',{exact:true}).count(),0);
+   assert.equal(await p.getByRole('button',{name:/^Нужен выезд/}).count(),0);
+   status='accepted';await reloadConsult();
+   await p.getByText('Мастер на связи',{exact:true}).waitFor();
+   await p.getByRole('button',{name:/^Нужен выезд/}).waitFor();
+   you='performer';role='master';await reloadConsult();
+   await p.getByText('Консультация по телефону · без выезда',{exact:true}).waitFor();
+   await p.getByRole('button',{name:'Завершить консультацию',exact:true}).waitFor();
+   assert.equal(await p.getByRole('region',{name:'Передача GPS при выезде',exact:true}).count(),0);
+   assert.equal(await p.getByRole('button',{name:'Выехал',exact:true}).count(),0);
+   console.log('PASS consultation pending approval and no trip controls',width,height);
+   you='client';role='client';
    service='tow';status='accepted';
    await p.reload();
    await p.getByRole('heading',{name:'№54321 · Эвакуатор',exact:true}).waitFor();
